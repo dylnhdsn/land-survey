@@ -1,6 +1,6 @@
 # Mathematical reference 2: observations, corrections and reductions
 
-"Done": all formulas and at least one worked example. "Partial": usable, but something named in "Not confirmed" is missing; what was tried stands there. Every entry has the nine parts. Published examples: 11, all recomputed (A.5 Trimble S8 test; B.2 NIST; B.5 NGS 10; D.3 NGS 34; E.5 Eckl and others; F.4, F.7, F.10 UNSW Middle Harbour; F.12 Burkholder; G.3 NOAA test rows; G.5 published data). Every other example is derived here and has a second route in its entry, with the digits that agree.
+"Done": all formulas and at least one worked example. "Partial": usable, but something named in "Not confirmed" is missing; what was tried stands there. Every entry has the nine parts. Published examples: 11, all recomputed (A.5 Trimble S8 test; B.2 NIST; B.5 NGS 10; D.3 NGS 34; E.5 Eckl and others; F.4, F.7, F.10 UNSW Middle Harbour; F.12 Burkholder; G.3 NOAA test rows; G.5 published data). Every other example is derived here. Each entry names a second route with the digits that agree; the refraction value in D.1 has none, and says so.
 
 | Topic | Entry | State | Examples (published) |
 |---|---|---|---|
