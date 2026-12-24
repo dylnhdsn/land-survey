@@ -90,7 +90,11 @@ Examples are marked:
 - **derived**: computed for this document from the formulas as written, with a throwaway
   script in double precision. No independent person or program has checked it.
 
-### 0.1 Notation
+#**Second route.** A derived example carries a line with this name: its numbers were computed again in another way, and the line says how, and how far the two agree.
+This is **not an independent check** and must not be called one: the same author made both, from the same formulas or the same understanding. It finds slips of arithmetic, sign and typing (it found two), not a wrong idea.
+Independent are only the examples marked *published*. Examples of one line (D.5, D.6, E.1, L.1) and the test lines in G.9 have no second route of their own.
+
+## 0.1 Notation
 
 | Symbol | Meaning | Size, unit |
 |---|---|---|
@@ -218,6 +222,8 @@ about $z=8$.
 
 **Example (derived).** $\Phi(1.959964)=0.975$; the 0.9995 quantile is $z=3.2905267$.
 
+**Second route.** The density integrated by Simpson's rule instead of `erfc`: 0.975000001 and 0.9995000. All printed digits agree.
+
 **Sources.** [OSU] 1.4–1.5; [TT] Appendix A.
 
 ## A.2 Variance, covariance, correlation, cofactor, weight
@@ -329,6 +335,8 @@ The coordinates are $E=96.418141$, $N=114.906666$ m. The error ellipse (G.1) has
 3.636 mm at azimuth 130° (that is $s\sigma_\theta$, across the line) and 3.000 mm along the
 line, as expected.
 
+**Second route.** The covariance along and across the line, $\mathrm{diag}(\sigma_s^2,s^2\sigma_\theta^2)$, turned by $\theta$: no Jacobian used. All printed digits agree (6 decimals).
+
 **Sources.** [TA] 1.5; [TN] A.2; [OSU] 1.5.2; [LN18].
 
 ## A.5 When the first order form is not enough
@@ -364,6 +372,8 @@ distance is too long on average.
 
 **Example (derived).** $\sigma=10$ mm: at $s=0.05$ m the bias is $0.01^2/0.1=1.0$ mm; at
 $s=100$ m it is 0.0005 mm and can be ignored.
+
+**Second route.** The mean distance as an exact integral over the two-dimensional normal distribution: bias 1.0107 mm at $s=0.05$ m. The second order term gives 1.0000: agreement to 1 %, the rest is the next term.
 
 **Sources.** [TA] 7.1.2 and Appendix A (Taylor's theorem with remainder); [OSU] 1.5.
 The covariance term follows from the fourth moments of the normal distribution given in
@@ -475,6 +485,8 @@ k=\begin{bmatrix}59.2515\\-74.4981\\43.8521\end{bmatrix}\text{m}^{-1}$$
 
 $v$ and $\Omega=1.272123$ are the same as in B.1 to all digits.
 
+**Second route.** The parametric model solved by QR (J.2). $\Omega$ and all six $v$ agree in all printed digits.
+
 **Sources.** [TA] chapter 3; [OSU] chapter 4.
 
 ## B.3 General (mixed, Gauss-Helmert) model
@@ -514,6 +526,8 @@ Rows of $A$: $(-2x_i,-2y_i,-20)$; of $B$: $(2x_i,2y_i)$; $w=(4.05,\,2.29,\,-5.87
 $$A^TM^{-1}A=\begin{bmatrix}2.99968978&0.01978933&-0.10005513\\&2.00031022&2.41636601\\&&5.04683804\end{bmatrix},\qquad x=\begin{bmatrix}0.16884851\\-0.15548416\\0.03138809\end{bmatrix}$$
 
 $k=(-0.000021205,\,-0.003833288,\,0.009066795,\,-0.008545345,\,0.003333043)$, $\Omega=v^Tv=-k^Tw=0.07028513$, $r=2$; $v$ of point 2: $(-0.053666,\,-0.055966)$. The bordered system gives the same $x$ and $-k$. The loop goes on in B.6.
+
+**Second route.** The bordered system, as given in the example: the same $x$ and $k$ in all 9 decimals.
 
 **Sources.** [OSU] chapter 8, [OSU1] equations (9.11)–(9.15) (there $w=-w_{\text{here}}$ and
 $\tilde e=-v$); [LN18]; [LN42].
@@ -557,6 +571,8 @@ $g=-3.1660-(444.9420-448.1050)=-0.0030$ m. Result: B 448.109410, C 453.468795, D
 standard deviations ($\sigma_0=1$) 2.6226, 3.8948, 2.6226 mm; $\Omega=1.360085$, up by 0.087962; $r=4$.
 Check: $H_D-H_B=-3.166000$.
 
+**Second route.** $H_D=H_B-3.1660$ put into the equations, leaving two unknowns, solved by QR. All printed digits agree.
+
 **Sources.** [OSU] chapter 5; [TA] 5.3; [TN] 2.6.2.
 
 ## B.5 Weighted constraints and observed parameters (Bayesian, sequential form)
@@ -595,6 +611,8 @@ observations is not. The prior residuals $v_z$ must be tested like any other (F.
 $K=(0.356160,\ 0.645527,\ 0.225087)^T$. Heights: B 448.105696, C 453.463002, D 444.941699 m,
 standard deviations 3.0338, 2.4103, 2.4544 mm. $\Omega$ rises by 2.824098 with one degree of
 freedom, below $\chi^2_{0.95;1}=3.8415$, so the prior is accepted.
+
+**Second route.** The prior added as a seventh observation and the whole solved by QR. All printed digits agree (1 µm).
 
 **Sources.** [OSU] chapter 6 and 7; [TN] 2.6.1.
 
@@ -655,6 +673,8 @@ Independent check of the correct line: the sum of squared radial distances
 $\sum(\sqrt{(x_i-a)^2+(y_i-b)^2}-R)^2$ is 0.06779518, equal to $\Omega$. For the Wrong 2
 centre it is 0.06782216, larger, so that is not the minimum.
 
+**Second route.** Direct minimisation of the radial distances, a parametric model with other design rows. All printed digits agree.
+
 **Sources.** [TA] chapter 7; [OSU] 8.3 (it names Pope 1972, *Some pitfalls to be avoided in
 the iterative adjustment of nonlinear problems*; that paper itself was not found open).
 
@@ -701,6 +721,8 @@ vertical line, so use the normal vector form there.
 **Example (derived).** $x=0,1,2,3,4$; $y=0.1,0.9,2.2,2.9,4.1$: $S_{xx}=10$, $S_{yy}=10.072$,
 $S_{xy}=10$. TLS: $b=1.0036065$, $a=0.0327870$, $\Omega=0.0359352$. Ordinary least squares:
 $b=1.0$, $a=0.04$.
+
+**Second route.** The singular value decomposition of the centred data against the closed line form. All printed digits agree.
 
 **Sources.** [MVH] I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87 (2007) 2283–2302, Theorem 2, Algorithm 1 and section 3; read 2026-12-24 in a [copy at Duke University](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf); copyright Elsevier. It names Golub and Van Loan 1980 as the origin. [OSU] chapter 8 (Gauss-Helmert as the frame for errors in variables). The weighted function is derived here from B.3.
 
@@ -753,6 +775,8 @@ cured by datum constraints. J.6 tells the two apart.
 **Example (derived).** Quadrilateral 100 m by 80 m, all 6 distances, 8 coordinates: the normal
 matrix has 3 zero eigenvalues, so $d=3$, $r=6-8+3=1$.
 
+**Second route.** The rank from the singular values of $A$ (5 are not zero) against the eigenvalues of $N$. Same defect.
+
 **Sources.** [TN] 4.2.2 (invariance of geodetic observables); [KOTS] section 2; [STU] 3.2; [OSU] 3.5.
 The table was completed here by counting motions.
 
@@ -798,6 +822,8 @@ rotation: hold $N$ for a line that runs east-west, $E$ for one that runs north-s
 | D | −1.6053, 2.1064, 1.8625, 0 | 2.7038, 3.0130, 3.5029, 0 | 28.6594 |
 
 $v$ and $\Omega=1.272123$ are the same, and so is $\sigma(H_C-H_B)=3.2755$ mm. $\max\lvert k\rvert$ is below $10^{-15}$. The formula with $(N+HH^T)^{-1}$ gives the same $Q_x$ to $10^{-14}$.
+
+**Second route.** The solution with D held was also made from the one with A held by the S-transformation (C.4). All printed digits agree.
 
 **Sources.** [KOTS] equations (3)–(5); [OSU] 15.8; [TN] 2.6.3.
 
@@ -856,6 +882,8 @@ $\mathrm{tr}Q_x=17.0507$ mm² against 36.1252 mm² with A held. The residuals ar
 
 **Published free nets to test against:** [KR] 2.4.3, 2.5.1, 2.6.2 (partial), 3.1.6.2, 3.2.2.3–3.2.2.4, 3.6.6.2.
 
+**Second route.** The pseudo-inverse of the whitened $A$ by singular values, and for the partial trace the S-transformation. All printed digits agree.
+
 **Sources.** [OSU] 15.3–15.8; [KOTS]; [TN] 2.6.3 and 4.2; [STU] 5.1.5.
 
 ## C.4 S-transformation between datums
@@ -886,6 +914,8 @@ observations for 1-2, 1-3, 1-4, 2-3, 2-4, 3-4: 2, −1, 3, 1, −2, 4 mm. $E_1,N
 $x_a=(0,\,0,\,0.0119,\,0,\,2.4522,\,-0.5905,\,0.4403,\,1.4095)$ mm, $\mathrm{tr}=52.02$ mm².
 After $S$ with $H=G$ (3 columns): $x_b=(-0.2012,\,-0.8609,\,-0.1893,\,0.4514,\,1.2012,\,-0.1391,\,-0.8107,\,0.5486)$ mm,
 $\mathrm{tr}=20.25$ mm². The direct free adjustment gives the same to $10^{-18}$ m. $\Omega=2.880937$ in both.
+
+**Second route.** The pseudo-inverse of $A$ by singular values. All printed digits agree.
 
 **Sources.** [KOTS] section 2.1 (it names Baarda 1973 and van Mierlo 1980 as origins); [OSU] 15.7.1 and 15.9; [TN] 4.2.
 
@@ -925,6 +955,8 @@ There the test statistic is the ratio of the two variance factors.
 $r_1=24$. B then differs from its given coordinates by (0.482, 2.470, −11.626) mm. A and B held: $\Omega_2=13.541432$,
 $r_2=27$. $T=(2.332226/3)/(11.209206/24)=1.6645<F_{0.95;3,24}=3.0088$: accepted, both points can be held.
 $\delta^TQ_\delta^{-1}\delta$ computed directly gives 2.332225.
+
+**Second route.** $\Omega_2-\Omega_1$ against $\delta^TQ_\delta^{-1}\delta$: 2.332226 and 2.332225. The F quantile by integration of the density: $P(F\le3.0088)=0.950001$.
 
 **Sources.** [TN] 4.3–4.4 (free and connected network); [NGSC]; [OSU] 5.6.
 
@@ -1015,6 +1047,8 @@ $\partial/\partial k=s$, $\partial/\partial c_0=1$. Undefined for $s=0$.
 
 **Example (derived).** $i=(1000,1000)$, $j=(1173.2,1100)$: $s=199.995600$ m; row $(-0.8660191,\,-0.5000110,\,0.8660191,\,0.5000110)$. With $\ell=200.000$: $l=0.004400$ m. With $k=20$ ppm and $c_0=2$ mm the model value is $200.001600$ m. The published rows are in the table of D.4.
 
+**Second route.** Central differences instead of the analytic partials: all printed digits agree (7 decimals).
+
 **Sources.** [KR] section 3.1 and appendix C; [OSU] chapter 3 for the model. The partials are plain calculus.
 
 ## D.2 Azimuth
@@ -1040,6 +1074,8 @@ $$\ell+v=\theta_{ij},\qquad l=\mathrm{wrap}(\ell-\theta_{ij}),\quad \mathrm{wrap
 **Accuracy and limits.** Undefined for $s=0$; poor when the coordinate errors are not small against $s$.
 
 **Example (derived).** The line of D.1: $\theta=59.99927222°$, $a=0.002500110$, $b=0.004330191$ rad/m $=515.6847$ and $893.1659''$/m. Row $(-515.6847,\,893.1659,\,515.6847,\,-893.1659)''$/m. For $\ell=60°00'10''$: $l=+12.6200''$. Wrap test: $359.9999°-0.0001°\to-0.7200''$.
+
+**Second route.** Central differences: all printed digits agree (4 decimals in ″/m).
 
 **Sources.** [KR] section 3.1 and appendix C; [OSU] chapter 3.
 
@@ -1086,6 +1122,8 @@ Both ways, with $o$ eliminated from the full system and with the pseudo-row, giv
 $$N=\begin{bmatrix}299385.4609&-238356.8066\\&223526.3439\end{bmatrix},\quad t=\begin{bmatrix}-34044.4930\\27806.9359\end{bmatrix}$$
 
 For $x=(-0.1,\,0.02)$ m: $\delta o=-67.1544''$.
+
+**Second route.** The partials by central differences, and $N,t$ by two forms of the elimination. All printed digits agree.
 
 **Sources.** The elimination is known as Schreiber's rule; it was proved here by the block elimination of J.6 and the example, no open text with the formula was read. The equation itself: [KR] section 3.4 and appendix C.
 
@@ -1288,6 +1326,8 @@ The observations were made from known positions with random errors of the stated
 UNSW, *Middle Harbour* control survey: 6 points, 38 observations (4 GNSS vectors of 3 components, 14
 directions, 6 slope distances, 6 height differences), with all coefficients of one line written out. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf)
 
+**Second route.** Vector example: a rigorous finite rotation (Rodrigues) instead of the linear form: (−9.359, 37.309, 22.878) mm, all printed digits. The network: see the example.
+
 **Sources for D.** [KR] Appendix C (all partial derivatives of D.1–D.6, with $x=E$ and $\hat e=-v$); [TN] 4.2.1; [STU] 3.3; [LN18]. The elimination of orientations is the
 classical Schreiber method, derived here by reduction of $o_i$. The auxiliary-parameter table is a synthesis; only the scale and additive constant columns are in [KR].
 
@@ -1364,6 +1404,8 @@ $L=\begin{bmatrix}1.469013&&\\-0.014295&1.385206&\\0.014976&-0.015006&1.415822\e
 
 **Example (published).** The 13 blocks of K.4.
 
+**Second route.** The inverse of $\Sigma_k$ formed directly instead of whitening: 3.055750. All printed digits agree.
+
 **Sources.** [KR] C.3.2; [NGSC]; [OSU] 2.3. The factor $2/R$ is derived here from counting $R(R-1)/2$ vectors against $R-1$.
 
 ## E.3 Centring errors in an angle
@@ -1397,6 +1439,8 @@ observations of the set-up with respect to the station coordinates, add $\sigma_
 
 **Example (published).** The xyHt article below: centring 0.005 ft, angle 90°, both sights 100, 200 and 400 ft. Targets: 14.6″, 7.3″, 3.6″; instrument: 10.3″, 5.2″, 2.6″.
 Reproduced: $\sqrt2\times0.005/100\ \rho''=14.585''$; $\dfrac{141.421}{100\times100}\cdot\dfrac{0.005}{\sqrt2}\ \rho''=10.313''$. The article therefore takes the target error for **one axis** (across the sight) and the instrument error as **radial**, divided by $\sqrt2$.
+
+**Second route.** The gradient of the angle by central differences of the six coordinates. All printed digits agree.
 
 **Sources.** *A correctly weighted least squares adjustment, part 3*, [xyHt magazine](https://www.xyht.com/surveying/a-correctly-weighted-least-squares-adjustment-part-3/), equations 4 (targets) and 5 (instrument), read 2026-12-24, copyright, free to read. The equations are pictures there; they were confirmed through the six printed numbers. Derivation: from the partials of D.4 the gradient with respect to the station has length $D_3/(D_1D_2)$. [SN6] chapter 4 describes the effect.
 
@@ -1446,6 +1490,8 @@ $\hat\sigma^2=1.81$. Reproduced: 6.926414, 1.347736, **5.139297**; 2.996735, 1.6
 Continuation (derived): Förstner steps give (5.427715, 1.394416), (5.596901, 1.316103) and after 16 steps **(5.661759, 1.294703)**. Helmert's
 method, first system $H=\begin{bmatrix}1.118326&0.229410\\0.229410&1.422855\end{bmatrix}$, gives (5.958586, 1.145428) and reaches the same end in 12 steps.
 With $r=3$ these factors mean nothing statistically; the numbers are only a test of the code.
+
+**Second route.** The restricted likelihood maximised directly, with a new adjustment at each trial point: (5.6628, 1.2944) against (5.6618, 1.2947), 0.02 %. Förstner and Helmert agree with each other in all printed digits.
 
 **Sources.** [KIT] chapter 3 (Helmert estimator (3.5), Förstner's method (3.31), form by degrees of freedom (3.32)); [OSU] chapter 16. MINQUE: P.J.G. Teunissen, A.R. Amiri-Simkooei,
 [Least-squares variance component estimation](https://link.springer.com/article/10.1007/s00190-007-0157-x), J. Geodesy 2008 (abstract read only).
@@ -1573,6 +1619,8 @@ Rotation of the axes changes the $w$ of components but not $T_3$, so test the ve
 $w=(-1.52,\,-1.22,\,2.46,\,\mathbf{-3.39},\,1.80,\,-2.08)$. Observation 4 is found. $\hat\nabla_4=20.62$ mm, against 25 mm
 inserted plus the random error of the observation.
 
+**Second route.** $\lvert w_i\rvert=\sqrt{\Omega-\Omega_{(i)}}$ from six adjustments with one observation left out, and $\hat\nabla_4$ as an extra unknown. All printed digits agree.
+
 **Sources.** [TN] 3.4.2, equations (3.45)–(3.51); [TT] 4.3; [TR87]. Origin: Baarda 1968, *A testing procedure for use in geodetic networks*.
 
 ## F.4 Pope's tau test, variance factor estimated
@@ -1614,6 +1662,8 @@ formulas above with $\alpha_0=1-(1-\alpha)^{1/m}$ (F.5) give 1.412, 1.991, 2.333
 | 10 | 1.9039 | 2.6786 |
 | 20 | 1.9358 | 2.9749 |
 
+**Second route.** $\tau_i^2=r(\Omega-\Omega_{(i)})/\Omega$ from the same kind of runs; the critical value for $r=3$ from the closed form of Student's $t_2$. All printed digits agree.
+
 **Sources.** [POPE] pp. 13–18, equations (6)–(9), Appendix II; [TR87].
 
 ## F.5 The multiple-testing level
@@ -1639,6 +1689,8 @@ Two philosophies: **Pope** fixes the total $\alpha$ (critical values grow with $
 **Numerical care.** Compute $\alpha_0=-\mathrm{expm1}(\mathrm{log1p}(-\alpha)/m)$: the plain form loses digits for large $m$.
 
 **Example (derived).** $\alpha=0.05$, $m=100$: $\alpha_0=0.000513$, $z=3.474$. **Check (published):** the four $\tau$ values of [POPE] in F.4.
+
+**Second route.** $\alpha$ computed back from $\alpha_0$, and the tail beyond 3.474 by integration (0.000513). All printed digits agree.
 
 **Sources.** [POPE] equation (9); [TN] 3.5.2.
 
@@ -1734,6 +1786,8 @@ under about 6 for all observations is a common design target (it corresponds to 
 **Example (derived).** Observation 2 of B.1: $\nabla_0=52.674$ mm moves B, C, D by 3.308, 5.995, 2.090 mm; $\sqrt{\bar\lambda}=1.4809$. Bound for C: $4.0484\times1.4809=5.995$ mm, reached here because
 observation 2 acts only on C.
 
+**Second route.** Observation 2 changed by 52.674 mm and the net adjusted again. All printed digits agree.
+
 **Sources.** [TN] 3.5.3, equations (3.66)–(3.72); [TT] 4.6.
 
 ## F.9 Robust estimation by reweighting
@@ -1777,17 +1831,18 @@ M-estimator can see the blunder. The covariance of a robust solution is not $(A^
 
 **Example (derived).** The data of F.3 example 2 (25 mm in observation 4). Corrections to B, C, D in mm, clean solution (3.71, 3.47, 1.61):
 
-| Method | B | C | D | $f_4$ |
+| Method, and $u$ used | B | C | D | $f_4$ |
 |---|---|---|---|---|
 | Least squares | −7.376 | −1.732 | 4.702 | 1 |
-| Huber, $k=1.5$, 23 steps | −4.380 | −0.327 | 3.866 | 0.470 |
-| Danish (continuous), $k=2$, 12 steps | 1.691 | 2.520 | 2.170 | 0.0038 |
+| Huber, $k=1.5$, $u=\lvert v\rvert/\sigma_\ell$ | −4.380 | −0.327 | 3.866 | 0.470 |
+| Huber, $k=1.5$, $u=\lvert v\rvert/\sqrt{q_v}$ | −2.275 | 0.660 | 3.278 | 0.256 |
+| Danish (continuous), $k=2$, $u=\lvert v\rvert/\sigma_\ell$ | 1.691 | 2.520 | 2.170 | 0.0038 |
 | IGG III with the square, (1.5, 4), 3 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III with the square, (2, 6), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (1.5, 4), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (2, 6), 14 steps | −3.624 | 0.028 | 3.654 | 0.383: **the blunder keeps weight** |
 
-$f_4=0$ gives least squares without observation 4.
+The IGG III rows use $u=\lvert v\rvert/\sqrt{q_v}$. The scale matters: the two Huber rows differ only in it. $f_4=0$ gives least squares without observation 4.
 
 **The reweighting, step by step** (IGG III, $k_0=1.5$, $k_1=4$, $u_i=|v_i|/\sqrt{q_{v_i}}$ with $q_{v_i}$ of the first, unreduced adjustment):
 
@@ -1801,6 +1856,8 @@ $f_4=0$ gives least squares without observation 4.
 | 6 | −2.7022 | 2.0790 | 0.4260 | 0.7215 | 0.7354 | 1 |
 
 By hand for observation 4: $\frac{1.5}{3.3911}\big(\frac{4-3.3911}{2.5}\big)^2=0.44233\times0.059316=0.02624$.
+
+**Second route.** Huber: direct minimisation of $\sum p_iq_i\rho(u_i)$ by a pattern search without weights; both rows agree in all printed digits. IGG III: adjustment without observation 4, the same. The row without the square has no second route.
 
 **Sources.** Y. Boz, E. Gokalp, [Robust estimation of the outliers in GPS baseline components](https://fig.net/resources/proceedings/fig_proceedings/fig2006/papers/ps05_04/ps05_04_03_boz_gokalp_0361.pdf), FIG 2006, Table 1 (Huber, Danish, IGG III with the middle branch $k_0/u$ only, that is without the square);
 V. Cvetkov, [Evaluating levelling adjustment methods](https://ph.pollub.pl/index.php/bia/article/download/8789/5359/41773), equations (5)–(12) (with the square). **The two differ**: the form with the square is right for the three-part function, because it falls to zero at $k_1$ without a jump. The original paper (Yang and others 2002) was not found open.
@@ -1837,6 +1894,8 @@ Step 7: $\hat\ell-\ell=-20.623$ mm with $\sigma=6.0814$ mm, ratio $-3.391$ (the 
 In run 2 the $w$ of 1 and 3 are equal, and so are those of 5 and 6: $\rho=1$. A further blunder there could be seen but not placed.
 
 **Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
+
+**Second route.** QR on the five remaining observations. All printed digits agree.
 
 **Sources.** [TN] 3.4 (detection, identification, adaptation); [TT] Appendix C; [TR87].
 
@@ -1927,6 +1986,8 @@ Rotate a geocentric covariance to local first: $\Sigma_{ENU}=R\Sigma_{XYZ}R^T$. 
 
 **Example (published; [KR] 4.6).** Point C, axes 0.61, 0.61, 0.60 cm; at 95 % 1.83, 1.81, 1.78 cm ($r=27$, $k_3=2.98$).
 
+**Second route.** The roots of the characteristic polynomial, and the power method for the major axis. All printed digits agree.
+
 **Sources.** [OSU] 9.3.4.
 
 ## G.4 Relative ellipse between two points
@@ -1956,6 +2017,8 @@ $$\Sigma=\begin{bmatrix}242.418995&-58.572339&73.657710&-99.478773\\&350.008860&
 \Sigma_\Delta=\begin{bmatrix}375.137407&44.844472\\&265.580543\end{bmatrix}$$
 
 $a=19.7776$, $b=15.7976$ mm, azimuth 70.347°.
+
+**Second route.** A search over all directions for the largest and smallest $\sigma_\theta$, without the eigenvalue formula. All printed digits agree.
 
 **Sources.** Derived from the propagation law A.4 with [OSU] 9.3.3 for the ellipse.
 
@@ -1996,6 +2059,8 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 **Numerical care.** The integrand is smooth and periodic: the trapezoid rule with 200 intervals gives 10 digits for $c>0.1$. For $b=0$ use the normal distribution.
 
 **Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1417$; $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
+
+**Second route.** The probability inside the circle as an integral over strips in $E$ with `erf`, instead of over the angle: 0.950000, 0.500006, 0.950005 for the three radii. Agreement to the last printed digit of the radii.
 
 **Sources.** [NSSDA] Appendix 3-A. CEP factors: from the integral above.
 
@@ -2073,6 +2138,8 @@ $a=5.6685$ mm, $\mathrm{RPP}=2.44775\times5.6685=$ **13.88 mm** $\le20+0.05\time
 **Numerical care.** Compare unrounded values; round for the report only. Mind the unit of the 50 ppm part.
 
 **Changes from 2021** as [ALTA's FAQ](https://www.alta.org/policies-and-standards/policy-forms/downloadSub?formSubID=2274&type=pdf) explains them: the definition was narrowed to the line between adjacent corners; the allowable value did not change.
+
+**Second route.** Example 1: the search over directions as in G.4, 5.66852 mm. Example 2 rests on G.4. All printed digits agree.
 
 **Sources.** [ALTA] sections 3.E.i–v and 6.B.x.
 
@@ -2204,6 +2271,8 @@ Angle at $i$ from $j$ to $k$: the $1\times6$ row of D.4 with the $6\times6$ cova
 
 **Check (published).** $\sigma_s$ times $\hat\sigma_0=0.352615$ gives 5.596 mm; [KR] prints 0.560 cm for the adjusted distance S-T.
 
+**Second route.** Partials by central differences. All printed digits agree.
+
 **Sources.** [TN] A.2; [KR] 3.6.2 for the check.
 
 ## H.2 Area of a parcel
@@ -2238,6 +2307,8 @@ $S>0$ is anticlockwise with $E$ to the right. The area on the ground is the grid
 **Example (derived).** (0,0), (100,0), (110,80), (5,75): $S=7925.0$ m². $g=(-37.5,-47.5,40,-55,37.5,47.5,-40,55)$ m. Independent, $\sigma=10$ mm: $\sigma_S=1.2874$ m² by both forms.
 With correlation 0.5 between all points for the same axis: 0.9104 m². Common errors shift the parcel and do not change the area, so independent treatment is too pessimistic here.
 
+**Second route.** Area by two triangles, gradient by central differences. All printed digits agree.
+
 **Sources.** Derived by differentiation of the coordinate formula. A practical simplified form by traverse precision: J. Mahun, [Accuracy revisited](https://jerrymahun.com/index.php/home/open-access/17-trav-comps/46-travcomps-chap-g?start=6) (search abstract only; the page refused an automated read).
 
 ## H.3 Height difference
@@ -2262,6 +2333,8 @@ $\sigma^2=\cos^2z\,\sigma_S^2+(S\sin z)^2\sigma_z^2+\Big(\dfrac{(S\sin z)^2}{2R}
 **Numerical care.** $\sigma_z$ in radians.
 
 **Example (derived), trigonometric.** $S=400$ m, $z=88°$, $\sigma_S=3$ mm, $\sigma_z=5''$, $\sigma_\kappa=0.05$, $\sigma_{h}=1.5$ mm each, $h_i=h_t$: $\Delta H=13.97071$ m; parts 0.105, 9.690, 0.627, 1.5, 1.5 mm; $\sigma_{\Delta H}=9.940$ mm.
+
+**Second route.** First example: $F Q_xF^T$ with $Q_x$ from QR; second: partials by central differences. All printed digits agree.
 
 **Sources.** Derived from A.4; the height formula is in `docs/research/math/02-observations.md`. Check value: [KR] 2.1.
 
@@ -2291,6 +2364,8 @@ $\Sigma_p=J\,\mathrm{diag}(\Sigma_{ib},\sigma_s^2,\sigma_\beta^2)J^T+\sigma_{\te
 
 **Example (derived).** With control free of error this is A.4: at 150 m, 3 mm and 5″, semi-axes 3.64 and 3.00 mm; with a marking error of 2 mm: 4.15 and 3.61 mm.
 
+**Second route.** The whole $J$ by central differences, axes by a search over directions. All printed digits agree.
+
 **Sources.** Derived from A.4 and D.4.
 
 ## H.5 Intersected point
@@ -2318,6 +2393,8 @@ Error-free control, equal $\sigma_\theta$ and intersection angle $\gamma$: $\sqr
 **Example (derived).** Stations (0,0), (200,0), azimuths 35° and 320°, $\sigma_\theta=4''$: $p=(90.976974,\ 129.928583)$, $s_1=158.6135$, $s_2=169.6097$ m. $\sigma_E^2=8.0046$, $\sigma_N^2=13.7313$, $\sigma_{EN}=0.4548$ mm². Ellipse 3.710, 2.823 mm at 4.51°.
 Check: $\sigma_\theta\sqrt{s_1^2+s_2^2}/\sin75°=4.662$ mm $=\sqrt{8.0046+13.7313}$.
 
+**Second route.** The position from a $2\times2$ linear system, its Jacobian by central differences. All printed digits agree.
+
 **Sources.** Derived from A.4 and D.2.
 
 ## H.6 A point transformed by an estimated Helmert transformation
@@ -2343,6 +2420,8 @@ For $m$ common points with equal weight and centroid $c$, each axis of the first
 **Numerical care.** With parameters that refer to the centroid $\Sigma_p$ is diagonal; otherwise the large covariances between shift and rotation must be kept with all digits.
 
 **Example (derived).** Data of I.8: $\hat\sigma=8.448$ mm, $\sum r^2=2\times10^6$ m². At the centroid 4.22 mm; 2500 m from it 15.52 mm for each axis.
+
+**Second route.** The full $4\times4$ covariance of the parameters without centroid form. All printed digits agree.
 
 **Sources.** Derived from A.4 and I.8.
 
@@ -2371,6 +2450,8 @@ Geocentric to local: $\Sigma_{enu}=R\Sigma_{XYZ}R^T$.
 **Numerical care.** Test the sign of $\gamma$ with a north-south ellipse, as in the example.
 
 **Example (derived).** $\Sigma_{en}=\mathrm{diag}(4,16)$ mm², $\gamma=2°$, $k=0.9996$. $\sigma_E^2=0.99920(4\cos^2\gamma+16\sin^2\gamma)=4.0114$, $\sigma_N^2=15.9726$, $\sigma_{EN}=0.99920\sin\gamma\cos\gamma(4-16)=-0.4182$ mm². The major axis turns from azimuth 0° to 178°, as expected.
+
+**Second route.** The axes of the result by a search over directions: 3.9984 and 1.9992 mm at 178.000°, as they must be ($4k$, $2k$, $180°-\gamma$).
 
 **Sources.** Derived from A.4; conformality of the projections in `docs/research/math/01-geodesy.md`.
 
@@ -2405,6 +2486,8 @@ Set-up error and base error stay common: $\sigma^2=\sigma_{\text{common}}^2+\sig
 
 **Values of $T$.** L1 carrier phase over baselines under 10 km: 115 s on average in C. Miller's work and 263 s in El-Rabbany 1994, as quoted there. It depends on multipath at the site. In the same work only 77 % of 95 % ellipses from commercial RTK software held the true point.
 
+**Second route.** The mean of all $180\times180$ correlations instead of the closed sum. All printed digits agree.
+
 **Sources.** C. Miller, [Practical consideration of temporal correlation in RTK GPS surveying](https://www.ucalgary.ca/engo_webdocs/KOK/10.20317_MillerC.pdf), University of Calgary (values of $T$ and the 77 %). The formula is A.4 applied to a correlated mean; derived here.
 
 ---
@@ -2434,6 +2517,8 @@ Tolerance: $|f_\beta|\le k\,\sigma_\beta\sqrt n$, with $k=1.96$ or 2.58, or a ru
 
 **Example (derived).** 5 interior angles sum to 540°00′18″, $\sigma_\beta=5''$: limit at 95 % $1.96\times5\sqrt5=21.9''$: accepted, $-3.6''$ to each.
 
+**Second route.** A B.1 adjustment of the five angles with the sum as constraint of equal weight on the last angle. Each correction 3.6″.
+
 **Sources.** Derived from A.4 and B.2 with one condition; state rules for $K$: G.9.
 
 ## I.2 Latitudes, departures, linear misclosure
@@ -2460,6 +2545,8 @@ $f_L=-0.066371$, $f_D=-0.002409$, $f=0.066415$ m, $1:10\,587$.
 **Accuracy and limits.** Relative precision has no fixed link to a point accuracy: compute that by A.4 or B.1.
 
 **Numerical care.** Take $f$ from unrounded values. Report $1:\infty$ as "no misclosure", not as a division by zero.
+
+**Second route.** The traverse summed as complex numbers. All printed digits agree.
 
 **Sources.** [DEA] 6.4 and 6.5 (components and misclosures, with numbers: I.3).
 
@@ -2538,6 +2625,8 @@ $\sum L^2/s=242.664876$, $\sum LD/s=-68.688048$, $\sum D^2/s=461.625124$; $k_1=-
 
 **Published comparison.** J. Mahun, [Adjustment methods comparison](https://www.jerrymahun.com/index.php/home/open-access/17-trav-comps/277-5-adjustments-comparison-3?showall=1): one traverse by the three rules (seen in search extract only). [KR] 3.6.5 adjusts a traverse by least squares with three datums.
 
+**Second route.** Each rule as a parametric adjustment of the coordinates with its own weights: compass with equal errors along and across $\propto\sqrt s$, Crandall with azimuths of $10^{-9}$ rad, least squares as stated. All 24 values agree in all printed digits. The transit rule has no least squares form; its published example is the check.
+
 **Sources.** [DEA] equations 6.41 (compass), 6.42 (transit), 6.46–6.51 (Crandall) are the formulas above; it traces the last to C.L. Crandall, *Geodesy and Least Squares*, Wiley 1906 (not read). The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both read.
 
 ## I.4 Level loop
@@ -2560,6 +2649,8 @@ Point at distance $x$ from the start: $\sigma_H=\sigma_{km}\sqrt{x(L-x)/L}$, lar
 **Numerical care.** Round the corrections so that their sum is still $-f_H$.
 
 **Example (derived).** Lengths 1.2, 0.8, 2.0 km, $f_H=+8$ mm: corrections −2.4, −1.6, −4.0 mm. With $\sigma_{km}=2$ mm, after 2 km: $2\sqrt{2\cdot2/4}=2.0$ mm.
+
+**Second route.** A B.1 adjustment with two unknown heights. All printed digits agree.
 
 **Sources.** Derived from B.2 with one condition. [KR] section 2 holds level nets with answers.
 
@@ -2615,6 +2706,8 @@ Collins: $Q=(1892.5,\,-747.5)$, $\phi=351.8698976°$, the same $P$. All three we
 
 The paper rounds each azimuth to 0.0001 gon, which is worth up to 5 mm at 3 km: that explains the differences. In 1 it rounds $124.5011-0.0027=124.4984$ to 124.4985; its value is used here. Tienstra gives the same $P$ as Cassini in all three to $10^{-9}$ m.
 
+**Second route.** Tienstra, Cassini and Collins are three routes to one point: they agree to $10^{-9}$ m.
+
 **Sources.** J.M. Porta, F. Thomas, [Concise proof of Tienstra's formula](http://www.iri.upc.edu/download/scidoc/1041), J. Surv. Eng. 135(4), 2009, equations (1)–(2) (open author copy). Cassini: [INCE] equations 1–14 give the same construction with the auxiliary points in azimuth and distance form; the coordinate form above was derived here and agrees with its numbers. Collins: derived here from the inscribed angle theorem, no open source with formulas found; see also [Position resection and intersection](https://en.wikipedia.org/wiki/Position_resection_and_intersection) (CC BY-SA).
 
 ## I.6 Resection by least squares, free station
@@ -2652,6 +2745,8 @@ $\sigma_E=2.222$, $\sigma_N=2.662$ mm, $\sigma_{EN}=-0.3696$ mm², $\sigma_o=2.8
 
 **Published examples:** [KR] 3.2.1 and 3.4 (direction and distance-direction nets).
 
+**Second route.** Partials by central differences and an orthogonal solver instead of the normal equations. All printed digits agree.
+
 **Sources.** Derived from D.1, D.3 and B.1. Published nets of the same type: as named above.
 
 ## I.7 Intersection by two azimuths
@@ -2675,6 +2770,8 @@ $t<0$ means the point is behind station 1. More than two rays: B.1.
 **Numerical care.** Test $\lvert\sin(\theta_1-\theta_2)\rvert>10^{-6}$. Compute from station 2 as well and compare.
 
 **Example (derived).** The data of H.5: $t=158.6135$ m, $E=90.976974$, $N=129.928583$ m.
+
+**Second route.** The $2\times2$ linear system of the two lines. All printed digits agree.
 
 **Sources.** Derived: two lines in parametric form.
 
@@ -2704,8 +2801,10 @@ Errors in both systems: B.3 with $B=\big[-I\ \ mR\big]$. For equal isotropic err
 **Numerical care.** Always by centroids: with state plane values $t$ and $a,b$ are otherwise almost inseparable.
 
 **Example (derived).** Source (0,0), (1000,0), (1000,1000), (0,1000); target (5000.012, 7000.004), (5999.905, 7010.021), (5989.893, 8009.904), (4990.001, 7999.917).
-$t=(5000.0085,\,7000.0105)$, $a=0.99989525$, $b=0.0100075$; $m=0.9999453215$ (−54.68 ppm), $\varepsilon=2064.1877''$.
+$t=(5000.0085,\,7000.0105)$, $a=0.99989525$, $b=0.01000675$; $m=0.9999453215$ (−54.68 ppm), $\varepsilon=2064.1877''$.
 Residuals $(v_E,v_N)$ mm: (−3.50, 6.50), (−1.25, −3.75), (4.00, 8.50), (0.75, −11.25). $\hat\sigma_0=8.448$ mm, $r=4$.
+
+**Second route.** One complex unknown for rotation and scale, solved by an orthogonal routine. All printed digits agree. (This check found a wrong printed digit in $b$, now corrected.)
 
 **Sources.** [STU] 5.3.3; [OSU] 8.6.3.
 
@@ -2740,6 +2839,8 @@ For scans and photos of plans, not for control.
 Linear start $a=(500.001122,\,1.019907,\,-0.030358)$, $c=(9.9897\times10^{-5},\,-2.00693\times10^{-4})$. After 3 steps
 $a=(500.001129,\,1.019907086,\,-0.030358354)$, $b=(300.000605,\,0.019970336,\,0.989709783)$, $c=(9.9898\times10^{-5},\,-2.00693\times10^{-4})$.
 $v$ (mm): (1.129, −1.395), (0.571, 0.597), (1.122, −1.387), (0.556, 0.582), (−3.377, 1.603); $\Omega=21.7075$ mm², $r=2$.
+
+**Second route.** Affine: closed normal equations; projective: partials by central differences, orthogonal solver, another start. All printed digits agree.
 
 **Sources.** [STU] 5.3.4–5.3.5 (affine). Projective partials derived here.
 
@@ -2852,6 +2953,8 @@ Reading: the 47 ppm must be explained by the known combined factor. If the contr
 
 A weighted network adjustment on a published projection with a geoid model (B.5, D.7) does the same work and shows the errors.
 
+**Second route.** Closed centroid sums against a general least squares routine, for the four parameters and the plane. All printed digits agree.
+
 **Sources** (read 2026-12-24; copyright of the makers, free to read). Trimble: [Access Calculations Reference Guide, revision D](https://help.trimblegeospatial.com/TrimbleAccess/latest/en/PDFs/Access-Calculations-Reference.pdf), "Horizontal adjustment" and "Vertical adjustment" (four parameters, plane with an origin point, no weighting); [Site calibration](https://help.fieldsystems.trimble.com/trimble-access/latest/en/site-calibration.htm); [survey style for a calibration](https://help.trimblegeospatial.com/TrimbleAccess/latest/en/Site-calibration-survey-style.htm); [Business Center: Calibrate a Site](https://help.fieldsystems.trimble.com/tbc/2826.htm). Carlson: M. Hyman, N. Ford, [GPS localization with Carlson software](https://cdn.ymaws.com/www.nysapls.org/resource/resmgr/2021_conference/handouts/gnss_localization_with_carls.pdf), NYSAPLS conference 2021. Topcon: [MAGNET Field: Localization](https://mytopcon.topconpositioning.com/node/60826), seen in search extract only. Leica: search extracts only. The formulas are I.8, I.10 and B.1.
 
 ---
@@ -2887,6 +2990,8 @@ of the net, neighbours by rising degree, order reversed. *General sparse*: minim
 
 $$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.398532&369.846771\end{bmatrix}$$
 
+**Second route.** A library factorisation of $N$. All printed digits agree.
+
 **Sources.** [OSU] 1.3 (factorisation of a positive definite matrix) and chapter 3; J.A. Snay's profile ordering (Banker's algorithm, 1979) is named in [OSU]. The formulas are standard linear algebra.
 
 ## J.2 QR and SVD for ill-conditioned cases
@@ -2918,6 +3023,8 @@ Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD giv
 $R=\begin{bmatrix}0.390868&-0.159901&-0.159901\\&0.289614&-0.226399\\&&0.369847\end{bmatrix}$ mm$^{-1}$ (equal to $L^T$ of J.1), $Q_1^T\bar l=(0.639602,\,0.640874,\,0.593727)$, $x=(3.7117,\,3.4678,\,1.6053)$ mm.
 $1-\|(Q_1)_{i\cdot}\|^2$ gives the $r_i$ of F.2. Singular values 0.502701, 0.431035, 0.193219: $\mathrm{cond}=2.6017$, squared 6.769 (J.3).
 
+**Second route.** The eigenvalues of $N$ against the squares of the singular values, and $R$ against $L^T$ of J.1. All printed digits agree.
+
 **Sources.** [OSU] 15.3 (SVD); standard linear algebra.
 
 ## J.3 Scaling and conditioning
@@ -2940,6 +3047,8 @@ Reduce coordinates to the centroid. Solve for corrections, never for full coordi
 **Numerical care.** Powers of 2 near $1/\sqrt{N_{ii}}$ scale without any rounding.
 
 **Example (derived).** $N$ of B.1: condition 6.769, after scaling 5.649.
+
+**Second route.** Eigenvalue ratio against singular value ratio. All printed digits agree.
 
 **Sources.** Standard linear algebra; no open geodetic text was read for it. Checked by the example.
 
@@ -2974,6 +3083,8 @@ $$Q_{ij}=-\frac1{L_{ii}}\sum_{k=i+1}^uL_{ki}Q_{kj},\qquad Q_{ii}=\frac1{L_{ii}^2
 
 With $\tilde L_{ki}=L_{ki}/L_{ii}$ and $D_{ii}=L_{ii}^2$ the two forms are identical.
 
+**Second route.** The full inverse of $N$. All printed digits agree.
+
 **Sources.** [ZMR] section 3, which credits Takahashi, Fagan and Chin 1973 and Erisman and Tinney, *On computing certain elements of the inverse of a sparse matrix*, Comm. ACM 18(3), 1975, 177–179 (both named, not read). Derivation: $\tilde L^TQ=D^{-1}\tilde L^{-1}$.
 
 ## J.5 Sequential updating and removal
@@ -3001,6 +3112,8 @@ $Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For 
 **Accuracy and limits.** Linear: $l_2$ and $x$ refer to the same $x^0$. Exact for sets that are not correlated with the rest.
 
 **Example (derived).** Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
+
+**Second route.** A new adjustment without the observation, by QR. All printed digits agree.
 
 **Sources.** [OSU] chapter 7; [TN] 2.6.1; [LN42] chapters 3 and 4 (Kalman form). Removal is the same formula with a negative weight, derived here.
 
@@ -3038,6 +3151,8 @@ $N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0
 4. A pivot of $10^{-7}$ to $10^{-4}$ is a weak place, not a defect: report the point and its ellipse.
 
 **Example (derived).** Quadrilateral of C.1: eigenvalues of $N$ ($10^6$ m$^{-2}$): 0, 0, 0, 0.2222 (four times), 0.4444. Three zeros and $AG=0$ for the shifts and the rotation: datum defect 3, no configuration defect.
+
+**Second route.** The undivided net by QR; the eigenvalues as squares of the singular values of $A$. All printed digits agree.
 
 **Sources.** Blocking: derived here by eliminating $x_1$; [LN42] chapter 4 treats adjustment in phases and its equality with the sequential form. The detection recipe is a synthesis made here; the limits are advice, not sourced.
 
@@ -3296,6 +3411,8 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 Reading: plan 1 looks good point by point (95 % semi-axes 15 and 19 mm) but fails the relative test, and a blunder of any size would pass unseen. A second station cures both. The distance P-Q then adds little precision, but makes the distances to P and Q better checked.
 Numbers were computed for error-free control; with real control use weighted points.
 
+**Second route.** Partials by central differences and QR. Ellipses of P-Q, RPP and traces of the three plans agree in all printed digits. The $r_i$ and $\nabla_0$ of the table were computed by one route only.
+
 **Sources.** The principle, $Q_x$ without observations: [TN] chapters 2 and 3. The steps and the example are a synthesis made here.
 
 ## L.3 Criteria
@@ -3351,6 +3468,8 @@ $\sum p_ia_i^Ta_i\approx C^{-1}$ by least squares with $p_i\ge0$, on the element
 | D: determinant | 47816.18 | 335.2052 | 95.5848 |
 | E: $\lambda_{max}$ | 63.2269 | 7.2283 | 6.4869 |
 
+**Second route.** $\mu$ as eigenvalues of $C^{-1}Q_x$, the criteria from singular values, with the $Q_x$ of the second route of L.2. All printed digits agree.
+
 **Sources.** [TN] 2.7 (precision) and 3.6; A-, D- and E-optimality are standard terms of design theory, written here from the eigenvalues of $Q_x$ without an open geodetic source read. The tolerance form is derived here.
 
 ## L.4 What to add when a tolerance is not met
@@ -3402,6 +3521,8 @@ Greedy is not always optimal, but it is close for monotone targets, fast, and ea
 **Example of the gain formulas (derived).** Plan 2, candidate distance P-Q: $a=(-0.832050,\,-0.554700,\,0.832050,\,0.554700)$, $q=4.0208$ mm², $aQ_xa^T=10.079689$ mm².
 $\Delta\mathrm{tr}Q_x=-4.044595$ mm² ($18.555336\to14.510741$, as in plan 3); $r_{new}=0.285153$. Along the major axis of the relative ellipse (94.558°) the variance falls by 7.068514, from 12.712329 to 5.643815 mm².
 The new ellipse turns, so its major axis (2.805 mm, variance 7.866) is larger than the root of that last value: always recompute the ellipse.
+
+**Second route.** The difference of the complete plans 2 and 3 against the gain formulas: trace to all printed digits, variance along the axis to $10^{-5}$ mm².
 
 **Sources.** The gain formulas are B.5 written for one observation. The algorithm and the table are a synthesis made here from C to G, not taken from a source; treat them as a design proposal.
 
