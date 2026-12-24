@@ -1,0 +1,81 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "RINEX 3.05 epoch, and three header lines that gLAB writes beside their columns",
+  "operation": "read-observations",
+  "reference": {
+    "document": "docs/research/formats/02-gnss.md",
+    "entry": "RINEX 3, Annotated excerpts",
+    "example": "obs3.05gage.19o"
+  },
+  "kind": "published",
+  "source": "obs3.05gage.19o in the test data of georinex, https://github.com/geospace-code/georinex, MIT licence",
+  "inputs": {
+    "satellite": "G12",
+    "codes": [
+      "C1C",
+      "C1W",
+      "C2W",
+      "C2X"
+    ],
+    "lines": [
+      "     3.05           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE",
+      "         0.9030         0.0000         0.0000               ANTENNA: DELTA H/E/N",
+      "G   20 C1C C1W C2W C2X C5X D1C D1W D2W D2X D5X L1C L1W L2W  SYS / # / OBS TYPES",
+      "       L2X L5X S1C S1W S2W S2X S5X                          SYS / # / OBS TYPES",
+      "  2019     7    19     0     0     0.0000000     GPS        TIME OF FIRST OBS",
+      "  4 R01  1R09 -2R15  0R26 -5                                GLONASS SLOT / FRQ #",
+      "                                                            END OF HEADER",
+      "> 2019 07 19 00 04 30.0000000  0  1      -0.000283148424",
+      "G12  23511770.470 9                  23511767.770 9  23511766.210 9"
+    ]
+  },
+  "expected": {
+    "epoch": "2019-07-19T00:04:30",
+    "scale": "GPS",
+    "clock_offset_s": -0.000283148424,
+    "C1C": 23511770.47,
+    "C1C_strength": 9,
+    "C1W": "absent",
+    "C2W": 23511767.77,
+    "C2X": 23511766.21,
+    "antenna_height_m": 0.903,
+    "glonass_channels": "1:1 9:-2 15:0 26:-5",
+    "repairs": "wide-antenna-fields shifted-header-time narrow-glonass-slots"
+  },
+  "tolerance": {
+    "epoch": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "scale": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "clock_offset_s": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "C1C": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "C1C_strength": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "C1W": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "C2W": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "C2X": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "antenna_height_m": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "glonass_channels": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    },
+    "repairs": {
+      "why": "the document prints the number of the file; a reader must not change a digit"
+    }
+  },
+  "notes": "The document prints 1 of the 10 satellites; the count of the epoch line is changed from 10 to 1. The satellite line is cut after four fields, as in the document."
+}

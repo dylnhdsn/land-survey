@@ -57,6 +57,12 @@ Errors of the command line itself, beside those of the libraries:
 | `version` | name and version of the program, source and expiry of its leap second table | nothing |
 | `help` | all commands with their fields and allowed values, as JSON | nothing |
 | `convert` | converts one angle, length or epoch | nothing |
+| `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
+| `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
+| `rinex ephemeris` | reads the broadcast messages of one satellite from a RINEX navigation file | nothing |
+| `sp3 satellite` | reads the positions and clocks of one satellite from an SP3 file | nothing |
+| `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
+| `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
 
 ### convert
 
@@ -65,6 +71,21 @@ Errors of the command line itself, beside those of the libraries:
 | `length` | `value`, `from`, `to`: names of units such as `metre`, `foot-us-survey`, `vara-texas-international` |
 | `angle` | `value`, `from`, `to`: `radian`, `degree`, `gon`, `mil-6400`, `arc-second`, `milliarc-second`, `dms`, `packed-dms`, `bearing`. `decimals`: digits after the second in `dms`, `packed-dms` and `bearing`, 0 to 9, default 4. `direction`: needed when one side is a bearing; zero and sense of the other side: `north-clockwise`, `south-clockwise`, `north-anticlockwise`, `east-anticlockwise` |
 | `epoch` | `value`, `from`, `to`: `UTC`, `TAI`, `TT`, `GPS`, `Galileo`, `BeiDou`, `QZSS`, `NavIC`, `GLONASS`. The value is `2026-12-24T12:00:00`, or `week:second` such as `2450:388818` for a scale that counts weeks |
+
+### Commands for GNSS files
+
+All six take `path`, or `text` with the content of the file, and `time_scale` for a file that does not state its own clearly. gzip and Hatanaka compression are undone. Answers name the file without its folders.
+
+| Command | More fields |
+|---|---|
+| `gnss-file summary` | none. `report` lists problems, repairs and warnings with line, column and next step: the first 50 of each, and the count of all |
+| `rinex epoch` | `epoch`: as the file writes it, in its own scale; `satellite`: optional |
+| `rinex ephemeris` | `satellite`. Blank fields are left out of `values` |
+| `sp3 satellite` | `satellite`. A missing position or clock is `null` |
+| `rinex-clock values` | `name`: satellite or station |
+| `antex antenna` | `antenna`, `radome`, `serial` (optional); for the correction in one direction `system`, `band`, `zenith_degrees`, `azimuth_degrees` |
+
+Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 
 ## Adding a command
 

@@ -149,6 +149,28 @@ pub struct Orbit {
 }
 
 impl Orbit {
+    /// All elements with their names, for programs that show them.
+    #[must_use]
+    pub fn fields(&self) -> Vec<(&'static str, Field)> {
+        vec![
+            ("sqrt_a", Some(self.sqrt_a)),
+            ("eccentricity", Some(self.eccentricity)),
+            ("m0_rad", Some(self.m0_rad)),
+            ("delta_n_rad_per_s", Some(self.delta_n_rad_per_s)),
+            ("omega_rad", Some(self.omega_rad)),
+            ("omega0_rad", Some(self.omega0_rad)),
+            ("omega_dot_rad_per_s", Some(self.omega_dot_rad_per_s)),
+            ("i0_rad", Some(self.i0_rad)),
+            ("i_dot_rad_per_s", Some(self.i_dot_rad_per_s)),
+            ("cuc_rad", Some(self.cuc_rad)),
+            ("cus_rad", Some(self.cus_rad)),
+            ("crc_m", Some(self.crc_m)),
+            ("crs_m", Some(self.crs_m)),
+            ("cic_rad", Some(self.cic_rad)),
+            ("cis_rad", Some(self.cis_rad)),
+        ]
+    }
+
     fn read(grid: &Grid) -> Option<Self> {
         Some(Self {
             crs_m: grid.get(1, 2)?,
