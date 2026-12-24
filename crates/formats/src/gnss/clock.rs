@@ -256,7 +256,9 @@ impl Parts {
                 }
                 match name {
                     Some(name) => self.stations.push(ClockStation { name, identifier, position_m }),
-                    None => report.problem(ProblemKind::MissingValue, line.place(1), "the name of the station"),
+                    None => {
+                        report.problem(ProblemKind::MissingValue, line.place(1), "the name of the station")
+                    }
                 }
             }
             "# OF SOLN SATS" => self.satellite_count = report.keep(line.integer(1, 6)),
@@ -304,7 +306,8 @@ impl Parts {
 
     /// TAI minus UTC from the leap second records.
     fn tai_minus_utc(&self, report: &mut Report) -> Option<i64> {
-        let first = self.leap_seconds.map(|f| if f.value > 25 { f.value } else { f.value.saturating_add(19) });
+        let first =
+            self.leap_seconds.map(|f| if f.value > 25 { f.value } else { f.value.saturating_add(19) });
         let second = self.gnss_leap_seconds.map(|f| f.value.saturating_add(19));
         if let (Some(a), Some(b), Some(found)) = (first, second, self.gnss_leap_seconds)
             && a != b
@@ -343,17 +346,27 @@ fn record(
         let written = civil(date.ok_or("no date")?, line.columns(26 + s, 34 + s), Interval::ZERO)?;
         stamp(written, header.time_scale.value, options.leap_seconds, line.place(9 + s))
     });
-    let time = time.map_err(|why| report.problem(ProblemKind::ImpossibleTime, line.place(9 + s), why)).ok()?;
+    let time =
+        time.map_err(|why| report.problem(ProblemKind::ImpossibleTime, line.place(9 + s), why)).ok()?;
     let count = report.keep(line.integer(36 + s, 37 + s)).map(|found| found.value);
     let Some(count @ 1..=6) = count else {
-        report.problem(ProblemKind::UnreadableField, line.place(36 + s), "the number of values must be 1 to 6");
+        report.problem(
+            ProblemKind::UnreadableField,
+            line.place(36 + s),
+            "the number of values must be 1 to 6",
+        );
         return None;
     };
     // The second line begins 3 columns further right in the wide layout, but its second half 5.
-    let second = if s == 0 { [(1, 19), (21, 39), (41, 59), (61, 79)] } else { [(4, 22), (25, 43), (46, 64), (67, 85)] };
-    let places = [(line, 41 + s, 59 + s), (line, 61 + s, 79 + s)].map(Some).into_iter().chain(
-        second.map(|(first, last)| next.map(|next| (next, first, last))),
-    );
+    let second = if s == 0 {
+        [(1, 19), (21, 39), (41, 59), (61, 79)]
+    } else {
+        [(4, 22), (25, 43), (46, 64), (67, 85)]
+    };
+    let places = [(line, 41 + s, 59 + s), (line, 61 + s, 79 + s)]
+        .map(Some)
+        .into_iter()
+        .chain(second.map(|(first, last)| next.map(|next| (next, first, last))));
     let mut values = [None; 6];
     for (value, field) in values.iter_mut().zip(places).take(usize::try_from(count).ok()?) {
         let Some((line, first, last)) = field else {
@@ -404,7 +417,10 @@ fn file_system(line: &Line<'_>, end: usize, report: &mut Report) -> Result<Optio
             Ok(Some(FileSystem::Mixed))
         }
         // `G: GPS` as in observation files.
-        _ => match word.split_once(':').map(|(letter, _)| letter.chars().map(System::from_letter).collect::<Vec<_>>()) {
+        _ => match word
+            .split_once(':')
+            .map(|(letter, _)| letter.chars().map(System::from_letter).collect::<Vec<_>>())
+        {
             Some(letters) => match letters.as_slice() {
                 [Some(one)] => Ok(Some(FileSystem::One(*one))),
                 _ => Err(refused),

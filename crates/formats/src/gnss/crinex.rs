@@ -462,7 +462,10 @@ x
         assert_eq!(lines[6], "> 2020 01 01 00 00 30.0000000  0  2      -0.000249999000");
         assert_eq!(lines[7], "G01  20000001.000 7 105000005.00018");
         assert_eq!(lines[8], "G02  21000002.000 6 110000000.000 5");
-        assert_eq!(lines[10], "G    1 C1C                                                  SYS / # / OBS TYPES");
+        assert_eq!(
+            lines[10],
+            "G    1 C1C                                                  SYS / # / OBS TYPES"
+        );
         assert_eq!(lines[12], "G01  20000003.000");
         assert_eq!(lines[13], "> 2020 01 01 00 02  0.0000000  0  1");
         assert_eq!(lines[14], "G01  20000005.0009");

@@ -40,7 +40,8 @@ fn observations(v: &Vector, options: &ReadOptions<'_>) -> Result<Actual, String>
         out = out.text("glonass_channels", pairs.join(" "));
     }
     let wanted = v.text("satellite")?;
-    let satellite = epoch.satellites.iter().find(|s| s.satellite.to_string() == wanted).ok_or("no satellite")?;
+    let satellite =
+        epoch.satellites.iter().find(|s| s.satellite.to_string() == wanted).ok_or("no satellite")?;
     for name in texts(v, "codes")? {
         let code = ObservationCode::parse(&name).ok_or("no code")?;
         let Some(value) = satellite.get(code) else {

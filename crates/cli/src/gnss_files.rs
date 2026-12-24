@@ -5,9 +5,9 @@ use crate::Outcome;
 use crate::request::{Failure, Request};
 use landsurvey_core::{Civil, LeapSecondTable, TimeScale};
 use landsurvey_formats::gnss::{
-    AntennaKind, Basis, Broadcast, ClockKind, Concluded, Error, Field, FileKind, Found, NavigationRecord, Place,
-    ReadOptions, Remark, Report, SatelliteId, Stamp, StateFields, System, identify, read_antennas, read_clocks,
-    read_navigation, read_observations, read_orbits,
+    AntennaKind, Basis, Broadcast, ClockKind, Concluded, Error, Field, FileKind, Found, NavigationRecord,
+    Place, ReadOptions, Remark, Report, SatelliteId, Stamp, StateFields, System, identify, read_antennas,
+    read_clocks, read_navigation, read_observations, read_orbits,
 };
 use serde_json::{Map, Value, json};
 use std::path::Path;
@@ -32,7 +32,8 @@ impl Input {
     /// Takes `path` or `text`, and `time_scale`.
     fn take(request: &mut Request) -> Result<Self, Failure> {
         let (path, text) = (request.optional_text("path")?, request.optional_text("text")?);
-        let scales: Vec<(&str, TimeScale)> = TimeScale::ALL.iter().map(|scale| (scale.name(), *scale)).collect();
+        let scales: Vec<(&str, TimeScale)> =
+            TimeScale::ALL.iter().map(|scale| (scale.name(), *scale)).collect();
         let time_scale = request.optional_choice("time_scale", &scales)?;
         match (path, text) {
             (Some(path), None) => {
@@ -187,7 +188,8 @@ pub fn summary(mut request: Request) -> Outcome {
         }
         FileKind::Navigation => {
             let file = input.read(read_navigation)?;
-            let count = |wanted: fn(&NavigationRecord) -> bool| file.records.iter().filter(|r| wanted(r)).count();
+            let count =
+                |wanted: fn(&NavigationRecord) -> bool| file.records.iter().filter(|r| wanted(r)).count();
             let result = json!({
                 "version": file.header.version.value.to_string(),
                 "ephemerides": file.ephemerides().count(),
@@ -532,7 +534,8 @@ pub fn antenna(mut request: Request) -> Outcome {
         Some((system, band, zenith, azimuth)) => {
             let value = found.range_correction_m(system, band, zenith.to_radians(), azimuth.to_radians());
             Some(value.ok_or_else(|| {
-                let message = format!("no values for {}{band:02} at zenith angle {zenith} degrees", system.letter());
+                let message =
+                    format!("no values for {}{band:02} at zenith angle {zenith} degrees", system.letter());
                 not_found(message)
             })?)
         }

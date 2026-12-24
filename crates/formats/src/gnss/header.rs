@@ -476,12 +476,20 @@ fn header_time(line: &Line<'_>, report: &mut Report) -> Option<HeaderTime> {
     match (by_columns, split) {
         (Some(a), Some(b)) if clean && same(&a, &b) => Some(a),
         (_, Some(b)) => {
-            report.repair(RepairKind::ShiftedHeaderTime, place, "seconds or time system are not in their columns");
+            report.repair(
+                RepairKind::ShiftedHeaderTime,
+                place,
+                "seconds or time system are not in their columns",
+            );
             Some(b)
         }
         (Some(a), None) if clean => Some(a),
         _ => {
-            report.problem(ProblemKind::UnreadableField, place, "a date, a time and a time system are expected");
+            report.problem(
+                ProblemKind::UnreadableField,
+                place,
+                "a date, a time and a time system are expected",
+            );
             None
         }
     }
@@ -553,11 +561,7 @@ pub(crate) fn unsupported(format: &'static str, version: Version) -> Error {
 }
 
 impl HeaderReader {
-    pub fn read(
-        lines: &[Line<'_>],
-        options: &ReadOptions<'_>,
-        report: &mut Report,
-    ) -> Result<(Self, usize)> {
+    pub fn read(lines: &[Line<'_>], options: &ReadOptions<'_>, report: &mut Report) -> Result<(Self, usize)> {
         const EXPECTED: Error = Error::NotThisFormat { expected: "a RINEX observation file" };
         let first = lines.first().ok_or(Error::Empty)?;
         if first.columns(61, 80).trim() != "RINEX VERSION / TYPE" {
@@ -575,9 +579,10 @@ impl HeaderReader {
             'M' => FileSystem::Mixed,
             // Only version 2 gives a blank a meaning.
             ' ' if version.value.layout() == LineLayout::Two => FileSystem::One(System::Gps),
-            letter => FileSystem::One(System::from_letter(letter).ok_or(
-                Error::UnreadableHeaderRecord { label: "RINEX VERSION / TYPE", line: first.number },
-            )?),
+            letter => FileSystem::One(System::from_letter(letter).ok_or(Error::UnreadableHeaderRecord {
+                label: "RINEX VERSION / TYPE",
+                line: first.number,
+            })?),
         };
         let mut reader = Self {
             header: ObservationHeader::new(version, Found { value: system, place }),
@@ -699,7 +704,13 @@ impl HeaderReader {
         system
     }
 
-    fn satellites(line: &Line<'_>, first: usize, step: usize, count: usize, report: &mut Report) -> Vec<SatelliteId> {
+    fn satellites(
+        line: &Line<'_>,
+        first: usize,
+        step: usize,
+        count: usize,
+        report: &mut Report,
+    ) -> Vec<SatelliteId> {
         let mut satellites = Vec::new();
         for index in 0..count {
             let start = first + step * index;
@@ -723,12 +734,16 @@ impl HeaderReader {
         let h = &mut self.header;
         match label {
             "COMMENT" => h.comments.extend(line.string(1, 60)),
-            "PGM / RUN BY / DATE" => h.program = [line.string(1, 20), line.string(21, 40), line.string(41, 60)],
+            "PGM / RUN BY / DATE" => {
+                h.program = [line.string(1, 20), line.string(21, 40), line.string(41, 60)]
+            }
             "MARKER NAME" => h.marker_name = line.string(1, 60),
             "MARKER NUMBER" => h.marker_number = line.string(1, 20),
             "MARKER TYPE" if !two => h.marker_type = line.string(1, 20),
             "OBSERVER / AGENCY" => h.observer = [line.string(1, 20), line.string(21, 60)],
-            "REC # / TYPE / VERS" => h.receiver = [line.string(1, 20), line.string(21, 40), line.string(41, 60)],
+            "REC # / TYPE / VERS" => {
+                h.receiver = [line.string(1, 20), line.string(21, 40), line.string(41, 60)]
+            }
             "ANT # / TYPE" => {
                 h.antenna_number = line.string(1, 20);
                 h.antenna_type = line.string(21, 40);
@@ -780,7 +795,12 @@ impl HeaderReader {
                 if let (Some(l1), l2) = (report.keep(line.integer(1, 6)), report.keep(line.integer(7, 12))) {
                     let satellites = Self::satellites(line, 22, 6, 7, report);
                     let l2 = l2.map_or(0, |f| f.value);
-                    h.wavelength_factors.push(WavelengthFactor { l1: l1.value, l2, satellites, place: l1.place });
+                    h.wavelength_factors.push(WavelengthFactor {
+                        l1: l1.value,
+                        l2,
+                        satellites,
+                        place: l1.place,
+                    });
                 }
             }
             "# / TYPES OF OBSERV" if two => {
@@ -796,7 +816,8 @@ impl HeaderReader {
             }
             "SYS / # / OBS TYPES" if !two => {
                 if line.column(1) != ' ' {
-                    let bad = Error::UnreadableHeaderRecord { label: "SYS / # / OBS TYPES", line: line.number };
+                    let bad =
+                        Error::UnreadableHeaderRecord { label: "SYS / # / OBS TYPES", line: line.number };
                     let system = System::from_letter(line.column(1)).ok_or_else(|| bad.clone())?;
                     let count = line.integer(4, 6).ok().flatten().ok_or(bad)?;
                     self.header.types.by_system.retain(|(of, _)| *of != system);
@@ -809,13 +830,14 @@ impl HeaderReader {
             "TIME OF FIRST OBS" => self.first = header_time(line, report),
             "TIME OF LAST OBS" => self.last = header_time(line, report),
             "RCV CLOCK OFFS APPL" => {
-                h.clock_offset_applied = report.keep(line.integer(1, 6)).and_then(|found| match found.value {
-                    0 | 1 => Some(found.map(|value| value == 1)),
-                    _ => {
-                        report.problem(ProblemKind::UnreadableField, found.place, "neither 0 nor 1");
-                        None
-                    }
-                });
+                h.clock_offset_applied =
+                    report.keep(line.integer(1, 6)).and_then(|found| match found.value {
+                        0 | 1 => Some(found.map(|value| value == 1)),
+                        _ => {
+                            report.problem(ProblemKind::UnreadableField, found.place, "neither 0 nor 1");
+                            None
+                        }
+                    });
             }
             "LEAP SECONDS" => h.leap_seconds = report.keep(LeapSeconds::read(line)),
             "# OF SATELLITES" => h.satellite_count = report.keep(line.integer(1, 6)),
@@ -879,7 +901,8 @@ impl HeaderReader {
                 report.problem(ProblemKind::MisplacedHeaderRecord, line.place(61), "a second version line");
             }
             _ => {
-                let detail = if line.is_blank() { "a blank line" } else { "the label is not one of this version" };
+                let detail =
+                    if line.is_blank() { "a blank line" } else { "the label is not one of this version" };
                 report.problem(ProblemKind::UnknownHeaderLabel, line.place(61), detail);
             }
         }
@@ -971,7 +994,9 @@ impl HeaderReader {
                 }
                 slots.channels.extend(pairs);
             }
-            None => report.problem(ProblemKind::UnreadableField, line.place(5), "slots and frequency numbers"),
+            None => {
+                report.problem(ProblemKind::UnreadableField, line.place(5), "slots and frequency numbers")
+            }
         }
     }
 
@@ -1022,7 +1047,9 @@ impl HeaderReader {
         match self.header.system.value {
             FileSystem::One(system) => Ok(Concluded {
                 value: system.rinex_time_scale(),
-                basis: Basis::Rule("a file of one system without a time system is in the time of that system"),
+                basis: Basis::Rule(
+                    "a file of one system without a time system is in the time of that system",
+                ),
             }),
             FileSystem::Mixed => Err(Error::MissingTimeScale),
         }

@@ -574,7 +574,12 @@ impl Reader<'_, '_> {
         Some(Ephemeris { satellite, message, clock_time, broadcast, place })
     }
 
-    fn reference_time(&mut self, satellite: SatelliteId, fields: &KeplerFields, clock: Stamp) -> Option<Epoch> {
+    fn reference_time(
+        &mut self,
+        satellite: SatelliteId,
+        fields: &KeplerFields,
+        clock: Stamp,
+    ) -> Option<Epoch> {
         let scale = clock.epoch.scale();
         let (week, toe) = match fields {
             KeplerFields::GpsLnav(m) => (m.week, m.toe_s),
@@ -585,10 +590,17 @@ impl Reader<'_, '_> {
             KeplerFields::BeidouCnv(m) => {
                 let toe = Interval::from_seconds(m.toe_s?.value).ok()?;
                 let now = clock.epoch.to_week().ok()?;
-                let start = Epoch::from_week(WeekTime { week: now.week, time_of_week: Interval::ZERO }, scale);
+                let start =
+                    Epoch::from_week(WeekTime { week: now.week, time_of_week: Interval::ZERO }, scale);
                 let near = start.ok()?.plus(toe);
                 let away = near.since(clock.epoch).seconds();
-                let turn = if away > 302_400.0 { -604_800 } else if away < -302_400.0 { 604_800 } else { 0 };
+                let turn = if away > 302_400.0 {
+                    -604_800
+                } else if away < -302_400.0 {
+                    604_800
+                } else {
+                    0
+                };
                 return Some(near.plus(Interval::from_whole_seconds(turn)));
             }
             KeplerFields::Cnav(_) | KeplerFields::NavIcL1nv(_) => return Some(clock.epoch),
@@ -647,7 +659,11 @@ impl Reader<'_, '_> {
                 }
                 let time = self.time(first, scale)?;
                 let Some(label) = first.string(25, 42) else {
-                    self.report.problem(ProblemKind::MissingValue, first.place(25), "the names of the systems");
+                    self.report.problem(
+                        ProblemKind::MissingValue,
+                        first.place(25),
+                        "the names of the systems",
+                    );
                     return None;
                 };
                 let grid = self.grid(lines, true)?;
@@ -778,9 +794,7 @@ fn ionosphere(system: System, message: &str, subtype: &str, grid: &Grid) -> Iono
             };
             Ionosphere::NeQuickN { issue: grid.get(0, 1), regions: [region(1), region(3), region(5)] }
         }
-        (System::Glonass, ..) => {
-            Ionosphere::Glonass([grid.get(0, 1), grid.get(0, 2), grid.get(0, 3)])
-        }
+        (System::Glonass, ..) => Ionosphere::Glonass([grid.get(0, 1), grid.get(0, 2), grid.get(0, 3)]),
         _ => Ionosphere::Klobuchar {
             alpha: [grid.get(0, 1), grid.get(0, 2), grid.get(0, 3), grid.get(1, 1)],
             beta: [grid.get(1, 2), grid.get(1, 3), grid.get(1, 4), grid.get(2, 1)],
@@ -797,7 +811,15 @@ struct HeaderRecords {
 
 impl HeaderRecords {
     /// α and β stand in two lines; the second joins the first of the same sender.
-    fn klobuchar(&mut self, system: System, satellite: Option<SatelliteId>, hour: Option<char>, beta: bool, values: [Field; 4], place: Place) {
+    fn klobuchar(
+        &mut self,
+        system: System,
+        satellite: Option<SatelliteId>,
+        hour: Option<char>,
+        beta: bool,
+        values: [Field; 4],
+        place: Place,
+    ) {
         let open = self.records.iter_mut().rev().find_map(|record| match record {
             NavigationRecord::Ionosphere(old)
                 if old.system == system && old.satellite == satellite && old.hour_letter == hour =>
@@ -822,14 +844,38 @@ impl HeaderRecords {
         self.push(system, satellite, hour, model, place);
     }
 
-    fn push(&mut self, system: System, satellite: Option<SatelliteId>, hour_letter: Option<char>, model: Ionosphere, place: Place) {
-        let record =
-            IonosphereRecord { system, satellite, message: None, transmitted: None, hour_letter, model, place };
+    fn push(
+        &mut self,
+        system: System,
+        satellite: Option<SatelliteId>,
+        hour_letter: Option<char>,
+        model: Ionosphere,
+        place: Place,
+    ) {
+        let record = IonosphereRecord {
+            system,
+            satellite,
+            message: None,
+            transmitted: None,
+            hour_letter,
+            model,
+            place,
+        };
         self.records.push(NavigationRecord::Ionosphere(Box::new(record)));
     }
 
     #[expect(clippy::too_many_arguments, reason = "the fields of one header line")]
-    fn offset(&mut self, label: Found<String>, a0_s: Field, a1: Field, week: Option<i64>, second: Option<i64>, scale: TimeScale, sender: Option<Found<String>>, utc: Option<Found<String>>) {
+    fn offset(
+        &mut self,
+        label: Found<String>,
+        a0_s: Field,
+        a1: Field,
+        week: Option<i64>,
+        second: Option<i64>,
+        scale: TimeScale,
+        sender: Option<Found<String>>,
+        utc: Option<Found<String>>,
+    ) {
         // Week 0 stands for "not known" in real files.
         let reference_time = week
             .filter(|week| *week > 0)
@@ -976,9 +1022,10 @@ pub fn read_navigation(bytes: &[u8], options: &ReadOptions<'_>) -> Result<Naviga
         (true, 'H', _) => FileSystem::One(System::Sbas),
         (true, ..) => FileSystem::One(System::Gps),
         (false, 'N', 'M') => FileSystem::Mixed,
-        (false, 'N', letter) => FileSystem::One(System::from_letter(letter).ok_or(
-            Error::UnreadableHeaderRecord { label: "RINEX VERSION / TYPE", line: first.number },
-        )?),
+        (false, 'N', letter) => FileSystem::One(
+            System::from_letter(letter)
+                .ok_or(Error::UnreadableHeaderRecord { label: "RINEX VERSION / TYPE", line: first.number })?,
+        ),
         _ => return Err(expected),
     };
     let default = match system {

@@ -1,6 +1,8 @@
 //! What all readers of this family share: places, lines, fields, the report, the errors.
 
-use landsurvey_core::{Civil, Date, Epoch, FilePosition, Interval, LeapSecondTable, Provenance, TimeScale, Traced};
+use landsurvey_core::{
+    Civil, Date, Epoch, FilePosition, Interval, LeapSecondTable, Provenance, TimeScale, Traced,
+};
 use std::fmt;
 use std::sync::Arc;
 
@@ -450,7 +452,9 @@ impl fmt::Display for Error {
             Self::DamagedGzip => f.write_str("the gzip data are damaged or cut"),
             Self::TooLarge { limit } => write!(f, "the unpacked file is larger than {limit} bytes"),
             Self::NotThisFormat { expected } => write!(f, "the file is not {expected}"),
-            Self::UnreadableVersion { format } => write!(f, "the version of the {format} file cannot be read"),
+            Self::UnreadableVersion { format } => {
+                write!(f, "the version of the {format} file cannot be read")
+            }
             Self::UnsupportedVersion { format, version } => {
                 write!(f, "{format} version {version} is not read here")
             }
@@ -511,8 +515,7 @@ impl<'a> Line<'a> {
         let raw = self.columns(first, last);
         let begun = raw.trim_start();
         let value = begun.trim_end();
-        (!value.is_empty())
-            .then(|| Found { value, place: self.place(first + raw.len() - begun.len()) })
+        (!value.is_empty()).then(|| Found { value, place: self.place(first + raw.len() - begun.len()) })
     }
 
     pub fn string(&self, first: usize, last: usize) -> Option<Found<String>> {
@@ -580,12 +583,9 @@ pub(crate) fn parse_decimal(text: &str) -> std::result::Result<f64, &'static str
     if !text.bytes().all(plain) {
         return Err(NOT_A_NUMBER);
     }
-    let value: f64 = if text.contains(['d', 'D']) {
-        text.replace(['d', 'D'], "e").parse()
-    } else {
-        text.parse()
-    }
-    .map_err(|_| NOT_A_NUMBER)?;
+    let value: f64 =
+        if text.contains(['d', 'D']) { text.replace(['d', 'D'], "e").parse() } else { text.parse() }
+            .map_err(|_| NOT_A_NUMBER)?;
     if !value.is_finite() {
         return Err("is too large for a number");
     }

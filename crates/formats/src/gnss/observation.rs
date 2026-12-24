@@ -4,8 +4,8 @@
 //! RINEX 4, 4.1. What a reader must handle: `docs/research/math/05-gnss.md`, A.3.
 
 use super::base::{
-    BadField, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result, SatelliteId, SourceFile,
-    Stamp, System, WarningKind, civil, date_fields, stamp,
+    BadField, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result, SatelliteId,
+    SourceFile, Stamp, System, WarningKind, civil, date_fields, stamp,
 };
 use super::codes::{ObservationCode, Quantity};
 use super::container;
@@ -444,7 +444,8 @@ impl<'a> Reader<'a, '_> {
                     return satellites;
                 }
             }
-            let lines = self.lines.get(self.next..(self.next + per_satellite).min(self.lines.len())).unwrap_or(&[]);
+            let lines =
+                self.lines.get(self.next..(self.next + per_satellite).min(self.lines.len())).unwrap_or(&[]);
             self.next += lines.len();
             let Some(satellite) = name else { continue };
             let place = lines.first().map_or(first.place(1), |line| line.place(1));
@@ -483,7 +484,13 @@ impl<'a> Reader<'a, '_> {
     }
 
     /// The fields of one line, each `F14.3,I1,I1`, from column `begin`.
-    fn fields(&mut self, record: &mut SatelliteObservations, types: &[ObservedType], line: &Line<'_>, begin: usize) {
+    fn fields(
+        &mut self,
+        record: &mut SatelliteObservations,
+        types: &[ObservedType],
+        line: &Line<'_>,
+        begin: usize,
+    ) {
         let system = record.satellite.system;
         for (index, kind) in types.iter().enumerate() {
             let first = begin + 16 * index;
@@ -504,7 +511,8 @@ impl<'a> Reader<'a, '_> {
             let strength = digit(first + 15, '9', &mut self.report).filter(|digit| *digit != 0);
             let stated = self.report.keep(line.decimal(first, first + 13)).filter(|found| found.value != 0.0);
             let Some(stated) = stated else {
-                if let Some(lock) = lock.filter(|l| l.lost_lock() && kind.code.quantity() == Quantity::Phase) {
+                if let Some(lock) = lock.filter(|l| l.lost_lock() && kind.code.quantity() == Quantity::Phase)
+                {
                     record.lock_without_value.push((kind.code, lock));
                 }
                 continue;
@@ -534,7 +542,11 @@ impl<'a> Reader<'a, '_> {
         }
         let end = begin - 1 + 16 * types.len();
         if line.text.len() > end && !line.columns(end + 1, line.text.len()).trim().is_empty() {
-            self.report.problem(ProblemKind::DataBeyondTypes, line.place(end + 1), record.satellite.to_string());
+            self.report.problem(
+                ProblemKind::DataBeyondTypes,
+                line.place(end + 1),
+                record.satellite.to_string(),
+            );
         }
     }
 

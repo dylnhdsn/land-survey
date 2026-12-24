@@ -141,14 +141,19 @@ impl OrbitFile {
     #[must_use]
     pub fn position(&self, epoch: &OrbitEpoch, satellite: &OrbitSatellite) -> Option<Ecef> {
         let [x_m, y_m, z_m] = satellite.position.vector?;
-        let frame = Frame::moving(&self.header.frame_name.value).at(DecimalYear::calendar(epoch.time.written));
+        let frame =
+            Frame::moving(&self.header.frame_name.value).at(DecimalYear::calendar(epoch.time.written));
         Some(Ecef::from_metres(x_m, y_m, z_m, frame))
     }
 }
 
 const DATE: [(usize, usize); 5] = [(4, 7), (9, 10), (12, 13), (15, 16), (18, 19)];
 
-fn epoch_of(line: &Line<'_>, scale: TimeScale, options: &ReadOptions<'_>) -> std::result::Result<Stamp, String> {
+fn epoch_of(
+    line: &Line<'_>,
+    scale: TimeScale,
+    options: &ReadOptions<'_>,
+) -> std::result::Result<Stamp, String> {
     let date = date_fields(line, DATE).map_err(|bad| bad.detail)?.ok_or("no date")?;
     let written = civil(date, line.columns(21, 31), Interval::ZERO)?;
     stamp(written, scale, options.leap_seconds, line.place(4))
@@ -165,7 +170,13 @@ struct Reader<'a, 'b> {
 
 impl Reader<'_, '_> {
     /// Sigma from an exponent field; units per second as the caller says.
-    fn sigma(&mut self, line: &Line<'_>, columns: (usize, usize), base: Option<f64>, unit: f64) -> Option<f64> {
+    fn sigma(
+        &mut self,
+        line: &Line<'_>,
+        columns: (usize, usize),
+        base: Option<f64>,
+        unit: f64,
+    ) -> Option<f64> {
         let exponent = self.report.keep(line.integer(columns.0, columns.1))?.value;
         // 0 is no value; all nines are too large to print.
         let nines = if columns.1 - columns.0 == 1 { 99 } else { 999 };
@@ -193,9 +204,8 @@ impl Reader<'_, '_> {
             return None;
         };
         // Kilometres and microseconds; dm/s and 1e-4 microseconds a second.
-        let vector = (x != 0.0 || y != 0.0 || z != 0.0).then(|| {
-            [x, y, z].map(|value| if velocity { value / 10.0 } else { value * 1000.0 })
-        });
+        let vector = (x != 0.0 || y != 0.0 || z != 0.0)
+            .then(|| [x, y, z].map(|value| if velocity { value / 10.0 } else { value * 1000.0 }));
         let clock = clock
             .filter(|value| value.abs() < 999_999.0)
             .map(|value| value / if velocity { 1e10 } else { 1e6 });
@@ -239,7 +249,11 @@ impl Reader<'_, '_> {
                 self.open = None;
                 match epoch_of(line, self.header.time_scale.value, self.options) {
                     Ok(time) => {
-                        if self.epochs.last().is_some_and(|last| time.epoch.since(last.time.epoch) <= Interval::ZERO) {
+                        if self
+                            .epochs
+                            .last()
+                            .is_some_and(|last| time.epoch.since(last.time.epoch) <= Interval::ZERO)
+                        {
                             self.report.warning(WarningKind::EpochOrder, place, time.written.to_string());
                         }
                         self.epochs.push(OrbitEpoch { time, satellites: Vec::new() });
@@ -334,7 +348,11 @@ impl Parts {
                     match line.satellite(first, None) {
                         Some(satellite) => self.satellites.push(satellite.value),
                         None => {
-                            report.problem(ProblemKind::UnreadableSatellite, line.place(first), "in the list");
+                            report.problem(
+                                ProblemKind::UnreadableSatellite,
+                                line.place(first),
+                                "in the list",
+                            );
                         }
                     }
                 }
@@ -466,7 +484,9 @@ pub fn read_orbits(bytes: &[u8], options: &ReadOptions<'_>) -> Result<OrbitFile>
 
 /// Compares the header with the epochs.
 fn check(header: &OrbitHeader, epochs: &[OrbitEpoch], report: &mut Report) {
-    if let Some(stated) = header.epoch_count.filter(|stated| usize::try_from(stated.value) != Ok(epochs.len())) {
+    if let Some(stated) =
+        header.epoch_count.filter(|stated| usize::try_from(stated.value) != Ok(epochs.len()))
+    {
         let detail = format!("{} epochs are stated, {} were read", stated.value, epochs.len());
         report.warning(WarningKind::CountDiffers, stated.place, detail);
     }

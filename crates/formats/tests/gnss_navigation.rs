@@ -7,8 +7,8 @@ mod common;
 use common::sample;
 use landsurvey_core::LeapSecondTable;
 use landsurvey_formats::gnss::{
-    Broadcast, Ephemeris, Ionosphere, KeplerFields, MessageType, NavigationFile, NavigationRecord, ProblemKind,
-    ReadOptions, RepairKind, StateFields, WarningKind, read_navigation, whole,
+    Broadcast, Ephemeris, Ionosphere, KeplerFields, MessageType, NavigationFile, NavigationRecord,
+    ProblemKind, ReadOptions, RepairKind, StateFields, WarningKind, read_navigation, whole,
 };
 
 fn parse(bytes: &[u8], name: &str) -> NavigationFile {
@@ -78,7 +78,10 @@ fn galileo_e24() {
     let week = reference_time.unwrap().to_week().unwrap();
     assert_eq!((week.week + 1024, week.time_of_week.seconds()), (2105, 432_000.0));
     let KeplerFields::Galileo(nav) = fields.as_ref() else { panic!() };
-    assert_eq!((nav.accuracy_m.unwrap().value, nav.bgd_e5a_e1_s.unwrap().value), (3.12, 4.540_197_551_250e-8));
+    assert_eq!(
+        (nav.accuracy_m.unwrap().value, nav.bgd_e5a_e1_s.unwrap().value),
+        (3.12, 4.540_197_551_250e-8)
+    );
 }
 
 /// Every open navigation sample is read without a problem line.
@@ -155,26 +158,98 @@ fn places_of_all_message_types() {
     for (satellite, message, lines, expected) in [
         ("G04", "LNAV", 8, &[("iode", 1.1), ("tgd_s", 6.3), ("iodc", 6.4), ("fit_interval", 7.2)][..]),
         ("J02", "LNAV", 8, &[("week", 5.3), ("health", 6.2)]),
-        ("G04", "CNAV", 9, &[("a_dot_m_per_s", 1.1), ("prediction_s", 3.1), ("urai_ned0", 5.3), ("health", 6.2),
-            ("isc_l5q5_s", 7.4), ("transmission_s", 8.1), ("prediction_week", 8.2), ("flags", 8.3)]),
-        ("G04", "CNV2", 10, &[("isc_l1ca_s", 7.1), ("isc_l1cd_s", 8.1), ("isc_l1cp_s", 8.2), ("transmission_s", 9.1),
-            ("prediction_week", 9.2)]),
+        (
+            "G04",
+            "CNAV",
+            9,
+            &[
+                ("a_dot_m_per_s", 1.1),
+                ("prediction_s", 3.1),
+                ("urai_ned0", 5.3),
+                ("health", 6.2),
+                ("isc_l5q5_s", 7.4),
+                ("transmission_s", 8.1),
+                ("prediction_week", 8.2),
+                ("flags", 8.3),
+            ],
+        ),
+        (
+            "G04",
+            "CNV2",
+            10,
+            &[
+                ("isc_l1ca_s", 7.1),
+                ("isc_l1cd_s", 8.1),
+                ("isc_l1cp_s", 8.2),
+                ("transmission_s", 9.1),
+                ("prediction_week", 9.2),
+            ],
+        ),
         ("E11", "INAV", 8, &[("data_source", 5.2), ("bgd_e5a_e1_s", 6.3), ("bgd_e5b_e1_s", 6.4)]),
         ("E11", "FNAV", 8, &[("iodnav", 1.1), ("transmission_s", 7.1)]),
         ("C20", "D1", 8, &[("aode", 1.1), ("tgd1_s", 6.3), ("tgd2_s", 6.4), ("aodc", 7.2)]),
         ("C02", "D2", 8, &[("week", 5.3)]),
-        ("C20", "CNV1", 10, &[("satellite_type", 5.3), ("prediction_s", 5.4), ("sisai_oc2", 6.4), ("isc_b1cd_s", 7.1),
-            ("tgd_b1cp_s", 7.3), ("tgd_b2ap_s", 7.4), ("sismai", 8.1), ("health", 8.2), ("integrity_flags", 8.3),
-            ("iodc", 8.4), ("transmission_s", 9.1), ("iode", 9.4)]),
+        (
+            "C20",
+            "CNV1",
+            10,
+            &[
+                ("satellite_type", 5.3),
+                ("prediction_s", 5.4),
+                ("sisai_oc2", 6.4),
+                ("isc_b1cd_s", 7.1),
+                ("tgd_b1cp_s", 7.3),
+                ("tgd_b2ap_s", 7.4),
+                ("sismai", 8.1),
+                ("health", 8.2),
+                ("integrity_flags", 8.3),
+                ("iodc", 8.4),
+                ("transmission_s", 9.1),
+                ("iode", 9.4),
+            ],
+        ),
         ("C20", "CNV2", 10, &[("isc_b2ad_s", 7.2), ("tgd_b2ap_s", 7.4), ("iode", 9.4)]),
         ("C20", "CNV3", 9, &[("sismai", 7.1), ("health", 7.2), ("tgd_b2bi_s", 7.4), ("transmission_s", 8.1)]),
         ("I02", "LNAV", 8, &[("iodec", 1.1), ("week", 5.3), ("tgd_s", 6.3)]),
-        ("I02", "L1NV", 9, &[("iodec", 3.1), ("reference_signal_flag", 5.4), ("tgd_s_l5_s", 6.4),
-            ("isc_l1d_flag1_s", 7.4), ("transmission_s", 8.1)]),
-        ("R07", "FDMA", 5, &[("minus_tau_n_s", 0.1), ("frame_time_s", 0.3), ("health", 1.4),
-            ("frequency_number", 2.4), ("age_days", 3.4), ("status_flags", 4.1), ("health_flags", 4.4)]),
-        ("R07", "L1OC", 9, &[("beta_per_s", 0.3), ("group_delay_s", 3.4), ("tau2_s", 5.4), ("yaw_rad", 6.1),
-            ("phase_centre_z_m", 7.4), ("transmission_s", 8.4)]),
+        (
+            "I02",
+            "L1NV",
+            9,
+            &[
+                ("iodec", 3.1),
+                ("reference_signal_flag", 5.4),
+                ("tgd_s_l5_s", 6.4),
+                ("isc_l1d_flag1_s", 7.4),
+                ("transmission_s", 8.1),
+            ],
+        ),
+        (
+            "R07",
+            "FDMA",
+            5,
+            &[
+                ("minus_tau_n_s", 0.1),
+                ("frame_time_s", 0.3),
+                ("health", 1.4),
+                ("frequency_number", 2.4),
+                ("age_days", 3.4),
+                ("status_flags", 4.1),
+                ("health_flags", 4.4),
+            ],
+        ),
+        (
+            "R07",
+            "L1OC",
+            9,
+            &[
+                ("beta_per_s", 0.3),
+                ("group_delay_s", 3.4),
+                ("tau2_s", 5.4),
+                ("yaw_rad", 6.1),
+                ("phase_centre_z_m", 7.4),
+                ("transmission_s", 8.4),
+            ],
+        ),
         ("R07", "L3OC", 9, &[("validity", 2.4), ("urai_clock", 8.2)]),
         ("S31", "SBAS", 4, &[("transmission_s", 0.3), ("accuracy_m", 2.4), ("iodn", 3.4)]),
     ] {
@@ -255,7 +330,10 @@ fn the_other_records_of_version_4() {
     assert_eq!((alpha[3].unwrap().value, beta[0].unwrap().value, beta[3].unwrap().value), (4e-8, 5e4, 8e4));
     let NavigationRecord::Ionosphere(beidou) = &file.records[4] else { panic!() };
     let Ionosphere::Bdgim(values) = &beidou.model else { panic!() };
-    assert_eq!(values.iter().map(|v| v.unwrap().value as i32).collect::<Vec<_>>(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(
+        values.iter().map(|v| v.unwrap().value as i32).collect::<Vec<_>>(),
+        [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    );
 }
 
 /// The trap of the 2.10 text: the position of a geostationary satellite in metres is refused.

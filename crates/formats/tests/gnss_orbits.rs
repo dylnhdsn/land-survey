@@ -91,7 +91,8 @@ fn an_orbit_file_without_a_time_system() {
 /// minus reference. A change of sign in either reader shows as a difference of up to a millisecond.
 #[test]
 fn clock_sign_of_sp3() {
-    let (Some(sp3), Some(clk)) = (sample("gnss/rtklib/igs15904.sp3"), sample("gnss/rtklib/igs15904.clk")) else {
+    let (Some(sp3), Some(clk)) = (sample("gnss/rtklib/igs15904.sp3"), sample("gnss/rtklib/igs15904.clk"))
+    else {
         return;
     };
     let (sp3, clk) = (orbits(&sp3, None).unwrap(), clocks(&clk).unwrap());
@@ -135,7 +136,10 @@ fn a_clock_file_with_several_system_letters() {
     assert_eq!(file.header.stations[0].position_m, [918_129.048, -4_346_071.338, 4_561_977.935]);
     let first = &file.records[0];
     assert_eq!((first.kind, first.satellite), (ClockKind::ReceiverAnalysis, None));
-    assert_eq!((first.bias_s.value, first.bias_sigma_s), (-1.219_708_700_512e-9, Some(1.544_569_794_915e-10)));
+    assert_eq!(
+        (first.bias_s.value, first.bias_sigma_s),
+        (-1.219_708_700_512e-9, Some(1.544_569_794_915e-10))
+    );
 }
 
 /// Written by hand after the format description: velocities, sigmas in `EP` and `EV` lines, flags.
@@ -189,7 +193,10 @@ fn orbit_files_with_faults() {
     let cut = orbits(BY_HAND.replace("EOF\n", "").as_bytes(), None).unwrap();
     assert!(cut.report.has_warning(WarningKind::MissingEnd));
     // A damaged epoch line: its satellites must not join the epoch before.
-    let two = BY_HAND.replace("EOF\n", "*  2024  3 35  0 15  0.00000000\nPG07      1.000000      1.000000      1.000000\nEOF\n");
+    let two = BY_HAND.replace(
+        "EOF\n",
+        "*  2024  3 35  0 15  0.00000000\nPG07      1.000000      1.000000      1.000000\nEOF\n",
+    );
     let file = orbits(two.as_bytes(), None).unwrap();
     assert_eq!((file.epochs.len(), file.epochs[0].satellites.len()), (1, 2));
     assert!(file.report.has_problem(ProblemKind::ImpossibleTime));

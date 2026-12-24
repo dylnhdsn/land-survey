@@ -176,14 +176,21 @@ impl Antenna {
     /// outside the calibrated zenith angles. Agrees with the worked example of D.4 to its last digit,
     /// 0.1 µm.
     #[must_use]
-    pub fn range_correction_m(&self, system: System, band: u8, zenith_rad: f64, azimuth_rad: f64) -> Option<f64> {
+    pub fn range_correction_m(
+        &self,
+        system: System,
+        band: u8,
+        zenith_rad: f64,
+        azimuth_rad: f64,
+    ) -> Option<f64> {
         if matches!(self.kind, AntennaKind::Satellite { .. }) {
             return None;
         }
         let calibration = &self.frequency(system, band)?.calibration;
         let [north, east, up] = calibration.offset_m;
         let level = zenith_rad.sin();
-        let along = north * level * azimuth_rad.cos() + east * level * azimuth_rad.sin() + up * zenith_rad.cos();
+        let along =
+            north * level * azimuth_rad.cos() + east * level * azimuth_rad.sin() + up * zenith_rad.cos();
         Some(calibration.pattern.variation_m(zenith_rad, Some(azimuth_rad))? - along)
     }
 }
@@ -288,7 +295,11 @@ fn row(line: &Line<'_>, shape: GridShape) -> std::result::Result<Vec<f64>, Fault
 }
 
 /// The lines between `START OF FREQUENCY` and `END OF FREQUENCY`, or those of the sigmas.
-fn calibration(lines: &[Line<'_>], shape: GridShape, start: &Line<'_>) -> std::result::Result<Calibration, Fault> {
+fn calibration(
+    lines: &[Line<'_>],
+    shape: GridShape,
+    start: &Line<'_>,
+) -> std::result::Result<Calibration, Fault> {
     let mut offset = None;
     let mut mean = None;
     let mut rows = Vec::new();
@@ -373,7 +384,9 @@ fn antenna(lines: &[Line<'_>], start: &Line<'_>, report: &mut Report) -> std::re
                 let kind = match svn {
                     Some(svn) if is_svn(&svn) => {
                         let satellite = serial.as_deref().and_then(|text| SatelliteId::parse(text, None));
-                        let Some(satellite) = satellite else { return fault(line, "an SVN without satellite") };
+                        let Some(satellite) = satellite else {
+                            return fault(line, "an SVN without satellite");
+                        };
                         AntennaKind::Satellite { satellite, svn, cospar }
                     }
                     Some(_) => return fault(line, "columns 41 to 50 hold no SVN"),
@@ -418,7 +431,8 @@ fn antenna(lines: &[Line<'_>], start: &Line<'_>, report: &mut Report) -> std::re
                 let Some(columns) = steps(last - first, zenith_step).map(|count| count + 1) else {
                     return fault(line, "the zenith angles do not fit their step");
                 };
-                let azimuth_rows = if step == 0.0 { Some(0) } else { steps(360.0, step).map(|count| count + 1) };
+                let azimuth_rows =
+                    if step == 0.0 { Some(0) } else { steps(360.0, step).map(|count| count + 1) };
                 let Some(azimuth_rows) = azimuth_rows else {
                     return fault(line, "the azimuth step does not divide the circle");
                 };
@@ -498,9 +512,12 @@ pub fn read_antennas(bytes: &[u8], options: &ReadOptions<'_>) -> Result<AntennaF
     let system = match first.column(21) {
         ' ' => None,
         'M' => Some(FileSystem::Mixed),
-        letter => Some(FileSystem::One(System::from_letter(letter).ok_or(
-            Error::UnreadableHeaderRecord { label: "ANTEX VERSION / SYST", line: first.number },
-        )?)),
+        letter => {
+            Some(FileSystem::One(System::from_letter(letter).ok_or(Error::UnreadableHeaderRecord {
+                label: "ANTEX VERSION / SYST",
+                line: first.number,
+            })?))
+        }
     };
     let mut pcv = None;
     let mut reference_antenna = None;

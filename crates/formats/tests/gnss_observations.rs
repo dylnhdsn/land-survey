@@ -151,3 +151,92 @@ fn events_of_a_kinematic_file() {
     assert!(matches!(file.records[0], ObservationRecord::Event(_)));
     assert!(!file.report.has_problem(ProblemKind::NoEpochLine));
 }
+
+/// Written by hand after the format description, with invented numbers: no published file has these.
+fn by_hand(version: &str, header: &[(&str, &str)], body: &str) -> ObservationFile {
+    let line = |text: &str, label: &str| format!("{text:60}{label}\n");
+    let mut text = line(&format!("{version:>9}           OBSERVATION DATA    M"), "RINEX VERSION / TYPE");
+    for (content, label) in header {
+        text += &line(content, label);
+    }
+    text += &line("  2024     3     5     0     0    0.0000000     GPS", "TIME OF FIRST OBS");
+    text += &line("", "END OF HEADER");
+    let table = LeapSecondTable::built_in();
+    read_observations((text + body).as_bytes(), &ReadOptions::new("by-hand.rnx", &table)).unwrap()
+}
+
+const TYPES: (&str, &str) = ("G    2 C1C L1C", "SYS / # / OBS TYPES");
+
+#[test]
+fn picoseconds_of_version_4() {
+    let line = format!(
+        "{:41}{:15} 12345\nG07  22000000.125 7\n",
+        "> 2024 03 05 00 00  1.2345678  0  1", " 0.000000000001"
+    );
+    let file = by_hand("4.02", &[TYPES], &line);
+    assert_eq!(file.report.problems, []);
+    let epoch = file.epochs().next().unwrap();
+    assert_eq!(epoch.time.written.to_string(), "2024-03-05T00:00:01.234567812345");
+    assert_eq!(epoch.satellites[0].observations[0].value, 22_000_000.125);
+}
+
+#[test]
+fn scale_factors_are_undone() {
+    let factor = ("G  100  1 L1C", "SYS / SCALE FACTOR");
+    let file = by_hand(
+        "3.05",
+        &[TYPES, factor],
+        "> 2024 03 05 00 00  0.0000000  0  1\nG07  22000000.125 7 115610000.25017\n",
+    );
+    let satellite = &file.epochs().next().unwrap().satellites[0];
+    let phase = satellite.get(code("L1C")).unwrap();
+    assert_eq!((phase.stated, phase.value), (115_610_000.250, 1_156_100.002_5));
+    assert_eq!(satellite.get(code("C1C")).unwrap().value, 22_000_000.125);
+}
+
+#[test]
+fn glonass_phases_need_trusted_slots() {
+    let types = ("R    2 C1C L1C", "SYS / # / OBS TYPES");
+    // Two slots are stated, one is there.
+    let slots = ("  2 R05  1", "GLONASS SLOT / FRQ #");
+    let body = "> 2024 03 05 00 00  0.0000000  0  1\nR05  22000000.125 7 117600000.250 7\n";
+    let file = by_hand("3.05", &[types, slots], body);
+    let satellite = &file.epochs().next().unwrap().satellites[0];
+    assert!(file.report.has_problem(ProblemKind::GlonassSlotCount));
+    assert_eq!((satellite.observations.len(), satellite.refused.len()), (1, 1));
+    let good = by_hand("3.05", &[types, ("  1 R05  1", "GLONASS SLOT / FRQ #")], body);
+    assert_eq!(good.epochs().next().unwrap().satellites[0].observations.len(), 2);
+}
+
+#[test]
+fn damaged_lines_are_named_and_the_rest_is_read() {
+    let good = "> 2024 03 05 00 00 30.0000000  0  1\nG07  22000000.125 7\n";
+    for (what, body, problem, observations) in [
+        (
+            "letters in a number",
+            "> 2024 03 05 00 00  0.0000000  0  1\nG07  2200x000.125 7\n",
+            ProblemKind::UnreadableField,
+            1,
+        ),
+        (
+            "no such date",
+            "> 2024 02 30 00 00  0.0000000  0  1\nG07  22000000.125 7\n",
+            ProblemKind::ImpossibleTime,
+            1,
+        ),
+        (
+            "a system without types",
+            "> 2024 03 05 00 00  0.0000000  0  1\nE07  22000000.125 7\n",
+            ProblemKind::SatelliteWithoutTypes,
+            1,
+        ),
+        ("no epoch line", "G07  22000000.125 7\n", ProblemKind::NoEpochLine, 1),
+    ] {
+        let file = by_hand("3.05", &[TYPES], &format!("{body}{good}"));
+        assert!(file.report.has_problem(problem), "{what}: {:?}", file.report);
+        let count: usize = file.epochs().flat_map(|e| &e.satellites).map(|s| s.observations.len()).sum();
+        assert_eq!(count, observations, "{what}");
+        let last = file.epochs().last().unwrap();
+        assert_eq!(last.time.written.to_string(), "2024-03-05T00:00:30", "{what}");
+    }
+}

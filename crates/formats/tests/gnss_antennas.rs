@@ -153,7 +153,10 @@ fn blocks_with_contradictions() {
         ("a value is missing", good.replace(&format!("{:8.2}\n", 9.0), "\n")),
         ("one value too many", good.replace(&format!("{:8.2}\n", 9.0), "    9.00    9.00\n")),
         ("another number of signals", good.replace("     1  ", "     2  ")),
-        ("another signal at the end", good.replace(&head("   G01", "END OF FREQUENCY"), &head("   G02", "END OF FREQUENCY"))),
+        (
+            "another signal at the end",
+            good.replace(&head("   G01", "END OF FREQUENCY"), &head("   G02", "END OF FREQUENCY")),
+        ),
         ("no NOAZI row", good.replace("NOAZI", "     ")),
         ("a step that does not fit", good.replace("  90.0   5.0", "  90.0   7.0")),
         ("no end", good.replace(&head("", "END OF ANTENNA"), "")),
