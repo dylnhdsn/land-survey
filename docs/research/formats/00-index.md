@@ -62,7 +62,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
-| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF and DWG completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. **The other entries of file 03 are not checked** |
+| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML and GML completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. **The other entries of file 03 are not checked** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
@@ -166,13 +166,13 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
 | InfraGML / LandInfra | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
-| GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in RFC) | specified here |
-| KML/KMZ | [3](03-exchange-and-cad.md) | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in reference) | partly specified |
-| GML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 0 | partly specified |
-| Shapefile and .prj | [3](03-exchange-and-cad.md) | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 0 opened | specified here |
+| GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
+| KML/KMZ | [3](03-exchange-and-cad.md) | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 2 tested | specified here (geometry, attributes) |
+| GML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
+| Shapefile and .prj | [3](03-exchange-and-cad.md) | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 6 tested | specified here |
 | File Geodatabase | [3](03-exchange-and-cad.md) | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
 | Esri parcel fabric export | [3](03-exchange-and-cad.md) | Esri | binary | public in part | no | partly | yes | GDAL (MIT) | 0 | partly specified |
-| GeoPackage | [3](03-exchange-and-cad.md) | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| GeoPackage | [3](03-exchange-and-cad.md) | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 4 tested | specified here (vector) |
 | SVG | [3](03-exchange-and-cad.md) | W3C | text | public | no | no | no | many | 0 | partly specified |
 | PDF, georegistered PDF | [3](03-exchange-and-cad.md) | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 0 opened | partly specified |
 | CSV/TXT with headers | [3](03-exchange-and-cad.md) | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |

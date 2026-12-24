@@ -1170,13 +1170,13 @@ Linked above.
 | IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
 | InfraGML / LandInfra | 3 | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | 3 | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
-| GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in RFC) | specified here |
-| KML/KMZ | 3 | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in reference) | partly specified |
-| GML | 3 | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 0 | partly specified |
-| Shapefile and .prj | 3 | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 0 opened | specified here |
+| GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
+| KML/KMZ | 3 | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 2 tested | specified here (geometry, attributes) |
+| GML | 3 | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
+| Shapefile and .prj | 3 | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 6 tested | specified here |
 | File Geodatabase | 3 | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
 | Esri parcel fabric export | 3 | Esri | binary | public in part | no | partly | yes | GDAL (MIT) | 0 | partly specified |
-| GeoPackage | 3 | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| GeoPackage | 3 | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 4 tested | specified here (vector) |
 | SVG | 3 | W3C | text | public | no | no | no | many | 0 | partly specified |
 | PDF, georegistered PDF | 3 | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 0 opened | partly specified |
 | CSV/TXT with headers | 3 | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
@@ -1190,7 +1190,7 @@ Linked above.
 
 ## Weak spots
 
-- Unit F2b checked LandXML, DXF and DWG against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
+- Unit F2b checked LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML and GML against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
 - LandXML: `orientationAzimuth`, `circleAzimuth`, units of the covariance and the frame of `GPSVector` are not defined by the schema, and no sample holds a GPS vector. Real files with raw observations: five from Civil 3D and one from Leica; the Topcon, Trimble and Carlson dialects were not seen. Only a few of the writers' files are newer than 2008.
 - DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers and MTEXT rotation (rests on ezdxf's source). The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
 - DGN V7: offsets of the display header and of the point data are unverified.
