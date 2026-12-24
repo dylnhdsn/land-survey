@@ -101,7 +101,7 @@ pub fn find_defects(
 }
 
 /// Whether A g is zero against the size of its terms.
-fn changes_nothing(rows: &SparseRows, motion: &[f64]) -> bool {
+pub(crate) fn changes_nothing(rows: &SparseRows, motion: &[f64]) -> bool {
     let (mut sum, mut size) = (0.0, 0.0);
     for i in 0..rows.rows() {
         let (mut total, mut terms) = (0.0, 0.0);
