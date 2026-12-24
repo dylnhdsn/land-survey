@@ -194,7 +194,7 @@ listno       = digits , ("." | ")")
 lead         = "the following" , count , "courses"          (* announces a numbered list; no course of its own *)
 bare         = [direction] , ("along" | "to") , place       (* no number: ends at the named line or point *)
 arrival      = ... , pob | ... , "point of termination"     (* "to the", "and the", "being the" may stand before it *)
-pob          = ["true"] , ("point of beginning" | "place of beginning")
+pob          = ["true"] , ("point of beginning" | "place of beginning" | "POB")
 tail         = area | basis | clause
 
 line         = direction , ... , distance | distance , ... , direction
@@ -205,7 +205,7 @@ dms          = degrees , ("°" | "degrees") , [digits , ("'" | "minutes")] , [nu
 degrees      = digits | digits , fraction                   (* 24 1/2°, common for bearing trees *)
 cardinal     = ["due"] , ("North" | "South" | "East" | "West" | "northerly" | "southerly" | "easterly" | "westerly")
 azimuth      = ["azimuth"] , dms
-distance     = number , [other] , unit , {number , unit} | "distance of" , number        (* second form: unit missing *)
+distance     = number , [other] , unit , {number , unit} | "distance of" , number | number        (* last two: unit missing, rule 14 *)
 other        = "(" , number , ("meas." | "record") , ")"    (* second value of the same line *)
 number       = digits , {"," , digits} , ["." , digits] | digits , fraction | words , "(" , digits , ")"
 fraction     = digits , "/" , digits
@@ -226,7 +226,7 @@ compass      = "north" | "northeast" | ... , with or without "-ly" or "-erly"
 
 area         = ("containing" | "contains" | "contain" | "aggregate") , number , ("acres" | "square feet" | "hectares") , ["more or less"]
 basis        = "basis of bearings" , free text to the end of the sentence
-clause       = ("except" | "excepting" | "less" | "reserving" | "subject to" | "together with") , free text
+clause       = ("except" | "excepting" | "less" | "reserving" | "subject to" | "together with") , free text      (* not the "less" of "more or less" *)
 place        = free text naming a monument, line, corner, adjoiner or water (see "Calls")
 ```
 
@@ -244,12 +244,12 @@ Rules for the reader:
 6. A segment without a line, curve or `lead` is **reported**; a `bare` one is reported as "no number".
 7. A second `start` (not the words "point of beginning") or a new "Parcel" / "Tract" heading starts a new figure.
 8. Do not reverse, reorder or balance the courses.
-9. **A straight course ends where a second bearing starts**, that is a second `quadrant` or `azimuth`, or a `cardinal` with its own distance. A compass word before "line", "corner", "side", "boundary" or "of" is never a direction: `along the Westerly line of` is free text. (Not so in a curve, whose chord or tangent bearing belongs to it.) It also ends at "said point being" or "from which". `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
+9. **A straight course ends where a second bearing starts**, that is a second `quadrant` or `azimuth`, or a `cardinal` with its own distance. A compass word before "line", "corner", "side", "boundary" or "of" is never a direction: `along the Westerly line of` is free text. In a segment with "curve", a compass word without its own unlabelled distance is `general`. (Not so in a curve, whose chord or tangent bearing belongs to it.) It also ends at "said point being" or "from which". `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
 10. **A number of feet followed by a compass word and "of" is an offset, not a distance** (`300 feet North` without "of" is a course): `along a line 10.00 feet North of the South line ..., for a distance of 268.97 feet`. A number after "distance of" wins.
 11. "Commencing" may stand where "Beginning" is meant: no separate point of beginning is named before the last call. Then the figure starts at the first point. Report it.
 12. "the following fifteen (15) courses" gives a count: compare it.
 13. One "thence" may hold two courses: `N ..., 298.49 feet to the beginning of a curve ... southerly along said curve ...`, or a curve and its reverse curve.
-14. A distance may lack its unit, also without "distance of" (`S13°12'02" W, 136.02 to the southerly line`). Read the number, mark the unit "missing", ask.
+14. A distance may lack its unit, also without "distance of" (`S13°12'02" W, 136.02 to the southerly line`). Read the number, mark the unit "missing", ask. Do this only if the segment has no distance with a unit, and never with a fraction before "section" or "corner" (`1/16 section corner`).
 15. `°` may be typed as `[deg]`, `"` as two single quotes, a fraction as `\3/4\`, and a page mark may stand in the middle of a course (Federal Register text files).
 16. "said curve" takes its side and kind from the end of the segment before (Excerpt A: item 1 ends with "a point of curvature to the right, concave southwesterly", item 2 begins "With said curve"). "Point of curvature" means a tangent curve; the radius point lies to the right, and "concave southwesterly" says the same.
 
@@ -518,7 +518,7 @@ Traps:
 
 - `R. 101/2 W.` in extracted text is 10 1/2, not 101/2: a superscript or space was lost. Here white space matters: `num` needs a space before its fraction; `101/2` without one is reported, with 10 1/2 as the proposal. A range above about 100 is suspect.
 - `W1/2W1/2` : BLM calls a half of a half in the same direction ambiguous. It should be written as quarters. Parse and warn.
-- Older deeds write `the N 1/2 of the NE 1/4`, `NE/4`, `NENE`, `N2NE`. Accept them and rewrite before parsing: `X/4` to `X1/4`, `X/2` to `X1/2`; delete a leading "the", the space inside a piece (`N 1/2`), and "of the" or "of" between two pieces; `NENE` to `NE1/4NE1/4`, `N2NE` to `N1/2NE1/4`, `S2` to `S1/2`. FGDC lists `NENE`, `N2NE`, `S2` as designators.
+- Older deeds write `the N 1/2 of the NE 1/4`, `NE/4`, `NENE`, `N2NE`. Accept them and rewrite before parsing: `X/4` to `X1/4`, `X/2` to `X1/2`; delete a leading "the", the space inside a piece (`N 1/2`), and "of the", "of" or a bare space between two pieces (`S/2 NW/4` to `S1/2NW1/4`); `NENE` to `NE1/4NE1/4`, `N2NE` to `N1/2NE1/4`, `S2` to `S1/2`. FGDC lists `NENE`, `N2NE`, `S2` as designators.
 - BLM Oregon codes write 35 1/2 South as `035-2S`, and ranges 32 1/2 and 32 3/4 East as `032-2E` and `032-3E` ([page](https://www.blm.gov/or/landrecords/landsurvey/gSrvy1.php)).
 - Line breaks split a symbol: `S1/ 2NE1/4`, `SW1/ 4NW1/4` (real). Join before parsing.
 - `T. 58 N., R. 95 W.` may be followed by a full stop, `Sec.` may be capitalised, and one notice may hold several lists, each with its own total: do not add across them.
