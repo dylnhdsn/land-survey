@@ -46,7 +46,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Geoid models (E.5) | done; open: XINTG rule (repository read only in part, technical report of xGEOID20 answered 404), CGG2013a error values (in the grid files) | 5 | 2 |
 | Vertical datums, VERTCON, tidal datums, IGLD 85, VDatum (E.6) | done | 5 | 2 |
 | Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
-| **F** Time scales and dates (F.1, F.2) | done; GNSS system constants not confirmed | 1 | 0 |
+| **F** Time scales and dates (F.1, F.2) | done | 2 | 0 |
 | Celestial to terrestrial (F.3) | done (outline, as asked) | 1 | 0 |
 | Tides and loading (F.4), tide systems (F.5) | done (outline) | 2 | 0 |
 | **G** Length units (G.1) | partial: list of states and arpent not confirmed | 2 | 1 |
@@ -1911,18 +1911,51 @@ $\gamma(Q)$ is normal gravity at $h_P-\zeta$ (one iteration). Evaluating $T$ at 
 
 ## F.1 Time scales
 
-**Relations** (seconds). $TT=TAI+32.184$. $UTC=TAI-\Delta AT$, $\Delta AT=37$ since 1 January 2017; no leap second at the end of December 2026 [BULC].
+**Purpose.** Move an epoch between UTC, TAI, TT and the time of each GNSS. The receiver side (inter-system bias, message handling) is in `docs/research/math/05-gnss.md`, section on systems and time; both documents use the same relations.
 
-| Scale | Relation | Zero of its count |
+**In/out.** An epoch as integer day or week plus seconds; scale named with it. Out: the same instant in another scale. $\Delta AT=TAI-UTC$ in whole seconds from the table below.
+
+**Relations.** $TT=TAI+32.184$ s, $TAI=UTC+\Delta AT$, $\Delta t_{LS}=\Delta AT-19$ (18 s since 2017).
+
+| Scale | Relation | Zero of its count | Steered to | Source |
+|---|---|---|---|---|
+| GPS time | $TAI-19$ s; $UTC+\Delta t_{LS}$ | 6 Jan 1980 0h UTC, MJD 44244 | UTC(USNO), within 1 µs modulo 1 s | [IS200 sec. 3.3.4] |
+| Galileo GST | as GPS time | GST = 13 s at 22 Aug 1999 0h UTC, so zero is 0h GPS time that day, GPS week 1024 | UTC, tens of ns from GPS time | [GALICD sec. 5.1.2], [RNX4 sec. 4.1.3] |
+| BeiDou BDT | $TAI-33$ s; $GPST-14$ s | 1 Jan 2006 0h UTC, GPS week 1356 | UTC(NTSC), 50 ns by [BDSICD] (100 ns by RINEX) | [BDSICD], [RNX4 sec. 4.1.4] |
+| QZSS time | as GPS time | GPS week count | UTC(NICT) | [RNX4 sec. 4.1.5] |
+| NavIC | as GPS time | 22 Aug 1999 0h, as Galileo | UTC(NPLI) | [RNX4 sec. 4.1.6] |
+| GLONASS | $UTC(SU)+3$ h, **with** leap seconds | none | within 1 ms of UTC(SU); message gives 1 µs | [GLOICD] |
+| GLO in RINEX | $UTC$, without the 3 h | none | | [RNX4 sec. 4.1.2] |
+
+The numbers 19 and 33 are $\Delta AT$ at the zero of each count (table).
+
+**Leap seconds** [IERSL], $\Delta AT$ from 0h UTC of the first day of the month given (January or July): 1972-01 10, 1972-07 11, 1973-01 12, 1974-01 13, 1975-01 14, 1976-01 15, 1977-01 16, 1978-01 17, 1979-01 18, 1980-01 19, 1981-07 20, 1982-07 21, 1983-07 22, 1985-07 23, 1988-01 24, 1990-01 25, 1991-01 26, 1992-07 27, 1993-07 28, 1994-07 29, 1996-01 30, 1997-07 31, 1999-01 32, 2006-01 33, 2009-01 34, 2012-07 35, 2015-07 36, 2017-01 37. None was announced up to the end of December 2026 (Bulletin C 72, July 2026). **Official list:** the file `Leap_Second.dat` of the IERS; the copy read expires on 28 June 2027. A program must read the expiry date and warn after it. Before 1972 UTC ran at another rate and $\Delta AT$ had fractions (USNO `tai-utc.dat`); do not use the table there.
+
+**Week number rollover** (dates computed here from the field length and the zero of the count; the first is also in [RNX4]):
+
+| Field | Length | Rolls over at 0h of the system time on |
 |---|---|---|
-| GPS time (also QZSS) | $TAI-19$; $GPST-UTC=\Delta AT-19=18$ | 6 Jan 1980 0h UTC, MJD 44244 |
-| Galileo GST | $TAI-19$ | 22 Aug 1999 0h (GPS week 1024) |
-| BeiDou BDT | $TAI-33$; $GPST-BDT=14$ | 1 Jan 2006 0h UTC, GPS week 1356 |
-| GLONASS | $UTC+3$ h, **with** leap seconds | |
+| GPS LNAV, QZSS, NavIC | 10 bits, 1024 weeks | 22 Aug 1999, 7 Apr 2019, 21 Nov 2038 (NavIC, counted from 1999: 7 Apr 2019, 21 Nov 2038) |
+| Galileo | 12 bits, 4096 | 20 Feb 2078 |
+| BeiDou | 13 bits, 8192 | 2 Jan 2163 |
 
-The system offsets are nominal; broadcast messages carry the remaining nanoseconds (GGTO and others). The table of system constants is from general knowledge, see "Not confirmed".
+Full week from a truncated week $w$ of modulus $m$ and any approximate week $W_0$ (file date, build date) right to $m/2$:
+$$W=w+m\,\Big\lfloor\frac{W_0-w}m+\frac12\Big\rfloor$$
 
-**Care.** Keep all processing in GPST or TAI. During a leap second UTC reads 23:59:60. Never compute an interval by subtracting UTC labels.
+**Broadcast fine offsets.** Offset of system time to UTC: $\Delta t_{UTC}=\Delta t_{LS}+A_0+A_1\,(t_E-t_{ot}+604800\,(WN-WN_t))$ and $t_{UTC}=(t_E-\Delta t_{UTC})\bmod86400$; [BDSICD] has the same with $A_1t_E$ only. Within the hours around a leap second (day fraction DN+2/3 to DN+5/4) use
+$$W=\big((t_E-\Delta t_{UTC}-43200)\bmod86400\big)+43200,\qquad t_{UTC}=W\bmod(86400+\Delta t_{LSF}-\Delta t_{LS})$$
+which yields 86400.x during the inserted second. Galileo to GPS [GALICD Eq. 24]:
+$$t_{Gal}-t_{GPS}=A_{0G}+A_{1G}\,[TOW-t_{0G}+604800\,(WN-WN_{0G})]$$
+Weeks in these formulas are truncated; bring the difference into its shortest form. All ones in the four fields means "not available".
+
+**Accuracy and limits.** The whole-second relations are exact. What is left between systems is below 1 µs, but 10 ns are 3 m of range: solve for a bias per system, or use the broadcast offset.
+
+**Numerical care.** Keep integer days or weeks apart from seconds. Process in GPST or TAI. UTC labels 23:59:60 exist; never form an interval by subtracting UTC labels. Do not apply the 3 h of GLONASS twice.
+
+**Example** (derived; second route: day count through MJD). 2026-12-24 12:00:00 UTC, a Thursday: TAI 12:00:37, TT 12:01:09.184, GPST 12:00:18 = week 2450, second 388818; the 10-bit week is 402; GST week 1426, same second; BDT 12:00:04 = week 1094, second 388804; GLONASS 15:00:00. Second route: MJD 61398 − 44244 = 17154 = 7·2450 + 4 days; 4·86400 + 43218 = 388818, all digits.
+Rollover: $w=402$, $W_0=2300$: $\lfloor1898/1024+0.5\rfloor=2$, $W=2450$.
+
+**Sources.** [IS200], [GALICD], [BDSICD], [GLOICD], [RNX4], [IERSL], [BULC]. Of GLONASS only edition 4.0 of 1998 was read; edition 5.1 of 2008 and the CDMA documents of 2016 were not reachable. RINEX 4.02 (2025) states the same relation.
 
 ## F.2 Calendar, Julian date, GPS week, decimal year
 
@@ -2116,6 +2149,12 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [IGLDT] | NGS, tool IGLD 85 | https://geodesy.noaa.gov/TOOLS/IGLD85/igld85.shtml | PD |
 | [IGLDU] | NOAA CO-OPS, *IGLD update* | https://tidesandcurrents.noaa.gov/datum-updates/igld/ | PD |
 | [LWD] | NOAA CO-OPS, *Great Lakes Low Water Datums* | https://tidesandcurrents.noaa.gov/gldatums.html | PD |
+| [IS200] | *IS-GPS-200N*, NAVSTAR GPS Space Segment/Navigation User Segment Interfaces, sec. 3.3.4 | https://navcen.uscg.gov/sites/default/files/pdf/gps/IS-GPS-200N.pdf | public release |
+| [GALICD] | European Union, *Galileo OS SIS ICD*, Issue 2.2, November 2025, secs. 5.1.2, 5.1.7, 5.1.8 | https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.2.pdf | terms of use on p. i; facts only used |
+| [BDSICD] | China Satellite Navigation Office, *BDS-SIS-ICD-B1I-3.0*, February 2019, secs. 3.3, 5.2.4 | http://en.beidou.gov.cn/SYSTEMS/ICD/201902/P020190227702348791891.pdf | free to read |
+| [GLOICD] | *GLONASS Interface Control Document*, edition 4.0, 1998 | https://www.unavco.org/help/glossary/docs/ICD_GLONASS_4.0_(1998)_en.pdf | free to read |
+| [RNX4] | IGS/RTCM, *RINEX 4.02*, 1 September 2025, sec. 4.1, Tables 1 and 2 | https://files.igs.org/pub/data/format/rinex_4.02.pdf | free to read |
+| [IERSL] | IERS, `Leap_Second.dat`, through Bulletin C 72 | https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat | free, IERS |
 | [TM84] | D. Smith, *Biquadratic Interpolation*, NOAA TM NOS NGS 84 (rev. 25 Jan 2022) | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0084.pdf | PD |
 | [EGM8] | NGA, *EGM2008, WGS 84 version*, page, README, `interp_1min.f`, OUTPUT1 to 3 | https://web.archive.org/web/2020id_/https://earth-info.nga.mil/GandG/wgs84/gravitymod/egm2008/egm08_wgs84.html | US government; read for the method, no code copied |
 | [GLIB] | C. Karney, *GeographicLib: Geoid height* | https://geographiclib.sourceforge.io/C++/doc/geoid.html | MIT |
@@ -2149,7 +2188,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
-- **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
+- **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline.
 - **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
 - **Check status.** All examples marked *derived* were computed by the author of this document with small scripts and not checked by a second person or with the named public calculators.
