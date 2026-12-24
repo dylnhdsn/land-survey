@@ -437,7 +437,7 @@ pub enum Ionosphere {
         /// β0 to β3, the same units.
         beta: [Field; 4],
         /// NavIC L1NV only: longitude from, to, latitude from, to; degrees.
-        region_degrees: Option<[Field; 4]>,
+        region_degrees: Option<Box<[Field; 4]>>,
         /// NavIC L1NV only: issue of the data.
         issue: Field,
     },

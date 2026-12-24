@@ -784,7 +784,7 @@ fn ionosphere(system: System, message: &str, subtype: &str, grid: &Grid) -> Iono
         (System::NavIc, "L1NV", "KLOB") => Ionosphere::Klobuchar {
             alpha: row(1),
             beta: row(2),
-            region_degrees: Some(row(3)),
+            region_degrees: Some(Box::new(row(3))),
             issue: grid.get(0, 1),
         },
         (System::NavIc, "L1NV", _) => {
