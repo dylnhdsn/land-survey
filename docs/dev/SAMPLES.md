@@ -29,7 +29,9 @@ Some files hold only the first bytes of a larger one, mostly named `.part`, `.he
 
 ## Rules
 
-- Import tests use **no file marked `private` or `barred`**.
+- Tests may read files marked `private` from the samples folder. Such files never go into the repository, and no test, test vector, error text or message copies a name, address or e-mail out of them.
+- Files marked `barred` are not used by any test.
+- Where no other sample exists, an import unit makes its own file by hand after the published format, or takes one from an open source named in `docs/research/data/01-public-data.md`, and the test says which of the two it is.
 - **No file marked `private`, and no file without a stated licence, ever goes into the repository.** The index does not state licences. Look the licence up in the format entry or at the source, and name it beside the file.
 - Do not change or delete a file in the folder. A new file gets its row in `INDEX.tsv`, with its hash, in the same step.
 - A test checks the hash of a file before it relies on exact values from it.
