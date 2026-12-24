@@ -35,8 +35,8 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 **Traps that move points without any error message**
 - International foot or US survey foot: many files do not say which. Ask.
 - `DDD.MMSS` looks like a decimal degree.
-- North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
-- West longitude is positive in NTv2, HTDP and GCDB `.LX` files. In the old NADCON `.los` files only the **shift** is positive west; the longitudes in the header are negative in America. In NADCON 5 `.b` files both are positive east.
+- North first or east first cannot be seen in a plain file. In GTS-7 files the order must be tested: Topcon's manual describes easting first, but its own sample writes northing first.
+- West longitude is positive in NTv2, HTDP and GCDB `.LX` files. In the old NADCON `.los` files and the GTX files `nclo` and `hpgnlo` only the **shift** is positive west; the longitudes in the header are positive east (in `.los` negative in America). In NADCON 5 `.b` files both are positive east.
 - Distances may or may not already hold the prism constant and the ppm correction.
 - LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
 - The accuracies of OPUS-S (static) are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma. Those of OPUS-RS (rapid static) are standard deviations.
@@ -54,7 +54,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 9. NGS G- and B-file, DynaML, Gama; deeds and PLSS descriptions; PRIA XML.
 10. The rest on demand, each only after a real file from a user.
 
-Before any importer is released it needs **real files**. This work downloaded none, because its rules forbid it.
+Before any importer is released it needs **real files**. Many entries were tested here on public sample files, most of them small; each file's "Weak spots" name the formats without one.
 
 ## How far this was checked
 
@@ -221,7 +221,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | NADCON 5, VERTCON 3 grids (NGS `.b`) | [5](05-gis-and-control.md) | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
 | GTX | [5](05-gis-and-control.md) | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
 | NTv2 | [5](05-gis-and-control.md) | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
-| BYN | [5](05-gis-and-control.md) | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| BYN | [5](05-gis-and-control.md) | NRCan | binary | public PDF (2023) | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
 | ISG | [5](05-gis-and-control.md) | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
 | GTG | [5](05-gis-and-control.md) | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
 | WKT 2:2019 | [5](05-gis-and-control.md) | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |

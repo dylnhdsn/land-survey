@@ -554,9 +554,9 @@ Checked field by field on 2026-12-24 by unit F2c against the documents named in 
 | Format | Byte order | Header | First node | Row direction | Longitude sign | Value and unit | No value |
 |---|---|---|---|---|---|---|---|
 | NGS geoid `.bin` | LE or BE, by download | 44 bytes | SW | W→E, rows S→N | east, 0-360 | geoid height, m, f32 | none defined |
-| NGS `.b` | BE (NADCON 5), LE (VERTCON 3) | 52 bytes with record marks | SW | W→E, S→N | east, 0-360; **shift positive east** | NADCON 5 arc-seconds; VERTCON 3 metres | **−999 in VERTCON 3** (seen in a file); NADCON 5: none seen |
+| NGS `.b` | BE (NADCON 5), LE (VERTCON 3 and the GEOID2022 beta file read); test the header | 52 bytes with record marks | SW | W→E, S→N | east, 0-360; **shift positive east** | NADCON 5 arc-seconds; VERTCON 3 and GEOID2022 metres | **−999 in VERTCON 3** (seen in a file); NADCON 5: none seen |
 | NADCON `.las/.los` | LE | one record | SW | W→E, S→N | origin east (−180..180); **shift positive west** | arc-seconds, f32 | none defined |
-| GTX | BE | 40 bytes | SW | W→E, S→N | east, may be 0-360 | per grid, f32 | −88.8888 |
+| GTX | BE | 40 bytes | SW | W→E, S→N | east, may be 0-360; in the longitude shift files `nclo` and `hpgnlo` the **shift is positive west** | per grid, f32 | −88.8888 |
 | NTv2 `.gsb` | LE or BE | 176 + 176 per sub-grid | **SE** | **E→W**, S→N | **positive west** (header and shift) | arc-seconds, f32 | none defined |
 | BYN | header LE, data by flag | 80 bytes | **NW** | W→E, **N→S** | east | i16/i32 ÷ factor, m | 32767 or 9999×factor |
 | ISG | text | keywords | NW | W→E, N→S | east | m or ft | in header |
@@ -574,7 +574,7 @@ Checked field by field on 2026-12-24 by unit F2c against the documents named in 
 
 **Verdict:** specified here, tested
 
-**1. Name.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B, xGEOID), and deflection grids in the same layout. Read by NGS `INTG` and `XNTG` and by most survey software. No version number in the file.
+**1. Name.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B), and deflection grids in the same layout. NGS names its xGEOID files `.b`; none was opened, so decide by the size (point 5). Read by NGS `INTG` and `XNTG` and by most survey software. No version number in the file.
 **2. Status.** Public: [GEOID18 readme](https://geodesy.noaa.gov/GEOID/GEOID18/files/geoid18_readme.txt), 10 September 2019.
 
 **3-4. Layout.** Header of 44 bytes, without Fortran record marks:
@@ -1238,7 +1238,7 @@ For an ALTA/NSPS survey (Table A item 3 of the 2026 standards: flood zone classi
 | NADCON 5, VERTCON 3 grids (NGS `.b`) | 5 | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
 | GTX | 5 | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
 | NTv2 | 5 | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
-| BYN | 5 | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| BYN | 5 | NRCan | binary | public PDF (2023) | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
 | ISG | 5 | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
 | GTG | 5 | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
 | WKT 2:2019 | 5 | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |

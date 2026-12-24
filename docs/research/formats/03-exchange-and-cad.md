@@ -5,7 +5,7 @@ Conventions of this file. Every field is classed **raw** (an instrument reading)
 Two warnings apply to the whole family:
 
 1. Except for LandXML `Survey` data, these files hold results, not observations. A drawing or a GIS layer cannot be adjusted.
-2. Axis order differs. LandXML text is **north, east, elevation**. DXF, DWG, DGN, Shapefile, GeoPackage, GeoJSON, KML and IFC map coordinates are **x/east first**. GML follows the coordinate system's own definition.
+2. Axis order differs. LandXML text is **north, east, elevation**. DXF, DWG, DGN, Shapefile, GeoPackage, GeoJSON, KML and IFC map coordinates are **x/east first**. In GML the order depends on how `srsName` is written: the URN and `/def/crs/` forms follow the coordinate system's own definition, the short form `EPSG:4326` usually means x first.
 
 ## LandXML 1.0, 1.1, 1.2 and 2.0
 
@@ -887,7 +887,7 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 
 1. **Name.** LandInfra is an OGC concept standard ([15-111r1](https://docs.ogc.org/is/15-111r1/15-111r1.html)); InfraGML 1.0 is its GML encoding in parts, among them [part 6, survey (16-106r2)](https://docs.ogc.org/is/16-106r2/16-106r2.html) and [part 7, land division and condominium (16-107r2)](https://docs.ogc.org/is/16-107r2/16-107r2.html). That it was meant to replace LandXML 1.2 is often said **[unverified: the LandInfra text is over the download limit, part 6 does not mention LandXML]**. CityGML 3.0 concept model: [20-010](https://docs.ogc.org/is/20-010/20-010.html).
 2. **Specification.** Public, free to implement under the OGC notice.
-3. **Container.** XML with GML 3 geometry. Coordinate system by `srsName`; axis order follows the system's definition.
+3. **Container.** XML with GML 3 geometry. Coordinate system by `srsName`; axis order depends on how it is written, see [GML](#gml).
 4. **Records.** Part 6 (survey) uses four namespaces; element names below were read from the standard's text and examples (16-106r2):
 
 | Element | Content | Class |

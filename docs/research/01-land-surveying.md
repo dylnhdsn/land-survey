@@ -311,7 +311,7 @@ The NGS beta site states that its products are [preliminary, for testing and eva
 | Component | Status on 2026-12-24 | Notes |
 |---|---|---|
 | NATRF2022, PATRF2022, CATRF2022, MATRF2022 | [Beta feedback complete][track]; marked ["Finalized"][beta] on the beta page | [Identical to ITRF2020 at epoch 2020.0][natrf]; each then rotates with its plate |
-| NAPGD2022 with GEOID2022, DEFLEC2022, GRAV2022 | [Beta feedback complete][track]; marked "Finalized" | GEOID2022 has [static and dynamic parts at 1 arcminute][napgd] |
+| NAPGD2022 with GEOID2022, DEFLEC2022, GRAV2022 | [Beta feedback complete][track]; marked "Finalized" | GEOID2022 has [a static part at 1 arcminute and a dynamic part][napgd]; the grid of the yearly change has 15 arcminutes ([math 01](math/01-geodesy.md), E.5) |
 | SPCS2022 | [Beta feedback complete][track]; marked "Finalized" | [metres and international feet only][nsps-deck]; the zone table of the final beta (14 May 2026) has 953 zones, one record each ([math 01](math/01-geodesy.md), C.8), while the slides of the NGS talk say 972: trust the table; up to [three zone layers per state][spcs] |
 | NCAT (new version) | [Initial version in beta][track] | Old to new datum transformations; more functions to come |
 | Data Delivery System, station and mark pages | [Released to beta][track] | Replaces text datasheets |
