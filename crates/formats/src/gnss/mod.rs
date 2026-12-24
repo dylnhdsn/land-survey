@@ -1,0 +1,37 @@
+//! GNSS files that a baseline processor reads: RINEX observations and navigation, Hatanaka
+//! compression, SP3 orbits, RINEX clocks, ANTEX antennas.
+//!
+//! Reference: `docs/research/formats/02-gnss.md`; what the values mean: `docs/research/math/05-gnss.md`,
+//! groups A and H.
+//!
+//! Every reader takes the bytes of a file and [`ReadOptions`] and returns typed records and a
+//! [`Report`]. The rules are the same for all:
+//!
+//! - Lengths are metres, times seconds, angles radians, phases cycles. The name of a field says
+//!   more where it is needed.
+//! - What the file says is a [`Found`] value with its line and column. What the library concludes
+//!   from it is a [`Concluded`] value with its reason.
+//! - A line that cannot be read becomes a problem in the report, and the reader goes on. A file
+//!   whose data have no meaning without the missing part is refused with an [`Error`].
+//! - A known fault of a writing program is read, and becomes a repair in the report.
+
+mod base;
+mod codes;
+mod container;
+mod crinex;
+mod header;
+mod identify;
+mod observation;
+
+pub use container::UNPACKED_LIMIT;
+pub use crinex::expand as expand_crinex;
+pub use header::{
+    AntennaOffset, AppliedCorrection, ApproximatePosition, FileSystem, GlonassBias, GlonassSlots, HeightPoint,
+    LeapSeconds, LineLayout, ObservationHeader, ObservationTypes, ObservedType, PhaseAlignment, PhaseCentre,
+    PhaseShift, ScaleFactor, Triple, Version, WavelengthFactor,
+};
+pub use identify::{FileKind, identify};
+pub use observation::{
+    Event, EventKind, LockIndicator, Observation, ObservationEpoch, ObservationFile, ObservationRecord,
+    SatelliteObservations, read_observations,
+};
