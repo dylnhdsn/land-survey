@@ -174,16 +174,16 @@ All were read on **2026-12-24** unless a line says otherwise. Entries cite the s
 | [KOTS] | C. Kotsakis, *Anatomy of minimum constraints in geodetic network adjustment*. [PDF](https://topo.auth.gr/wp-content/uploads/2024/10/2.08_Kotsakis.pdf) | open to read, copyright kept |
 | [KIT] | H. Bähr, Z. Altamimi, B. Heck, *Variance component estimation for combination of terrestrial reference frames*, Universität Karlsruhe, 2007. [PDF](https://publikationen.bibliothek.kit.edu/1000007363/49779) | open access, copyright kept |
 | [GAMA] | *GNU Gama* manual 1.9.01e. [PDF mirror](https://ftp4.gwdg.de/pub/gnu/www/savannah-checkouts/gnu/gama/manual/pdf/gama.pdf) | GNU documentation; the program is GPL |
-| [NSSDA] | FGDC-STD-007.3-1998, *National Standard for Spatial Data Accuracy*. [Copy at Purdue](https://engineering.purdue.edu/~bethel/chapter3.pdf) | US government work |
+| [NSSDA] | FGDC-STD-007.3-1998, *National Standard for Spatial Data Accuracy*. [Copy at Purdue](https://engineering.purdue.edu/~bethel/chapter3.pdf) | US government work; **read in a copy that is not the publisher's or issuer's** |
 | [ALTA] | *Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys*, effective 23 February 2026. [PDF](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/alta_standards/2026_OFFICIAL_FINAL_PDF_ALTA.pdf) | copyright ALTA and NSPS, free to read |
-| [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [PDF copy](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
+| [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [PDF copy](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [DSD] | NGS, *DSDATA datasheet field reference*. [PDF](https://www.ngs.noaa.gov/DATASHEET/dsdata.pdf) | US government work |
 | [NGSC] | NGS, *Constrained adjustment guidelines*, March 2018. [PDF](https://geodesy.noaa.gov/PC_PROD/ADJUST/adjustment_guidelines.pdf) | US government work |
-| [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, public copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read |
-| [MVH] | I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87, 2007, 2283–2302. [Copy at Duke](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf) | copyright Elsevier, readable copy |
+| [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, public copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
+| [MVH] | I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87, 2007, 2283–2302. [Copy at Duke](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf) | copyright Elsevier, readable copy; **read in a copy that is not the publisher's or issuer's** |
 | [DEA] | R.E. Deakin, *Notes on Least Squares*, chapter 6 (adjustment of observations only), RMIT University, 2005. [PDF](http://www.mygeodesy.id.au/documents/Chapter%206.pdf) | open to read, copyright kept |
 | [HORN] | B.K.P. Horn, *Closed-form solution of absolute orientation using unit quaternions*, J. Opt. Soc. Am. A 4(4), 1987, 629–642. [Author copy](https://people.csail.mit.edu/bkph/papers/Absolute_Orientation.pdf) | copyright OSA, author copy |
-| [EGG] | D.W. Eggert, A. Lorusso, R.B. Fisher, *Estimating 3-D rigid body transformations: a comparison of four major algorithms*, Machine Vision and Applications 9, 1997, 272–290. [Copy at Purdue](https://engineering.purdue.edu/~bethel/rigid_body_3d_ls.pdf) | copyright Springer, readable copy |
+| [EGG] | D.W. Eggert, A. Lorusso, R.B. Fisher, *Estimating 3-D rigid body transformations: a comparison of four major algorithms*, Machine Vision and Applications 9, 1997, 272–290. [Copy at Purdue](https://engineering.purdue.edu/~bethel/rigid_body_3d_ls.pdf) | copyright Springer, readable copy; **read in a copy that is not the publisher's or issuer's** |
 | [ZMR] | A. Zammit-Mangion, J. Rougier, *A sparse linear algebra algorithm for fast computation of prediction variances with Gaussian Markov random fields*, arXiv 1707.00892v3, 6 February 2018. [PDF](https://arxiv.org/pdf/1707.00892) | open to read on arXiv |
 | [INCE] | H. İnce, N. Erdem and others, *An investigation of the large angles from 100g measured at the resection point in the Cassini method*, Int. J. of Environmental Trends 4(2), 2020, 58–65. [PDF](https://dergipark.org.tr/en/download/article-file/1353771) | free to read, no licence seen |
 
@@ -738,7 +738,7 @@ $b=1.0$, $a=0.04$.
 
 **Second route.** The singular value decomposition of the centred data against the closed line form. All printed digits agree.
 
-**Sources.** [MVH] I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87 (2007) 2283–2302, Theorem 2, Algorithm 1 and section 3; read 2026-12-24 in a [copy at Duke University](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf); copyright Elsevier. It names Golub and Van Loan 1980 as the origin. [OSU] chapter 8 (Gauss-Helmert as the frame for errors in variables). The weighted function is derived here from B.3.
+**Sources.** [MVH] I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87 (2007) 2283–2302, Theorem 2, Algorithm 1 and section 3; read 2026-12-24 in a [copy at Duke University](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf); copyright Elsevier. It names Golub and Van Loan 1980 as the origin. [OSU] chapter 8 (Gauss-Helmert as the frame for errors in variables). The weighted function is derived here from B.3. Not checked against the publisher's copy: [MVH].
 
 ---
 
@@ -1304,7 +1304,14 @@ At the station $i$: $M=R(\varphi_i+\xi,\ \lambda_i+\eta/\cos\varphi_i)$ (axes of
 $$S:\ g=\frac{\Delta^T}{S};\qquad \text{direction }\mathrm{atan2}(\epsilon,\nu)-o:\ g=\frac{1}{q^2}[\nu\ \ {-\epsilon}\ \ 0]\,M,\ \ \partial/\partial o=-1;\qquad
 \text{zenith angle }\mathrm{atan2}(q,\upsilon):\ g=\frac{1}{S^2}\Big[\frac{\epsilon\upsilon}{q}\ \ \frac{\nu\upsilon}{q}\ \ {-q}\Big]M$$
 
-Multiply by $T_j$ for the point $j$ and by $-T_i$ for $i$. Levelled difference: $+1$ in $u_j$, $-1$ in $u_i$. The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here); the iteration corrects it.
+Multiply by $T_j$ for the point $j$ and by $-T_i$ for $i$. Levelled difference: $+1$ in $u_j$, $-1$ in $u_i$.
+
+**The station's axes turn with it.** When the station $i$ moves over the curved Earth, its plumb line and north turn. Its direction and zenith angle rows have one more term, added to $-g\,T_i$, order $(e,n,u)$ of the station, rad/m (derivation and test: `docs/research/math/02-observations.md` F.4):
+
+$$r_{dir}=\Big[\frac{\sin\Phi-\cos\Phi\cos A\cot z}{(N+h)\cos\varphi},\ \frac{\sin A\cot z}{M_\varphi+h},\ 0\Big],\qquad r_z=\Big[\frac{-\cos\Phi\sin A}{(N+h)\cos\varphi},\ \frac{-\cos A}{M_\varphi+h},\ 0\Big]$$
+
+$A=\mathrm{atan2}(\epsilon,\nu)$ and $z$ in the plumb-line axes, $\Phi=\varphi_i+\xi$, $N$ and $M_\varphi$ the radii of curvature of the prime vertical and the meridian. Distances, GNSS vectors and height differences have no such term.
+Its size relative to the row is about $S/R$ with $R$ the Earth's radius: $10^{-4}$ here, $10^{-3}$ at 6 km. The iteration does **not** correct it: without the term it stops at a slightly different point, 0.00013 mm away here. The example below was computed without it; recomputed with it, the printed digits of P, $o$ and $\Omega$ stay the same. Keep the term: a test of the analytic rows against a numeric Jacobian fails without it.
 
 **Example (derived): a small combined network with all data.** GRS 80 ($a=6378137$ m, $1/f=298.257222101$). A is held:
 $\varphi=40°$, $\lambda=-105°$, $h=1600$ m, $X_A=(-1266643.136051,\ -4727176.538802,\ 4079014.032269)$. Instrument and target heights are already removed.
@@ -1332,7 +1339,7 @@ $n=19$, $u=10$, $r=9$. Result after 3 steps (limit $10^{-8}$ m):
 $o=19.99962452°$, $\sigma_o=1.843''$, $\Omega=12.256788$: accepted ($\chi^2_{0.95;9}=16.919$).
 $v$: A-B (−4.040, −9.855, 5.180), A-C (4.264, 5.742, −2.417), B-C (−3.996, −4.803, 0.403) mm; distances −0.542, −0.350, 0.380 mm; directions −1.895, 1.360, 0.535″; zenith angles −10.724, 5.491, −1.849″; levelled 0.266 mm.
 $r_i$: distances 0.271, 0.327, 0.317; directions 0.565, 0.389, 0.405; zenith angles 0.985, 0.715, 0.688; levelled 0.064: the height of P rests on the level line.
-*Second route:* the same network with a Jacobian from central differences and a QR solution (J.2): coordinates agree to 0.00013 mm, $\Omega$ to $3\times10^{-8}$.
+*Second route:* the same network with a Jacobian from central differences and a QR solution (J.2): coordinates agree to 0.00013 mm, $\Omega$ to $3\times10^{-8}$. That difference is the term $r_{dir}$, $r_z$ left out of the first route, not rounding.
 *Without the deflection* P moves by (0.49, −0.39, −0.15) mm. $\Omega$ becomes 10.05, no larger: a test does not show a forgotten deflection of the size of the angle errors.
 The observations were made from known positions with random errors of the stated size, then rounded as printed.
 
@@ -1383,7 +1390,7 @@ independent; the linear form is an upper bound. Pick one, and say which.
 **Example (derived).** 2 mm + 2 ppm, $s=1500$ m, centring 1.5 mm at each end:
 $\sqrt{2^2+3^2+1.5^2+1.5^2}=4.183$ mm.
 
-**Sources.** [KR] C.2 (the forms $\sqrt{\sigma_c^2+\sigma_l^2s+(\sigma_ds)^2}$); [SN6] chapter 4 (centring as part of the standard error).
+**Sources.** [KR] C.2 (the forms $\sqrt{\sigma_c^2+\sigma_l^2s+(\sigma_ds)^2}$); [SN6] chapter 4 (centring as part of the standard error). Not checked against the publisher's copy: [SN6].
 
 ## E.2 Correlated observations
 
@@ -1456,7 +1463,7 @@ Reproduced: $\sqrt2\times0.005/100\ \rho''=14.585''$; $\dfrac{141.421}{100\times
 
 **Second route.** The gradient of the angle by central differences of the six coordinates. All printed digits agree.
 
-**Sources.** *A correctly weighted least squares adjustment, part 3*, [xyHt magazine](https://www.xyht.com/surveying/a-correctly-weighted-least-squares-adjustment-part-3/), equations 4 (targets) and 5 (instrument), read 2026-12-24, copyright, free to read. The equations are pictures there; they were confirmed through the six printed numbers. Derivation: from the partials of D.4 the gradient with respect to the station has length $D_3/(D_1D_2)$. [SN6] chapter 4 describes the effect.
+**Sources.** *A correctly weighted least squares adjustment, part 3*, [xyHt magazine](https://www.xyht.com/surveying/a-correctly-weighted-least-squares-adjustment-part-3/), equations 4 (targets) and 5 (instrument), read 2026-12-24, copyright, free to read. The equations are pictures there; they were confirmed through the six printed numbers. Derivation: from the partials of D.4 the gradient with respect to the station has length $D_3/(D_1D_2)$. [SN6] chapter 4 describes the effect. Not checked against the publisher's copy: [SN6].
 
 ## E.4 Variance component estimation
 
@@ -1975,7 +1982,7 @@ The standard ($1\sigma$) region holds 68.27 % in 1D, 39.35 % in 2D, 19.87 % in 3
 
 **Example (published; [KR] 3.6.1).** $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
 
-**Sources.** [OSU] 9.3 (39.4 % for the 2D standard ellipse). The 2018 edition [OSU1], equation (10.32), prints 19.9 % there, which is the 3D value; $1-e^{-1/2}=39.35$ % is right and [NSSDA] uses it too.
+**Sources.** [OSU] 9.3 (39.4 % for the 2D standard ellipse). The 2018 edition [OSU1], equation (10.32), prints 19.9 % there, which is the 3D value; $1-e^{-1/2}=39.35$ % is right and [NSSDA] uses it too. Not checked against the publisher's copy: [NSSDA].
 
 ## G.3 Error ellipsoid
 
@@ -2076,7 +2083,7 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 
 **Second route.** The probability inside the circle as an integral over strips in $E$ with `erf`, instead of over the angle: 0.950000, 0.500006, 0.950005 for the three radii. Agreement to the last printed digit of the radii.
 
-**Sources.** [NSSDA] Appendix 3-A. CEP factors: from the integral above.
+**Sources.** [NSSDA] Appendix 3-A. CEP factors: from the integral above. Not checked against the publisher's copy: [NSSDA].
 
 ## G.6 NGS circular 95 % radius (network accuracy)
 
@@ -2184,7 +2191,7 @@ $$\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_X^2+\mathrm{RMSE}_Y^2},\qquad \mathrm{RMSE
 **Example (published; [ASPRS] accuracy computation example, p. 63 of the text).** $\mathrm{RMSE}_H=\sqrt{0.147^2+0.019^2}=0.148$ m (class 15 cm), $\mathrm{RMSE}_V$ from 0.081 and 0.022 m; required
 $\mathrm{RMSE}_{3D}=\sqrt{0.15^2+0.10^2}=0.18$ m, found $\sqrt{0.148^2+0.083^2}=0.170$ m. Recomputed: 0.1482; $\sqrt{0.081^2+0.022^2}=0.0839$ (the source prints 0.083); 0.1697.
 
-**Sources.** [ASPRS] sections 7.1–7.3, 7.16 and the worked example in the appendix.
+**Sources.** [ASPRS] sections 7.1–7.3, 7.16 and the worked example in the appendix. Not checked against the publisher's copy: [ASPRS].
 
 ## G.9 Positional tolerances of state minimum standards
 
@@ -2891,7 +2898,7 @@ $$R=\begin{bmatrix}0.766032253&-0.642800145&0.001600217\\0.642780793&0.765984157
 
 $k=+19.682$ ppm, $t=(5000.002021,\,6000.000282,\,99.997171)$ m, $v^Tv=8.0488$ mm², $r=5$, $\hat\sigma_0=1.2688$ mm.
 
-**Sources.** The conventions are those of EPSG methods 1033 and 1032 (`docs/research/math/01-geodesy.md`). Closed form: [EGG] equations 5–7 and section 3.1.4 ($H$, $R=VU^T$, translation, the sign rule for a reflection, credited to Umeyama 1991 and Kanatani 1994); scale: [HORN] section 2.D, $s=D/S_l$, the same as the formula above.
+**Sources.** The conventions are those of EPSG methods 1033 and 1032 (`docs/research/math/01-geodesy.md`). Closed form: [EGG] equations 5–7 and section 3.1.4 ($H$, $R=VU^T$, translation, the sign rule for a reflection, credited to Umeyama 1991 and Kanatani 1994); scale: [HORN] section 2.D, $s=D/S_l$, the same as the formula above. Not checked against the publisher's copy: [EGG].
 
 **Compared with Horn's quaternion method (same data).** From $H$ build the symmetric matrix
 

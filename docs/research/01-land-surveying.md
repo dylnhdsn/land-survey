@@ -311,8 +311,8 @@ The NGS beta site states that its products are [preliminary, for testing and eva
 | Component | Status on 2026-12-24 | Notes |
 |---|---|---|
 | NATRF2022, PATRF2022, CATRF2022, MATRF2022 | [Beta feedback complete][track]; marked ["Finalized"][beta] on the beta page | [Identical to ITRF2020 at epoch 2020.0][natrf]; each then rotates with its plate |
-| NAPGD2022 with GEOID2022, DEFLEC2022, GRAV2022 | [Beta feedback complete][track]; marked "Finalized" | GEOID2022 has [static and dynamic parts at 1 arcminute][napgd] |
-| SPCS2022 | [Beta feedback complete][track]; marked "Finalized" | [972 zones, metres and international feet only][nsps-deck]; up to [three zone layers per state][spcs] |
+| NAPGD2022 with GEOID2022, DEFLEC2022, GRAV2022 | [Beta feedback complete][track]; marked "Finalized" | GEOID2022 has [a static part at 1 arcminute and a dynamic part][napgd]; the grid of the yearly change has 15 arcminutes ([math 01](math/01-geodesy.md), E.5) |
+| SPCS2022 | [Beta feedback complete][track]; marked "Finalized" | [metres and international feet only][nsps-deck]; the zone table of the final beta (14 May 2026) has 953 zones, one record each ([math 01](math/01-geodesy.md), C.8), while the slides of the NGS talk say 972: trust the table; up to [three zone layers per state][spcs] |
 | NCAT (new version) | [Initial version in beta][track] | Old to new datum transformations; more functions to come |
 | Data Delivery System, station and mark pages | [Released to beta][track] | Replaces text datasheets |
 | OPUS-Static (new version) | [Released to beta][track] | Multi-GNSS, files [as short as 1 hour][track] |
@@ -1049,6 +1049,8 @@ A description must identify the land without doubt and match the plat. Texas ask
 - These factors assume normal errors with systematic errors removed.
 - **Label.** ["Tested"](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) when check points were used, "Compiled to meet" when another method was used (3.2.3).
 - **Limits of use.** Geodetic control points are reported under [part 2, not part 3](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (3.1.4).
+
+The ASPRS standard was read in a copy on a French government site (cnig.gouv.fr), not at ASPRS: all statements on it here are not checked against the publisher's copy.
 
 **ASPRS in detail** (section numbers of [Edition 2, version 2](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf)):
 

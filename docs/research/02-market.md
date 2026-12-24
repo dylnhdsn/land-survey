@@ -824,7 +824,7 @@ Steps marked M are common practice stated from trade knowledge ‡. State rules 
 | 8 | Check and sign | Licensee review (M) | Table A items and certificate listed [A1] | Licensee review (M) | Marked-up PDF, seal (M) |
 | 9 | Deliver or record | Record where state law requires (M) | Copies to insurer and client; record if state law requires [A1] | DWG, surface, PDF (M) | PDF, DWG, LandXML, mylar in some counties (M) |
 
-[A1] = [2026 ALTA/NSPS Standards, official text](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf).
+[A1] = [2026 ALTA/NSPS Standards, copy at the Oklahoma licensing board](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf), not the issuer's site; report 01, section 5, compared it word by word with ALTA's own copy and found the same requirements.
 
 **A documented real example.** A Florida public agency published its [survey office procedure, FY2014](https://www.swfwmd.state.fl.us/sites/default/files/medias/documents/FY14_Standard_Operating_Procedure_-_Office.pdf) (parts read). It is old and it is not a small private firm, but it is a rare written record of the hand-offs:
 

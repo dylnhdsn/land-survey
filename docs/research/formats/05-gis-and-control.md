@@ -23,7 +23,7 @@ State on 2026-12-24, as NGS's own pages give it. Import code must not assume tha
 | What is official now? | NAD 83 and NAVD 88 are "still the official" datums. The current NSRS stays official while the modernized one is tested. | [New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml), [Release](https://www.ngs.noaa.gov/datums/newdatums/release.shtml) |
 | What is on the beta site? | All main parts: Data Delivery System (new station and mark pages), OPUS Static, NCAT, NAPGD2022, the four frames, SPCS2022. The last three carry the word "Finalized"; the site as a whole is still "preliminary", "not final", without "authoritative NGS data". | [beta.ngs.noaa.gov](https://beta.ngs.noaa.gov/) |
 | How long does the test run? | "until at least March 2027". NGS had said testing lasts at least 6 months after the last part reaches beta; the Iowa DOT dates that release 2026-09-15. | same; [Iowa DOT notice](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing) |
-| What must still happen? | A vote of the Federal Geodetic Control Subcommittee, then a Federal Register notice, then several months in which the parts move to the official site. The pages still say "likely in mid 2026" (FAQ) and "likely in early to mid 2026" (Release) for the vote; that date has passed and no page read here reports the vote. | [Release](https://www.ngs.noaa.gov/datums/newdatums/release.shtml), [FAQ](https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml) |
+| What must still happen? | A vote of the Federal Geodetic Control Subcommittee, then a Federal Register notice, then several months in which the parts move to the official site. The pages still say "likely in mid 2026" (FAQ) and "likely in early to mid 2026" (Release) for the vote; that date has passed and no page read here reports the vote. The beta FAQ says "likely in mid 2027", and an outside report quotes NGS with September 2027 for the switch: see [01](../01-land-surveying.md), 4.3. Do not program a date. | [Release](https://www.ngs.noaa.gov/datums/newdatums/release.shtml), [FAQ](https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml) |
 | Last day to put control into the present NSRS | **2027-01-13** for OPUS Projects and differential levelling submissions. | [FAQ](https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml) |
 | What replaces NAD 83? | NATRF2022, PATRF2022, CATRF2022, MATRF2022 (North America, Pacific, Caribbean, Mariana). All equal ITRF2020 at epoch 2020.00 and then rotate with their plate (Euler pole parameters, EPP2022). | [beta site](https://beta.ngs.noaa.gov/) |
 | What replaces NAVD 88 and GEOID18? | NAPGD2022 with GEOID2022, a purely gravimetric geoid. | [Track our progress](https://geodesy.noaa.gov/datums/newdatums/TrackOurProgress.shtml) |
@@ -554,9 +554,9 @@ Checked field by field on 2026-12-24 by unit F2c against the documents named in 
 | Format | Byte order | Header | First node | Row direction | Longitude sign | Value and unit | No value |
 |---|---|---|---|---|---|---|---|
 | NGS geoid `.bin` | LE or BE, by download | 44 bytes | SW | W→E, rows S→N | east, 0-360 | geoid height, m, f32 | none defined |
-| NGS `.b` | BE (NADCON 5), LE (VERTCON 3) | 52 bytes with record marks | SW | W→E, S→N | east, 0-360; **shift positive east** | NADCON 5 arc-seconds; VERTCON 3 metres | **−999 in VERTCON 3** (seen in a file); NADCON 5: none seen |
+| NGS `.b` | BE (NADCON 5), LE (VERTCON 3 and the GEOID2022 beta file read); test the header | 52 bytes with record marks | SW | W→E, S→N | east, 0-360; **shift positive east** | NADCON 5 arc-seconds; VERTCON 3 and GEOID2022 metres | **−999 in VERTCON 3** (seen in a file); NADCON 5: none seen |
 | NADCON `.las/.los` | LE | one record | SW | W→E, S→N | origin east (−180..180); **shift positive west** | arc-seconds, f32 | none defined |
-| GTX | BE | 40 bytes | SW | W→E, S→N | east, may be 0-360 | per grid, f32 | −88.8888 |
+| GTX | BE | 40 bytes | SW | W→E, S→N | east, may be 0-360; in the longitude shift files `nclo` and `hpgnlo` the **shift is positive west** | per grid, f32 | −88.8888 |
 | NTv2 `.gsb` | LE or BE | 176 + 176 per sub-grid | **SE** | **E→W**, S→N | **positive west** (header and shift) | arc-seconds, f32 | none defined |
 | BYN | header LE, data by flag | 80 bytes | **NW** | W→E, **N→S** | east | i16/i32 ÷ factor, m | 32767 or 9999×factor |
 | ISG | text | keywords | NW | W→E, N→S | east | m or ft | in header |
@@ -574,7 +574,7 @@ Checked field by field on 2026-12-24 by unit F2c against the documents named in 
 
 **Verdict:** specified here, tested
 
-**1. Name.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B, xGEOID), and deflection grids in the same layout. Read by NGS `INTG` and `XNTG` and by most survey software. No version number in the file.
+**1. Name.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B), and deflection grids in the same layout. NGS names its xGEOID files `.b`; none was opened, so decide by the size (point 5). Read by NGS `INTG` and `XNTG` and by most survey software. No version number in the file.
 **2. Status.** Public: [GEOID18 readme](https://geodesy.noaa.gov/GEOID/GEOID18/files/geoid18_readme.txt), 10 September 2019.
 
 **3-4. Layout.** Header of 44 bytes, without Fortran record marks:
@@ -791,7 +791,7 @@ Both relatives are used like NTv2: bilinear, shifts added to latitude and subtra
 | 44 | i16 | 0 ITRF/WGS 84, 1 NAD83(CSRS); 2023 also 2 NATRF2022 | 0 |
 | 46 | i16 | ellipsoid: 0 GRS80, 1 WGS84, 2 ALT1, 3 GRS67, 4 ELLIP1, 5 ALT2, 6 ELLIP2, 7 Clarke 1866 | 0 |
 | 48 | i16 | byte order of the data: 0 big, 1 little | 0 |
-| 50 | i16 | 1 = limits and steps are stored **divided by 1000**: multiply them by 1000 | 0 |
+| 50 | i16 | 1 = limits and steps are stored divided by 1000: **multiply them by 1000 when reading**. 0 = take them as they are | 0 |
 | 52, 60 | f64 | W0 (m²/s²), GM (m³/s²) | 0, 0 |
 | 68 | i16 | 0 tide free, 1 mean tide, 2 zero tide | 0 |
 | 70 | i16 | realization of the frame, e.g. 2005 | 0 |
@@ -800,7 +800,7 @@ Both relatives are used like NTv2: bilinear, shifts added to latitude and subtra
 
 Data: rows from **north** to south, west to east; value = integer / factor. Rows = (N − S)/step + 1 = 24, columns = (E − W)/step + 1 = 48; size 80 + 24·48·4 = 4688. No value: 32767 (i16) or 9999 × factor (i32).
 **Real:** the first four data bytes are `00 00 2C BA`; the flag at 48 says big-endian: 11450, that is 11.450 m at 88° 20′ N, 168° 20′ W.
-On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; math 01 words it "multiplied by 1000", which describes the applying, not the storing.
+On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; [math 01](../math/01-geodesy.md), E.5, says the same. No file with the flag set was read.
 **5. Ambiguous.** Rounding by the factor; otherwise the best self-description of the binary geoid formats. The reduced sample shows that header codes may be left at 0.
 **7. Readers.** GDAL BYN (MIT, active).
 **8. Tested.** [`cgg2013ai08_reduced.byn`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/byn) (4 688 bytes, `af28c9c433dd1fb6`), a CGG2013 grid thinned by GDAL's developers. A complete file from NRCan was not to be had: the server did not answer.
@@ -1238,7 +1238,7 @@ For an ALTA/NSPS survey (Table A item 3 of the 2026 standards: flood zone classi
 | NADCON 5, VERTCON 3 grids (NGS `.b`) | 5 | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
 | GTX | 5 | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
 | NTv2 | 5 | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
-| BYN | 5 | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| BYN | 5 | NRCan | binary | public PDF (2023) | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
 | ISG | 5 | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
 | GTG | 5 | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
 | WKT 2:2019 | 5 | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |

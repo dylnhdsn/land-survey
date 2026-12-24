@@ -55,7 +55,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.8 | Meander lines | done; points to D.2, D.11 | 1 | 1 |
 | E.9 | Lost corner: which formula | done (table) | 0 | – |
 | E.10 | Solar, tangent and secant methods | done; historic rule not confirmed | 1 | – |
-| F.1 | Grammar of calls | done; completeness not confirmed | 1 | – |
+| F.1 | Grammar of calls | done; the tested grammar is in formats document 06 | 1 | – |
 | F.2 | Basis of bearings, rotation | done | 1 | – |
 | F.3 | Fit of record to found monuments | done | 1 | – |
 | F.4 | Checks: closure, curves, tangency, area | done | 1 | – |
@@ -132,7 +132,7 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [BLME] | *Errata* to [BLM], entries dated 27 October 2010 to 27 May 2014. [PDF](https://www.blm.gov/sites/blm.gov/files/Errata.pdf) | US government work |
 | [UNSW] | B.R. Harvey (ed.), *Survey Computations*, UNSW Sydney, version 20 July 2023. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/BRH_Survey_Comps_Textbook.pdf) | free to copy with credit, not for sale; derivatives keep the same terms |
 | [WSDOT] | Washington State DOT, *Highway Surveying Manual* M 22-97, chapter 11, January 2005. [PDF](https://wsdot.wa.gov/publications/manuals/fulltext/M22-97/Chapter11.pdf) | state publication, free to read, no licence stated |
-| [FM5] | US Army, *FM 5-233 Construction Surveying*, chapter 3. [Copy](https://static1.squarespace.com/static/6442dfbbdb47706856ddf4ec/t/66c793179b1fcf7e6c69235b/1724355375102/FM%2B5-233.pdf) | US government work |
+| [FM5] | US Army, *FM 5-233 Construction Surveying*, chapter 3. [Copy](https://static1.squarespace.com/static/6442dfbbdb47706856ddf4ec/t/66c793179b1fcf7e6c69235b/1724355375102/FM%2B5-233.pdf) | US government work; **read in a copy that is not the publisher's or issuer's** |
 | [TAL] | A.N. Talbot, *The Railway Transition Spiral*, 5th ed., copyright 1901. [Text](https://distantreader.org/stacks/trust/uc2/uc2_ark+=13960=t4dn4175n.txt) | public domain by age |
 | [SEA] | W.H. Searles, *The Railroad Spiral*. [Text](https://archive.org/download/railroadspiralth00searrich/railroadspiralth00searrich_djvu.txt) | public domain by age |
 | [AREA] | *Standard 10 Chord Instrument Spiral*, formulas transcribed by D. Muir. [Page](https://dalemuir.com/area-10-chord-spiral/) | secondary transcription, no licence stated |
@@ -460,7 +460,7 @@ Which definition was used must come from the plan or the agency. Test: compare t
 **Example (published, [WSDOT] p. 11-8).** 1° arc: 5729.578 ft; 1° chord: 5729.65 ft. Reproduced. [FM5] p. 3-30 uses the chord form: $D=4°$, $R=1432.69$ ft. Reproduced: 1432.685417; arc definition 1432.394488.
 **Second route (conversion, derived).** $R=1432.685417$ gives $D_a=3.999187736°$ by $b/R$; the formula $2\sin2°$ gives the same.
 
-**Sources.** [WSDOT] p. 11-8; [FM5] section IV.
+**Sources.** [WSDOT] p. 11-8; [FM5] section IV. Not checked against the publisher's copy: [FM5].
 
 ## B.3 Directions at a curve; tangent and non-tangent curves
 
@@ -752,7 +752,7 @@ With the formulas above and $\Delta=5°$ exactly: $X_s=249.80968$, $p=1.81645$, 
 
 **Example 3 (derived), unequal spirals.** $R=300$, $I=40°$, spirals 80 and 50 m: $T_{s1}=148.648762$, $T_{s2}=135.153572$ m. **Second route.** The curve built up point by point from TS to ST gives the same two lengths.
 
-**Sources.** [TAL] secs. 18–25, eqs. (13)–(23), including unequal spirals (19); [FM5] pp. 3-26 to 3-31.
+**Sources.** [TAL] secs. 18–25, eqs. (13)–(23), including unequal spirals (19); [FM5] pp. 3-26 to 3-31. Not checked against the publisher's copy: [FM5].
 
 ## C.3 Railroad spirals: AREA ten-chord, Talbot, Searles; difference to the clothoid
 
@@ -794,7 +794,7 @@ For $L=250$ ft the difference is 0.001 ft at 5° and 0.036 ft at 30°. It matter
 **Example 3 (published, [SEA] table).** $c=100$: $X_1=99.99989423$, $X_2=199.99820192$, $X_3=299.98963467$. Reproduced; $Y_4=4.363$. Derived: $X_4=399.962559$, $Y_{10}=55.894611$.
 **Second route.** The table above compares the chord sum with the empirical formulas: at 30° they differ by $4\cdot10^{-6}L$ in $X$ and $2\cdot10^{-6}L$ in $Y$.
 
-**Sources.** [AREA] eqs. (10)–(22), transcription of the railway association's booklet; [FM5] pp. 3-25 to 3-31; [TAL] arts. 6–25; [SEA] chapter II. The chord direction formula is derived here from $\delta=\frac12k_rs^2$ and is confirmed by the table value.
+**Sources.** [AREA] eqs. (10)–(22), transcription of the railway association's booklet; [FM5] pp. 3-25 to 3-31; [TAL] arts. 6–25; [SEA] chapter II. The chord direction formula is derived here from $\delta=\frac12k_rs^2$ and is confirmed by the table value. Not checked against the publisher's copy: [FM5].
 
 ## C.4 Points beside a spiral: parallel offset and projection
 
@@ -1517,7 +1517,9 @@ along       = "along" ref , [ distance ] , [ to ] ;
 **Example (derived).** "… thence N 90°00′ E 80.00 feet to the beginning of a **non-tangent** curve concave westerly, radius 120.00 feet, chord bearing S 25°00′ W; thence southerly along said curve through a central angle of 50°00′ …": $\theta_C=205°$; concave west $\theta_{conc}=270°$: $\mathbf r(205°)=(-0.9063,0.4226)$, $\mathbf u(270°)=(-1,0)$, product $+0.906$, so $\kappa=+1$: the curve of D.1.
 **Second route.** Centre by B.3: $(-40,100)$, west of the PC (80,100).
 
-**Sources.** The grammar is this document's own summary of common wording; [BLM] chapter IX and [SNO] show the usual parts. "Not confirmed": completeness.
+**For a reader program use the grammar of `docs/research/formats/06-legal-and-records.md`** (metes and bounds, "Grammar"): it is compiled as printed, has the steps to find the items in real text, and was run on 14 federal notices with 87 figures, of which 50 close within 1 ft. The grammar above is the short form for the geometry. That file adds: side ties; numbered courses; several units in one distance; the initial tangent bearing as a third way to fix a non-tangent curve; "point of curvature" = tangent; tapered curves (keep as text, ask).
+
+**Sources.** The grammar is this document's own summary of common wording; [BLM] chapter IX and [SNO] show the usual parts; the tested one: formats document 06, with the BLM *Specifications for Descriptions of Land* (2017) as its source.
 
 ## F.2 Basis of bearings and rotation between descriptions
 
@@ -1690,7 +1692,7 @@ This holds for straight lines with mitres, for curves, and also for oblique stra
 **Example (derived), ft.** Centreline (0,0), (100,200), (300,250); 15 each side; ends on the lines $N=0$ and $E=300$. Right side: (16.770510,0), (110.331071,187.121122), (300,234.538354); left: ($-16.770510$,0), (89.668929,212.878878), (300,265.461646). Shoelace: 12892.862371.
 **Second route.** $30\,(223.606798+206.155281)=12892.862371$.
 
-**Sources.** Derived from A.7; the practice of extending sidelines: common wording, "Not confirmed" by a source read here.
+**Sources.** Derived from A.7; the practice of extending sidelines ("lengthened or shortened" to meet the boundaries): BLM *Specifications for Descriptions of Land* (2017), as read in `docs/research/formats/06-legal-and-records.md`, metes and bounds, excerpt C.
 
 ---
 
@@ -1943,7 +1945,7 @@ $$\theta_a=\mathrm{wrap}_{2\pi}(w)\ \text{(clockwise from north)},\quad\theta_b=
 
 **Constants.** `foot` 0.3048 m, `USSurveyFoot` $1200/3937$ m.
 
-**Accuracy and limits.** Among real files all three readings of geometry occur: $\theta_a$ (InRoads, Topocad), $\theta_c$ (Civil 3D 2005, GeoMath, Plateia, Carlson lines), $\theta_b$, the schema's own words (CECS). One line may prove nothing: $\theta_a=\theta_b$ for lines due north or south, $\theta_a=\theta_c$ at azimuth 45° and 225°. A missing `directionUnit` means radians by the schema: test the size. Unit `foot` in a state plane file is often really the survey foot: a shift of 2 ppm of the coordinate, 4 ft at 2 000 000 ft.
+**Accuracy and limits.** Among real files all three readings of geometry occur: $\theta_a$ (InRoads, Topocad, Forum8), $\theta_c$ (Civil 3D 2005, GeoMath, Plateia, Carlson lines), $\theta_b$, the schema's own words (CECS). One line may prove nothing: $\theta_a=\theta_b$ for lines due north or south, $\theta_a=\theta_c$ at azimuth 45° and 225°. A missing `directionUnit` means radians by the schema: test the size; when a direction exceeds $2\pi$, take `angularUnit` (a Leica file does this, formats document 4.12). One file can mix units: Civil 3D 2008 declares packed degrees and writes `delta`, `dirStart`, `dirEnd` of curves in radians; compare `delta` with `length`/`radius`. Unit `foot` in a state plane file is often really the survey foot: a shift of 2 ppm of the coordinate, 4 ft at 2 000 000 ft.
 
 **Numerical care.** Parse packed angles as text: 45.3 is 45°30′, and 45.29999 from a float is wrong.
 
@@ -1952,7 +1954,7 @@ $$\theta_a=\mathrm{wrap}_{2\pi}(w)\ \text{(clockwise from north)},\quad\theta_b=
 **Example 2 (derived), geometry.** Line from N 0, E 0 to N 40, E 30 with `dir="53.130102"`, degrees: A.2 gives $\theta=36.869898°$; $\theta_a=53.130102°$, $\theta_b=306.869898°$, $\theta_c=36.869898°$: anticlockwise from east. A value above 360 is reduced first: `382.14158354` read as $\theta_c$ is 67.858416°.
 **Second route.** $\operatorname{atan2}(40,30)=53.130102°$, the angle from east.
 
-**Sources.** [LX]; the findings in real files: `docs/research/formats/03-exchange-and-cad.md` as corrected on branch `lane/land-survey-f2b-check-format-dzu6` (commit f1cef77, not in main on 2026-12-24), section "Angle units".
+**Sources.** [LX]; the findings in real files: `docs/research/formats/03-exchange-and-cad.md`, LandXML, section 3 "Container", "Zero and sense of directions".
 
 ## H.2 LandXML `CoordGeom`: line, curve, spiral, irregular line
 
@@ -1965,7 +1967,7 @@ $$\theta_a=\mathrm{wrap}_{2\pi}(w)\ \text{(clockwise from north)},\quad\theta_b=
 **Formulas.** *Line:* A.2. *Curve* with centre:
 $$R=\tfrac12\big(|\mathbf p_0-\mathbf c|+|\mathbf p_1-\mathbf c|\big),\quad\Delta=\mathrm{wrap}_{2\pi}[\kappa(\theta_{c1}-\theta_{c0})],\quad\theta_0=\theta_{c0}+\kappa\tfrac\pi2$$
 Without centre, from `radius`, `rot`: $\Delta=2\arcsin\frac C{2R}$, or $2\pi$ minus this when `delta` or `length` says so (B.4, two solutions); $\mathbf c=\mathbf p_0+\kappa R\,\mathbf r(\theta_0)$, $\theta_0=\theta_C-\kappa\Delta/2$.
-*Spiral:* `INF` is $1/R=0$. Curvatures $k_0,k_1$ (signed by $\kappa$), $\tau(\ell)=k_0\ell+\frac{(k_1-k_0)\ell^2}{2L}$; entry ($k_0=0$): C.1 from `Start` with the tangent `Start`→`PI`. Exit ($k_1=0$): C.1 from `End` with tangent `End`→`PI` and $-\kappa$. Compare the computed far point with the one written.
+*Spiral:* `INF` is $1/R=0$; real files also write `0` or a number near $10^{300}$ for a straight: treat `INF`, `-INF`, 0 and all above about $10^7$ as $1/R=0$. Curvatures $k_0,k_1$ (signed by $\kappa$), $\tau(\ell)=k_0\ell+\frac{(k_1-k_0)\ell^2}{2L}$; entry ($k_0=0$): C.1 from `Start` with the tangent `Start`→`PI`. Exit ($k_1=0$): C.1 from `End` with tangent `End`→`PI` and $-\kappa$. Compare the computed far point with the one written.
 *Writing:* all of `length`, `radius`, `rot`, `delta`, `chord`, `Start`, `Center`, `End`, `PI`, each from the same unrounded values.
 *IrregularLine:* the point list is the geometry; `dir` and `length` belong to the straight connection.
 *Directions:* every $\theta$ above comes from coordinates. `dir`, `dirStart`, `dirEnd` never enter the geometry; compare them afterwards with the reading found in H.1. When writing them, use one reading for all elements and state it in the file's description.
@@ -2104,13 +2106,13 @@ Nothing here may be used as a fact before somebody has read a primary source.
 
 1. **Current AREMA text of the ten-chord spiral.** Only sold. C.3 uses a transcription of the old association booklet [AREA] and one printed table value [FM5]. Its deflection and chord formulas (angle to the end from $\cos0.3\Delta$ with a small correction) were seen in two forms and are left out.
 2. **Highway spirals of AASHTO and Hickerson.** They are taken to be clothoids measured along the curve. No printed state example could be opened; the formulas are derived, and C.1 is checked with a published railway/road file (J-LandXML).
-3. **Superelevation tables** (C.6): no agency document read.
+3. **Superelevation tables** (C.6): no agency document read. The format files were searched for one: `03-exchange-and-cad.md` gives only the fields and units (LandXML `Cant` in millimetres or inches, `FullSuperelev` in percent; IFC cant segments), file 01 the SDR records 44 to 46. The design values stay open.
 4. **Tangent and secant methods** (E.10): the choice of miles 1 and 5 is from general knowledge of the older Manuals (1947, 1973), which were not read.
 5. **CMM and GCDB** (E.3): the formulas give the quantities the Manual defines. How the BLM programs compute them inside was not read.
 6. **Manual figure 7-10 and 7-12** (D.10, D.12): only part of the numbers can be read from the text layer; the full figures were not recomputed.
 7. **Table 9-2** (D.2): the balanced latitudes and departures were read as printed; the balancing itself was not repeated.
-8. **Completeness of the grammar** in F.1, and the source for extending sidelines in F.8.
+8. **Completeness of the grammar** in F.1: formats document 06 ran its longer grammar on 14 federal notices; 37 of 87 figures did not close, 4 of them unexplained, and older deeds and OCR text were not tested. The source for extending sidelines in F.8 is found.
 9. **Sheet sizes and usual scales** (G.3): from general knowledge; standards not opened.
 10. **G.6, G.8, G.9**: derived from definitions; no textbook opened, no published numbers.
-11. **LandXML and DXF** (H): the attribute lists were taken from `docs/research/formats/03-exchange-and-cad.md`, a first pass that is still being checked; its corrected text on the directions is on the branch named in H.1. The direction reading of `Parcel` `dirClosure` was not tested in a file: compute the misclosure by D.1 instead. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
+11. **LandXML and DXF** (H): the attribute lists come from `docs/research/formats/03-exchange-and-cad.md`, which has since compared all its LandXML tables with the 1.2 schema by script and parsed 19 real files, and has tested bulge and entity order on 7 real DXF files. Closed by it: the directions (H.1), the values that mean a straight in a spiral (H.2), the orientation of raw observations (H.4). Still open there and here: the frame of `GPSVector` and the unit of its covariance, `orientationAzimuth` and `circleAzimuth` (not defined by the schema), GEODATA and the $z=-1$ case on a real survey drawing. The direction reading of `Parcel` `dirClosure` was not tested in a file: compute the misclosure by D.1 instead. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
 12. **Arpent** (D.2): settled by the Manual for two regions, with its own words "very nearly" and a warning about local values. For other regions: not settled.

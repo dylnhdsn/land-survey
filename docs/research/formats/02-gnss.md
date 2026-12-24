@@ -1571,7 +1571,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 6. **Mapping.** `GNSS_VECTOR` to GNSS vector with full 3 × 3 covariance (class *reduced*); `POINT` to approximate or control points by `POINT_TYPE`; `EQUIPMENT` and `ARP_HEIGHT` to metadata, **not** applied again.
 7. **Open readers.** None found. NGS's own converter `jxl2gvx.m` is named in the sample, not published on the page. For JobXML itself see the [schema](https://ww2.trimble.com/schema/JobXML/6_2/JobXMLSchema-6.30.xsd): `ECEFDeltas` there are between antennas; the stylesheet reduces them to the ground first.
 8. **Sample, tested 2026-12-24.** [`sample_gvx.xml`](https://geodesy.noaa.gov/data/formats/GVX/sample_gvx.xml), 50 235 bytes, SHA-256 `766686ea6db466beb0388ed2e335ff6294760bf78864a2a546eace049bd56e7c`: 20 points, 18 vectors, all with a positive definite matrix; geodetic and geocentric coordinates agree to 0.0001 mm on GRS 80; no `SESSION`. The page has three more: `052.jxl_1p0.gvx`, `053...`, `054...`. Schema: 59 719 bytes, SHA-256 `9cbb540957edbfa6a849e328231bd902c80630e33b545406a42488dae3bd7643`; it also accepts `metres`.
-9. **Sources.** Description (read in full), schema (value lists), sample; read 2026-12-24. Agrees with [M5, I.11](../math/05-gnss.md), which does not mention the frame trap.
+9. **Sources.** Description (read in full), schema (value lists), sample; read 2026-12-24. Agrees with [M5, I.11](../math/05-gnss.md), which names the frame trap too.
 
 ### NGS G-file
 
@@ -1583,10 +1583,10 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 | Format | Verdict and what is known |
 |---|---|
 | SINEX 2.02 (`.snx`) | specified in its own section below |
-| STAR*NET `.gps` | specified in [01](01-total-station-and-field-jobs.md#starnet-dat-input-and-gps-vectors): G0 name, G1 dX dY dZ, G2 and G3 covariance or sigmas and correlations, G4 offset; always metres |
-| Trimble `.asc` (Data Exchange Format), TDEF | see [01, Trimble other exports](01-total-station-and-field-jobs.md#trimble-job-dc-v10-other-access-exports-tdef) |
-| LandXML `GPSVector`, `GPSPosition`, `GPSQCInfoLevel1/2` | see the LandXML tables in [03](03-exchange-and-cad.md) |
-| GeoLab `.iob` | no public description found (two searches) |
+| STAR*NET `.gps` | specified in [01](01-total-station-and-field-jobs.md#starnet-dat-input-and-gps-vectors): G0 name, G1 dX dY dZ, G2 = XX YY ZZ, G3 = XY XZ YZ: covariances in m², or sigmas and correlations, as the option `.GPS WEIGHT` says; G4 offset; always metres |
+| Trimble `.asc` (Data Exchange Format), TDEF | **not laid out in any of our files.** [01, Trimble other exports](01-total-station-and-field-jobs.md#trimble-job-dc-v10-other-access-exports-tdef) says only where the public stylesheet that defines it is. Order and units of vector and covariance: not checked **[unverified]**; read the stylesheet before writing a reader |
+| LandXML `GPSVector`, `GPSPosition`, `GPSQCInfoLevel1/2` | attributes in the LandXML tables of [03](03-exchange-and-cad.md): dX, dY, dZ from `setupID_A` to `setupID_B`; covarianceXX, XY, XZ, YY, YZ, ZZ. The schema states **neither the frame of the vector nor the unit of the covariance, nor whether `referenceVariance` is applied**, and no sample has a vector: test as 03 says |
+| GeoLab `.iob` | specified in [01](01-total-station-and-field-jobs.md#geolab-iob): `DXYZ`, matrix in X, Y, Z (`CT`) or **north, east, up** (`LG`), upper triangle, covariance, correlation or weight |
 | Leica SKI ASCII (`.asc`) | own section below |
 | OPUS report, OPUS-Projects | below |
 | CSRS-PPP, AUSPOS | below |
@@ -1704,7 +1704,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 
    X = 1 097 642.684 m in IGS08 at 2011.3553, the mean of three baselines (…2.6807, .6834, .6876), and 0.007 is their **range** (0.0069). C record: from station 9 (OBS1) to station 5 (USN3) dX = 14 519.3625 m, sigma 0.7 mm; dY = -12 122.1152 m, 2.0 mm; dZ = -18 667.9589 m, 1.5 mm: **CORS minus user mark**, at the epoch of observation. Variance of X = 7.133·10^-7 m², sigma 0.84 mm.
 5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations (About OPUS says both). The XML calls both `UNCERTAINTY`. The covariance matrix is of the opposite kind: formal and far too small (0.8 to 1.8 mm, where the ranges are 6 to 8.5 mm); STAR*NET offers a factor for it. `REF_FRAME` may hold the epoch too: `IGS08 (EPOCH:2011.3553)`. XML numbers are padded with blanks. The sample `PLANE_COORD_SPEC` gives metres; other units go by `@UNIT`.
-6. **Mapping.** GNSS position with frame, epoch and quality of kind "range"; orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
+6. **Mapping.** GNSS position with frame, epoch and quality of kind "range" (OPUS-S) or "standard deviation" (OPUS-RS); orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
 7. **Open readers.** [opusxml](https://github.com/mrahnis/opusxml) (Python, BSD 3-clause): standard XML. NGS's [web service](https://geodesy.noaa.gov/api/opus/meta) for shared solutions uses other names in JSON (`ellHt`, `ellHtP2p`, `orthoHt`, `refFrame`, `epoch`...).
 8. **Samples, tested 2026-12-24** (from opusxml, BSD 3-clause; they hold e-mail addresses: do not copy them on):
 
@@ -2134,8 +2134,8 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | RTKLIB .pos/.stat | GNSS | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
 | GNSS Vector Exchange | GNSS | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | NGS G-file | GNSS | NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here (in 01) |
-| OPUS report | GNSS | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | GNSS | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| OPUS report | GNSS | NGS | text | public page | no | ranges (OPUS-S) or standard deviations (OPUS-RS), no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
+| OPUS extended, XML | GNSS | NGS | text, XML | schema through opusxml | no | ranges (OPUS-S) or standard deviations (OPUS-RS); formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
 | CSRS-PPP .sum | GNSS | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
 | CSRS-PPP .pos, .csv | GNSS | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
 | AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
@@ -2145,8 +2145,8 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | GNSS | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
 | ComNav raw | GNSS | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | GNSS | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | GNSS | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
-| LandXML GPS observations | GNSS | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
+| Trimble `.asc`, TDEF, TBC vector export | GNSS | Trimble | text | stylesheet, not laid out here | vectors | yes, layout not read | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| LandXML GPS observations | GNSS | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2, unit not stated | frame not stated | none confirmed | 0 | specified here (in 03), not tested |
 | OPUS-Projects output | GNSS | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
 | YUMA, SEM | GNSS | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
 | SINEX 2.x | GNSS | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |
@@ -2155,7 +2155,7 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 
 ## Weak spots
 
-- **Still without a layout or with holes:** Leica SKI ASCII (record types `@:`, `@;`, `@E`, `@*` and the integer in `@#`; no real file), OPUS extended *text* and the XML report of OPUS-Projects, GeoLab `.iob`, Emlid `.LLH` columns, ComNav raw, the observation cells of RTCM MSM, GREIS message bodies.
+- **Still without a layout or with holes:** Leica SKI ASCII (record types `@:`, `@;`, `@E`, `@*` and the integer in `@#`; no real file), OPUS extended *text* and the XML report of OPUS-Projects, Trimble TDEF, Emlid `.LLH` columns, ComNav raw, the observation cells of RTCM MSM, GREIS message bodies.
 - **Closed on purpose of the maker:** Trimble T01/T02/T04, Leica MDB, CHC HCN. The lawful route is the maker's free converter to RINEX.
 - **From open decoders, not from the standard or the maker's manual:** RTCM 3, SBF, UBX, GREIS, BINEX. Frames, checksums and one or more messages of each but BINEX were tested on real logs.
 - **Not tested on a real file:** RINEX 3.05 and clock RINEX 3.04, CRINEX clock and escape lines, Bias-SINEX with `DSB`, `ISB` or phases, SINEX with `CORR`, `INFO` or an upper triangle, GVX with `SESSION`, OPUS-RS, `.stat`, the baseline form of `.pos`, NovAtel `RANGE` (the log has only `RANGECMP`), BINEX, RT17.

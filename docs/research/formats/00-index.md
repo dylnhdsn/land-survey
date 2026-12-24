@@ -35,11 +35,11 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 **Traps that move points without any error message**
 - International foot or US survey foot: many files do not say which. Ask.
 - `DDD.MMSS` looks like a decimal degree.
-- North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
-- West longitude is positive in NTv2, NADCON and HTDP files.
+- North first or east first cannot be seen in a plain file. In GTS-7 files the order must be tested: Topcon's manual describes easting first, but its own sample writes northing first.
+- West longitude is positive in NTv2, HTDP and GCDB `.LX` files. In the old NADCON `.los` files and the GTX files `nclo` and `hpgnlo` only the **shift** is positive west; the longitudes in the header are positive east (in `.los` negative in America). In NADCON 5 `.b` files both are positive east.
 - Distances may or may not already hold the prism constant and the ppm correction.
-- LandXML's schema and real LandXML files disagree about the direction of angles.
-- OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
+- LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
+- The accuracies of OPUS-S (static) are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma. Those of OPUS-RS (rapid static) are standard deviations.
 
 **Proposed order for building importers**
 
@@ -54,7 +54,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 9. NGS G- and B-file, DynaML, Gama; deeds and PLSS descriptions; PRIA XML.
 10. The rest on demand, each only after a real file from a user.
 
-Before any importer is released it needs **real files**. This work downloaded none, because its rules forbid it.
+Before any importer is released it needs **real files**. Many entries were tested here on public sample files, most of them small; each file's "Weak spots" name the formats without one.
 
 ## How far this was checked
 
@@ -67,7 +67,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 | 05 | a subagent; checked and completed by unit F2c | Grids of every kind read, NADCON 5 compared with NCAT; datasheet columns on 1 837 marks; CORS lists, site logs, GeodesyML; WKT and PROJJSON parsed; BLM layers and GCDB files recomputed; VDatum, HTDP, parcels, 3DEP and flood services answered. **No sample: a file with a site calibration, GLO images** |
 | 06 | a subagent; checked and completed by F2d | Every entry checked against its sources, long sources by search and in parts; paywalled ISO and licence-bound MISMO text not read. PRIA tables equal the DTDs (54 elements, by script). Both description grammars were run as printed: 878 of 916 calls in 14 real Federal Register notices read, 50 of 87 figures closed, the other 37 sorted by cause; in 30 real land orders 9 of 54 lists give the printed acres, the rest hold lots, exceptions or misprints. Lots read by hand on 1 notice. One plat PDF opened for its image data. **Not tested: whole PRIA file, TIFF, reading of a plat image, old field notes; Saint Paul title file not reopened (size).** Points for counsel are listed in 06 |
 
-The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (KOF description, one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
+The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (the KOF description, of which [file 01](01-total-station-and-field-jobs.md) names an archive copy that works, and one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
 
 **Verdicts.** *Specified here*: an importer can be written from the entry. *Partly specified*: some layout is missing, or the entry is short; it says what. *Closed*: no public layout; use the export.
 
@@ -108,7 +108,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | DynAdjust DynaML | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
 | DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
-| NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
+| NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 1, not tested | partly specified |
 | GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
@@ -138,8 +138,8 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | ANTEX 2.0 | [2](02-gnss.md) | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
 | RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
 | GNSS Vector Exchange | [2](02-gnss.md) | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
-| OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges (OPUS-S) or standard deviations (OPUS-RS), no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
+| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges (OPUS-S) or standard deviations (OPUS-RS); formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
 | CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
 | CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
 | AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
@@ -149,8 +149,8 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
 | ComNav raw | [2](02-gnss.md) | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | [2](02-gnss.md) | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
-| LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
+| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, not laid out here | vectors | yes, layout not read | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2, unit not stated | frame not stated | none confirmed | 0 | specified here (in 03), not tested |
 | OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
 | YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
 | SINEX 2.x | [2](02-gnss.md) | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |
@@ -221,7 +221,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | NADCON 5, VERTCON 3 grids (NGS `.b`) | [5](05-gis-and-control.md) | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
 | GTX | [5](05-gis-and-control.md) | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
 | NTv2 | [5](05-gis-and-control.md) | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
-| BYN | [5](05-gis-and-control.md) | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| BYN | [5](05-gis-and-control.md) | NRCan | binary | public PDF (2023) | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
 | ISG | [5](05-gis-and-control.md) | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
 | GTG | [5](05-gis-and-control.md) | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
 | WKT 2:2019 | [5](05-gis-and-control.md) | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |
@@ -248,4 +248,4 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | FGDC Cadastral Content Standard 1.4 | [6](06-legal-and-records.md) | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
 | ISO 19152 LADM (parts 1-5) | [6](06-legal-and-records.md) | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none | 0 | closed: use an implementing format |
 
-172 rows: 74 specified here, 74 partly specified, 24 closed.
+172 rows: 87 specified here, 62 partly specified, 22 closed, and 1 mixed (GeoLab and Columbus specified here, JAG3D partly). Counted from the verdict column by script.
