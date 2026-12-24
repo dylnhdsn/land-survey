@@ -44,7 +44,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 4 | 1 |
 | $H=h-N$ and error budget (E.4) | done | 1 | 0 |
 | Geoid models (E.5) | done; open: XINTG rule (repository read only in part, technical report of xGEOID20 answered 404), CGG2013a error values (in the grid files) | 5 | 2 |
-| Vertical datums, VERTCON, IGLD 85, VDatum (E.6) | partial: tidal datums and hydraulic correctors in outline | 1 | 0 |
+| Vertical datums, VERTCON, tidal datums, IGLD 85, VDatum (E.6) | done | 5 | 2 |
 | Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
 | **F** Time scales and dates (F.1, F.2) | done; GNSS system constants not confirmed | 1 | 0 |
 | Celestial to terrestrial (F.3) | done (outline, as asked) | 1 | 0 |
@@ -1802,9 +1802,86 @@ with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6
 | NAPGD2022 | orthometric from GEOID2022 | $H=h-N(t)$ |
 | Tidal datums (MLLW, MLW, MSL, MHW, MHHW) | local means of 19 years of observations | offsets at the gauge; between gauges VDatum's modelled fields |
 
-**VDatum** chains: ITRF → NAD 83 → NAVD 88 → local mean sea level → tidal datum. Total random error is the root sum of squares of the steps [VDAT]: $\sigma=\sqrt{\sum\sigma_i^2}$; its tables give the values per region. A datum is legal only with its epoch (National Tidal Datum Epoch).
+**In/out and signs.** Heights in metres, up positive. Tidal datums are given as heights above the **station datum** (STND, a zero fixed at each gauge); depths on charts count down from MLLW. Every tidal value needs its station and epoch; every lake value needs its lake and gauge.
+
+### Tidal datums [CT2]
+
+Means over a **National Tidal Datum Epoch** of 19 years. In force: **1983 to 2001**. Next: **2002 to 2020**, release proposed for **2029** [NTDE]. MHHW and MLLW average the higher high and the lower low water of each tidal day, MHW and MLW all high and all low waters, MSL the hourly heights. Derived quantities:
+$$MTL=\tfrac12(MHW+MLW),\quad DTL=\tfrac12(MHHW+MLLW),\quad Mn=MHW-MLW,\quad Gt=MHHW-MLLW$$
+$$DHQ=MHHW-MHW,\qquad DLQ=MLW-MLLW$$
+MSL is not MTL: the tide curve is not symmetric.
+
+**Short series.** A gauge A with $N$ months is reduced to the epoch by a control gauge B whose accepted 19-year values (index 0) are known:
+$$X_A=X_{B0}+\frac1N\sum_i(X_{A,i}-X_{B,i})\ \text{ for } X=MTL,DTL;\qquad R_A=R_{B0}\cdot\frac1N\sum_i\frac{R_{A,i}}{R_{B,i}}\ \text{ for } R=Mn,Gt,DHQ,DLQ$$
+It is the mean of the monthly ratios, not the ratio of the means.
+
+| | Standard method (Pacific coast and islands) | Modified range ratio (Atlantic, Gulf, Caribbean) |
+|---|---|---|
+| MLW | $MTL-\frac12Mn$ | $MTL-\frac12Mn$ |
+| MHW | $MLW+Mn$ | $MLW+Mn$ |
+| MLLW | $MLW-DLQ$ | $DTL-\frac12Gt$ |
+| MHHW | $MHW+DHQ$ | $MLLW+Gt$ |
+
+The direct method compares high waters only, where the gauge falls dry at low water.
+
+**Example** (**published**, [CT2 sec. 4.2.1]). A = Fort Pulaski 8670870, B = Charleston 8665530, March 1997 to February 1998, metres above station datum. Accepted at B: MTL 1.622, DTL 1.643, Mn 1.606, Gt 1.768.
+
+| Month | MTL A | MTL B | DTL A | DTL B | Mn A | Mn B | Gt A | Gt B |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2.156 | 1.662 | 2.159 | 1.672 | 2.195 | 1.629 | 2.335 | 1.766 |
+| 2 | 2.248 | 1.751 | 2.259 | 1.763 | 2.193 | 1.646 | 2.327 | 1.771 |
+| 3 | 2.188 | 1.673 | 2.208 | 1.699 | 2.235 | 1.666 | 2.408 | 1.820 |
+| 4 | 2.291 | 1.792 | 2.320 | 1.818 | 2.196 | 1.644 | 2.377 | 1.815 |
+| 5 | 2.225 | 1.730 | 2.253 | 1.758 | 2.230 | 1.653 | 2.427 | 1.830 |
+| 6 | 2.295 | 1.789 | 2.309 | 1.807 | 2.153 | 1.611 | 2.301 | 1.751 |
+| 7 | 2.353 | 1.851 | 2.369 | 1.870 | 2.123 | 1.606 | 2.252 | 1.724 |
+| 8 | 2.305 | 1.807 | 2.321 | 1.824 | 2.096 | 1.586 | 2.210 | 1.697 |
+| 9 | 2.158 | 1.669 | 2.182 | 1.692 | 2.150 | 1.618 | 2.311 | 1.774 |
+| 10 | 2.118 | 1.635 | 2.139 | 1.661 | 2.207 | 1.648 | 2.394 | 1.823 |
+| 11 | 2.135 | 1.634 | 2.152 | 1.665 | 2.243 | 1.674 | 2.426 | 1.846 |
+| 12 | 2.300 | 1.811 | 2.304 | 1.821 | 2.222 | 1.653 | 2.405 | 1.807 |
+
+Published result: MTL 2.119, DTL 2.137, Mn 2.146, Gt 2.325; MLW 1.046, MHW 3.192, MLLW 0.974, MHHW 3.299; DHQ 0.107, DLQ 0.072. Recomputed here without rounding between steps: MTL 2.1193, DTL 2.1368, Mn 2.1464, Gt 2.3247, MLW 1.0461, MHW 3.1926, MLLW 0.9744, MHHW 3.2991. The handbook rounds each mean to 0.001, so compare within 0.0015 m.
+
+**Tidal datum to NAVD 88** at a gauge: with both given above station datum, $H_{88}=z+(D-S_{88})$, $z$ the height above the tidal datum $D$. **Example** (values published by [COOPS], differences derived): Boston 8443970, epoch 1983 to 2001: MHHW 4.205, MHW 4.071, MSL 2.660, MTL 2.624, MLW 1.178, MLLW 1.074, NAVD 88 zero 2.752. So in NAVD 88 MHHW is +1.453, MSL −0.092, MLLW −1.678 m; a sounding 5.000 m below MLLW is at −6.678 m. Check inside the record: MTL = (4.071+1.178)/2 = 2.6245, Mn = 2.893, Gt = 3.131.
+
+### VDatum [VDAT]
+
+Chain: ITRF → NAD 83 → NAVD 88 (PRVD02, VIVD09 in the islands) → local mean sea level → tidal datum. The first step is the 14-parameter change of D.2, the second a geoid model (E.5), the third the grid "topography of the sea surface", the fourth a grid from a tide model fitted to the gauges. Going back runs the same steps in reverse order with opposite sign. Errors combine as $\sigma=\sqrt{\sum\sigma_i^2}$, transformations and source data together; 95 % is 1.96 σ. Subsidence and sea level rise are **not** included.
+
+Constant parts, one sigma, continental US, cm: ITRF to NAD 83 2.0; NAD 83 to NAVD 88 5.0; source NAD 83 2.0; source NAVD 88 5.0; source NGVD 29 18.0. **Published maximum cumulative uncertainty (MCU), cm:**
+
+| Region | MCU | Region | MCU |
+|---|---|---|---|
+| Gulf of Maine | 13.4 | Louisiana east, Mississippi Sound | 17.1 |
+| New York to northern New Jersey | 9.0 to 9.4 | Louisiana Atchafalaya | 6.0 |
+| Southern New Jersey, Delaware, Chesapeake | 6.4 to 6.8 | Louisiana and Texas coast | 5.5 to 6.6 |
+| North Carolina | 9.9 | California | 6.5 to 8.0 |
+| Holden Beach NC to Sapelo Island GA | 15.5 | Oregon, Washington, inland and coast | 6.5 to 7.9 |
+| Florida Atlantic | 10.4 to 11.1 | Pacific offshore | 9.1 |
+| South Florida; Anclote Key to Naples | 9.4 to 9.6; 13.0 | Puerto Rico, US Virgin Islands | 6.6 to 7.4 |
+| Florida panhandle, Alabama | 8.0 to 8.6 | Alaska | 8.3 |
+
+**Example** (published): the text of [VDAT] combines 7.1 (transformations) and 5.84 (source data) to 9.2 cm. **Trap** (found here): subtracting the regional columns of its Table 3 from the MCU leaves a fixed part of about 60 cm² for the regions from Maine to Mississippi with an MCU above 8, about 30 for the middle Atlantic, the Pacific and the islands, and about 20 for western Louisiana and Texas. The constants of its Table 2 give 58. So the regions were computed with different constants; take the published MCU and do not recompute it.
+
+### IGLD 85 and the hydraulic corrector [IGLD17]
+
+$$H^{dyn}=\frac C{9.806199},\qquad HC_{gauge}=MWL_{gauge}-MWL_{master},\qquad H_{IGLD85}=H^{dyn}-HC$$
+$MWL$ is the mean dynamic height of the water over June to September of 1982 to 1988, $master$ the master gauge of the lake. The last formula follows from the definition: it gives every gauge of a lake the level of the master. The corrector takes up levelling errors more than real slope of the lake; range 0 to +6 cm on Lake Ontario, −10 to +8 cm on Lake Superior. Between gauges NGS interpolates a grid per lake [IGLDT]. For benchmarks away from the lakes, and for the difference between lakes, use $H^{dyn}$ alone.
+
+**Low water datum** (chart datum) is a fixed IGLD 85 height per lake, in metres [LWD]: Superior 183.2, Michigan and Huron 176.0, St. Clair 174.4, Erie 173.5, Ontario 74.2 (the page now heads this last one "Lake America"). On the St. Lawrence River it slopes: take the value of the station.
+
+**IGLD (2020)**: planned release 2027, tied to NAPGD2022 [IGLDU], so $H^{dyn}=C/\gamma_{45}$ with $C$ from the geopotential model and GNSS. Whether correctors stay was open in the plan of 2017. The basin tilts by 5 to 7 mm/yr from north to south, so a height needs its epoch.
 
 **Example** NAVD 88 to IGLD 85 without the hydraulic corrector (derived): $H=1650.40273$ m, $g=9.7960$: $C=16168.5$, $H^{dyn}=1648.80399$ m.
+
+**Example** with a corrector (derived, invented levels): $MWL_{master}=183.412$, $MWL_{gauge}=183.447$: $HC=+0.035$; a mark at that gauge with $H^{dyn}=185.2000$ has $H_{IGLD85}=185.1650$ m.
+
+**Accuracy and limits.** NAVD 88 to IGLD 85 is as good as the levelling and the corrector, some centimetres. A tidal datum holds at its gauge; carry it along the shore only with VDatum's fields or a second gauge. Do not mix epochs.
+
+**Numerical care.** Keep station datum, tidal datum and NAVD 88 as three named types; the sign of $D-S_{88}$ is the usual error. $g$ in $C$ is needed to $10^{-6}g$ for 1 mm at 1000 m.
+
+**Sources.** [CT2], [NTDE], [COOPS], [VDAT], [IGLD17], [IGLDT], [IGLDU], [LWD], [NAVD], [TR68].
 
 ## E.7 Geoid height from spherical harmonics
 
@@ -2032,6 +2109,13 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [TM90] | D. Smith, D. Roman, P. McFarland, *The Mathematical Relation between IFVM2022 as Expressed in ITRF2020 with IFVM2022 as Expressed in the Four Terrestrial Reference Frames*, NOAA TM NOS NGS 90 (28 Oct 2021), Eqs. 5 to 20 | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0090.pdf | PD |
 | [NAMC] | NGS, *Naming convention* for the modernized NSRS | https://geodesy.noaa.gov/datums/newdatums/naming-convention.shtml | PD |
 | [T4D] | R. Snay et al., three papers on TRANS4D (2016, 2021, 2023), abstracts through OpenAlex | https://doi.org/10.1002/2016JB012884, https://doi.org/10.1061/(ASCE)SU.1943-5428.0000377, https://doi.org/10.1515/jag-2023-0004 | abstracts only |
+| [CT2] | NOAA, *Computational Techniques for Tidal Datums Handbook*, Special Publication NOS CO-OPS 2, secs. 3.4 and 4.2.1, Eqs. 1 to 14, Tables 3 to 9 | https://tidesandcurrents.noaa.gov/publications/Computational_Techniques_for_Tidal_Datums_handbook.pdf | PD |
+| [NTDE] | NOAA CO-OPS, *National Tidal Datum Epoch* | https://tidesandcurrents.noaa.gov/datum-updates/ntde/ | PD |
+| [COOPS] | NOAA CO-OPS, datums of station 8443970 | https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8443970/datums.json?units=metric | PD |
+| [IGLD17] | Coordinating Committee on Great Lakes Basic Hydraulic and Hydrologic Data, plan for the update of the IGLD (file of 29 Sept 2017) | https://greatlakescc.wpengine.com/wp-content/uploads/2022/04/IGLD_Update_20170929_220dpi.pdf | free to read |
+| [IGLDT] | NGS, tool IGLD 85 | https://geodesy.noaa.gov/TOOLS/IGLD85/igld85.shtml | PD |
+| [IGLDU] | NOAA CO-OPS, *IGLD update* | https://tidesandcurrents.noaa.gov/datum-updates/igld/ | PD |
+| [LWD] | NOAA CO-OPS, *Great Lakes Low Water Datums* | https://tidesandcurrents.noaa.gov/gldatums.html | PD |
 | [TM84] | D. Smith, *Biquadratic Interpolation*, NOAA TM NOS NGS 84 (rev. 25 Jan 2022) | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0084.pdf | PD |
 | [EGM8] | NGA, *EGM2008, WGS 84 version*, page, README, `interp_1min.f`, OUTPUT1 to 3 | https://web.archive.org/web/2020id_/https://earth-info.nga.mil/GandG/wgs84/gravitymod/egm2008/egm08_wgs84.html | US government; read for the method, no code copied |
 | [GLIB] | C. Karney, *GeographicLib: Geoid height* | https://geographiclib.sourceforge.io/C++/doc/geoid.html | MIT |
@@ -2064,7 +2148,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
-- **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** Hydraulic correctors, tidal datum computation.
+- **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
 - **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
