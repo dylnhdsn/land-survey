@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "One direction from grid, geodetic and magnetic north",
+  "operation": "norths",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "G.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "azimuth_degrees": 35,
+    "convergence_degrees": 0.964312,
+    "arc_to_chord_arcsec": -5.546,
+    "declination_degrees": 7.5
+  },
+  "expected": {
+    "grid_azimuth_degrees": 34.034147,
+    "magnetic_azimuth_degrees": 27.5
+  },
+  "tolerance": {
+    "grid_azimuth_degrees": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last digit, and as much again because the convergence is given to six decimals"
+    },
+    "magnetic_azimuth_degrees": {
+      "absolute": 1e-12,
+      "why": "exact in the document; rounding of radians"
+    }
+  }
+}

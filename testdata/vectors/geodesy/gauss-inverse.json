@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The line of 50 km by Gauss, exact spherical part",
+  "operation": "gauss-inverse",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "from_latitude_degrees": 40,
+    "from_longitude_degrees": 0,
+    "to_latitude_degrees": 40.368370099707,
+    "to_longitude_degrees": 0.33766168628
+  },
+  "expected": {
+    "distance_m": 50000.000673
+  },
+  "tolerance": {
+    "distance_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

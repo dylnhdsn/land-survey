@@ -52,7 +52,29 @@ fn version_and_help() {
     assert_eq!(version["result"]["leap_seconds"]["expires_on"], "2027-06-28");
     let help = run("help");
     let names: Vec<_> = help["result"]["commands"].as_array().unwrap().iter().map(|c| &c["name"]).collect();
-    assert_eq!(names, ["version", "help", "convert", "network adjust", "covariance propagate", "line fit"]);
+    assert_eq!(
+        names,
+        [
+            "version",
+            "help",
+            "convert",
+            "network adjust",
+            "covariance propagate",
+            "line fit",
+            "ellipsoid show",
+            "latitude convert",
+            "ecef from-geodetic",
+            "ecef to-geodetic",
+            "horizon observe",
+            "geodesic direct",
+            "geodesic inverse",
+            "geodesic area",
+            "rhumb direct",
+            "rhumb inverse",
+            "great-ellipse inverse",
+            "azimuth convert"
+        ]
+    );
 }
 
 /// Examples of 04-cogo.md H.1, 01-geodesy.md G.1 and F.1.

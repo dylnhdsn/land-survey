@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Meridian arcs on GRS 80",
+  "operation": "meridian-arc",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document; [M80] publishes the quadrant with four decimals",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "first_latitude_degrees": 40,
+    "second_latitude_degrees": 52
+  },
+  "expected": {
+    "first_arc_m": 4429529.030237,
+    "second_arc_m": 5763343.549887,
+    "quadrant_m": 10001965.72923
+  },
+  "tolerance": {
+    "first_arc_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_arc_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "quadrant_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "[M80] prints 10001965.7293 for the quadrant, one unit too much in its last digit."
+}
