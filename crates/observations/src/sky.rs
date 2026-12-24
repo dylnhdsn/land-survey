@@ -54,9 +54,7 @@ impl Ut1 {
     pub fn mean_sidereal_rad(self) -> f64 {
         // Whole days first, so that the turns of the day do not take digits of its fraction.
         let (whole, part) = (self.days.floor(), self.days - self.days.floor());
-        let hours = 18.697_375
-            + (whole * 0.065_709_824_279).rem_euclid(24.0)
-            + part * 24.065_709_824_279;
+        let hours = 18.697_375 + (whole * 0.065_709_824_279).rem_euclid(24.0) + part * 24.065_709_824_279;
         wrapped_positive(hours / 24.0 * TAU)
     }
 }
@@ -94,9 +92,7 @@ pub fn sun_place(at: Ut1) -> Result<SunPlace> {
     let obliquity = (23.439 - 0.000_000_36 * d).to_radians();
     let distance_au = 1.000_14 - 0.016_71 * g.cos() - 0.000_14 * (2.0 * g).cos();
     let place = ApparentPlace {
-        right_ascension_rad: wrapped_positive(
-            (obliquity.cos() * longitude.sin()).atan2(longitude.cos()),
-        ),
+        right_ascension_rad: wrapped_positive((obliquity.cos() * longitude.sin()).atan2(longitude.cos())),
         declination_rad: (obliquity.sin() * longitude.sin()).asin(),
     };
     Ok(SunPlace { place, distance_au, semidiameter_rad: (0.2666 / distance_au).to_radians() })
@@ -132,7 +128,11 @@ pub struct BodyDirection {
 ///
 /// # Errors
 /// `undefined` within 2e-4″ of the zenith and at the poles, `out-of-range`.
-pub fn body_direction(latitude: Latitude, declination_rad: f64, hour_angle_rad: f64) -> Result<BodyDirection> {
+pub fn body_direction(
+    latitude: Latitude,
+    declination_rad: f64,
+    hour_angle_rad: f64,
+) -> Result<BodyDirection> {
     let quarter = std::f64::consts::FRAC_PI_2;
     crate::error::within(declination_rad, -quarter..=quarter, "declination", "-π/2 to π/2")?;
     let (sin_lat, cos_lat) = latitude.north_positive().sin_cos();
@@ -234,8 +234,8 @@ pub fn mark_azimuth(observation: &SkyObservation) -> Result<(Reduced, BodyDirect
         azimuth = azimuth.corrected(Correction::SunLimb, -to_centre)?;
     }
     if o.diurnal_aberration {
-        azimuth = azimuth
-            .corrected(Correction::DiurnalAberration, diurnal_aberration_rad(o.latitude, &body))?;
+        azimuth =
+            azimuth.corrected(Correction::DiurnalAberration, diurnal_aberration_rad(o.latitude, &body))?;
     }
     let variance = o.hour_angle_rad.part(body.by_hour_angle)
         + o.declination_rad.part(body.by_declination)

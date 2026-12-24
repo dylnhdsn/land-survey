@@ -42,11 +42,7 @@ impl AxisErrors {
         let (sin_c, cos_c) = self.collimation_rad.sin_cos();
         let (sin_i, cos_i) = self.trunnion_rad.sin_cos();
         let (sin_z, cos_z) = zenith_rad.sin_cos();
-        (
-            sin_c * cos_i + cos_c * cos_z * sin_i,
-            cos_c * sin_z,
-            -sin_c * sin_i + cos_c * cos_z * cos_i,
-        )
+        (sin_c * cos_i + cos_c * cos_z * sin_i, cos_c * sin_z, -sin_c * sin_i + cos_c * cos_z * cos_i)
     }
 
     /// δ, the correction of a horizontal reading in face left, and the true zenith angle, for a
@@ -370,7 +366,11 @@ pub fn two_face_zenith(left_rad: Uncertain, right_rad: Uncertain) -> Result<TwoF
 ///
 /// # Errors
 /// `out-of-range` when the reading does not fit its face.
-pub fn index_corrected(face: Face, zenith_rad: Uncertain, index_correction_rad: Uncertain) -> Result<Reduced> {
+pub fn index_corrected(
+    face: Face,
+    zenith_rad: Uncertain,
+    index_correction_rad: Uncertain,
+) -> Result<Reduced> {
     let left = as_face_left(face, zenith_rad.value())?;
     let mut zenith = Reduced::observed(zenith_rad, SiUnit::Radian);
     let mut index = index_correction_rad.value();
@@ -394,8 +394,7 @@ pub fn index_outliers(index_corrections_rad: &[f64], sigma_reading_rad: f64) -> 
     sorted.sort_by(f64::total_cmp);
     let middle = |place: usize| sorted.get(place).copied().unwrap_or(0.0);
     let median = f64::midpoint(middle(sorted.len().saturating_sub(1) / 2), middle(sorted.len() / 2));
-    let outside = |(place, index): (usize, &f64)| {
-        ((index - median).abs() > 3.0 * sigma_reading_rad).then_some(place)
-    };
+    let outside =
+        |(place, index): (usize, &f64)| ((index - median).abs() > 3.0 * sigma_reading_rad).then_some(place);
     Ok(index_corrections_rad.iter().enumerate().filter_map(outside).collect())
 }

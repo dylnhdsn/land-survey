@@ -75,8 +75,7 @@ impl DistancePrecision {
     /// `out-of-range`.
     pub fn sigma_m(&self, distance_m: f64) -> Result<f64> {
         let constant = not_negative(self.constant_m, "constant part")?;
-        let growing =
-            not_negative(self.ratio, "ppm part")? * not_negative(distance_m, "distance")?;
+        let growing = not_negative(self.ratio, "ppm part")? * not_negative(distance_m, "distance")?;
         Ok(match self.rule {
             PrecisionRule::Linear => constant + growing,
             PrecisionRule::Quadratic => constant.hypot(growing),
@@ -178,7 +177,8 @@ impl PrismConstant {
     /// # Errors
     /// `out-of-range` beyond ±1 m, which is a value in millimetres.
     pub fn from_stated(value_m: f64, convention: PrismConvention) -> Result<Self> {
-        let value = crate::error::within(value_m, -1.0..=1.0, "prism constant", "-1 to 1 m; divide mm by 1000")?;
+        let value =
+            crate::error::within(value_m, -1.0..=1.0, "prism constant", "-1 to 1 m; divide mm by 1000")?;
         Ok(Self {
             absolute_m: match convention {
                 PrismConvention::Absolute => value,

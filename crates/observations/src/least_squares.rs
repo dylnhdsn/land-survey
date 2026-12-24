@@ -55,9 +55,10 @@ pub(crate) fn solve(rows: &[Vec<f64>], observed: &[f64], sigmas: Option<&[f64]>)
     }
     let weights = match sigmas {
         None => vec![1.0; rows.len()],
-        Some(sigmas) => {
-            sigmas.iter().map(|&s| positive(s, "standard deviation").map(|s| 1.0 / s)).collect::<Result<_>>()?
-        }
+        Some(sigmas) => sigmas
+            .iter()
+            .map(|&s| positive(s, "standard deviation").map(|s| 1.0 / s))
+            .collect::<Result<_>>()?,
     };
     for value in rows.iter().flatten().chain(observed) {
         finite(*value, "observation")?;
@@ -67,8 +68,11 @@ pub(crate) fn solve(rows: &[Vec<f64>], observed: &[f64], sigmas: Option<&[f64]>)
     // Columns of R⁻¹: how each orthonormal column is made of the columns of A.
     let mut makes: Vec<Vec<f64>> = Vec::with_capacity(count);
     for index in 0..count {
-        let mut column: Vec<f64> =
-            rows.iter().zip(&weights).map(|(row, w)| w * row.get(index).copied().unwrap_or(f64::NAN)).collect();
+        let mut column: Vec<f64> = rows
+            .iter()
+            .zip(&weights)
+            .map(|(row, w)| w * row.get(index).copied().unwrap_or(f64::NAN))
+            .collect();
         let mut make: Vec<f64> = (0..count).map(|k| if k == index { 1.0 } else { 0.0 }).collect();
         let size = dot(&column, &column).sqrt();
         // The second round repairs what rounding left over.

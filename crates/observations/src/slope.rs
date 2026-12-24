@@ -63,7 +63,13 @@ pub fn horizontal_by_heights(
     reference_height_m: f64,
     radius_m: f64,
 ) -> Result<Reduced> {
-    chord(slope, heights, finite(reference_height_m, "reference height")?, radius_m, Correction::SlopeToHorizontal)
+    chord(
+        slope,
+        heights,
+        finite(reference_height_m, "reference height")?,
+        radius_m,
+        Correction::SlopeToHorizontal,
+    )
 }
 
 /// The slope distance from a horizontal length at the height H₀: the inverse of

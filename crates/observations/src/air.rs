@@ -154,8 +154,7 @@ pub fn ciddor_steps(air: &Air, wavelength_um: f64, co2_ppm: f64) -> Result<(Refr
     };
     let vapour_standard = |factors: [f64; 4]| {
         let [f0, f1, f2, f3] = factors;
-        1.022e-8
-            * (f0 * 295.235 + s * (f1 * 2.6422 + s * (f2 * -0.032_380 + s * f3 * 0.004_028)))
+        1.022e-8 * (f0 * 295.235 + s * (f1 * 2.6422 + s * (f2 * -0.032_380 + s * f3 * 0.004_028)))
     };
     let dry_mass = 0.028_963_5 + 1.2011e-8 * (co2 - 400.0);
     let ratio = p / kelvin;
@@ -237,8 +236,8 @@ pub fn edlen(air: &Air, wavelength_um: f64) -> Result<Refractivity> {
     let (a, b) = (130.0 - s, 38.9 - s);
     let scale = p * x / 96_095.43;
     let water = 292.75 / air.kelvin() * vapour;
-    let phase = 1e-8 * (8342.54 + 2_406_147.0 / a + 15_998.0 / b) * scale
-        - 1e-10 * water * (3.7345 - 0.0401 * s);
+    let phase =
+        1e-8 * (8342.54 + 2_406_147.0 / a + 15_998.0 / b) * scale - 1e-10 * water * (3.7345 - 0.0401 * s);
     // σ dn/dσ = 2 s dn/ds with s = σ².
     let slope = 1e-8 * (2_406_147.0 / (a * a) + 15_998.0 / (b * b)) * scale + 1e-10 * water * 0.0401;
     Ok(Refractivity { phase_ppm: 1e6 * phase, group_ppm: 1e6 * (phase + 2.0 * s * slope) })
@@ -384,7 +383,10 @@ const fn dry(name: &'static str, j: f64, n: f64) -> MakerFormula {
 /// Trimble instruments hand over their own constants: use [`dry_ppm`] with J and N from the file.
 pub const MAKERS: &[MakerFormula] = &[
     MakerFormula { name: "leica-ts13", formula: Formula::Leica { constant: 286.338, pressure: 0.295_35 } },
-    MakerFormula { name: "leica-ts11-ts15", formula: Formula::Leica { constant: 286.34, pressure: 0.295_25 } },
+    MakerFormula {
+        name: "leica-ts11-ts15",
+        formula: Formula::Leica { constant: 286.34, pressure: 0.295_25 },
+    },
     MakerFormula {
         name: "topcon-gm50",
         formula: Formula::Vapour { constant: 282.324, pressure: 0.294_280, vapour: 0.041_26 },

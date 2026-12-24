@@ -29,7 +29,8 @@ impl PointingPrecision {
     fn variance(self, pointings: u32) -> Result<f64> {
         let one_face = match self {
             Self::Parts { pointing_rad, reading_rad } => {
-                not_negative(pointing_rad, "pointing")?.powi(2) + not_negative(reading_rad, "reading")?.powi(2)
+                not_negative(pointing_rad, "pointing")?.powi(2)
+                    + not_negative(reading_rad, "reading")?.powi(2)
             }
             Self::DataSheet { sigma_rad } => 2.0 * not_negative(sigma_rad, "standard deviation")?.powi(2),
         };
@@ -184,8 +185,8 @@ pub fn distance_between_targets_m(distance_1_m: f64, distance_2_m: f64, angle_ra
 /// # Errors
 /// `out-of-range`.
 pub fn centring_in_direction_rad(centring: Centring, distance_m: f64) -> Result<f64> {
-    let both = not_negative(centring.instrument_m, "centring")?
-        .hypot(not_negative(centring.target_m, "centring")?);
+    let both =
+        not_negative(centring.instrument_m, "centring")?.hypot(not_negative(centring.target_m, "centring")?);
     Ok(both / positive(distance_m, "distance")?)
 }
 
@@ -270,10 +271,8 @@ impl NetworkCentring {
     #[must_use]
     pub fn slope_distance_sigma_m(&self, sigma_m: f64, zenith_rad: f64) -> f64 {
         let (sin, cos) = zenith_rad.sin_cos();
-        (sigma_m.powi(2)
-            + sin * sin * self.horizontal_squared()
-            + 2.0 * (cos * self.vertical_m).powi(2))
-        .sqrt()
+        (sigma_m.powi(2) + sin * sin * self.horizontal_squared() + 2.0 * (cos * self.vertical_m).powi(2))
+            .sqrt()
     }
 
     /// Zenith angle: σ_z² = σ² + [(e/S)² (I² + T²) + 2 (D/S)² V²] / S² (A.6). The manual prints it

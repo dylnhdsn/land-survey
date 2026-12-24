@@ -148,8 +148,7 @@ pub fn effective_coefficient(places: &[LocalCoefficient]) -> Result<f64> {
         let step = positive(b.distance_m - a.distance_m, "step between two places")?;
         let (left_a, left_b) = (whole - a.distance_m, whole - b.distance_m);
         // Integral of the product of two linear functions.
-        sum += step / 6.0
-            * (left_a * (2.0 * a.k + b.k) + left_b * (a.k + 2.0 * b.k));
+        sum += step / 6.0 * (left_a * (2.0 * a.k + b.k) + left_b * (a.k + 2.0 * b.k));
     }
     finite(2.0 * sum / (whole * whole), "coefficient of refraction")
 }

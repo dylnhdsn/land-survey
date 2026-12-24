@@ -58,7 +58,10 @@ pub fn to_station_mark(
             let (across, along) = (e * sin, d - e * cos);
             let squared = across * across + along * along;
             if squared == 0.0 {
-                return Err(Error::Undefined { quantity: "the direction", place: "when the target is the mark" });
+                return Err(Error::Undefined {
+                    quantity: "the direction",
+                    place: "when the target is the mark",
+                });
             }
             let by_theta = (along * e * cos - across * e * sin) / squared;
             (across.atan2(along), by_theta, d * sin / squared, -across / squared, length)
