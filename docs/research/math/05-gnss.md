@@ -1513,7 +1513,13 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 $$\hat\sigma_{single}=P2P/1.6926,\qquad\hat\sigma_{mean}=\hat\sigma_{single}/\sqrt3$$
 **Limits named by NGS:** peak-to-peak below 5 cm. Usual companions (from NGS teaching material, not repeated on the page read): over 90 % of observations used, over 50 % of ambiguities fixed, overall RMS below 3 cm.
 
-**OPUS-Projects** ([page](https://geodesy.noaa.gov/OPUS-Projects/OpusProjects.shtml)) processes many stations together: sessions of simultaneous data with full correlation, then a network adjustment of the session results. This is the model for I.10.
+**OPUS-Projects** ([User Guide v2.0](https://www.ngs.noaa.gov/OPUS-Projects/user_guide/section11.html), US government; the [program page](https://geodesy.noaa.gov/OPUS-Projects/OpusProjects.shtml) itself shows only the user interface). What the guide says:
+- Session processing computes the baselines with PAGES, produces a covariance matrix with the *correlations between baselines*, and ends with a minimally constrained adjustment tied to the NSRS at the hubs (section 11).
+- A **hub** is a mark that is preferred as an end of baselines. Every other mark gets one direct baseline to its nearest hub. Only marks observed at the same time can be joined (section 11).
+- The hub lies in the centre, at most 100 km from the user marks. 4 to 5 CORS within 250 km control the project ([section 8.2](https://www.ngs.noaa.gov/OPUS-Projects/user_guide/section8.2.html)).
+- One **distant CORS**, 375 to 800 km away, is added to separate the wet zenith delay of the marks from the heights. It is not held fixed (section 8.2).
+
+This hub design is the model for I.10. The distant station is a rule worth copying: on a short line the two $ZWD$ are nearly inseparable (C.8). How PAGES weights, fixes and models the troposphere inside is not in the pages read: not confirmed.
 
 **Example (derived).** Ellipsoidal heights 1600.012, 1600.031, 1600.019 m: mean 1600.020 67 m, $P2P$ = 0.019 m, $\hat\sigma_{single}$ = 11.2 mm, $\hat\sigma_{mean}$ = 6.5 mm.
 
@@ -1867,12 +1873,12 @@ Test 9 matters most: a wrong fix that looks good is the worst fault a baseline p
 | Package | What it does more | Terms |
 |---|---|---|
 | [Bernese GNSS Software](https://www.bernese.unibe.ch/features/) | ambiguity resolution on double and zero differences; free handling of parameters on normal equation level; orbit, Earth rotation and network products | commercial licence for research and agencies |
-| [GAMIT/GLOBK](https://geoweb.mit.edu/gg/) | double-difference network solution with orbits and Earth rotation loosely constrained; Kalman combination of sessions and years | licence on request |
-| [GipsyX](https://gipsyx.jpl.nasa.gov/) | undifferenced processing with JPL orbits and clocks, square-root information filter | licence of JPL/Caltech |
+| [GAMIT/GLOBK](https://geoweb.mit.edu/gg/docs/10.71/intro/) (manual 10.71, control file page [sestbl.](https://geoweb.mit.edu/gg/docs/10.71/intro/proc/control/sestbl.html)) | choice between fixed orbits (BASELINE) and estimated orbits (RELAX, ORBIT); observable LC, L1 and L2, or one alone; wide-lanes from the code in the cleaning program AUTCLN, or with an ionosphere constraint; zenith delay as a process with 0.02 m/√h, gradients, tides as a list of switches. GLOBK, a Kalman filter, combines the solutions of sessions | free for universities and government agencies for non-commercial use; commercial use by licence of MIT ([page](https://geoweb.mit.edu/gg/license.php)) |
+| [GipsyX/RTGx](https://ar5iv.labs.arxiv.org/html/2004.13124) (Bertiger et al. 2020, Adv. Space Res. 66:469) | square-root information filter and smoother (Bierman); static point positioning with ambiguity resolution for a single receiver; double-difference fixing for several receivers; also SLR and DORIS | licence of Caltech/JPL on [request](https://gipsyx.jpl.nasa.gov/index.php?page=software); no fee for academic users, by the paper |
 | [PRIDE PPP-AR](https://github.com/PrideLab/PRIDE-PPPAR) | open PPP with ambiguity resolution, multi-constellation | GPL-3.0 |
 | [Ginan](https://github.com/GeoscienceAustralia/ginan) | open network and PPP engine, estimates orbits, clocks and biases in one filter | Apache-2.0 |
 
-Except for the Bernese line and the licences of PRIDE PPP-AR and Ginan, which were read on the linked pages, the descriptions are general knowledge and are listed under "Not confirmed".
+The lines of Bernese, GAMIT/GLOBK and GipsyX follow the linked pages. For PRIDE PPP-AR and Ginan only the licence and the project page were read.
 
 **What matters under 100 km**, in order of effect:
 1. Full session processing with correlations (I.10): honest covariances.
