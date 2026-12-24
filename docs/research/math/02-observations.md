@@ -168,7 +168,9 @@ The mean of two opposite sensors, or of the two faces, is therefore free of it. 
 $$\Delta_g(r)=\sum_{m\ge1}\big(a_m\cos mr+b_m\sin mr\big)$$
 Two opposite sensors remove all odd $m$; $n$ sets with the circle turned by $180°/n$ also remove the even orders that are not multiples of $2n$.
 
-**Constants.** None. **Accuracy and limits.** First order in $\epsilon/r_c$. Modern instruments store the correction; circle orientation cannot always be turned in an absolute encoder, then turn the tribrach by 120°.
+**Constants.** None.
+
+**Accuracy and limits.** First order in $\epsilon/r_c$. Modern instruments store the correction; circle orientation cannot always be turned in an absolute encoder, then turn the tribrach by 120°.
 
 **Numerical care.** Fit $a_1,b_1$ (linear) and convert to amplitude and phase with atan2.
 
@@ -186,7 +188,9 @@ Two opposite sensors remove all odd $m$; $n$ sets with the circle turned by $180
 $$i_v=\tfrac12(2\pi-\zeta_L-\zeta_R),\qquad z=\tfrac12(\zeta_L-\zeta_R+2\pi),\qquad z_{FR}=2\pi-\zeta_R-i_v$$
 $\sigma_z=\sigma_\zeta/\sqrt2$ for the mean of both faces.
 
-**Constants.** None. **Accuracy and limits.** Exact for a constant $i_v$. It does not remove refraction, axis tilt along the line, or the error of a compensator that is out of adjustment by an amount that changes with direction. Field check: $i_v$ must be the same for all targets within about $3\sigma_\zeta$; a jump shows a wrong target or a disturbed set-up.
+**Constants.** None.
+
+**Accuracy and limits.** Exact for a constant $i_v$. It does not remove refraction, axis tilt along the line, or the error of a compensator that is out of adjustment by an amount that changes with direction. Field check: $i_v$ must be the same for all targets within about $3\sigma_\zeta$; a jump shows a wrong target or a disturbed set-up.
 
 **Numerical care.** None beyond radians.
 
@@ -285,7 +289,11 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 
 **Formulas.** Direction, one end: $\sigma=\sigma_c/D$. Direction, both ends equal: $\sqrt2\,\sigma_c/D$. Angle with equal legs and equal centring at all three points: $\sigma_\beta=\dfrac{\sigma_c}{D}\sqrt{2+2(1-\cos\beta)}$, which runs from $\sqrt2\,\sigma_c/D$ (0°) over $2\sigma_c/D$ (90°) to $\sqrt6\,\sigma_c/D$ (180°). The sight length that keeps the centring part below $\sigma_{max}$: $D\ge\sqrt6\,\sigma_c/\sigma_{max}$.
 
-**Constants.** $\rho''$. **Accuracy and limits.** As A.6. **Numerical care.** None.
+**Constants.** $\rho''$.
+
+**Accuracy and limits.** As A.6.
+
+**Numerical care.** None.
 
 **Example (derived).** Both ends 1.5 mm: direction error 8.7510″ at 50 m, 4.3755″ at 100 m, 0.8751″ at 500 m. [TR57] says 8.51″ in the scan for $\sigma_c=1$ mm at 100 m, which its own eq. 2-19 does not give (2.917″); a scan error is likely.
 
@@ -304,7 +312,9 @@ Eccentric target, offset $e'$ from T′ (sighted) to T (mark), $\varphi'$ its az
 $$\sin\delta=\frac{e'\sin(\varphi'-\alpha)}{D},\qquad r^{(T)}=r+\delta$$
 Error: $\sigma_\delta^2=\Big(\dfrac{\sin\theta}{D}\sigma_e\Big)^2+\Big(\dfrac{e\cos\theta}{D}\sigma_\theta\Big)^2$.
 
-**Constants.** None. **Accuracy and limits.** Exact in the plane. In a 3D adjustment do not reduce: enter E as an own station and the offset as observations.
+**Constants.** None.
+
+**Accuracy and limits.** Exact in the plane. In a 3D adjustment do not reduce: enter E as an own station and the offset as observations.
 
 **Numerical care.** $\theta$ is measured clockwise **from C to the target**. Books that measure it the other way have $-\delta$. $D_i$ may be approximate: an error $\Delta D$ changes $\delta$ by $\delta\,\Delta D/D$.
 
@@ -512,7 +522,9 @@ $$\Delta_2+\Delta_3=-k(2-k)\frac{S^3}{24R^2}$$
 
 **Constants.** $R$: `01-geodesy.md` A.2. $k\approx0.13$ (light), 0.25 is the usual value for microwaves.
 
-**Accuracy and limits.** Assumes a constant gradient. **Numerical care.** None.
+**Accuracy and limits.** Assumes a constant gradient.
+
+**Numerical care.** None.
 
 **Example (derived).** $k=0.13$, $R=6370$ km: 1 km: −0.00023 and −0.00002 mm; 10 km: −0.2323 and −0.0174 mm; 50 km: −29.034 and −2.169 mm.
 
@@ -650,7 +662,9 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 
 **Formulas.** Footprint diameter $w=w_0+\vartheta S$; along a tilted surface $w/\cos i$. The range spread inside the spot is $\pm\frac w2\tan i$. A target of which the spot covers two depths returns a value between them. At an inside corner the reading is short, at an outside corner long, by a part of that spread.
 
-**Constants.** $\vartheta,w_0$ from the data sheet. **Accuracy and limits.** This is a bound, not a correction; do not correct with it. Strong returns, wet or translucent surfaces and 360° prisms add their own biases of millimetres. ISO 17123-4 does not cover reflectorless instruments. Long range: B.3, and meteorology at both ends.
+**Constants.** $\vartheta,w_0$ from the data sheet.
+
+**Accuracy and limits.** This is a bound, not a correction; do not correct with it. Strong returns, wet or translucent surfaces and 360° prisms add their own biases of millimetres. ISO 17123-4 does not cover reflectorless instruments. Long range: B.3, and meteorology at both ends.
 
 **Numerical care.** None.
 
@@ -731,7 +745,9 @@ $$\sigma_{\Delta H}^2=(D\sigma_z)^2+(\cos z\,\sigma_S)^2+\Big(\frac{D^2}{2R}\sig
 Reciprocal: $\sigma_z^2/2$, and $\sigma_k$ replaced by $\frac12\sigma_{k_{12}-k_{21}}$; $S$ from both ends. The heights enter as $\frac14(\sigma_{hi,1}^2+\sigma_{ht,1}^2+\sigma_{hi,2}^2+\sigma_{ht,2}^2)$.
 Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigma_S)^2+\big(\frac{D^2}{2R}\sigma_{\Delta k}\big)^2$ per set-up; over a line of length $L$: times $L/(2D)$. The first part grows with $\sqrt{LD}$, the refraction part with $D^{1.5}\sqrt L$: short sights win until pointing error dominates.
 
-**Constants.** None. **Accuracy and limits.** Not simultaneous: $k$ changes within minutes around sunrise and sunset. Lines over water or along a slope are not symmetric.
+**Constants.** None.
+
+**Accuracy and limits.** Not simultaneous: $k$ changes within minutes around sunrise and sunset. Lines over water or along a slope are not symmetric.
 
 **Numerical care.** $\cos z_{12}-\cos z_{21}=2\sin\frac{z_{12}+z_{21}}2\sin\frac{z_{21}-z_{12}}2$ keeps digits.
 
@@ -763,7 +779,9 @@ Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigm
 
 Both $\varepsilon$ use the azimuth from 1 to 2.
 
-**Constants.** None. **Accuracy and limits.** Models such as DEFLEC18 state arc-second level accuracy; 1″ is 4.8 mm per km. In a 3D adjustment with ellipsoidal heights the deflection must be modelled, or the levelled frame estimated.
+**Constants.** None.
+
+**Accuracy and limits.** Models such as DEFLEC18 state arc-second level accuracy; 1″ is 4.8 mm per km. In a 3D adjustment with ellipsoidal heights the deflection must be modelled, or the levelled frame estimated.
 
 **Numerical care.** Sign: test with one line towards a known mountain; the astronomic zenith leans away from the mass.
 
@@ -813,7 +831,9 @@ Any geometry works if $\Delta S_1\ne\Delta S_2$. Common layouts ($S_{a1},S_{b1};
 $\sigma_c=1000\sqrt2\,\sigma_{\Delta}/|\Delta S_2-\Delta S_1|$, $\sigma_\Delta$ of one height difference.
 Correction of a section: $C_c=-c\cdot SDS$ (mm), $SDS=\sum(S_b-S_f)$ (m) [NGS34 eq. 3].
 
-**Constants.** None. **Accuracy and limits.** Limits by order: D.6. Do not test when the air near the ground is colder than above it [NGS34]. Digital levels store $c$ and may apply it: record which.
+**Constants.** None.
+
+**Accuracy and limits.** Limits by order: D.6. Do not test when the air near the ground is colder than above it [NGS34]. Digital levels store $c$ and may apply it: record which.
 
 **Numerical care.** Without the curvature term the result is off by 4 % in the example.
 
@@ -831,10 +851,15 @@ Correction of a section: $C_c=-c\cdot SDS$ (mm), $SDS=\sum(S_b-S_f)$ (m) [NGS34 
 $$C_r=e_r\,\Delta n\ \text{(mm)},\qquad C_t=(t_m-t_s)\,\alpha_r\,\Delta n\ \text{(m)}$$
 $e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line fit $L_{act}-L_{nom}=i_r+e_rL_{nom}$. Zero error of a pair: a set-up is wrong by $i_b-i_f$; with leap-frogged rods it cancels over an **even** number of set-ups, otherwise $C_0=i_b-i_f$ of the first set-up.
 
-**Constants.** Invar $\alpha_r\approx0.8\cdot10^{-6}$ [NGS34 example]. **Accuracy and limits.** Better: a table of every graduation. **Numerical care.** mm and m.
+**Constants.** Invar $\alpha_r\approx0.8\cdot10^{-6}$ [NGS34 example].
+
+**Accuracy and limits.** Better: a table of every graduation.
+
+**Numerical care.** mm and m.
 
 **Example (published).** [NGS34 p. 2]: rod 1, nominal 0.2, 1, 2, 3 m, actual 0.19990, 0.99982, 1.99985, 2.99982 m: $e_r=-0.0213$ mm/m, $i_r=-0.119$ mm. Recomputed: $-0.02133$, $-0.1194$. For rod 2 the paper prints $-0.0027$ mm/m and $-0.046$ mm; its lengths 0.19994, 0.99998, 1.99994, 2.99994 m give $-0.0050$ and $-0.0423$. **Settled:** the HTML edition of the same memorandum has the same lengths and the same results, so no digit of the scan is wrong, and the printed mean of the pair, $-0.0120$, fits $-0.0027$. The lengths are rounded to 0.01 mm; four roundings of up to 0.005 mm can shift the slope by up to 0.0043 mm/m. A change of the four lengths by $(-0.0032,-0.0014,+0.0008,+0.0031)$ mm, all inside the rounding, gives both printed values exactly. NGS evidently computed from more digits. **For a test use rod 1**; for rod 2 the correct answer from the printed lengths is $-0.004966$ mm/m and $-0.042302$ mm.
 *Lesson for the library:* the length excess from four graduations read to 0.01 mm is known to only some 0.002 mm/m; store calibration values with all digits.
+
 **Example (derived).** $\Delta n=125.4321$ m, $e_r=-0.0120$: $C_r=-1.5052$ mm; $t_m-t_s=6.5$ °C: $C_t=+0.6522$ mm.
 
 **Sources.** [NGS34].
@@ -852,7 +877,9 @@ $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan
 
 **Constants.** $GM_M=4.9028\cdot10^{12}$, $GM_S=1.32712\cdot10^{20}$ m³/s², $g=9.80$ m/s².
 
-**Accuracy and limits.** 1 % accuracy is plenty. **Numerical care.** None.
+**Accuracy and limits.** 1 % accuracy is plenty.
+
+**Numerical care.** None.
 
 **Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.8655\cdot10^{-8}$ rad. $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
 
@@ -860,15 +887,36 @@ $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan
 
 ## D.5 Orthometric, normal and dynamic corrections
 
-**Purpose.** Levelled sums depend on the path; gravity removes that.
+**Purpose.** Levelled sums depend on the path, because level surfaces are not parallel; gravity removes that.
 
-**In/out, Symbols, Formulas, Constants, Example.** Complete in `01-geodesy.md` E.2 (geopotential numbers, the four heights) and E.3 (orthometric correction with and without observed gravity). The rule for this library: form $\Delta C=\sum g_i\delta n_i$ per section, adjust $\Delta C$, convert at the end.
+**In/out.** In: levelled differences $\delta n_i$ of the sections (m, corrected by D.1 to D.4), surface gravity $g_i$ (m/s², mean of the section), height $H_A$ of the start (m). Out: geopotential differences $\Delta C$ (m²/s²), corrections (m), heights in one system (m).
 
-*Gravity needed.* From $\Delta C=g\,\Delta n$: an error $\sigma_g$ gives $\sigma=\Delta n\,\sigma_g/g$, 0.1 mm per 100 m of height for $10^{-5}$ m/s² (1 mGal). For the conversion to Helmert height it is $H\sigma_g/g$, about 1 mm per 1000 m of height and mGal.
+**Symbols.** $C$ geopotential number (1 gpu = 10 m²/s²; positive above the geoid); $\bar g$ mean gravity along the plumb line; $\gamma_{45}$ reference gravity; $\bar\gamma$ mean normal gravity; 1 mGal = $10^{-5}$ m/s².
 
-**Accuracy and limits.** The NGVD 29 form with normal gravity [NGS34 eq. 13] is for old data only. **Numerical care.** Sign as in `01-geodesy.md` E.3. **Example (derived).** $\Delta n=150$ m, $\sigma_g=2$ mGal: $150\cdot2\cdot10^{-5}/9.80=0.31$ mm.
+**Formulas**, in order. Derivations and the height systems: `01-geodesy.md` E.2 and E.3.
 
-**Sources.** [NGS34]; `01-geodesy.md`.
+1. Per section and per line: $\Delta C=\sum_ig_i\,\delta n_i$. **This is the quantity to adjust**: it closes in every loop.
+2. Loop test: $w_C=\sum_{loop}g_i\delta n_i$, in millimetres $w=1000\,w_C/g$; the limits of D.6 apply to this $w$.
+3. Weight of a section: $\sigma_{\Delta C}=g\,\sigma_{\delta n}$, so $P_C=P_{\delta n}/g^2$; with one mean $g$ the relative weights do not change.
+4. Back to heights, Helmert: $C_B=C_A+\Delta C$, $C_A=H_A(g_A+4.24\cdot10^{-7}H_A)$, then iterate $H_B=\dfrac{C_B}{g_B+4.24\cdot10^{-7}H_B}$ from $H_B=C_B/g_B$, three steps. Normal: $H^*=C/\bar\gamma$; dynamic: $H^{dyn}=C/\gamma_{45}$.
+5. The same as a correction to the levelled sum:
+$$DC=\sum_i\frac{g_i-\gamma_{45}}{\gamma_{45}}\delta n_i,\qquad OC=DC+\frac{\bar g_A-\gamma_{45}}{\gamma_{45}}H_A-\frac{\bar g_B-\gamma_{45}}{\gamma_{45}}H_B,\qquad H_B=H_A+\sum\delta n_i+OC$$
+6. Without gravity (NGVD 29 practice only), section at mean height $H$ and latitude $\phi$, $\Delta\phi$ (rad) northward: $OC\approx-2\alpha H\sin2\phi\,[1+(\alpha-2\beta/\alpha)\cos2\phi]\,\Delta\phi$.
+7. *Partials:* $\partial\Delta C/\partial\delta n_i=g_i$, $\partial\Delta C/\partial g_i=\delta n_i$, $\partial H/\partial C=1/(\bar g+4.24\cdot10^{-7}H)$, $\partial H/\partial g=-H/(\bar g+4.24\cdot10^{-7}H)$. *Inverse:* step 4 read backward.
+
+**Constants.** $\gamma_{45}=9.806199$ m/s² (GRS 80 at 45°, IGLD 85 and NAVD 88); $4.24\cdot10^{-7}$ s⁻² (Poincaré-Prey, 2670 kg/m³); $\alpha=0.002644$, $\beta=0.000007$. Sources in `01-geodesy.md` E.2, E.3.
+
+**Accuracy and limits.** *Gravity needed:* an error $\sigma_g$ gives $\Delta n\,\sigma_g/g$, 0.1 mm per 100 m of height for 1 mGal, and $H\sigma_g/g$ in the last conversion, about 1 mm per 1000 m and mGal. Interpolated gravity of 1 to 2 mGal therefore serves all but the highest orders. Helmert heights in high mountains: see the limits in `01-geodesy.md` E.2. The form of step 6 [NGS34 eq. 13] is for old data only. For a project without NAVD 88 heights and with little height difference the whole correction may be left out: estimate $OC$ first.
+
+**Numerical care.** Keep $\Delta C$ to $10^{-3}$ m²/s² (0.1 mm). gal, gpu and SI mix easily. The $OC$ needs $H_B$ itself: take the levelled value first and repeat once.
+
+**Example 1 (derived).** $H_A=1500$ m, $g_A=9.7965$, $g_B=9.7958$; sections 50 m at 9.7964, 60 m at 9.7961, 40 m at 9.7959. $\Delta C=1469.4220$, $C_A=14695.7040$, $C_B=16165.1260$ m²/s²; $H_B=1650.09203$ m, although 150.000 m were levelled.
+
+**Example 2 (derived), the path.** Another route from $A$ to $B$ climbs the same 150.000 m where $g=9.7968$: $\Delta C=1469.5200$. The rods close the loop to 0.0 mm, but the potential misses by 0.098 m²/s² = 10.0 mm: a perfect loop would have shown a levelled misclosure of 10.0 mm. For $\Delta n=150$ m and $\sigma_g=2$ mGal the uncertainty is 0.31 mm.
+
+**Second route.** Example 1 by step 5: $DC=-153.765$ mm, $OC=+92.032$ mm, $H_B=1650.09203$ m, all digits. Published check of step 4: the NGS test points in `01-geodesy.md` E.2.
+
+**Sources.** [NGS34]; `01-geodesy.md` E.2, E.3 and the sources named there.
 
 ## D.6 Misclosures, tolerances, weights
 
@@ -894,7 +942,9 @@ $$s_{1km}=\sqrt{\frac1{4n_s}\sum\frac{\rho_i^2}{E_i}},\qquad s_{single}=\sqrt2\,
 $$s_{ISO}=\frac{s}{\sqrt2}\sqrt{\frac{1000}{60}}=2.89\,s$$
  The difference of the two set means is twice the difference of the rod zeros. The simplified test (10 pairs with equal, 10 with unequal sights) shows the collimation error, not a valid $s$.
 
-**Constants.** The table. **Accuracy and limits.** Passing the limits does not prove accuracy: rod scale and refraction do not show in closures. The limits apply to **corrected** misclosures.
+**Constants.** The table.
+
+**Accuracy and limits.** Passing the limits does not prove accuracy: rod scale and refraction do not show in closures. The limits apply to **corrected** misclosures.
 
 **Numerical care.** Signs: $\Delta_b$ is measured from end to start.
 
@@ -912,7 +962,11 @@ $$s_{ISO}=\frac{s}{\sqrt2}\sqrt{\frac{1000}{60}}=2.89\,s$$
 Double scale rods: the difference of the two scales minus the rod constant is the check; use the mean.
 Digital level: mean $\bar x$ and $s_{\bar x}=s/\sqrt{n}$ of $n$ readings; observe BFFB in odd, FBBF in even set-ups to cancel sinking of tripod and rods. Keep the sight away from lengths at which the code element equals a whole number of pixels (the maker names them), and the line of sight off the last code elements at the rod ends. The scale is a property of rod **and** instrument: calibrate them together.
 
-**Constants.** $K_s=100$ or 333, from the instrument. **Accuracy and limits.** Digital levels fail in uneven light and vibration. **Numerical care.** Average residuals, not whole readings, by hand.
+**Constants.** $K_s=100$ or 333, from the instrument.
+
+**Accuracy and limits.** Digital levels fail in uneven light and vibration.
+
+**Numerical care.** Average residuals, not whole readings, by hand.
 
 **Example (derived).** 1.632, 1.411, 1.191 m: half intervals 0.221, 0.220; mean 1.411333; $S=44.1$ m.
 
@@ -999,6 +1053,7 @@ They run from 1.5 to 10: **no default can replace the estimate**. Rule for our l
 **Example (derived).** Six repeats, $d=(4,-7,3,9,-5,6)$ mm, $\sigma_d=(2,2.5,1.5,3,2,2.5)$ mm: $k^2=6.142$, $k=2.478$. Scaling $\Sigma_e$ of E.1 by $k=3$ and adding 1.5 mm centring and 2 mm height at both ends: diagonal (32.128857, 40.609613, 214.261530) mm², $\sigma=(5.668,\ 6.373,\ 14.638)$ mm; off-diagonal EN, EU, NU: 0.9803, −2.3646, 1.6122 mm². With STAR\*NET's rule: same sigmas, off-diagonal 1.1211, −2.5989, 1.7426 mm².
 
 **Example, horizontal and vertical factor (derived).** Five occupations of one vector, deviations from the first in (E, N, U), mm: (0, 0, 0), (5.1, −3.2, 9.5), (−4.4, 2.6, −12.0), (2.2, 6.3, 14.1), (−3.0, −5.5, −6.2); covariances $c_i\Sigma_e$ with $\Sigma_e$ of E.1 and $c=1.0, 1.4, 0.8, 1.2, 1.0$. $\sum r=8$ horizontal and 4 vertical. First step: sums 37.709449 and 19.983839, $f=(2.171101,\ 2.235164)$; second 2.170731, 2.235904; end $f_h=2.170725$, $f_v=2.235917$. Mean (−0.630273, 0.148883, −0.555335) mm with $\sigma=(1.736,\ 1.985,\ 4.887)$ mm. One common factor would be 2.192664.
+
 **Second route.** Direct search for the maximum of the restricted likelihood: 2.170725, 2.235917. All digits agree.
 
 **Sources.** [NGSC] sections 4 and 5; [BB4]; [OPUG] section 12.6; [SN1120], [SNOP], [SND]; [TBC]; [LINF] pp. 6–8; [SBC]. The same method in `05-gnss.md` G.4 and `03-adjustment.md` E.2, E.4. Not found: the printed defaults of STAR\*NET's factor field and of Infinity's sigma; the STAR\*NET-PRO supplement is only on sites that are not the maker's.
@@ -1014,7 +1069,9 @@ $$a=\sqrt{s^2-R_a^2}-v,\qquad \mathbf d_{mark}=\mathbf d_{ARP}-a_B\mathbf u_B+a_
 $\mathbf u$ is taken at **each** station. Phase-centre offsets and variations act on the ranges and belong in the processor: `05-gnss.md` D.4 has the model, the ANTEX order and signs, and the calibrations. $\sigma_a=\frac{s}{\sqrt{s^2-R_a^2}}\sigma_s$.
 If the wrong antenna model was used on a **short** line, both ends can be repaired by the difference in the up offset, to a few millimetres; reprocess when it matters.
 
-**Constants.** $R_a$, $v$ from the maker's or the NGS drawing. **Accuracy and limits.** Slant heights: measure at three places around the edge.
+**Constants.** $R_a$, $v$ from the maker's or the NGS drawing.
+
+**Accuracy and limits.** Slant heights: measure at three places around the edge.
 
 **Numerical care.** Using one $\mathbf u$ for both ends errs by $a_B\,s/R$ horizontally: 0.4 mm in the example.
 
@@ -1035,7 +1092,9 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 - *Repeated occupations.* Independent only when hours apart. With $n$ occupations of $\sigma$ and a shared $\sigma_b$: $\ \sigma_{mean}^2=\dfrac{\sigma^2}n+\sigma_b^2$. Epochs of **one** occupation do not average down like $1/\sqrt n$: `03-adjustment.md` H.8.
 - *Check of two occupations:* $|d_c|\le z_{0.975}\sqrt{\sigma_{c1}^2+\sigma_{c2}^2}$ per component, $z=1.96$.
 
-**Constants.** Requirement for repeats 3 to 21 hours apart: E.6. **Accuracy and limits.** A localisation (site calibration) destroys the vector's scale and orientation: export the vectors before it.
+**Constants.** Requirement for repeats 3 to 21 hours apart: E.6.
+
+**Accuracy and limits.** A localisation (site calibration) destroys the vector's scale and orientation: export the vectors before it.
 
 **Numerical care.** A fully correlated group makes $\Sigma$ nearly singular; use the offset unknown.
 
@@ -1097,7 +1156,9 @@ All methods: repeat occupations offset by 3 to 21 hours. Chains: at most one OPU
 
 **Formulas for a plan.** Sessions for $p$ new marks with $r$ receivers, each mark occupied $n$ times, $q$ receivers on control: $\lceil np/(r-q)\rceil$. Independent vectors per session: $r-1$. Redundancy of the vector network: $\nu=3(\sum(r_j-1)-p)$ with one fixed point.
 
-**Constants.** The table. **Accuracy and limits.** Requirements for submission to NGS, not laws of nature. The 95 % values: `03-adjustment.md`, entry on network and local accuracy.
+**Constants.** The table.
+
+**Accuracy and limits.** Requirements for submission to NGS, not laws of nature. The 95 % values: `03-adjustment.md`, entry on network and local accuracy.
 
 **Numerical care.** None.
 
@@ -1176,7 +1237,9 @@ Without step 3 the height from step 4 is an approximate **orthometric** differen
 
 **Constants.** $k=0.13$.
 
-**Accuracy and limits.** Length: B.7. Height: C.3. **Numerical care.** $R_\alpha$ from the azimuth of the line.
+**Accuracy and limits.** Length: B.7. Height: C.3.
+
+**Numerical care.** $R_\alpha$ from the azimuth of the line.
 
 **Example (derived, second route).** $z_a=86.8548545447°$, step 3: $z_g=86.8539577280°$ (exact 86.8539577829°). Step 4 gives $h_2=1950.0000$ and $s=5414.6260$ m, as in B.7 (geodesic 5414.626044 m).
 
@@ -1192,7 +1255,9 @@ Without step 3 the height from step 4 is an approximate **orthometric** differen
 $$t=\alpha-\gamma_1+\delta_{12},\qquad D_{grid}=k_{12}\,s,\qquad k_{12}=\tfrac16(k_1+4k_m+k_2)$$
 Direction: add $\delta_{12}$; $\gamma_1$ goes into the orientation. Angle $j\to k$ at $i$: $\ \beta_{grid}=\beta+\delta_{ik}-\delta_{ij}$. Inverse: solve for $\alpha$ and $s$.
 
-**Constants.** Of the projection. **Accuracy and limits.** 0.0005″ and 0.001 mm in the example. $\delta$ can stay out when $|\Delta N\cdot E_3/6r^2|$ is far below $\sigma$: 60 km from the axis, 0.1″ is reached at 0.66 km of northing difference.
+**Constants.** Of the projection.
+
+**Accuracy and limits.** 0.0005″ and 0.001 mm in the example. $\delta$ can stay out when $|\Delta N\cdot E_3/6r^2|$ is far below $\sigma$: 60 km from the axis, 0.1″ is reached at 0.66 km of northing difference.
 
 **Numerical care.** Iterate once if the approximate coordinates are off by more than some metres; $\delta$ needs them to 10 m only.
 
@@ -1206,6 +1271,8 @@ $t=52.0178814164°-0.6428263683°-0.0002068619°=51.3748481862°$; from the grid
 **Purpose.** One geometry from which every terrestrial observation follows, without reductions.
 
 **In/out.** In: approximate $\mathbf X_i,\mathbf X_j$ (m), $\xi_i,\eta_i$, $h_i,h_t$. Out: computed values and rows of $\mathbf A$, in m/m and rad/m.
+
+**Symbols.** $i$ station, $j$ target; $\mathbf X$ Earth-centred position of a mark; $\mathbf u$ unit ellipsoid normal; $\Phi,\Lambda$ astronomic latitude and longitude; $M,N$ radii of curvature; $(\epsilon,\nu,\upsilon)$ east, north, up of the target along the plumb-line axes of the station.
 
 **Unknowns.** Shifts $(e,n,u)$ in metres of each point along its **own** ellipsoidal east, north and up. After each step:
 $$\phi\leftarrow\phi+\frac{n}{M+h},\qquad \lambda\leftarrow\lambda+\frac{e}{(N+h)\cos\phi},\qquad h\leftarrow h+u$$
@@ -1261,98 +1328,180 @@ Share of $\mathbf r$: $A$ (0.026000, 0.001404, 0), $z$ (−0.025447, −0.019949
 
 The published rows leave out $\mathbf r$ (below 1 in these units).
 
+**Second route.** Three. Central differences with ±0.5 m give all rows to six decimals; the published rows of Example 2; the geometry of two other programs in F.12 ($10^{-8}$ ″ and $10^{-7}$ mm).
+
 **Sources.** Derived here from the geometry and checked numerically; [UNSW] for a published case, which cites Vaníček and Krakiwsky, *Geodesy: the concepts*, 1986; [DYN] ch. 7 for the same model in use; `03-adjustment.md` D.7 for a whole network computed with it (there without $\mathbf r$).
 
 ## F.5 Slope distance in 3D
 
-**Purpose.** Observation equation. **In/out.** In: $S_{obs}$ after B.2, B.3, B.4 (m), $\sigma_S$. Out: row and $l$.
+**Purpose.** Observation equation of a slope distance, without reduction to marks or horizon.
+
+**In/out.** In: $S_{obs}$ after B.2, B.3, B.4 (m), $\sigma_S$. Out: row and $l$.
+
+**Symbols.** $S$ computed distance between the optical centres; $C_0$ additive constant (m) and $\kappa$ scale correction (1), both as corrections to the reading; $\sigma_{ci},\sigma_{ct}$ centring per axis; $\sigma_{hi},\sigma_{ht}$ height of instrument and target.
 
 **Formulas.**
 $$S_{obs}+v=(1+\kappa)^{-1}\big(|\boldsymbol\Delta|-C_0\big),\qquad l=S_{obs}-S,\qquad \frac{\partial S_{obs}}{\partial C_0}=-1,\quad\frac{\partial S_{obs}}{\partial\kappa}=-S$$
 $C_0,\kappa$ with the signs of B.1 (corrections to the reading); coordinates by row $S$ of F.4.
 *Set-up error.* $\sigma^2=\sigma_S^2+\sin^2z\,(\sigma_{ci}^2+\sigma_{ct}^2)+\cos^2z\,(\sigma_{hi}^2+\sigma_{ht}^2)$, $\sigma_c$ per axis.
 
-**Constants.** None. **Accuracy and limits.** Unknown $C_0$ and $\kappa$ together need a wide range of lengths.
+**Constants.** None.
+
+**Accuracy and limits.** Unknown $C_0$ and $\kappa$ together need a wide range of lengths.
+
 **Numerical care.** Do not reduce $S$ to the horizontal or the marks first.
+
 **Example (derived).** Test line, observed 5424.4600 m: $l=5424.4600-5424.456246=+3.754$ mm. $\sigma_S=9.14$ mm (1 mm + 1.5 ppm), centring 1.5 mm, heights 2 mm at each end: $\sigma=9.38$ mm.
+
+**Second route.** $S$ from the geocentric radii $r_1,r_2$ and the angle $\psi$ between them, $S^2=(r_1-r_2)^2+4r_1r_2\sin^2\frac\psi2$: 5424.456245599 m, the same to $10^{-9}$ m. JAG3D forms the same equation with $m=(1+\kappa)$, F.12.
+
 **Sources.** F.4; [DYN] eq. 7.1.
 
 ## F.6 Zenith angle in 3D
 
-**Purpose, in/out.** In: $z_{obs}$ (rad, two faces), $\sigma_z$, $k$. Out: row and $l$.
+**Purpose.** Observation equation of a zenith angle; carries heights over steep and long lines.
+
+**In/out.**In: $z_{obs}$ (rad, two faces), $\sigma_z$, $k$. Out: row and $l$.
+
+**Symbols.** $z$ geometric zenith angle of F.4 (rad); $q$ horizontal part of the line; $k$ coefficient of refraction; $R$ mean radius.
 
 **Formulas.**
 $$z_{obs}+v=z-\frac{k\,q}{2R},\qquad l=z_{obs}-\Big(z-\frac{kq}{2R}\Big),\qquad\frac{\partial z_{obs}}{\partial k}=-\frac q{2R}$$
 Coordinates by row $z$ of F.4 (the derivative of the small refraction term is left out).
 Set-up error: $\sigma^2=\sigma_z^2+\Big(\dfrac{q}{2R}\sigma_k\Big)^2+\dfrac{\cos^2z(\sigma_{ci}^2+\sigma_{ct}^2)+\sin^2z(\sigma_{hi}^2+\sigma_{ht}^2)}{S^2}$.
 
-**Constants.** $k=0.13$ as start value. **Accuracy and limits.** One $k$ per station and session, and only with reciprocal lines or known heights; else hold $k$ and carry $\sigma_k$.
+**Constants.** $k=0.13$ as start value.
+
+**Accuracy and limits.** One $k$ per station and session, and only with reciprocal lines or known heights; else hold $k$ and carry $\sigma_k$.
+
 **Numerical care.** $k$ and $u$ separate badly when all lines are equally long.
+
 **Example (derived).** Test line: $z=86.854854545°$, refraction $-0.13\cdot87.589247''=-11.386602''$, computed reading $86.851691600°$. $\sigma_z=1.5''$, $\sigma_k=0.05$: refraction part 4.38″, total with the set-up errors of F.5 4.63″.
+
+**Second route.** $z=\arccos(\boldsymbol\Delta\cdot\mathbf m_u/S)$ with $\mathbf m_u$ the unit vector of the plumb line: 86.854854545°, all nine decimals. JAG3D: the same refraction term and partial, F.12.
+
 **Sources.** F.4; [DYN] eq. 7.35.
 
 ## F.7 Horizontal direction and azimuth in 3D
 
-**Purpose, in/out.** In: $d$ (rad) of a set with orientation $o$; or an azimuth $A_{obs}$. Out: row and $l$.
+**Purpose.** Observation equation of a direction of a set, or of an azimuth.
+
+**In/out.**In: $d$ (rad) of a set with orientation $o$; or an azimuth $A_{obs}$. Out: row and $l$.
+
+**Symbols.** $A$ azimuth of F.4; $o$ orientation unknown of the set (azimuth of the circle zero); $\operatorname{wrap}$ reduces to $(-\pi,\pi]$.
 
 **Formulas.**
 $$d+v=A-o,\qquad l=\operatorname{wrap}(d-A+o),\qquad\frac{\partial d}{\partial o}=-1$$
 Start value: $o=$ circular mean of $A-d$ over the set. **Astronomic** azimuth: the same row without $o$. **Geodetic** azimuth (between coordinates): $\mathbf M$ with $\xi=\eta=0$. An azimuth from two GNSS points is not an observation: enter the vector (F.10).
 Set-up error: $\sigma^2=\sigma_d^2+(\sigma_{ci}^2+\sigma_{ct}^2)/q^2$; the instrument part correlates the directions of a set: `03-adjustment.md` E.3.
 
-**Constants.** None. **Accuracy and limits.** Deflection enters by $\cot z$: needed on steep lines. **Numerical care.** wrap to $(-\pi,\pi]$.
+**Constants.** None.
+
+**Accuracy and limits.** Deflection enters by $\cot z$: needed on steep lines.
+
+**Numerical care.** wrap to $(-\pi,\pi]$.
+
 **Example (published, recomputed).** [UNSW], direction 3 to 4: $d=236°45'34.0''$, orientation $o=74°48'17.2''$ ($A=d+o$ gives $311°33'51.2''$), computed $A=312°56'02.9''$ (recomputed $312.934161°=312°56'02.98''$): $l=-4931.7''$, printed $-4932''$. The large value comes from the poor start coordinates.
+
+**Second route.** Azimuths from cross products, $\mathbf e=\mathbf z\times\mathbf m_u$, $\mathbf n=\mathbf m_u\times\mathbf e$, $A=\operatorname{atan2}(\boldsymbol\Delta\cdot\mathbf e,\boldsymbol\Delta\cdot\mathbf n)$, give the angle of F.8 to all ten decimals; the published azimuths of [GSDM] are met to 0.05″, F.12.
+
 **Sources.** F.4; [UNSW]; [DYN] section 7.2.11, which turns direction sets into angles with full covariance instead of carrying $o$: the result is the same.
 
 ## F.8 Horizontal angle in 3D
 
-**Purpose, in/out.** In: $\beta$ (rad) at $i$, clockwise from $j$ to $k$. Out: row and $l$.
+**Purpose.** Observation equation of a clockwise horizontal angle.
+
+**In/out.**In: $\beta$ (rad) at $i$, clockwise from $j$ to $k$. Out: row and $l$.
+
+**Symbols.** $i$ station, $j$ back target, $k$ fore target; $\mathbf a_A$ azimuth row of F.7.
 
 **Formulas.**
 $$\beta+v=\operatorname{wrap}_{2\pi}(A_{ik}-A_{ij}),\qquad \mathbf a_\beta=\mathbf a_{A,ik}-\mathbf a_{A,ij}$$
 that is $+\mathbf g_{A,ik}\mathbf R_k^T$ at $k$, $-\mathbf g_{A,ij}\mathbf R_j^T$ at $j$, and the difference of the two station parts at $i$.
 
-**Constants.** None. **Accuracy and limits.** Angles from one set are correlated ($-\sigma_d^2$ between neighbours). Centring: `03-adjustment.md` E.3. **Numerical care.** As F.7.
+**Constants.** None.
+
+**Accuracy and limits.** Angles from one set are correlated ($-\sigma_d^2$ between neighbours). Centring: `03-adjustment.md` E.3.
+
+**Numerical care.** As F.7.
+
 **Example (derived).** $k$: 39.98°N, 104.97°W, 1700 m. $A_{ik}=130.9044941526°$, $A_{ij}=52.0161186677°$, $\beta=78.8883754849°$. Row, ″/m: $k$ (−39.840449, −45.951507, −0.000367), $j$ (−23.419559, 30.029794, −0.001575).
+
+**Second route.** Angle between the two lines projected on the horizon, $\beta=\operatorname{atan2}(-(\mathbf p_j\times\mathbf p_k)\cdot\mathbf m_u,\ \mathbf p_j\cdot\mathbf p_k)$, $\mathbf p=\boldsymbol\Delta-(\boldsymbol\Delta\cdot\mathbf m_u)\mathbf m_u$: 78.8883754849°, all digits.
+
 **Sources.** F.4.
 
 ## F.9 Height difference in 3D
 
-**Purpose, in/out.** In: levelled $\Delta H$ (m, corrected by group D), geoid heights $N_{g}$, or none. Out: row and $l$.
+**Purpose.** Brings levelling, or a benchmark, into an adjustment with ellipsoidal heights.
+
+**In/out.**In: levelled $\Delta H$ (m, corrected by group D), geoid heights $N_{g}$, or none. Out: row and $l$.
+
+**Symbols.** $\Delta H$ levelled difference with the gravity correction of D.5; $N_g$ geoid height; $h$ ellipsoidal height; $c_0,c_1,c_2$ corrector surface.
 
 **Formulas.**
 $$\Delta H+v=(h_j-N_{g,j})-(h_i-N_{g,i}),\qquad\frac{\partial}{\partial u_j}=1,\quad\frac{\partial}{\partial u_i}=-1$$
 With a corrector surface $c_0+c_1\Delta E+c_2\Delta N$ for the geoid model subtract its difference; $c_0$ drops out of height differences and needs a benchmark with $H$ as observation: $H+v=h-N_g-c_0-\dots$
 
-**Constants.** Geoid model, `01-geodesy.md` E.4. **Accuracy and limits.** $\sigma^2=\sigma_{lev}^2+\sigma_{\Delta N_g}^2$; the geoid part is correlated between lines, so give it its own parameters or covariance when it matters.
+**Constants.** Geoid model, `01-geodesy.md` E.4.
+
+**Accuracy and limits.** $\sigma^2=\sigma_{lev}^2+\sigma_{\Delta N_g}^2$; the geoid part is correlated between lines, so give it its own parameters or covariance when it matters.
+
 **Numerical care.** None.
+
 **Example (derived).** $h_i=1650$, $h_j=1950$, $N_g=-16.800$ and $-16.755$ m: computed $\Delta H=299.955$ m. Observed 299.9581: $l=+3.1$ mm.
+
+**Second route.** By heights: $H_i=1650+16.800=1666.800$, $H_j=1950+16.755=1966.755$, difference 299.955 m.
+
 **Sources.** Definition $h=H+N_g$; `03-adjustment.md` D.6, D.7.
 
 ## F.10 GNSS vector in 3D
 
-**Purpose, in/out.** In: $\mathbf d$ mark to mark (E.3), $\Sigma'_d$ (E.2). Out: three rows, a 3×3 weight block.
+**Purpose.** Observation equations of a GNSS vector with its full covariance.
+
+**In/out.**In: $\mathbf d$ mark to mark (E.3), $\Sigma'_d$ (E.2). Out: three rows, a 3×3 weight block.
+
+**Symbols.** $\mathbf d$ vector mark to mark; $\Sigma_d$ its covariance after E.2; $\mathbf R$ rotation of E.1.
 
 **Formulas.**
 $$\mathbf d+\mathbf v=\mathbf X_j-\mathbf X_i,\qquad \mathbf A_j=\mathbf R(\phi_j,\lambda_j)^T,\quad\mathbf A_i=-\mathbf R(\phi_i,\lambda_i)^T,\qquad\mathbf P=\Sigma_d'^{-1}$$
 (identity and minus identity for unknowns $X,Y,Z$). Scale and rotation of a vector set: `03-adjustment.md` D.7. In $(\phi,\lambda,h)$ the columns of $\mathbf R^T$ are multiplied as in F.4.
 
-**Constants.** None. **Accuracy and limits.** Frame and epoch of all vectors must be one. **Numerical care.** Build $\mathbf P$ by Cholesky, not by an explicit inverse of a nearly singular block.
+**Constants.** None.
+
+**Accuracy and limits.** Frame and epoch of all vectors must be one.
+
+**Numerical care.** Build $\mathbf P$ by Cholesky, not by an explicit inverse of a nearly singular block.
+
 **Example (published, recomputed).** [UNSW] line 3 to 4, $\mathbf d=(11.369,\ 550.763,\ 375.141)$ m: $l=(365,\ 866,\ 148)$ mm. The paper prints 395 for $X$, although its own difference $11.369-11.004$ is 0.365: a misprint. Partials for $\phi_3,\lambda_3$ (mm/″) and $h_3$: $X$: 15029, 12375, 0.728; $Y$: −8248, 22548, −0.400; $Z$: −25601, 0, 0.556. Recomputed: 15029.02, 12374.60, 0.72841; −8248.28, 22547.51, −0.39977; −25600.93, 0, 0.55642.
+
+**Second route.** The published numbers of [UNSW] are the first route, the formulas here the second; [GSDM] prints the same rotation (its eqs. 28 and 32) and its vectors are recomputed in F.12.
+
 **Sources.** [UNSW]; E.1.
 
 ## F.11 Position observation
 
-**Purpose, in/out.** A control point, an OPUS or PPP position, or a virtual-base RTK point. In: $\mathbf X_{obs}$ or $(\phi,\lambda,h)_{obs}$, $\Sigma$ in m². Out: three rows.
+**Purpose.** Enters a known or measured position with its uncertainty.
+
+**In/out.**A control point, an OPUS or PPP position, or a virtual-base RTK point. In: $\mathbf X_{obs}$ or $(\phi,\lambda,h)_{obs}$, $\Sigma$ in m². Out: three rows.
+
+**Symbols.** $\mathbf X_0$ approximate position; $M,N$ radii of curvature at it; $\Sigma$ covariance of the observed position.
 
 **Formulas.**
 $$l=\mathbf R(\phi,\lambda)(\mathbf X_{obs}-\mathbf X_0),\qquad\mathbf A=\mathbf I_3\ \text{for }(e,n,u),\qquad\mathbf P=(\mathbf R\,\Sigma_X\mathbf R^T)^{-1}$$
 From latitude and longitude: $l_e=(\lambda_{obs}-\lambda_0)(N+h)\cos\phi$, $l_n=(\phi_{obs}-\phi_0)(M+h)$, $l_u=h_{obs}-h_0$.
 Known 2D point: rows $e,n$ only; benchmark: F.9.
 
-**Constants.** None. **Accuracy and limits.** Bring frame and epoch to the network first (E.5). Positions from one reference network are correlated; ignoring this makes the datum look too good. A held point is the limit $\Sigma\to0$: better a small real $\sigma$ than $10^{-9}$.
+**Constants.** None.
+
+**Accuracy and limits.** Bring frame and epoch to the network first (E.5). Positions from one reference network are correlated; ignoring this makes the datum look too good. A held point is the limit $\Sigma\to0$: better a small real $\sigma$ than $10^{-9}$.
+
 **Numerical care.** Weights that differ by more than $10^{10}$ cost digits in the normal equations.
+
 **Example (derived).** At 40°, $h=1650$ m: $\phi_{obs}-\phi_0=0.00010''$ gives $l_n=0.00010/206264.806\cdot(6361815.826+1650)$ m $=3.085$ mm; the same in longitude: $l_e=2.373$ mm.
+
+**Second route.** Through $X,Y,Z$: the shifted points, converted and rotated with $\mathbf R$, give 3.0851 mm north and 2.3727 mm east, and below $10^{-5}$ mm in the other axes.
+
 **Sources.** F.4.
 
 ## F.12 The same model in named programs
@@ -1379,7 +1528,9 @@ Known 2D point: rows $e,n$ only; benchmark: F.9.
 $$r_x=\arcsin p_e,\qquad r_y=\operatorname{atan2}(-p_n,p_u)$$
 For the station $\mathbf p\approx(\eta,\xi,1)$, so $r_x=\eta$, $r_y=-\xi$; for the target $\mathbf p$ also holds the curvature. A JAG3D orientation differs from that of F.7 by the constant $\eta\tan\phi$, and the angles do not change.
 
-**Constants.** $R$, mean radius (6371 km class). **Accuracy and limits.** Two correct programs agree to rounding only when $k$, deflections, geoid, weights and the direction in which $h_i$ and $h_t$ are laid off are the same. GSDM's reduced height formula $0.0675\,q^2/10^6$ holds $k=0.14$ and is for the last step only.
+**Constants.** $R$, mean radius (6371 km class).
+
+**Accuracy and limits.** Two correct programs agree to rounding only when $k$, deflections, geoid, weights and the direction in which $h_i$ and $h_t$ are laid off are the same. GSDM's reduced height formula $0.0675\,q^2/10^6$ holds $k=0.14$ and is for the last step only.
 
 **Numerical care.** Compare angles, not directions, between programs; scale is a factor in one program and ppm in another.
 
@@ -1450,7 +1601,9 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 (Texas, by law 33⅓ in: from general knowledge.) The value belongs to the grant and the state; ask the BLM table and local practice.
 
-**Constants.** As above. **Accuracy and limits.** The unit is certain, the chain was not. The choice of foot is 2 ppm: no matter here.
+**Constants.** As above.
+
+**Accuracy and limits.** The unit is certain, the chain was not. The choice of foot is 2 ppm: no matter here.
 
 **Numerical care.** "79.45 ch" is 79 chains **45 links**; old notes write 79.5 for 5 links at times. Compare with neighbours.
 
@@ -1596,7 +1749,9 @@ $$\Sigma_{EN}=\mathbf J\begin{bmatrix}\sigma_S^2&0\\0&\sigma_\perp^2\end{bmatrix
 
 *Law before statistics:* found original monuments hold; the record shows where to search and how to divide what is lost. The adjusted position of a lost corner is evidence, not the legal rule. The legal methods are outside this document.
 
-**Constants.** G.4. **Accuracy and limits.** Test the residuals: a course with $|v|>3\sigma$ is often a blunder of one chain, ten links or a swapped quadrant, not noise.
+**Constants.** G.4.
+
+**Accuracy and limits.** Test the residuals: a course with $|v|>3\sigma$ is often a blunder of one chain, ten links or a swapped quadrant, not noise.
 
 **Numerical care.** Convert both to one north before $\hat\theta$.
 
@@ -1678,7 +1833,11 @@ $$\sigma_{across}^2=2D^2\sigma_d^2+\rho^2\sigma_{cb}^2+\sigma_{ci}^2(1+\rho^2-2\
 $$\sigma_{up}^2=(D\sigma_z)^2+\cos^2z\,(\sigma_S^2+\sigma_{met}^2)+\Big(\frac{D^2}{2R}\sigma_k\Big)^2+\sigma_{hi}^2+\sigma_{ht}^2,\qquad|\sigma_{along,across}|=\rho\,|\sin\beta|\,\sigma_{ci}^2$$
 Station and backsight coordinates are held free of error here; add $\Sigma$ of the station, and the backsight's error across the line times $\rho$. Semi-axes are the roots of the eigenvalues; turn to $E,N$ with $\mathbf J$ of G.5. In an adjustment do not use this sum: let the program build it from the parts, since $\sigma_{ci}$ is shared by all shots of a set-up.
 
-**Constants.** $R=6377433$ m, $\sigma_k=0.1$. **Accuracy and limits.** First order. **Numerical care.** Angles in radians.
+**Constants.** $R=6377433$ m, $\sigma_k=0.1$.
+
+**Accuracy and limits.** First order.
+
+**Numerical care.** Angles in radians.
 
 **Example (derived, second route).** 1″ and 1 mm + 1.5 ppm instrument, one face ($\sigma_d=\sigma_z=1.414''$); $\sigma_{met}=1.901$ ppm; $\sigma_{ci}=\sigma_{cb}=1$, $\sigma_{ct}=2.5$, $\sigma_{hi}=\sigma_{ht}=1$ mm; $D_b=200$ m, $\beta=120°$, $z=88°$. All in mm:
 
@@ -1716,7 +1875,9 @@ Second route: a simulation with 400 000 draws of the true geometry gave along 2.
 $$\sigma_{axis}^2=\sigma_{hz}^2(B)+\sigma_{pole}^2+\sigma_{c,base}^2,\qquad\sigma_{up}^2=\sigma_v^2(B)+\sigma_{hr}^2+\sigma_{hb}^2,\qquad\sigma_{pole}=\frac{H_p\beta}{\sqrt2}$$
 ($\beta$ radial tilt, E.7.) $n$ independent occupations from the same base: only the rover parts fall by $1/n$. For orthometric heights add $\sigma_{\Delta N_g}$. Errors of the base coordinates shift all points alike.
 
-**Constants.** None. **Accuracy and limits.** Open sky, fixed ambiguities. A wrong fix is a blunder of decimetres that no $\sigma$ describes: the second occupation is the check.
+**Constants.** None.
+
+**Accuracy and limits.** Open sky, fixed ambiguities. A wrong fix is a blunder of decimetres that no $\sigma$ describes: the second occupation is the check.
 
 **Numerical care.** None.
 
