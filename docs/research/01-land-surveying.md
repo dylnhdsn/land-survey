@@ -1,0 +1,678 @@
+# Land surveying: the science, the practice, the rules
+
+Research report R1 for the land survey tool. All pages were read on **2026-12-24** unless a line says otherwise.
+
+How far to trust a statement:
+
+- **Plain link**: I opened the page and the text supports the statement.
+- **†**: I saw this only in a search result summary, not on the page itself. Check it before building on it.
+- **[GK]**: general professional knowledge that I did not look up for this report.
+
+This is a research report, not legal advice. State rules change, so a licensed surveyor must confirm them for each project.
+
+## Summary
+
+Surveying measures positions, and it also decides where boundaries are. The first part can be computed. The second part is a legal opinion that a licensed person forms from evidence. A good tool does the first part exactly and prepares the second part without ever deciding it.
+
+**The five findings that matter most for the build**
+
+1. **The US reference system is about to change, but has not changed yet.** NAD 83 and NAVD 88 are [still the official datums][beta-nd]. The replacements (NATRF2022 and its sister frames, NAPGD2022, SPCS2022) are on the NGS beta site for [testing only, until at least March 2027][beta]. The official switch is now [projected for September 2027][sco]. The tool must handle both systems from its first day, and must never mix them silently.
+2. **Every coordinate needs its full identity.** That means frame, realisation, epoch, projection zone, unit (including which foot), geoid model, and grid or ground. The two feet differ by 2 parts per million, which is 4 ft at a coordinate of 2,000,000 ft. State law differs on which foot applies, and in California, North Carolina and others it depends on the datum.
+3. **Accuracy rules differ in kind, not only in number.** The national title survey standard uses [2 cm (0.07 ft) + 50 ppm at 95 percent][alta], taken from a least squares adjustment. Some states use closure ratios, some use error ellipses, and some give no number at all. The rules must be data that can be swapped per state and per date, not code.
+4. **Most import formats lose the evidence.** Coordinates alone cannot be adjusted again or checked. The tool should take raw observations wherever they exist, keep the original file unchanged, and mark coordinate-only imports as such.
+5. **A licensed person must be able to check and redo every step.** NCEES says AI output must be [verifiable, with clear documentation of methods, data sources and assumptions][ncees-ps]. Texas says licensees are [ultimately responsible for what they seal][tx-ai]. The record of how a result came about is therefore a core product feature.
+
+**What I could not confirm**
+
+- The original NGS announcement of the September 2027 date. Two outside sources report it ([Wisconsin State Cartographer][sco], [Lidar News][lidarnews]), but the NGS pages I read still give older or conflicting dates (section 4).
+- The text of the North Carolina board's AI guideline of July 2025. I have it only from a [secondary source][lunan].
+- Whether Arizona's SB 1756 (new coordinate system law) or the 2025 proposal for new Arizona minimum standards was adopted.
+- The legal foot for New York's state plane system, and Oregon's from an Oregon legal text.
+- Public specifications for Leica DBX, Trimble `.job`, and the Topcon and Sokkia native formats. I found none, which does not prove that none exist.
+- The chapter text of the BLM Manual (the large file did not load). Its rules are cited here through a state association manual and BLM's own index page.
+- Terms of use for some test data sets in section 3, and the numbers inside them. I did not download any.
+
+---
+
+## 1. Field methods and planning
+
+### 1.1 What is realistic
+
+| Method | Realistic accuracy | What limits it | Plan ahead |
+|---|---|---|---|
+| Total station traverse | Caltrans classes run from [1:50,000 (second order, class I) to 1:1,000 (general order)][caltrans5]; Washington asks for [1:10,000 in cities and 1:5,000 elsewhere][wa-090] | Centring, short backsights, refraction, prism constant, weather correction | Intervisible points, balanced leg lengths, closed loops or ties to two known points, repeated angle sets |
+| Resection (free station) | Similar to a traverse point when geometry is strong [GK] | Weak geometry, points on or near a common circle, bad control | At least three well spread known points, so that there is a check |
+| Differential levelling | Loop closure limits of [4, 5, 6, 8 and 12 mm times the square root of the loop length in km][fgcs84], from first order class I to third order | Unequal sight lengths, settling, rod errors, refraction | Loops, stable benchmarks, balanced sights (50 to 90 m maximum by order) |
+| Trigonometric levelling | Depends strongly on sight length; USGS has [published procedures][usgs-trig] | Refraction, vertical angle error, target height | Short or reciprocal sights, repeated height measurements |
+| Static GNSS | NGS control classes: [1, 1.5 or 2.5 cm horizontal and 2, 3 or 5 cm ellipsoid height at 95 percent][ngs92] | Session length, multipath, sky view, antenna height and model | Long repeated sessions, different times of day, ties to CORS |
+| Rapid static | A few cm [GK]; today's OPUS takes [15 minutes to 2 hours][opus] for this mode | Needs good geometry and continuous data; may fail in remote areas | Nearby reference stations, open sky |
+| RTK, single base | NGS classes: [RT1 0.01 to 0.02 m; RT2 0.02 to 0.04 m; RT3 0.04 to 0.06 m; RT4 0.1 to 0.2 m horizontal at 95 percent][rtk]; height is worse | Base coordinates, baseline length, wrong ambiguity fix, multipath | Check shots on known points, second occupation hours later |
+| Network RTK | About the same as RTK inside the network [GK] | Network's own frame, epoch and quality; data link | Know which frame and epoch the network broadcasts |
+| PPP | Galileo HAS study: [below 5 cm in both components, but convergence is relatively long][has26]; an earlier real-time test gave [13.1 cm horizontal and 18.6 cm vertical (95 percent), 7.5 min convergence][has23] | Convergence time; result is in a global frame at the epoch of observation | Time on point, transformation to the project frame |
+| PPP-RTK | One study reports under 2 cm horizontal, static, in [under 5 minutes][ppprtk]† | Density of the correction network | Service coverage, frame of the service |
+| Mobile lidar | TxDOT design grade: [±0.05 ft vertical RMSE on hard surfaces][txdot] | Trajectory, GNSS outages, control spacing | Ground control and check points, base stations, passes in both directions |
+| Terrestrial lidar | mm to cm at close range [GK] | Registration between scans, incidence angle, range | Scan overlap, targets tied to control |
+| UAS photogrammetry | Published studies report roughly [2 to 7 cm RMSE][uas]†, depending on control and flight design | Control layout, camera model, height above ground, surface texture | Ground control, independent check points, overlap, flight height |
+| UAS lidar | Several cm, vegetation dependent [GK] | Trajectory, boresight, vegetation | Calibration lines, check points under canopy |
+
+These numbers come from different definitions (95 percent, RMSE, closure ratio). **They must not be compared without conversion.** The tool should store the kind of accuracy statement next to every number.
+
+### 1.2 Rules that already say how to plan
+
+NGS Technical Memorandum 92 (October 2024) is the best public example of a machine-readable plan. It asks for:
+
+- [repeat occupations offset by 3 to 21 hours][ngs92], so that the satellite geometry differs;
+- total static time of [20, 8 or 4 hours][ngs92] for the primary, secondary and local classes at distances up to 200 km, split over at least two sessions;
+- check points observed with both methods when real-time vectors are used.
+
+The NGS real-time guidelines give planning limits per class. RT2, for example, uses [two or more occupations staggered by 4 hours, baselines up to 15 km, PDOP up to 3.0 and at least 6 satellites][rtk]. I read version 2.1 (2011). A [version 3.1 (2014)][rtk31]† exists and should be used for the build.
+
+OPUS shows how much one entry error costs: a wrong antenna choice can cause [up to 80 cm of height error][opus]. Signs of a good static solution are an overall RMS below 3 cm and peak-to-peak errors below 5 cm.
+
+For airborne lidar, the current federal contract standard is the USGS [Lidar Base Specification 2025 rev. A][lbs] (June 2025).
+
+### 1.3 What a planning tool would have to compute
+
+1. **The target.** Turn the applicable rule (state, ALTA/NSPS, client) into a required uncertainty for each point pair, at a stated confidence.
+2. **A predicted adjustment.** With approximate positions, an instrument model and planned observations, an adjustment can predict error ellipses and redundancy *before* anyone goes out. This is the core of the planner.
+3. **What to add.** Find observations with low redundancy, and propose the cheapest extra measurement that makes a blunder visible.
+4. **Visibility.** Line of sight for total stations; sky view, satellite count and PDOP over the day for GNSS.
+5. **Sessions.** Occupation times, repeat windows, which receivers are where, and travel between them.
+6. **Control.** Which published marks and CORS are near, how good they are, in which frame and epoch.
+7. **Flights and scans.** Image overlap, ground sample distance, strip layout, control and check point layout. Check points must stay out of the adjustment.
+8. **Checks.** A list of daily checks: known-point shots, height re-measurement, level peg test, prism constant.
+9. **The evidence search.** Search areas for each record monument, computed from the deeds. This is often the main reason for the visit.
+
+**Sources, section 1:** [Caltrans Surveys Manual ch. 5][caltrans5] · [WAC 332-130-090][wa-090] · [FGCC 1984 standards][fgcs84] · [USGS trigonometric levelling][usgs-trig] · [NOAA TM NOS NGS 92][ngs92] · [About OPUS][opus] · [NGS real-time guidelines 2.1][rtk] · [version 3.1][rtk31]† · [HAS evaluation 2026][has26] · [HAS validation 2023][has23] · [PPP-RTK release][ppprtk]† · [TxDOT mobile lidar][txdot] · [UAS study][uas]† · [USGS Lidar Base Specification][lbs]
+
+---
+
+## 2. Instruments and file formats
+
+File layouts belong to the format reference. This section covers status, openness and loss.
+
+### 2.1 Makers and what their field software writes
+
+| Maker | Field software | Native job | Best route in |
+|---|---|---|---|
+| Trimble | Trimble Access | `.job` (binary, no public specification found) | JobXML (`.jxl`), an XML file with a [published schema][jxl]. Trimble Access itself reads [only the reduced section][jxl-help]† when it opens a JXL |
+| Leica (Hexagon) | Captivate, Viva | DBX, the [native database][dbx]† (no public specification found) | GSI text for observations; HeXML, described as [LandXML plus missing information][dbx]† |
+| Topcon and Sokkia | MAGNET Field | MAGNET job (no public specification found) | Raw exports such as [GTS-7, RW5, SDR][topcon]† |
+| Carlson | SurvCE, SurvPC | Carlson job plus RW5 | RW5, a comma separated text file; Carlson [hosts a record description][rw5]† |
+| Emlid | Emlid Flow | Cloud project | RINEX and CSV exports [GK] |
+| CHC | LandStar | Vendor job | RINEX, CSV, RW5-like exports [GK] |
+
+I did not check the current export menus of Emlid and CHC.
+
+### 2.2 Formats
+
+| Format | Public specification? | Text or binary | Open reader and licence | Raw observations kept? |
+|---|---|---|---|---|
+| JobXML | [Schema public][jxl]; users report [broken schema links][jxl-gone]† | Text (XML) | Easy to read with any XML library | Yes, field book plus reduced points |
+| Leica GSI | Manuals in circulation; no official current page found† | Text | [Total Open Station][tops], GPL v3 | Yes, if the export mask includes them |
+| RW5 | Yes, through Carlson† | Text | [Total Open Station][tops], GPL v3 (a subset of records) | Yes |
+| SDR33, GTS-7 | No official page found | Text [GK] | Partial | Yes, usually |
+| DBX, `.job`, MAGNET | None found | Binary | None found | Yes, but only through vendor software |
+| RINEX 2, 3, 4 | Yes, free. Current: [4.02][rinex], editorial release 1 September 2025 | Text | [georinex][georinex] reads versions 2 and 3 | Yes, this is the raw GNSS exchange format |
+| RTCM 10403 | Sold by RTCM. Current: [10403.4][rtcm] with amendment | Binary | Several open decoders [GK] | Corrections and observations, real time |
+| NMEA 0183 | Sold; [copyrighted, version 4.30][nmea] | Text | Many [GK] | No, positions only |
+| GVX | Yes, free, from [NGS][gvx] | Text (XML) | Any XML library | Vectors with covariance; the best form for RTK results |
+| LandXML | Yes. [1.2 (2008) is the last full version; 2.0 is still a working draft][landxml] | Text (XML) | Any XML library | Possible in the schema, but often not written |
+| DXF | [Published by Autodesk][dxf] | Text or binary | ezdxf, MIT [GK] | No, drawing only |
+| DWG | No official public specification | Binary | [LibreDWG][libredwg], GPL, still beta | No, drawing only |
+| IFC | Yes, [ISO 16739-1:2024][ifc] | Text | IfcOpenShell, LGPL [GK] | No |
+| GeoPackage | Yes, free. [OGC 1.4.0][gpkg] | Binary (SQLite) | GDAL, SQLite | Only if you design tables for them |
+| LAS, LAZ | Yes, free: [ASPRS LAS][las] | Binary | [LASzip][laszip], Apache 2.0, lossless | Points; the trajectory is separate |
+| E57 | Standard ASTM E2807 is sold | Binary with XML | [libE57Format][e57], Boost licence | Points per scan, with poses |
+| OPUS output | Described by [NGS][opus] | Text or XML | Simple to parse | Solution only; keep the RINEX file as well |
+
+### 2.3 What is lost
+
+- **Coordinates only** (CSV, DXF, many LandXML files): no weights, no redundancy, no way to find a blunder. Such points can be used as fixed or weighted control, never as if they were measured by the tool.
+- **Reduced observations**: averaged angle sets hide the spread. Corrections for temperature, pressure, prism and curvature may be applied already, and applying them again is a silent error.
+- **RTK points without covariance**: the vector and base are lost. Ask for GVX or the vendor's raw export.
+- **Text notes and photos**: descriptions of found monuments are *evidence*. Importers must not drop them.
+
+**Licence warning.** GPL code (Total Open Station, LibreDWG) cannot be linked into a closed product without consequences. It can serve as a reference to test against. The owner should take advice before using it.
+
+**Sources, section 2:** [JobXML schema 5.61][jxl] · [Trimble Access help][jxl-help]† · [Trimble community thread][jxl-gone]† · [HeXML and DBX][dbx]† · [MAGNET import guide][topcon]† · [Carlson raw data help][rw5]† · [Total Open Station][tops] · [RINEX 4.02][rinex] · [georinex][georinex] · [RTCM][rtcm] · [NMEA 0183][nmea] · [GVX][gvx] · [LandXML][landxml] · [DXF at the Library of Congress][dxf] · [LibreDWG][libredwg] · [IFC][ifc] · [GeoPackage][gpkg] · [LAS][las] · [LASzip][laszip] · [libE57Format][e57]
+
+---
+
+## 3. Adjustment and error budgets
+
+The mathematics is in the adjustment reference. This section is about practice and proof.
+
+### 3.1 What practice expects
+
+- **Least squares is the normal method.** The ALTA/NSPS standard says relative positional precision is [most commonly estimated from a correctly weighted least squares adjustment][alta].
+- **Two runs.** First a *minimally constrained* adjustment, which tests the observations alone. Then a *constrained* one, which tests the fit to control. NGS 92 sets checks for both, for example an [F-test and a limit of 3.0 on constraint ratios][ngs92].
+- **Weights come from the budget**, not from the wish to pass a test: maker's precision, centring of instrument and target, height measurement, number of sets [GK].
+- **GNSS vectors enter with their full covariance.** Processor covariances are usually too optimistic and need scaling, with the scale factor recorded [GK].
+- **Terrestrial and GNSS data meet in one 3D model.** This needs a geoid model and, for precise work, the deflection of the vertical [GK].
+- **Tests.** A global test shows whether the model as a whole fits. Tests on single residuals (tau or data snooping) point to blunders. Redundancy numbers show whether a blunder could be found at all [GK].
+- **A failed test is information.** The tool must not delete an observation or change a weight by itself to make a test pass. It may propose, and the surveyor decides, with a reason on record.
+
+### 3.2 From errors to the things people care about
+
+The covariance matrix must stay available after the adjustment. Distances, bearings, areas and parcel corners get their uncertainty from it. North Carolina's rule is an example of a direct use: [neither axis of the 95 percent ellipse may exceed a set limit][nc-1603].
+
+Two values are often confused. The [ALTA/NSPS text itself says][alta] that a corner can have a small relative positional precision and still be in the wrong place, because the boundary law was applied badly.
+
+### 3.3 Test data with known answers
+
+| # | Data set | What it proves | Where | Terms |
+|---|---|---|---|---|
+| 1 | Krumm, *Geodetic Network Adjustment Examples*, rev. 3.5 (2020) | Height, distance, direction, traverse and mixed networks, fixed and free. Many cases are from Ghilani, Benning, and Strang and Borre, with full numbers | [Stuttgart PDF][krumm] | No licence statement seen; cite it, and ask before redistribution |
+| 2 | NGS ADJUST `samples.zip` | GNSS vector networks in NGS formats, input and output | [GitHub, noaa-ngs/adjust][adjust-gh], [NGS page][adjust] | US government work: no US copyright; free licence abroad |
+| 3 | DynAdjust `sampleData` | GNSS network, urban network and tutorial network, with files named `.expected` | [GitHub][dyna-data] | [Apache 2.0][dyna] |
+| 4 | GNU Gama sample networks | Many local networks from textbooks and practice | git repository named on the [Gama page][gama] | Gama is GPL; check the terms of the examples separately |
+| 5 | Karney's geodesic test set | 500,000 geodesics on WGS 84, for exact inverse and direct computation | [GeographicLib page][geod], DOI 10.5281/zenodo.32156 | Library is MIT; check the data set's page |
+| 6 | Ghilani, *Adjustment Computations*, 6th ed., companion site | Spreadsheets and worksheets for many of the book's examples | [Publisher's appendix][ghilani]† | Copyrighted book; use to test, do not redistribute |
+| 7 | STAR*NET example projects | Comparison with the most used commercial package | [MicroSurvey][starnet]; examples come [with the installed program][starnet-tour]† | Commercial; needs an installation, so the owner must decide |
+
+I did not find public known-answer sets for GeoLab or Columbus.
+
+**Suggested order.** Start with 1 (hand-checkable), then 2 and 3 (GNSS), then 4 (variety). Run Gama and DynAdjust on the same input as two independent judges. Agreement with one program is weak proof, because defaults such as test type or height handling may differ.
+
+**Sources, section 3:** [ALTA/NSPS 2026][alta] · [NGS 92][ngs92] · [NC 21 NCAC 56 .1603][nc-1603] · [Krumm][krumm] · [ADJUST source][adjust-gh] · [ADJUST page][adjust] · [DynAdjust][dyna] · [DynAdjust samples][dyna-data] · [GNU Gama][gama] · [GeographicLib geodesics][geod] · [Ghilani appendix][ghilani]† · [STAR*NET][starnet] · [STAR*NET tour][starnet-tour]†
+
+---
+
+## 4. Datums, projections, geoids, time
+
+### 4.1 In force in the United States today (2026-12-24)
+
+- **Horizontal: NAD 83. Vertical: NAVD 88.** NGS: [although still the official horizontal and vertical datums][beta-nd].
+- The common realisation is NAD 83(2011) epoch 2010.00, with separate Pacific and Mariana realisations. The geoid model for NAVD 88 is [GEOID18][geoid18], for the conterminous US and Puerto Rico/Virgin Islands [GK for the coverage].
+- **State Plane Coordinate System of 1983**, with [125 zones][nsps-deck].
+- NGS plans the ITRF2020 update of current products as the [only major change to the current system][faq] before the switch.
+
+### 4.2 Released as beta, not official
+
+The NGS beta site states that its products are [preliminary, for testing and evaluation only, and contain no authoritative data or tools][beta].
+
+| Component | Status on 2026-12-24 | Notes |
+|---|---|---|
+| NATRF2022, PATRF2022, CATRF2022, MATRF2022 | [Beta feedback complete][track]; marked ["Finalized"][beta] on the beta page | [Identical to ITRF2020 at epoch 2020.0][natrf]; each then rotates with its plate |
+| NAPGD2022 with GEOID2022, DEFLEC2022, GRAV2022 | [Beta feedback complete][track]; marked "Finalized" | GEOID2022 has [static and dynamic parts at 1 arcminute][napgd] |
+| SPCS2022 | [Beta feedback complete][track]; marked "Finalized" | [972 zones, metres and international feet only][nsps-deck]; up to [three zone layers per state][spcs] |
+| NCAT (new version) | [Initial version in beta][track] | Old to new datum transformations; more functions to come |
+| Data Delivery System, station and mark pages | [Released to beta][track] | Replaces text datasheets |
+| OPUS-Static (new version) | [Released to beta][track] | Multi-GNSS, files [as short as 1 hour][track] |
+| OPUS-RS | [Will not continue][track] | |
+| OPUS-Projects 5 | [Not included][track]; OPUS 6 is in development | A service gap is possible |
+| HTDP | [To be retired][beta-faq] | Its functions move to NCAT |
+
+"Finalized" on a beta page does not mean "in force".
+
+### 4.3 The timetable, and where the sources disagree
+
+| Date | Event | Source |
+|---|---|---|
+| **13 January 2027** | Last day to submit OPUS Projects and levelling surveys to the current system | [NGS FAQ][faq] |
+| At least March 2027 | Beta testing stays open | [NGS beta home][beta] |
+| "Likely in mid 2027" | Vote of the Federal Geodetic Control Subcommittee, followed by a Federal Register notice and several months of transition | [NGS beta FAQ][beta-faq] |
+| **September 2027** | "Modernization Day", official switch (projection) | [Wisconsin State Cartographer, 10 Dec 2026][sco]; [Lidar News, 22 Dec 2026][lidarnews] |
+
+NGS's own pages are not in step:
+
+- the older [FAQ][faq] says the vote is likely in mid 2026, the beta [FAQ][beta-faq] says mid 2027, and the [timeline page][timeline] says early to mid 2026;
+- the beta FAQ also says the system becomes official ["sometime around March 2027"][beta-faq] in its answer on HTDP;
+- the older [progress page][track-old] still lists OPUS and the mark pages as pending, while the [beta version][track] lists them as released.
+
+I read the September date as the newest and most likely one, and as a projection that has slipped before. In the [Federal Register][fr] the newest notice about the timetable that I found is from 9 October 2024, and there is no adoption notice.
+
+After adoption, federal civilian agencies must move [within five years][faq]. Private and state work follows state law and contracts, so **both systems will be used side by side for years**.
+
+### 4.4 What the change means in numbers
+
+- Latitude, longitude and heights change by [up to four metres][nd-old].
+- NAVD 88 is [biased by about half a metre and tilted by about 1 metre coast to coast][nd-old].
+- Coordinates become time dependent. A position needs an epoch; the first reference epoch stays [2020.00][faq].
+- **A trap that is already visible:** NGS lists the NATRF2022 rotation as [(0.046, -0.704, -0.047) mas per year][natrf], and Canada lists the same rotation as [(-0.046, 0.704, 0.047)][nrcan]. The signs are opposite, most likely because of a different convention. An importer that takes the wrong one is off by twice the plate motion, which grows every year.
+
+### 4.5 The foot
+
+- NIST: the US survey foot is [obsolete since 1 January 2023][nist] and only for historic and legacy use. The foot is 0.3048 m exactly.
+- NGS: [only the international foot][spcs-more] for SPCS2022. The US survey foot stays supported for SPCS 83 and 27.
+- State law decides for state plane coordinates in legal documents (section 7). An NGS deck of 2023 says [40 states "officially" use the US survey foot for SPCS 83][foot-deck]†.
+
+So the US survey foot is retired but far from gone. The tool must read and write it for decades.
+
+### 4.6 Grid, ground and low distortion projections
+
+A state plane distance is not the distance on the ground. The combined factor (projection scale times height factor) converts between them, and it changes from point to point [GK]. Many firms use "modified state plane" coordinates scaled to ground, which look like real state plane coordinates and are not.
+
+Low distortion projections reduce the difference by design. Oregon has an [official set of them][or-zones], for both the 1983 and 2022 systems. SPCS2022 zones are also designed [to reduce distortion at the topographic surface][nsps-deck].
+
+### 4.7 Other countries
+
+| Country | In force | Moving to | Source |
+|---|---|---|---|
+| Canada | NAD83(CSRS), newest version 8 (Nov 2024); provinces use older versions and epochs; heights in CGVD2013 | NATRF2022, "in early 2027" in parallel with the US according to NRCan. That does not match September 2027. Provinces are aiming at [2030][gogeo] | [NRCan][nrcan] |
+| UK | ETRS89 through OS Net, with OSTN15 and OSGM15 to the National Grid and heights | No announced replacement found | [Ordnance Survey][os] |
+| EU | ETRS89, in national realisations | ETRF2020 is [technically superior, differs by up to 7 cm from ETRF2000, and older ones may be kept for compatibility][epsg-etrf]. Germany has used an [ETRF2020 realisation since July 2025][bkg-de]† | [BKG][bkg] |
+| Australia | GDA2020 (static), legal basis [Determination 2026][landgate]; AHD heights | ATRF2014, time dependent and [optional][landgate] | [Landgate WA][landgate] |
+| New Zealand | NZGD2000, semi-dynamic, [reference epoch 2000.0][nzgd] | Same datum with an updated deformation model, current version [20180701][nzdef] | [LINZ][nzdef] |
+
+LINZ gives a good example of ignored epochs: a [10 km line in 2025 can be wrong by 17.5 cm][nzdef].
+
+### 4.8 Libraries
+
+| Library | Good for | Licence | Known limits |
+|---|---|---|---|
+| [PROJ][proj] 9.9.1 (15 Dec 2026) | Projections, datum and grid transformations, time dependent models | MIT [GK] | Results depend on installed grids and database version. Release 9.8.0 picked [worse European transformations][proj980]; 9.8.1 [reverted the database][proj981]. I found no mention of NATRF2022, GEOID2022 or SPCS2022 in its [news file][projnews] |
+| [PROJ-data grids][projdata] | Grid files | Per file; NOAA grids are [public domain][projdata] | Check every non-US grid |
+| [EPSG dataset][epsg] | Definitions | Free, also inside commercial products, with [ownership acknowledged][epsg]; changes are restricted | Codes are revised over time |
+| [NCAT][ncat] | Official US conversions | US government, web service and download | US only; today's version serves the current system |
+| [VDatum][vdatum] | Tidal, orthometric and ellipsoid heights | US government | Has a [published uncertainty][vdatum] that must enter the budget |
+| [GeographicLib][geog] | Geodesics, exact to about nanometres | MIT | Geometry only, no datum changes |
+
+**Rules for the tool.** Pin the versions of PROJ, its database and its grids per project. Record the exact operation used. Fail loudly when a grid is missing. Test against NCAT.
+
+**Sources, section 4:** [New datums (beta)][beta-nd] · [New datums][nd-old] · [NGS beta home][beta] · [Progress (beta)][track] · [Progress (old)][track-old] · [FAQ][faq] · [FAQ (beta)][beta-faq] · [Timeline][timeline] · [NATRF2022][natrf] · [NAPGD2022][napgd] · [SPCS2022][spcs] · [SPCS2022, learn more][spcs-more] · [NGS talk to the NSPS board][nsps-deck] · [GEOID18][geoid18] · [Wisconsin SCO][sco] · [Lidar News][lidarnews] · [Federal Register search][fr] · [NIST][nist] · [NRCan][nrcan] · [GoGeomatics][gogeo] · [OS][os] · [BKG][bkg] · [EPSG 10570][epsg-etrf] · [Landgate][landgate] · [LINZ datum][nzgd] · [LINZ deformation model][nzdef] · [PROJ][proj] · [PROJ-data][projdata] · [EPSG terms][epsg] · [NCAT][ncat] · [VDatum][vdatum] · [GeographicLib][geog]
+
+---
+
+## 5. Boundary law and evidence
+
+### 5.1 The idea
+
+A retracement survey does not create a boundary. It finds where the original one was put. The main question is what the parties and the original surveyor did, and the measurements serve that question.
+
+### 5.2 When evidence conflicts
+
+Courts use an order of importance to find the parties' intent. Texas has written it into its rules as the ["dignity of calls"][tx-dignity]:
+
+1. natural objects (rivers and so on)
+2. artificial objects (marked trees, stone mounds, adjoiner calls)
+3. courses (bearings)
+4. distances
+5. acreage
+
+The order is a guide, not a formula, and it varies:
+
+- some sources place [adjoining boundaries as a separate step above courses][calls]†;
+- area can control where the deed makes the quantity the point of the deal†;
+- a monument called for but never set cannot control†;
+- [North Carolina's Supreme Court][tice]† describes the order as what is *usually* controlling.
+
+**Senior and junior rights.** Where descriptions from a common owner overlap, the earlier conveyance normally keeps its full land, and the later one takes what is left. Lots created at the same time by one plat share excess and shortage instead [GK]. This needs the *dates* of the chain of title, which is why the tool must store them.
+
+### 5.3 PLSS states and metes and bounds states
+
+- **PLSS.** The [2009 Manual of Surveying Instructions][blm] is the most recent edition, the ninth, with published errata. It governs federal surveys. Many states refer to it, but the state's own rules decide on private land [GK].
+- A corner is **existent** if [substantial evidence][ccr] identifies its original position. It is **obliterated** if no trace remains but the position can [still be recovered from evidence or testimony][ccr].
+- Only a **lost** corner is replaced by proportionate measurement, and this is the last resort [GK]. Software makes proportioning easy, which is exactly why it is dangerous: it can replace a findable corner with a computed one.
+- **Metes and bounds.** The land is described by its own calls. Adjoining deeds, old plats and marks in the field carry the weight.
+- **Texas** is a special case, with its own land grants and vara measurements ([one vara is 33 1/3 inches][tx-foot]).
+
+### 5.4 Water boundaries
+
+Water boundaries usually move with slow change (accretion, reliction) and [stay in place after sudden change (avulsion)][riparian]†. The meander line of a federal survey is generally [not the boundary][cfeds]†. Ownership below the high water mark of navigable water follows state law†.
+
+A water boundary therefore needs a date, a definition of the line (ordinary high water, mean high tide, thread of the stream) and evidence on how it moved.
+
+### 5.5 Possession
+
+Adverse possession and acquiescence are for owners, lawyers and courts to settle. Cooley's classic essay says surveyors ["are not and cannot be judicial officers"][cooley], but also that long acquiescence in a boundary can be conclusive. The surveyor records facts: fences, walls, mowing, buildings, their age, and what neighbours say. ALTA/NSPS surveys require conflicts between record and possession to be [reported, and boundary decisions explained][alta].
+
+### 5.6 What software must never decide, and what it can prepare
+
+| Never decide alone | Can prepare |
+|---|---|
+| Whether a found object is the original monument | Search area, photos, comparison with every record description |
+| Which call controls | All calls side by side, with misfits and the default order for the state |
+| Whether a corner is lost or only obliterated | A list of evidence searched and not yet searched |
+| Where the boundary is | Alternative solutions with distances between them |
+| Who is senior | A timeline of conveyances from the recorded documents |
+| Whether possession changed title | A map of occupation against record lines |
+| Whether water movement was slow or sudden | Dated shorelines from maps and imagery |
+| That the work is ready to be sealed | An open-items list |
+
+**Sources, section 5:** [31 TAC 7.5][tx-dignity] · [Study guide on conflicting calls][calls]† · [Tice v. Winchester][tice]† · [BLM cadastral tools][blm] · [Corner manual quoting the BLM definitions][ccr] · [SB 1072, units][tx-foot] · [Water boundaries guide][riparian]† · [CFedS water course][cfeds]† · [Cooley, reprinted and discussed][cooley] · [ALTA/NSPS 2026][alta]
+
+---
+
+## 6. Standards for plats and surveys
+
+### 6.1 ALTA/NSPS Land Title Surveys
+
+The edition in force is **2026, effective [23 February 2026][alta]**. It replaces all earlier versions.
+
+- **Accuracy.** Relative positional precision is the [semi-major axis of the 95 percent error ellipse of the line connecting adjacent corners][alta]. The maximum is **[2 cm (0.07 ft) plus 50 ppm][alta]** of the direct distance. For a 200 ft line this is 0.08 ft.
+- The limit may be exceeded for good reason (size, relief, vegetation), but the [reason must be noted on the plat][alta].
+- The number is unchanged from 2021. The wording now says "most commonly" estimated by least squares, where the earlier text said ["can be"][benesch]†.
+- The surveyor must use trained personnel, remove systematic errors and use [proper error propagation and measurement design][alta]. This is a direct argument for the planner in section 1.
+- State rules [apply in addition][alta].
+
+### 6.2 State minimum standards and recording
+
+Most states regulate research, monuments, measurements and content of the plat. The recording rule is separate: some states require a map for almost every survey that sets or finds something new, others have no such rule (section 7).
+
+### 6.3 What a plat must show
+
+This common core appears in the rules of [Ohio][oh-05], [California][ca-8764], [Arizona][az-105], [Texas][tx-91] and [ALTA/NSPS][alta]:
+
+- title, location, date, scale, north arrow and **basis of bearings**;
+- every monument, **found or set**, with kind, size and position;
+- length and direction of each line, and full curve data;
+- record data where it differs from measured data;
+- ties to a section corner, subdivision or other established point;
+- adjoiners, easements and evidence of occupation;
+- units, and in Colorado an explicit [statement of the lineal unit][co-106];
+- precision or closure where the state asks for it;
+- name, licence number, signature and seal.
+
+Sheet sizes, margins and materials are set by state or county. New York still regulates [ink, tracing cloth and mylar per county][ny-334].
+
+### 6.4 Descriptions
+
+A description must identify the land without doubt and match the plat. Texas asks for a [definite and unambiguous identification][tx-91] and all monuments found or placed. Ohio requires the described figure to close within [0.02 ft in latitude and departure][oh-04]. Two rules follow for software:
+
+- plat, description and data must come from the same source record;
+- rounding must be controlled, so that the *printed* figures close.
+
+### 6.5 Accuracy reporting standards
+
+| Standard | Status | Core |
+|---|---|---|
+| FGDC Geospatial Positioning Accuracy Standards, incl. part 3 (NSSDA) | [Published in 1998][nssda], still listed | 95 percent confidence, tested against independent points [GK] |
+| ASPRS Positional Accuracy Standards | **Edition 2, version 2 (2024)** | [RMSE only, no 95 percent figure; at least 30 check points instead of 20][asprs] |
+| USGS Lidar Base Specification | [2025 rev. A][lbs] | Federal lidar purchases |
+| ALTA/NSPS | [2026][alta] | 95 percent, between corners |
+
+FGDC and ASPRS now use different measures for the same data. The tool must state which one it reports.
+
+### 6.6 Outside the US, in short [GK, not researched]
+
+- **England and Wales:** most registered boundaries are "general boundaries" and not exact lines. Surveyors are not licensed by the state; RICS sets professional standards.
+- **Canada:** each province has its own association with exclusive rights for boundary surveys. Federal lands are separate.
+- **Australia and New Zealand:** licensed or registered cadastral surveyors, survey-accurate cadastres, and digital lodgement (LandXML-based in several places).
+- **EU:** cadastral surveys are done by state offices or publicly appointed surveyors, with rules per country.
+
+**Sources, section 6:** [ALTA/NSPS 2026 full text][alta] · [Benesch on the changes][benesch]† · [OAC 4733-37-04][oh-04] · [OAC 4733-37-05][oh-05] · [B&P 8764][ca-8764] · [ARS 33-105][az-105] · [22 TAC 138.91][tx-91] · [CRS 38-51-106][co-106] · [NY RPL 334][ny-334] · [FGDC part 3][nssda] · [ASPRS Edition 2, version 2][asprs] · [USGS][lbs]
+
+---
+
+## 7. Differences by US state
+
+Land system entries and the zone counts for California, Florida and Washington are [GK]. "None found" means that I found no rule, not that none exists.
+
+| State | Land system | Board | Minimum standards | Accuracy or closure | Filing | SPCS 83 zones | Legal foot |
+|---|---|---|---|---|---|---|---|
+| **California** | PLSS plus Mexican ranchos | BPELSG | Professional Land Surveyors' Act, [B&P 8762][ca-8762], [8764][ca-8764] | No general number found in the sections read | Record of survey [within 90 days][ca-8762] in listed cases (new monuments, material discrepancy, alternate positions) | 6 | [US survey foot for CCS27 and CCS83, international foot for CCS2022][ca-foot] |
+| **Texas** | Own system: grants, abstracts, varas | TBPELS | [22 TAC 138.81][tx-81] to 138.95 | [No number: methods must attain the accuracy the service requires][tx-83] | None found statewide for boundary surveys | [5][tx-nr]† | [Both feet defined][tx-foot]; a new state system may be [adopted by the Texas Spatial Reference Center][tx-foot] |
+| **Florida** | PLSS plus Spanish grants | Board of Professional Surveyors and Mappers | [5J-17.051][fl-051], [5J-17.052][fl-052] | [No number: depends on type and use; must be independently verified][fl-051] | Subdivision plats under [ch. 177][fl-177]; none found for ordinary boundary surveys | 3 | [US survey foot for plats][fl-177] |
+| **Washington** | PLSS | Board of Registration for Professional Engineers and Land Surveyors | WAC 332-130 | [1:10,000 city centre, 1:5,000 elsewhere][wa-090]; or a [95 percent relative accuracy][wa-080] | Record of survey [within 90 days][wa-058] | 2 | [0.3048 m exactly][wa-foot] |
+| **Oregon** | PLSS | OSBEELS | [ORS 209][or-209], [ORS 92][or-92] | Plats: [0.1 ft or 1:10,000, whichever is greater][or-92] | Map to the county surveyor [within 45 days][or-209] | [2][or-zones], plus the state's own low distortion zones | International foot for SPCS 83, per an [NGS Q&A][ngs-qa]† |
+| **Colorado** | PLSS | AES Board | CRS 38-51; 4 CCR 730-1 | [No number: professional judgement and standard of care][co-rule] (read in a rule draft) | [Plat must be deposited][co-107] when a monument is set, or accepted and not of record | [3][co-zones] | [US survey foot for CCS83][co-foot]; since [SB25-019][co-sb] the newest NGS system may also be used |
+| **North Carolina** | Metes and bounds | NCBELS | [21 NCAC 56 .1600][nc-1603] | Classes AA to C: [1:20,000, 1:10,000, 1:7,500, 1:5,000, or ellipses from 0.05 ft + 30 ppm to 0.15 ft + 150 ppm][nc-1603] | Plats under [GS 47-30][nc-4730], with precision shown *before* adjustment | 1 | US survey foot for NAD 83†; [international foot for NATRF2022][nc-102], once NGS gives official notice |
+| **New York** | Colonial, metes and bounds | State Board for Engineering, Land Surveying and Geology | [Practice guidelines of 2000][ny-guide], which are guidance and not rules | None found in state rules | [Subdivision maps][ny-334] with the county clerk | [4][ny-dot] | Statute not read; the state DOT uses the [US survey foot][ny-dot] |
+| **Ohio** | Mixed: several early federal systems and the Virginia Military District | State Board of Registration for Professional Engineers and Surveyors | [OAC 4733-37][oh-04] | [1:10,000; 0.02 ft for lines under 200 ft; figure closes within 0.02 ft][oh-04] | Copy filed with public agencies ["when required"][oh-05] | [2][oh-157] | [Metres for the 1983 system][oh-157c]; the board rule uses the [US survey foot][oh-04] for metric equivalents |
+| **Arizona** | PLSS | Board of Technical Registration | [Boundary Survey Minimum Standards][az-min], adopted through [R4-30-301][az-prop]† | [0.25 ft + 100 ppm at 95 percent][az-min] | Record of survey [within 90 days][az-105] in listed cases | [3][az-131] | [0.3048 m exactly][az-132] |
+
+### Common to all
+
+- A licence is needed to survey boundaries, and a seal goes on the result.
+- Subdivision plats are recorded under a specific statute.
+- Research, field evidence and monument descriptions are part of the work.
+
+### What differs most
+
+1. **The accuracy rule**: ratio, ellipse, positional tolerance or no number. Limits differ by a factor of several between states.
+2. **The filing duty and its deadline**: 45 days, 90 days, or none found.
+3. **The foot**, and whether it changes with the datum.
+4. **Readiness for the 2022 system.** California, North Carolina, Washington and Colorado have acted. [Ohio's statute][oh-157] covers only the 1927 and 1983 systems.
+5. **Local rules** by county, which this table does not cover.
+
+**Pending or uncertain.** Arizona has a [2025 proposal][az-prop] that replaces the number with a "standard of care", and a bill ([SB 1756][az-sb]) for the coordinate system. North Carolina's text is conditional on an NGS notice that has not been given.
+
+**Sources, section 7:** California [8762][ca-8762], [8764][ca-8764], [8810][ca-foot] · Texas [138.81][tx-81], [138.83][tx-83], [138.91][tx-91], [SB 1072][tx-foot], [NRC 21][tx-nr]† · Florida [5J-17.051][fl-051], [5J-17.052][fl-052], [ch. 177][fl-177] · Washington [332-130-080][wa-080], [-090][wa-090], [RCW 58.09.040][wa-058], [RCW 58.20][wa-foot] · Oregon [ORS 92][or-92], [ORS 209][or-209], [OAR 734-005-0010][or-zones] · Colorado [38-51-107][co-107], [38-52-102][co-zones], [38-52-103][co-foot], [SB25-019][co-sb], [rule draft][co-rule] · North Carolina [21 NCAC 56][nc-1603], [GS 47-30][nc-4730], [GS 102-1.2][nc-102] · New York [guidelines][ny-guide], [RPL 334][ny-334], [DOT manual][ny-dot] · Ohio [4733-37-04][oh-04], [4733-37-05][oh-05], [ch. 157][oh-157], [157.03][oh-157c] · Arizona [standards][az-min], [33-105][az-105], [33-131][az-131], [33-132][az-132], [proposal][az-prop], [SB 1756][az-sb]
+
+---
+
+## 8. Who must sign
+
+### 8.1 The rule
+
+- **NCEES Model Law (January 2024):** responsible charge is ["direct control and personal supervision"][ncees-ml] of the work. Sealing work not prepared by the licensee or under their responsible charge is a [ground for discipline][ncees-ml]. A later edition may word it differently†.
+- **California:** [independent control and direction, by the use of initiative, skill and independent judgment][ca-8703], of the observations, measurements and descriptions.
+- **Oregon:** [supervision and control][or-672] of the work, to ensure that it follows the law and sound practice.
+- **North Carolina:** no seal on a document without responsible charge through [direct control and personal supervision][nc-701].
+
+None of these texts lets a program be in responsible charge.
+
+### 8.2 What boards say about AI and automation
+
+| Body | Date | Content | Force |
+|---|---|---|---|
+| NCEES, [Position Statement 6.10][ncees-ps] | 2025 | AI assists and does not replace judgement. Independent checks before use. Results verifiable, with methods, sources and assumptions documented | Position, not law |
+| NCEES, [Position Statement 6.9][ncees-ps] | 2016, amended 2022 | Remote sensing used for surveying needs a licensed person in responsible charge (this covers drones and lidar) | Position, not law |
+| Texas, [advisory opinion on request 71][tx-ai] | 14 Nov 2024 | AI is allowed as a tool. The licensee reviews it, stays responsible, works only within their own competence, and protects client data | Board guidance on existing rules |
+| Idaho, [letter to licensees][id-ai] | 23 Jan 2026 | Shares PS 6.10; says it is not adopted into Idaho law or rule | Information |
+| North Carolina, [guideline][lunan] | 16 July 2025 | Reported to require responsible charge over all aspects, control of inputs, and the ability to reproduce the output without the AI program | Secondary source only |
+| New York | Sept 2025 | The board had PS 6.10 [on its agenda][ny-ai] | Information |
+
+I found no AI statement from the boards of California, Oregon, Washington, Florida, Colorado, Ohio or Arizona. My search for them was short.
+
+### 8.3 What this means when an agent prepares the work
+
+Pressing "approve" on a finished plat is weak evidence of direct control. Responsible charge is easier to show when the licensee set the instructions, saw the choices *before* they shaped the result, and could have decided otherwise. This is my reading of the texts above, not a board's ruling.
+
+### 8.4 What the tool must record and show
+
+1. **Provenance.** Each value links to its source: file, line, instrument, operator, time.
+2. **Raw data**, unchanged, with a checksum. Edits are new records with a reason.
+3. **Actors.** For every step, whether a person, a fixed algorithm or an AI agent did it, with version.
+4. **Adjustment report.** Input, weights and their reasons, constraints, tests, residuals, rejected observations and who rejected them.
+5. **Coordinate identity.** Frame, epoch, zone, foot, geoid, grid or ground, and the exact transformation used.
+6. **Evidence log.** Documents read, monuments searched for, found and *not* found, photos, conflicts.
+7. **Open decisions.** Every judgement from section 5.6 stays marked "open" until a named licensee decides it and writes the reason.
+8. **Rule check.** Which edition of which rule was tested, on which date, with pass, fail or not applicable.
+9. **Reproduction.** The result can be computed again without an AI agent, and an independent check can be exported to other software.
+10. **Seal control.** Only the licensee applies the seal. Any later change breaks it visibly.
+
+**Sources, section 8:** [NCEES Model Law 2024][ncees-ml] · [NCEES policy manual, August 2025][ncees-ps] · [California B&P 8703][ca-8703] · [ORS 672][or-672] · [21 NCAC 56 .0701][nc-701] · [Texas opinion][tx-ai] · [Idaho letter][id-ai] · [NC guideline, secondary][lunan] · [New York board packet][ny-ai]
+
+---
+
+## 9. What this means for the tool
+
+This section is my conclusion from sections 1 to 8.
+
+### 9.1 What the data layer must hold
+
+| Object | Must carry |
+|---|---|
+| **Source** | Original file or document, checksum, who, when, licence or terms |
+| **Observation** | Type, raw value, unit, instrument, setup, heights, weather, corrections already applied, standard deviation and its origin, status (used, rejected, by whom, why) |
+| **GNSS vector** | Components, full covariance, frame, epoch, antennas, processing software |
+| **Control point** | Published coordinates, frame, realisation, epoch, accuracy, date of the datasheet |
+| **Coordinate** | Values, complete reference system, epoch, covariance, and the adjustment or import it came from. There may be many per point, and none is overwritten |
+| **Adjustment** | Inputs, weights, constraints, results, tests, software version; frozen once used |
+| **Monument** | Physical description, photos, found or set, date, record calls it may answer |
+| **Record document** | Deed or plat, date, parties, calls as written in original units, parsed calls, and doubts about the reading |
+| **Parcel and line** | Record geometry and measured geometry kept apart; the decision that links them |
+| **Decision** | Question, options, evidence, choice, reason, licensee, time |
+| **Rule set** | Jurisdiction, citation, edition, dates in force, limits, units |
+| **Drawing** | Generated from the objects above, with template version and rounding rules; never edited as a loose copy |
+
+Uncertainty is part of the value. An unknown uncertainty is stored as unknown, never as zero.
+
+### 9.2 What must be exact
+
+- Unit conversion, with both feet as exact ratios.
+- Projections and geodesics, checked against NCAT and Karney's test set.
+- Datum and epoch changes, with the operation and grid recorded.
+- Grid to ground, in one place in the code and applied once.
+- Adjustment and covariance, checked against section 3.3.
+- Areas, closures and curves from unrounded values, then a separate check that the *printed* values close.
+- Rule limits, compared in the measure that the rule itself uses.
+
+### 9.3 The ten mistakes most likely to make such a tool wrong
+
+1. **Epoch ignored.** GNSS services deliver today's position in a global frame. Mixing it with NAD 83(2011) epoch 2010.00 gives errors of a metre or more.
+2. **"NAD 83" without a realisation.** Several versions share the name and differ by centimetres to decimetres [GK].
+3. **The wrong foot.** Invisible in a distance (2 ppm), but several feet in a state plane coordinate.
+4. **Grid and ground mixed**, or the combined factor applied twice.
+5. **Geoid mismatch.** The wrong model, or an ellipsoid height taken as an elevation (tens of metres in much of the US [GK]).
+6. **Beta treated as official.** 2022 coordinates in a legal document before the state and NGS allow them, or old coordinates relabelled as new ones.
+7. **False confidence.** Optimistic weights, unscaled GNSS covariances, or passing the global test with too little redundancy.
+8. **Antenna and target height errors**: slant or vertical, wrong reference point, wrong antenna model.
+9. **Corrections applied twice or never** on import: prism constant, atmosphere, curvature and refraction.
+10. **Geometry in place of evidence.** The best mathematical fit to a deed, or a proportioned corner, shown as *the* boundary without a decision by the licensee.
+
+### 9.4 Suggested first steps
+
+1. Fix the coordinate identity and the provenance model before any computation is written.
+2. Build the adjustment engine against test sets 1 to 3 of section 3.3.
+3. Pick **one state** for the first rule set. North Carolina and Ohio have clear numbers. Washington has clear numbers, a clear filing rule and a simple foot.
+4. Bring in a licensed surveyor early, for sections 5 and 8 above all.
+5. Read the NGS status again in January, March and September 2027.
+
+**Sources, section 9:** built on the sources of sections 1 to 8, above all [NGS FAQ][faq], [ALTA/NSPS 2026][alta], [NCEES policy manual][ncees-ps] and [NIST][nist].
+
+[beta-nd]: https://beta.ngs.noaa.gov/new-datums/index.html
+[beta]: https://beta.ngs.noaa.gov/
+[sco]: https://www.sco.wisc.edu/2026/12/10/modernized-national-spatial-reference-system-coming-in-september-2027/
+[lidarnews]: https://lidarnews.com/nsrs-modernization-day-september-2027-natrf2022/
+[alta]: https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf
+[ncees-ps]: https://ncees.org/wp-content/uploads/2025/10/Policy-manual_August-2025_web.pdf
+[ncees-ml]: https://ncees.org/wp-content/uploads/2024/01/Model_Law_January-2024_web.pdf
+[tx-ai]: https://www.pels.texas.gov/nm/2024/pao-71-response.pdf
+[lunan]: https://lunan.ai/ai-for-engineering-firms/pe-seal-ai-responsible-charge
+[id-ai]: https://dopl.idaho.gov/wp-content/uploads/2026/01/IPELS-AI-Statement.pdf
+[ny-ai]: https://www.op.nysed.gov/sites/op/files/2025-09/2025-09-04_PE-LS-PG_Open%20Session_Agenda_and_Packet.pdf
+[caltrans5]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/05-surveys-a11y.pdf
+[fgcs84]: https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf
+[usgs-trig]: https://www.usgs.gov/publications/procedures-and-best-practices-trigonometric-leveling-us-geological-survey
+[ngs92]: https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf
+[opus]: https://geodesy.noaa.gov/OPUS/about.jsp
+[rtk]: https://www.ngs.noaa.gov/PUBS_LIB/NGSRealTimeUserGuidelines.v2.1.pdf
+[rtk31]: https://repository.library.noaa.gov/view/noaa/55546
+[has26]: https://www.mdpi.com/2673-4591/126/1/47
+[has23]: https://link.springer.com/article/10.1007/s10291-023-01410-y
+[ppprtk]: https://www.eurekalert.org/news-releases/1090255
+[txdot]: https://www.txdot.gov/content/dam/docs/division/row/survey/mobile-lidar-for-design.pdf
+[uas]: https://pmc.ncbi.nlm.nih.gov/articles/PMC7219658
+[lbs]: https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online
+[jxl]: https://ww2.trimble.com/schema/JobXML/5_6/JobXMLSchema-5.61.xsd
+[jxl-help]: https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Software-upgrading-jobs.htm
+[jxl-gone]: https://community.trimble.com/question/what-happened-to-the-jobxml-jxl-xml-schema-definitions-xsd
+[dbx]: https://marketplace.autodesk.com/apps/b5a9abd9-b010-47b6-a3cb-a7a12561eb12
+[topcon]: https://www.aptella.com/wp-content/uploads/2026/06/Importing-Data-Files.pdf
+[rw5]: https://help.carlsonsw.com/en/survpc/miscellaneous/raw-data/raw-data.html
+[tops]: https://totalopenstation.readthedocs.io/en/stable/
+[rinex]: https://files.igs.org/pub/data/format/rinex_4.02.pdf
+[georinex]: https://github.com/geospace-code/georinex
+[rtcm]: https://rtcm.myshopify.com/collections/differential-global-navigation-satellite-dgnss-standards
+[nmea]: https://www.nmea.org/nmea-0183.html
+[gvx]: https://geodesy.noaa.gov/data/formats/GVX/
+[landxml]: http://www.landxml.org/
+[dxf]: https://www.loc.gov/preservation/digital/formats/fdd/fdd000446.shtml
+[libredwg]: https://www.gnu.org/software/libredwg/
+[ifc]: https://technical.buildingsmart.org/standards/ifc/
+[gpkg]: https://www.geopackage.org/
+[las]: https://github.com/ASPRSorg/LAS
+[laszip]: https://github.com/LASzip/LASzip
+[e57]: https://github.com/asmaloney/libE57Format
+[krumm]: https://www.gis.uni-stuttgart.de/lehre/campus-docs/adjustment_examples.pdf
+[adjust-gh]: https://github.com/noaa-ngs/adjust
+[adjust]: https://www.ngs.noaa.gov/PC_PROD/ADJUST/
+[dyna]: https://github.com/GeoscienceAustralia/DynAdjust
+[dyna-data]: https://github.com/GeoscienceAustralia/DynAdjust/tree/master/sampleData
+[gama]: https://www.gnu.org/software/gama/
+[geod]: https://geographiclib.sourceforge.io/C++/doc/geodesic.html
+[ghilani]: https://www.safaribooksonline.com/library/view/adjustment-computations-6th/9781119385981/bapp07.xhtml
+[starnet]: https://www.microsurvey.com/starnet
+[starnet-tour]: https://www.scribd.com/document/487116981/starnet-v6036-demo-pdf
+[geoid18]: https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml
+[nsps-deck]: https://geodesy.noaa.gov/web/science_edu/presentations_library/files/update-nsrs-mod-nsps-bod.pdf
+[faq]: https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml
+[beta-faq]: https://beta.ngs.noaa.gov/new-datums/faq.html
+[track]: https://beta.ngs.noaa.gov/new-datums/track-our-progress.html
+[track-old]: https://geodesy.noaa.gov/datums/newdatums/TrackOurProgress.shtml
+[timeline]: https://beta.ngs.noaa.gov/new-datums/timeline.html
+[nd-old]: https://geodesy.noaa.gov/datums/newdatums/index.shtml
+[natrf]: https://beta.ngs.noaa.gov/NATRF2022/index.html
+[napgd]: https://beta.ngs.noaa.gov/NAPGD2022/index.html
+[spcs]: https://beta.ngs.noaa.gov/SPCS/index.html
+[spcs-more]: https://beta.ngs.noaa.gov/SPCS/learn-more.html
+[fr]: https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=%22National+Spatial+Reference+System%22&order=newest
+[nist]: https://www.nist.gov/pml/us-surveyfoot
+[foot-deck]: https://www.fgdc.gov/organization/working-groups-subcommittees/fgcs/meetings/feb-2023/6-spcs2022-usft-fgcs-20230207.pdf
+[nrcan]: https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/nad83-docs.php
+[gogeo]: https://gogeomatics.ca/re-centering-canada-inside-the-modernization-of-the-canadian-spatial-reference-system/
+[os]: https://www.ordnancesurvey.co.uk/geodesy-positioning/coordinate-transformations/resources
+[bkg]: https://evrs.bkg.bund.de/results-and-products/national-reference-frames-and-geoid-models
+[bkg-de]: https://evrs.bkg.bund.de/fileadmin/user_upload/03_EVRS/06_EVRS_References/EUREF_OverviewGeodeticReference.pdf
+[epsg-etrf]: https://epsg.io/10570
+[landgate]: https://www.landgate.wa.gov.au/location-data-and-services/surveying/geodesy/horizontal-datum/
+[nzgd]: https://www.linz.govt.nz/guidance/geodetic-system/coordinate-systems-used-new-zealand/geodetic-datums/new-zealand-geodetic-datum-2000-nzgd2000
+[nzdef]: https://www.linz.govt.nz/guidance/geodetic-system/coordinate-systems-used-new-zealand/geodetic-datums/new-zealand-geodetic-datum-2000-nzgd2000/nzgd2000-deformation-model
+[proj]: https://github.com/OSGeo/PROJ/releases
+[proj980]: https://github.com/OSGeo/PROJ/releases/tag/9.8.0
+[proj981]: https://github.com/OSGeo/PROJ/releases/tag/9.8.1
+[projnews]: https://raw.githubusercontent.com/OSGeo/PROJ/master/NEWS.md
+[projdata]: https://raw.githubusercontent.com/OSGeo/PROJ-data/master/us_noaa/us_noaa_README.txt
+[epsg]: https://epsg.org/terms-of-use.html
+[ncat]: https://geodesy.noaa.gov/NCAT/
+[vdatum]: https://vdatum.noaa.gov/docs/est_uncertainties.html
+[geog]: https://geographiclib.sourceforge.io/
+[tx-dignity]: https://www.law.cornell.edu/regulations/texas/31-Tex-Admin-Code-SS-7-5
+[calls]: https://open-exam-prep.com/study-guides/ms-land-surveyor/boundary-law-hierarchy-deeds/hierarchy-of-conflicting-calls
+[tice]: https://cite.case.law/nc/225/673/
+[blm]: https://www.blm.gov/programs/lands-and-realty/cadastral-survey/cadastral-tools
+[ccr]: https://cdn.ymaws.com/www.osls.org/resource/resmgr/Docs/CCR_INSTRUCTION_MANUAL_2012.pdf
+[riparian]: https://www.mckissock.com/?p=91008
+[cfeds]: https://cfeds.org/wp-content/uploads/2021/12/Course5.pdf
+[cooley]: https://amerisurv.com/2015/08/15/revisiting-cooley/
+[benesch]: https://www.beneschlaw.com/insight/alta-nsps-key-changes-and-updates-in-the-2026-standards/
+[nssda]: https://www.fgdc.gov/standards/projects/accuracy/part3/chapter3
+[asprs]: https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf
+[ca-8762]: https://california.public.law/codes/business_and_professions_code_section_8762
+[ca-8764]: https://california.public.law/codes/business_and_professions_code_section_8764
+[ca-8703]: https://california.public.law/codes/business_and_professions_code_section_8703
+[ca-foot]: https://california.public.law/codes/public_resources_code_section_8810
+[tx-81]: https://www.law.cornell.edu/regulations/texas/22-Tex-Admin-Code-SS-138-81
+[tx-83]: https://www.law.cornell.edu/regulations/texas/22-Tex-Admin-Code-SS-138-83
+[tx-91]: https://www.law.cornell.edu/regulations/texas/22-Tex-Admin-Code-SS-138-91
+[tx-foot]: https://capitol.texas.gov/tlodocs/87R/billtext/html/SB01072F.htm
+[tx-nr]: https://statutes.capitol.texas.gov/Docs/NR/htm/NR.21.htm
+[fl-051]: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-5J-17-051
+[fl-052]: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-5J-17-052
+[fl-177]: http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0177/0177.html
+[wa-080]: https://app.leg.wa.gov/wac/default.aspx?cite=332-130-080
+[wa-090]: https://app.leg.wa.gov/wac/default.aspx?cite=332-130-090
+[wa-058]: https://app.leg.wa.gov/RCW/default.aspx?cite=58.09.040
+[wa-foot]: https://app.leg.wa.gov/RCW/default.aspx?cite=58.20&full=true
+[or-92]: https://www.oregonlegislature.gov/bills_laws/ors/ors092.html
+[or-209]: https://www.oregonlegislature.gov/bills_laws/ors/ors209.html
+[or-672]: https://www.oregonlegislature.gov/bills_laws/ors/ors672.html
+[or-zones]: https://oregon.public.law/rules/oar_734-005-0010
+[ngs-qa]: https://geodesy.noaa.gov/web/science_edu/webinar_series/Nov-2022-Webinar-QandA.pdf
+[co-106]: https://colorado.public.law/statutes/crs_38-51-106
+[co-107]: https://colorado.public.law/statutes/crs_38-51-107
+[co-zones]: https://colorado.public.law/statutes/crs_38-52-102
+[co-foot]: https://colorado.public.law/statutes/crs_38-52-103
+[co-sb]: https://leg.colorado.gov/bills/sb25-019
+[co-rule]: https://docs.google.com/document/d/1mjaa388BmUaYpIIEphU4POQUz-jy4O2w/export?format=txt
+[nc-1603]: https://sosnc.gov/webfiles/documents/adminrules/21_boards/engineers_and_surveyors.pdf
+[nc-701]: https://www.law.cornell.edu/regulations/north-carolina/21-N-C-Admin-Code-56-0701
+[nc-4730]: https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_47/GS_47-30.html
+[nc-102]: https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_102/GS_102-1.2.html
+[ny-guide]: https://op.nysed.gov/professions/land-surveying/practice-issues/professional-feburary-2000
+[ny-334]: https://newyork.public.law/laws/n.y._real_property_law_section_334
+[ny-dot]: https://dot.ny.gov/document/chapter-6-nysdot-coordinate-systems-and-datums
+[oh-04]: https://codes.ohio.gov/ohio-administrative-code/rule-4733-37-04
+[oh-05]: https://codes.ohio.gov/ohio-administrative-code/rule-4733-37-05
+[oh-157]: https://codes.ohio.gov/ohio-revised-code/chapter-157
+[oh-157c]: https://codes.ohio.gov/ohio-revised-code/section-157.03
+[az-min]: https://www.az.blm.gov/surveys/Library/ARIZONA%20BOUNDARY%20SURVEY%20MINIMUM%20STANDARDS.pdf
+[az-prop]: https://azpls.org/PDFs/2025%20Minimum%20Standard%20Proposal.pdf
+[az-105]: https://www.azleg.gov/ars/33/00105.htm
+[az-131]: https://azleg.gov/ars/33/00131.htm
+[az-132]: https://www.azleg.gov/ars/33/00132.htm
+[az-sb]: https://www.azleg.gov/legtext/57leg/2R/bills/SB1756P.htm
