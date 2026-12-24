@@ -163,9 +163,8 @@ All were read on **2026-12-24** unless a line says otherwise. Entries cite the s
 | [NGSC] | NGS, *Constrained adjustment guidelines*, March 2018. [PDF](https://geodesy.noaa.gov/PC_PROD/ADJUST/adjustment_guidelines.pdf) | US government work |
 | [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, public copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read |
 
-**M2 document**: the companion on geodesy, observation reductions and 3D observation
-equations. Its file did not exist when this was written, so it is named here only as
-"the M2 document".
+**Companion documents**: `docs/research/math/02-observations.md` holds the observation reductions and the 3D observation
+equations; `docs/research/math/01-geodesy.md` holds ellipsoids, datums, projections and heights.
 
 ---
 
@@ -177,7 +176,7 @@ equations. Its file did not exist when this was written, so it is named here onl
 
 - **Random errors** have mean zero and a known or estimable covariance. Least squares treats these.
 - **Systematic errors** follow a law (prism constant, scale, refraction, collimation). Remove
-  them by calibration, by observing procedure, by a reduction (M2 document), or model them
+  them by calibration, by observing procedure, by a reduction (`docs/research/math/02-observations.md`), or model them
   with an extra parameter (D.7). An unmodelled one biases the result and is not shown by
   the covariance matrix.
 - **Gross errors** (blunders) are found by tests (F) and removed or remeasured.
@@ -769,7 +768,7 @@ correlation $\rho_{NE}$:
 
 $$\Sigma_{ENh}=\begin{bmatrix}\sigma_E^2&\rho\sigma_E\sigma_N&0\\ \rho\sigma_E\sigma_N&\sigma_N^2&0\\0&0&\sigma_h^2\end{bmatrix}$$
 
-For geocentric work rotate: $\Sigma_{XYZ}=R^T\Sigma_{ENh}R$, with $R$ the geocentric to local matrix (M2 document).
+For geocentric work rotate: $\Sigma_{XYZ}=R^T\Sigma_{ENh}R$, with $R$ the geocentric to local matrix (`docs/research/math/01-geodesy.md`).
 If only the 95 % figures are known, take $\sigma_E=\sigma_N=\text{Horiz}/2.4477$ and $\sigma_h=\text{Ellip}/1.9600$.
 
 Network accuracy is relative to the datum. Local accuracy is the uncertainty **between** points, and it
@@ -788,7 +787,7 @@ The horizontal figure is recomputed in G.6.
 # D. Observation equations for a plane 2D network and a 1D level network
 
 **Reductions first.** Every observation must be brought to the surface in which these
-equations are written. The formulas are in the M2 document: atmospheric and instrument corrections; slope to
+equations are written. The formulas are in `docs/research/math/02-observations.md`: atmospheric and instrument corrections; slope to
 horizontal; height to ellipsoid and grid scale factor for distances; arc-to-chord $(t-T)$, deflection and skew-normal
 corrections for directions; convergence for astronomic or geodetic azimuths; orthometric corrections for
 levelling. An unreduced distance at 1500 m height is wrong by 235 ppm.
@@ -885,7 +884,7 @@ or $\sigma_{setup}\sqrt{n_{setups}}$.
 
 ## D.7 Three dimensions and the combined adjustment of GNSS with terrestrial data
 
-The 3D equations are in the M2 document. They enter this framework without change: each gives a
+The 3D equations are in `docs/research/math/02-observations.md`. They enter this framework without change: each gives a
 row of $A$, an $l$ and a weight. Blocks for the common parameters:
 
 **GNSS vector** $i\to j$ in a geocentric frame, with scale $k$ and small rotations $\omega=(\omega_X,\omega_Y,\omega_Z)$ of
@@ -907,7 +906,7 @@ Two ways, equal if done consistently:
   the covariance of the model;
 - unknowns with $H$: the GNSS vector equation uses $h=H+N_g$.
 
-Zenith angles and directions refer to the plumb line. Correct them for the deflection $(\xi,\eta)$ (M2 document). Ignoring
+Zenith angles and directions refer to the plumb line. Correct them for the deflection $(\xi,\eta)$ (`docs/research/math/02-observations.md`). Ignoring
 a deflection of 10″ in a height difference by zenith angle over 1 km costs up to 48 mm.
 
 **Auxiliary parameters.** Add one only when its cause is real, the network can determine it and the test accepts it.
@@ -1498,7 +1497,7 @@ $$\sigma_S^2=g^T\Sigma\,g\quad(\text{full covariance, }2n\times2n)$$
 - Independent points, equal $\sigma$ in each axis: $\sigma_S=\dfrac{\sigma}{2}\sqrt{\sum_iD_{i-1,i+1}^2}$, with $D_{i-1,i+1}$ the distance between the neighbours of $i$.
 - Rectangle $L\times W$ from two measured sides: $\sigma_S=\sqrt{W^2\sigma_L^2+L^2\sigma_W^2}$. With one relative precision $1/p$ for both: $\sigma_S=\sqrt2\,S/p$.
 
-$S>0$ is anticlockwise with $E$ to the right. The area on the ground is the grid area divided by the square of the combined factor (M2 document); a scale error $k$ gives $2kS$.
+$S>0$ is anticlockwise with $E$ to the right. The area on the ground is the grid area divided by the square of the combined factor (`docs/research/math/01-geodesy.md`); a scale error $k$ gives $2kS$.
 
 **Numerical care.** Subtract the first vertex from all coordinates first: with state plane values the products are $10^{12}$ and digits are lost.
 
@@ -1549,7 +1548,7 @@ For $m$ common points with equal weight and centroid $c$, each axis of the first
 
 ## H.7 Through a map projection
 
-$(E,N)=F(\varphi,\lambda)$, with local meridian and prime vertical radii $M,\nu$, point scale $k$ and convergence $\gamma$ (positive when grid north is east of true north; the M2 document gives $\gamma$). For any conformal projection the Jacobian from local east and north on the ellipsoid $(e,n)$ is a rotation times the scale:
+$(E,N)=F(\varphi,\lambda)$, with local meridian and prime vertical radii $M,\nu$, point scale $k$ and convergence $\gamma$ (positive when grid north is east of true north; `docs/research/math/01-geodesy.md` gives $\gamma$). For any conformal projection the Jacobian from local east and north on the ellipsoid $(e,n)$ is a rotation times the scale:
 
 $$\begin{bmatrix}dE\\dN\end{bmatrix}=k\begin{bmatrix}\cos\gamma&-\sin\gamma\\ \sin\gamma&\cos\gamma\end{bmatrix}\begin{bmatrix}de\\dn\end{bmatrix},\qquad
 de=\nu\cos\varphi\,d\lambda,\ dn=M\,d\varphi$$
@@ -1559,7 +1558,7 @@ Geocentric to local: $\Sigma_{enu}=R\Sigma_{XYZ}R^T$.
 
 **Example (derived).** $\Sigma_{en}=\mathrm{diag}(4,16)$ mm², $\gamma=2°$, $k=0.9996$. $\sigma_E^2=0.99920(4\cos^2\gamma+16\sin^2\gamma)=4.0114$, $\sigma_N^2=15.9726$, $\sigma_{EN}=0.99920\sin\gamma\cos\gamma(4-16)=-0.4182$ mm². The major axis turns from azimuth 0° to 178°, as expected.
 
-**Sources for H.3–H.7.** Derived from A.4 and the partials of D; conformality of the projections in the M2 document.
+**Sources for H.3–H.7.** Derived from A.4 and the partials of D; conformality of the projections in `docs/research/math/01-geodesy.md`.
 
 ## H.8 Mean of repeated RTK shots with time correlation
 
@@ -1768,7 +1767,7 @@ $$R=\begin{bmatrix}0.766032253&-0.642800145&0.001600217\\0.642780793&0.765984157
 
 $k=+19.682$ ppm, $t=(5000.002021,\,6000.000282,\,99.997171)$ m, $v^Tv=8.0488$ mm², $r=5$, $\hat\sigma_0=1.2688$ mm.
 
-**Sources.** The conventions are those of EPSG methods 1033 and 1032 (M2 document). The closed form is the known singular value solution; derived here, no open source read.
+**Sources.** The conventions are those of EPSG methods 1033 and 1032 (`docs/research/math/01-geodesy.md`). The closed form is the known singular value solution; derived here, no open source read.
 
 ## I.11 Site calibration (localisation)
 
