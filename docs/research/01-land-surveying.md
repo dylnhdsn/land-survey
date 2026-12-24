@@ -18,7 +18,7 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 
 **The five findings that matter most for the build**
 
-1. **The US reference system is about to change, but has not changed yet.** NAD 83 and NAVD 88 are [still the official datums][beta-nd]. The replacements (NATRF2022 and its sister frames, NAPGD2022, SPCS2022) are on the NGS beta site for [testing only, until at least March 2027][beta]. The official switch is now [projected for September 2027][sco]. The tool must handle both systems from its first day, and must never mix them silently.
+1. **The US reference system is about to change, but has not changed yet.** NAD 83 and NAVD 88 are [still the official datums][beta-nd]. The replacements (NATRF2022 and its sister frames, NAPGD2022, SPCS2022) are on the NGS beta site for [testing only, until at least March 2027][beta]. The official switch is now [projected for September 2027][sco], according to one outside report that quotes NGS. The tool must handle both systems from its first day, and must never mix them silently.
 2. **Every coordinate needs its full identity.** That means frame, realisation, epoch, projection zone, unit (including which foot), geoid model, and grid or ground. The two feet differ by 2 parts per million, which is 4 ft at a coordinate of 2,000,000 ft. State law differs on which foot applies, and in California, North Carolina and others it depends on the datum.
 3. **Accuracy rules differ in kind, not only in number.** The national title survey standard uses [2 cm (0.07 ft) + 50 ppm at 95 percent][alta], taken from a least squares adjustment. Some states use closure ratios, some use error ellipses, and some give no number at all. The rules must be data that can be swapped per state and per date, not code.
 4. **Most import formats lose the evidence.** Coordinates alone cannot be adjusted again or checked. The tool should take raw observations wherever they exist, keep the original file unchanged, and mark coordinate-only imports as such.
@@ -26,7 +26,8 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 
 **What I could not confirm**
 
-- The original NGS announcement of the September 2027 date. Two outside sources report it ([Wisconsin State Cartographer][sco], [Lidar News][lidarnews]), but the NGS pages I read still give older or conflicting dates (section 4).
+- The September 2027 date at its origin. It rests on **one** outside report: the [Wisconsin State Cartographer's Office][sco] says that NGS is projecting it. [Lidar News][lidarnews] repeats it and lists that page as its source, so it is no second confirmation. I found no NGS announcement, and the NGS pages I read still give older or conflicting dates (section 4).
+- Whether NGS will correct the equation on its beta page for the new frames. As printed, it does not match the table beside it (section 4.4).
 - The text of the North Carolina board's AI guideline of July 2025. I have it only from a [secondary source][lunan].
 - Whether Arizona's SB 1756 (new coordinate system law) or the 2025 proposal for new Arizona minimum standards was adopted.
 - The legal foot for New York's state plane system, and Oregon's from an Oregon legal text.
@@ -215,7 +216,7 @@ The NGS beta site states that its products are [preliminary, for testing and eva
 | **13 January 2027** | Last day to submit OPUS Projects and levelling surveys to the current system | [NGS FAQ][faq] |
 | At least March 2027 | Beta testing stays open | [NGS beta home][beta] |
 | "Likely in mid 2027" | Vote of the Federal Geodetic Control Subcommittee, followed by a Federal Register notice and several months of transition | [NGS beta FAQ][beta-faq] |
-| **September 2027** | "Modernization Day", official switch (projection) | [Wisconsin State Cartographer, 10 Dec 2026][sco]; [Lidar News, 22 Dec 2026][lidarnews] |
+| **September 2027** | "Modernization Day", official switch (projection) | [Wisconsin State Cartographer, 10 Dec 2026][sco], quoting NGS. [Lidar News, 22 Dec 2026][lidarnews] repeats it from there |
 
 NGS's own pages are not in step:
 
@@ -223,7 +224,7 @@ NGS's own pages are not in step:
 - the beta FAQ also says the system becomes official ["sometime around March 2027"][beta-faq] in its answer on HTDP;
 - the older [progress page][track-old] still lists OPUS and the mark pages as pending, while the [beta version][track] lists them as released.
 
-I read the September date as the newest and most likely one, and as a projection that has slipped before. In the [Federal Register][fr] the newest notice about the timetable that I found is from 9 October 2024, and there is no adoption notice.
+I read the September date as the newest one. It is a projection known from one outside report, and [the rollout has slipped more than once][lidarnews]. In the [Federal Register][fr] the newest notice about the timetable that I found is from 9 October 2024, and there is no adoption notice.
 
 After adoption, federal civilian agencies must move [within five years][faq]. Private and state work follows state law and contracts, so **both systems will be used side by side for years**.
 
@@ -232,7 +233,32 @@ After adoption, federal civilian agencies must move [within five years][faq]. Pr
 - Latitude, longitude and heights change by [up to four metres][nd-old].
 - NAVD 88 is [biased by about half a metre and tilted by about 1 metre coast to coast][nd-old].
 - Coordinates become time dependent. A position needs an epoch; the first reference epoch stays [2020.00][faq].
-- **A trap that is already visible:** NGS lists the NATRF2022 rotation as [(0.046, -0.704, -0.047) mas per year][natrf], and Canada lists the same rotation as [(-0.046, 0.704, 0.047)][nrcan]. The signs are opposite, most likely because of a different convention. An importer that takes the wrong one is off by twice the plate motion, which grows every year.
+- **The rotation of the new frame is published with two signs.** See the next heading.
+
+#### The sign of the NATRF2022 Euler pole
+
+Both agencies publish beta values in milliarcseconds per year, for the same rotation:
+
+| | X | Y | Z | What the page says about the convention |
+|---|---|---|---|---|
+| [NGS][natrf] | 0.046 | -0.704 | -0.047 | Positive counterclockwise, right-hand rule |
+| [NRCan][nrcan] | -0.046 | 0.704 | 0.047 | None. They "define the transformation between NATRF2022 and ITRF2020" |
+
+**What each set means.** I computed the motion that each set gives to a point at the station GODE near Washington DC, by the right-hand rule, and compared it with the station's measured motion:
+
+| | East, mm per year | North, mm per year |
+|---|---|---|
+| Measured in the global frame, [JPL][jpl] | -14.7 | +4.2 |
+| NGS values | -14.7 | +3.6 |
+| NRCan values | +14.7 | -3.6 |
+
+- The **NGS values are the motion of the plate** as seen in ITRF2020. The plate moves west there, and so do the values.
+- The **NRCan values are the opposite rotation**. That is the correction which takes an ITRF2020 position back to NATRF2022, if it is applied as a rotation of the point ("position vector" in [PROJ's terms][projhelm]). NRCan's page does not say this. I infer it from the numbers.
+- So the two sets agree in substance. They describe the same frame from two sides.
+
+**The equation on the NGS page does not fit its own table.** The page [shows the transformation as two images][natrf]. If the table values are put into it as printed, the GODE point moves *another* 14.7 mm per year west, where it should move back east. The equation gives the right result with the opposite signs, which are the NRCan values. This is my own calculation on a beta page that may still change, and NGS says that a [test data set for developers][natrf] is still to come.
+
+A wrong sign costs twice the plate motion: about 3 cm per year at this station, so about 20 cm in 2027. **Rule for the tool:** never copy the sign from a page. Store the convention with the parameters, and test the result against a station with a known velocity, and against the NGS test data once they are out.
 
 ### 4.5 The foot
 
@@ -273,7 +299,7 @@ LINZ gives a good example of ignored epochs: a [10 km line in 2025 can be wrong 
 
 **Rules for the tool.** Pin the versions of PROJ, its database and its grids per project. Record the exact operation used. Fail loudly when a grid is missing. Test against NCAT.
 
-**Sources, section 4:** [New datums (beta)][beta-nd] · [New datums][nd-old] · [NGS beta home][beta] · [Progress (beta)][track] · [Progress (old)][track-old] · [FAQ][faq] · [FAQ (beta)][beta-faq] · [Timeline][timeline] · [NATRF2022][natrf] · [NAPGD2022][napgd] · [SPCS2022][spcs] · [SPCS2022, learn more][spcs-more] · [NGS talk to the NSPS board][nsps-deck] · [GEOID18][geoid18] · [Wisconsin SCO][sco] · [Lidar News][lidarnews] · [Federal Register search][fr] · [NIST][nist] · [NRCan][nrcan] · [GoGeomatics][gogeo] · [OS][os] · [BKG][bkg] · [EPSG 10570][epsg-etrf] · [Landgate][landgate] · [LINZ datum][nzgd] · [LINZ deformation model][nzdef] · [PROJ][proj] · [PROJ-data][projdata] · [EPSG terms][epsg] · [NCAT][ncat] · [VDatum][vdatum] · [GeographicLib][geog]
+**Sources, section 4:** [New datums (beta)][beta-nd] · [New datums][nd-old] · [NGS beta home][beta] · [Progress (beta)][track] · [Progress (old)][track-old] · [FAQ][faq] · [FAQ (beta)][beta-faq] · [Timeline][timeline] · [NATRF2022][natrf] · [JPL station velocities][jpl] · [PROJ, Helmert conventions][projhelm] · [NAPGD2022][napgd] · [SPCS2022][spcs] · [SPCS2022, learn more][spcs-more] · [NGS talk to the NSPS board][nsps-deck] · [GEOID18][geoid18] · [Wisconsin SCO][sco] · [Lidar News][lidarnews] · [Federal Register search][fr] · [NIST][nist] · [NRCan][nrcan] · [GoGeomatics][gogeo] · [OS][os] · [BKG][bkg] · [EPSG 10570][epsg-etrf] · [Landgate][landgate] · [LINZ datum][nzgd] · [LINZ deformation model][nzdef] · [PROJ][proj] · [PROJ-data][projdata] · [EPSG terms][epsg] · [NCAT][ncat] · [VDatum][vdatum] · [GeographicLib][geog]
 
 ---
 
@@ -679,3 +705,5 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [az-131]: https://azleg.gov/ars/33/00131.htm
 [az-132]: https://www.azleg.gov/ars/33/00132.htm
 [az-sb]: https://www.azleg.gov/legtext/57leg/2R/bills/SB1756P.htm
+[jpl]: https://sideshow.jpl.nasa.gov/post/tables/table2.html
+[projhelm]: https://proj.org/en/stable/operations/transformations/helmert.html
