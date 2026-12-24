@@ -1,5 +1,5 @@
 //! Finds the sample files (`docs/dev/SAMPLES.md`) and checks their hashes.
-#![allow(clippy::unwrap_used, dead_code)]
+#![allow(clippy::unwrap_used, clippy::expect_used, dead_code)]
 
 use std::path::PathBuf;
 
@@ -79,7 +79,7 @@ pub fn sample(path: &str) -> Option<Vec<u8>> {
     let mut rows = index.lines().map(|row| row.split('\t').collect::<Vec<_>>());
     let head = rows.next().unwrap();
     let column = |name: &str| head.iter().position(|title| *title == name).unwrap();
-    let row = rows.find(|row| row[column("path")] == path).unwrap_or_else(|| panic!("{path} has no row"));
+    let row = rows.find(|row| row[column("path")] == path).expect("no row in the index");
     assert_eq!(row[column("barred")], "no", "{path} comes from a closed server");
     assert_eq!(row[column("sha256")], sha256(&bytes), "{path} was changed");
     Some(bytes)

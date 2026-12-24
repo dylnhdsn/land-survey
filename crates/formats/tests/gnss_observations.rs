@@ -98,7 +98,7 @@ fn first_epoch_of_a_version_2_file() {
     assert_eq!(header.antenna_type.as_ref().unwrap().value, "AOAD/M_T        NONE");
     assert_eq!(header.radome.as_ref().unwrap().value, "NONE");
     assert_eq!(header.antenna_offset.unwrap().height_m, 0.9030);
-    assert_eq!(header.clock_offset_applied.unwrap().value, true);
+    assert!(header.clock_offset_applied.unwrap().value);
     for repair in [RepairKind::WideAntennaFields, RepairKind::ShiftedHeaderTime] {
         assert!(file.report.has_repair(repair), "{repair}");
     }
