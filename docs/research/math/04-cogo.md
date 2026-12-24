@@ -26,8 +26,15 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.8 | Compound and reverse curves | done | 3 | – |
 | B.9 | Intersection with a curve | done | 1 | – |
 | B.10 | Sector, segment, fillet areas | done | 1 | – |
+| C.1 | Clothoid: Fresnel form and series | done | 1 | – |
+| C.2 | Elements of a spiralled curve | done | 3 | 1 |
+| C.3 | AREA/AREMA ten-chord, Talbot, Searles | done; AREMA's current text is not public | 3 | 3 |
+| C.4 | Spiral offsets and projection | done | 1 | – |
+| C.5 | Vertical curves | done | 3 | 1 |
+| C.6 | Superelevation, in short | partial: no agency table read | 1 | – |
+| C.7 | Stationing with station equations | done | 1 | – |
 
-20 entries, 29 worked examples, 10 of them published.
+27 entries, 42 worked examples, 15 of them published.
 
 ## 0. How to read this document
 
@@ -630,3 +637,211 @@ $$S_c=\tfrac12R^2\Delta=\tfrac12RL,\qquad S_g=\tfrac12R^2(\Delta-\sin\Delta),\qq
 **Second route.** The shoelace formula over 200 000 chords of the arc: $S_g=2398.209034$; triangle of the tangents minus $S_g$: $S_t=1214.157805$. The series gives 2398.209057 at $\Delta=0.288$, 0.01 ppm off, which shows its limit.
 
 **Sources.** [UNSW] chapter 7 (segment); the rest is elementary geometry.
+
+---
+
+# C. Spirals and vertical geometry
+
+Points of a spiralled curve: TS tangent to spiral, SC spiral to circle, CS circle to spiral, ST spiral to tangent.
+Local axes at the TS: $X$ along the tangent, $Y$ towards the inside of the curve. Map position of a local point:
+$\mathbf p=\mathbf p_{TS}+X\,\mathbf u(\theta_0)+\kappa Y\,\mathbf r(\theta_0)$. For the exit spiral start at the ST with $\theta_0+\pi$ and $-\kappa$.
+
+## C.1 The clothoid: definition, exact form, series
+
+**Purpose.** The transition between tangent and circle whose curvature grows in proportion to its length. Highway spirals are clothoids.
+
+**Inputs and outputs.** $R$ at the end, $L_s$ (same unit), arc $\ell\in[0,L_s]$. Out: $\tau,X,Y$, curvature.
+
+**Symbols.** $A=\sqrt{RL_s}$ parameter; $\tau$ angle between initial tangent and tangent at $\ell$ (rad); $\theta_s=\tau(L_s)$; $\mathcal C,\mathcal S$ Fresnel integrals.
+
+**Formulas.** Curvature $\ell/A^2$, so
+$$\tau=\frac{\ell^2}{2A^2}=\frac{\ell^2}{2RL_s},\quad\theta_s=\frac{L_s}{2R},\qquad X=\int_0^\ell\cos\frac{t^2}{2A^2}\,dt,\quad Y=\int_0^\ell\sin\frac{t^2}{2A^2}\,dt$$
+$$X=A\sqrt\pi\;\mathcal C\!\Big(\frac{\ell}{A\sqrt\pi}\Big),\quad Y=A\sqrt\pi\;\mathcal S\!\Big(\frac{\ell}{A\sqrt\pi}\Big),\qquad \mathcal C(x)=\int_0^x\cos\tfrac{\pi t^2}2dt,\ \mathcal S(x)=\int_0^x\sin\tfrac{\pi t^2}2dt$$
+Series, complete (all orders):
+$$X=\ell\sum_{k\ge0}\frac{(-1)^k\tau^{2k}}{(2k)!\,(4k+1)}=\ell\Big(1-\frac{\tau^2}{10}+\frac{\tau^4}{216}-\frac{\tau^6}{9360}+\frac{\tau^8}{685440}-\dots\Big)$$
+$$Y=\ell\sum_{k\ge0}\frac{(-1)^k\tau^{2k+1}}{(2k+1)!\,(4k+3)}=\ell\Big(\frac\tau3-\frac{\tau^3}{42}+\frac{\tau^5}{1320}-\frac{\tau^7}{75600}+\dots\Big)$$
+Stop when a term is below $10^{-16}\ell$: at most 10 terms for $\tau\le\pi/2$.
+Spiral between two circles $R_1>R_2$ of the same sense: $\ell$ runs from $\ell_1=A^2/R_1$ to $\ell_2=A^2/R_2$, with $A^2=L\,R_1R_2/(R_1-R_2)$; subtract the start point and turn by $-\tau_1$. Change of direction $=\frac L2(\frac1{R_1}+\frac1{R_2})$.
+
+**Constants.** None.
+
+**Accuracy and limits.** The series converge for every $\tau$, but lose digits by cancellation above $\tau\approx5$. Survey spirals have $\tau<1$.
+
+**Numerical care.** Compute $\tau$ from $\ell$, not from rounded degrees. Libraries differ in the Fresnel definition ($\frac{\pi t^2}2$ here, or $t^2$).
+
+**Example (derived).** $R=300$ m, $L_s=80$ m: $A=154.919334$, $\theta_s=0.133333333=7.639437°$, $X_s=79.857894785$, $Y_s=3.551043118$ m.
+**Second route.** Gauss-Legendre quadrature of the integrals with 40 nodes: 79.857894785, 3.551043118.
+
+**Sources.** [UNSW] chapter 8 gives the clothoid series to three terms ($1/40$, $1/3456$; $1/6$, $1/336$, $1/42240$ in powers of $\ell^2/RL_s$), which agree with the above after $\tau=\ell^2/2RL_s$. Higher terms: from the integral.
+
+## C.2 Elements of a spiralled curve
+
+**Purpose.** Ties the spiral to the PI and the circle; the numbers on right-of-way plans.
+
+**Inputs and outputs.** $R,L_s$ and total deflection $I$ (rad). Out: $p,k,T_s,E_s,LT,ST$, circular arc $L_c$, total length.
+
+**Symbols.** $p$ shift of the circle from the tangent ($o$ in railroad books); $k$ distance from TS to the shifted PC ($t$, $Z$ or $X_0$ elsewhere); $LT,ST$ long and short tangent of the spiral ($u,v$ or $U,V$).
+
+**Formulas.**
+$$p=Y_s-R(1-\cos\theta_s),\qquad k=X_s-R\sin\theta_s$$
+$$T_s=(R+p)\tan\tfrac I2+k,\qquad E_s=(R+p)\sec\tfrac I2-R$$
+$$LT=X_s-Y_s\cot\theta_s,\qquad ST=\frac{Y_s}{\sin\theta_s},\qquad L_c=R(I-2\theta_s),\qquad L_{tot}=L_c+2L_s$$
+Short forms: $p\approx\dfrac{L_s^2}{24R}-\dfrac{L_s^4}{2688R^3}$, $k\approx\dfrac{L_s}2-\dfrac{L_s^3}{240R^2}$. Deflection at the TS to a point: $\operatorname{atan2}(Y,X)\approx\tau/3$.
+Unequal spirals ($p_1,k_1$ in, $p_2,k_2$ out):
+$$T_{s1}=k_1+(R+p_2)\csc I-(R+p_1)\cot I,\qquad T_{s2}=k_2+(R+p_1)\csc I-(R+p_2)\cot I$$
+
+**Constants.** None.
+
+**Accuracy and limits.** Needs $2\theta_s\le I$; when equal, there is no circular arc. The difference $\tau/3$ minus the true deflection is about $0.0031''\,\tau^3$ with $\tau$ in degrees: 0.4″ at 5°, 10″ at 15°.
+
+**Numerical care.** $p$ is a small difference: use the exact $Y_s$ with full digits, or the series for small $\theta_s$.
+
+**Example 1 (published, [FM5] pp. 3-29 to 3-31, railroad ten-chord form).** $D_c=4°$, $R=1432.69$ ft, $L_s=250$ ft, $\Delta=5°$, $I=24°10'$. Printed: $X=249.81$, $o=1.81$, $Z=124.94$, $T_s=432.04$, $L_a=354.17$; PI 42+61.70, TS 38+29.66, SC 40+79.66, CS 44+33.83, ST 46+83.83.
+With the formulas above and $\Delta=5°$ exactly: $X_s=249.80968$, $p=1.81645$, $k=124.94292$, $T_s=432.03704$: the printed digits, except 1.82 for $o$, which the manual cuts off. $L_a=(24.16667-10)/4\cdot100=354.17$ is a railroad length by 100 ft chords; the true arc is 354.23860.
+**Example 2 (derived).** C.1 with $I=40°$: $p=0.888324728$, $k=39.976307998$, $T_s=149.490702$, $E_s=20.198667$, $LT=53.383083$, $ST=26.711899$, $L_c=129.439510$, $L_{tot}=289.439510$ m.
+**Second route.** Short forms: $p=0.888324515$, $k=39.976296$. They confirm the size and the sign, to 0.01 mm.
+
+**Example 3 (derived), unequal spirals.** $R=300$, $I=40°$, spirals 80 and 50 m: $T_{s1}=148.648762$, $T_{s2}=135.153572$ m. **Second route.** The curve built up point by point from TS to ST gives the same two lengths.
+
+**Sources.** [TAL] secs. 18–25, eqs. (13)–(23), including unequal spirals (19); [FM5] pp. 3-26 to 3-31.
+
+## C.3 Railroad spirals: AREA ten-chord, Talbot, Searles; difference to the clothoid
+
+**Purpose.** Retrace old railroad right-of-way in the geometry in which it was laid out.
+
+**Inputs and outputs.** $D_c$ of the main curve (degrees), length $L$ (ft), stations $S=L/100$. Out: $\Delta,X,Y,o,Z$.
+
+**Symbols.** Railroad: $\Delta$ is the spiral angle ($\theta_s$), $I$ the total angle; $k_r=D_c/S$ (Talbot: $a$) increase of degree per station; $\operatorname{vers}x=1-\cos x$, $\operatorname{exsec}x=\sec x-1$.
+
+**Formulas.** *Common base:* degree at station $s$: $d=k_rs$; angle $\delta^\circ=\tfrac12k_rs^2$; $\Delta^\circ=\tfrac12D_cS$; $R=50/\sin(D_c/2)$; $o=Y-R\operatorname{vers}\Delta$, $Z=X-R\sin\Delta$, $T_s=(R+o)\tan\frac I2+Z$, $E_s=(R+o)\operatorname{exsec}\frac I2+o$.
+*AREA (now AREMA) ten-chord:* $L$ is measured by **ten equal chords**. Chord $j$ ($j=0\dots9$) of a spiral with angle $\Delta$ has the direction
+$$\delta_j=\frac{3j^2+3j+1}{300}\,\Delta,\qquad X=\frac L{10}\sum_{j=0}^9\cos\delta_j,\quad Y=\frac L{10}\sum_{j=0}^9\sin\delta_j$$
+AREA's own empirical forms:
+$$X=L-L\Big(\tfrac13\operatorname{vers}\tfrac34\Delta+\tfrac1{22}\operatorname{vers}\tfrac12\Delta\Big),\qquad Y=\tfrac L{39}\Big(20\sin\tfrac12\Delta+3\sin\Delta\Big)$$
+$$U=L\Big(\tfrac23+\tfrac{10}{39}\operatorname{exsec}\tfrac12\Delta+\tfrac1{10}\operatorname{vers}\tfrac14\Delta\Big),\qquad V=L\Big(\tfrac13+\tfrac{10}{39}\operatorname{exsec}\tfrac12\Delta\Big)$$
+$$o=\tfrac L{10}\Big(\sin\tfrac12\Delta+\sin\tfrac13\Delta\Big)\cos\tfrac12D_c,\qquad Z=L\Big(\tfrac12-0.12885\operatorname{vers}\tfrac12\Delta\Big)-0.073\,D_c^\circ\sin\Delta$$
+Deflection from the TS: $a=10k_rs^2$ minutes ($=\delta/3$), up to $\Delta=15°$.
+*Talbot* (length along the curve, $L$ here in stations, results in ft):
+$$x=100L-0.000762\,a^2L^5+0.0000000027\,a^4L^9,\quad y=0.291\,aL^3-0.00000158\,a^3L^7,\quad t=50L-0.000127\,a^2L^5,\quad C=100L-0.000338\,a^2L^5$$
+*Searles:* a **compound circular curve**, not a spiral: $n$ equal chords $c$; for $c=100$ ft the arcs have degrees $10',20',30'\dots$ For another chord the coordinates scale by $c/100$ at the same angles. Direction of chord $n$ to the tangent: $5n^2$ minutes. Spiral angle after $n$ chords: $5n(n+1)$ minutes.
+$$X_n=c\sum_{i=1}^n\cos(5i^2)',\qquad Y_n=c\sum_{i=1}^n\sin(5i^2)'$$
+
+**Constants.** As printed; [AREA] and [TAL] give them for feet.
+
+**Accuracy and limits.** *Highway against railroad:* the highway spiral measures $L_s$ along the curve and has $R=5729.578/D_a$; the ten-chord spiral measures it by chords and has $R=50/\sin(D_c/2)$. Coordinates for $L=1$:
+
+| $\Delta$ | ten-chord $X$, $Y$ | clothoid $X$, $Y$ |
+|---|---|---|
+| 5° | 0.99924294, 0.02907322 | 0.99923872, 0.02907300 |
+| 15° | 0.99320527, 0.08684608 | 0.99316782, 0.08684017 |
+| 30° | 0.97307349, 0.17119120 | 0.97293021, 0.17114480 |
+
+For $L=250$ ft the difference is 0.001 ft at 5° and 0.036 ft at 30°. It matters less than the choice between $D_a$ and $D_c$, and far less than the choice between a spiralled and an unspiralled curve ($o$ is feet). First find from the railroad's own chart which spiral was used.
+
+**Numerical care.** $D_c$ in the $Z$ formula is in degrees; all angles inside functions in radians.
+
+**Example 1 (published, [FM5] p. 3-30).** $D_c=4°$, $L=250$: the table value $X=0.999243\,L$. The chord sum gives 0.99924294, the empirical form 0.99924305. Empirical (derived): $Y=7.268301$, $U=166.733686$, $V=83.394403$, $o=1.816495$, $Z=124.943891$; $T_s=432.038$ (printed 432.04).
+**Example 2 (published, [TAL] art. on existing curves).** $a=1$, 5° curve, spiral 500 ft: printed $o=9.07$ ft. The clothoid gives 9.0748.
+**Example 3 (published, [SEA] table).** $c=100$: $X_1=99.99989423$, $X_2=199.99820192$, $X_3=299.98963467$. Reproduced; $Y_4=4.363$. Derived: $X_4=399.962559$, $Y_{10}=55.894611$.
+**Second route.** The table above compares the chord sum with the empirical formulas: at 30° they differ by $4\cdot10^{-6}L$ in $X$ and $2\cdot10^{-6}L$ in $Y$.
+
+**Sources.** [AREA] eqs. (10)–(22), transcription of the railway association's booklet; [FM5] pp. 3-25 to 3-31; [TAL] arts. 6–25; [SEA] chapter II. The chord direction formula is derived here from $\delta=\frac12k_rs^2$ and is confirmed by the table value.
+
+## C.4 Points beside a spiral: parallel offset and projection
+
+**Purpose.** Right-of-way lines at a constant distance from a spiralled centreline.
+
+**Inputs and outputs.** Spiral ($R,L_s$), offset $q'$ towards the inside (local $+Y$). $\ell\leftrightarrow$ point.
+
+**Symbols.** $q'=\kappa q$; $e$ distance along the tangent at the trial point; $w$ distance across.
+
+**Formulas.** Offset point, its length and curvature:
+$$X_q=X-q'\sin\tau,\quad Y_q=Y+q'\cos\tau,\qquad \ell_q=\ell-q'\tau,\qquad\frac1{R_q}=\frac{\ell/A^2}{1-q'\ell/A^2}$$
+The offset's curvature is not proportional to its length, so **the parallel of a clothoid is not a clothoid**. Describe it as "parallel with and distant from" the spiral, or by chords.
+*Projection of a point* $(X_P,Y_P)$: start $\ell=X_P$; repeat
+$$e=(X_P-X)\cos\tau+(Y_P-Y)\sin\tau,\quad w=-(X_P-X)\sin\tau+(Y_P-Y)\cos\tau,\quad \ell\leftarrow\ell+\frac{e}{1-w\,\ell/A^2}$$
+until $|e|<10^{-10}$; then $q'=w$. 3 to 5 steps.
+
+**Constants.** None.
+
+**Accuracy and limits.** Valid while $q'<A^2/\ell$. Result with $\ell<0$ or $\ell>L_s$ belongs to the tangent or the circle: project there.
+
+**Numerical care.** For long spirals start from the nearest of several sample points.
+
+**Example (derived).** Spiral of C.1, $q'=15$ m: end point (77.863815, 18.417907), length 78.000000 m, $R_q=285$. A clothoid with that length and end radius ends at (77.854066, 3.553139) from its own start, the true offset at (77.863815, 3.417907): 0.135 m apart. Projection of (49.726139, 5.861107): $\ell=50.0000000$, $q'=5.0000000$ in 3 steps.
+**Second route.** Length by 4000 chords: 78.000000. The projected point was made from $\ell=50$, $q'=5$.
+
+**Sources.** Derived from the definition; that right-of-way offsets are "unrelated spirals" is noted by practice: [xyHt](https://www.xyht.com/professional-surveyor-archives/spiral-curve-offsets/) (free to read).
+
+## C.5 Vertical curves (parabola)
+
+**Purpose.** Profile grades: clearance at crossings, drainage points, elevations on plans.
+
+**Inputs and outputs.** Grades $g_1,g_2$ (ratio, uphill positive), PVI station $m_V$ and height $H_V$, length $L$ (horizontal). Out: height at a station; high or low point.
+
+**Symbols.** PVC start, PVT end; $x$ horizontal distance from the PVC; $r=(g_2-g_1)/L$; $e_m$ offset at the PVI.
+
+**Formulas.** *Equal tangents:* $m_{PVC}=m_V-\frac L2$, $H_0=H_V-g_1\frac L2$:
+$$H(x)=H_0+g_1x+\tfrac r2x^2,\qquad g(x)=g_1+rx,\qquad x_{ext}=-\frac{g_1}r\ \ (0<x_{ext}<L),\quad H_{ext}=H_0-\frac{g_1^2}{2r},\qquad e_m=\frac{(g_2-g_1)L}8$$
+*Through a fixed point* at distance $d$ after the PVI with height $H_P$: $y=H_P-(H_V+g_1d)$, $G=g_2-g_1$:
+$$\frac G{2L}\Big(\frac L2+d\Big)^2=y\ \Rightarrow\ L=2\Big[b\pm\sqrt{b^2-d^2}\Big],\qquad b=\frac{2y}G-d$$
+Take the root with $|d|\le L/2$.
+*Unequal tangents* $L_1,L_2$: two parabolas that join under the PVI with the common grade $g_m$:
+$$e_m=\frac{(g_2-g_1)L_1L_2}{2(L_1+L_2)},\quad g_m=\frac{g_1L_1+g_2L_2}{L_1+L_2},\quad r_1=\frac{g_m-g_1}{L_1},\ r_2=\frac{g_2-g_m}{L_2}$$
+Look for the high or low point in both parts.
+
+**Constants.** None.
+
+**Accuracy and limits.** $L$ is horizontal, not along the slope. $g_1=g_2$: straight. The rate $K=L/|100(g_2-g_1)|$ of US practice is $1/(100|r|)$.
+
+**Numerical care.** Grades in percent are the commonest error of a factor 100.
+
+**Example 1 (published, Wikibooks).** PVC 100+00 at 1000 m, $-4\,\%$, $+2\,\%$, $L=500$ m. Printed: PVT 995 m, PVI 990 m, low point $x=333.33$ m, 993.33 m. Reproduced: 995.000, 990.000, 333.333333, 993.333333.
+**Example 2 (derived), fixed point.** $H_V=990$, same grades, $H=992.5$ at $d=40$ m: $y=4.1$, $L=369.338384$ (other root 17.328283, not valid). **Second route.** Height of the curve at that point: 992.500000.
+**Example 3 (derived), unequal.** $H_V=100$, $g_1=0.03$, $g_2=-0.02$, $L_1=120$, $L_2=200$: $e_m=-1.875$, $g_m=-0.00125$, height under the PVI 98.125, high point $x=115.2$ from the PVC, 98.128. **Second route.** Height under the PVI from the first parabola: 98.125.
+
+**Sources.** Wikibooks, *Fundamentals of Transportation: Vertical Curves*, [page](https://en.wikibooks.org/wiki/Fundamentals_of_Transportation/Vertical_Curves), CC BY-SA; [UNSW] chapter 8, "Vertical curves". Unequal and fixed-point forms: derived from the parabola.
+
+## C.6 Superelevation, in short
+
+**Purpose.** The banking of a curve, as far as a surveyor stakes edges and reads cross-section labels.
+
+**Inputs and outputs.** Speed $V$, $R$, side friction $\mu$, rate $e$ (ratio), pavement width $w$ from the axis of rotation, spiral length $L_s$. Out: equilibrium, edge heights.
+
+**Symbols.** $g_0$ gravity; $E_q$ rail equilibrium elevation; $G_t$ distance between rail centres; $e_c$ normal crown.
+
+**Formulas.** $e+\mu=\dfrac{V^2}{g_0R}$. Rail: $E_q=\dfrac{G_tV^2}{g_0R}$. Linear run-off along the spiral: $e(\ell)=e\,\ell/L_s$; tangent run-out before the TS to remove the crown $e_c$: length $e_cL_s/e$. Edge height $=$ axis height $\pm e(\ell)\,w$, raised on the outside.
+
+**Constants.** $g_0=9.80665$ m/s². With $V$ in km/h and $R$ in m: $V^2/127.09R$.
+
+**Accuracy and limits.** The design value and the split between $e$ and $\mu$ come from the agency's table, not from this formula. Rotation may be about the centreline or an edge: read the plan.
+
+**Numerical care.** Mixed units (mph, ft) change the constant.
+
+**Example (derived).** $V=80$ km/h, $R=300$ m: $e+\mu=0.16785$. With $e=0.06$, $L_s=80$, $w=3.6$: at $\ell=40$ m the outer edge is $0.03\cdot3.6=0.108$ m above the axis. **Second route.** In SI: $22.2222^2/(9.80665\cdot300)=0.16785$.
+
+**Sources.** Elementary mechanics; [UNSW] chapter 8 ("Max allowable SE"). No agency superelevation table was read: "Not confirmed".
+
+## C.7 Alignment stationing with station equations
+
+**Purpose.** Converts between displayed stations and true distance where an alignment was revised.
+
+**Inputs and outputs.** Start station $m_0$; equations $i=1..n$, each "back $b_i$ = ahead $a_i$"; internal distance $x\ge0$ from the start. Out: station and region, or $x$.
+
+**Symbols.** $x_i$ internal distance of equation $i$; $a_0=m_0$, $x_0=0$; $\epsilon_i=\pm1$ counting direction ahead of equation $i$.
+
+**Formulas.** Setup in order: $x_i=x_{i-1}+\epsilon_{i-1}(b_i-a_{i-1})$.
+Distance to station: find the last $i$ with $x_i\le x$; $m=a_i+\epsilon_i(x-x_i)$, region $i$.
+Station to distance: $x=x_i+\epsilon_i(m-a_i)$ for each region $i$, kept when $x_i\le x\le x_{i+1}$.
+Gap when $a_i>b_i$ (stations between do not exist); overlap when $a_i<b_i$ (stations between occur twice).
+
+**Constants.** Display 12+34.56 $=1234.56$ with 100-unit stations.
+
+**Accuracy and limits.** In an overlap a bare station has two positions: always print the region (BK, AH). In a gap: no position.
+
+**Numerical care.** Never subtract displayed stations across an equation. At the equation itself both names are right.
+
+**Example (derived).** $m_0=1000$; 25+00 BK $=$ 24+50 AH; 40+00 BK $=$ 41+00 AH. $x_1=1500$, $x_2=1500+(4000-2450)=3050$. $x=2000$: $2450+500=$ 29+50. Station 24+80: $x=1480$ (region 0) or 1530 (region 1). Station 40+50: none.
+**Second route.** Total to 45+00 AH: by regions $1500+1550+400=3450$; by the formula $3050+(4500-4100)=3450$.
+
+**Sources.** The same model as `StaEquation` in LandXML 1.2 (`staBack`, `staAhead`, `staInternal`, `staIncrement`): `docs/research/formats/03-exchange-and-cad.md` 4.7, and H.1 here.
