@@ -11,7 +11,7 @@ These are not instrument files. A "record type" here is a part of a document, an
 
 | Task | State | Basis |
 |---|---|---|
-| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; tested on 14 real Federal Register notices: 804 of 839 calls read, see "Real files tested" |
+| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; a trial script on 14 real Federal Register notices read 804 of 839 calls, see "Real files tested" |
 | Compute closure and area and use them as an error check | Established | Worked results below |
 | Read a clean modern typed deed by OCR, then have a person check it | Established as a product: Esri ships it in ArcGIS Pro and tells the user to edit the text and look at the misclosure | [Esri help](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/extractcogofromdeeds.htm) |
 | Read a plat drawing (labels tied to lines, curve tables, rotated text) without a person | Research. No measured rate found that would allow it | [Circinus, ISPRS 2024](https://isprs-annals.copernicus.org/articles/X-5-2024/25/2024/isprs-annals-X-5-2024-25-2024.pdf) works on tabulated descriptions, not on free drawings |
@@ -1056,7 +1056,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 
 1. **No published machine error rate for bearings and distances** was found, nor one for GLO handwriting. The nearest figures are general character rates for deed books and number fields, and one human typing rate (about 1%). The tool needs its own test set.
 2. The WIGLOSR percentages stand in a table whose rows are named by order; the counts (208 and 177 of 18,052) were read again in the text layer, the row names not on the page picture.
-3. The description grammars were run on real notices by a crude script. 54 of 89 figures did not close, and their causes were not separated one by one. No description older than the railway text was tested, and none read by OCR.
+3. **The grammars as printed have not been run as code.** A crude script with the same kind of rules ran on the real notices; the grammars were rewritten afterwards and checked by three readers by hand. For aliquots, 30 BLM notices were fetched; the four quoted were added up and agree. In most others the script's sum differed from the printed area (lots without an area, several lists in one notice, script limits), and these were not followed up. In the metes and bounds run, 54 of 89 figures did not close, and their causes were not separated one by one. No description older than the railway text was tested, and none read by OCR.
 4. Lot and Block parcels were read by hand, not by a script.
 5. The BLM Manual 2009 was read only in the sections named; the 1973 Manual and the Alaska guide carry the rest. Old handwritten notes were not tested; their page forms are thin here.
 6. BLM's new land records system (July 2026): download formats, API and terms are unknown; its application needs a browser.
