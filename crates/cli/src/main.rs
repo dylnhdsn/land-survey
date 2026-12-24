@@ -1,5 +1,6 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
+mod adjust;
 mod convert;
 mod geodesy;
 mod request;
@@ -26,7 +27,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 15] = [
+const COMMANDS: [Command; 18] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -47,6 +48,27 @@ const COMMANDS: [Command; 15] = [
         changes: "nothing",
         fields: convert::fields,
         run: convert::run,
+    },
+    Command {
+        name: "network adjust",
+        does: "Adjusts observations by least squares: linear equations with sigmas, priors and exact constraints.",
+        changes: "nothing",
+        fields: adjust::adjust_fields,
+        run: adjust::adjust,
+    },
+    Command {
+        name: "covariance propagate",
+        does: "Carries the covariance of inputs over to results.",
+        changes: "nothing",
+        fields: adjust::propagate_fields,
+        run: adjust::propagate,
+    },
+    Command {
+        name: "line fit",
+        does: "Fits y = intercept + slope * x to pairs of numbers with equal errors in x and y.",
+        changes: "nothing",
+        fields: adjust::line_fit_fields,
+        run: adjust::line_fit,
     },
     Command {
         name: "ellipsoid show",

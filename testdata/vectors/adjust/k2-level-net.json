@@ -1,0 +1,290 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published level net, all printed answers",
+  "operation": "level-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "K.2",
+    "example": "the net"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "height_b": 448.1087,
+    "height_c": 453.4685,
+    "height_d": 444.9436,
+    "posterior_sigma_b_mm": 2.3,
+    "posterior_sigma_c_mm": 2.64,
+    "posterior_sigma_d_mm": 1.76,
+    "adjusted_1": 10.5127,
+    "adjusted_2": 15.8725,
+    "adjusted_3": 5.3598,
+    "adjusted_4": -3.1651,
+    "adjusted_5": -8.5249,
+    "adjusted_6": -7.3476,
+    "e_mm_1": -3.71,
+    "e_mm_2": 8.53,
+    "e_mm_3": 0.24,
+    "e_mm_4": -1.89,
+    "e_mm_5": 1.86,
+    "e_mm_6": -0.39,
+    "r_percent_1": 65.49,
+    "r_percent_2": 88.62,
+    "r_percent_3": 32.94,
+    "r_percent_4": 43.26,
+    "r_percent_5": 50.92,
+    "r_percent_6": 18.77,
+    "w_1": 0.76,
+    "w_2": 0.76,
+    "w_3": 0.11,
+    "w_4": 0.72,
+    "w_5": 0.52,
+    "w_6": 0.3,
+    "bias_cm_1": 3.06,
+    "bias_cm_2": 5.27,
+    "bias_cm_3": 2.88,
+    "bias_cm_4": 2.51,
+    "bias_cm_5": 2.9,
+    "bias_cm_6": 2.86,
+    "tau_1": 1.17,
+    "tau_2": 1.16,
+    "tau_3": 0.16,
+    "tau_4": 1.11,
+    "tau_5": 0.8,
+    "tau_6": 0.47,
+    "omega": 1.27212,
+    "sigma_0": 0.6512,
+    "redundancy": 3
+  },
+  "tolerance": {
+    "height_b": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_c": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_d": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "posterior_sigma_b_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "posterior_sigma_c_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "posterior_sigma_d_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "adjusted_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "e_mm_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_percent_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_cm_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_0": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    }
+  },
+  "notes": "e is observed minus adjusted, as the source prints it. w, bias (with delta_0 = 4.1321) and tau follow from the residuals and redundancy numbers in the test; the library gets them with the part on testing."
+}

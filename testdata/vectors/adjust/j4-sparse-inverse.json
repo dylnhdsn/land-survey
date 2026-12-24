@@ -1,0 +1,75 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Elements of the inverse from the sparse factor",
+  "operation": "sparse-inverse",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "J.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[ZMR] section 3",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "q_cd_mm2": 5.714923,
+    "q_dd_mm2": 7.310656
+  },
+  "tolerance": {
+    "q_cd_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_dd_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "First step of the circle fit, Gauss-Helmert model",
+  "operation": "circle-fit",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "B.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 8; [OSU1] (9.11) to (9.15)",
+  "inputs": {
+    "points": [
+      [
+        10.2,
+        0.1
+      ],
+      [
+        7.0,
+        7.3
+      ],
+      [
+        -0.2,
+        9.7
+      ],
+      [
+        -7.2,
+        6.9
+      ],
+      [
+        -9.8,
+        -0.3
+      ]
+    ],
+    "start": [
+      0,
+      0,
+      10
+    ],
+    "limit": 1.0
+  },
+  "expected": {
+    "steps": 1,
+    "a": 0.1688485,
+    "b": -0.15548416,
+    "r": 10.03138809,
+    "omega": 0.07028513,
+    "k_1": -2.1205e-05,
+    "k_2": -0.003833288,
+    "k_3": 0.009066795,
+    "k_4": -0.008545345,
+    "k_5": 0.003333043
+  },
+  "tolerance": {
+    "steps": {
+      "why": "must agree exactly"
+    },
+    "a": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "b": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "r": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_1": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_2": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_3": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_4": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_5": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 0.16884851 for a; the solution is 0.168848504718, computed twice, here and with numpy. It prints the correction of R, 0.03138809."
+}

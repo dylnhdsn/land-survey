@@ -1,0 +1,58 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Point by azimuth and distance, covariance by a numerical Jacobian",
+  "operation": "propagate-polar",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[TA] 1.5; [OSU] 1.5.2",
+  "inputs": {
+    "distance_m": 150.0,
+    "azimuth_degrees": 40.0,
+    "sigma_distance_mm": 3.0,
+    "sigma_azimuth_arc_seconds": 5.0
+  },
+  "expected": {
+    "j11": 0.642788,
+    "j12": 114.906666,
+    "j21": 0.766044,
+    "j22": -96.418141,
+    "var_easting_mm2": 11.477127,
+    "cov_mm2": -2.078556,
+    "var_northing_mm2": 10.744116
+  },
+  "tolerance": {
+    "j11": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "j12": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "j21": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "j22": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "var_easting_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "cov_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "var_northing_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 114.906667 for j12, and 114.906666 for the same product in the coordinates. 150 cos 40 degrees is 114.90666647."
+}
