@@ -1020,6 +1020,100 @@ X = 15742.700984 km, clock +151.778562 µs; sigmas 1.25⁵ = 3.1, 1.25⁴ = 2.4,
 
 ---
 
+## RINEX clock (CLK 2.00, 3.00, 3.02, 3.04): satellite and station clocks
+
+**Verdict:** specified here
+
+1. **Name and use.** "RINEX extensions to handle clock information", IGS. Versions 2.00 (1999), 3.00 (2006), 3.02 (2010), 3.04 (2017). Written by the IGS and its analysis centres, by precise point positioning services and timing laboratories; read by PPP software. Names: `cccwwwwd.clk` (old: centre, GPS week, day 0-6, 7 = whole week), `IGS0OPSRAP_20262850000_01D_05M_CLK.CLK.gz` (new), `ssssdddf.yyC` (station calibration files).
+2. **Status.** Public, no terms printed: [3.04](https://files.igs.org/pub/data/format/rinex_clock304.txt), [3.00](https://files.igs.org/pub/data/format/rinex_clock300.txt).
+3. **Container.** ASCII; seconds; station coordinates in the header in whole **millimetres**, in the frame named there. Lines of 80 columns with the label in 61-80 up to 3.02, **85 columns with the label in 66-85 in 3.04**.
+4. **Data record** (class *reduced*). Columns:
+
+| Field | Up to 3.02 | 3.04 |
+|---|---|---|
+| type | 1-2 | 1-2 |
+| name | 4-7 (`A4`) | 4-12 (`A9`; also 4 or 3 characters, left-justified) |
+| year, month, day, hour, minute | 9-12, 14-15, 17-18, 20-21, 23-24 | 14-17, 19-20, 22-23, 25-26, 28-29 |
+| second `F9.6` | 26-34 | 31-39 |
+| number of values n (1-6) `I2` | 36-37 | 41-42 |
+| bias, sigma of bias (s) `E19.12` | 41-59, 61-79 | 46-64, 67-85 |
+| next line if n > 2: rate, its sigma (s/s), acceleration, its sigma (1/s) | 1-19, 21-39, 41-59, 61-79 | 4-22, 25-43, 46-64, 67-85 |
+
+| Type | Meaning, and the sense of the value |
+|---|---|
+| `AS` | satellite clock from analysis: satellite **minus** reference |
+| `AR` | receiver clock from analysis: receiver minus reference |
+| `CR` | calibration of a receiver against an external clock: receiver minus reference |
+| `DR` | jump of a receiver clock: after minus before |
+| `MS` | broadcast satellite clock minus a laboratory standard |
+
+   Two `AR` lines for one station and epoch mark a jump: before, then after. If a higher value is given, the lower ones are filled, with zeros if unknown.
+
+   **Header** (label: content; positions for 3.04, those of 3.00 in brackets where they differ)
+
+| Label | Content |
+|---|---|
+| `RINEX VERSION / TYPE` | version `F4.2` from column 1 in 3.04 (`F9.2` in 3.00), `C`, system letter |
+| `PGM / RUN BY / DATE`, `COMMENT` | the comment must say how the clocks were aligned to another time scale |
+| `SYS / # / OBS TYPES` | signals the clocks refer to, as in RINEX 3 |
+| `TIME SYSTEM ID` | `3X,A3`: `GPS GLO GAL QZS IRN BDS UTC TAI`. Compulsory in 3.04; in 3.00 only for mixed files. BeiDou is `BDS` here, `BDT` in RINEX and SP3 |
+| `LEAP SECONDS` `I6` | **3.04: TAI - UTC (37)**; 3.00: GPS - UTC (18) |
+| `LEAP SECONDS GNSS` `I6` | 3.04 only: GPS - UTC (18) |
+| `SYS / DCBS APPLIED`, `SYS / PCVS APPLIED` | system, program, source (the antenna file) |
+| `# / TYPES OF DATA` | `I6,5(4X,A2)` |
+| `STATION NAME / NUM`, `STATION CLK REF` | for `CR`, `DR` |
+| `ANALYSIS CENTER` | `A3,2X`, name |
+| `# OF CLK REF` | number, start and stop epoch (blank = whole file) |
+| `ANALYSIS CLK REF` | name 1-9 (1-4), identifier 11-30 (6-25), a priori value `E19.12` 46-64 (41-59) |
+| `# OF SOLN STA / TRF` | `I6,4X`, frame name |
+| `SOLN STA NAME / NUM` | name, DOMES number 11-30 (6-25), X, Y, Z in mm `I11` at 31, 43, 55 (26, 38, 50) |
+| `# OF SOLN SATS`, `PRN LIST` | `I6`; 16 (15) satellites a line |
+
+   **Real**, 3.00, from `IGS0OPSRAP_20262850000_01D_05M_CLK.CLK.gz` (lines left out):
+
+```
+     3.00           C                                       RINEX VERSION / TYPE
+    18                                                      LEAP SECONDS
+     2    AR    AS                                          # / TYPES OF DATA
+IGS  IGSACC @ GA MIT                                        ANALYSIS CENTER
+   165    IGc20 : AN UPDATE OF IGS20                        # OF SOLN STA / TRF
+ACRG 32904M001            6347492455   -22944748   622822575SOLN STA NAME / NUM
+G                   igs20_2438.atx                          SYS / PCVS APPLIED
+                                                            END OF HEADER
+AR GPST 2026 10 12 00 00  0.000000  2   -9.963779317668e-11  0.000000000000e+00
+AS G01  2026 10 12 00 00  0.000000  2    1.517778094102e-04  3.785732011210e-12
+```
+
+   165 stations in frame IGc20; station ACRG at X = 6 347 492.455 m, Y = -22 944.748 m, Z = 622 822.575 m. At 00:00 the satellite clock of G01 is 151.777 809 µs ahead of the reference, sigma 3.8 ps. `GPST` is GPS time itself, entered as a "station": not a receiver.
+
+   **Printed in the specification**, 3.04, showing the wide columns:
+
+```
+AR AREQ00USA 1994 07 14 20 59  0.000000  6   -0.123456789012E+00  -0.123456789012E+01
+   -0.123456789012E+02  -0.123456789012E+03  -0.123456789012E+04  -0.123456789012E+05
+```
+
+5. **Lost or ambiguous.**
+   - Clocks of a CLK file and of the SP3 file of the same product need **not** be on the same zero. Measured for the IGS rapid product of 2026-10-12: CLK minus SP3 = -0.79 ns at 00:00, common to all 32 satellites (scatter 0.06 ns), -0.74 ns at 08:30. A common shift goes into the receiver clock and does no harm; **mixing** the two files in one epoch gives 24 cm.
+   - The satellite clock refers to a code combination (GPS: C1W, C2W). Other signals need a bias file (Bias-SINEX, DCB).
+   - The periodic relativistic term is not included, as for SP3.
+   - `LEAP SECONDS` changed its meaning with 3.04; the document's own first 3.04 example still has the old value (10). Decide by size: over 25 since 1981 means TAI - UTC.
+   - Decide on the columns by the version, and check: the label starts at 61 or 66.
+   - No time system in a GPS-only 3.00 file: take GPS time.
+6. **Mapping.** Auxiliary data: satellite, epoch, clock offset, sigma, time system, source. Header coordinates are reference values of the analysis, not observations: do not import as control without the frame and its epoch, which the file does not give.
+7. **Open readers.** RTKLIB (`rinex.c`, BSD 2-clause) reads `AS` records only, at the fixed columns of the narrow layout (time from column 9, bias from 41), whatever the version: it cannot read the wide 3.04 layout.
+8. **Samples, tested 2026-12-24.** Products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/).
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `IGS0OPSRAP_20262850000_01D_05M_CLK.CLK.gz`, first 400 000 bytes | 400 000 | `d73db8e529b57a8e58db5cbb10d98a61c9089cd78c71c44ae68982c06cae5456` | 185 header lines, 3 320 `AS` and 15 217 `AR` records; all `AS` parsed, n = 2 throughout; agree with SP3 as said in 5 |
+   | RTKLIB `sp3/igs15904.clk` | in the repository | see [folder](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data) | 3.00, 360 `AS`, 2 056 `AR` |
+
+   No file in the wide 3.04 layout was found: the IGS product of October 2026 is still 3.00.
+9. **Sources.** Both specifications, rinex.c, the files above; read 2026-12-24.
+
+---
+
 ## ANTEX 1.4 and 2.0: antenna phase centre models
 
 **Verdict:** specified here
@@ -1048,19 +1142,31 @@ X = 15742.700984 km, clock +151.778562 µs; sigmas 1.25⁵ = 3.1, 1.25⁴ = 2.4,
 | (rows) | `F8.1,mF8.2` | azimuth, then PCV per zenith step; m = (ZEN2-ZEN1)/DZEN + 1 |
 | `START OF FREQ RMS`, `END OF FREQ RMS` | as frequency | sigmas in the same layout |
 
-Constructed example (values invented, layout exact):
+Band codes are those of RINEX 3: `G01 G02 G05`, `R01 R02`, `E01 E05 E07 E08 E06`, `C01 C02 C05 C06 C07`, `J01 J02 J05 J06`, `S01 S05`. `NOAZI` is always there, also when azimuth rows follow; those run from 0 to 360 with both ends.
+Serial number blank = valid for the whole type; a block with a serial number is an individual calibration and goes first for that antenna.
+
+**Real**, one whole block of `igs20.atx` (the `NOAZI` lines have 17 values, cut here):
 
 ```
-EXAMPLE_ANT     NONE                                        TYPE / SERIAL NO
+                                                            START OF ANTENNA
+JPSODYSSEY_I    NONE                                        TYPE / SERIAL NO
+FIELD               NGS                      1    29-JAN-17 METH / BY / # / DATE
      0.0                                                    DAZI
-     0.0  10.0   5.0                                        ZEN1 / ZEN2 / DZEN
+     0.0  80.0   5.0                                        ZEN1 / ZEN2 / DZEN
+     2                                                      # OF FREQUENCIES
+IGS20_2447                                                  SINEX CODE
+CONVERTED FROM RELATIVE NGS ANTENNA CALIBRATIONS            COMMENT
    G01                                                      START OF FREQUENCY
-      0.52      0.41     89.30                              NORTH / EAST / UP
-   NOAZI    0.00   -0.21   -0.83
+      1.06     -2.43     70.34                              NORTH / EAST / UP
+   NOAZI    0.00    0.47    0.79    0.96    0.96    0.87    0.62    0.49    0.30 ...
    G01                                                      END OF FREQUENCY
 ```
 
+One antenna calibrated by NGS in the field; no azimuth dependence; zenith 0° to 80° by 5° (nothing below 10° elevation). GPS L1: the mean phase centre is 1.06 mm north, 2.43 mm west and 70.34 mm above the ARP.
+Satellite in the east at zenith distance 40°: PCO·e = -2.43 sin 40° + 70.34 cos 40° = 52.32 mm; PCV = 0.30 mm; correction = 0.30 - 52.32 = **-52.02 mm**: the measured distance is that much shorter than from the ARP.
+
 **Use.** With unit vector e from antenna to satellite (north, east, up), the phase correction is PCV(azimuth, zenith) - PCO·e, in millimetres, for the observed distance relative to the ARP. Azimuth runs clockwise from north. Interpolate linearly in zenith and azimuth.
+For satellites: z points to the Earth's centre, y along the solar panel axis (z × direction to the Sun), x completes a right-handed system; azimuth runs from y towards x; the yaw attitude must be known.
 Height of the L1 phase centre above the marker = ARP height + PCO up.
 
 **ANTEX 2.0, differences**
@@ -1069,16 +1175,31 @@ Height of the L1 phase centre above the marker = ARP height + PCO up.
 |---|---|
 | Header | `ANTEX VERSION` `F8.1`; `START OF HEADER`; `ANTENNA TYPES` `A10`; `REFERENCE FRAME` `A10`; `RELEASE` `I4,I3.3`; `COMMENT`; `END OF HEADER` |
 | Antenna | `TYPE / SN` `A20,A20` or `TYPE / SVN` `A20,20X,A4`; `ORIGIN` `A3` (`COM`, `ARP`; satellites only) |
+| Methods | also `ESTIMATED`, `SCALE_ADJUSTED` |
+| Satellites | keyed by **SVN**, not PRN: the PRN of the day comes from the IGS satellite metadata file |
+| Bands | as 1.4, and `R03` (L3), `R04`, `R06` (GLONASS CDMA), `C08`, `I01 I05 I09` |
 | Calibration block | `START OF CALIB` ... `END OF CALIB`; `TYPE / # OF FREQS` `A10,I6` (`PHASE`, `CODE`, `GAIN`); `METH / BY / # / DATE`; `VALID FROM/UNTIL`; `DAZI` (360 = no azimuth dependence); `ZEN1 / ZEN2 / DZEN` |
 | Pattern block | `START OF PHASE`, `START OF CODE` or `START OF GAIN` with up to ten bands `3X,A1,I2.2`; one pattern can serve several bands |
-| Offset | `X/Y/Z` `3F10.2` (code `3F10.1`), **X = east, Y = north, Z = up**: the reverse of 1.4's north, east |
+| Offset | `X / Y / Z` `3F10.2` (code `3F10.1`), **X = east, Y = north, Z = up**: the reverse of 1.4's north, east. Gain: one value in dB, label `OFFSET` |
 | Rows | azimuth `F8.1`, values `F8.2` (code `F8.1`); always from 0 to 360; no `NOAZI`; blank = missing |
 
 5. **Traps.** Relative and absolute models must never be mixed in one project. If the exact antenna + radome pair is missing, the IGS practice of using the `NONE` radome is an approximation. Frequencies missing for a system are often copied from GPS by software, not by the file. `COPIED`/`CONVERTED` are weaker than `ROBOT`. In RINEX check `SYS / PCVS APPLIED`.
 6. **Mapping.** Metadata: instrument calibration, keyed by antenna type, radome, serial.
 7. **Open readers.** RTKLIB (1.4; BSD 2-clause). No open 2.0 reader was found.
 8. **Samples.** [IGS station/general](https://files.igs.org/pub/station/general/): `igs20.atx` (59 MB), `igs_01.atx` (113 kB), `igs20_rcv.atx2.gz`, `igs20_sat.atx2.gz`; [NGS calibrations](https://geodesy.noaa.gov/ANTCAL/). No licence text was seen on the IGS folder.
-9. **Sources.** The two specifications; read 2026-12-24.
+
+   **Tested 2026-12-24** by a script written from the tables: number of rows and columns, frequency count, closing labels.
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `igs_01.atx` (header says 1.3; type `R`, reference `AOAD/M_T`) | 116 100 | `e053a7de3fb0845421642d263e940c86644eeb8c8b3c4c014ab7573ba383de4d` | 81 blocks, all pass |
+   | `igs20.atx`, bytes 0-599 999 | 600 000 | `dbee65978203c3f827af1dd45fed74327f8d7d551d60addb4cf225f94ded0b15` | 270 satellite blocks pass; nadir 0 to 14, 15 or 17° |
+   | `igs20.atx`, bytes 30 000 000-30 599 999 | 600 000 | `c7a168ccbd2957836dccf9413dbecb6e8567f41584e061fba15083aeda8231fd` | 13 receiver blocks pass, 10 with 5° azimuth rows |
+   | `igs20_rcv.atx2.gz`, first 300 000 bytes (2.0) | 300 000 | `3b34a9d2a8b16bfdf3882f9a88c6a80e4c5cfa7f856cca657f3e294f06b8d36f` | labels and columns as in the 2.0 table; read by eye |
+
+   `NOAZI` is **not** exactly the mean of the azimuth rows (up to 0.95 mm apart in this sample): use the rows when they exist.
+   `igs20.atx` is reissued in place under the same name: store its date and checksum with a project.
+9. **Sources.** The two specifications and the files above; read 2026-12-24.
 
 ---
 
@@ -1374,7 +1495,7 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 
 | Format | Verdict | Known and source |
 |---|---|---|
-| RINEX clock (CLK 3.00, 3.04) | partly specified | public: [3.04](https://files.igs.org/pub/data/format/rinex_clock304.txt), [3.00](https://files.igs.org/pub/data/format/rinex_clock300.txt). Sample: RTKLIB `sp3/igs15904.clk` |
+| RINEX clock | specified here | own section after SP3 |
 | IONEX 1.0 | partly specified | public [PDF](https://files.igs.org/pub/data/format/ionex1.pdf); global TEC maps, RINEX-like header. Sample: RTKLIB `sp3/igrg3380.10i` |
 | Bias-SINEX 1.00 | partly specified | public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf) |
 | ERP | partly specified | public [text](https://files.igs.org/pub/data/format/erp.txt). Sample: RTKLIB `tle/igs17127.erp` |
