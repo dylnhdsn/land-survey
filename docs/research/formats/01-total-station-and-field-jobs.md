@@ -63,7 +63,7 @@ Total station records:
 
 | Child of `PointRecord` | Present when | Content | Class |
 |---|---|---|---|
-| `Circle` | terrestrial reading: Method AngleOnly, HorizontalAngleOnly, DirectReading, AverageMeasurements, AngleOffset, HorizontalAngleOffset, VerticalAngleOffset, DistanceOffset, DualPrismOffset, CircularObject, RemoteObject | HorizontalCircle, VerticalCircle (zenith angle), EDMDistance (slope), Face (Face1, Face2, FaceNull), three standard errors, EDMMeasurementMode?, RawVerticalCircle?, RawEDMDistance? | **raw**. For 360° prisms the instrument corrects the first pair; the `Raw…` pair is without that correction |
+| `Circle` | terrestrial reading: Method AngleOnly, HorizontalAngleOnly, DirectReading, AverageMeasurements, AngleOffset, HorizontalAngleOffset, VerticalAngleOffset, DistanceOffset, DualPrismOffset, CircularObject, RemoteObject | HorizontalCircle, VerticalCircle (zenith angle), EDMDistance (slope), Face (Face1, Face2, FaceNull), three standard errors, EDMMeasurementMode?, RawVerticalCircle?, RawEDMDistance? | **raw**, except with the offset methods, where it holds the computed reading (see below). For 360° prisms the instrument corrects the first pair; the `Raw…` pair is without that correction |
 | `StationID`, `BackBearingID`, `TargetID` | with `Circle`, `MTA` | links | meta |
 | `MTA` | Method MeanTurnedAngle | mean HorizontalCircle (**the angle turned from the backsight**, not a circle reading: 0.0005 in a real file where the circles read 90.0002), VerticalCircle, EDMDistance, standard errors (may be empty), three counts | reduced: skip it when its single readings are read |
 | `AngleOffset`, `DistanceOffset`, `DualPrismOffset`, `RemoteObject`, `CircularObject` | offset methods | the raw `circleType` readings and the entered offsets (LeftRightOffset, InOutOffset, DownUpOffset; PrismConstantA/B, DistanceAB, DistanceBC) | raw. `Circle` then holds the *computed* reading to the offset point |
@@ -1679,6 +1679,20 @@ Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `ht
 | `trimble/051012-1.RAW` | 9711 | `d0ddc8c452559e5894a1f420b1251e8f8449e6d16bd22cc62fbef64429f45b1a` | Nikon V2.00 written by a Trimble M3: 177 `SS`, no `ST` at all: a file can lack its station |
 | `topcon_gts_229` | 3650 | `15139c37aca49b119e2d59c6a72fbe647f7335037ceca569c0663c010ccb43d2` | GTS-6 string: 53 of 53 readings; horizontal distance within 0.5 mm; block check 7 of 7 |
 
+Further files kept in `research-samples/` for later importer tests; the path is the one in that folder:
+
+| File | Source | Bytes | SHA-256 | Use so far |
+|---|---|---|---|---|
+| `rw5/commented_gs_gt.rw5` | [OpenRoLand/rw5](https://github.com/OpenRoLand/rw5) (MIT) | 1137 | `941ee3cca90c422ebe204d95b1d8a62b99591805832f84d8f76e5e2f94ce2ffe` | degree test: packed, 1.0002 on one pair; `--GS` lines read |
+| `dna/sa-gnss-stn.xml` | DynAdjust (Apache 2.0) | 3967 | `063a553d03a6d3f2f6c35f8ad0c0f58e3b0d09eb431f21487eef0dea4146b235` | DynaML stations, read by eye |
+| `dna/urban-network.geo` | DynAdjust (Apache 2.0) | 11938 | `afb5e93c3011430abb9ffaf7c5f46d6f73294d2176cb2337fb25c4d02ba45950` | no header line; columns of the table |
+| `kof/import_template.kof` | kof-parser (MIT) | 599 | `b62b2db4f282b679be93243f9736a9561680f07cd6a74f65e39269867afe4abb` | not evaluated on its own |
+| `jxl/test.jxl` | [KubaSzostak/JobXML](https://github.com/KubaSzostak/JobXML) (MIT) | 656 | `f360d0a7df355ca2d390bf3b1cea2b2b5e5d8aad2dbd43a24a1ac7a571b7e876` | not evaluated: 656 bytes, no survey data expected |
+| `tops/leica_tcr_705` | Total Open Station (GPL) | 5273 | `c9378ed9d2ec730f7f133788c9bc52e550830804de5c3bdaf627fd0104f99161` | not evaluated |
+| `tops/zeiss_elta_r55` | Total Open Station (GPL) | 640 | `8118360a13f75510edf38c558ea678a45c164d2462197efa439659561ebd8c78` | not evaluated |
+| `tops/zeiss_elta_r55-R4.tops` | Total Open Station (GPL) | 11851 | `12d7aa94271627ef1b7f8890c7f5781f85b570dc8ed6fb66ba5ce59372220444` | not evaluated: the older R4 layout |
+| `tops/zeiss_elta_r55-R5.tops` | Total Open Station (GPL) | 13201 | `3e113ec3d9f8a9ef0a4f03f7ce2f322e122dacb07a18d2701ab8d6fdec30dc0a` | not evaluated: the older R5 layout |
+
 GTS-6 has two groups whose meaning stays unknown. `09` observation records were tested in the SDR2x width only, not in SDR33. No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
 
 ## Weak spots
@@ -1686,7 +1700,7 @@ GTS-6 has two groups whose meaning stays unknown. `09` observation records were 
 - Real files were parsed only for the formats listed under "Tests on real files". Elsewhere an excerpt is one printed in a manual, except the constructed ones, which say so. GTS-7 and STAR*NET `.dat` were tested on printed files only.
 - DynaML: the `.ren` file is not worked out; `GPSCovariance` order comes from the program's code, not from a test; angles in XML not seen in a real file.
 - KOF: only `01` and `05` tested on real files; observations only on the document's printed examples.
-- A reader who saw only the entries checked JobXML, KOF and DynAdjust; what was missing is now written or marked unknown. The other entries had no such reader.
+- Fresh readers who saw only the entry checked JobXML, KOF and DynAdjust, again after each correction, until none failed (2026-12-24). The other entries had no such reader.
 - JobXML: tested without curvature and refraction, resections, rounds, offsets, levels.
 - Topcon GTS-7: northing first is proven for files of Topcon Link; other writers need the test in the entry.
 - Topcon DL: from a printed file and an open reader, not from a specification; only unit code `8` is proven.
