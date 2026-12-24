@@ -791,7 +791,7 @@ Both relatives are used like NTv2: bilinear, shifts added to latitude and subtra
 | 44 | i16 | 0 ITRF/WGS 84, 1 NAD83(CSRS); 2023 also 2 NATRF2022 | 0 |
 | 46 | i16 | ellipsoid: 0 GRS80, 1 WGS84, 2 ALT1, 3 GRS67, 4 ELLIP1, 5 ALT2, 6 ELLIP2, 7 Clarke 1866 | 0 |
 | 48 | i16 | byte order of the data: 0 big, 1 little | 0 |
-| 50 | i16 | 1 = limits and steps are stored **divided by 1000**: multiply them by 1000 | 0 |
+| 50 | i16 | 1 = limits and steps are stored divided by 1000: **multiply them by 1000 when reading**. 0 = take them as they are | 0 |
 | 52, 60 | f64 | W0 (m²/s²), GM (m³/s²) | 0, 0 |
 | 68 | i16 | 0 tide free, 1 mean tide, 2 zero tide | 0 |
 | 70 | i16 | realization of the frame, e.g. 2005 | 0 |
@@ -800,7 +800,7 @@ Both relatives are used like NTv2: bilinear, shifts added to latitude and subtra
 
 Data: rows from **north** to south, west to east; value = integer / factor. Rows = (N − S)/step + 1 = 24, columns = (E − W)/step + 1 = 48; size 80 + 24·48·4 = 4688. No value: 32767 (i16) or 9999 × factor (i32).
 **Real:** the first four data bytes are `00 00 2C BA`; the flag at 48 says big-endian: 11450, that is 11.450 m at 88° 20′ N, 168° 20′ W.
-On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; math 01 words it "multiplied by 1000", which describes the applying, not the storing.
+On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; [math 01](../math/01-geodesy.md), E.5, says the same. No file with the flag set was read.
 **5. Ambiguous.** Rounding by the factor; otherwise the best self-description of the binary geoid formats. The reduced sample shows that header codes may be left at 0.
 **7. Readers.** GDAL BYN (MIT, active).
 **8. Tested.** [`cgg2013ai08_reduced.byn`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/byn) (4 688 bytes, `af28c9c433dd1fb6`), a CGG2013 grid thinned by GDAL's developers. A complete file from NRCan was not to be had: the server did not answer.

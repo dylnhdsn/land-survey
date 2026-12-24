@@ -49,7 +49,7 @@ Group status on 2026-12-24, second pass. "Pub." counts the worked examples whose
 | **F** Time scales and dates (F.1, F.2) | done | 3 | 1 |
 | Celestial to terrestrial (F.3) | done as an outline, as asked; precession-nutation series only pointed to | 3 | 2 |
 | Tides and loading (F.4), tide systems (F.5) | done as an outline; test case of the IERS tide routine: server did not answer | 3 | 1 |
-| **G** Length units (G.1) | done, but the arpent rests on secondary pages; two BLM glossaries, the 1949 glossary and NIST SP 811 were tried | 2 | 1 |
+| **G** Length units (G.1) | done; the French arpent rests on secondary pages, the two American ones on the BLM Manual (`04-cogo.md` D.2) | 2 | 1 |
 | Angles (G.2), directions (G.3) | done | 2 | 0 |
 | Magnetic declination (G.4) | done | 4 | 2 |
 
@@ -1628,6 +1628,8 @@ $$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\fra
 
 **Conflict to note.** The GGXF sample printed in the NGS developer guide carries `interpolationMethod: biquadratic`, while the text of the same page prescribes bicubic 4×4, and bilinear for uncertainty grids and the DEM. The GGXF standard says that software shall apply the method named in the file, and bilinear if none is named [GGXF]. The published test values support the text: see E.5.
 
+**Sign of the longitude shift.** NADCON 5 `.b` files: **positive east**, new longitude (east +) = old + value/3600; settled in `docs/research/formats/05-gis-and-control.md`, entry NGS `.b` grids, by a test point against NCAT that agrees to $10^{-10}$ degree. The old NADCON `.los` files and NTv2 are the opposite, **positive west** (same document; the `.los` sign rests on report 63, not on a test point).
+
 **NADCON 5 chain** [TR63]: transformations exist between consecutive realisations, in CONUS: USSD → NAD 27 → NAD 83(1986) → HARN → FBN → NSRS2007 → 2011. A path is the sum of its steps, in this order, with the position updated at each step. Errors of the steps add in quadrature.
 
 **PROJ pipeline form.** A chain of steps each with forward and inverse; a grid step takes geographic radians, so a typical datum change is: unit conversion → grid shift → unit conversion; and a Helmert change is: geographic to geocentric → Helmert → geocentric to geographic.
@@ -1930,7 +1932,7 @@ The published numbers support the text of the page (bicubic), not the attribute 
 | 42 | SubType | 2-byte | for type 1: 0 geoid, 1 height anomaly, 2 hybrid, 3 and 4 datum conversion |
 | 44, 46 | Datum, Ellipsoid | 2-byte | frame of the grid, codes as at 36; 0 GRS 80, 1 WGS 84 |
 | 48 | ByteOrder | 2-byte | 0 big endian, 1 little endian |
-| 50 | Scale | 2-byte | 1: bounds and spacing are multiplied by 1000 |
+| 50 | Scale | 2-byte | 1: bounds and spacing are stored divided by 1000; **multiply them by 1000 when reading**. 0: take them as they are |
 | 52, 60 | $W_0$, $GM$ | 8-byte real | m²/s², m³/s² |
 | 68 | TideSystem | 2-byte | 0 tide-free, 1 mean, 2 zero |
 | 70, 72 | Realisation, Epoch | 2-byte, 4-byte real | of the frame at 44; decimal year |
@@ -2277,10 +2279,10 @@ Alaska and Missouri have a law on the system that names no foot; Alabama and Haw
 | Vara, Florida | 33.372 in [BLM09] | 0.847649 |
 | Perch as an **area** | 1 square rod = 1/160 acre = 272.25 ft² | 25.2929 m² |
 | Arpent, French | 180 French feet, about 191.835 ft (not confirmed) | 58.471 |
-| Arpent, Louisiana, Mississippi, Alabama, Florida | side 191.994 ft, area about 0.8462 acre (not confirmed) | 58.520 |
-| Arpent, Missouri, Arkansas | side 192.5 ft, area 0.8507 acre (not confirmed) | 58.674 |
+| Arpent, Louisiana, Mississippi, Alabama, north-west Florida | side 2.909 chains = 191.994 ft; area 0.84625 acre ([BLM09] table 2-2, p. 37) | 58.520 |
+| Arpent, Arkansas, Missouri | side 2.91667 chains = 192.500 ft; area 0.8507 acre ([BLM09] table 2-2, p. 37) | 58.674 |
 
-**Arpent.** The word means a length and an area; the area is the square of the length. The three rows come from secondary web pages only (Wikipedia, a surveyors' forum, a conversion page). Side and area agree with each other ($191.994^2/43560=0.84623$, $192.5^2/43560=0.85069$), which is no proof of either. Tried without result: the two BLM glossaries (no number), the 1949 glossary, NIST SP 811. The table 2-3 of the BLM Manual is the place to look; the file has 39 MB and was not opened here. **Do not ship these three rows as constants without a law or a manual behind them.**
+**Arpent.** The word means a length and an area. The two American rows are the values of the BLM Manual of 2009, table 2-2 on p. 37 (not table 2-3, which holds the varas), as read in `04-cogo.md` D.2, where the details stand. The Manual calls both areas "very nearly" and warns that some grants used slightly different values. Side and area of the first row agree to 0.003 % only ($191.994^2/43560=0.84623$): use the side for lines and the area for areas. The French value comes from secondary web pages only: **do not ship that row as a constant without a law or a manual behind it.**
 
 **Vara.** The two [BLM09] values were read in unit R1 and are taken from `docs/research/01-land-surveying.md`. A vara value is defined in inches, and Texas law gives both 39.37 in per metre and 0.3048 m per foot (same document, section 7): store the inch with it. The difference is 2 ppm.
 
@@ -2501,7 +2503,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [BULC] | IERS Bulletin C, latest (number 72, July 2026) | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
 | [NISTF] | NIST, *U.S. Survey Foot* | https://www.nist.gov/pml/us-surveyfoot | PD |
 | [SP13] | M. L. Dennis, *The State Plane Coordinate System: History, Policy, and Future Directions*, NOAA SP NOS NGS 13 (6 March 2018), Table C1, pp. 56 to 58 | https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf | PD |
-| [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, table 2-3; read in unit R1, not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
+| [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, tables 2-2 and 2-3; read in units R1 and M4 (`04-cogo.md`), not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
 | [NISTB] | NIST SP 811, Appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | PD |
 | [NGSF] | NGS policy on NAD 83 plane coordinates in feet | https://www.ngs.noaa.gov/INFO/Policy/NAD83FEETPOLICY2.html | PD |
 | [USSC] | *United States v. Perot*, 98 U.S. 428 (1878) | https://www.law.cornell.edu/supremecourt/text/98/428 | PD |
@@ -2526,10 +2528,10 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
-- **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
+- **D.7** The size of the NADCON error for NAD 27 (commonly quoted value). The sign of the longitude shifts in NADCON 5 `.b` files is settled: positive east, see D.7.
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline. **F.4** No published test case was reached (wanted: DEHANTTIDEINEL of the IERS Conventions).
-- **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
+- **G.1** The French arpent of 180 French feet, and arpents outside the two regions of the BLM Manual (wanted: a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
 - **C.6** That the direct and the double stereographic differ is stated without a number. **B.8, C.7, E.7, F.2** Remarks on use and on size without a tag are the author's.
 - **Second pass, corrections to the first.** C.8: the limits printed for ±20 ppm were those for ±5 ppm. D.1: size of the second-order term. E.5: GEOID18 is interpolated with a natural cubic spline, not biquadratic. G.4: invented coefficients replaced by the published example.
