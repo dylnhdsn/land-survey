@@ -153,6 +153,10 @@ A covariance matrix is moved with the same matrix: $Q_{ENU}=\mathbf R_L Q_{XYZ}\
 | S7 | [RTKLIB unit tests](https://github.com/tomojitakasu/RTKLIB/tree/master/test/utest) (t_atmos.c, t_lambda.c, t_ppp.c, t_coord.c), used for their printed test values only | BSD-2-Clause |
 | S8 | [P. J. de Jonge, A processing strategy for the application of the GPS in networks](https://repository.tudelft.nl/file/File_c0822748-c66b-4471-98d8-02606e4af1b9), TU Delft thesis, 1998 | Open repository, author's copyright |
 | S10 | IERS Conventions (2010), chapter 7, updated version of 1 Feb 2018 ([archived copy](https://web.archive.org/web/2020/https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf)). The registered edition is IERS Technical Note 36, G. Petit and B. Luzum (eds.), 2010 | Free to read; cite the IERS |
+| S11 | [IS-GPS-705J](https://www.gps.gov/sites/default/files/2025-07/IS-GPS-705J.pdf), 1 Aug 2022, with IRN-003 and IRN-004 on the gps.gov page | US government publication |
+| S12 | [IS-GPS-800J](https://www.gps.gov/sites/default/files/2025-07/IS-GPS-800J.pdf), 1 Aug 2022 | US government publication |
+| S13 | [Galileo OS SIS ICD 2.1](https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.1.pdf) | Free, European Union; terms in the document |
+| S14 | BeiDou SIS ICDs from the [official English page](http://en.beidou.gov.cn/SYSTEMS/ICD/): B1I 3.0 (Feb 2019), B3I 1.0, B1C 1.0 and B2a 1.0 (Dec 2017), PPP-B2b 1.0 (2020) | Free, China Satellite Navigation Office |
 | S9 | [Chang, Yang, Zhou, MLAMBDA](https://www.cs.mcgill.ca/~chang/pub/F2-3-Chang.pdf), 2005 | Author copy, publisher's copyright |
 
 ---
@@ -348,6 +352,8 @@ $$\dot z=\dot y'\sin i+y'\tfrac{di}{dt}\cos i$$
 
 **CNAV and CNAV-2 differences** ([S1] Table 30-II): $A_k=A_{ref}+\Delta A+\dot A\,t_k$ with $A_{ref}$ = 26 559 710 m; $n=n_0+\Delta n_0+\tfrac12\Delta\dot n_0t_k$, where $n_0$ uses $A_0=A_{ref}+\Delta A$; $\dot\Omega=\dot\Omega_{ref}+\Delta\dot\Omega$ with $\dot\Omega_{ref}=-2.6\times10^{-9}$ semicircle/s. RINEX has already joined some of these terms: read its table notes.
 
+**BeiDou CNAV1, CNAV2, CNAV3** ([S14], B1C Table 7-9) use the same form with $A_{ref}$ = 27 906 100 m for MEO and 42 162 200 m for IGSO and GEO, $A_0=A_{ref}+\Delta A$, $A_k=A_0+\dot A\,t_k$, $n_A=\sqrt{\mu/A_0^3}+\Delta n_0+\tfrac12\Delta\dot n_0t_k$, and the BeiDou constants of 0.3.
+
 **Accuracy and limits.** Broadcast orbits are good to about 1 m. The error grows fast outside the fit interval. In a baseline of length $B$ an orbit error $\delta r$ gives about $\delta b\approx B\,\delta r/\rho$: 1 m on 20 km is 1 mm.
 
 **Numerical care.** Use atan2. Angles lose about 10⁻⁹ m only in double arithmetic. The angular sensitivity is 10⁸ m per semicircle [S1], so the $\pi$ of 0.3 matters when semicircles are converted.
@@ -436,13 +442,36 @@ Here $F=-2\sqrt\mu/c^2$. The dot product is the same in an inertial and in an EC
 | System | Clock refers to | Single-frequency correction |
 |---|---|---|
 | GPS LNAV | L1 P(Y), L2 P(Y) | L1: $dT^s-T_{GD}$; L2: $dT^s-\gamma T_{GD}$, $\gamma=(77/60)^2$ |
-| GPS CNAV | as above | $dT^s-T_{GD}+ISC_x$ for the L1 C/A, L2C and L5 codes (L2 and L5 forms as in [S1] §30.3.3.3.1.1) |
+| GPS CNAV | as above | $dT^s-T_{GD}+ISC_x$ for the L1 C/A, L2C and L5 codes (formulas below) |
 | Galileo F/NAV | E1, E5a | E1: $dT^s-BGD_{E1E5a}$; E5a: $dT^s-(f_1/f_5)^2BGD_{E1E5a}$ |
 | Galileo I/NAV | E1, E5b | the same with E5b |
 | BeiDou D1/D2 | B3I | B1I: $dT^s-TGD1$; B2I: $dT^s-TGD2$; B3I: none |
 | GLONASS | – | none sent |
 
 In a code equation, subtracting $T_{GD}$ from the clock means adding $+c\,T_{GD}$ to the modelled range. Between two receivers that track the same code the group delay cancels.
+
+**The formulas in full.** $\Delta t_{SV}$ is the clock polynomial plus relativity of above; the corrected value is used as $dT^s$ for the signal named.
+
+*GPS, modernised messages* (CNAV message type 30; [S1] §30.3.3.3.1.1.1, [S11] §20.3.3.3.1.2.1, [S12] for L1C). By definition $ISC_x=t_{L1P(Y)}-t_x$, the difference of the transmission times:
+$$(\Delta t)_{x}=\Delta t_{SV}-T_{GD}+ISC_x,\qquad x\in\{L1C/A,\ L2C,\ L5I5,\ L5Q5,\ L1C_P,\ L1C_D\}$$
+There is **no** factor $\gamma$ for L2C and L5 here: it is inside the $ISC$. (An $ISC$ of L2 P(Y) would be $(1-\gamma_{12})T_{GD}$, which gives back the $-\gamma T_{GD}$ of LNAV.) Ionosphere-free pair of L1 C/A with $x$ = L2C, $\gamma=(77/60)^2$, or L5, $\gamma=(154/115)^2$:
+$$PR=\frac{(PR_x-\gamma PR_{L1C/A})+c\,(ISC_x-\gamma\,ISC_{L1C/A})}{1-\gamma}-c\,T_{GD}$$
+
+*Galileo* ([S13] §5.1.5 and Table 71). $BGD(E1,E5b)$ goes with the I/NAV clock, $BGD(E1,E5a)$ with the F/NAV clock:
+$$(\Delta t)_{E1}=\Delta t_{SV}(E1,E5b)-BGD(E1,E5b),\quad(\Delta t)_{E5b}=\Delta t_{SV}(E1,E5b)-\tfrac{f_{E1}^2}{f_{E5b}^2}BGD(E1,E5b),\quad(\Delta t)_{E5a}=\Delta t_{SV}(E1,E5a)-\tfrac{f_{E1}^2}{f_{E5a}^2}BGD(E1,E5a)$$
+An ionosphere-free pair E1/E5a with the F/NAV clock, or E1/E5b with the I/NAV clock, needs no $BGD$.
+
+*BeiDou* ([S14]). All clocks refer to B3I.
+- D1/D2 (B1I ICD 3.0 §5.2.4.10; the unit in the message is 0.1 ns): $(\Delta t)_{B1I}=\Delta t_{SV}-T_{GD1}$, $\ (\Delta t)_{B2I}=\Delta t_{SV}-T_{GD2}$, $\ (\Delta t)_{B3I}=\Delta t_{SV}$.
+- CNAV1/CNAV2 (B1C and B2a ICD 1.0, chapter 7): pilots $(\Delta t)_{B1C_p}=\Delta t_{SV}-T_{GDB1Cp}$, $(\Delta t)_{B2a_p}=\Delta t_{SV}-T_{GDB2ap}$; data components subtract $ISC_{B1Cd}$ or $ISC_{B2ad}$ in addition. **The sign of the BeiDou $ISC$ is opposite to that of GPS.** Ionosphere-free pilots, eq. 7-18, $k_{12}=(1575.42/1176.45)^2$:
+$$PR=\frac{PR_{B2ap}-k_{12}PR_{B1Cp}}{1-k_{12}}-\frac{c\,(T_{GDB2ap}-k_{12}T_{GDB1Cp})}{1-k_{12}}$$
+- Ionosphere-free B1I/B3I: subtract $\frac{f_1^2}{f_1^2-f_3^2}T_{GD1}$ from the clock (derived from the first line).
+
+*QZSS.* RINEX 4.02 gives QZSS the same fields as GPS ($T_{GD}$ and the ISCs). The interface document IS-QZSS-PNT-006 is offered only behind a page where the reader must accept terms; we did not accept them for the owner. So the QZSS formulas are **not confirmed**.
+
+**In a baseline** all of these cancel when both receivers track the same signals. They matter for F.1 (approximate position, up to some metres) and for mixed code types in MW.
+
+**Example 2 (derived).** GPS CNAV: $T_{GD}$ = −5.5 ns, $ISC_{L1C/A}$ = 0.3 ns, $ISC_{L2C}$ = −2.2 ns, $ISC_{L5Q5}$ = 4.1 ns. Clock corrections in metres: L1 C/A +1.7388, L2C +0.9893, L5Q +2.8780. With $PR_{L1C/A}$ = 22 000 000.000 m and $PR_{L5Q5}$ = 22 000 004.000 m: $PR$ = 21 999 995.2603 m.
 
 **Size.** Clock up to 1 ms (300 km); relativity up to 13 m; $T_{GD}$ a few metres.
 
