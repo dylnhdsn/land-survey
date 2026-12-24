@@ -293,7 +293,7 @@ With radius R, central angle D (radians), arc L, chord C, tangent length T:
 | Mile | 80 chains | 1609.347 | computed |
 | Vara, Texas | 33 1/3 inches; the same section sets 1 m = 39.37 inches | 0.846668 | [Texas Nat. Res. Code 21.077](https://texas.public.law/statutes/tex._nat._resources_code_section_21.077) |
 | Vara, California and others | Differs by state; the [BLM Glossary](https://www.ntc.blm.gov/krc/uploads/538/BLM_Glossary.pdf) says only "of various lengths". Values by state: `docs/research/math/01-geodesy.md` G.1 | see there | [FGDC v1.4](https://fgdc.gov/standards/projects/cadastral/cadastral-data-standard-v1-4.pdf/@@download/file) lists California, Texas and Louisiana varas as separate units, without values |
-| Arpent | An area; the side of a square arpent was also used as a length. Differs by state | unknown | [BLM Manual 1973](https://www.ntc.blm.gov/krc/system/files/legacy/uploads/14408/Manual_of_instructions_1973.pdf) |
+| Arpent | An area; the side of a square arpent was also used as a length. Differs by state: Louisiana, Mississippi, Alabama, north-west Florida side 191.994 ft, 0.84625 acre; Arkansas, Missouri side 192.500 ft, 0.8507 acre (BLM Manual 2009, table 2-2, p. 37, see `docs/research/math/04-cogo.md` D.2) | 58.520; 58.674 | [BLM Manual 1973](https://www.ntc.blm.gov/krc/system/files/legacy/uploads/14408/Manual_of_instructions_1973.pdf) |
 | Acre | 10 square chains = 43,560 sq ft | 4046.8726 m2 | BLM specifications |
 
 Use the US survey foot for old records unless the document says otherwise. The difference is 2 parts per million: 0.01 ft in 5,000 ft.
@@ -619,7 +619,7 @@ BLM plat rules that change the reading (Alaska guidelines):
 
 **1. Name, maker, versions.** "Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys", by the American Land Title Association and the National Society of Professional Surveyors. In force: **2026 edition, effective 23 February 2026**; it replaces the 2021 edition. The 2026 text says that all earlier versions are superseded from that date (3.A); older plats follow the edition named in their certification. The 2021 text was not read.
 
-**2. Specification and terms.** Free PDF, for example [at the Oklahoma licensing board](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf). Copyright of the associations; the certification wording must be used as given.
+**2. Specification and terms.** Free PDF, for example [at the Oklahoma licensing board](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf). This is a copy of a state agency, not of the issuer; what this file says on the standard was read there and is not checked against the publisher's copy here. [Report 01](../01-land-surveying.md), section 5, compared that copy word by word with ALTA's own and found the same requirements. Copyright of the associations; the certification wording must be used as given.
 
 **3. Container.** PDF or paper, sheet at least 8 1/2 x 11 inches. Dimensions are **horizontal ground distances** unless noted.
 
@@ -720,7 +720,7 @@ Traps: the Chains column starts again at 0 for each line; a corner at 40.00 or 8
 
 **1. Name, maker, versions.** ALTA Commitment for Title Insurance, 2021 v. 01.00 (07-01-2021), by the American Land Title Association; still the listed active form on the [ALTA forms page](https://www.alta.org/policy-forms/). A 2016 form and a short form exist. Issued by title insurers and agents; read by lenders, lawyers and the land surveyor. PDF.
 
-**2. Specification and terms.** Form text: [Florida regulator's copy](https://floir.gov/docs-sf/property-casualty-libraries/title-insurance-2021-forms/alta-commitment-2021.pdf). Copyright ALTA; use of the **form** is limited to ALTA licensees and members. Reading data out of an issued commitment is a different act, but the tool must not produce the form. Counsel should confirm.
+**2. Specification and terms.** Form text: [Florida regulator's copy](https://floir.gov/docs-sf/property-casualty-libraries/title-insurance-2021-forms/alta-commitment-2021.pdf), a state agency's copy, not the issuer's: all statements on the form here are not checked against the publisher's copy. Copyright ALTA; use of the **form** is limited to ALTA licensees and members. Reading data out of an issued commitment is a different act, but the tool must not produce the form. Counsel should confirm.
 
 **3. Container.** PDF from the title company's system, mostly with real text; sometimes scanned. No units or coordinates outside the legal description. A copyright and "This page is only a part of a 2021 ALTA Commitment" footer stands on **every page** and cuts lists in two: delete it first.
 
@@ -882,7 +882,7 @@ Security: `SUBMITTING_PARTY` can hold a login password and `SERVICE_PAYMENT` acc
 
 **8. Public samples.** One: the fragments in the Georgia guide. No full public file found.
 
-**9. Sources.** PRIA package and pages, Georgia guide; [2.4.1 schema copy at the Minnesota legislature](https://www.commissions.leg.state.mn.us/inactive/erer/report/PRIA_DOCUMENT_v2_4_1.pdf); read 2026-12-24.
+**9. Sources.** PRIA package and pages, Georgia guide; [2.4.1 schema copy at the Minnesota legislature](https://www.commissions.leg.state.mn.us/inactive/erer/report/PRIA_DOCUMENT_v2_4_1.pdf), a state agency's copy, not the issuer's: what rests on it alone is not checked against the publisher's copy; read 2026-12-24.
 
 ## MISMO reference model XML (property and legal description part)
 
@@ -1060,7 +1060,7 @@ No open figure is now known to be a fault of the grammar or the script; the four
 
 | Result or cause | Lists | Example | What an importer should do |
 |---|---|---|---|
-| Sum equals the printed area | 9 | 1,840, 990, 110, 80, 60, 25 and 20 acres | Accept |
+| Sum equals the printed area | 9 | 1,840, 990, 110, 80, 60, 25 and 20 acres | Accept the **area** only. An equal sum does not prove that the list is the whole description: one of the nine (FR 2024-31589) also carries text that limits the land. Always search for such text (row 4 of this table) too; if there is any, keep it with the part, show it, and ask before the boundary is used |
 | Misprint | 2 | `NE1/4SE11/4SE1/4`; `S1/2SW1/2 and S1/2SE1/2` (read as `SW1/4` and `SE1/4`: 640 + 80 + 80 = 800, as printed) | Report; propose the reading that gives the printed area |
 | Lots, whose area no rule gives | 18 | `Sec. 30, lot 2`: sum 360 without the lot, printed 400.27 | Fetch the lot areas from the plat or from BLM's data. The difference (40.27) is only a check for one lot |
 | Text that limits or adds land: "that portion lying ...", "excepting ...", tracts, mineral surveys, parcels, townships without sections, unsurveyed or fractional sections | 25 | `NE1/4SE1/4, excepting that portion granted to the railroad`: 40 against 36.60 | Keep the text with the part; mark the area "not computable"; use the printed area |
@@ -1084,6 +1084,8 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 | 7 | Bulk use of county records; personal data | Terms differ by office; deeds name private persons | Which duties follow from storing them? |
 | 8 | pyTRS, MetesParser | Noncommercial licence; AGPL-3.0 | Buy a licence or write our own without looking at their code |
 | 9 | US patent 5,761,328 (scanned survey text to vectors) | Google Patents: expired, "not a legal conclusion" | Are there later patents in force? Not searched |
+| 10 | Trimble TZF scan files | The layout is known only from an open project (Apache 2.0) whose authors say that they also looked at Trimble's software; see [file 04](04-point-clouds-and-imagery.md), entry TZF | May a reader be built on that description? Until answered: export E57 |
+| 11 | gufm1, magnetic field model 1590 to 1990, used for old compass bearings | The coefficients are offered at the University of Colorado with the owner's permission; no licence is stated. See [math 02](../math/02-observations.md), G.3 and [GUFM] | May the coefficients be shipped in a product sold for profit? Whom to ask? |
 
 ## Index rows
 
