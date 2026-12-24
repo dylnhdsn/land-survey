@@ -1235,7 +1235,7 @@ The standard ($1\sigma$) region holds 68.27 % in 1D, 39.35 % in 2D, 19.87 % in 3
 
 **Example (published; [KR] 3.6.1).** $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
 
-**Sources.** [OSU] 9.3 (19.9 % is printed there for the 2D standard ellipse in the 2018 edition, equation (10.32); that is the 3D value. For 2D $1-e^{-1/2}=39.35$ %, which [NSSDA] also uses).
+**Sources.** [OSU] 9.3 (39.4 % for the 2D standard ellipse). The 2018 edition [OSU1], equation (10.32), prints 19.9 % there, which is the 3D value; $1-e^{-1/2}=39.35$ % is right and [NSSDA] uses it too.
 
 ## G.3 Error ellipsoid
 
@@ -1366,19 +1366,319 @@ $D$ is the distance between the points compared, $P$ the traverse length, $n$ th
 
 | State, rule | Formula |
 |---|---|
-| **Virginia**, 18VAC10-20-370 | 95 % ellipse, **neither axis** over $0.10\ \text{ft}+50\,\text{ppm}\,D$ (urban/suburban), $0.05\ \text{ft}+30\,\text{ppm}\,D$ (urban). Traverse: angular $\le10''\sqrt n$, 1:20 000 (urban/suburban); $\le20''\sqrt n$, 1:10 000 (rural). GPS-set boundary points: $0.07\ \text{ft}$ (20 mm + 50 ppm) at 95 % |
+| **Virginia**, 18VAC10-20-370 | 95 % ellipse, **neither axis** over $0.10\ \text{ft}+50\,\text{ppm}\,D$ (rural), $0.05\ \text{ft}+30\,\text{ppm}\,D$ (urban/suburban), relative to any other point of the survey. Traverse: angular $\le10''\sqrt n$, 1:20 000 (urban/suburban); $\le20''\sqrt n$, 1:10 000 (rural). GPS-set boundary points: $0.07\ \text{ft}$ (20 mm + 50 ppm) at 95 % |
 | **Wisconsin**, A-E 7.06(3) | relative positional accuracy at 95 % between any 2 adjacent property corners $\le0.13\ \text{ft}+100\,\text{ppm}\,D$; traverse closure under 1:3000 |
 | **Iowa**, 193C-11.6(6) | 95 %: subdivision boundaries $\pm(0.13\ \text{ft}+D/10\,000)$; other land surveys $\pm(0.26\ \text{ft}+D/5000)$; unadjusted closure $\le$ 1:5000; angles $\le30''\sqrt n$ |
 | **Tennessee**, 0820-03-.05 | Category I: $15''\sqrt n$, $P/10\,000$; II: $25''\sqrt n$, $P/7500$; III: $30''\sqrt n$, $P/5000$; parcels of 1 acre or less: 0.10 ft at any corner |
-| **Oklahoma**, OAC 245:15-13 | closure 1:10 000 or position $\pm0.10$ ft (zero lot line, dense urban); 1:10 000 or $\pm0.25$ ft (subdivision lots, lines to 300 ft, to 2 acres); further classes for larger tracts |
+| **Oklahoma**, OAC 245:15-13 | closure 1:10 000 or position $\pm0.10$ ft (zero lot line, dense urban); 1:10 000 or $\pm0.25$ ft (lots, lines to 300 ft, to 2 acres); 1:10 000 or $\pm0.50$ ft (2 to 40 acres); 1:10 000 or $\pm1.0$ ft (rural, 40 acres and more); 1:7500 or $\pm1.5$ ft (the same in rough or wooded terrain) |
 | **Mississippi**, Rule 21 (July 2005 text) | distance accuracy by class A to D: $0.03\ \text{ft}+50\,\text{ppm}$; $0.05+100$; $0.07+150$; $0.10+200$ |
 | **NSPS model standard** (2002), not a law | 95 %: urban $0.07\ \text{ft}+50\,\text{ppm}$; suburban $0.13+100$; rural $0.26+200$ |
 
 General form for a rule table in software: $T=c+m\,D$ with $c$, $m$, unit, confidence level, the measure (semi-major axis, either axis, distance) and the set of pairs it applies to (adjacent corners, any two points).
 
-**Example (derived).** Example 1 of G.7, $D=130$ m $=426.509$ US survey ft, $\mathrm{RPP}=13.88$ mm $=0.0455$ ft. Virginia urban: $0.05+30\times10^{-6}\times426.5=0.0628$ ft, passes. Wisconsin: $0.13+0.0427=0.1727$ ft, passes.
+**Example (derived).** Example 1 of G.7, $D=130$ m $=426.509$ US survey ft, $\mathrm{RPP}=13.88$ mm $=0.0455$ ft. Virginia urban/suburban: $0.05+30\times10^{-6}\times426.5=0.0628$ ft, passes. Wisconsin: $0.13+0.0427=0.1727$ ft, passes.
 
 **Sources.** [Virginia](https://law.lis.virginia.gov/admincode/title18/agency10/chapter20/section370/); [Wisconsin](https://docs.legis.wisconsin.gov/document/administrativecode/A-E%207.06); [Iowa](https://www.legis.iowa.gov/docs/iac/chapter/02-18-2026.193C.11.pdf); [Tennessee](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-0820-03-.05);
 [Oklahoma](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/OAC%20Ch%2015_Subchapter%2013_Nov%202020.pdf); [Mississippi](https://www.pepls.ms.gov/sites/pepls/files/PEPLS%202020/Surveying%20Standards/Rule%2021CurrentStndsofPracticeJuly12005%20(1).pdf); [NSPS model](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/Model_Standards/sectionc.pdf). State rules are public law.
+
+---
+
+# H. Propagation into derived quantities
+
+All entries apply A.4. Input: adjusted coordinates and the blocks of $\Sigma_x$ for the points used. Always take the cross covariances.
+
+## H.1 Inversed distance, azimuth and angle
+
+With $\Sigma_\Delta$ from G.4 and $a,b$ from D:
+
+$$\sigma_s^2=j_s\Sigma_\Delta j_s^T,\quad j_s=\Big[\frac{\Delta E}{s}\ \frac{\Delta N}{s}\Big];\qquad
+\sigma_\theta^2=j_\theta\Sigma_\Delta j_\theta^T,\quad j_\theta=\Big[\frac{\Delta N}{s^2}\ \ \frac{-\Delta E}{s^2}\Big];\qquad \sigma_{s\theta}=j_s\Sigma_\Delta j_\theta^T$$
+
+Angle at $i$ from $j$ to $k$: the $1\times6$ row of D.4 with the $6\times6$ covariance of $i,j,k$.
+
+**Limits.** The azimuth precision depends on the datum: holding a second point fixes the orientation without error. Not valid for $s$ close to $\sigma$ (A.5).
+
+**Example (derived from the published net [KR] 3.6.2).** Line S-T, $\Sigma_\Delta$ of G.4: $s=1579.13286$ m, $\theta=167.615590°$, $\sigma_s=15.8692$ mm, $\sigma_\theta=2.5758''$, correlation 0.0568.
+
+**Check (published).** $\sigma_s$ times $\hat\sigma_0=0.352615$ gives 5.596 mm; [KR] prints 0.560 cm for the adjusted distance S-T.
+
+**Sources.** [TN] A.2; [KR] 3.6.2 for the check.
+
+## H.2 Area of a parcel
+
+Vertices $1..n$ in order, indices cyclic:
+
+$$S=\tfrac12\sum_{i=1}^n(E_iN_{i+1}-E_{i+1}N_i),\qquad
+\frac{\partial S}{\partial E_i}=\tfrac12(N_{i+1}-N_{i-1}),\quad \frac{\partial S}{\partial N_i}=\tfrac12(E_{i-1}-E_{i+1})$$
+
+$$\sigma_S^2=g^T\Sigma\,g\quad(\text{full covariance, }2n\times2n)$$
+
+**Simple forms.**
+- Independent points, equal $\sigma$ in each axis: $\sigma_S=\dfrac{\sigma}{2}\sqrt{\sum_iD_{i-1,i+1}^2}$, with $D_{i-1,i+1}$ the distance between the neighbours of $i$.
+- Rectangle $L\times W$ from two measured sides: $\sigma_S=\sqrt{W^2\sigma_L^2+L^2\sigma_W^2}$. With one relative precision $1/p$ for both: $\sigma_S=\sqrt2\,S/p$.
+
+$S>0$ is anticlockwise with $E$ to the right. The area on the ground is the grid area divided by the square of the combined factor (M2 document); a scale error $k$ gives $2kS$.
+
+**Numerical care.** Subtract the first vertex from all coordinates first: with state plane values the products are $10^{12}$ and digits are lost.
+
+**Example (derived).** (0,0), (100,0), (110,80), (5,75): $S=7925.0$ m². $g=(-37.5,-47.5,40,-55,37.5,47.5,-40,55)$ m. Independent, $\sigma=10$ mm: $\sigma_S=1.2874$ m² by both forms.
+With correlation 0.5 between all points for the same axis: 0.9104 m². Common errors shift the parcel and do not change the area, so independent treatment is too pessimistic here.
+
+**Sources.** Derived by differentiation of the coordinate formula. A practical simplified form by traverse precision: J. Mahun, [Accuracy revisited](https://jerrymahun.com/index.php/home/open-access/17-trav-comps/46-travcomps-chap-g?start=6) (search abstract only; the page refused an automated read).
+
+## H.3 Height difference
+
+$\sigma_{\Delta H}^2=\sigma_{H_i}^2+\sigma_{H_j}^2-2\sigma_{H_iH_j}$. **Example (derived from B.1).** C to D: $16.389823+7.310656-2\times5.714923=12.270633$ mm², $\sigma=3.503$ mm. Times $\hat\sigma_0=0.651184$: 2.281 mm; [KR] prints 2.28 mm (**published**).
+
+By trigonometric levelling $\Delta H=S\cos z+\dfrac{(1-\kappa)(S\sin z)^2}{2R}+h_i-h_t$:
+$\sigma^2=\cos^2z\,\sigma_S^2+(S\sin z)^2\sigma_z^2+\Big(\dfrac{(S\sin z)^2}{2R}\Big)^2\sigma_\kappa^2+\sigma_{h_i}^2+\sigma_{h_t}^2$.
+
+## H.4 A point set out from adjusted control
+
+Station $i$, backsight $b$, design angle $\beta$ and distance $s$ to $p$, $\theta=\theta_{ib}+\beta$:
+$E_p=E_i+s\sin\theta$, $N_p=N_i+s\cos\theta$. With $c_1=s\cos\theta$, $c_2=-s\sin\theta$ and $a,b$ for the line $i\to b$ (write $a_b,b_b$):
+
+$$J=\begin{bmatrix}1-c_1a_b&c_1b_b&c_1a_b&-c_1b_b&\sin\theta&c_1\\-c_2a_b&1+c_2b_b&c_2a_b&-c_2b_b&\cos\theta&c_2\end{bmatrix}
+\begin{array}{l}\text{for}\\(E_i,N_i,E_b,N_b,s,\beta)\end{array}$$
+
+$\Sigma_p=J\,\mathrm{diag}(\Sigma_{ib},\sigma_s^2,\sigma_\beta^2)J^T+\sigma_{\text{mark}}^2I$. $\sigma_\beta$ includes centring (E.3). For several points from one set-up stack the $J$: the points are correlated through $i$ and $b$, and the relative precision between them needs that.
+
+**Example (derived).** With control free of error this is A.4: at 150 m, 3 mm and 5″, semi-axes 3.64 and 3.00 mm; with a marking error of 2 mm: 4.15 and 3.61 mm.
+
+## H.5 Intersected point
+
+From stations 1, 2 with azimuths $\theta_1,\theta_2$ (position in I.7). Rows of D.2 for the new point $p$: $A=[a_k\ \ {-b_k}]$, $k=1,2$. With the control part $A_c$:
+
+$$\Sigma_p=A^{-1}(\Sigma_\theta+A_c\Sigma_cA_c^T)A^{-T}$$
+
+Error-free control, equal $\sigma_\theta$ and intersection angle $\gamma$: $\sqrt{\sigma_E^2+\sigma_N^2}=\dfrac{\sigma_\theta\sqrt{s_1^2+s_2^2}}{\sin\gamma}$. Weak for $\gamma<30°$ or $>150°$.
+
+**Example (derived).** Stations (0,0), (200,0), azimuths 35° and 320°, $\sigma_\theta=4''$: $p=(90.976974,\ 129.928583)$, $s_1=158.6135$, $s_2=169.6097$ m. $\sigma_E^2=8.0046$, $\sigma_N^2=13.7313$, $\sigma_{EN}=0.4548$ mm². Ellipse 3.710, 2.823 mm at 4.51°.
+Check: $\sigma_\theta\sqrt{s_1^2+s_2^2}/\sin75°=4.662$ mm $=\sqrt{8.0046+13.7313}$.
+
+## H.6 A point transformed by an estimated Helmert transformation
+
+$X'=Dp$, $D=\begin{bmatrix}1&0&x&-y\\0&1&y&x\end{bmatrix}$ (I.8), $p=(t_E,t_N,a,b)$:
+
+$$\Sigma'=D\Sigma_pD^T+\begin{bmatrix}a&-b\\b&a\end{bmatrix}\Sigma_{xy}\begin{bmatrix}a&-b\\b&a\end{bmatrix}^T$$
+
+For $m$ common points with equal weight and centroid $c$, each axis of the first part is $\sigma^2\Big(\dfrac1m+\dfrac{d_c^2}{\sum r_i^2}\Big)$, with $d_c$ the distance of the point from the centroid and $r_i$ those of the common points. It grows without limit outside the control.
+
+**Example (derived).** Data of I.8: $\hat\sigma=8.448$ mm, $\sum r^2=2\times10^6$ m². At the centroid 4.22 mm; 2500 m from it 15.52 mm for each axis.
+
+## H.7 Through a map projection
+
+$(E,N)=F(\varphi,\lambda)$, with local meridian and prime vertical radii $M,\nu$, point scale $k$ and convergence $\gamma$ (positive when grid north is east of true north; the M2 document gives $\gamma$). For any conformal projection the Jacobian from local east and north on the ellipsoid $(e,n)$ is a rotation times the scale:
+
+$$\begin{bmatrix}dE\\dN\end{bmatrix}=k\begin{bmatrix}\cos\gamma&-\sin\gamma\\ \sin\gamma&\cos\gamma\end{bmatrix}\begin{bmatrix}de\\dn\end{bmatrix},\qquad
+de=\nu\cos\varphi\,d\lambda,\ dn=M\,d\varphi$$
+
+Here an azimuth on the grid is the geodetic azimuth **minus** $\gamma$. $\Sigma_{EN}=k^2R_\gamma\Sigma_{en}R_\gamma^T$. $k$ matters for precision only through $k^2\approx1$; the rotation does matter for flat ellipses.
+Geocentric to local: $\Sigma_{enu}=R\Sigma_{XYZ}R^T$.
+
+**Example (derived).** $\Sigma_{en}=\mathrm{diag}(4,16)$ mm², $\gamma=2°$, $k=0.9996$. $\sigma_E^2=0.99920(4\cos^2\gamma+16\sin^2\gamma)=4.0114$, $\sigma_N^2=15.9726$, $\sigma_{EN}=0.99920\sin\gamma\cos\gamma(4-16)=-0.4182$ mm². The major axis turns from azimuth 0° to 178°, as expected.
+
+**Sources for H.3–H.7.** Derived from A.4 and the partials of D; conformality of the projections in the M2 document.
+
+## H.8 Mean of repeated RTK shots with time correlation
+
+**Purpose.** Shows why 180 one-second epochs are not 180 observations.
+
+First order Gauss-Markov correlation, interval $\Delta t$, correlation time $T$ (to $1/e$): $\rho=e^{-\Delta t/T}$.
+
+$$\sigma_{\bar x}^2=\frac{\sigma^2}{n}\Big[1+2\sum_{k=1}^{n-1}\Big(1-\frac kn\Big)\rho^k\Big]
+=\frac{\sigma^2}{n}\Big[\frac{1+\rho}{1-\rho}-\frac{2\rho(1-\rho^n)}{n(1-\rho)^2}\Big],\qquad n_{\text{eff}}=\frac{\sigma^2}{\sigma_{\bar x}^2}$$
+
+For long series $n_{\text{eff}}\approx n\,\Delta t/(2T)$. To estimate $\rho_k$ from residuals about the mean:
+$\hat\rho_k=\sum_{i}(x_i-\bar x)(x_{i+k}-\bar x)/\sum_i(x_i-\bar x)^2$. The spread of a short series underestimates $\sigma$, because the slow part looks like a constant.
+
+**Two separate occupations.** Treat the means as independent only if the time between them is several $T$ and the satellite geometry has changed (an hour or more).
+Set-up error and base error stay common: $\sigma^2=\sigma_{\text{common}}^2+\sigma_{\text{occ}}^2/m$.
+
+**Example (derived).** $\sigma=8$ mm, 180 epochs of 1 s, $T=115$ s: $\rho=0.991342$, $n_{\text{eff}}=1.582$, $\sigma_{\bar x}=6.36$ mm. The wrong formula $8/\sqrt{180}$ gives 0.60 mm.
+
+**Values of $T$.** L1 carrier phase over baselines under 10 km: 115 s on average in C. Miller's work and 263 s in El-Rabbany 1994, as quoted there. It depends on multipath at the site. In the same work only 77 % of 95 % ellipses from commercial RTK software held the true point.
+
+**Sources.** C. Miller, [Practical consideration of temporal correlation in RTK GPS surveying](https://www.ucalgary.ca/engo_webdocs/KOK/10.20317_MillerC.pdf), University of Calgary (values of $T$ and the 77 %). The formula is A.4 applied to a correlated mean; derived here.
+
+---
+
+# I. Traverse and simple-figure computations
+
+## I.1 Angular misclosure and its tolerance
+
+Interior angles, closed polygon of $n$ points: $f_\beta=\sum\beta-(n-2)180°$. Exterior angles: $(n+2)180°$. Between two known azimuths, angles clockwise from back to fore:
+$f_\beta=\mathrm{wrap}\big(\theta_{\text{start}}+\sum\beta-n\,180°-\theta_{\text{end}}\big)$.
+
+Tolerance: $|f_\beta|\le k\,\sigma_\beta\sqrt n$, with $k=1.96$ or 2.58, or a rule $K''\sqrt n$ (G.9). Correction by equal parts $-f_\beta/n$ is the least squares result only for equal weights and ignores the position misclosure.
+**Example (derived).** 5 interior angles sum to 540°00′18″, $\sigma_\beta=5''$: limit at 95 % $1.96\times5\sqrt5=21.9''$: accepted, $-3.6''$ to each.
+
+## I.2 Latitudes, departures, linear misclosure
+
+$L_i=s_i\cos\theta_i$, $D_i=s_i\sin\theta_i$. $f_L=\sum L_i-(N_{\text{end}}-N_{\text{start}})$, $f_D=\sum D_i-(E_{\text{end}}-E_{\text{start}})$.
+$f=\sqrt{f_L^2+f_D^2}$, relative precision $1:(\sum s/f)$.
+
+Relative precision is a closure, not an accuracy: a scale error in all distances of a loop does not show in it.
+
+**Shared example (derived).** Azimuths balanced: 45°00′00″, 130°00′00″, 220°00′00″, 305°07′30″. Lengths 200.02, 150.05, 185.03, 168.05 m.
+$L=(141.435498,\,-96.450281,\,-141.741203,\,96.689615)$, $D=(141.435498,\,114.944969,\,-118.934991,\,-137.447884)$;
+$f_L=-0.066371$, $f_D=-0.002409$, $f=0.066415$ m, $1:10\,587$.
+
+## I.3 The adjustment rules
+
+With $\sum s$ the total length; corrections are added:
+
+| Rule | $\delta L_i$ | $\delta D_i$ | Assumption |
+|---|---|---|---|
+| Compass (Bowditch) | $-f_Ls_i/\sum s$ | $-f_Ds_i/\sum s$ | $\sigma^2$ of each line proportional to its length, equal along and across |
+| Transit | $-f_L\lvert L_i\rvert/\sum\lvert L\rvert$ | $-f_D\lvert D_i\rvert/\sum\lvert D\rvert$ | none that is consistent: the result changes when the axes are turned |
+| Crandall | $L_i\kappa_i$ | $D_i\kappa_i$ | azimuths are exact, $\sigma_{s}^2$ proportional to length |
+
+**Crandall.** Least squares with only distance corrections $\delta s_i$, weights $1/s_i$:
+
+$$\begin{bmatrix}\sum L^2/s&\sum LD/s\\ \sum LD/s&\sum D^2/s\end{bmatrix}\begin{bmatrix}k_1\\k_2\end{bmatrix}=\begin{bmatrix}-f_L\\-f_D\end{bmatrix},\quad
+\delta s_i=L_ik_1+D_ik_2,\quad \kappa_i=\delta s_i/s_i$$
+
+**Least squares** (B.2 with two conditions, unknown corrections to all $s_i$ and $\theta_i$):
+
+$$B=\begin{bmatrix}\cos\theta_i\cdots&-D_i\cdots\\ \sin\theta_i\cdots&L_i\cdots\end{bmatrix},\quad w=\begin{bmatrix}f_L\\f_D\end{bmatrix},\quad v=-Q_\ell B^T(BQ_\ell B^T)^{-1}w$$
+
+With angles as observations instead of independent azimuths, use the angles in a B.1 network adjustment: then the angular condition and the position conditions are treated together.
+
+**Example, adjusted latitudes and departures (derived).** Least squares with $\sigma_s=10$ mm, $\sigma_\theta=20''$.
+
+| Rule | $L_1$ | $L_2$ | $L_3$ | $L_4$ | $D_1$ | $D_2$ | $D_3$ | $D_4$ |
+|---|---|---|---|---|---|---|---|---|
+| Compass | 141.4544 | −96.4361 | −141.7237 | 96.7055 | 141.4362 | 114.9455 | −118.9344 | −137.4473 |
+| Transit | 141.4552 | −96.4368 | −141.7215 | 96.7031 | 141.4362 | 114.9455 | −118.9344 | −137.4472 |
+| Crandall | 141.4546 | −96.4365 | −141.7202 | 96.7022 | 141.4546 | 114.9285 | −118.9174 | −137.4657 |
+| Least squares | 141.4535 | −96.4354 | −141.7267 | 96.7087 | 141.4276 | 114.9519 | −118.9406 | −137.4389 |
+
+Crandall: $\sum L^2/s=326.218654$, $\sum LD/s=38.151973$, $\sum D^2/s=376.931346$; $\delta s=(26.98,\,-21.44,\,-27.37,\,21.81)$ mm.
+Least squares: $v_s=(7.09,\,-4.23,\,-7.49,\,3.58)$ mm, $v_\theta=(-18.9,\,-21.8,\,15.2,\,25.5)''$.
+
+**Why only least squares is rigorous.** It uses the real precision of each observation, takes any mix and any redundancy (ties, several loops), gives a covariance, and lets blunders be tested. The compass rule is
+least squares only under its assumption, for one traverse without angular redundancy. It cannot tell where a blunder is.
+
+**Published comparison.** J. Mahun, [Adjustment methods comparison](https://www.jerrymahun.com/index.php/home/open-access/17-trav-comps/277-5-adjustments-comparison-3?showall=1): one traverse by the three rules (seen in search extract only). [KR] 3.6.5 adjusts a traverse by least squares with three datums.
+
+**Sources.** The rules are derived above from their assumptions. The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both seen in search extract.
+
+## I.4 Level loop
+
+One loop: $f_H=\sum\Delta H-(H_{\text{end}}-H_{\text{start}})$, $\delta_i=-f_HL_i/\sum L$ (or by number of set-ups). This is exact least squares for one loop with $\sigma^2\propto L$ (B.2 with one condition).
+Point at distance $x$ from the start: $\sigma_H=\sigma_{km}\sqrt{x(L-x)/L}$, largest in the middle. Tolerance $c\sqrt{L_{km}}$. Several loops: B.1; correcting loops one after the other is not rigorous.
+**Example (derived).** Lengths 1.2, 0.8, 2.0 km, $f_H=+8$ mm: corrections −2.4, −1.6, −4.0 mm. With $\sigma_{km}=2$ mm, after 2 km: $2\sqrt{2\cdot2/4}=2.0$ mm.
+
+## I.5 Resection from three directions: Tienstra, Cassini, Collins
+
+**Input.** Known $A,B,C$ (clockwise or not) and at $P$ the clockwise directions. **Output.** $P$.
+
+**Tienstra (barycentric).** All angles clockwise, mod $2\pi$: at $P$: $\alpha=\angle(B\to C)$, $\beta=\angle(C\to A)$, $\gamma=\angle(A\to B)$, sum $360°$.
+In the triangle: $\hat A=\theta_{AC}-\theta_{AB}$, $\hat B=\theta_{BA}-\theta_{BC}$, $\hat C=\theta_{CB}-\theta_{CA}$, each mod $2\pi$.
+
+$$K_A=\frac{1}{\cot\hat A-\cot\alpha},\ K_B=\frac{1}{\cot\hat B-\cot\beta},\ K_C=\frac{1}{\cot\hat C-\cot\gamma},\qquad P=\frac{K_AA+K_BB+K_CC}{K_A+K_B+K_C}$$
+
+The two sets must turn the same way. With this rule the formula holds for $P$ inside and outside.
+
+**Cassini (two circles).** $\alpha'=\angle(A\to B)$, $\beta'=\angle(B\to C)$ at $P$, clockwise:
+
+$$H_1=\begin{bmatrix}E_A-(N_B-N_A)\cot\alpha'\cdot q\\N_A+(E_B-E_A)\cot\alpha'\cdot q\end{bmatrix},\quad
+H_2=\begin{bmatrix}E_C+(N_B-N_C)\cot\beta'\cdot q\\N_C-(E_B-E_C)\cot\beta'\cdot q\end{bmatrix},\qquad q=-1$$
+
+$P$ is the foot of the perpendicular from $B$ to the line $H_1H_2$: $P=H_1+\dfrac{(B-H_1)\cdot u}{u\cdot u}u$, $u=H_2-H_1$. ($H_1,H_2$ lie opposite $B$ on the two circles.)
+
+**Collins.** The auxiliary point $Q$ is the second meeting of line $PB$ with the circle through $A,C,P$. By inscribed angles, $Q$ is found from $A$ and $C$ by intersection with the angles $\beta'$ at $A$ and $\alpha'$ at $C$; the
+line $QB$ then gives the azimuth to $P$, and $P$ follows by intersection (I.7) from $A$ and $C$. It gives nothing new for a program; use Tienstra or Cassini.
+
+**Limits.** No solution when $P$ is on the circle through $A,B,C$ (danger circle): $K_A+K_B+K_C\to0$, or $H_1=H_2$. Tienstra also fails when $A,B,C$ are on one line; Cassini does not. Cotangents fail at 0° and 180°: write
+$\cot x=\cos x/\sin x$ and treat $\alpha'=0$ apart.
+
+**Example (derived).** $A(1000,1000)$, $B(1500,2000)$, $C(2200,1200)$; angles at $P$: $\alpha=107.5924246°$, $\beta=143.9726266°$, $\gamma=108.4349488°$.
+$\hat A=53.9726266°$, $\hat B=67.7509763°$, $\hat C=58.2763970°$; $K=(0.957537155,\,0.560509554,\,1.050955414)$; $P=(1600.0000,\,1300.0000)$, the point from which the angles were made.
+Cassini: $H_1=(666.666667,\,1166.666667)$, $H_2=(2453.658537,\,1421.951220)$, the same $P$.
+
+**Sources.** J.M. Porta, F. Thomas, [Concise proof of Tienstra's formula](http://www.iri.upc.edu/download/scidoc/1041), J. Surv. Eng. 135(4), 2009, equations (1)–(2) (open author copy). Cassini and Collins: derived here from the inscribed angle theorem; see also [Position resection and intersection](https://en.wikipedia.org/wiki/Position_resection_and_intersection) (CC BY-SA).
+
+## I.6 Resection by least squares, free station
+
+Unknowns $E,N,o$, and optionally scale $k$. Rows D.3 and D.1 with the known points held or weighted. Start values from Tienstra, or from a Helmert transformation (I.8) of local coordinates $x=s\sin\ell$, $y=s\cos\ell$ (the direct solution when distances are measured).
+
+**Quality figures to show:** $r$; $v$ and $w$ for each target; $\hat\sigma_0$ or the global test; error ellipse of the station; $\sigma_o$; scale in ppm; $\nabla_0$ for each target; the angle spanned by the targets.
+Minimum: 2 points with distance and direction give $r=1$. Use 3 or more, spread around the station. With an unknown scale and 2 points, $r=0$: a wrong point identity can hide in the scale.
+**Published examples:** [KR] 3.2.1 and 3.4 (direction and distance-direction nets).
+
+## I.7 Intersection by two azimuths
+
+$$t=\frac{(E_2-E_1)\cos\theta_2-(N_2-N_1)\sin\theta_2}{\sin(\theta_1-\theta_2)},\qquad E=E_1+t\sin\theta_1,\ N=N_1+t\cos\theta_1$$
+
+$t<0$ means the point is behind station 1. Fails for parallel rays. Example: H.5. More than two rays: B.1.
+
+## I.8 Two-dimensional Helmert (conformal) transformation
+
+$$E'=t_E+ax-by,\qquad N'=t_N+bx+ay,\qquad m=\sqrt{a^2+b^2},\quad \varepsilon=\mathrm{atan2}(b,a)\ (\text{anticlockwise turn of the points})$$
+
+Rows ($v=Ap-l$, linear): $[1\ 0\ x\ {-y}]$, $[0\ 1\ y\ x]$. **Closed form, equal weights**, with coordinates reduced to the centroids ($\bar x$ and so on):
+
+$$a=\frac{\sum(\bar x\bar E'+\bar y\bar N')}{\sum(\bar x^2+\bar y^2)},\quad b=\frac{\sum(\bar x\bar N'-\bar y\bar E')}{\sum(\bar x^2+\bar y^2)},\quad t_E=E'_c-ax_c+by_c,\ t_N=N'_c-bx_c-ay_c$$
+
+$r=2m_p-4$ for $m_p$ points. Scale held at 1 (rigid): divide $a,b$ by $m$, $r=2m_p-3$. Inverse: $x=[a(E'-t_E)+b(N'-t_N)]/m^2$, $y=[-b(E'-t_E)+a(N'-t_N)]/m^2$.
+Errors in both systems: B.3 with $B=\big[-I\ \ mR\big]$. For equal isotropic errors in both systems the estimate is the same and only $\sigma$ changes: $\sigma^2=\sigma'^2+m^2\sigma_{xy}^2$.
+
+**Example (derived).** Source (0,0), (1000,0), (1000,1000), (0,1000); target (5000.012, 7000.004), (5999.905, 7010.021), (5989.893, 8009.904), (4990.001, 7999.917).
+$t=(5000.0085,\,7000.0105)$, $a=0.99989525$, $b=0.0100075$; $m=0.9999453215$ (−54.68 ppm), $\varepsilon=2064.1877''$.
+Residuals $(v_E,v_N)$ mm: (−3.50, 6.50), (−1.25, −3.75), (4.00, 8.50), (0.75, −11.25). $\hat\sigma_0=8.448$ mm, $r=4$.
+
+**Sources.** [STU] 5.3.3; [OSU] 8.6.3.
+
+## I.9 Affine and projective transformations
+
+**Affine (6 parameters):** $E'=a_0+a_1x+a_2y$, $N'=b_0+b_1x+b_2y$. Rows $[1\ x\ y]$ for each axis, two separate systems with equal weights. $r=2m_p-6$. Test against Helmert: $T=\dfrac{(\Omega_H-\Omega_A)/2}{\Omega_A/(2m_p-6)}$ against $F_{0.95;2,2m_p-6}$.
+
+**Projective (8 parameters):**
+
+$$E'=\frac{a_0+a_1x+a_2y}{1+c_1x+c_2y},\qquad N'=\frac{b_0+b_1x+b_2y}{1+c_1x+c_2y}$$
+
+With $W=1+c_1x+c_2y$ the rows are, for $E'$: $\partial/\partial(a_0,a_1,a_2)=(1,x,y)/W$, $\partial/\partial(c_1,c_2)=-(x,y)E'/W$; for $N'$ the same with $b$. Start values from the linear form $a_0+a_1x+a_2y-c_1xE'-c_2yE'=E'$. Four points fix it; no three on a line.
+For scans and photos of plans, not for control.
+
+**Example (derived).** I.8 data by affine: $a=(5000.01225,\,0.999892,\,-0.010011)$, $b=(7000.0115,\,0.010002,\,0.999898)$. Residuals ±0.25 mm in $E'$, ±7.5 mm in $N'$. $\Omega_A=225.25$, $\Omega_H=285.50$ mm²; $T=(60.25/2)/(225.25/2)=0.267$: the two extra parameters are not justified.
+
+**Sources.** [STU] 5.3.4–5.3.5 (affine). Projective partials derived here.
+
+## I.10 Three-dimensional Helmert transformation (7 parameters)
+
+$X'=t+(1+k)R(\omega)X$. For small angles, position vector form ($R$ turns the point), with $X$ reduced to the centroid:
+
+$$\text{rows for one point: }\begin{bmatrix}I_3&\begin{matrix}0&Z&-Y\\-Z&0&X\\Y&-X&0\end{matrix}&\begin{matrix}X\\Y\\Z\end{matrix}\end{bmatrix}\ \text{for }(t,\ \omega_X,\omega_Y,\omega_Z,\ k),\qquad l=X'-X$$
+
+The coordinate frame form has the opposite sign of $\omega$. **Large angles, closed form:** centred $\bar X,\bar X'$; $H=\sum p\,\bar X\bar X'^T=USV^T$; $R=V\mathrm{diag}(1,1,\det(VU^T))U^T$;
+$1+k=\mathrm{tr}(S\,\mathrm{diag}(1,1,\det(VU^T)))/\sum p|\bar X|^2$; $t=X'_c-(1+k)RX_c$. $r=3m_p-7$. In a small area shifts and rotations are almost inseparable unless reduced to the centroid.
+
+**Check (derived).** $\omega_Z=10^{-6}$, $X=(1000,0,0)$: $dX'=(0,\ 0.001,\ 0)$ m: the point turns from $X$ towards $Y$.
+
+**Sources.** The conventions are those of EPSG methods 1033 and 1032 (M2 document). The closed form is the known singular value solution; derived here, no open source read.
+
+## I.11 Site calibration (localisation)
+
+**Purpose.** Fits GNSS positions to local control, as vendor software does.
+
+1. GNSS positions are projected with a default or chosen projection to $(x,y)$ and ellipsoidal heights $h$.
+2. **Horizontal**: I.8 with 4 parameters, or 3 with the scale held.
+3. **Vertical**: with $\Delta_i=H_i-h_i$ (minus a geoid model if used), an inclined plane about the centroid: $\Delta=c_0+c_1\bar x+c_2\bar y$. Rows $[1\ \bar x\ \bar y]$, $r=m_p-3$. One height point: only $c_0$.
+4. Show the residuals, scale in ppm, the tilt in ppm and as mm per km, and leave-one-out residuals $v_i/r_i$.
+
+**Example (derived).** Five points at (±500, ±500) and the centre; $\Delta=31,\,52,\,78,\,49,\,60$ mm in the order (−,−), (+,−), (+,+), (−,+), centre. $c_0=54.0$ mm, $c_1=25$ ppm, $c_2=22$ ppm.
+$v=(-0.5,\,3.5,\,-0.5,\,3.5,\,-6.0)$ mm, $\hat\sigma_0=5.52$ mm. At (1500, 1500) the cofactor is 4.7: $\sigma=2.17\hat\sigma_0=12$ mm, against $0.45\hat\sigma_0$ in the centre.
+
+**Why it can hide errors.**
+- With 3 horizontal points $r=2$, with 3 heights $r=0$: the vertical residuals are zero whatever the heights are.
+- A wrong control point is taken up by scale, rotation and tilt. Compare the scale with the known combined factor: a difference over 10 to 20 ppm for control 1 km apart (10 to 20 mm) needs an explanation. Compare the tilt with the slope of the geoid model.
+- Small residuals say that two sets fit, not that either is right. It has no covariance of the control.
+- Outside the hull of the control errors grow as in H.6.
+
+A weighted network adjustment on a published projection with a geoid model (B.5, D.7) does the same work and shows the errors.
+
+**Sources.** The mathematics is I.8 and B.1. The description of vendor practice was not checked against a vendor manual: see "Not confirmed".
 
 ---
