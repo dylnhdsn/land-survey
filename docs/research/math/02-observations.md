@@ -742,7 +742,7 @@ With balanced sights both corrections vanish, provided $k$ is the same on both s
 
 $$R_f=-10^{-5}\,\gamma_K\Big(\frac{s}{2n\cdot50}\Big)^2\,\delta_T\,d\,W\quad\text{(mm, added)}$$
 
-$\gamma_K=70$, $s$ section length (m), $n$ set-ups, $\delta_T$ temperature at 2.5 m minus at 0.5 m (°C), $d$ section height difference in **half-centimetres**, $W$ = 0.5 cloudy, 1 half sunny, 1.5 full sun. With **observed** temperatures (1.3 m minus 0.3 m) at each set-up of sight length $S$ [NGS34 eq. 5; the formula itself is lost in the scan and is restated from eq. 4 without $W$]: $R_f=-10^{-5}\gamma_K(S/50)^2\delta_Td$.
+$\gamma_K=70$, $s$ section length (m), $n$ set-ups, $\delta_T$ temperature at 2.5 m minus at 0.5 m (°C), $d$ section height difference in **half-centimetres**, $W$ = 0.5 cloudy, 1 half sunny, 1.5 full sun. With **observed** temperatures (1.3 m minus 0.3 m) at each set-up of sight length $S$ [NGS34 eq. 5, lost in the scan, printed in this form in the HTML edition NGS34H]: $R_f=-10^{-5}\gamma_K(S/50)^2\delta_Td$.
 
 **Constants.** $R=6371$ km, $k=0.13$.
 
@@ -1403,39 +1403,73 @@ $$A_{true}=A_{mag}+\delta_m(t_1),\qquad A_{mag}(t_2)=A_{mag}(t_1)+\delta_m(t_1)-
 
 ## G.4 What precision to expect from old work
 
-**Purpose.** A priori values where nothing local is known.
+**Purpose.** A priori standard deviations for record lines of a known date, from the limits their instructions set and from measured retracements.
 
-**In/out.** In: method and era. Out: $\sigma_\beta$ (°), relative $\sigma_S/S$.
+**In/out.** In: date, instruction in force, length $S$ of the line (m or ch). Out: $\sigma_S$ along and $\sigma_\perp$ across the line (m), the size of a common scale error, whether the needle was allowed.
 
-**Published limits**, which are maximum closures, not standard deviations:
+**Symbols.** $T$ limit of an instruction, in links (1 lk = 0.201168 m, 8000 lk = 1 mile); $z=1.96$; $n$ number of lines; $\epsilon$ scale error common to one survey.
 
-| Rule | Limit in latitude or departure, each | As one ratio | Source |
+**What the instructions prescribed.** All limits are maxima, not standard deviations. "Section" is a closed figure of 4 miles; "N against S" is the difference between the lengths of the north and south boundary of one section.
+
+| Instruction | Direction | Length | Limits | Page |
+|---|---|---|---|---|
+| 1855 | compass or solar compass; needle allowed where uniform | chain of 33 ft, 50 links; compared with a standard daily | E–W section lines within 100 lk of 80 ch; N against S 100 lk; meanders in a section 150 lk; township line off by more than 3 ch 50 lk in 6 miles: retrace | [GLO55] "Method of subdividing", "Exteriors" |
+| 1881 | solar compass for base, meridian and township lines; needle allowed in subdividing, with 3 star observations a township | as 1855, but **chains set to 33.03 and 66.06 ft** to make up for sag at 20 lb | E–W lines within 80 lk of the township line; falling 80 lk; N against S 80 lk; meanders 150 lk; township line 3 ch | [GLO81] pp. 19–20, 39 |
+| 1890 | as 1881 | as 1881 (chain length not checked) | as 1881, but falling 50 lk; meanders ⅝ lk per chain, at most 150 lk | [GLO90] pp. 18, 40 |
+| 1894 | true meridian for all lines, no needle | | not read, see "Not confirmed" | [BLM30] section 40 |
+| 1902 | solar compass or transit always, no needle | steel chain or tape; two sets of chainmen, chained again if they differ in 40 ch by more than 8 lk (even ground) or 25 lk (mountains) | E–W lines within 50 lk of the township line; falling 50 lk; N against S 50 lk; meanders ⅝ lk per chain, at most 150 lk; township line 3 ch | [GLO02] sections 33, 121, 174–180, 291, pp. 21, 56, 66, 91 |
+| 1930 | true meridian | steel ribbon tapes of 2 to 8 ch | latitude and departure each 1/640 (12½ lk per mile), together 1/452; section 50 lk, range or tier 175 lk, township 300 lk | [BLM30] sections 17, 40, 234, pp. 222–223 |
+| 1947 | true meridian | steel tapes of 2, 5 or 8 ch | as 1930, and by class of land, below | [BLM47] section 234, pp. 236–239 |
+| 1973 | true meridian | steel tape, EDM | 1/1280 each (6¼ lk per mile), together 1/905; section 25 lk, range or tier 88 lk, township 150 lk | [BLM73] 3-124 |
+| 2009 | geodetic, GNSS | | 1/4000 each (2 lk per mile), together 1/2828; section 8 lk, range or tier 28 lk, township 48 lk | [BLM] p. 90 |
+
+The 1947 classes, as closure of a section in latitude and in departure, "to be attained by most of the survey / tolerance": E, extremely rough mountains, 25/50 lk; D, rough mountains, 16/25 lk; C, 8/16 lk; best class, valuable land, 2.0/4.0 lk per mile. The scan is poor; the link values of D were read as 10 and are given as 16 because only 16 fits the printed ratio 1/1414.
+
+Two figures that look like limits are not: 21′ and 50 lk per mile (1902 sections 250–253) decide whether an *old* boundary may be closed upon, and [GLO02] says that they are no tolerance for new work.
+
+**Formulas.**
+
+1. *Ratio.* A limit of $T$ in each component is $\sqrt2\,T$ in length: $1/905=\sqrt2/1280$.
+2. *From a closing limit to one line.* Four equal lines, each with an independent error $\sigma$ along and across. The latitude collects two length errors and two direction errors: $\sigma_{lat}=2\sigma$. If the limit is a 95 % bound,
+$$\sigma=\frac{T}{2z}\qquad(n\text{ lines of equal length: }\sigma=T/(z\sqrt n))$$
+3. *From "N against S".* The difference of two lengths: $\sigma_S=T/(z\sqrt2)$.
+4. *Another length.* $\sigma(S)=\sigma_{mile}\,S/S_{mile}$ if the error grows with the length, $\sigma_{mile}\sqrt{S/S_{mile}}$ if it is made of independent chain lengths. The first is the careful choice for a line longer than a mile.
+5. *Scale is separate.* A common $\epsilon$ (a long chain) cancels in every closure, so no closing limit bounds it. Add $\sigma_\epsilon S$, fully correlated in one survey, or better estimate it (G.5).
+6. *Partials.* $\partial\sigma/\partial T=1/(z\sqrt n)$. *Inverse:* $T=z\sqrt n\,\sigma$.
+7. *Rounding* to a step $u$: $\sigma_u=u/\sqrt{12}$ (quarter degree 0.0722°; 5 links 0.29 m; whole pole 1.45 m).
+
+| Limit | $\sigma$ for one mile | as a ratio | as a direction |
 |---|---|---|---|
-| BLM Manual 1973 | 1/1280 = 6¼ links per mile | 1/905 | [BLM73] 3-124 |
-| BLM Manual 2009 | 1/4000 = 2 links per mile | 1/2828 | [BLM] ch. 3 |
-| FGCS levelling, 1984 | D.6 | | |
+| 1855, N against S 100 lk | 36.1 lk = 7.26 m | 1/222 | |
+| 1881, 1890, N against S 80 lk | 28.9 lk = 5.81 m | 1/277 | |
+| 1902, N against S 50 lk | 18.0 lk = 3.63 m | 1/443 | |
+| 1881, falling 80 lk as a closing | 20.4 lk = 4.11 m | 1/392 | 8.8′ |
+| 1890 to 1947, 50 lk a section | 12.8 lk = 2.57 m | 1/627 | 5.5′ |
+| 1947 class C, 16 lk | 4.1 lk = 0.82 m | 1/1960 | 1.8′ |
+| 1973, 25 lk | 6.4 lk = 1.28 m | 1/1254 | 2.7′ |
+| 2009, 8 lk | 2.0 lk = 0.41 m | 1/3920 | 0.9′ |
 
-$1/905=\sqrt2/1280$ and $1/2828=\sqrt2/4000$.
+**Constants.** The tables. The step "95 % bound" is an assumption of this document; the instructions give no probability.
 
-**Planning values of this document** (general knowledge, **not sourced**, to be replaced by local evidence through G.5):
+**Accuracy and limits: what was measured.**
 
-| Method | Bearing | Distance |
+| Survey | Finding | Source |
 |---|---|---|
-| Compass and chain, colonial and frontier, before 1850 | 1° to 2° | 1/100 to 1/300 |
-| Compass and chain, GLO 1850 to 1890 | 0.5° to 1° | 1/300 to 1/800 |
-| Solar compass or transit and chain, 1890 to 1910 | 2′ to 5′ | 1/1000 |
-| Transit and steel tape, 1910 to 1960 | 20″ to 1′ | 1/3000 to 1/10000 |
-| Early EDM and theodolite, 1960 to 1985 | 3″ to 10″ | 5 mm + 5 ppm |
+| Freeman, 1855, Carrizo Plain, California | average chaining error below 1/950 a mile, 1.6 m, used by the authors as 1σ; largest deviation in mountains 2.2 m | [GRA94] |
+| Freeman 1855 against Gore 1893 | lines returned as 80.00 ch were 80.75, 81.00, 80.87 ch for Gore: common scale 0.9892, random part 0.16 % | [RUN02] |
+| Burt, 1830s, Wisconsin | mean error 14.42 ft, standard deviation 8.21 ft; the length of the lines is not stated | [HARV] |
 
-**Formulas.** From a limit $T$ taken as a 95 % bound: $\sigma=T/1.96$. *Rounding* to a step $u$: $\sigma_u=u/\sqrt{12}$ (quarter degree 0.0722°; 5 links 0.29 m; whole pole 1.45 m).
+So honest work was four to five times better at random than the 1855 limit implies (1.6 m against 7.26 m), while two honest surveys differ by 1 % in *scale*. A single record ratio cannot express both. No measured study of *bearings* was found; for the needle use G.3 and the evidence of G.5. Practitioners' remarks, not measurements: original chains mostly 4 to 8 inches too long [DEN]. For work after 1947 outside the public lands no sourced value is given here: use the maker's or the standard's figure for the instrument (A.5, B.5, G.1).
 
-**Constants.** The tables. **Accuracy and limits.** Fraud, stubbed lines and blunders are not in any table.
+Fraud, stubbed lines and blunders are in no table.
 
-**Numerical care.** None.
+**Numerical care.** Keep links and metres apart; a chain is 66 US survey feet = 20.1168402 m.
 
-**Example (derived).** Section of 4 miles, 1973 rule: limit $6437.4/1280=5.03$ m per component, $\sigma=2.57$ m if read as a 95 % bound.
+**Example (derived).** *1973, section of 4 miles.* Limit $6437.4/1280=5.03$ m = 25 lk; $\sigma=25/(2\cdot1.96)=6.38$ lk $=1.283$ m a mile line.
 
-**Sources.** In the table. The limits of the Manuals of 1855 to 1947 are said to be collected in R.W. Dahl, *Cadastral survey accuracy standards*, SaLIS 63(2), 2003, 87–106; it could not be opened: "Not confirmed".
+**Second route.** 400 000 simulated sections with $\sigma=1.283$ m along and across: 95.07 % close in latitude within 25 lk. *Published check:* 80.00 ch at 0.105 % and 0.16 % gives 1607.7 to 1611.0 m and 1606.8 to 1611.9 m; [RUN02] prints 1607.7 to 1611.1 and 1606.8 to 1612.0.
+
+**Sources.** In the tables.
 
 ## G.5 Weights for record bearings and distances
 
@@ -1462,7 +1496,25 @@ $$\Sigma_{EN}=\mathbf J\begin{bmatrix}\sigma_S^2&0\\0&\sigma_\perp^2\end{bmatrix
 **Example (derived).** Three recovered lines: record 40.00 ch at 0.25°, 39.80 at 90.50°, 79.60 at 180.25°; measured 805.920 m at 1.05°, 801.950 at 91.22°, 1603.900 at 181.10°. $1+\hat\epsilon=1.0016109$ (their chain was 0.16 link too long), $\hat\theta=+0.7900°$, residuals −0.050, +0.010, +0.020 m, $s_S=0.039$ m; rotations scatter by 0.066°.
 Course N 12°15′ E, 79.45 ch, $\delta=+8.2°$: $A=20.45°$, $S=1598.283$ m. $\sigma_S=1.599$ m ($r_S=1/1000$, half-link rounding), $\sigma_A=\sqrt{0.0722^2+0.5^2+0.25^2}=0.5637°$, $\sigma_\perp=15.723$ m. $(\Delta E,\Delta N)=(558.424,\ 1497.555)$ m, $\Sigma_{EN}=\begin{bmatrix}217.357&-80.096\\-80.096&32.425\end{bmatrix}$ m²: $\sigma_E=14.74$, $\sigma_N=5.69$ m. Weights: 0.39095 m⁻² and 10333 rad⁻².
 
-**Sources.** Propagation law, derived; [BLM] ch. 5 to 7 for the rank of evidence (searched, not read through).
+**Example (published data), scale of one record against another.** [RUN02]: Gore 1893 measured 80.75, 81.00 and 80.87 ch on lines that Freeman returned as 80.00 ch in 1855. The mean of the three ratios is 0.9892, as printed. Step 1 with Gore as the record gives $1+\hat\epsilon=0.9891996$, residuals $+0.122,-0.125,+0.003$ ch, $s_S=0.124$ ch = 0.15 % (printed: 0.16 %, from the largest single deviation).
+
+**Example (derived), two eras in one adjustment.** Corners $A$ and $B$ are found, $D=3230.000$ m apart; corner $P$ between them is lost. Record of 1855: $AP=80.00$, $PB=79.40$ ch. Record made under the Manual of 1902: $AP=80.25$ ch.
+
+- *1855, scale free.* The unknown scale turns the two distances into proportional measurement: $x_1=D\,S_1/(S_1+S_2)=1621.079$ m, with
+$$\sigma_{x_1}^2=\Big(\frac{DS_2}{(S_1+S_2)^2}\sigma_1\Big)^2+\Big(\frac{DS_1}{(S_1+S_2)^2}\sigma_2\Big)^2$$
+- *1902, one distance, its own scale unknown:* $x_2=1614.376$ m, $\sigma=3.640$ m (1/443, G.4).
+- $\hat x=(P_1x_1+P_2x_2)/(P_1+P_2)$, $P=1/\sigma^2$:
+
+| $\sigma$ of the 1855 lines | $\sigma_{x_1}$ | $P_1$ | $P_2$ | $\hat x$ | $\sigma_{\hat x}$ |
+|---|---|---|---|---|---|
+| from the limit, 1/222 | 5.150 m | 0.0377 | 0.0755 | 1616.610 m | 2.973 m |
+| as measured by [GRA94], 1.6 m a mile | 1.135 m | 0.7758 | 0.0755 | 1620.485 m | 1.084 m |
+
+The choice of the a priori value moves the corner by 3.9 m. Begin with the limit, then replace it by local evidence (step 1) or by a variance component for each record survey, `03-adjustment.md` E.4.
+
+**Second route.** Least squares with unknowns $x$ and the scale $k$ and rows $S_1=kx$, $S_2=k(D-x)$, $x_2=x$, iterated: 1616.6095 and 1620.4849 m, the same to 0.1 mm; $k=0.99275$ and $0.99276$.
+
+**Sources.** Propagation law, derived; [RUN02], [GRA94]; [BLM] ch. 5 to 7 for the rank of evidence (searched, not read through).
 
 ---
 
@@ -1610,6 +1662,16 @@ All read on **2026-12-24**.
 | [SBC] | County of Santa Barbara, *Montecito 2018 HPGN*, final report, appendix D, STAR\*NET listing, project option settings at the start of the listing. [PDF, 8 MB](http://surveyor.countyofsb.org/downloads/Montecito2018HPGN/FinalReport/06_APX_D-01-60_LST-files.pdf) | public record, no licence seen |
 | [ECKL] | M.C. Eckl, R.A. Snay, T. Soler, M.W. Cline, G.L. Mader, *Accuracy of GPS-derived relative positions as a function of interstation distance and observing-session duration*, Journal of Geodesy 75, 2001, 633–640; copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Accuracy.pdf) | copyright Springer, free to read at NGS |
 | [NGS34H] | The same text as [NGS34], HTML edition. [Page](https://geodesy.noaa.gov/PUBS_LIB/TMNOSNGS34.html) | US government work |
+| [GLO55] | General Land Office, *Instructions to the Surveyors General of public lands*, 1855, transcription. [PDF](https://www.az.blm.gov/surveys/Library/1855_Manual.pdf) | US government work |
+| [GLO81] | General Land Office, *Instructions of the Commissioner to the Surveyors General*, 1881. [PDF, 28 MB](https://www.az.blm.gov/surveys/Library/1881_Manual.pdf), read as page images | US government work |
+| [GLO90] | General Land Office, *Manual of surveying instructions*, 1890 (dated December 1889). [PDF](https://www.az.blm.gov/surveys/Library/1890_Manual.pdf) | US government work |
+| [GLO02] | General Land Office, *Manual of surveying instructions*, 1902. [PDF, 27 MB](https://www.az.blm.gov/surveys/Library/1902_Manual.pdf) | US government work |
+| [BLM30] | General Land Office, *Manual of instructions for the survey of the public lands*, 1930. [PDF, 30 MB](https://www.az.blm.gov/surveys/Library/1930%20Manual.pdf) | US government work |
+| [BLM47] | Bureau of Land Management, *Manual of instructions for the survey of the public lands*, 1947. [PDF, 33 MB](https://www.az.blm.gov/surveys/Library/1947-Manual_searchable.pdf) | US government work |
+| [GRA94] | L.B. Grant, A. Donnellan, *1855 and 1991 surveys of the San Andreas fault: implications for fault mechanics*, BSSA 84(2), 1994, 241–246. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/grant-donnellan-1994.pdf) | copyright, free to read |
+| [RUN02] | E.E. Runnerstrom, L.B. Grant, J R. Arrowsmith, D.D. Rhodes, E.M. Stone, *Displacement across the Cholame segment of the San Andreas fault between 1855 and 1893 from cadastral surveys*, BSSA 92(7), 2002, 2659–2669. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/runnerstrom-et-al-2002.pdf) | copyright, free to read |
+| [HARV] | E. Harvey, *An analysis of GLO surveys using GPS and GIS*, The American Surveyor, 2006. [Page](https://amerisurv.com/2006/04/30/an-analysis-of-glo-surveys-using-gps-and-gis/) | copyright, free to read |
+| [DEN] | M.E. Denny, *The accuracy of the original GLO surveys*, slides. [Page, a mirror](https://silo.tips/download/the-accuracy-of-the-original-glo-surveys-and-their-relationship-to-modern-survey) | copyright, free to read |
 
 # Not confirmed
 
@@ -1624,7 +1686,6 @@ All read on **2026-12-24**.
 | B.4 | The −34.4 mm of the Leica round prism; the group index 1.53 of BK7 |
 | B.5 | A worked example with cyclic terms |
 | C.2 | The planning values of $\sigma_k$ |
-| D.1 | Eq. 5 of [NGS34] is lost in the scan and restated from eq. 4 |
 | D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
 | D.7 | Remarks on digital levels: general knowledge |
 | E.2 | The printed default of the factor field in STAR\*NET and of "Sigma a priori (GNSS)" in Infinity, and whether the latter is squared. Tried: help desk pages, V6 manual and demo, Leica training text, web search |
@@ -1632,5 +1693,5 @@ All read on **2026-12-24**.
 | F.12 | Leick, *GPS satellite surveying*; Burkholder, *The 3-D global spatial data model*; JAG3D: not read |
 | G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
 | G.2 | The Texas vara |
-| G.4 | All values in the table by method and era. The closure limits of the Manuals of 1855 to 1947: the paper by Dahl could not be opened. The Manuals of 1902 and 1947 are free at the BLM Arizona library and were not read |
+| G.4 | The limits of the Manual of 1894: the free copy at BLM Arizona is a picture scan without text that could not be decoded here. The class table of 1947 is hard to read in the scan. No measured study of old *bearings* was found; Dahl (SaLIS 63(2), 2003) could not be opened. Reading a limit as a 95 % bound is an assumption |
 | H.1 | The table of typical values |
