@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The line of 50 km back",
+  "operation": "vincenty-inverse",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.3",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "from_latitude_degrees": 40,
+    "from_longitude_degrees": 0,
+    "to_latitude_degrees": 40.368370099707,
+    "to_longitude_degrees": 0.33766168628
+  },
+  "expected": {
+    "distance_m": 50000.0,
+    "azimuth_at_start_degrees": 35.0,
+    "azimuth_at_end_degrees": 35.2178766335
+  },
+  "tolerance": {
+    "distance_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_at_start_degrees": {
+      "absolute": 1.1e-10,
+      "why": "half a unit of the last printed digit, 5e-11, and 6e-11 because the input is rounded to 5e-13 degree, 0.06 micrometre on 50 km"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 1.1e-10,
+      "why": "half a unit of the last printed digit, 5e-11, and 6e-11 because the input is rounded to 5e-13 degree, 0.06 micrometre on 50 km"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Intersection by two bearings, ISG manual of 1976",
+  "operation": "intersect",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.3",
+    "example": "Example 2"
+  },
+  "kind": "published",
+  "source": "the ISG manual of 1976 quoted in [UNSW]",
+  "inputs": {
+    "first": {
+      "kind": "line",
+      "through": {
+        "east": 422145.515,
+        "north": 1817938.975
+      },
+      "azimuth": "237-14-21.6"
+    },
+    "second": {
+      "kind": "line",
+      "through": {
+        "east": 398112.145,
+        "north": 1828011.324
+      },
+      "azimuth": "165-53-42.8"
+    }
+  },
+  "expected": {
+    "count": 1,
+    "east_1": 403635.851,
+    "north_1": 1806028.287
+  },
+  "tolerance": {
+    "count": {
+      "why": "text or whole number: exact"
+    },
+    "east_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

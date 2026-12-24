@@ -1,0 +1,63 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Parallel of a polyline with a mitred corner",
+  "operation": "offset-polyline",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.7",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "vertices": [
+      {
+        "east": 0,
+        "north": 0
+      },
+      {
+        "east": 100,
+        "north": 0
+      },
+      {
+        "east": 150,
+        "north": 80
+      }
+    ],
+    "width": 10
+  },
+  "expected": {
+    "east_0": 0.0,
+    "north_0": -10.0,
+    "east_1": 105.542476,
+    "north_1": -10.0,
+    "east_2": 158.479983,
+    "north_2": 74.700011
+  },
+  "tolerance": {
+    "east_0": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_0": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

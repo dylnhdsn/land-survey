@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Earth-centred coordinates of a station in Colorado",
+  "operation": "ecef-from-geodetic",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "longitude_degrees": -105,
+    "height_m": 1650
+  },
+  "expected": {
+    "x_m": -1266653.0494,
+    "y_m": -4727213.53591,
+    "z_m": 4079046.17165
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

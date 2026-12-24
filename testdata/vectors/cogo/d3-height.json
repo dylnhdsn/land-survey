@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area at sea level to 6000 ft",
+  "operation": "grid-to-ground",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] 2-24, p. 32",
+  "inputs": {
+    "area": 639.6325,
+    "factor": 0.9997130833970925
+  },
+  "expected": {
+    "ground": 639.9997
+  },
+  "tolerance": {
+    "ground": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The Manual prints 640.0000; it does not print its radius of the Earth."
+}

@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Resection from three directions",
+  "operation": "resection",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.8",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[TOT], Algorithm 1",
+  "inputs": {
+    "targets": [
+      {
+        "east": 1000,
+        "north": 2000,
+        "direction": "260-57-49.52352"
+      },
+      {
+        "east": 1400,
+        "north": 2600,
+        "direction": "313-39-35.30971"
+      },
+      {
+        "east": 2200,
+        "north": 2100,
+        "direction": "20-15-18.42733"
+      }
+    ]
+  },
+  "expected": {
+    "east": 1500.0,
+    "north": 1700.0,
+    "orientation_degrees": 40.0
+  },
+  "tolerance": {
+    "east": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "orientation_degrees": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

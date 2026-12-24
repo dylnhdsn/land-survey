@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Intersection by two distances",
+  "operation": "intersect",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.5",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[UNSW] chapter 2",
+  "inputs": {
+    "first": {
+      "kind": "circle",
+      "centre": {
+        "east": 1859.75,
+        "north": 3722.63
+      },
+      "radius": 1537.75
+    },
+    "second": {
+      "kind": "circle",
+      "centre": {
+        "east": 1078.37,
+        "north": 2405.38
+      },
+      "radius": 2487.56
+    }
+  },
+  "expected": {
+    "count": 2,
+    "east_1": 850.038,
+    "north_1": 4882.439,
+    "east_2": 3361.66,
+    "north_2": 3392.568
+  },
+  "tolerance": {
+    "count": {
+      "why": "text or whole number: exact"
+    },
+    "east_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The first point lies to the right of the line between the centres."
+}

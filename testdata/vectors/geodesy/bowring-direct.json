@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The line of 50 km by Bowring",
+  "operation": "bowring-direct",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 35,
+    "distance_m": 50000
+  },
+  "expected": {
+    "to_latitude_degrees": 40.3683701
+  },
+  "tolerance": {
+    "to_latitude_degrees": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

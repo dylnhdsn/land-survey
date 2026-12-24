@@ -1,7 +1,9 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
 mod adjust;
+mod cogo;
 mod convert;
+mod geodesy;
 mod gnss_files;
 mod request;
 
@@ -27,7 +29,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 12] = [
+const COMMANDS: [Command; 33] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -69,6 +71,153 @@ const COMMANDS: [Command; 12] = [
         changes: "nothing",
         fields: adjust::line_fit_fields,
         run: adjust::line_fit,
+    },
+    Command {
+        name: "ellipsoid show",
+        does: "Shows the constants of an ellipsoid and its radii of curvature.",
+        changes: "nothing",
+        fields: geodesy::ellipsoid_fields,
+        run: geodesy::ellipsoid_show,
+    },
+    Command {
+        name: "latitude convert",
+        does: "Converts between geodetic and auxiliary latitudes.",
+        changes: "nothing",
+        fields: geodesy::latitude_fields,
+        run: geodesy::latitude_convert,
+    },
+    Command {
+        name: "ecef from-geodetic",
+        does: "Computes Earth-centred coordinates from latitude, longitude and ellipsoidal height.",
+        changes: "nothing",
+        fields: geodesy::from_geodetic_fields,
+        run: geodesy::ecef_from_geodetic,
+    },
+    Command {
+        name: "ecef to-geodetic",
+        does: "Computes latitude, longitude and ellipsoidal height from Earth-centred coordinates.",
+        changes: "nothing",
+        fields: geodesy::to_geodetic_fields,
+        run: geodesy::ecef_to_geodetic,
+    },
+    Command {
+        name: "horizon observe",
+        does: "Computes east, north, up, slope distance, azimuth and zenith angle from one station to another.",
+        changes: "nothing",
+        fields: geodesy::horizon_fields,
+        run: geodesy::horizon_observe,
+    },
+    Command {
+        name: "geodesic direct",
+        does: "Computes the end of a geodesic from its start, azimuth and length.",
+        changes: "nothing",
+        fields: geodesy::direct_fields,
+        run: geodesy::geodesic_direct,
+    },
+    Command {
+        name: "geodesic inverse",
+        does: "Computes length and azimuths of the geodesic between two places.",
+        changes: "nothing",
+        fields: geodesy::inverse_fields,
+        run: geodesy::geodesic_inverse,
+    },
+    Command {
+        name: "geodesic area",
+        does: "Computes area and perimeter of a polygon with geodesic edges.",
+        changes: "nothing",
+        fields: geodesy::area_fields,
+        run: geodesy::geodesic_area,
+    },
+    Command {
+        name: "rhumb direct",
+        does: "Computes the end of a line of constant azimuth.",
+        changes: "nothing",
+        fields: geodesy::rhumb_direct_fields,
+        run: geodesy::rhumb_direct,
+    },
+    Command {
+        name: "rhumb inverse",
+        does: "Computes length and azimuth of the line of constant azimuth between two places.",
+        changes: "nothing",
+        fields: geodesy::curve_fields,
+        run: geodesy::rhumb_inverse,
+    },
+    Command {
+        name: "great-ellipse inverse",
+        does: "Computes length and azimuths of the great ellipse between two places.",
+        changes: "nothing",
+        fields: geodesy::curve_fields,
+        run: geodesy::great_ellipse_inverse,
+    },
+    Command {
+        name: "azimuth convert",
+        does: "Converts an azimuth between geodetic, grid and magnetic north.",
+        changes: "nothing",
+        fields: geodesy::azimuth_fields,
+        run: geodesy::azimuth_convert,
+    },
+    Command {
+        name: "point inverse",
+        does: "Computes distance and direction from one point to another.",
+        changes: "nothing",
+        fields: cogo::inverse_fields,
+        run: cogo::inverse,
+    },
+    Command {
+        name: "point forward",
+        does: "Computes the point at a direction and distance from a point.",
+        changes: "nothing",
+        fields: cogo::forward_fields,
+        run: cogo::forward,
+    },
+    Command {
+        name: "point fit-line",
+        does: "Fits a line to coordinates of points by least squares.",
+        changes: "nothing",
+        fields: cogo::fit_line_fields,
+        run: cogo::fit_line,
+    },
+    Command {
+        name: "point fit-circle",
+        does: "Fits a circle to coordinates of points by least squares.",
+        changes: "nothing",
+        fields: cogo::fit_circle_fields,
+        run: cogo::fit_circle,
+    },
+    Command {
+        name: "element intersect",
+        does: "Finds all intersections of two lines, segments, circles or curves.",
+        changes: "nothing",
+        fields: cogo::intersect_fields,
+        run: cogo::intersect_command,
+    },
+    Command {
+        name: "curve solve",
+        does: "Computes all elements of a circular curve from two of them.",
+        changes: "nothing",
+        fields: cogo::solve_curve_fields,
+        run: cogo::solve_curve,
+    },
+    Command {
+        name: "figure closure",
+        does: "Computes misclosure, corners and area of a figure from its courses.",
+        changes: "nothing",
+        fields: cogo::close_figure_fields,
+        run: cogo::close_figure,
+    },
+    Command {
+        name: "figure cut",
+        does: "Finds the lines that cut a given area from a figure.",
+        changes: "nothing",
+        fields: cogo::cut_area_fields,
+        run: cogo::cut_area,
+    },
+    Command {
+        name: "station resection",
+        does: "Computes a station from directions to three known points.",
+        changes: "nothing",
+        fields: cogo::resection_fields,
+        run: cogo::resection_command,
     },
     Command {
         name: "gnss-file summary",

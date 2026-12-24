@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reverse curve with one radius",
+  "operation": "reverse",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.8",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "start": {
+      "east": 0,
+      "north": 0
+    },
+    "start_tangent": "0-00-00",
+    "end": {
+      "east": 200,
+      "north": 500
+    },
+    "end_tangent": "20-00-00",
+    "turn": "right"
+  },
+  "expected": {
+    "first_radius": 576.142,
+    "second_radius": 576.142,
+    "junction_east": 117.372807,
+    "junction_north": 348.526085,
+    "first_angle_degrees": 37.223868,
+    "second_angle_degrees": 17.223868
+  },
+  "tolerance": {
+    "first_radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "junction_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "junction_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_angle_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_angle_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
