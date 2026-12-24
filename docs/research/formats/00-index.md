@@ -94,7 +94,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Carlson .crd/.cgc, TDS .cr5 | [1](01-total-station-and-field-jobs.md) | Carlson, TDS | binary | unpublished | no | no | no | none | 0 | closed: export ASCII points |
 | SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 1 printed | partly specified |
 | Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 4 | specified here |
-| Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 0 | partly specified |
+| Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 1 | partly specified |
 | Stonex, CHC, South, ComNav, GeoMax | [1](01-total-station-and-field-jobs.md) | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
 | Emlid Flow CSV | [1](01-total-station-and-field-jobs.md) | Emlid | text | header public | no | RMS | name | any CSV | 1 header | partly specified |
 | Leica level GSI | [1](01-total-station-and-field-jobs.md) | Leica | text | public | yes | repeats | no | Total Open Station (GPL) | 1 printed | specified here |
@@ -104,7 +104,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Sokkia SDL | [1](01-total-station-and-field-jobs.md) | Sokkia | text | not found | yes | no | no | none | 0 | partly specified |
 | STAR*NET .dat, .gps | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public summary | yes | yes | project file | none confirmed | printed | specified here |
 | STAR*NET .lst | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | none | no | yes | yes | none | 0 | partly specified; use .dat |
-| GNU Gama XML | [1](01-total-station-and-field-jobs.md) | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | in its source | specified here |
+| GNU Gama XML | [1](01-total-station-and-field-jobs.md) | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | 3, more in its source | specified here |
 | DynAdjust DynaML | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
 | DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
@@ -112,7 +112,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
-| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | link dead | yes | GNSS only | no | kof-parser (licence not checked) | 0 | partly specified |
+| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | link dead | yes | GNSS only | no | kof-parser (MIT) | 3 | partly specified |
 | AASHTO SDMS | [1](01-total-station-and-field-jobs.md) | AASHTO | text | sold | yes | no | partly | none | 0 | partly specified |
 | Plain ASCII points (PNEZD) | [1](01-total-station-and-field-jobs.md) | none | text | none exists | no | no | no | any | printed | specified here |
 | Field codes and linework | [1](01-total-station-and-field-jobs.md) | various | text | public help | - | - | - | none | printed | specified here |
