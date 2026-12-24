@@ -32,6 +32,10 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | B.8 Rhumb line, great ellipse | done; the great ellipse has no direct problem, as in the entry | `other_curves::*` | `b8_*` |
 | G.3 Norths | done; convergence, t − T and declination are inputs | `norths::*`, `Deflection::to_geodetic` | `norths::tests` |
 
+## Commands
+
+`ellipsoid show`, `latitude convert`, `ecef from-geodetic`, `ecef to-geodetic`, `horizon observe`, `geodesic direct`, `geodesic inverse`, `geodesic area`, `rhumb direct`, `rhumb inverse`, `great-ellipse inverse`, `azimuth convert`. They are in `crates/cli/src/geodesy.rs`; their rules are in `docs/dev/CLI.md`.
+
 ## The published test set
 
 `published_test_set` compares with 10000 lines of Karney's test set (doi 10.5281/zenodo.32156, CC0). The file is not in the repository and the test does not fetch it. It is looked for as `geodtest/GeodTest-short.dat` in the samples folder (`docs/dev/SAMPLES.md`); when it is absent the test prints `SKIPPED` and compares nothing.

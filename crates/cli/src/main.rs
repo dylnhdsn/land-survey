@@ -1,6 +1,7 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
 mod convert;
+mod geodesy;
 mod request;
 
 use landsurvey_core::LeapSecondTable;
@@ -25,7 +26,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 3] = [
+const COMMANDS: [Command; 15] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -46,6 +47,90 @@ const COMMANDS: [Command; 3] = [
         changes: "nothing",
         fields: convert::fields,
         run: convert::run,
+    },
+    Command {
+        name: "ellipsoid show",
+        does: "Shows the constants of an ellipsoid and its radii of curvature.",
+        changes: "nothing",
+        fields: geodesy::ellipsoid_fields,
+        run: geodesy::ellipsoid_show,
+    },
+    Command {
+        name: "latitude convert",
+        does: "Converts between geodetic and auxiliary latitudes.",
+        changes: "nothing",
+        fields: geodesy::latitude_fields,
+        run: geodesy::latitude_convert,
+    },
+    Command {
+        name: "ecef from-geodetic",
+        does: "Computes Earth-centred coordinates from latitude, longitude and ellipsoidal height.",
+        changes: "nothing",
+        fields: geodesy::from_geodetic_fields,
+        run: geodesy::ecef_from_geodetic,
+    },
+    Command {
+        name: "ecef to-geodetic",
+        does: "Computes latitude, longitude and ellipsoidal height from Earth-centred coordinates.",
+        changes: "nothing",
+        fields: geodesy::to_geodetic_fields,
+        run: geodesy::ecef_to_geodetic,
+    },
+    Command {
+        name: "horizon observe",
+        does: "Computes east, north, up, slope distance, azimuth and zenith angle from one station to another.",
+        changes: "nothing",
+        fields: geodesy::horizon_fields,
+        run: geodesy::horizon_observe,
+    },
+    Command {
+        name: "geodesic direct",
+        does: "Computes the end of a geodesic from its start, azimuth and length.",
+        changes: "nothing",
+        fields: geodesy::direct_fields,
+        run: geodesy::geodesic_direct,
+    },
+    Command {
+        name: "geodesic inverse",
+        does: "Computes length and azimuths of the geodesic between two places.",
+        changes: "nothing",
+        fields: geodesy::inverse_fields,
+        run: geodesy::geodesic_inverse,
+    },
+    Command {
+        name: "geodesic area",
+        does: "Computes area and perimeter of a polygon with geodesic edges.",
+        changes: "nothing",
+        fields: geodesy::area_fields,
+        run: geodesy::geodesic_area,
+    },
+    Command {
+        name: "rhumb direct",
+        does: "Computes the end of a line of constant azimuth.",
+        changes: "nothing",
+        fields: geodesy::rhumb_direct_fields,
+        run: geodesy::rhumb_direct,
+    },
+    Command {
+        name: "rhumb inverse",
+        does: "Computes length and azimuth of the line of constant azimuth between two places.",
+        changes: "nothing",
+        fields: geodesy::curve_fields,
+        run: geodesy::rhumb_inverse,
+    },
+    Command {
+        name: "great-ellipse inverse",
+        does: "Computes length and azimuths of the great ellipse between two places.",
+        changes: "nothing",
+        fields: geodesy::curve_fields,
+        run: geodesy::great_ellipse_inverse,
+    },
+    Command {
+        name: "azimuth convert",
+        does: "Converts an azimuth between geodetic, grid and magnetic north.",
+        changes: "nothing",
+        fields: geodesy::azimuth_fields,
+        run: geodesy::azimuth_convert,
     },
 ];
 

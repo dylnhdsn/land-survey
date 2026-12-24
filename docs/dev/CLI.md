@@ -57,6 +57,18 @@ Errors of the command line itself, beside those of the libraries:
 | `version` | name and version of the program, source and expiry of its leap second table | nothing |
 | `help` | all commands with their fields and allowed values, as JSON | nothing |
 | `convert` | converts one angle, length or epoch | nothing |
+| `ellipsoid show` | shows the constants of an ellipsoid and its radii of curvature | nothing |
+| `latitude convert` | converts between geodetic and auxiliary latitudes | nothing |
+| `ecef from-geodetic` | computes Earth-centred coordinates from latitude, longitude and ellipsoidal height | nothing |
+| `ecef to-geodetic` | computes latitude, longitude and ellipsoidal height from Earth-centred coordinates | nothing |
+| `horizon observe` | computes east, north, up, slope distance, azimuth and zenith angle from one station to another | nothing |
+| `geodesic direct` | computes the end of a geodesic from its start, azimuth and length | nothing |
+| `geodesic inverse` | computes length and azimuths of the geodesic between two places | nothing |
+| `geodesic area` | computes area and perimeter of a polygon with geodesic edges | nothing |
+| `rhumb direct` | computes the end of a line of constant azimuth | nothing |
+| `rhumb inverse` | computes length and azimuth of the line of constant azimuth between two places | nothing |
+| `great-ellipse inverse` | computes length and azimuths of the great ellipse between two places | nothing |
+| `azimuth convert` | converts an azimuth between geodetic, grid and magnetic north | nothing |
 
 ### convert
 
@@ -65,6 +77,21 @@ Errors of the command line itself, beside those of the libraries:
 | `length` | `value`, `from`, `to`: names of units such as `metre`, `foot-us-survey`, `vara-texas-international` |
 | `angle` | `value`, `from`, `to`: `radian`, `degree`, `gon`, `mil-6400`, `arc-second`, `milliarc-second`, `dms`, `packed-dms`, `bearing`. `decimals`: digits after the second in `dms`, `packed-dms` and `bearing`, 0 to 9, default 4. `direction`: needed when one side is a bearing; zero and sense of the other side: `north-clockwise`, `south-clockwise`, `north-anticlockwise`, `east-anticlockwise` |
 | `epoch` | `value`, `from`, `to`: `UTC`, `TAI`, `TT`, `GPS`, `Galileo`, `BeiDou`, `QZSS`, `NavIC`, `GLONASS`. The value is `2026-12-24T12:00:00`, or `week:second` such as `2450:388818` for a scale that counts weeks |
+
+### Geodesy commands
+
+`landsurvey help` lists the fields of each. For all of them:
+
+- **Angles are decimal degrees**, and the field names say so. `convert` makes them from other forms. North and east are positive.
+- **The ellipsoid has no default.** Give `ellipsoid` with a name, or `semi_major_axis_m` and `inverse_flattening`. The frame is not asked for: these commands stay inside one frame, and its name changes no number.
+- **Heights are above the ellipsoid**, not elevations.
+- `geodesic direct` and `geodesic inverse` use Karney's method. `method` chooses another one, for comparison with old work.
+- `azimuths` is `null` when both places are the same.
+
+```
+landsurvey geodesic inverse --ellipsoid "GRS 80" --from-latitude-degrees 40 --from-longitude-degrees -105 --to-latitude-degrees 40.01 --to-longitude-degrees -104.99
+landsurvey geodesic area --json '{"ellipsoid": "GRS 80", "points": [{"latitude_degrees": 40, "longitude_degrees": -105}, {"latitude_degrees": 40, "longitude_degrees": -104.99}, {"latitude_degrees": 40.01, "longitude_degrees": -104.99}]}'
+```
 
 ## Adding a command
 
