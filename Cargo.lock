@@ -347,6 +347,7 @@ dependencies = [
  "landsurvey-gnss",
  "landsurvey-imaging",
  "landsurvey-observations",
+ "serde",
  "serde_json",
 ]
 

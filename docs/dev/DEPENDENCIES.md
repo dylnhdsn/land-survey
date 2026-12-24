@@ -7,7 +7,7 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 | Crate | Version | Licence | Used by | Why |
 |---|---|---|---|---|
 | `faer` | 0.24.4 | MIT, see below | `adjust`; allowed in the other math crates | linear algebra, dense and sparse |
-| `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit` | checks the fields of a test vector while reading it |
+| `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
 | `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, tests of `adjust` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit |
 
 `core` has none.
