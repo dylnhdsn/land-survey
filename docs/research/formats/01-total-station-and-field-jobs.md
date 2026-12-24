@@ -258,7 +258,9 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **6. Lawful way in, best first:** (a) from Captivate or Infinity, HeXML/LandXML with observations; (b) GSI-16 with words 21, 22, 31, 51, 87, 88 (raw circle readings, slope distance, ppm and prism constant, heights); (c) RINEX for raw GNSS. Menu names differ by version and were not looked up.
 
-**7-8.** No open DBX reader found; no public DBX sample looked for. **9.** Links above.
+**IDEX** (*Independent Data Exchange Format*), point by point: 1, versions: not found. 2: no public layout found (searched 2026-12-24); [FME's page](https://docs.safe.com/fme/2018.1/html/FME_Desktop_Documentation/FME_ReadersWriters/idex/idex.htm) names only the parts DATABASE, CODES, ATTRIBUTES and THEMINFO and assumes the reader knows the format. 3 to 6: **unknown** without a layout. 7: FME (commercial); no open reader found. 8: no sample found. Way in: GSI-16 or HeXML.
+
+**7-8.** No open DBX reader found; no public DBX sample looked for, since the layout is closed. **9.** Links above.
 
 ## Topcon GTS-7 and GTS-7+ raw
 
@@ -353,6 +355,8 @@ _+1_ ?+00003448m0781803+0910223d+00003376***+00+00000_*TREE_,1.60000
 
 Slope distance and angles are raw; horizontal and vertical distance reduced. Real excerpt (GTS-229, frame removed): `_+1_ ?+00043575m0970930+1317260g+00043530t**+00+00111_*_,1.500`: point 1, slope 43.575 m, zenith 97.0930 gon, circle 131.7260 gon, horizontal 43.530 m (= 43.575 × sin 97.0930 gon), no code, target 1.500. The last group changes from shot to shot between 99 and 111, so it is not a ppm setting.
 
+Missing: 1, versions and extension: not named in the Topcon Link manual. 2, terms and full layout: only in the GTS-6 interface manual, not found in public. 3, units: only the marks `m`, `d`, `g` inside the readings; foot marks **unknown**; no coordinate system.
+
 **5.** Other lead characters exist and are unknown here. **6.** As GTS-7. **7.** None confirmed. **8.** `topcon_gts_229` of Total Open Station, see [tests](#tests-on-real-files). **Better way:** export GTS-7 or LandXML from Topcon Link or MAGNET. **9.** As above.
 
 ## Topcon TopSURV .tsj, MAGNET .mjf, Topcon XML
@@ -360,6 +364,8 @@ Slope distance and angles are raw; horizontal and vertical distance reduced. Rea
 **Verdict:** `.tsj` closed: use export GTS-7 or LandXML. `.mjf` partly specified. Topcon XML partly specified.
 
 **1.** `.tsj` TopSURV job; `.mjf` MAGNET Field job; Topcon XML from Topcon Link/TopSURV. **2.** No published layout for the two job files. An open project shows that [an `.mjf` file is a SQLite 3 database](https://github.com/pas-by/mjf2gsi8/blob/master/gtTsRaw.java) (read 2026-12-24; made with a GT-1000), so its tables can be listed with any SQLite tool; the schema is unpublished and may change. Tables used by that project: `tblTsOccups` (keyTsOccupations, fkeySoPoint, InstrumentHt), `tblSoPoints` (keySoPoint, Name), `tblTsShots` (fkeyTsOccupations, fkeyTargetStation, HAngle, VAngle, SDistance, TargetAntHeight), `tblCodesToPts`, `tblCodeDefs`. Angles are not sexagesimal (the project converts them); it **adds the prism constant itself**, so SDistance seems to be without it. Units and other tables: **unknown**. `.tsj` layout **unknown**.
+
+**3.** `.mjf`: SQLite, units and coordinate system **unknown** (schema unpublished). `.tsj`: **unknown**. Topcon XML: XML 1.0 text, units named by its two indicators, no coordinate system.
 
 **4. Topcon XML** (sample on pp. C-9 to C-11 of the Topcon Link manual): root `data`; `Point` {PointNumber, Code, Northing, Easting, Height}; `Project` {JobName, DistanceUnitIndicator (`Feet`), AngleUnitIndicator (`DMS`), GridFactor, Scale, Elevation}; `Station` {StationPoint, StationCode, InstrumentHeight, `Observation`*, `BacksightPoint`}. `Observation` {AngleUnitIndicator, DistanceUnitIndicator, PointNumber, Code1, ObsType (`Backsight`, `Shotsight`), PrismHeight, HorizontalAngle, SlopeDistance, HorizontalDistance, VerticalAngle, VerticalDistance, and for some points Northing, Easting, Height}. `BacksightPoint` {PointNumber, BacksightBearing, Code1, BacksightAngle, coordinates}. Angles packed `DDD.MMSSs`. HorizontalAngle, VerticalAngle and SlopeDistance are raw, the other distances reduced. `Feet` is the **international foot** in the sample (4.902 m in the GTS-7 print of the same shot is 16.08268 ft). Other values of the two unit indicators are **unknown**. HorizontalAngle may be negative. VerticalDistance is slope distance × cos(zenith angle), without the two heights. A point may have no coordinates. The manual is read from a copy on a USDA server, not from Topcon. No schema was found, so other elements may exist.
 
@@ -724,6 +730,8 @@ Excerpt (STAR*DNA manual):
 
 New line. Backsight on 101: distance 172.640 ft, staff 4.574 ft. Foresight on 1: 172.110 ft, staff 5.532 ft; height 7.564 ft. Check: 4.574 - 5.532 = -0.958, so point 101 is at 8.522, which is the height the same manual gives for 101. Recomputing all printed runs of the manual: 13 foresight heights agree within 0.001; three others stand in excerpts that the manual shows with lines edited or renumbered and do not agree.
 
+Missing of the nine points (points 5 to 8: see "Common points" at the end of this family): 1, versions: the word list names the instruments, no source gives versions of the layout. 3, coordinate system: none, heights only; the height datum is never in the file.
+
 ### Trimble/Zeiss DiNi: M5 and REC-500
 
 **Verdict:** M5 (= "Rec E") and Rec 500 specified here
@@ -791,6 +799,8 @@ For M5|Adr 00008|PI1                1100CONTR   |X          21.259 m   |Y       
 
 Rec 500: address 7, point 508, code 0863, X 77.688, Y -91.484, Z 156.261, unit not told. M5: address 8, point 1100, text `CONTR`, X 21.259 m, Y 59.620 m, Z 11.256 m. In the Zeiss convention **X is north, Y is east**; ask, since the instrument can be set otherwise.
 
+Missing of the nine points (5 to 8: "Common points"): 2, terms: the guide states none for readers. 3, coordinate system: none, heights only.
+
 ### Topcon DL
 
 **Verdict:** partly specified (no maker's specification; two sources that agree)
@@ -829,9 +839,20 @@ i,18,252775,47023,820545,,,1,468,0909
 
 Code `18`: unit `8`. Start on 468 at **10.00200 m**. Backsight 0.73120 m, distance 45.305 m, instrument height 10.73320 (= 10.00200 + 0.73120). Foresight on 1: 2.52775 m, distance 47.023 m, height 8.20545 (= 10.73320 - 2.52775). STAR*TopDL converts the same file to 468 = 10.0020 m and to a first difference of -6.97015 m over 414 m, which proves the scale. All 38 lines of the example recompute within one unit, except the height in `k`.
 
+Missing of the nine points (5 to 8: "Common points"): 1, versions: neither source names instrument versions (JAG3D says DL-100). 2: no maker's specification found (searched 2026-12-24), so no terms. 3, coordinate system: none, heights only. 8: STAR*TopDL prints the only sample.
+
 ### Sokkia SDL
 
-**Verdict:** partly specified. SDR33 has level records 60 to 65 (see that entry); whether an SDL writes them or CSV is **unknown**. No public description was found with one search.
+**Verdict:** partly specified
+
+The instrument sends a job as `CSV` or `SDR2X` (Sokkia's [SDL Tool workflow](http://www.geotrade.bg/uploads/downloads/5/SDL%20Tool%20Workflow-BV.pdf), a copy on a dealer's site; made for SDL30; read 2026-12-24); CSV may be framed by STX and ETX. The layout is in Sokkia's *Output Formats and Command Explanations (SDL Edition)*, which was not found in public (searched twice 2026-12-24). For SDR2X the level records 60 to 65 of the [SDR entry](#sokkia-sdr20--sdr2x-and-sdr33) are to be expected: **not confirmed on a file**. The CSV as described by an [open project](https://github.com/Mjankor/SokkiaSDLProcessor) for an SDL50 (no licence stated; its data file was not fetched; read 2026-12-24):
+
+```text
+SDL50,3310,002050,ANG020420,0,95,,,
+0001,0001,1,1,1,23.60,1.5111,100.0000,
+```
+
+First line: instrument type, then fields of **unknown** meaning; the fourth looks like the job name. Then one line per sight: index 0001, point 0001, two **unknown** fields, kind (1 backsight, 2 forward sight), distance 23.60, staff reading 1.5111 (both **raw**), height 100.0000 (reduced; 100 is the instrument's own assumed start). A forward sight before a backsight is a foresight, one before another forward sight an intermediate sight. The unit is not named: **unknown**, ask.
 
 **Common points 5 to 8.** Lost: staff calibration, collimation (two-peg) values, staff temperature, whether curvature is corrected (only Leica marks it). Mapping: level observation (back, fore, distance, repeats, standard deviation), height → computed value; code → point code. Open readers: Total Open Station for GSI words. Samples: the three MicroSurvey manuals above, shown in print; no licensed sample file confirmed.
 
@@ -1294,6 +1315,8 @@ At 5010, backsight MACK, to BENTLY: angle right 7°29'13" ± 1.7", zenith 90°27
 | JAG3D | open source (GPL-3.0) Java program. It reads plain text files, **one file for each kind of observation** (levelling, direction, horizontal distance, slope distance, zenith angle, GNSS 1D, 2D, 3D) and for points; `#` starts a comment; lines that do not parse are dropped without a message. Fields split at blanks, decimal point; units are those set in the program. Terrestrial line: `from to value`, `from to value s`, `from to ih th value` or `from to ih th value s`; **`s` below 1 is the standard deviation, 1 or more is the distance used for weighting**. 3D GNSS vector: `from to dY dX dZ [σ…]`; 3D point: `name Y X Z [σ…]` (also split at `;`): **Y (east) before X (north)**. One σ serves all axes, two are plane and height, three are given one by one. No covariance. Sources: [readers](https://github.com/applied-geodesy/jag3d/tree/master/JAG3D/src/org/applied_geodesy/jag3d/ui/io/reader) and [rows](https://github.com/applied-geodesy/jag3d/tree/master/JAG3D/src/org/applied_geodesy/jag3d/ui/table/row) (read 2026-12-24; the 1D and 2D forms and the units were not followed further). It also has readers for GSI, M5, GKA, Z, DL-100, HeXML and JobXML: useful witnesses | GNU Gama, STAR*NET `.dat` |
 | ADJUST output, STAR*NET `.lst` | reports for people | the input files |
 
+Missing of the nine points for JAG3D: 1, versions: the row layouts were read from the present code, older ones not compared. 2: no document; the code is the specification (GPL-3.0: do not copy it, the layout may be read). 3: UTF-8 is not confirmed; units and coordinate system are settings of the program, never in the file. 5: point codes, faces, instrument data and covariances have no field. 6: line → observation with σ; point → coordinate; a value of `s` of 1 or more → distance for weighting, not σ. 7: JAG3D itself. 8: no licensed sample file looked for: the files are made by the user. 9: links in the table. ADJUST and `.lst` are reports: no point applies.
+
 ## Autodesk field book (FBK)
 
 **Verdict:** specified here (observation and point commands)
@@ -1364,6 +1387,8 @@ Real excerpt (`BSG-08-11-19.are`, written one label per line, joined here):
 ```
 
 Station 1000 at N 498.875, E 490.567, elevation -0.229, instrument height 1.650. Backsight point 1, circle 92.4461 gon, which equals the azimuth to N 500, E 500. Point 3, code `FIX`, target height 0: circle 107.1313 gon, zenith 100.5089 gon, slope distance 9.111 m. From these N 497.857, E 499.622 and elevation -0.229 + 1.650 - 0.073 = 1.348. The file has no `23`: the units follow from this agreement. For all 105 points the coordinates follow from the readings within 1.6 mm.
+
+Missing of the nine points: 1, versions: the stylesheet names none. 2: no Geodimeter label list from the maker found in public; the stylesheet states no terms against readers. 3: text, one label per line; encoding not stated; units by label `23` or by the test above; no coordinate system. 5: which foot, whether `9` already holds the prism constant `33` and the ppm `30`: **unknown**; no standard deviations confirmed (`46`). 6: `2`, `3`, `62`, `21` → setup; `5`, `4`, `6`, `7`, `8`, `9`, `17`, `18` → raw readings; `37`-`39` → coordinate; `30`, `33`, `56`, `74` → metadata. 7: no open reader found. 8: one file of Total Open Station, see [tests](#tests-on-real-files). 9: link above.
 
 ## KOF (Norway)
 
@@ -1469,6 +1494,8 @@ US state highway departments. Text with two-letter tags, `TAG:value`. The [AASHT
 
 The value -999999 means "not set".
 
+Missing of the nine points: 1, versions: the guide is dated 2000 in its title; Trimble's stylesheet names none. File extension `.prj` ([Carlson](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Survey/Survey/Edit_Process_SDMS_File/Edit_Process_SDMS_File.html)). 2, terms: the guide is sold and was not bought, so its full tag list is **unknown** (state manuals searched twice 2026-12-24, none found). 3: text lines; encoding not stated; units by `UA`, `UL`; which foot **unknown**; zone only as free text in `ZN`. 4, excerpt: no public file found, and none is constructed because the maker's line rules were not read. 5: face only in rounds; no standard deviations among the tags. 6: `AC:OS` → station, `AC:BS` → backsight, `AC:SS`, `AC:SR` → raw readings or coordinate, by the tags that follow; `FE` → code; the rest metadata. 7: no open reader found. 8: none found. 9: links above.
+
 ## Survey Pro .job/.survey, SMI, CR5, Carlson .crd/.cgc, FieldGenius .dbf/.xml
 
 | Format | Verdict | What is known | Lawful way in |
@@ -1479,17 +1506,7 @@ The value -999999 means "not set".
 | Carlson `.crd`, `.cgc`, `.crdb` | closed | binary coordinate files (`.crdb` is a SQLite database: Carlson's [manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/GIS/GIS_Data/Point_GIS_Editor/Point_GIS_Editor.html), search extract 2026-12-24, names a coordinates table with fields P, N, E, Z, D and more); coordinates and description only | Carlson: export ASCII; use the RW5 for observations |
 | FieldGenius `.dbf`, `.xml` | partly specified | dBase table of coordinates; project settings | the `.raw` file holds the observations |
 
-## Stonex, CHC, South, ComNav, GeoMax, Emlid
-
-**Verdict:** closed or varying: use the named export
-
-| Maker | Way in |
-|---|---|
-| Emlid Flow | CSV with header (below); RINEX and raw UBX for post-processing |
-| GeoMax | GSI in instruments of the Leica family; X-PAD: a reseller page lists GSI, LandXML and SDR for **import**; its export list is **unknown** (one search 2026-12-24, no maker page found) |
-| Stonex (Cube-a), CHC (LandStar), South (SurvStar, EGStar), ComNav (Survey Master) | custom CSV, DXF. RW5 files headed "Stonex Cube-a v6.3" (South receiver) and "Stonex SurvCE" exist in an [open project's tests](https://github.com/OpenRoLand/rw5/tree/master/tests/fixtures), with latitudes in decimal degrees in the first (see the RW5 entry); for CHC and ComNav **unknown**. Ask for RW5 where offered, else CSV with precision columns, plus RINEX for raw GNSS |
-
-Emlid's "all columns" CSV, header as [posted by a user](https://community.sparkfun.com/t/request-for-a-sample-emlid-project-csv-file/66823), options in [Emlid's guide](https://docs.emlid.com/emlid-flow/export-projects/) (read 2026-12-24): Name, Code, Easting, Northing, Elevation, Description, Longitude, Latitude, Ellipsoidal height, Origin, Tilt angle, Easting RMS, Northing RMS, Elevation RMS, Lateral RMS, Antenna height, Antenna height units, Solution status, (Correction type), Averaging start, Averaging end, Samples, PDOP, GDOP, Base easting, Base northing, Base elevation, Base longitude, Base latitude, Base ellipsoidal height, Baseline, Mount point, CS name, satellite counts per system. **East comes first.** Columns differ by version: map by header name. RMS gives variances only; a vector to the base can be formed from the base and rover positions, but its covariance is not in the file.
+Missing of the nine points: the layouts of the closed files (`.job`, `.survey`, `.cr5`, `.crd`, `.cgc`) are not published, so points 3 to 6 cannot be filled; no open reader and no licensed sample were found or, for `.crd` and `.cgc`, looked for. FieldGenius `.dbf`, `.xml`: no description of their fields on the maker's help pages read; a dBase table names its own columns, so map by name and ask for units.
 
 ### SMI raw
 
@@ -1510,6 +1527,22 @@ TR e HI:5.750 HR:5.250 SET CP
 Proof: 359°22'43" + 183°19'15.5" + 180° gives the next BAZ 2°41'58.5", as printed; the station after it gives 59°12'46.2" against 59°12'46.0". STAR*SMI averages the repeated angle to 183-19-15.50.
 
 A description starting with `#` can be a STAR*SMI instruction (`#ALVIN IRON PIPE` renames the point): offer it, do not apply it silently. Lost: prism constant, ppm, standard deviations. Mapping: TR/SS → setup, backsight, angle, zenith, slope distance; PC → coordinate; CM → metadata. No open reader and no real file found (searched 2026-12-24).
+
+Missing of the nine points: 1, versions: not named. 2: no specification found (searched 2026-12-24), so no terms. 3, coordinate system: none. 9: links above.
+
+## Stonex, CHC, South, ComNav, GeoMax, Emlid
+
+**Verdict:** closed or varying: use the named export
+
+| Maker | Way in |
+|---|---|
+| Emlid Flow | CSV with header (below); RINEX and raw UBX for post-processing |
+| GeoMax | GSI in instruments of the Leica family; X-PAD: a reseller page lists GSI, LandXML and SDR for **import**; its export list is **unknown** (one search 2026-12-24, no maker page found) |
+| Stonex (Cube-a), CHC (LandStar), South (SurvStar, EGStar), ComNav (Survey Master) | custom CSV, DXF. RW5 files headed "Stonex Cube-a v6.3" (South receiver) and "Stonex SurvCE" exist in an [open project's tests](https://github.com/OpenRoLand/rw5/tree/master/tests/fixtures), with latitudes in decimal degrees in the first (see the RW5 entry); for CHC and ComNav **unknown**. Ask for RW5 where offered, else CSV with precision columns, plus RINEX for raw GNSS |
+
+Emlid's "all columns" CSV, header as [posted by a user](https://community.sparkfun.com/t/request-for-a-sample-emlid-project-csv-file/66823), options in [Emlid's guide](https://docs.emlid.com/emlid-flow/export-projects/) (read 2026-12-24): Name, Code, Easting, Northing, Elevation, Description, Longitude, Latitude, Ellipsoidal height, Origin, Tilt angle, Easting RMS, Northing RMS, Elevation RMS, Lateral RMS, Antenna height, Antenna height units, Solution status, (Correction type), Averaging start, Averaging end, Samples, PDOP, GDOP, Base easting, Base northing, Base elevation, Base longitude, Base latitude, Base ellipsoidal height, Baseline, Mount point, CS name, satellite counts per system. **East comes first.** Columns differ by version: map by header name. RMS gives variances only; a vector to the base can be formed from the base and rover positions, but its covariance is not in the file.
+
+Missing of the nine points: these are programs, not formats; their own job files are unpublished, so points 2 to 6 can be filled only for the exports, which are described in the entries they point to (RW5, GSI, LandXML). Emlid CSV: 2, no layout promise by the maker; 3, the coordinate system is only the name in `CS name`, height type by the column name; 5, no covariance; 6, → coordinate with quality, base and baseline as metadata; 7, any CSV reader; 8, a header posted by a user, no licensed file.
 
 ## Field codes and linework conventions
 
@@ -1549,6 +1582,8 @@ Points 10 and 11 are joined by an edge-of-pavement line, with a second line 2.5 
 Civil 3D rule: field code `EP1 B` = feature EP, string 1, begin. The figure prefix `EP` matches the start of the code; the description key `EP*` styles the point.
 
 Sources (read 2026-12-24): [Carlson Field to Finish](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Survey/Survey/Field_to_Finish/Field_to_Finish.htm), [Trimble line control codes](https://help.fieldsystems.trimble.com/tbc/23446.htm), [Trimble Access control codes](https://help.fieldsystems.trimble.com/trimble-access/latest/en/feature-libraries-control-codes.htm), [Autodesk field codes](https://help.autodesk.com/cloudhelp/2023/ENU/Civil3D-UserGuide/files/GUID-2DC2AA57-057B-41AC-BA2E-C893FF01A300.htm).
+
+Missing of the nine points: this is a convention inside descriptions, not a file, so 1 (versions), 3 (units, coordinate system) and 8 (samples) do not apply to it. For the table files: 2 and 4 are in the table above where known; 7: no open reader found for `.fld`, `.fxl`, `.fdb_xdef`; `.fcl` and AutoMAP are CSV. 5: a renamed code cannot be recognised without the office's table. 6: → code, linework and attributes of a point.
 
 ## Index rows
 
@@ -1653,6 +1688,6 @@ GTS-6 has two groups whose meaning stays unknown. `09` observation records were 
 - RW5: record layouts come from public help pages and an open project's copy of the TDS list; Carlson's own PDF could not be opened.
 - RW5 GNSS records: degree test proven on two files, vectors on one; the Carlson `G1`-`G3` headers come from a test file, not from Carlson.
 - SDMS, Geodimeter and part of M5 are read from Trimble's export stylesheets: they show what Trimble writes, not everything another program may write.
-- Entries written shorter than the nine points: GTS-6, `.tsj`/`.mjf`, Sokkia SDL, SDMS, Geodimeter, JAG3D, small makers, code tables, IDEX.
+- Short entries (GTS-6, levels, SDMS, Geodimeter, JAG3D, small makers, code tables, IDEX) now say for each missing point why it is missing; the layouts of SDMS, IDEX and Sokkia SDL are still not known in full.
 - Not researched beyond a first look: GeoMax X-PAD. SMI rests on two printed files.
 
