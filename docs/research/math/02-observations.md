@@ -331,6 +331,247 @@ Sidereal time [USNO2]: $\mathrm{GMST}=18.697375+24.065709824279\,D$ hours, mod 2
 
 ---
 
+# B. Electronic distance measurement
+
+**Order of the corrections.** Apply them once each, in this order: instrument calibration (B.5) and prism constant (B.4), first velocity correction (B.2), second velocity and ray curvature (B.3, long lines only), geometry (B.6, B.7). A raw file states which of them the instrument has already applied. Applying ppm or prism constant twice is the most common blunder.
+
+## B.1 Measuring principle and error model
+
+**Purpose.** What a distance reading contains, and its a priori standard deviation.
+
+**In/out.** In: phase difference $\theta$ (rad), whole count $m$, modulation frequency $f_{mod}$ (Hz), reference index $n_{ref}$; or pulse time $\Delta t$ (s). Out: $S'$ (m), $\sigma_S$ (m).
+
+**Formulas.**
+$$U=\frac{c_0}{2f_{mod}n_{ref}},\qquad S'=U\Big(m+\frac{\theta}{2\pi}\Big)\ \text{(phase)},\qquad S'=\frac{c_0\,\Delta t}{2n_{ref}}\ \text{(pulse)}$$
+$U$ is the unit length (half the modulation wavelength). $m$ comes from coarser frequencies. Complete model, corrected distance from reading:
+
+$$S=S'+C_0+\Delta_{vel}+\kappa S'+\Delta_{cyc}(S'),\qquad \Delta_{cyc}=\sum_{j=1}^{2}\Big[a_j\sin\frac{2\pi jS'}{U}+b_j\cos\frac{2\pi jS'}{U}\Big]$$
+
+$C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale correction, $\Delta_{vel}$ from B.2.
+*Frequency drift:* if the true frequency is $f$ and the nominal $f_0$, the reading is too long by the factor $f/f_0$, so $\kappa=(f_0-f)/f$. 1 Hz in 1 MHz is 1 ppm.
+
+*A priori:* "$a$ mm + $b$ ppm" is read as $\sigma_S=\sqrt{a^2+(bS)^2}$ in STAR\*NET-like programs with that option, or linearly as $\sigma_S=a+bS$, which ISO-style data sheets print. The linear form is never smaller. Choose one, store which.
+
+**Constants.** $c_0=299792458$ m/s, exact (SI).
+
+**Accuracy and limits.** Cyclic error is mostly below 1 mm in modern instruments, 5 to 10 mm in old ones [VIC].
+
+**Numerical care.** Keep $S'$ in double precision; compute phase terms from $S'\bmod U$.
+
+**Example (derived).** $f_{mod}=99.902213$ MHz and $n_{ref}=1.0002863$: $U=299792458/(2\cdot99902213\cdot1.0002863)=1.5000000$ m. With $\theta/2\pi=0.4321$ and $m=82$: $S'=123.6482$ m. $f-f_0=+50$ Hz: $\kappa=-0.5005$ ppm. "1 mm + 1.5 ppm" at 500 m: linear 1.7500 mm, quadratic 1.2500 mm.
+
+**Sources.** [WA] eqs. 3.1, 4.5; [TR57] section 3.1; [VIC] section 3.1.3.
+
+## B.2 First velocity correction: group refractive index of air
+
+**Purpose.** Light is slower in air than the instrument assumes. The largest correction to a measured distance: 1 ppm per °C.
+
+**In/out.** In: carrier wavelength in vacuum $\lambda$ (**micrometres**), $t$ (°C), $p$ (hPa, **station pressure**, not reduced to sea level), relative humidity $RH$ (%), CO$_2$ $x_c$ (ppm), $n_{ref}$ of the instrument, $S'$. Out: group refractivity $N_{gr}=(n_g-1)10^6$, correction $\Delta_{vel}$ (m).
+
+**Formula of the correction.**
+$$S=S'\,\frac{n_{ref}}{n_g},\qquad \Delta_{vel}\approx S'\,(C-N_{gr})\,10^{-6},\quad C=(n_{ref}-1)10^6$$
+
+**(a) Ciddor 1996 with group terms: the most exact.** Work with $p$ in **pascals** here. $\varsigma=1/\lambda^2$ (µm$^{-2}$), $T=t+273.15$.
+
+1. Saturation vapour pressure over water (IAPWS): $\Omega=T+K_9/(T-K_{10})$; $A=\Omega^2+K_1\Omega+K_2$; $B=K_3\Omega^2+K_4\Omega+K_5$; $C'=K_6\Omega^2+K_7\Omega+K_8$; $X=-B+\sqrt{B^2-4AC'}$; $p_{sv}=10^6(2C'/X)^4$ Pa.
+
+ | $K_1$ | $K_2$ | $K_3$ | $K_4$ | $K_5$ |
+ |---|---|---|---|---|
+ | 1167.05214528 | −724213.167032 | −17.0738469401 | 12020.8247025 | −3232555.03223 |
+
+ | $K_6$ | $K_7$ | $K_8$ | $K_9$ | $K_{10}$ |
+ |---|---|---|---|---|
+ | 14.9151086135 | −4823.26573616 | 405113.405421 | −0.238555575678 | 650.175348448 |
+
+2. Enhancement factor and mole fraction of water: $f_e=1.00062+3.14\cdot10^{-8}p+5.60\cdot10^{-7}t^2$; $x_v=\dfrac{RH}{100}f_e\dfrac{p_{sv}}{p}$.
+3. Standard refractivities. **Group** form:
+$$r_{as}=10^{-8}\Big[k_1\frac{k_0+\varsigma}{(k_0-\varsigma)^2}+k_3\frac{k_2+\varsigma}{(k_2-\varsigma)^2}\Big],\quad r_{vs}=1.022\cdot10^{-8}\big[w_0+3w_1\varsigma+5w_2\varsigma^2+7w_3\varsigma^3\big]$$
+ (phase form: $k_1/(k_0-\varsigma)+k_3/(k_2-\varsigma)$ and factors 1, 1, 1, 1). $k_0..k_3=238.0185,\ 5792105,\ 57.362,\ 167917$; $w_0..w_3=295.235,\ 2.6422,\ -0.032380,\ 0.004028$.
+4. CO$_2$: $r_{axs}=r_{as}[1+5.34\cdot10^{-7}(x_c-450)]$; $M_a=0.0289635+1.2011\cdot10^{-8}(x_c-400)$ kg/mol.
+5. Compressibility: $Z=1-\dfrac pT\big[a_0+a_1t+a_2t^2+(b_0+b_1t)x_v+(c_0+c_1t)x_v^2\big]+\Big(\dfrac pT\Big)^2(d+e'x_v^2)$ with $a=(1.58123\cdot10^{-6},-2.9331\cdot10^{-8},1.1043\cdot10^{-10})$, $b=(5.707\cdot10^{-6},-2.051\cdot10^{-8})$, $c=(1.9898\cdot10^{-4},-2.376\cdot10^{-6})$, $d=1.83\cdot10^{-11}$, $e'=-0.765\cdot10^{-8}$.
+6. Densities, $R_g=8.314472$, $M_v=0.018015$: $\rho_{axs}=\dfrac{101325\,M_a}{0.9995922115\,R_g\,288.15}$; $\rho_v=\dfrac{x_vpM_v}{ZR_gT}$; $\rho_a=\dfrac{(1-x_v)pM_a}{ZR_gT}$; $\rho_{vs}=0.00985938$ kg/m³.
+7. $n_g=1+\dfrac{\rho_a}{\rho_{axs}}r_{axs}+\dfrac{\rho_v}{\rho_{vs}}r_{vs}$.
+
+> **Sign error in the literature.** Eq. (B2) of Ciddor and Hill (1999), the group-index paper that IAG Resolution 3 of 1999 names, has a wrong sign (Pollinger 2020); IAG now recommends the corrected form [EUR]. The definition decides: $n_g=n+\sigma\,dn/d\sigma$ with $\sigma=1/\lambda$. The group form in step 3 is that derivative. For the example below it gives 256.41109 ppm, and a numerical derivative of the phase index gives 256.41109 too. The wrong sign gives 242.98741 ppm: **13 mm per km**. Test every implementation against the numerical derivative.
+
+**(b) Closed form of IAG Resolution 3 (1999)**, for 1 ppm work [WA eqs. 4.6, 4.7]:
+$$N_G=287.6155+\frac{4.88660}{\lambda^2}+\frac{0.06800}{\lambda^4},\qquad N_{gr}=\frac{273.15}{1013.25}\,\frac{N_G\,p}{T}-\frac{11.27\,e}{T}$$
+with $e=\dfrac{RH}{100}E$, $E=(1.0007+3.46\cdot10^{-6}p)\,6.1121\exp\dfrac{17.502\,t}{240.94+t}$ (hPa). From wet bulb $t'$: $e=E(t')-0.000662\,p\,(t-t')$.
+
+**(c) Rüeger form used by calibration services:** $\Delta_{vel}=S'\Big[C-\dfrac{Dp}{T}+\dfrac{11.27\,e}{T}\Big]10^{-6}$, $D=\dfrac{273.15}{1013.25}N_G$ [WA eq. 4.1].
+
+**(d) Older forms**, to undo old reductions. Barrell and Sears 1939, group form at 0 °C, 760 mmHg, 0.03 % CO$_2$: $N_G=287.604+4.8864/\lambda^2+0.0680/\lambda^4$ with [NGS10 eqs. 3, 4] $\ n_g=1+\dfrac{N_G10^{-6}}{1+0.003661t}\dfrac{p}{760}-\dfrac{5.5\cdot10^{-8}e}{1+0.003661t}$, $p$ and $e$ in **mmHg**. Edlén as modified by Birch and Downs, **phase** index [NIST A42–A49], $p,p_v$ in Pa: $n_s=1+10^{-8}\big[8342.54+\frac{2406147}{130-\varsigma}+\frac{15998}{38.9-\varsigma}\big]$; $X=\frac{1+10^{-8}(0.601-0.00972t)p}{1+0.003661t}$; $n_{tp}=1+p(n_s-1)X/96095.43$; $n=n_{tp}-10^{-10}\frac{292.75}{T}(3.7345-0.0401\varsigma)p_v$. For its group index use $n+\sigma\,dn/d\sigma$.
+
+**(e) Makers' formulas**, ppm to **add**, $p$ in hPa, $h$ = relative humidity in %:
+
+| Maker, model read | Formula | Zero at |
+|---|---|---|
+| Leica TS13, 658 nm, $n_{ref}=1.0002863$ | $286.338-\Big[\dfrac{0.29535\,p}{1+\alpha t}-\dfrac{4.126\cdot10^{-4}h}{1+\alpha t}10^x\Big]$, $\alpha=1/273.15$, $x=\dfrac{7.5t}{237.3+t}+0.7857$ | 12 °C, 1013.25 hPa, 60 % |
+| Leica TS11/TS15 | the same with 286.34 and 0.29525 | |
+| Topcon GM-50 | $282.324-\dfrac{0.294280\,p}{1+0.003661t}+\dfrac{0.04126\,e}{1+0.003661t}$, $e=\dfrac h{100}6.11\cdot10^{7.5t/(t+237.3)}$ | 15 °C, 1013.25 hPa, 50 % |
+| Sokkia 30R series | $282.59-\dfrac{0.2942\,p}{1+0.003661t}+\dfrac{0.0416\,e}{1+0.003661t}$ | |
+| Trimble | published formula not found | not confirmed |
+
+**Sensitivity (partials).** $\dfrac{\partial N}{\partial t}=-\dfrac{Dp-11.27e}{T^2}$, $\ \dfrac{\partial N}{\partial p}=\dfrac DT$, $\ \dfrac{\partial N}{\partial e}=-\dfrac{11.27}{T}$. Then $\sigma_{ppm}^2=(\partial_tN\,\sigma_t)^2+(\partial_pN\,\sigma_p)^2+(\partial_eN\,\sigma_e)^2$.
+
+**Accuracy and limits.** (a): a few $10^{-8}$, −40 to +100 °C, 800 to 1200 hPa, 0.30 to 1.69 µm [NIST]. (b): within 0.25 ppm of (a) for −30 to +45 °C, 650 to 850 nm [WA]; a scan here (0 to 45 °C, 1000 hPa, 100 % humidity) found 0.255 ppm at most. The true limit is the mean temperature **along the line**: 1 °C is 0.86 to 1 ppm. Below 0 °C the saturation pressure over ice applies; the effect is far below 0.1 ppm. Microwave instruments follow another law [RUE eq. 10]: $N=77.6890\,p_d/T+71.2952\,p_w/T+375463\,p_w/T^2$ ($p_d=p-p_w$, hPa).
+
+**Numerical care.** Carry $n-1$, not $n$. Three pressure units occur (Pa, hPa, mmHg; 1013.25 hPa = 760 mmHg). A weather report gives sea-level pressure: at 1650 m that is some 180 hPa, 48 ppm.
+
+**Example 1 (published, recomputed).** Phase index (a) at 633 nm, CO$_2$ 450 ppm [NIST table 1]: 20 °C, 0 %, 101325 Pa: 1.000271800; 20 °C, 0 %, 60000 Pa: 1.000160924; 50 °C, 100 %, 120000 Pa: 1.000287924; 40 °C, 75 %, 120000 Pa: 1.000299418. All four are reproduced to the last digit.
+
+**Example 2 (derived).** $\lambda=0.658$ µm, $t=25$ °C, $p=950$ hPa, $RH=50\%$, $x_c=420$. (a): $\varsigma=2.309660849$, $p_{sv}=3169.746855$ Pa, $f_e=1.003953$, $x_v=0.0167488256$, $r_{as}=2.8360772186\cdot10^{-4}$, $r_{axs}=2.8360317846\cdot10^{-4}$, $r_{vs}=3.1991308159\cdot10^{-6}$, $M_a=0.02896374022$, $Z=0.9996692669$, $\rho_{axs}=1.2254485813$, $\rho_a=1.0917341443$, $\rho_v=0.0115668846$: $N_{gr}=256.41109$ (phase 249.69925).
+(b): $N_G=299.26464$, $E=31.80252$, $e=15.90126$ hPa, $N_{gr}=256.45555$. Barrell and Sears: 256.44528.
+Partials: $-0.86016$ ppm/°C, $+0.27059$ ppm/hPa, $-0.03780$ ppm per hPa of $e$, that is $-0.01202$ ppm per % humidity.
+Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm.
+
+**Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK].
+
+## B.3 Second velocity correction and curvature of the ray
+
+**Purpose.** On long lines the ray runs lower than its ends suggest, and it is curved. Below 10 km both effects are under 0.3 mm.
+
+**In/out.** In: $S$ (m) after B.2, with the index taken as the mean of the two ends; $k$; $R$ (m). Out: straight chord between the end points (m).
+
+**Formulas.** The ray lies lower than the mean of its ends (against the curved Earth) by $(1-k)S^2/(12R)$ on average; the index grows downwards by $k/R$ per metre. Hence
+$$\Delta_2=-(k-k^2)\frac{S^3}{12R^2}\qquad\text{(second velocity)},\qquad \Delta_3=-k^2\frac{S^3}{24R^2}\qquad\text{(arc to chord of the ray)}$$
+$$\Delta_2+\Delta_3=-k(2-k)\frac{S^3}{24R^2}$$
+
+**Constants.** $R$: `01-geodesy.md` A.2. $k\approx0.13$ (light), 0.25 is the usual value for microwaves.
+
+**Accuracy and limits.** Assumes a constant gradient. **Numerical care.** None.
+
+**Example (derived).** $k=0.13$, $R=6370$ km: 1 km: −0.00023 and −0.00002 mm; 10 km: −0.2323 and −0.0174 mm; 50 km: −29.034 and −2.169 mm.
+
+**Sources.** Derived here from the circular-ray model; this is the form attributed to Rüeger, *Electronic Distance Measurement*, 4th ed. 1996 (not read). No open source with the printed formula was found: "Not confirmed".
+
+## B.4 Prism constant
+
+**Purpose.** The optical centre of a prism is not on the mark, and glass delays the light.
+
+**In/out.** In: glass depth $d_g$ from front face to corner (m), group index of the glass $n_{gl}$ ($\approx1.53$ for BK7 near 660 to 850 nm), distance $b$ from the front face to the vertical axis of the holder, positive behind the face (m). Out: $C_{abs}$ (m), added to the reading.
+
+**Formulas.** The light path in glass equals $n_{gl}d_g$ of air path, so an instrument with no built-in constant reads the distance to a point $n_{gl}d_g$ behind the face, while the mark is $b$ behind it:
+$$C_{abs}=b-n_{gl}\,d_g$$
+**Conventions.** Absolute (most makers): the entered value is $C_{abs}$, for example −30 mm or 0. Leica: the instrument has −34.4 mm of its round prism built in, and the entered value is
+$$C_{Leica}=C_{abs}+34.4\ \text{mm}$$
+so the round prism is 0, a −30 mm prism is +4.4 mm.
+If an instrument was set to $C_{used}$ but the prism was $C_{true}$ (same convention): $S=S_{rec}+(C_{true}-C_{used})$.
+
+*Turned prism.* With incidence angle $i$ on the front face and the prism turned about its holder axis, the distance error grows with $i^2$ unless the axis lies at the point of symmetry $b_0=d_g/n_{gl}$ (phase index) behind the face, where it is flat to second order.
+
+**Constants.** −34.4 mm: Leica convention, see sources.
+
+**Accuracy and limits.** The nominal constant is good to 0.3 to 2 mm; the pair constant from B.5 replaces it.
+
+**Numerical care.** Units: mm in instruments, metres here. Store value **and** convention.
+
+**Example (derived).** $d_g=40$ mm, $n_{gl}=1.53$, $b=31.2$ mm: $C_{abs}=-30.0$ mm, $C_{Leica}=+4.4$ mm. Recorded 152.3480 m with Leica constant 0 on that prism: $S=152.3524$ m.
+
+**Sources.** Derived from the optical path. The −34.4 mm offset is widely published by Leica dealers but was not read in a Leica document here: "Not confirmed". [NGS10] calls the result of a calibration a *system* constant, since instrument and prism cannot be separated.
+
+## B.5 Calibration: additive constant, scale, cyclic error
+
+**Purpose.** Finds $C_0$, $\kappa$ and the cyclic terms and tests whether they matter.
+
+**In/out.** In: $n$ observed distances $D_{H}$ (m), corrected for air and reduced to the horizontal; published lengths $D_A$ (m). Out: $\kappa$, $C_0$, their standard deviations and tests.
+
+**Formulas, known baseline** [NGS10 eqs. 8 to 15]. $\Delta_i=D_{A,i}-D_{H,i}$, model $\Delta_i+v_i=\kappa D_{A,i}+C_0$:
+$$q=n\sum D_A^2-\Big(\sum D_A\Big)^2,\quad \kappa=\frac{n\sum D_A\Delta-\sum D_A\sum\Delta}{q},\quad C_0=\frac{\sum\Delta}{n}-\kappa\frac{\sum D_A}{n}$$
+$$s_0^2=\frac{\sum v^2}{n-2},\quad s_\kappa=s_0\sqrt{n/q},\quad s_C=s_0\sqrt{\textstyle\sum D_A^2/q},\quad t_\kappa=\kappa/s_\kappa,\quad t_C=C_0/s_C$$
+Compare $|t|$ with Student's $t_{0.995;\,n-2}$ (two-sided 1 %). Corrected distance: $D=D_H+C_0+\kappa D_H$. NGS warns not to apply $\kappa$ from one test: near the ground the air alone can give 5 to 6 ppm.
+
+*With cyclic error* the row for $\Delta_i$ becomes $[1,\ D,\ \sin\frac{2\pi D}U,\ \cos\frac{2\pi D}U,\ \sin\frac{4\pi D}U,\ \cos\frac{4\pi D}U]$ [WA eq. 3.2]; $D$ is here the slope distance as measured. Needs lengths spread over $U$. Keep only the terms that pass the $t$-test. Weights $1/\sigma_i^2$ and the covariance of the published lengths belong in a strict solution.
+
+**Unknown lengths, all combinations** (the full test of ISO 17123-4: 7 points in line, 21 distances). Unknown segments $x_1..x_{m-1}$ and reading offset $\delta$: $S_{pq}+v=\sum_{j=p}^{q-1}x_j+\delta$, solve by least squares, $\nu=\frac{m(m-1)}2-m$ (14 for 7 points), $C_0=-\delta$. The scale cannot be found this way. Shortest case, three points: $\delta=S_{12}+S_{23}-S_{13}$.
+
+**Constants.** NGS layout: marks at 0, 150, 430, 1400 m [NGS10].
+
+**Accuracy and limits.** The short lines fix $C_0$, the long ones $\kappa$. Centring error enters in full; use one prism.
+
+**Numerical care.** $q$ loses digits when all lengths are alike: centre $D_A$ on its mean first.
+
+**Example 1 (published, recomputed), Beltsville base line, 12 distances** [NGS10 pp. 18–21]. $D_A$ / $D_H$: 149.9929/149.9899, 149.9929/149.9905, 449.9990/449.9916, 449.9990/449.9849, 1649.9959/1649.9600, 1649.9959/1649.9728, 300.0061/300.0003, 300.0061/299.9984, 1500.0030/1499.9739, 1500.0030/1499.9906, 1199.9969/1199.9866, 1199.9969/1199.9858 m.
+$\kappa=1.354482\cdot10^{-5}$, $C_0=1.67330$ mm, $s_0^2=4.35518\cdot10^{-5}$ m², $s_\kappa=3.19460\cdot10^{-6}$, $s_C=3.38273$ mm, $t_\kappa=4.240$, $t_C=0.495$. (The paper prints $s_\kappa$ once with exponent −5, a misprint; its $t$ uses −6.) $t_{0.995;10}=3.169$: the scale is significant, the constant is not.
+*First distance from raw data:* 149.9892 m at 20.0 °C, 760.7 mmHg, $\lambda=0.910$ µm, $n_{ref}=1.0002782$. B.2(d): $n_g=1.00029360$ at 0 °C, 1.00027382 in the air, correction +0.656 mm. Heights (46.21+1.53)−(47.44+0.20) = 0.10 m: $D_H=149.98982$ m; the paper has 149.9899.
+
+**Example 2 (derived), four points in line, six distances.** 100.0052, 320.0071, 700.0093, 220.0063, 600.0078, 380.0060 m ($S_{12},S_{13},S_{14},S_{23},S_{24},S_{34}$). $x=100.001125,\ 220.002025,\ 380.001875$ m, $\delta=+4.100$ mm, so $C_0=-4.100$ mm; $v=0.025, 0.150, -0.175, -0.175, 0.200, -0.025$ mm; $s=0.250$ mm with $\nu=2$.
+
+**Sources.** [NGS10]; [WA] section 3; [ACT] (procedure, tolerances). ISO 17123-4:2012 [page](https://www.iso.org/standard/54624.html), paywalled: only the abstract was read, so its layout is as reported by others.
+
+## B.6 Slope distance to horizontal and to a chosen level
+
+**Purpose.** From the corrected chord $S$ to a horizontal length.
+
+**In/out.** In: $S$, and either $z$ at the instrument (observed, with refraction in it) or the heights $H_1,H_2$ of the two optical centres (mark + $h_i$ or $h_t$). Out: $D$ at a stated height (m), $\Delta H$ (m).
+
+**Formulas.**
+
+1. *By heights* (chord geometry on a sphere), at reference height $H_0$ [WA eq. 4.8, attributed to the Australian Geodetic Datum Technical Manual]:
+$$D_0=\sqrt{\frac{S^2-(H_2-H_1)^2}{\Big(1+\dfrac{H_1-H_0}{R+H_0}\Big)\Big(1+\dfrac{H_2-H_0}{R+H_0}\Big)}}$$
+Inverse: $S=\sqrt{D_0^2(1+\cdot)(1+\cdot)+(H_2-H_1)^2}$. Plain form without Earth curvature: $D=\sqrt{S^2-\Delta H^2}$ (at the mean height).
+2. *By zenith angle*, exact on the sphere: refraction angle $\varepsilon=\dfrac{kS\sin z}{2R}$, $z'=z+\varepsilon$, $x=S\sin z'$, $y=S\cos z'$, $\psi=\operatorname{atan2}(x,R+H_1+y)$, $H_2=\sqrt{x^2+(R+H_1+y)^2}-R$, length at height $H_0$: $(R+H_0)\psi$.
+3. *By zenith angle, series used in instruments* [LTS11 p. 207], with $Y=S|\sin z|$, $X=S\cos z$:
+$$D_1=Y-\frac{1-k/2}{R}XY,\qquad \Delta H=X+\frac{1-k}{2R}Y^2$$
+$D_1$ refers to the height of the **instrument station**.
+4. *To the marks* when $h_i\ne h_t$: use the heights of the optical centres above. A mark-to-mark slope distance is $S_m=\sqrt{D_0^2(1+H_{m1}'/R')(1+H_{m2}'/R')+(H_{m2}-H_{m1})^2}$, as the inverse of form 1.
+
+**Partials.** $\partial D/\partial S=\sin z$, $\partial D/\partial z=S\cos z$; by heights $\partial D/\partial S=S/D$, $\partial D/\partial\Delta H=-\Delta H/D$.
+
+**Constants.** Leica: $k=0.13$, $R=6.378\cdot10^6$ m, $A=1.47\cdot10^{-7}$, $B=6.83\cdot10^{-8}$ m$^{-1}$.
+
+**Accuracy and limits.** Form 3 errs by third-order terms: 1 mm at 5 km in the example. Form 1 needs $\Delta H$ to $\sigma=\sigma_DD/\Delta H$. For steep lines form 2 is better in length, form 1 needs good heights.
+
+**Numerical care.** $S^2-\Delta H^2=(S-\Delta H)(S+\Delta H)$. State the height to which a "horizontal distance" refers: 100 m of height is 15.7 ppm.
+
+**Example (derived).** Values of B.7: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$ m. Form 3: $D_1=5416.02792$ m at 1650 m, $\Delta H=300.00069$ m (true 300). Plain $S\sin z=5416.26456$, $S\cos z=297.99971$ m: curvature and refraction are 0.237 m in length and 2.001 m in height.
+
+**Sources.** [WA]; [LTS11]; form 2 derived here.
+
+## B.7 Reduction to the ellipsoid and to the grid
+
+**Purpose.** The length that enters a 2D adjustment on the ellipsoid or in a map plane.
+
+**In/out.** In: $S$ (straight chord between the optical centres), **ellipsoidal** heights $h_1,h_2$ of the optical centres ($h=H+N_g$, plus $h_i$ or $h_t$), azimuth $\alpha$, latitude. Out: ellipsoid chord $c$, ellipsoid length $s$, grid length.
+
+**Formulas**, in order:
+
+$$c=\sqrt{\frac{S^2-(h_2-h_1)^2}{(1+h_1/R_\alpha)(1+h_2/R_\alpha)}},\qquad s=2R_\alpha\arcsin\frac{c}{2R_\alpha}\approx c+\frac{c^3}{24R_\alpha^2},\qquad D_{grid}=k_{12}\,s$$
+
+$R_\alpha=\dfrac{MN}{M\sin^2\alpha+N\cos^2\alpha}$ at the middle latitude, $k_{12}$ from `01-geodesy.md` C.4.
+Inverse: $c=2R_\alpha\sin\dfrac{s}{2R_\alpha}$, $S=\sqrt{c^2(1+h_1/R_\alpha)(1+h_2/R_\alpha)+(h_2-h_1)^2}$.
+From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h_m)$ (`01-geodesy.md` C.10).
+
+**Partials.** $\dfrac{\partial s}{\partial S}\approx\dfrac Ss$, $\dfrac{\partial s}{\partial h_1}\approx\dfrac{h_2-h_1}s-\dfrac{s}{2R}$, $\dfrac{\partial s}{\partial h_2}\approx-\dfrac{h_2-h_1}s-\dfrac{s}{2R}$.
+
+**Constants.** GRS 80, `01-geodesy.md` A.1.
+
+**Accuracy and limits.** The example, 5.4 km with 300 m of height, is within 0.002 mm of the rigorous value. Using $H$ in place of $h$ costs 0.157 ppm per metre of geoid height. Using $R_G$ in place of $R_\alpha$: 0.7 mm here.
+
+**Numerical care.** Factor $S^2-\Delta h^2$. Use the arcsine form or the cubic, not $\arccos$.
+
+**Example (derived, two routes).** GRS 80; 1: 40°N, 105°W, $h_1=1650$; 2: 40.03°N, 104.95°W, $h_2=1950$ m. Chord from Earth-centred coordinates: $S=5424.456246$ m; $\alpha=52.017882°$, $R_\alpha=6377433.365$ m. $c=5414.625879$, $s=5414.626042$ m. Second route, geodesic between the points by Vincenty's inverse: 5414.626044 m. With $R_G=6374394.615$: 5414.625314 m. With $H$ for $h$ ($N_g=-16.8$ m): 5414.611782 m, 14.3 mm short. By zenith angle, form 2 of B.6 with $H_0=0$: 5414.626042 m.
+
+**Sources.** [WA] eq. 4.8 for the chord form with a reference height; the ellipsoid form is the same with $H_0=0$. J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989, [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf), chapter 4, for the reduction to the grid (US government work).
+
+## B.8 Reflectorless and long-range effects, in short
+
+**Purpose.** What the constant-plus-ppm model does not cover.
+
+**In/out.** In: beam divergence $\vartheta$ (rad), distance $S$, angle of incidence $i$ on the surface. Out: size of the footprint and of the possible bias (m).
+
+**Formulas.** Footprint diameter $w=w_0+\vartheta S$; along a tilted surface $w/\cos i$. The range spread inside the spot is $\pm\frac w2\tan i$. A target of which the spot covers two depths returns a value between them. At an inside corner the reading is short, at an outside corner long, by a part of that spread.
+
+**Constants.** $\vartheta,w_0$ from the data sheet. **Accuracy and limits.** This is a bound, not a correction; do not correct with it. Strong returns, wet or translucent surfaces and 360° prisms add their own biases of millimetres. ISO 17123-4 does not cover reflectorless instruments. Long range: B.3, and meteorology at both ends.
+
+**Numerical care.** None.
+
+**Example (derived).** $w_0=2$ mm, $\vartheta=0.3$ mrad, $S=100$ m, $i=60°$: $w=32$ mm, along the surface 64 mm, range spread $\pm27.7$ mm.
+
+**Sources.** Geometry, derived here.
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -342,3 +583,14 @@ All read on **2026-12-24**.
 | [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read |
 | [USNO1] | US Naval Observatory, *Approximate Solar Coordinates*. [Page](https://aa.usno.navy.mil/faq/sun_approx) | US government work |
 | [USNO2] | US Naval Observatory, *Approximate Sidereal Time*. [Page](https://aa.usno.navy.mil/faq/GAST) | US government work |
+| [NIST] | J.A. Stone, J.H. Zimmerman, *Index of refraction of air*, NIST Engineering Metrology Toolbox, documentation, 2001, page updated 2019. [Page](https://emtoolbox.nist.gov/wavelength/documentation.asp) | US government work |
+| [WA] | Landgate (Western Australia), *Medjil EDMI calibration manual*. [Page](https://medjil0.lb.landgate.wa.gov.au/calibrationguide/read_manual/edmi_calibration_manual.html) | open to read, terms not seen |
+| [EUR] | EURAMET, *EMPIR research leads to International Association of Geodesy correction for refractive index formula*. [Page](https://www.euramet.org/publications-media-centre/news/news/empir-research-leads-to-international-association-of-geodesy-correction-for-refractive-index-formula) | open to read, copyright kept |
+| [NGS10] | C.J. Fronczek, *Use of calibration base lines*, NOAA Technical Memorandum NOS NGS 10, 1977. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0010.pdf) | US government work |
+| [RUE] | J.M. Rüeger, *Refractive index formulae for radio waves*, FIG Congress, Washington, 2002. [PDF](https://www.fig.net/resources/proceedings/fig_proceedings/fig_2002/Js28/JS28_rueger.pdf) | open to read, copyright kept |
+| [ACT] | ACT Surveyor-General, *EDM calibration handbook*, version 21, 2026. [PDF](https://www.planning.act.gov.au/__data/assets/pdf_file/0004/2320384/edm-calibration-handbook-v21.pdf) | open to read, copyright kept |
+| [VIC] | Surveyor-General Victoria, *EDM calibration handbook*, edition 18, July 2024. [DOCX](https://land.vic.gov.au/__data/assets/word_doc/0035/709793/edm-calibration-handbook-july-2024.docx) | open to read, terms not checked |
+| [LTS13] | Leica TS13 user manual, p. 75, copy at ManualsLib. [Page](https://www.manualslib.com/manual/1485224/Leica-Ts13.html?page=75) | copyright, free to read |
+| [LTS11] | Leica TS11/TS15 user manual, pp. 202 and 207. [Page](https://www.manualslib.com/manual/1770908/Leica-Ts11.html?page=207) | copyright, free to read |
+| [TOP] | Topcon GM-50 manual, p. 158 (constants read, layout of the fractions taken from [SOK]). [Page](https://manualslib.com/manual/1518013/Topcon-Synergy-Gm-50-Series.html?page=158) | copyright, free to read |
+| [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen |
