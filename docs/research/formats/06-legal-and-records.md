@@ -183,75 +183,85 @@ Document No. 652, filed February 01, 1906, in the official records of Sherburne 
 
 ### Grammar
 
-Read in two steps. **Step 1** cuts the text into segments at each "thence" and at each list number. A list number counts only after a `lead` ("the following ... courses"), in the order 1, 2, 3, and never inside brackets or directly before a digit, so `450.78` and `four (4)` do not cut. **Step 2** looks for the items below inside one segment; words between items are free text and are kept (`...` stands for them). Letters in any case; white space, commas and full stops between items are ignored. Line breaks and page marks are removed first.
+The grammar describes the **items**; the steps below it say how to find them in the text. It can be compiled into regular expressions as it stands.
+
+Notation: `"x"` is a text in any case, and a space in it is any white space. A word never matches inside a longer word. `,` = followed by, `|` = or, `[ ]` = may be missing, `{ }` = any number of times, `? ?` = said in words, `(* *)` = a remark. In a line with `=`, white space, commas and full stops may stand between the items. In a line with `:=`, nothing may. Where two alternatives match, take the first.
 
 ```text
-text         = [caption] , start , {segment} , {tail}
-caption      = free text before the start words
-start        = ("commencing" | "commence" | "beginning" | "begin") , ("at" | "on" | "from") , place
-segment      = ("thence" | listno) , ... , (line | curve | line , curve | curve , curve | lead | bare) , ... , [arrival]
-listno       = digits , ("." | ")")
-lead         = "the following" , count , "courses"          (* announces a numbered list; no course of its own *)
-bare         = [direction] , ("along" | "to") , place       (* no number: ends at the named line or point *)
-arrival      = ... , pob | ... , "point of termination"     (* "to the", "and the", "being the" may stand before it *)
-pob          = ["true"] , ("point of beginning" | "place of beginning" | "POB")
-tail         = area | basis | clause
+digits     := ? 0-9, one or more ?
+few        := ? at most 40 characters without a digit ?
+number     := digits , {"," , digits} , ["." , digits] | "." , digits
+mixed      := digits , " " , digits , "/" , digits              (* 24 1/2 *)
 
-line         = direction , ... , distance | distance , ... , direction
-direction    = quadrant | cardinal | azimuth
-quadrant     = ns , dms , ew
-ns           = "North" | "South" | "N" | "S"      ;  ew = "East" | "West" | "E" | "W"      (* with or without "." *)
-dms          = degrees , ("°" | "degrees") , [digits , ("'" | "minutes")] , [number , ('"' | "seconds")]
-degrees      = digits | digits , fraction                   (* 24 1/2°, common for bearing trees *)
-cardinal     = ["due"] , ("North" | "South" | "East" | "West" | "northerly" | "southerly" | "easterly" | "westerly")
-azimuth      = ["azimuth"] , dms
-distance     = number , [other] , unit , {number , unit} | "distance of" , number | number        (* last two: unit missing, rule 14 *)
-other        = "(" , number , ("meas." | "record") , ")"    (* second value of the same line *)
-number       = digits , {"," , digits} , ["." , digits] | digits , fraction | words , "(" , digits , ")"
-fraction     = digits , "/" , digits
-unit         = "feet" | "foot" | "ft" | "'" | "chains" | "chs" | "ch" | "links" | "lks" | "lk"
-             | "rods" | "poles" | "perches" | "varas" | "miles" | "yards" | "meters"
+quadrant   = ns , dms , ew
+ns         := ("North" | "South" | "N" | "S") , ["."]
+ew         := ("East" | "West" | "E" | "W") , ["."]
+dms        = degrees , [minutes , [seconds]]                 (* "South 38 degrees West" has degrees only *)
+degrees    := (mixed | number) , [" "] , ("°" | "degrees" | "degree")
+minutes    := digits , [" "] , ("'" | "minutes" | "minute")
+seconds    := number , ["."] , [" "] , ['"' | "seconds" | "second" | "'"]     (* the mark is often lost *)
+cardinal   = ["due"] , ("North" | "South" | "East" | "West" | "northerly" | "southerly" | "easterly" | "westerly")
+azimuth    = "azimuth" , ["of"] , dms
 
-curve        = {general} , "curve" and any of these parts, in any order, before or after the word:
-general      = "northeasterly" and the like                 (* general run of the curve: do not compute with it *)
-  kind       = "tangent" | "non-tangent" | "reverse" | "compound" | "tapered" | degrees , "° curve"
-  side       = ["to the"] , ("right" | "left") | "concave" , ["to the"] , compass
-  radius     = "radius of" , distance | distance , "radius"
-  angle      = ("central angle" | "angle" | "delta") , ["of"] , dms
-  arc        = ("arc length" | "arc distance" | "length") , ["of"] , distance | distance , "along the arc"
-             | distance                                     (* a distance with no other label is the arc *)
-  chord      = "chord" , ("bears" | "bearing" , ["of"]) , direction | "chord" , ["distance" , ["of"]] , distance
-  tangents   = "initial tangent bearing of" , direction | "radial line bears" , direction | "tangent" , distance
-compass      = "north" | "northeast" | ... , with or without "-ly" or "-erly"
+distance   = length , {length}                                  (* 4 chs. 20 lks. *)
+length     = (mixed | number | "(" , number , ")") , [other] , ["-"] , unit
+other      = "(" , number , ("meas" | "measured" | "record" | "rec") , ")"
+unit       := "feet" | "foot" | "ft" | "'" | "chains" | "chain" | "chs" | "ch" | "links" | "link" | "lks" | "lk"
+            | "rods" | "rod" | "poles" | "perches" | "varas" | "miles" | "mile" | "yards" | "meters"
+nounit     = "distance of" , number
+offset     = distance , compass , "of"                          (* 10.00 feet North of: not a course *)
 
-area         = ("containing" | "contains" | "contain" | "aggregate") , number , ("acres" | "square feet" | "hectares") , ["more or less"]
-basis        = "basis of bearings" , free text to the end of the sentence
-clause       = ("except" | "excepting" | "less" | "reserving" | "subject to" | "together with") , free text      (* not the "less" of "more or less" *)
-place        = free text naming a monument, line, corner, adjoiner or water (see "Calls")
+curveword  = "curve" | "curves" | "arc" | "curvature"
+kind       = "non-tangent" | "nontangent" | "tangent" | "reverse" | "compound" | "tapered"
+side       = ("to the" | "curving" | "curve") , ("right" | "left") | ("concave" | "concaved") , ["to the"] , compass
+compass    = "north" | "south" | "east" | "west" | "northeast" | "northwest" | "southeast" | "southwest"
+           | "northerly" | "southerly" | "easterly" | "westerly"
+           | "northeasterly" | "northwesterly" | "southeasterly" | "southwesterly"
+radius     = "radius" , few , distance | distance , "radius" | "radius" , few , number
+angle      = ("central angle" | "delta" | "through an angle") , few , dms
+arc        = ("arc length" | "arc distance" | "length") , few , distance
+chordb     = "chord" , few , quadrant
+chordl     = "chord" , few , distance | chordb , distance
+tangentb   = "tangent" , few , quadrant                         (* initial tangent bearing of ... *)
+radialb    = ("radial" | "radius" | "radius point" | "central point") , few , quadrant , [distance]     (* the distance is the radius *)
+
+thence     = "thence"
+start      = ("commencing" | "commence" | "beginning" | "begin") , few , ("at" | "on" | "from")
+pob        = ("point" | "place") , "of" , ["the"] , "beginning" | "POB"
+end        = ("point" | "place") , "of" , ("termination" | "terminus" | "ending")
+sidetie    = ("said point" | "from which" | "which bears" | "whence") , words , quadrant | "to a point" , quadrant
+words      := ? at most 90 characters ?
+listno     := digits , ("." | ")") | "(" , digits , ")"
+lead       = "the following" , few , [digits | "(" , digits , ")"] , few , "courses"
+area       = number , ["+/-"] , ("acres" | "acre" | "square feet" | "sq. ft" | "hectares")
 ```
 
-If a segment fits none of these, it is reported. The start of the figure: after "commencing", all segments up to and including the first one whose arrival is `pob` are the **tie**; the later ones are the figure, and the next `pob` closes it. After "beginning" there is no tie.
+**Steps.** The numbers are cited in the results below.
 
-Met in the real notices: `true point of beginning`, `place of beginning`, `concave` + direction as the only side statement, words for the signs, distance before direction, numbers in words. Not met there and not in the BLM text: `due`, `yards` and a direction given as an azimuth; the grammar accepts them on general knowledge.
+1. **Clean.** Join lines; drop page marks and markup; `[deg]` and `[ordm]` = °; join a number that was split after its point (`917. 70 feet`); two single quotes = `"`; `\3/4\` = 3/4.
+2. **Figures.** Each `start` opens a figure that runs to the next `start`; the words "point of beginning" are not a `start`. A figure without `thence` is dropped.
+3. **Segments.** Cut at each `thence`. After a `lead`, cut also at each `listno`, in the order 1, 2, 3, never directly before a digit (`450.78`); a letter l in `(l)` stands for 1. Cut also at a semicolon, or at "and", when a new course follows directly: a `quadrant`, or a general direction with "along the arc" (`..., 30.00 feet; NORTH 06°39'27" WEST, 950.31 feet; and, ...`). Compare the number of courses with the `lead`.
+4. **Side ties and second values.** Cut a segment at `sidetie`, unless a `curveword`, "radius", "radial" or "chord" stands in it or in the 40 characters before it (`the long chord of which bears ...` is curve data); what follows is kept apart. Take out each bracket, round or square, that begins with a `quadrant` or holds the word record, measured or basis, and keep it as the second value. A bracket with chord or radial data stays.
+5. **Pieces.** A segment may hold a line and the start of a curve, or two curves. Cut it before "beginning", "point on", "point of", "point being" when `curveword` follows within 60 characters.
+6. **Line or curve.** A piece is a curve if it has a `curveword` and one of `radius`, `angle`, `arc`, `chordb`, `radialb`, or "along" and then a `curveword` within 40 characters. A piece with an `angle` alone is a curve too. "Tangent to said curve" before a direction is dropped first: `TANGENT TO SAID CURVE NORTH 18°47'17" EAST, 367.12 FEET` is a line.
+7. **Line: direction.** The first `quadrant` or `azimuth`. If the piece has a sign ° or "degrees" but no `quadrant`, the direction is damaged: report it, do not fall back. Else the first `cardinal` with a `distance` close after it (at most 40 characters without a digit); else the first that is not followed by "-", line, corner, side, boundary, half, quarter, one, right, limit or of. So the `cardinal` in "along the Westerly line of" and in "said east-west line" is not a direction. "Northeasterly 850 feet" has no exact direction: report it.
+8. **Line: distance.** The part from the direction to the next `quadrant` is searched, with every `offset` taken out: first a `distance` after "distance of", then any `distance`, then `nounit`, then a bare `number` directly after the direction. A number further on is a section or lot number, not a distance. The last two have no unit: mark it, ask, never carry it forward silently. If nothing is found, take the last `distance` before the direction (`322 feet along ... N 0°49' W`).
+9. **Curve items** may stand in any order. Take out each `quadrant` and `dms` before looking for a distance, or the `35'` in `41°35'07"` is read as 35 feet. A `distance` without a label is the arc. A tapered curve is not computed.
+10. **Split data.** `... to the beginning of a tangent 230.00 foot radius curve concave easterly; thence southerly along said curve through a central angle of ...`: items of the piece before the "thence" belong to the curve after it, if that one lacks them. A complete curve at the end of a segment is a course of its own, unless the next segment runs along "said curve". "Continuing along said curve" with a new angle takes radius and side from the last curve.
+11. **Side** of the curve: right or left; else from "concave": the curve turns to the side on which that compass direction lies; else from a radius point or central point given by a bearing.
+12. **Direction** of the curve, first that exists: `chordb`; `tangentb`; for a curve called tangent, the end direction of the course before; `radialb` (the tangent is at 90° to it; take the one nearer to the general direction, else to the course before). Without any of these, compare the end direction of the course before with the general direction (`Northerly along the arc`): up to 60° apart, take the course before and mark "taken as tangent"; more than 60° apart, the line before is a radius: take 90° to it, on the side of the general direction, and mark "taken as radial". A curve called non-tangent without a bearing is reported.
+13. **Tie.** After "commencing", all courses up to the first `pob` are the tie; the figure starts there and ends at the next `pob`. After "beginning" there is no tie, unless a "true point of beginning" is reached and a second one follows: then the courses up to the first are a tie (the closing call may say "point of beginning" only). Cut the last segment at the closing `pob`: what follows ("excepting ...", another parcel) is not part of the course. If "commencing" is followed by one `pob` only, at the last call, the figure starts at the first point: report it.
+14. **Open figures.** With `end`, or "centerline", "center line" or "strip" before the first `thence`, the figure is a line, not an area: no closure.
+15. **Report** each segment that gives no course, with its text; never drop it. A segment with a direction or "along ... to" but no number is reported as "no number".
+16. **Checks.** Degrees 0-90 in a `quadrant`, 0-360 in an angle or an azimuth; minutes 0-59, seconds < 60: otherwise an error, not a value. Do not reverse, reorder or balance the courses. Azimuth from north, clockwise, for quadrant angle a: NE = a; SE = 180 - a; SW = 180 + a; NW = 360 - a.
 
-Rules for the reader:
+17. **Trial.** If a figure does not close and has at most eight curves marked "taken as tangent" or "taken as radial", try the other choice for them. Accept it only if the figure then closes, and mark it "settled by closure". The text alone does not say which it is.
 
-1. Degrees 0-90 in a quadrant bearing, 0-360 in a central angle or an azimuth; minutes 0-59, seconds < 60. Otherwise the course is an error, not a value.
-2. Azimuth from north, clockwise, for quadrant angle a: NE = a; SE = 180 - a; SW = 180 + a; NW = 360 - a.
-3. Mixed units inside one distance add up: `4 chs. 20 lks.` = 420 links.
-4. The unit may change from course to course. Never carry the unit forward silently.
-5. Everything between two recognised items is kept as free text of that course.
-6. A segment without a line, curve or `lead` is **reported**; a `bare` one is reported as "no number".
-7. A second `start` (not the words "point of beginning") or a new "Parcel" / "Tract" heading starts a new figure.
-8. Do not reverse, reorder or balance the courses.
-9. **A straight course ends where a second bearing starts**, that is a second `quadrant` or `azimuth`, or a `cardinal` with its own distance. A compass word before "line", "corner", "side", "boundary" or "of" is never a direction: `along the Westerly line of` is free text. In a segment with "curve", a compass word without its own unlabelled distance is `general`. (Not so in a curve, whose chord or tangent bearing belongs to it.) It also ends at "said point being" or "from which". `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
-10. **A number of feet followed by a compass word and "of" is an offset, not a distance** (`300 feet North` without "of" is a course): `along a line 10.00 feet North of the South line ..., for a distance of 268.97 feet`. A number after "distance of" wins.
-11. "Commencing" may stand where "Beginning" is meant: no separate point of beginning is named before the last call. Then the figure starts at the first point. Report it.
-12. "the following fifteen (15) courses" gives a count: compare it.
-13. One "thence" may hold two courses: `N ..., 298.49 feet to the beginning of a curve ... southerly along said curve ...`, or a curve and its reverse curve.
-14. A distance may lack its unit, also without "distance of" (`S13°12'02" W, 136.02 to the southerly line`). Read the number, mark the unit "missing", ask. Do this only if the segment has no distance with a unit, and never with a fraction before "section" or "corner" (`1/16 section corner`).
-15. `°` may be typed as `[deg]`, `"` as two single quotes, a fraction as `\3/4\`, and a page mark may stand in the middle of a course (Federal Register text files).
-16. "said curve" takes its side and kind from the end of the segment before (Excerpt A: item 1 ends with "a point of curvature to the right, concave southwesterly", item 2 begins "With said curve"). "Point of curvature" means a tangent curve; the radius point lies to the right, and "concave southwesterly" says the same.
+Accepted on general knowledge, met neither in the notices nor in the BLM text: `due`, `yards`, and `azimuth` as a direction.
+
+Example for step 4: `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last distance moved the end of the figure by 1,593 ft.
+
+"Point of curvature" means that the curve is tangent. In Excerpt A, item 1 ends with "a point of curvature to the right, concave southwesterly" and item 2 begins "With said curve": step 10 gives the side.
 
 ### Curves
 
@@ -457,23 +467,29 @@ Real excerpts:
 | Qualifier | unsurveyed, partly unsurveyed, excepting ..., that portion ... | free text |
 | Area | "contains" (one piece) / "aggregate" (separate pieces) | acres |
 
+Notation as in the metes and bounds grammar.
+
 ```text
-plss        = meridian , "," , state , {unit} , ["."] , {area}     (* the meridian holds for all units that follow; an excerpt may leave it out *)
-unit        = township , "," , range , ["," | "."] , [sectionlist | qualifier] , ["."]    (* no sections: the whole township *)
-township    = ("T." | "Tps.") , numlist , ("N." | "S.")
-range       = ("R." | "Rs.") , numlist , ("E." | "W.")
-sectionlist = item , {";" , item}
-item        = ("sec." | "secs.") , numlist , ["," , partlist] | "tract" , numlist | "M.S. No." , number
-partlist    = part , {("," | ", and" | "and") , part}
-part        = aliquot | ("lot" | "lots") , numlist | qualifier
-aliquot     = piece , {piece}              (* BLM policy: at most four; NO separator; older deeds may have more *)
-piece       = ("NE" | "NW" | "SE" | "SW") , "1/4" | ("N" | "S" | "E" | "W") , "1/2"
-numlist     = num , {("," | "and" | ", and") , num | ("thru" | "through" | "-") , num}
-num         = digits , [("1/4" | "1/2" | "3/4")]
-qualifier   = "unsurveyed" | "partly unsurveyed" | "excepting" , text | "that portion" , text
-            | other free text                (* reported if it holds a fraction such as "1/4": probably a misprint *)
-area        = ["The" , ("area" | "areas") , "described"] , ("contains" | "aggregate") , number , "acres"
+digits      := ? 0-9, one or more ?
+frac        := "1/4" | "1/2" | "3/4"
+num         := digits , [" " , frac]                       (* 10 1/2 *)
+numlist     = num , {("thru" | "through" | "to" | "-" | "and" | "&") , num | num}
+township    = ("T." | "Tps." | "T" | "Tps") , numlist , ("N." | "S." | "N" | "S")
+range       = ("R." | "Rs." | "R" | "Rs") , numlist , ("E." | "W." | "E" | "W")
+unit        = township , range                             (* a list of sections may follow; without one: the whole township *)
+section     = ("sec." | "secs." | "sec" | "secs" | "section" | "sections") , numlist
+piece       := ("NE" | "NW" | "SE" | "SW") , "1/4" | ("N" | "S" | "E" | "W") , "1/2"
+aliquot     := piece , {piece}                             (* BLM policy: at most four; older deeds may have more *)
+lots        = ("lots" | "lot") , numlist
+tract       = ("tracts" | "tract") , numlist
+special     = "M.S. No." , numlist
+separator   = "and" | ";"
+area        = ("contains" | "contain" | "containing" | "aggregate" | "aggregates" | "aggregating") , few , number , "acres"
+few         := ? at most 40 characters without a digit ?
+number      := digits , {"," , digits} , ["." , digits]
 ```
+
+**Steps.** (1) Join lines and split symbols: no white space inside a symbol or after "1/". Rewrite the older forms, see "Traps". (2) Each `unit` opens a township; it holds for all that follows up to the next `unit`. (3) Each `area` ends a list: everything since the `area` before it belongs to this number. (4) Within a township cut at each `section`. (5) Within a section take out `aliquot`, `lots`, `tract` and `special`; drop `separator`, commas and full stops. **What is left is a qualifier** ("unsurveyed", "excepting ...", "those portions ..."): keep and report it. If it holds "1/", suspect a misprint. (6) A `section` with nothing after it is a whole section, nominally 640 acres; "secs. 8 thru 17" is ten of them. (7) Add up. The sum can be compared with the `area` only if the list has no lots, tracts, special surveys, qualifiers or townships without sections.
 
 **The comma rule decides the area.** Without a comma, read "of the"; with a comma, read "and the".
 
