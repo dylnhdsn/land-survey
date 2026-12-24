@@ -1442,7 +1442,7 @@ $$\mathbf r_A=\Big(\frac{\partial A/\partial\Lambda}{(N+h)\cos\phi},\ \frac{\par
 
 **Constants.** The ellipsoid.
 
-**Accuracy and limits.** Exact geometry. The pole is taken along the ellipsoid normal; along the plumb line it differs by $h_t\varepsilon$, 0.06 mm for 1.5 m and 8″. $\mathbf r$ is of relative size $S/R$; leaving it out changes the speed of convergence, not the result, provided the computed values are exact.
+**Accuracy and limits.** Exact geometry. The pole is taken along the ellipsoid normal; along the plumb line it differs by $h_t\varepsilon$, 0.06 mm for 1.5 m and 8″. $\mathbf r$ is of relative size $S/R$ ($10^{-4}$ at 640 m, $10^{-3}$ at 6 km). Leaving it out hardly changes the convergence, but the iteration then ends where $\mathbf A'^T\mathbf P\mathbf v=0$ with a slightly wrong $\mathbf A'$: a shift of the order $S/R$ times the residuals, 0.0001 mm in the network of "Corrections proposed for other documents". Keep $\mathbf r$; it costs four products.
 
 **Numerical care.** Differences of $\mathbf X$ lose 4 digits of 16: harmless. $A$ is undefined at the zenith ($q=0$).
 
@@ -2138,3 +2138,37 @@ All read on **2026-12-24**.
 | G.3 | A published test value of gufm1: none found |
 | G.4 | The limits of the Manual of 1894: the free copy at BLM Arizona is a picture scan without text that could not be decoded here. The class table of 1947 is hard to read in the scan. No measured study of old *bearings* was found; Dahl (SaLIS 63(2), 2003) could not be opened. Reading a limit as a 95 % bound is an assumption |
 | H.1 | The table of typical values |
+
+# Corrections proposed for other documents
+
+This document does not change other files. The point below is for the owner of the file named.
+
+## `03-adjustment.md`, entry D.7 "Three dimensions and the combined adjustment of GNSS with terrestrial data"
+
+**Where.** The paragraph "The terrestrial rows in 3D, as used in the example", its last sentence: "The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here; the iteration corrects it)."
+
+**What is missing.** When the station moves, its plumb line and north turn with it. The rows of a direction and of a zenith angle therefore have one more term at the **station**. The rows of distances, GNSS vectors and height differences have none.
+
+**The full term**, added to $-g\,T_i$, order $(e,n,u)$ of the station, rad/m (F.4 here):
+$$\mathbf r_{dir}=\Big[\frac{\sin\Phi-\cos\Phi\cos A\cot z}{(N+h)\cos\varphi},\ \ \frac{\sin A\cot z}{M_\varphi+h},\ \ 0\Big],\qquad \mathbf r_{z}=\Big[\frac{-\cos\Phi\sin A}{(N+h)\cos\varphi},\ \ \frac{-\cos A}{M_\varphi+h},\ \ 0\Big]$$
+$A,z$ azimuth and zenith angle of the line in the plumb-line axes, $\Phi=\varphi+\xi$, $N,M_\varphi$ radii of curvature ($M$ is already the rotation matrix there).
+
+**Its size.** Relative to the row it is about $S/R$, not below $10^{-6}$. For P to A (645.8 m) the direction row at P is $(188.842,\ -258.504,\ 0.014)$ ″/m and $\mathbf r_{dir}=(0.02567,\ 0.00196,\ 0)$ ″/m: $8\cdot10^{-5}$. $S/R=1.0\cdot10^{-4}$.
+
+**Demonstration on the network printed in D.7**, recomputed here from its data (own program; $\Omega=12.256788$, $o=19.99962452°$ and the coordinates of P as printed).
+
+| | with $\mathbf r$ | without $\mathbf r$ |
+|---|---|---|
+| Largest difference of the angle rows from central differences (±0.5 m), ″/m | 0.0003 | 0.0311 |
+| Largest shift in steps 1, 2, 3, from the printed start, m | 0.37, $2.2\cdot10^{-5}$, $<10^{-8}$ | 0.37, $2.3\cdot10^{-5}$, $<10^{-8}$ |
+| The same from a start 100 m off, steps 1 to 5 | 110, 19, 0.56, $1.4\cdot10^{-4}$, $<10^{-8}$ | the same to two digits |
+| Coordinates of P against the column "with", mm | 0 | $(-0.00013,\ 0.00004,\ 0.00002)$ |
+| $\sigma_e$ at P, mm | 2.82107 | 2.82106 |
+
+**What follows.**
+
+1. Convergence: no visible effect. It is ruled by the second derivatives, not by $\mathbf r$.
+2. Result: the iteration does **not** correct it fully. It stops where $\mathbf A'^T\mathbf P\mathbf v=0$ with the incomplete $\mathbf A'$, which is not quite the least squares solution. Here that is 0.00013 mm, of no practical weight. It is the "0.00013 mm" that D.7 reports between its solution and its second route with a numeric Jacobian: the two routes differ by this term, not by rounding.
+3. It grows with $S/R$ and with the residuals: some $10^{-3}$ of the standard deviations at 6 km.
+
+**Proposed.** Add $\mathbf r_{dir}$ and $\mathbf r_z$ to the rows, or keep the short rows and write instead of the sentence: "left out of the rows; relative size $S/R$, $10^{-4}$ here; it moves the result by 0.00013 mm, which is the whole difference to the second route". A test that compares an analytic with a numeric Jacobian needs the full term, or it fails at $10^{-4}$.
