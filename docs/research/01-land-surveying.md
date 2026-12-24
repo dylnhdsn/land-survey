@@ -92,6 +92,8 @@ For airborne lidar, the current federal contract standard is the USGS [Lidar Bas
 
 ## 2. Instruments and file formats
 
+**The format reference (unit F1) replaces this section.** Use F1 for the build. The marks † and [GK] below were left as they are for that reason.
+
 File layouts belong to the format reference. This section covers status, openness and loss.
 
 ### 2.1 Makers and what their field software writes
@@ -150,10 +152,10 @@ The mathematics is in the adjustment reference. This section is about practice a
 
 - **Least squares is the normal method.** The ALTA/NSPS standard says relative positional precision is [most commonly estimated from a correctly weighted least squares adjustment][alta].
 - **Two runs.** First a *minimally constrained* adjustment, which tests the observations alone. Then a *constrained* one, which tests the fit to control. NGS 92 sets checks for both, for example an [F-test and a limit of 3.0 on constraint ratios][ngs92].
-- **Weights come from the budget**, not from the wish to pass a test: maker's precision, centring of instrument and target, height measurement, number of sets [GK].
-- **GNSS vectors enter with their full covariance.** Processor covariances are usually too optimistic and need scaling, with the scale factor recorded [GK].
-- **Terrestrial and GNSS data meet in one 3D model.** This needs a geoid model and, for precise work, the deflection of the vertical [GK].
-- **Tests.** A global test shows whether the model as a whole fits. Tests on single residuals (tau or data snooping) point to blunders. Redundancy numbers show whether a blunder could be found at all [GK].
+- **Weights come from the budget**, not from the wish to pass a test: maker's precision, centring of instrument and target, height measurement, number of sets. The DynAdjust guide calls [realistic estimates of precision imperative][dynaug], best taken from a large sample of the user's own measurements (7.3.2).
+- **GNSS vectors enter with their full covariance.** It is [quite common for GNSS variance matrices to be over-optimistic][dynaug], so that a sound network fails the global test (9.3.1.1). They are then scaled, by one factor or by separate factors for east, north and up. Record the factor and leave the input file unchanged.
+- **Terrestrial and GNSS data meet in one 3D model.** This needs [geoid separations and deflections of the vertical][dynaug] (3.2.4).
+- **Tests.** A [global test][dynaug] shows whether the model as a whole fits (9.3.1). Tests on single residuals [point to outliers][dynaug] (9.3.2). Reliability values, which come from the redundancy of each measurement, show how well a blunder [could be found][dynaug] (7.3.3.3). The Ohio State notes derive the [test for a single outlier][osu].
 - **A failed test is information.** The tool must not delete an observation or change a weight by itself to make a test pass. It may propose, and the surveyor decides, with a reason on record.
 
 ### 3.2 From errors to the things people care about
@@ -171,14 +173,14 @@ Two values are often confused. The [ALTA/NSPS text itself says][alta] that a cor
 | 3 | DynAdjust `sampleData` | GNSS network, urban network and tutorial network, with files named `.expected` | [GitHub][dyna-data] | [Apache 2.0][dyna] |
 | 4 | GNU Gama sample networks | Many local networks from textbooks and practice | git repository named on the [Gama page][gama] | Gama is GPL; check the terms of the examples separately |
 | 5 | Karney's geodesic test set | 500,000 geodesics on WGS 84, for exact inverse and direct computation | [GeographicLib page][geod], DOI 10.5281/zenodo.32156 | Library is MIT; check the data set's page |
-| 6 | Ghilani, *Adjustment Computations*, 6th ed., companion site | Spreadsheets and worksheets for many of the book's examples | [Publisher's appendix][ghilani]† | Copyrighted book; use to test, do not redistribute |
-| 7 | STAR*NET example projects | Comparison with the most used commercial package | [MicroSurvey][starnet]; examples come [with the installed program][starnet-tour]† | Commercial; needs an installation, so the owner must decide |
+| 6 | Ghilani, *Adjustment Computations*, 6th ed., companion site | Worked examples from the standard US textbook. I could not see the companion files: O'Reilly refuses automated reading, and Wiley's page only names an instructor site and book resources | [Wiley][ghilani] | Copyrighted book; use to test, do not redistribute |
+| 7 | STAR*NET example projects | Comparison with the most used commercial package | [MicroSurvey][starnet] offers a demo on request. That example files come with the program could not be confirmed: the product page does not say so, and the help desk search page did not load | Commercial; needs an installation, so the owner must decide |
 
 I did not find public known-answer sets for GeoLab or Columbus.
 
 **Suggested order.** Start with 1 (hand-checkable), then 2 and 3 (GNSS), then 4 (variety). Run Gama and DynAdjust on the same input as two independent judges. Agreement with one program is weak proof, because defaults such as test type or height handling may differ.
 
-**Sources, section 3:** [ALTA/NSPS 2026][alta] · [NGS 92][ngs92] · [NC 21 NCAC 56 .1603][nc-1603] · [Krumm][krumm] · [ADJUST source][adjust-gh] · [ADJUST page][adjust] · [DynAdjust][dyna] · [DynAdjust samples][dyna-data] · [GNU Gama][gama] · [GeographicLib geodesics][geod] · [Ghilani appendix][ghilani]† · [STAR*NET][starnet] · [STAR*NET tour][starnet-tour]†
+**Sources, section 3:** [ALTA/NSPS 2026][alta] · [NGS 92][ngs92] · [NC 21 NCAC 56 .1603][nc-1603] · [Krumm][krumm] · [ADJUST source][adjust-gh] · [ADJUST page][adjust] · [DynAdjust][dyna] · [DynAdjust samples][dyna-data] · [GNU Gama][gama] · [GeographicLib geodesics][geod] · [Ghilani, publisher's page][ghilani] · [STAR*NET][starnet] · [DynAdjust user's guide][dynaug] · [Ohio State adjustment notes][osu]
 
 ---
 
@@ -187,7 +189,8 @@ I did not find public known-answer sets for GeoLab or Columbus.
 ### 4.1 In force in the United States today (2026-12-24)
 
 - **Horizontal: NAD 83. Vertical: NAVD 88.** NGS: [although still the official horizontal and vertical datums][beta-nd].
-- The common realisation is NAD 83(2011) epoch 2010.00, with separate Pacific and Mariana realisations. The geoid model for NAVD 88 is [GEOID18][geoid18], for the conterminous US and Puerto Rico/Virgin Islands [GK for the coverage].
+- The realisations in use are [NAD 83(2011) for the North American plate, NAD 83(PA11) for the Pacific plate and NAD 83(MA11) for the Mariana plate][na2011], all at epoch 2010.00.
+- The geoid model is [GEOID18][geoid18]. It serves NAVD 88 in the conterminous US, PRVD02 in Puerto Rico and VIVD09 in the Virgin Islands. It does not cover Alaska or Hawaii.
 - **State Plane Coordinate System of 1983**, with [125 zones][nsps-deck].
 - NGS plans the ITRF2020 update of current products as the [only major change to the current system][faq] before the switch.
 
@@ -264,13 +267,13 @@ A wrong sign costs twice the plate motion: about 3 cm per year at this station, 
 
 - NIST: the US survey foot is [obsolete since 1 January 2023][nist] and only for historic and legacy use. The foot is 0.3048 m exactly.
 - NGS: [only the international foot][spcs-more] for SPCS2022. The US survey foot stays supported for SPCS 83 and 27.
-- State law decides for state plane coordinates in legal documents (section 7). An NGS deck of 2023 says [40 states "officially" use the US survey foot for SPCS 83][foot-deck]†.
+- State law decides for state plane coordinates in legal documents (section 7). NGS keeps a [table of the foot per state][sp13] (Special Publication 13, appendix C, links checked in February 2018). For the ten states of this report it lists the international foot for Arizona and Oregon and the US survey foot for the other eight. Some states have changed their law since (section 7).
 
 So the US survey foot is retired but far from gone. The tool must read and write it for decades.
 
 ### 4.6 Grid, ground and low distortion projections
 
-A state plane distance is not the distance on the ground. The combined factor (projection scale times height factor) converts between them, and it changes from point to point [GK]. Many firms use "modified state plane" coordinates scaled to ground, which look like real state plane coordinates and are not.
+A state plane distance is not the distance on the ground. The combined factor (projection scale times height factor) converts between them, and it is [a function of both location and ellipsoid height][sp13]. NGS describes a common practice: state plane coordinates are divided by one combined factor for a project area, [so that distances come close to ground distances][sp13]. The results look like state plane coordinates and are not. The tool must label them as a local system and store the factor.
 
 Low distortion projections reduce the difference by design. Oregon has an [official set of them][or-zones], for both the 1983 and 2022 systems. SPCS2022 zones are also designed [to reduce distortion at the topographic surface][nsps-deck].
 
@@ -280,7 +283,7 @@ Low distortion projections reduce the difference by design. Oregon has an [offic
 |---|---|---|---|
 | Canada | NAD83(CSRS), newest version 8 (Nov 2024); provinces use older versions and epochs; heights in CGVD2013 | NATRF2022, "in early 2027" in parallel with the US according to NRCan. That does not match September 2027. Provinces are aiming at [2030][gogeo] | [NRCan][nrcan] |
 | UK | ETRS89 through OS Net, with OSTN15 and OSGM15 to the National Grid and heights | No announced replacement found | [Ordnance Survey][os] |
-| EU | ETRS89, in national realisations | ETRF2020 is [technically superior, differs by up to 7 cm from ETRF2000, and older ones may be kept for compatibility][epsg-etrf]. Germany has used an [ETRF2020 realisation since July 2025][bkg-de]† | [BKG][bkg] |
+| EU | ETRS89, in national realisations | ETRF2020 is [technically superior, differs by up to 7 cm from ETRF2000, and older ones may be kept for compatibility][epsg-etrf]. Germany has a [new realisation of ETRS89/DREF91 (Realization 2025)][bkg-de], in the EUREF overview of 30 June 2025 | [BKG][bkg] |
 | Australia | GDA2020 (static), legal basis [Determination 2026][landgate]; AHD heights | ATRF2014, time dependent and [optional][landgate] | [Landgate WA][landgate] |
 | New Zealand | NZGD2000, semi-dynamic, [reference epoch 2000.0][nzgd] | Same datum with an updated deformation model, current version [20180701][nzdef] | [LINZ][nzdef] |
 
@@ -290,7 +293,7 @@ LINZ gives a good example of ignored epochs: a [10 km line in 2025 can be wrong 
 
 | Library | Good for | Licence | Known limits |
 |---|---|---|---|
-| [PROJ][proj] 9.9.1 (15 Dec 2026) | Projections, datum and grid transformations, time dependent models | MIT [GK] | Results depend on installed grids and database version. Release 9.8.0 picked [worse European transformations][proj980]; 9.8.1 [reverted the database][proj981]. I found no mention of NATRF2022, GEOID2022 or SPCS2022 in its [news file][projnews] |
+| [PROJ][proj] 9.9.1 (15 Dec 2026) | Projections, datum and grid transformations, time dependent models | [MIT-style][projlic] | Results depend on installed grids and database version. Release 9.8.0 picked [worse European transformations][proj980]; 9.8.1 [reverted the database][proj981]. I found no mention of NATRF2022, GEOID2022 or SPCS2022 in its [news file][projnews] |
 | [PROJ-data grids][projdata] | Grid files | Per file; NOAA grids are [public domain][projdata] | Check every non-US grid |
 | [EPSG dataset][epsg] | Definitions | Free, also inside commercial products, with [ownership acknowledged][epsg]; changes are restricted | Codes are revised over time |
 | [NCAT][ncat] | Official US conversions | US government, web service and download | US only; today's version serves the current system |
@@ -299,7 +302,7 @@ LINZ gives a good example of ignored epochs: a [10 km line in 2025 can be wrong 
 
 **Rules for the tool.** Pin the versions of PROJ, its database and its grids per project. Record the exact operation used. Fail loudly when a grid is missing. Test against NCAT.
 
-**Sources, section 4:** [New datums (beta)][beta-nd] · [New datums][nd-old] · [NGS beta home][beta] · [Progress (beta)][track] · [Progress (old)][track-old] · [FAQ][faq] · [FAQ (beta)][beta-faq] · [Timeline][timeline] · [NATRF2022][natrf] · [JPL station velocities][jpl] · [PROJ, Helmert conventions][projhelm] · [NAPGD2022][napgd] · [SPCS2022][spcs] · [SPCS2022, learn more][spcs-more] · [NGS talk to the NSPS board][nsps-deck] · [GEOID18][geoid18] · [Wisconsin SCO][sco] · [Lidar News][lidarnews] · [Federal Register search][fr] · [NIST][nist] · [NRCan][nrcan] · [GoGeomatics][gogeo] · [OS][os] · [BKG][bkg] · [EPSG 10570][epsg-etrf] · [Landgate][landgate] · [LINZ datum][nzgd] · [LINZ deformation model][nzdef] · [PROJ][proj] · [PROJ-data][projdata] · [EPSG terms][epsg] · [NCAT][ncat] · [VDatum][vdatum] · [GeographicLib][geog]
+**Sources, section 4:** [New datums (beta)][beta-nd] · [New datums][nd-old] · [NGS beta home][beta] · [Progress (beta)][track] · [Progress (old)][track-old] · [FAQ][faq] · [FAQ (beta)][beta-faq] · [Timeline][timeline] · [NATRF2022][natrf] · [JPL station velocities][jpl] · [PROJ, Helmert conventions][projhelm] · [National Adjustment of 2011 FAQ][na2011] · [NGS Special Publication 13][sp13] · [PROJ licence][projlic] · [NAPGD2022][napgd] · [SPCS2022][spcs] · [SPCS2022, learn more][spcs-more] · [NGS talk to the NSPS board][nsps-deck] · [GEOID18][geoid18] · [Wisconsin SCO][sco] · [Lidar News][lidarnews] · [Federal Register search][fr] · [NIST][nist] · [NRCan][nrcan] · [GoGeomatics][gogeo] · [OS][os] · [BKG][bkg] · [EPSG 10570][epsg-etrf] · [Landgate][landgate] · [LINZ datum][nzgd] · [LINZ deformation model][nzdef] · [PROJ][proj] · [PROJ-data][projdata] · [EPSG terms][epsg] · [NCAT][ncat] · [VDatum][vdatum] · [GeographicLib][geog]
 
 ---
 
@@ -542,10 +545,10 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 ### 9.3 The ten mistakes most likely to make such a tool wrong
 
 1. **Epoch ignored.** GNSS services deliver today's position in a global frame. Mixing it with NAD 83(2011) epoch 2010.00 gives errors of a metre or more.
-2. **"NAD 83" without a realisation.** Several versions share the name and differ by centimetres to decimetres [GK].
+2. **"NAD 83" without a realisation.** Several versions share the name. From the 2007 to the 2011 version the [mean change was expected to be about 2 cm horizontally, and many centimetres in some areas][na2011].
 3. **The wrong foot.** Invisible in a distance (2 ppm), but several feet in a state plane coordinate.
 4. **Grid and ground mixed**, or the combined factor applied twice.
-5. **Geoid mismatch.** The wrong model, or an ellipsoid height taken as an elevation (tens of metres in much of the US [GK]).
+5. **Geoid mismatch.** The wrong model, or an ellipsoid height taken as an elevation (NGS gives geoid heights from [-52.8 m in the Atlantic to -7.7 m in the Rocky Mountains][geoid96]).
 6. **Beta treated as official.** 2022 coordinates in a legal document before the state and NGS allow them, or old coordinates relabelled as new ones.
 7. **False confidence.** Optimistic weights, unscaled GNSS covariances, or passing the global test with too little redundancy.
 8. **Antenna and target height errors**: slant or vertical, wrong reference point, wrong antenna model.
@@ -614,9 +617,8 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [dyna-data]: https://github.com/GeoscienceAustralia/DynAdjust/tree/master/sampleData
 [gama]: https://www.gnu.org/software/gama/
 [geod]: https://geographiclib.sourceforge.io/C++/doc/geodesic.html
-[ghilani]: https://www.safaribooksonline.com/library/view/adjustment-computations-6th/9781119385981/bapp07.xhtml
+[ghilani]: https://www.wiley.com/en-us/Adjustment+Computations%3A+Spatial+Data+Analysis%2C+6th+Edition-p-9781119385981
 [starnet]: https://www.microsurvey.com/starnet
-[starnet-tour]: https://www.scribd.com/document/487116981/starnet-v6036-demo-pdf
 [geoid18]: https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml
 [nsps-deck]: https://geodesy.noaa.gov/web/science_edu/presentations_library/files/update-nsrs-mod-nsps-bod.pdf
 [faq]: https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml
@@ -631,7 +633,6 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [spcs-more]: https://beta.ngs.noaa.gov/SPCS/learn-more.html
 [fr]: https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=%22National+Spatial+Reference+System%22&order=newest
 [nist]: https://www.nist.gov/pml/us-surveyfoot
-[foot-deck]: https://www.fgdc.gov/organization/working-groups-subcommittees/fgcs/meetings/feb-2023/6-spcs2022-usft-fgcs-20230207.pdf
 [nrcan]: https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/nad83-docs.php
 [gogeo]: https://gogeomatics.ca/re-centering-canada-inside-the-modernization-of-the-canadian-spatial-reference-system/
 [os]: https://www.ordnancesurvey.co.uk/geodesy-positioning/coordinate-transformations/resources
@@ -707,3 +708,9 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [az-sb]: https://www.azleg.gov/legtext/57leg/2R/bills/SB1756P.htm
 [jpl]: https://sideshow.jpl.nasa.gov/post/tables/table2.html
 [projhelm]: https://proj.org/en/stable/operations/transformations/helmert.html
+[dynaug]: https://github.com/GeoscienceAustralia/DynAdjust/raw/master/resources/DynAdjust%20Users%20Guide.pdf
+[osu]: https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/OSU_Adjustment_Notes_Part_1.pdf
+[na2011]: https://geodesy.noaa.gov/web/surveys/NA2011/NA2011_FAQ.shtml
+[sp13]: https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf
+[projlic]: https://raw.githubusercontent.com/OSGeo/PROJ/master/COPYING
+[geoid96]: https://www.ngs.noaa.gov/PUBS_LIB/GEOID96_PAPER/geoid96_paper.html
