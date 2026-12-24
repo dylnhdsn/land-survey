@@ -12,7 +12,7 @@ Date: 2026-12-24. All pages were read on this date unless a line says otherwise.
 4. **Users complain most about cost, slow or buggy programs, and data that breaks between programs.** They rarely ask for "provenance" or "uncertainty" by name. So sell the result (nothing lost, nothing typed twice, errors caught), and let the data layer be how it is done. Read and write the files they have, and do not ask them to leave their CAD.
 5. **The US market is real but small, so price and reach matter.** About 7,000 firms with staff, 58% of offices with under five people. Our own estimate of US office software spend is $23 to $170 million a year, on assumed seat counts. Price anchors for a small firm are TPC Professional at $995 a year and Carlson Survey at about $2,350 once. Published "market size" reports in the billions are not credible.
 
-**Two facts that set the timing.** The 2026 ALTA/NSPS standards took effect on 2026-02-23. The new US datums are in beta until at least March 2027 and no adoption date is given. A data layer that stores datum, epoch and covariance with every point is easier to sell during such a change than after it.
+**Two facts that set the timing.** The 2026 ALTA/NSPS standards took effect on 2026-02-23. The new US datums are in beta until at least March 2027. The official switch is projected for September 2027, as [reported by the Wisconsin State Cartographer](https://www.sco.wisc.edu/2026/12/10/modernized-national-spatial-reference-system-coming-in-september-2027/); we found no NGS page that gives this date, and earlier dates have slipped. A data layer that stores datum, epoch and covariance with every point is easier to sell during such a change than after it.
 
 **What we would build first.** An engine without a screen that (1) reads raw field files without loss, (2) adjusts them, (3) checks a finished plat and legal description against them and against the ALTA rules, and (4) is open to agents through an API. Automatic drafting for one state and one survey type comes next. Section 8 gives the reasons. The open source parts for this exist under licences that also fit a closed product (section 6).
 
@@ -23,7 +23,7 @@ Date: 2026-12-24. All pages were read on this date unless a line says otherwise.
 - What LandSurv.ai can do. It claims the most (about 20 agents, field data to plats), but its pages barely loaded and show no price, customer or proof.
 - The accuracy of any AI deed reader, plat checker or drafter. We found no independent test, and we tested nothing ourselves.
 - Reddit r/Surveying (automated reading not allowed), and the Autodesk forum, G2 and Capterra (refused). The complaints therefore come mostly from one forum.
-- Several prices: Leica Infinity bundles, LISCAD, 12d Model, current US Trimble list prices. Civil 3D and BricsCAD prices come from search results, not from an opened maker's page.
+- Several prices: Leica Infinity bundles, LISCAD, 12d Model, current US Trimble list prices (the best list is from 2023-24). Civil 3D and BricsCAD prices come from search results, not from an opened maker's page.
 - Whether tools without a documented API truly have none. "Not found" means only that.
 
 A longer list is in Appendix B.
@@ -33,6 +33,7 @@ A longer list is in Appendix B.
 - **No mark**: the page was opened and the statement seen there. **†**: seen only in a search result; the page was not opened. **‡**: general knowledge, no source checked.
 - **LIST** = the maker's own price or a list price in a public contract. **RESELLER** = a dealer's page. **USER REPORT** = somebody said so.
 - Pages were read as extracted text by several research helpers and merged. The claims that carry the summary were opened a second time: LineWork, the Autodesk pages, Mach9, the ALTA changes, TPC prices, the STAR\*NET command line, the survey3d roadmap, the SurveySuite readme and eight key licence files.
+- **Checks on the finished report.** All links were called by program, except the main forum, Autodesk and a few shops known to refuse; three were dead and are marked, about twenty sites refuse programs but answered a normal page read or are marked †. Ten links drawn at random were compared with their sentences: nine held, and one price was wrong and was removed. The other prices from public contract files were then compared with those files.
 - Vendor pages say what vendors want to say. Nothing was installed or tested.
 - **Access to the main forum.** RPLS.com lets a normal page fetch read its threads, and those reads gave the quotes. It answers scripts with a bot check. Our attempt to check all quotes by script ran into that check and was stopped, so only a sample was read twice (section 3).
 
@@ -297,13 +298,13 @@ A cheap first step: an API call that takes a site outline, finds NGS marks and C
 | Core beta products and tools were released 2026-09-15. | ([NOAA, updated 09/23/26](https://oceanservice.noaa.gov/geodesy/road-to-modernization.html)); ([Iowa DOT, 2026-10-08](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing)) |
 | Open for testing "until at least March 2027" (summary of the page, not a checked quote). | ([NGS beta](https://beta.ngs.noaa.gov/)) |
 | The beta site marks NATRF2022 (and Pacific, Caribbean, Mariana frames), NAPGD2022 and SPCS2022 as final. DDS, OPUS Static and NCAT are beta. | ([NGS beta](https://beta.ngs.noaa.gov/)) |
-| After "at least six months of testing" NGS will "formally publish the modernized NSRS." No adoption date is given. | ([GPS World, 2026-10-07](https://www.gpsworld.com/?p=116718)) |
+| After "at least six months of testing" NGS will "formally publish the modernized NSRS." That page gives no adoption date. | ([GPS World, 2026-10-07](https://www.gpsworld.com/?p=116718)) |
 | NAD 83 and NAVD 88 remain official until approval and rollout. First reference epoch is planned as 2020.00. | ([NGS FAQ](https://geodesy.noaa.gov/datums/newdatums/FAQNewDatums.shtml)) |
 | Last day for OPUS Projects 5 and leveling submissions in the current NSRS: 2027-01-13. | ([NGS notice, 2026-07-13](https://content.govdelivery.com/accounts/USNOAANOS/bulletins/41fc2a7)) |
 | After that, OPUS Projects 5 still computes baselines and adjustments during the transition, but not for publication. | same |
 | "OPUS 6 will not be available when the new NSRS is officially adopted by the Federal government." | ([GPS World, 2026-08-05](https://www.gpsworld.com/?p=116298)) |
 
-**Sources disagree.** The NGS progress page still says OPUS is "PENDING FOR BETA RELEASE" ([progress](https://geodesy.noaa.gov/datums/newdatums/TrackOurProgress.shtml)), but the beta site runs OPUS-S 5.2. The FAQ expects the federal vote "likely in mid 2026", which does not fit a test period to March 2027. We treat the beta site and the autumn notices as current. An April 2026 article expects the official change in 2027 ([Geo Week](https://www.geoweeknews.com/news/don-t-be-scared-of-nsrs-modernization-be-prepared)) †.
+**Sources disagree.** The NGS progress page still says OPUS is "PENDING FOR BETA RELEASE" ([progress](https://geodesy.noaa.gov/datums/newdatums/TrackOurProgress.shtml)), but the beta site runs OPUS-S 5.2. The FAQ expects the federal vote "likely in mid 2026", which does not fit a test period to March 2027. We treat the beta site and the autumn notices as current. Two outside pages now report that NGS **projects the official switch for September 2027**: the [Wisconsin State Cartographer, 2026-12-10](https://www.sco.wisc.edu/2026/12/10/modernized-national-spatial-reference-system-coming-in-september-2027/) and [Lidar News, 2026-12-22](https://lidarnews.com/nsrs-modernization-day-september-2027-natrf2022/). The second lists the first among its sources, so they are not independent. Lidar News adds that a federal vote, an endorsement and a Federal Register notice are still to come, and that the date "has slipped more than once". We found no NGS page with this date. An April 2026 article expects the official change in 2027 ([Geo Week](https://www.geoweeknews.com/news/don-t-be-scared-of-nsrs-modernization-be-prepared)) †.
 
 #### OPUS family
 
@@ -447,12 +448,12 @@ US dollars unless stated. "Undated" or "none" means that the page shows no price
 | TBC | Aerial Survey (UK) | Subscription, year | £2,943.48; sale £2,900 | RESELLER | SEP, same | Undated |
 | TBC | Enterprise (UK) | Subscription, year | £4,091.30; sale £4,000 | RESELLER | SEP, same | Undated |
 | TBC | Site Modeling, dongle (UK) | Perpetual | £4,895.65; sale £4,800 | RESELLER | SEP, same | Undated |
-| TBC | Survey Intermediate / Advanced | Perpetual | not found | - | - | - |
+| TBC | Survey Intermediate, dongle / network | Perpetual | $3,265 / $2,865 | LIST in state contract | [WA State](https://apps.des.wa.gov/contracting/Trimble.Survey.USA.Catalog_23-FEB-2024.xlsx) | 2023-24 |
+| TBC | Survey Advanced, dongle / network | Perpetual | $4,805 / $4,405 | LIST in state contract | [WA State](https://apps.des.wa.gov/contracting/Trimble.Survey.USA.Catalog_23-FEB-2024.xlsx) | 2023-24 |
 | Leica Infinity | Core | Term not stated | $770 | RESELLER (shown as "List Price") | [FLT Geosystems](https://secure.fltgeosystems.com/software/leica-office-software/leica-infinity-core-lca969678/) | Undated |
 | Leica Infinity | Basic | Perpetual (node-locked or floating) | $500 | LIST in state contract, old | [WA State](https://apps.des.wa.gov/contracting/KRLeicaGeomatics.pdf) | Aug 2018 |
 | Leica Infinity | Adjustment 3D module | Perpetual | $1,550 | LIST, old | WA State, same | Aug 2018 |
 | Leica Infinity | Complete GNSS & Terrestrial | Perpetual | $6,540; care $850/yr | LIST, old | WA State, same | Aug 2018 |
-| Leica Infinity | Complete GNSS & Terrestrial, floating | Perpetual | $4,097.73 | GSA contract price; rows read from extracted text, medium confidence | [GSA list 47QTCA18D003G](https://public.destinyhosted.com/casagdocs/2024/CCREG/20240205_2348/6756_GSA-Leica_Federal_Contract.PDF) | Agenda copy, Feb 2024 |
 | Leica Infinity | Current Survey bundles | Both | not found | - | - | - |
 | MAGNET Office | Basic (SKU 1064657) | Subscription, 12 months | $495 | RESELLER | [Capital Surveying](https://www.capitalsurveyingsupplies.com/topcon-sokkia-magnet-office-basic/); term from EngineerSupply † | Undated |
 | MAGNET Office | + Survey | Subscription and perpetual options | $850 default; range $510-2,550 by option | RESELLER | [Capital Surveying](https://www.capitalsurveyingsupplies.com/topcon-sokkia-magnet-office-survey-software/) | Undated |
@@ -500,8 +501,8 @@ US dollars unless stated. "Undated" or "none" means that the page shows no price
 | BricsCAD | Lite | Subscription, year (5-seat pack only) | EUR 330 per pack | LIST | [store](https://bricscad.octave.com/store/bricscad) | Undated |
 | OpenRoads Designer | - | "Starting at"; term not stated beside the price | $7,226 | LIST | [Bentley](https://www.bentley.com/en/products/openroads-designer/) | Undated |
 | ArcGIS Pro | Professional (needed for Parcel Fabric) | Subscription, year | $2,200 | LIST, reported by a third party | [TerraLab](https://terra-lab.ai/blog/arcgis-pro-pricing) | Dec 2026 |
-| ArcGIS Online | Professional | Subscription, year | $2,150 | State contract | [North Carolina](https://it.nc.gov/documents/it-contracts/esri-mpa-pricing/open) | 2026-04-24 |
-| ArcGIS Pro | Standard, single use | Perpetual | $6,615; maintenance $1,840/yr | State contract | [Idaho](https://purchasing.idaho.gov/wp-content/uploads/SBPO1218-Pricing.pdf) | Q1 2026 |
+| ArcGIS Online | Professional | Subscription, year | $2,150 | State contract; names and prices are shifted in the file, matched by order | [North Carolina](https://it.nc.gov/documents/it-contracts/esri-mpa-pricing/open) | 2026-04-24 |
+| ArcGIS Pro | Standard, single use | Perpetual | $6,615; maintenance $1,840/yr | State contract; names and prices are shifted in the file, matched by order | [Idaho](https://purchasing.idaho.gov/wp-content/uploads/SBPO1218-Pricing.pdf) | Q1 2026 |
 | QGIS + plugins | - | Free | $0 | - | [plugins](https://plugins.qgis.org/plugins/survey_adjustment/) | - |
 | Net Deed Plotter | First licence | Perpetual | $200; extra seats $100 | LIST | [order page](https://deedplotter.com/order-download/) | Undated |
 | Metes and Bounds | Pro | Perpetual, 1 year of updates | $79.95 | LIST | [site](https://www.tabberer.com/sandyknoll/more/metesandbounds/metes.html) | Undated |
@@ -799,7 +800,7 @@ Two trade-press voices, not counted above:
 
 ### Our reading
 
-**What they suffer from most.** Three things hold up in neutral threads and in recent posts. First, paying more each year for programs that get slower or do not change: one TBC user in 2025 names both together, another says his firm and a large client think of moving some work away, and 2026 posts complain of the new TBC prices. Second, data that breaks when it changes hands. Examples are Trimble to Civil 3D field book files, lines that vanish on DWG export, point names that CAD will not accept, and crews who send bare coordinates and lose the raw data. Third, programs made for engineers. Civil 3D is called too complicated, or poor for survey, by several people, while others who invested in the setup are happy with it. On hours, the figures are single opinions and disagree: 2.5 office hours per field hour (this counts proposal, research, boundary, drafting and checking), 1 to 1 "by a factor of 2 in either direction", and 1 hour of *drafting* per 4 field hours in a shop with a good base map and heavy field coding ([How long does it take?](https://rpls.com/forums/software-cad-mapping/how-long-does-it-take/)). The last figure suggests that drafting can already be small where coding is good, and that research, boundary decisions, review and edits are a large part of the rest. That is our inference, and it matters for a tool whose promise is automatic plats.
+**What they suffer from most.** Three things hold up in neutral threads and in recent posts. First, paying more each year for programs that get slower or do not change: one TBC user in 2025 names both together, another says their firm and a large client think of moving some work away, and 2026 posts complain of the new TBC prices. Second, data that breaks when it changes hands. Examples are Trimble to Civil 3D field book files, lines that vanish on DWG export, point names that CAD will not accept, and crews who send bare coordinates and lose the raw data. Third, programs made for engineers. Civil 3D is called too complicated, or poor for survey, by several people, while others who invested in the setup are happy with it. On hours, the figures are single opinions and disagree: 2.5 office hours per field hour (this counts proposal, research, boundary, drafting and checking), 1 to 1 "by a factor of 2 in either direction", and 1 hour of *drafting* per 4 field hours in a shop with a good base map and heavy field coding ([How long does it take?](https://rpls.com/forums/software-cad-mapping/how-long-does-it-take/)). The last figure suggests that drafting can already be small where coding is good, and that research, boundary decisions, review and edits are a large part of the rest. That is our inference, and it matters for a tool whose promise is automatic plats.
 
 **What they praise.** Field and office files that are the same file. Editing a code and seeing the lines redraw. Star\*Net's speed, and its refusal to give an answer when the network does not solve. Good support (Carlson is praised for it in several threads, though not by everyone). Editable labels. Perpetual licences. Lines made from a plain text point file. So a new tool should keep raw observations, read and write plain files, let the user edit every label, show its adjustment statistics, and never force a result. It should not ask a firm to rebuild its code list: one firm needed "several months" to get crews on the same codes.
 
@@ -1121,7 +1122,7 @@ If we only host a service and ship no binary, plain GPL is usually not triggered
 | [PostGIS](https://github.com/postgis/postgis) | Spatial database server | GPL v2 or later ([LICENSE.TXT](https://github.com/postgis/postgis/blob/HEAD/LICENSE.TXT)) | C | 3.7.1, 2026-12-22 | 12-24 / 12-23 | 142 | **No link; (c)** | Yes | Normal use is a server reached by SQL, which is the arm's length case |
 | [QGIS](https://github.com/qgis/QGIS) | Desktop GIS, plugins, print layouts | GPL v2 ([COPYING](https://github.com/qgis/QGIS/blob/HEAD/COPYING)); "or later" in headers ‡ | C++/Python | 4.4.1, 2026-12-18 | 12-24 / 12-21 | 851 | **No; (c)** | Yes, GPL | A plugin is normally treated as GPL `[LEGAL]`. Good viewer for our files |
 
-**The 2022 US datums.** NGS will replace NAD 83 and NAVD 88 ([NGS](https://geodesy.noaa.gov/datums/newdatums/index.shtml)). They were in beta during 2026, and one state notice expects effect from about Q2 2027 ([Iowa DOT](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing) †). PROJ's development branch already defines NATRF2022 and has over 1,600 lines of NATRF2022 projected systems ([projected_crs.sql](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/projected_crs.sql)). We found no NAPGD2022 height system or GEOID2022 grid in its [vertical](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/vertical_crs.sql) or [grid](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/grid_transformation.sql) files.
+**The 2022 US datums.** NGS will replace NAD 83 and NAVD 88 ([NGS](https://geodesy.noaa.gov/datums/newdatums/index.shtml)). They were in beta during 2026, and one state notice expects effect from about Q2 2027 ([Iowa DOT](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing) †; later reports say September 2027, see section 1.7). PROJ's development branch already defines NATRF2022 and has over 1,600 lines of NATRF2022 projected systems ([projected_crs.sql](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/projected_crs.sql)). We found no NAPGD2022 height system or GEOID2022 grid in its [vertical](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/vertical_crs.sql) or [grid](https://github.com/OSGeo/PROJ/blob/HEAD/data/sql/grid_transformation.sql) files.
 
 ### Data licences: grids, EPSG, NGS
 
@@ -1546,10 +1547,11 @@ Theme codes are explained in section 3.
 ## Appendix B. What we could not confirm
 
 **Prices**
-- Current US prices for Leica Infinity bundles, LISCAD, Neo, 12d Model, GEOgraf, SCC, TPC perpetual, Carlson SurvCE and Trimble Business Center perpetual survey editions.
-- Current Trimble list prices for Access and RealWorks. The best list is from 2023-24.
+- Current US prices for Leica Infinity bundles, LISCAD, Neo, 12d Model, GEOgraf, SCC, TPC perpetual and Carlson SurvCE.
+- Current Trimble list prices. The best list is from 2023-24.
 - Civil 3D and BricsCAD Pro on the makers' own pages. The Autodesk pages refused reading; the BricsCAD prices did not load.
 - FieldGenius (search results only), DJI Terra Standard and Flagship (a blog), Cyclone on Leica's shop (refused), PIX4Dengine, Mach9, LandSurv.ai, Survey XYZ and SurveyOps.
+- A GSA price for Leica Infinity: the price list exists, but its names and prices do not line up, so none is given.
 - The ODA Civil extension: $10,000 on the web page, $20,000 in the 2026 PDF.
 
 **Products**
@@ -1576,7 +1578,7 @@ Theme codes are explained in section 3.
 - Software share among survey firms; survey-only revenue at Trimble; totals for the UK, Canada and Europe.
 
 **Datums and standards**
-- The adoption date of the new US datums, and release dates of OPUS 6.0 and 6.1.
+- A firm adoption date for the new US datums from NGS itself (September 2027 is a projection reported by others), and release dates of OPUS 6.0 and 6.1.
 - The 2021 ALTA/NSPS text. Changes are taken from one trade article.
 
 **Open source**
