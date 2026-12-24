@@ -1,6 +1,9 @@
 //! Reads the input of a command, from options or from JSON, and names what is wrong with it.
 
+use serde::de::{DeserializeSeed, Deserializer, Error as _, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json};
+use std::cell::RefCell;
+use std::fmt;
 use std::io::Read;
 
 /// An error as the program prints it.
@@ -88,13 +91,11 @@ impl Request {
             let Some(value) = rest.next() else {
                 return Err(Failure::new("missing-field", format!("--{name} has no value"), SEE_HELP));
             };
-            if fields.insert(name.replace('-', "_"), Value::String(value.clone())).is_some() {
-                return Err(Failure::new(
-                    "unreadable-input",
-                    format!("--{name} is given twice"),
-                    "Give every field once.",
-                ));
+            let field = name.replace('-', "_");
+            if fields.contains_key(&field) {
+                return Err(repeated(&field));
             }
+            fields.insert(field, Value::String(value.clone()));
         }
         Ok(Self::at_top(fields))
     }
@@ -115,10 +116,11 @@ impl Request {
             text.to_owned()
         };
         // Some shells put a byte order mark in front of what they pipe.
-        match serde_json::from_str(text.trim_start_matches('\u{feff}')) {
-            Ok(Value::Object(fields)) => Ok(Self::at_top(fields)),
-            Ok(_) => Err(unreadable("the input is JSON, but not an object".to_owned())),
-            Err(error) => Err(unreadable(format!("the input is not JSON: {error}"))),
+        match read_json(text.trim_start_matches('\u{feff}'), "", |error| {
+            unreadable(format!("the input is not JSON: {error}"))
+        })? {
+            Value::Object(fields) => Ok(Self::at_top(fields)),
+            _ => Err(unreadable("the input is JSON, but not an object".to_owned())),
         }
     }
 
@@ -129,7 +131,7 @@ impl Request {
     /// The place of a field in the whole input, such as `observations[3].sigma`. The first object of
     /// a list has the number 0.
     pub fn place(&self, name: &str) -> String {
-        if self.path.is_empty() { name.to_owned() } else { format!("{}.{name}", self.path) }
+        join(&self.path, name)
     }
 
     fn take(&mut self, name: &str) -> Result<Value, Failure> {
@@ -322,15 +324,117 @@ impl Request {
     /// Takes a field that holds a list or an object; text, as options give it, is read as JSON.
     fn take_json(&mut self, name: &str) -> Result<Value, Failure> {
         match self.take(name)? {
-            Value::String(text) => serde_json::from_str(&text).map_err(|error| {
-                Failure::new(
-                    "unreadable-input",
-                    format!("the field \"{}\" is not JSON: {error}", self.place(name)),
-                    "Write lists as [1, 2] and objects as {\"name\": 1}, or give the whole input with --json.",
-                )
-            }),
+            Value::String(text) => {
+                let place = self.place(name);
+                read_json(&text, &place, |error| {
+                    Failure::new(
+                        "unreadable-input",
+                        format!("the field \"{place}\" is not JSON: {error}"),
+                        "Write lists as [1, 2] and objects as {\"name\": 1}, or give the whole input with --json.",
+                    )
+                })
+            }
             value => Ok(value),
         }
+    }
+}
+
+fn repeated(place: &str) -> Failure {
+    Failure::new(
+        "repeated-field",
+        format!("the field \"{place}\" is given more than once"),
+        "Give every field once.",
+    )
+}
+
+/// The place of a field called `name` in the object at `path`.
+fn join(path: &str, name: &str) -> String {
+    if path.is_empty() { name.to_owned() } else { format!("{path}.{name}") }
+}
+
+/// Reads JSON that stands at `path` in the input. A field given twice is an error at every level;
+/// `serde_json` alone would keep the last one without a word.
+fn read_json(text: &str, path: &str, unreadable: impl Fn(String) -> Failure) -> Result<Value, Failure> {
+    let found = RefCell::new(None);
+    let mut deserializer = serde_json::Deserializer::from_str(text);
+    let value = Strict { path: path.to_owned(), repeated: &found }
+        .deserialize(&mut deserializer)
+        .and_then(|value| deserializer.end().map(|()| value));
+    value.map_err(|error| match found.take() {
+        Some(place) => repeated(&place),
+        None => unreadable(error.to_string()),
+    })
+}
+
+/// Builds a [`Value`] and stops at the first field that an object has twice.
+struct Strict<'a> {
+    path: String,
+    /// The place of that field, for the caller.
+    repeated: &'a RefCell<Option<String>>,
+}
+
+impl<'de> DeserializeSeed<'de> for Strict<'_> {
+    type Value = Value;
+
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Value, D::Error> {
+        deserializer.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Strict<'_> {
+    type Value = Value;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("JSON")
+    }
+
+    fn visit_unit<E>(self) -> Result<Value, E> {
+        Ok(Value::Null)
+    }
+
+    fn visit_bool<E>(self, value: bool) -> Result<Value, E> {
+        Ok(Value::from(value))
+    }
+
+    fn visit_i64<E>(self, value: i64) -> Result<Value, E> {
+        Ok(Value::from(value))
+    }
+
+    fn visit_u64<E>(self, value: u64) -> Result<Value, E> {
+        Ok(Value::from(value))
+    }
+
+    fn visit_f64<E>(self, value: f64) -> Result<Value, E> {
+        Ok(Value::from(value))
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<Value, E> {
+        Ok(Value::from(value))
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<Value, A::Error> {
+        let mut list = Vec::new();
+        while let Some(item) = items.next_element_seed(Strict {
+            path: format!("{}[{}]", self.path, list.len()),
+            repeated: self.repeated,
+        })? {
+            list.push(item);
+        }
+        Ok(Value::Array(list))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut entries: A) -> Result<Value, A::Error> {
+        let mut fields = Map::new();
+        while let Some(name) = entries.next_key::<String>()? {
+            let path = join(&self.path, &name);
+            if fields.contains_key(&name) {
+                self.repeated.replace(Some(path));
+                return Err(A::Error::custom("a field is given more than once"));
+            }
+            let value = entries.next_value_seed(Strict { path, repeated: self.repeated })?;
+            fields.insert(name, value);
+        }
+        Ok(Value::Object(fields))
     }
 }
 
@@ -483,6 +587,46 @@ mod tests {
         assert_eq!(item.optional_choice("turn", &turns).unwrap(), None);
         assert_eq!(request(json!({"turn": "left"})).choice("turn", &turns).unwrap(), -1);
         assert_eq!(error(json!({"start": 1}), |r| r.object("start").map(|_| ())).0, "wrong-type");
+    }
+
+    #[test]
+    fn a_field_given_twice_is_refused_at_every_level() {
+        for (text, place) in [
+            (r#"{"x": 1, "y": 2, "x": 1}"#, "x"),
+            (r#"{"x": 1, "\u0078": 2}"#, "x"),
+            (r#"{"start": {"east": 1, "east": 2}}"#, "start.east"),
+            (r#"{"items": [{}, {"centre": {"up": 1, "up": 1}}]}"#, "items[1].centre.up"),
+            (r#"{"rows": [[0, {"a": null, "a": []}]]}"#, "rows[0][1].a"),
+        ] {
+            let failure = Request::from_json(text).err().unwrap();
+            assert_eq!(failure.name, "repeated-field", "{text}");
+            assert!(failure.message.contains(&format!("\"{place}\"")), "{}", failure.message);
+        }
+        // The same name in two objects is no repetition.
+        assert!(Request::from_json(r#"{"x": {"x": 1}, "y": [{"x": 1}, {"x": 2}]}"#).is_ok());
+
+        let options = |arguments: &[&str]| {
+            Request::from_arguments(&arguments.iter().map(|&a| a.to_owned()).collect::<Vec<_>>())
+        };
+        let failure = options(&["--a-b", "1", "--a_b", "2"]).err().unwrap();
+        assert_eq!(failure.name, "repeated-field");
+        assert!(failure.message.contains("\"a_b\""), "{}", failure.message);
+        let mut input = options(&["--points", r#"[{"x": 1, "x": 2}]"#]).unwrap();
+        let failure = input.objects("points").err().unwrap();
+        assert_eq!(failure.name, "repeated-field");
+        assert!(failure.message.contains("\"points[0].x\""), "{}", failure.message);
+    }
+
+    /// The reader of our own must give the same values as `serde_json`, and refuse the same text.
+    #[test]
+    fn json_is_read_as_serde_json_reads_it() {
+        let text = r#" {"a": [null, true, -3, 18446744073709551615, 2963503.91, 1e-300, 0.1],
+            "b": {"c": "\u00e9\n", "d": {}}, "e": []} "#;
+        let expected: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(Request::from_json(text).unwrap().fields, *expected.as_object().unwrap());
+        for text in ["", "{", "{} {}", r#"{"a": 1,}"#, r#"{"a": 1e999}"#, "[1]", "{a: 1}"] {
+            assert_eq!(Request::from_json(text).err().unwrap().name, "unreadable-input", "{text}");
+        }
     }
 
     #[test]

@@ -23,7 +23,7 @@ landsurvey convert --json '{"kind": "length", "value": 100, "from": "foot-us-sur
 landsurvey convert --json -        (the object comes on standard input)
 ```
 
-`--name value` stands for the field `name` as text; a hyphen in `name` is an underscore in the field. Unknown fields are errors.
+`--name value` stands for the field `name` as text; a hyphen in `name` is an underscore in the field. Unknown fields are errors (`unknown-field`). So is a field given twice (`repeated-field`, with its place), as an option and in JSON at every level: nothing is overwritten in silence.
 
 A field can also hold true or false, a list of numbers, a matrix as a list of rows, an object, a list of objects, or an object with free names and numbers. Unknown fields inside nested objects are errors too. As an option such a field is written as JSON: `--x '[0, 1, 2]'`. Errors name the place, counted from 0 as in JSON: `observations[3].sigma` belongs to the fourth observation. `crates/cli/src/request.rs` has a reader for each of these forms. When a library refuses a value inside a list, add the place with `Failure::at(&request.place("latitude"))`.
 
@@ -34,7 +34,21 @@ A field can also hold true or false, a list of numbers, a matrix as a list of ro
 {"ok":false,"command":"convert","error":{"message":"\"foot\" has more than one meaning: foot-international, foot-us-survey","name":"ambiguous-unit","next":"Find out which unit the source means and name it in full."}}
 ```
 
+`command` holds the full name of the command, both words when it has two.
+
 `error.name` is stable and meant for programs, `message` says what happened, `next` what to do.
+
+Errors of the command line itself, beside those of the libraries:
+
+| `error.name` | Means |
+|---|---|
+| `unknown-command` | no command was given, or none has this name |
+| `missing-verb`, `unknown-verb` | the first word is a noun with several commands, and the second word is missing or wrong; `next` lists the commands of that noun |
+| `unreadable-input` | the options or the JSON cannot be read |
+| `missing-field`, `unknown-field`, `repeated-field` | a field is missing, is not used here, or is given twice |
+| `wrong-type`, `wrong-shape` | a value is not of the kind that the field needs, or a matrix is empty or has rows of different length |
+| `out-of-range`, `unknown-choice` | a value is outside its limits, or a word is not in the fixed set |
+| `unknown-kind`, `unknown-direction` | only `convert`: `kind` or `direction` is not one of its words |
 
 ## Commands
 
@@ -54,4 +68,4 @@ A field can also hold true or false, a list of numbers, a matrix as a list of ro
 
 ## Adding a command
 
-Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints, and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.
+Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.
