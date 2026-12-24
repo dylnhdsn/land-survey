@@ -274,6 +274,26 @@ fn compute(v: &Vector) -> Result<Actual, String> {
             let (from, start, distance) = ray()?;
             end_of(v, &geodesic.direct(from, start, distance).map_err(say)?).1
         }
+        "geodesic-test-line" => {
+            let (from, to) = ends()?;
+            let distance = v.number("distance_m")?;
+            // On the ellipsoid and through space; at these lengths the two are the same.
+            let gap = |end: SurfacePoint| {
+                let place = |point| e.to_ecef(&raised(point, 0.0)).map_err(say);
+                let d = place(end)?.differences_to(&place(to)?).map_err(say_core)?;
+                Ok::<_, String>(d.dx_m.hypot(d.dy_m).hypot(d.dz_m))
+            };
+            let direct = geodesic.direct_line(from, azimuth(v)?, distance).map_err(say)?;
+            let inverse = geodesic.inverse(from, to).map_err(say)?;
+            let start = inverse.azimuths.unwrap().at_start;
+            let end = geodesic.direct(from, start, inverse.distance_m).map_err(say)?;
+            results
+                .number("inverse_distance_m", inverse.distance_m)
+                .number("reduced_length_m", direct.reduced_length_m)
+                .number("direct_end_gap_m", gap(direct.to)?)
+                .number("inverse_end_gap_m", gap(end.to)?)
+                .1
+        }
         "geodesic-area-to-equator" => {
             let (from, start, distance) = ray()?;
             let line = geodesic.direct_line(from, start, distance).map_err(say)?;
@@ -340,7 +360,7 @@ fn examples_of_the_documents() {
     let summary = run_all("geodesy", compute).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert!(summary.run >= 29, "only {} vectors were found", summary.run);
+    assert!(summary.run >= 49, "only {} vectors were found", summary.run);
 }
 
 /// One unit more or less in the last printed digit of any expected number must be found: twice the
@@ -349,7 +369,11 @@ fn examples_of_the_documents() {
 fn a_changed_last_digit_is_found() {
     let mut changed = 0;
     for file in std::fs::read_dir(folder_of("geodesy")).unwrap() {
-        let right = load(&file.unwrap().path()).unwrap();
+        let path = file.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "json") {
+            continue;
+        }
+        let right = load(&path).unwrap();
         let actual = compute(&right).unwrap();
         for (name, tolerance) in &right.tolerance {
             let Some(value) = right.expected[name].as_f64() else { continue };
