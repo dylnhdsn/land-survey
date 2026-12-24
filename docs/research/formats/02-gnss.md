@@ -966,7 +966,7 @@ Excerpt ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5
 | `GSV` | messages, message number, satellites in view, then per satellite id, elevation, azimuth, SNR |
 | `RMC` | time, status `A`/`V`, latitude, longitude, speed (knots), course, date **ddmmyy**, magnetic variation, mode |
 | `ZDA` | UTC time, day, month, 4-digit year, local zone hours, minutes **[unverified]** |
-| `PTNL,PJK` | projected northing, easting and height; layout **not read** |
+| `PTNL,PJK` | projected northing, easting and height: see [PTNL,PJK](#ptnlpjk) below |
 
 5. **Traps.** The number of decimals of the minutes decides the resolution: 0.0001' = 0.19 m; survey use needs 7 or more. Height is that of the *antenna* unless the receiver has subtracted a pole height, which is not flagged. A fix value of 4 means RTK in GGA and DGPS in GGK.
 6. **Mapping.** GGA + GST → GNSS position with covariance (partial); frame must be asked of the user. Raw observations: none.
@@ -1111,7 +1111,7 @@ Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsyste
 
 ### NGS G-file
 
-**Verdict:** partly specified: the record columns were not extracted
+**Verdict:** specified here: columns, order rules and an annotated excerpt are in [01, NGS Bluebook](01-total-station-and-field-jobs.md#ngs-bluebook-b-file-and-g-file)
 [FGCS Blue Book Annex N](https://www.ngs.noaa.gov/FGCS/BlueBook/pdf/Annex_N.pdf) was opened: it lists the coordinate system codes that a vector may carry, e.g. 34 NAD 83(2011) epoch 2010.00, 39 ITRF2020, 40 IGS20. Record layouts: see the [Blue Book](https://www.ngs.noaa.gov/FGCS/BlueBook/).
 
 ### Others
@@ -1119,9 +1119,89 @@ Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsyste
 | Format | Verdict and what is known |
 |---|---|
 | SINEX 2.x (`.snx`) | partly specified; the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) sends to iers.org, not reached. Text blocks `+NAME`/`-NAME`; estimates and a covariance or correlation triangle in geocentric X, Y, Z. The best open carrier of a network solution with full covariance |
-| STAR*NET `.gps`, GeoLab, Leica SKI ASCII, Trimble `.asc`/TDEF, LandXML GPS | **not done** (see Weak spots) |
-| OPUS reports, OPUS-Projects | not done; [about OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) opened |
-| CSRS-PPP, AUSPOS | not done |
+| STAR*NET `.gps` | specified in [01](01-total-station-and-field-jobs.md#starnet-dat-input-and-gps-vectors): G0 name, G1 dX dY dZ, G2 and G3 covariance or sigmas and correlations, G4 offset; always metres |
+| Trimble `.asc` (Data Exchange Format), TDEF | see [01, Trimble other exports](01-total-station-and-field-jobs.md#trimble-job-dc-v10-other-access-exports-tdef) |
+| LandXML `GPSVector`, `GPSPosition`, `GPSQCInfoLevel1/2` | see the LandXML tables in [03](03-exchange-and-cad.md) |
+| GeoLab `.iob` | no public description found (two searches) |
+| Leica SKI ASCII (`.asc`) | partly specified: Leica Geo Office and Infinity write baselines as text with keyword lines starting `@`; the record grammar was not found in public. Export with coordinates **WGS 84 Cartesian** and **covariance on**, antenna heights and offsets on, as [MicroSurvey advises](https://helpdesk.microsurvey.com/article/1344-importing-post-processed-vectors-from-infinity) (search extract, 2026-12-24). Infinity 2.3 has an extended-precision form. Ask for one real file before writing the reader |
+| OPUS report, OPUS-Projects | below |
+| CSRS-PPP, AUSPOS | below |
+
+### OPUS solution report
+
+**Verdict:** standard report specified here; extended report and XML partly specified
+
+1. **Name.** NGS Online Positioning User Service: OPUS-S (static, 2 h or more) and OPUS-RS (rapid static). Sent by e-mail as plain text; the user saves it. The upload page also offers an extended report and XML.
+2. **Status.** Public, US government; layout shown in [About OPUS](https://geodesy.noaa.gov/OPUS/about.jsp) (read 2026-12-24). No formal specification; the layout has changed over the years.
+3. **Container.** Text of `LABEL: value` pairs, often two pairs on one line, and two columns of coordinates: left NAD 83, right ITRF. Metres and degrees; no declared encoding.
+4. **Records.**
+
+| Label | Content | Class |
+|---|---|---|
+| USER, DATE, TIME, RINEX FILE, SOFTWARE, EPHEMERIS, NAV FILE | processing data; **USER is a personal e-mail address: drop it** | meta |
+| START, STOP | first and last observation | meta |
+| ANT NAME, ARP HEIGHT | antenna; height of the ARP over the mark in m | raw |
+| OBS USED, # FIXED AMB, OVERALL RMS | used / total : percent; phase RMS in m. In OPUS-RS the last two are quality indicators and a unitless normalised RMS | quality |
+| REF FRAME | left frame and epoch, right frame and epoch | meta |
+| X, Y, Z | value(m) and accuracy(m), twice | coordinate + quality |
+| LAT, E LON, W LON, EL HGT | degrees minutes seconds, or m; accuracy in m | coordinate + quality |
+| ORTHO HGT | value, accuracy, `[NAVD88 (Computed using GEOID18)]` | coordinate |
+| UTM and SPC block | zone; Northing (Y), Easting (X), Convergence [degrees], Point Scale, Combined Factor; optional US survey foot lines **[unverified]** | coordinate |
+| US NATIONAL GRID DESIGNATOR | grid reference | coordinate |
+| BASE STATIONS USED | PID, designation, latitude, longitude, distance (m) | meta |
+| NEAREST NGS PUBLISHED CONTROL POINT | same columns | meta |
+
+Excerpt (About OPUS):
+
+```text
+ REF FRAME: NAD_83(2011)(EPOCH:2010.0000)          ITRF2014 (EPOCH:2022.1554)
+         X:  1342663.281(m)   0.002(m)        1342662.331(m)   0.002(m)
+         Y: -4680480.882(m)   0.006(m)       -4680479.449(m)   0.006(m)
+         Z:  4105726.867(m)   0.005(m)        4105726.841(m)   0.005(m)
+       LAT:   40 19 37.75141      0.003(m)       40 19 37.78518      0.003(m)
+     W LON:   73 59 37.31975      0.004(m)       73 59 37.34171      0.004(m)
+    EL HGT:          -30.128(m)   0.006(m)              -31.395(m)   0.006(m)
+ ORTHO HGT:            2.554(m)   0.049(m) [NAVD88 (Computed using GEOID18)]
+```
+
+   NAD 83(2011) epoch 2010.00: X 1342663.281 m, accuracy 0.002; latitude 40°19'37.75141" N, longitude 73°59'37.31975" W, ellipsoid height -30.128 m. Right: the same point in ITRF2014 at epoch 2022.1554. Converting the left X, Y, Z with GRS 80 gives the left latitude, longitude and height (recomputed here).
+5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations of the solution **[unverified]**. No covariance in the standard report. Baselines are only in the extended report and in OPUS-Projects (G-file, SINEX).
+6. **Mapping.** GNSS position with frame, epoch and quality of kind "range"; orthometric height with geoid model. Not a vector.
+7.-8. No open reader confirmed; the page above prints one report. The XML and extended layouts were not reachable on 2026-12-24 (the pages answered with an error page).
+
+### CSRS-PPP
+
+**Verdict:** summary file specified here by record; position files partly specified
+
+Natural Resources Canada. Output is a set of files: `.sum` (summary), `.pos` (position for each epoch), `.csv`, `.tro` (troposphere), `.clk` (clocks) and a PDF. Public [description of the `.sum` file](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/SUM_Description_en.txt) (read 2026-12-24). Text; each line starts with a 3-letter code:
+
+| Code | Content |
+|---|---|
+| HDR, VER, NOW, RNX, MKR, MOD, BEG, END, INT, EPO, EXE | header, version, time, file, marker, static or kinematic, period, interval, epochs, run time |
+| OBS, PAR | observables; estimated parameters with TYPE, SYS, SIG, SAT, INIT, NOISE |
+| SP3, CLK, ERP, BIA, ATT, ADV, ATX, GIM, VMF, SNX | product files used |
+| ELV, TZD, REC, ANT, ARP, ARO, PCO, OTL, YAW | mask, troposphere, receiver, antenna, ARP offset (north, east, up), orientation, phase centre, ocean loading, eclipses |
+| IAR, AVF, APR, ELL | fixed ambiguities in percent, variance factor, source of the start position, ellipsoid |
+| **POS** | CRD type, SYST system, EPOCH, A_PRIORI, ESTIMATED, DIFF, **SIG_PPP(95%)**, **SIG_TOT(95%)** (with the epoch transformation), **CORRELATIONS** |
+| PRJ | UTM or MTM: zone, easting, northing, scales, hemisphere |
+
+   **Sigmas are at 95 %**: divide by 1.96 before use as one sigma. Correlations make a full covariance of the point. The `.csv` starts with `latitude_decimal_degree` (search extract); the columns of `.pos` and `.csv` were not read: **unknown**; take them from the header line. Maps to a GNSS position with covariance.
+
+### AUSPOS
+
+**Verdict:** partly specified: Geoscience Australia; result by e-mail as a PDF report, with SINEX available **[unverified]**. The [service page](https://gnss.ga.gov.au/auspos) gave no text to a plain request. Use the SINEX file; do not parse the PDF.
+
+### PTNL,PJK
+
+**Verdict:** specified here
+
+Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html), read 2026-12-24).
+
+```text
+$PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
+```
+
+   UTC 20:28:31.50; date 01/11/12 (mmddyy); northing 805083.350 m; easting 388997.346 m; quality 10 (same list as GGK: 3 = RTK fixed, 2 = float); 9 satellites; DOP 1.5; height 25.478, `GHT` = with a geoid model, `EHT` = ellipsoid height **[reading of the prefix unverified]**; unit M. The checksum 77 was recomputed and is right. The zone, datum and geoid are not in the sentence.
 
 ---
 
@@ -1134,7 +1214,7 @@ Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsyste
 | Bias-SINEX 1.00 | partly specified | public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf) |
 | ERP | partly specified | public [text](https://files.igs.org/pub/data/format/erp.txt). Sample: RTKLIB `tle/igs17127.erp` |
 | BLQ ocean loading | specified here | [example](http://holt.oso.chalmers.se/loading/example_blq.html): `$$` comments; station name; then 6 rows × 11 columns. Columns M2 S2 N2 K2 K1 O1 P1 Q1 MF MM SSA; rows amplitude m (radial, tangential EW, tangential NS) then phase in degrees (same order). **Positive up, south and west**; phase lags positive, relative to Greenwich |
-| YUMA, SEM almanacs | not done | the official pages answered 403 |
+| YUMA, SEM almanacs | partly specified | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN, SVN, URA, eccentricity, inclination **offset**, rate, root of A, longitude of the plane, perigee, anomaly, clock terms, health, configuration. SEM angles are in semicircles **[unverified]**, YUMA in radians. Only for planning |
 
 ---
 
@@ -1163,15 +1243,23 @@ Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsyste
 | ANTEX 2.0 | GNSS | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
 | RTKLIB .pos/.stat | GNSS | RTKLIB | text | open source | no | sigmas and cross terms | not recorded | RTKLIB (BSD-2) | 0 | partly specified |
 | GNSS Vector Exchange | GNSS | Trimble | text (XML) | public stylesheet | no | sigmas, correlations (ECEF) | geocentric deltas | none | 0 | partly specified |
-| NGS G-file | GNSS | NGS | text | public | no | yes **[unverified]** | frame code | none looked for | 0 | partly specified |
+| NGS G-file | GNSS | NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here (in 01) |
+| OPUS report | GNSS | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
+| OPUS extended, XML | GNSS | NGS | text, XML | not reachable | no | more | yes | none | 0 | partly specified |
+| CSRS-PPP .sum | GNSS | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 0 | specified here (records) |
+| CSRS-PPP .pos, .csv | GNSS | NRCan | text | not read | no | yes | frame | none | 0 | partly specified |
+| AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
+| PTNL,PJK | GNSS | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
+| Leica SKI ASCII | GNSS | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
+| YUMA, SEM | GNSS | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
 | SINEX 2.x | GNSS | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
 | BLQ | GNSS | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
 | CLK, IONEX, ERP, Bias-SINEX | GNSS | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
 
 ## Weak spots
 
-- **Not done at all:** STAR*NET `.gps` vectors, GeoLab, Leica SKI ASCII, Trimble `.asc` and TDEF, LandXML GPS observations, OPUS (standard, extended, XML), OPUS-Projects, CSRS-PPP, AUSPOS, YUMA, SEM, `PTNL,PJK`, Carlson GNSS output. These matter to surveyors: vectors and OPUS reports should be done next.
-- **Thin:** G-file (codes only, no columns), SINEX, CLK, IONEX, ERP, Bias-SINEX (sources opened, layouts not written), RTCM field layouts, GREIS body layouts, NovAtel status word, SBF signal numbers. These entries do not follow the nine points one by one.
+- **Added in a second pass (2026-12-24):** OPUS, CSRS-PPP, `PTNL,PJK`, YUMA/SEM, AUSPOS, SKI ASCII. **Still without a layout:** OPUS extended and XML, OPUS-Projects output other than G-file, CSRS-PPP `.pos`/`.csv`, SKI ASCII, GeoLab, Carlson GNSS output beyond RW5.
+- **Thin:** SINEX, CLK, IONEX, ERP, Bias-SINEX (sources opened, layouts not written), RTCM field layouts, GREIS body layouts, NovAtel status word, SBF signal numbers. These entries do not follow the nine points one by one.
 - SBF, UBX, NovAtel, GREIS and BINEX layouts come from open decoders, not from the makers' manuals.
 - **Checked by script against the tables:** the RINEX 2, 3 and 4 and meteorological excerpts, NMEA GST and GGK checksums, CRINEX 1 (three epochs decoded). CRINEX 3 was not decoded. The SP3 and ANTEX 1.4 excerpts are constructed by me, so parsing them proves only that they agree with the tables. UBX, BLQ and ANTEX 2.0 were not test-parsed; GGA has no excerpt.
 - RINEX 4 navigation excerpts were re-spaced from the PDF; no real version 4 file was opened.

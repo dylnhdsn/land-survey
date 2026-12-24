@@ -772,7 +772,23 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 1. **Name.** LandInfra is an OGC concept standard ([15-111r1](https://docs.ogc.org/is/15-111r1/15-111r1.html)); InfraGML 1.0 is its GML encoding in parts, among them [part 6, survey (16-106r2)](https://docs.ogc.org/is/16-106r2/16-106r2.html) and [part 7, land division and condominium (16-107r2)](https://docs.ogc.org/is/16-107r2/16-107r2.html). It was meant to replace LandXML 1.2 with an OGC-governed model **[unverified]**. CityGML 3.0 concept model: [20-010](https://docs.ogc.org/is/20-010/20-010.html).
 2. **Specification.** Public, free to implement under the OGC notice.
 3. **Container.** XML with GML 3 geometry. Coordinate system by `srsName`; axis order follows the system's definition.
-4. **Records.** Part 6 has requirement classes for survey, equipment, observations and survey results. The element tables were not extracted here: **not specified**. Observations are **raw**, results **reduced** or **coordinate**.
+4. **Records.** Part 6 (survey) uses four namespaces; element names below were read from the standard's text and examples (16-106r2):
+
+| Element | Content | Class |
+|---|---|---|
+| `lis:Survey` ... `lis:setup`, `lis:SurveyProcess` | the survey, its setups and processing | meta |
+| `liso:Setup` | `instrumentHeight` (uom), `validTime`, `instrumentPoint`, `observations`, `setupObservations` (backsight or orientation) | raw height |
+| `liso:SurveyObservation` | `resultTime`, `type`, `bInstrumentPoint`, and one of the observations below | meta |
+| `liso:TpsObservation` | `reflectorHeight`, `directFace` (true = face 1), `meanFace`, `horizontalAngle` + `hzAngleQuality`, `verticalAngle` + `vAngleQuality`, `slopeDistance` + `sDistanceQuality`; also `azimuth` + `azQuality`, `horizontalDistance` + `hDistanceQuality`, `inclinationLength`, `inclinationCross` with quality | **raw** with quality; azimuth and horizontal distance reduced |
+| `liso:AngularObservation`, `liso:DistanceObservation` | `angularType`, `angle`, `angularQuality`; `distanceType`, `distance`, `distanceQuality` | raw |
+| `liso:LevelObservation` | `deltaHeight` | level |
+| `liso:GnssObservation` | `antennaHeight`, with RTK and satellite information | position, vector |
+| `liso:ImageObservation`, `liso:PointCloudObservation` | references to files | raw |
+| `lise:SurveySensor` (`Tps`, `EDM`, `Level`, `GNSS`, `Camera`, `LaserScanner`), `Antenna`, `staff` | type, manufacturer, model, serial number, accuracies, `horizzontalOffset`, `verticallOffset` (so spelled) | meta |
+| `lise:ObservationCorrections` > `Correction` | `DistanceCorrection` (individual scale, projection distortion), `Offset`, `AngularCorrection`, `Transformation` | meta |
+| `lisr:SurveyResult` | geometry, `isComplete`, quality `PointQuality` {meanError, qxx, qxy, qxz, qyy, qyz, qzz}; Average, Stakeout, TargetPoint, DesignPoint | coordinate + **covariance** |
+
+   Every value carries `uom`, so units are never in doubt. Example from the standard: `<liso:horizontalAngle uom="deg">254.123</liso:horizontalAngle>` with `<liso:hzAngleQuality uom="deg">0.0001</liso:hzAngleQuality>` = a circle reading of 254.123° ± 0.0001°. Order, multiplicity and the vector part of the GNSS observation were not worked out: take them from the schema.
 5.-6. **Lost, mapping.** As LandXML: setups, observations and results fit; CityGML is buildings, terrain and vegetation at levels of detail, all **coordinate**.
 7. **Open readers.** GDAL's GML driver reads the geometry generically. None for the survey part found.
 8. **Samples.** None found.
@@ -1032,7 +1048,7 @@ Linked above.
 - LandXML: `orientationAzimuth`, `circleAzimuth`, spiral `constant`, units of the covariance and the frame of `GPSVector` are not defined by the schema. Only one real file with raw observations was checked (Leica); the Topcon, Trimble and Carlson dialects were not.
 - DXF: the survey excerpt B and the binary excerpt C are constructed, not from real files. The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
 - DGN V7: offsets of the display header and of the point data are unverified.
-- InfraGML part 6 has raw observations, but its elements were not extracted. This is the largest gap.
+- InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
 - The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.
 - TTM, TN3, 12da, GENIO and REB: no layout found; a longer search might find one.
 - Sample files were not opened, by order; counts are of files listed on pages. Few licences for samples are stated anywhere.
