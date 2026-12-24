@@ -3,7 +3,41 @@
 Unit land-survey-5 (M1). Read dates are 2026-12-24 unless an entry says otherwise.
 This is a reference to program from. It contains formulas, constants and test numbers, and no code.
 
-<!--COVERAGE-->
+## Coverage
+
+Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come from a cited source.
+
+| Item | Status | Examples | Pub. |
+|---|---|---|---|
+| **A** Ellipsoid constants (A.1) | done | 1 | 1 |
+| Radii of curvature (A.2) | done | 1 | 0 |
+| Auxiliary latitudes (A.3) | done | 1 | 0 |
+| Geodetic to ECEF (A.4) | done | 1 | 0 |
+| ECEF to geodetic (A.5) | done; Fukushima only from library source | 1 | 0 |
+| ENU / NEU frames (A.6) | done | 1 | 0 |
+| Deflection, Laplace (A.7) | done | 1 | 0 |
+| **B** Meridian arc (B.1) | done | 1 | 0 |
+| Vincenty (B.2, B.3) | done | 4 | 1 |
+| Karney direct, inverse, area (B.4) | done | 5 | 4 |
+| Bowring short line (B.5) | not confirmed (tested numerically) | 1 | 0 |
+| Puissant, Gauss mid-latitude (B.6) | done | 1 | 0 |
+| Normal section, direction reductions (B.7) | done | 1 | 0 |
+| Great ellipse, rhumb line (B.8) | done (short) | 1 | 0 |
+| **C** Transverse Mercator (C.1, C.2) | done | 3 | 2 |
+| Lambert conformal conic, NGS polynomial (C.3) | done; no polynomial example | 2 | 1 |
+| t−T and line scale (C.4) | done | 2 | 0 |
+| Oblique Mercator, Laborde (C.5) | done | 3 | 3 |
+| Stereographic, polar (C.6) | done | 2 | 2 |
+| Albers, LAEA (C.7) | done (short) | 2 | 2 |
+| SPCS 27, 83, 2022 (C.8) | partial: SPCS 2022 final constants not read | 0 | 0 |
+| UTM/UPS/MGRS/USNG (C.9) | partial: MGRS rules not confirmed | 1 | 0 |
+| Grid to ground, LDP (C.10) | partial: Dennis not read | 2 | 0 |
+| **D** NATRF2022 rotation (D.1) | done | 1 | 0 |
+| D: Helmert 3/7/14, Molodensky, grids, HTDP/IFVM/TRANS4D, parameter tables, NAD 83 path, covariance | **not done** | 0 | 0 |
+| **E** Heights and gravity | **not done** | 0 | 0 |
+| **F** Time and Earth orientation | **not done** | 0 | 0 |
+| **G** Units, bearings, norths | **not done** | 0 | 0 |
+
 
 ## How to read an entry
 
@@ -802,6 +836,322 @@ Its arc is a meridian arc of an ellipsoid with axes $a,\bar b$: use B.1 with $\b
 
 ---
 
+# C. Map projections used in surveying
+
+Common to all: $e=\sqrt{e^2}$, isometric latitude $\psi(\varphi)=\sinh^{-1}\tan\varphi-e\tanh^{-1}(e\sin\varphi)$ (A.3), and $m_\varphi=\cos\varphi/\sqrt{1-e^2\sin^2\varphi}$, so the radius of a parallel is $a\,m_\varphi$. Sources print $\psi$ through $t=e^{-\psi}$ or $Q=\psi$; these are the same function. The inverse $\varphi(\psi)$ is the Newton iteration of A.3 with $\tau'=\sinh\psi$. Every conformal projection here can therefore share two functions.
+
+## C.1 Transverse Mercator (Krüger series, Karney 2011)
+
+**Purpose.** UTM, Gauss-Krüger, all north-south State Plane zones, most low distortion projections.
+
+**In/out.** In: $\varphi$, $\lambda$; zone constants $\varphi_0,\lambda_0,k_0,E_0,N_0$. Out: $E,N$ (m), $\gamma$ (rad), $k$. Inverse: the reverse.
+
+**Symbols.** $\zeta'=\xi'+i\eta'$ spherical and $\zeta=\xi+i\eta$ ellipsoidal plane variables, $\xi$ north, $\eta$ east. $\alpha_j,\beta_j$ are series coefficients in this entry. $A_r$ of A.1.
+
+**Forward** [K11 Eqs. 7 to 14, 24 to 27]. $\Delta\lambda=\lambda-\lambda_0$, $\tau=\tan\varphi$, $\tau'=\sinh\psi(\varphi)$:
+
+$$\xi'=\operatorname{atan2}(\tau',\cos\Delta\lambda),\qquad \eta'=\sinh^{-1}\frac{\sin\Delta\lambda}{\sqrt{\tau'^2+\cos^2\Delta\lambda}}$$
+$$\xi=\xi'+\sum_{j=1}^{J}\alpha_j\sin2j\xi'\cosh2j\eta',\qquad \eta=\eta'+\sum_{j=1}^{J}\alpha_j\cos2j\xi'\sinh2j\eta'$$
+$$E=E_0+k_0A_r\eta,\qquad N=N_0+k_0(A_r\xi-m(\varphi_0))$$
+
+Convergence and scale:
+$$p'=1+\sum2j\alpha_j\cos2j\xi'\cosh2j\eta',\qquad q'=\sum2j\alpha_j\sin2j\xi'\sinh2j\eta'$$
+$$\gamma=\tan^{-1}\!\Big(\frac{\tau'}{\sqrt{1+\tau'^2}}\tan\Delta\lambda\Big)+\tan^{-1}\frac{q'}{p'},\qquad
+k=k_0\,\frac{A_r}{a}\,\frac{\sqrt{1-e^2\sin^2\varphi}\,\sqrt{1+\tau^2}}{\sqrt{\tau'^2+\cos^2\Delta\lambda}}\,\sqrt{p'^2+q'^2}$$
+
+**Inverse** [K11 Eqs. 15 to 23, 28 to 31]. $\eta=(E-E_0)/(k_0A_r)$, $\ \xi=\big((N-N_0)/k_0+m(\varphi_0)\big)/A_r$:
+
+$$\xi'=\xi-\sum\beta_j\sin2j\xi\cosh2j\eta,\qquad \eta'=\eta-\sum\beta_j\cos2j\xi\sinh2j\eta$$
+$$\tau'=\frac{\sin\xi'}{\sqrt{\sinh^2\eta'+\cos^2\xi'}},\qquad \lambda=\lambda_0+\operatorname{atan2}(\sinh\eta',\cos\xi'),\qquad \varphi\text{ from }\tau'\text{ by A.3}$$
+
+For $\gamma,k$ at a grid point: compute $\varphi,\lambda$ and use the forward formulas.
+
+**Coefficients to $n^8$** [K11 Eqs. 35, 36]. Row $j$, column power of $n$:
+
+
+$\alpha_j$:
+
+| $j$ | $n$ | $n^2$ | $n^3$ | $n^4$ | $n^5$ | $n^6$ | $n^7$ | $n^8$ |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1/2 | −2/3 | 5/16 | 41/180 | −127/288 | 7891/37800 | 72161/387072 | −18975107/50803200 |
+| 2 |  | 13/48 | −3/5 | 557/1440 | 281/630 | −1983433/1935360 | 13769/28800 | 148003883/174182400 |
+| 3 |  |  | 61/240 | −103/140 | 15061/26880 | 167603/181440 | −67102379/29030400 | 79682431/79833600 |
+| 4 |  |  |  | 49561/161280 | −179/168 | 6601661/7257600 | 97445/49896 | −40176129013/7664025600 |
+| 5 |  |  |  |  | 34729/80640 | −3418889/1995840 | 14644087/9123840 | 2605413599/622702080 |
+| 6 |  |  |  |  |  | 212378941/319334400 | −30705481/10378368 | 175214326799/58118860800 |
+| 7 |  |  |  |  |  |  | 1522256789/1383782400 | −16759934899/3113510400 |
+| 8 |  |  |  |  |  |  |  | 1424729850961/743921418240 |
+
+$\beta_j$:
+
+| $j$ | $n$ | $n^2$ | $n^3$ | $n^4$ | $n^5$ | $n^6$ | $n^7$ | $n^8$ |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1/2 | −2/3 | 37/96 | −1/360 | −81/512 | 96199/604800 | −5406467/38707200 | 7944359/67737600 |
+| 2 |  | 1/48 | 1/15 | −437/1440 | 46/105 | −1118711/3870720 | 51841/1209600 | 24749483/348364800 |
+| 3 |  |  | 17/480 | −37/840 | −209/4480 | 5569/90720 | 9261899/58060800 | −6457463/17740800 |
+| 4 |  |  |  | 4397/161280 | −11/504 | −830251/7257600 | 466511/2494800 | 324154477/7664025600 |
+| 5 |  |  |  |  | 4583/161280 | −108847/3991680 | −8005831/63866880 | 22894433/124540416 |
+| 6 |  |  |  |  |  | 20648693/638668800 | −16363163/518918400 | −2204645983/12915302400 |
+| 7 |  |  |  |  |  |  | 219941297/5535129600 | −497323811/12454041600 |
+| 8 |  |  |  |  |  |  |  | 191773887257/3719607091200 |
+
+**Accuracy and limits.** With $n^4$ (Krüger 1912) the error is below 0.31 µm within 1000 km of the central meridian and 1 mm within 6000 km; with $n^6$ to $n^8$ it is at the rounding level [K11]. The projection becomes singular 90° from the central meridian on the equator. The Redfearn/Thomas/USGS series (C.2) are good to 1 mm inside a UTM zone only.
+
+**Numerical care.** Use $\tau'$, not $\chi$, near the poles. Evaluate the sums by complex Clenshaw: $c_{J+1}=c_{J+2}=0$, $c_j=2c_{j+1}\cos2\zeta'-c_{j+2}+\alpha_j$, $\zeta=\zeta'+c_1\sin2\zeta'$. Reduce $\Delta\lambda$ to $(-\pi,\pi]$. Precompute $\alpha_j,\beta_j,A_r,m(\varphi_0)$ once per zone.
+
+**Example 1** (published [EPSG 1.3.5.1, "JHS formulas"], recomputed). OSGB 1936 / British National Grid: Airy, $\varphi_0=49°$, $\lambda_0=-2°$, $k_0=0.9996012717$, $E_0=400000$, $N_0=-100000$; point $50°30'$N, $0°30'$E. Published: $\xi'=0.8785743280$, $\eta'=0.0278629616$, $\xi=0.8793956171$, $\eta=0.0278542603$, $A_r=6366914.609$, $m_0=5429228.602$; $E=577274.99$, $N=69740.50$. Recomputed: $m_0=5429228.6015$, $E=577274.9838$, $N=69740.4923$. The printed coordinates differ from the ones their own intermediates give by up to 8 mm; the intermediates agree with this document. Convergence 1.929560856°, $k=0.99998728671$ (derived).
+
+**Example 2** (derived). GRS 80, UTM zone 13 ($\lambda_0=-105°$), $\varphi=40°$, $\lambda=-103.5°$: $\tau'=0.833484957254$, $\xi'=0.694996320804$, $\eta'=0.020110900029$, $\xi=0.695821332866$, $\eta=0.020116903336$; $E=628042.12162$, $N=4428834.70879$ m, $\gamma=0.964312231444°$, $k=0.999801830577$. The inverse returns the input to $10^{-13}$ degree. GRS 80 values: $\alpha_1=8.377318247289\cdot10^{-4}$, $\alpha_2=7.608527848\cdot10^{-7}$, $\alpha_3=1.1976455\cdot10^{-9}$, $\alpha_4=2.42917\cdot10^{-12}$; $\beta_1=8.377321681624\cdot10^{-4}$, $\beta_2=5.90587021\cdot10^{-8}$, $\beta_3=1.6734827\cdot10^{-10}$, $\beta_4=2.164798\cdot10^{-13}$. Check with NCAT or GeographicLib's GeoConvert.
+
+**Sources.** [K11], [EPSG].
+
+## C.2 Transverse Mercator: the older series, and zone conventions
+
+**Purpose.** To reproduce coordinates computed by legacy software, and for its explicit formulas.
+
+**Forward** [EPSG 1.3.5.1, "USGS formulas"; Snyder 1395]. $T=\tan^2\varphi$, $C=e'^2\cos^2\varphi$, $\mathcal A=(\lambda-\lambda_0)\cos\varphi$, $\nu=N_\varphi$, $m$ = meridian arc:
+
+$$E=E_0+k_0\nu\Big[\mathcal A+(1-T+C)\frac{\mathcal A^3}6+(5-18T+T^2+72C-58e'^2)\frac{\mathcal A^5}{120}\Big]$$
+$$N=N_0+k_0\Big\{m-m_0+\nu\tan\varphi\Big[\frac{\mathcal A^2}2+(5-T+9C+4C^2)\frac{\mathcal A^4}{24}+(61-58T+T^2+600C-330e'^2)\frac{\mathcal A^6}{720}\Big]\Big\}$$
+
+**Inverse.** $\varphi_1$ = footpoint latitude of $m_1=m_0+(N-N_0)/k_0$ (B.1), $\nu_1,\rho_1=M(\varphi_1)$, $T_1,C_1$ at $\varphi_1$, $D=(E-E_0)/(\nu_1k_0)$:
+$$\varphi=\varphi_1-\frac{\nu_1\tan\varphi_1}{\rho_1}\Big[\frac{D^2}2-(5+3T_1+10C_1-4C_1^2-9e'^2)\frac{D^4}{24}+(61+90T_1+298C_1+45T_1^2-252e'^2-3C_1^2)\frac{D^6}{720}\Big]$$
+$$\lambda=\lambda_0+\frac1{\cos\varphi_1}\Big[D-(1+2T_1+C_1)\frac{D^3}6+(5-2C_1+28T_1-3C_1^2+8e'^2+24T_1^2)\frac{D^5}{120}\Big]$$
+
+**Accuracy** [EPSG table, Krüger minus USGS, largest component]: up to 3 mm at 4° to 5° from the central meridian by latitude; 0.40 m at 10° and 53 km at 20° on the equator. EPSG recommends the Krüger form. Do not mix them in one project beyond 3°.
+
+**Conventions.**
+
+| System | $k_0$ | zone | $E_0$, $N_0$ |
+|---|---|---|---|
+| UTM | 0.9996 | 6°, zone $z=\lfloor(\lambda°+180)/6\rfloor+1$, $\lambda_0=6z-183$ | 500000; 0 north, 10000000 south |
+| Gauss-Krüger | 1 | 3° or 6° | 500000, often with the zone number prefixed to $E$; $N$ from the equator |
+
+UTM is defined from 80°S to 84°N. The exceptions of the grid (zone 32V widened to 3°E–12°E; zones 31X, 33X, 35X, 37X over Svalbard) are part of MGRS practice; see "Not confirmed" for their source. UTM by itself names no datum.
+
+**Example** (published [EPSG]). Same point as C.1 example 1: $\mathcal A=0.02775415$, $T=1.47160434$, $C=0.00271699$, $\nu=6390266.03$, $m=5596050.46$, $m_0=5429228.60$; $E=577274.99$, $N=69740.50$. Inverse: $m_1=5599036.80$, $\varphi_1=0.88185987$, $\nu_1=6390275.88$, $\rho_1=6372980.21$, $T_1=1.47441726$, $C_1=0.00271391$, $D=0.02775243$. (The source prints the $\mathcal A,T,\nu,C$ labels shifted in the text layer; assigned here by magnitude.)
+
+**Sources.** [EPSG], [SN87].
+
+## C.3 Lambert conformal conic
+
+**Purpose.** East-west State Plane zones; many national grids.
+
+**In/out.** Zone constants: two standard parallels $\varphi_S,\varphi_N$ (or one, $\varphi_0$, with $k_0$), grid origin $\varphi_b,\lambda_0$, $E_0,N_b$.
+
+**Zone constants** [S89 sec. 3.12; EPSG 1.3.1]
+$$n=\sin\varphi_0=\frac{\ln m_S-\ln m_N}{\psi_N-\psi_S},\qquad K=\frac{a\,m_S\,e^{n\psi_S}}{n}=\frac{a\,m_N\,e^{n\psi_N}}{n}\qquad\text{(two parallels)}$$
+$$n=\sin\varphi_0,\qquad K=\frac{k_0\,a\,m_0\,e^{n\psi_0}}{n}\qquad\text{(one parallel)}$$
+$$R_b=Ke^{-n\psi_b},\quad R_0=Ke^{-n\psi_0},\quad k_0=\frac{nR_0}{a\,m_0},\quad N_c=N_b+R_b-R_0\ \text{(northing of the central parallel)}$$
+
+**Forward.** $R=Ke^{-n\psi(\varphi)}$, $\ \gamma=n(\lambda-\lambda_0)$:
+$$E=E_0+R\sin\gamma,\qquad N=N_b+R_b-R\cos\gamma,\qquad k=\frac{nR}{a\,m_\varphi}$$
+
+**Inverse.** $R'=R_b-(N-N_b)$, $E'=E-E_0$; $\ \gamma=\operatorname{atan2}(E',R')$, $R=\sqrt{E'^2+R'^2}$, $\ \lambda=\lambda_0+\gamma/n$, $\ \psi=\tfrac1n\ln(K/R)$, then $\varphi(\psi)$. In the southern hemisphere $n<0$: give $R$ the sign of $n$ and use $\operatorname{atan2}(\operatorname{sign}(n)E',\operatorname{sign}(n)R')$.
+
+**NGS polynomial form** [S89 sec. 3.4]. For a zone with tabulated $L_i,G_i,F_i$ (Appendix C of [S89]); $u$ is the distance on the mapping radius from the central parallel, $\Delta\varphi=\varphi-\varphi_0$ in **decimal degrees**:
+$$u=L_1\Delta\varphi+L_2\Delta\varphi^2+L_3\Delta\varphi^3+L_4\Delta\varphi^4+L_5\Delta\varphi^5,\quad R=R_0-u,\quad E'=R\sin\gamma,\quad N'=u+E'\tan\tfrac\gamma2$$
+$$E=E_0+E',\quad N=N_c+N',\qquad k=F_1+F_2u^2+F_3u^3$$
+Inverse: $\gamma=\tan^{-1}\frac{E'}{R_0-N'}$, $\ u=N'-E'\tan\frac\gamma2$, $\ \Delta\varphi=G_1u+G_2u^2+\cdots+G_5u^5$ (decimal degrees). The coefficients were fitted for 0.5 mm in the zone; three to five terms are given per zone. This form needs only 10 digits. A library should use the closed form and keep the polynomial only for comparison.
+
+**Accuracy and limits.** Exact and conformal. $k<1$ between the standard parallels. $n\to0$ (parallels symmetric to the equator) is Mercator and needs its own code.
+
+**Numerical care.** $R\approx8\cdot10^6$ m and the subtraction $R_b-R\cos\gamma$ costs two digits: 1 nm remains in double arithmetic. With $\varphi_S=\varphi_N$ the formula for $n$ is $0/0$.
+
+**Example 1** (published [EPSG 1.3.1.1], recomputed). NAD27 / Texas South Central, Clarke 1866 in US survey feet, $1/f=294.97870$: $\varphi_S=28°23'$, $\varphi_N=30°17'$, $\varphi_b=27°50'$, $\lambda_0=-99°$, $E_0=2000000$, $N_b=0$; point 28°30'N 96°W. $n=0.48991263$, $R_b=37807441.20$, $R=37565039.86$, $\gamma=0.02565177$; $E=2963503.91$, $N=254759.80$ ftUS. Recomputed 2963503.9128, 254759.8007.
+
+**Example 2** (derived). A zone with $\varphi_S=38°27'$, $\varphi_N=39°45'$, $\varphi_b=37°50'$, $\lambda_0=-105°30'$, $E_0=914401.8289$, $N_b=304800.6096$ m, GRS 80 (these are the constants of Colorado Central as used here; confirm against [S89] Appendix A before calling it that zone). $n=0.630689555224$, $\varphi_0=39°06'03.654042''$, $K=12518269.8410$, $R_b=7998699.7391$, $R_0=7857977.9317$, $k_0=0.999935909777$, $N_c=445522.41699$ m. Point $39°45'$N $104°45'$W: $E=978679.44171$, $N=517837.32740$ m, $\gamma=0.473017166418°$, $k=1.000000000000$. Check with NCAT.
+
+**Sources.** [S89], [EPSG].
+
+## C.4 Lines on the grid: arc-to-chord correction and scale factor of a line
+
+**Purpose.** Bring observed geodesic azimuths and ellipsoidal lengths to the grid.
+
+**Relations** [S89 secs. 2.5, 3.15, 4.2]
+$$t=\alpha-\gamma+\delta_{12},\quad \delta_{12}=(t-T)_{12};\qquad D_{grid}=k_{12}\,s;\qquad k_{12}=\frac{k_1+4k_m+k_2}6$$
+
+$k_m$ is taken at the grid midpoint of the line. This Simpson form holds for every conformal projection.
+
+**Transverse Mercator** [S89 secs. 3.25, 3.26]. $E'=E-E_0$, $E_3=2E'_1+E'_2$, $r^2=k_0^2MN$ at the mean latitude:
+$$\delta_{12}=-\frac{(N_2-N_1)\,E_3}{6r^2}\Big(1-\frac{E_3^2}{27r^2}\Big),\qquad k_{12}=k_0\Big[1+G\Big(1+\frac G6\Big)\Big],\quad G=\frac{E_1'^2+E'_1E'_2+E_2'^2}{6r^2}$$
+Point form for screening: $k\approx k_0\big(1+E'^2/2r^2\big)$.
+
+**Lambert.** With both end points in geodetic coordinates, $\varphi_3=(2\varphi_1+\varphi_2)/3$, longitude **east** positive:
+$$\delta_{12}=\tfrac12(\sin\varphi_3-\sin\varphi_0)(\lambda_2-\lambda_1)$$
+From grid coordinates, with $N_c$ of C.3 and $r_0^2=k_0^2MN$ at $\varphi_0$:
+$$\delta_{12}=\frac{(E_2-E_1)\big[2(N_1-N_c)+(N_2-N_c)\big]}{6r_0^2}$$
+
+**Any conformal projection.** $\delta_{12}\approx\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$ evaluated one third along the line, with $n_\perp$ to the right of the line; use finite differences of $k$. The projected geodesic is always concave towards the line of smallest scale.
+
+**Accuracy and limits.** At 20 km the errors in the examples are 0.0005″ (Transverse Mercator), 0.0003″ (Lambert, geodetic form), 0.007″ (Lambert, grid form). For $D<2$ km and $|E'|<50$ km the correction is below 0.3″. In a straight traverse the corrections accumulate with the same sign [S89 sec. 4.3].
+
+**Numerical care.** Reverse the line and the sign changes, but not the exact value ($\varphi_3$ or $E_3$ changes).
+
+**Example 1** (derived; "exact" is computed from the projected end points of a rigorous geodesic). UTM 13, from the point of C.1 example 2, $\alpha=35°$, $s=20000$ m: end point $E=639233.84442$, $N=4445405.80833$. Exact $\delta_{12}=-5.54643''$; formula $-5.54592''$ ($r^2=4.0600957538\cdot10^{13}$). Exact $D/s=0.999819982693$; Simpson 0.999819982682 ($k_1=0.999801830577$, $k_m=0.999819854269$, $k_2=0.999838648441$); $G$ form 0.999819983183.
+
+**Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. $D/s=1.000003128374$, Simpson 1.000003128330.
+
+**Sources.** [S89]. The general rule is the usual first-order statement; its form here was written for this document.
+
+## C.5 Hotine oblique Mercator, variants A and B
+
+**Purpose.** Alaska zone 1, SPCS2022 oblique zones, Borneo, Swiss-type grids.
+
+**In/out.** Zone constants: centre $\varphi_c,\lambda_c$, azimuth $\alpha_c$ of the skew axis at the centre, $k_c$, rectification angle $\gamma_c$ (often $=\alpha_c$). Variant A: false coordinates $E_F,N_F$ at the natural origin (where the axis crosses the equator of the aposphere). Variant B: $E_c,N_c$ at the centre.
+
+**Zone constants** [EPSG 1.3.6.1; S89 sec. 3.33]
+$$B=\sqrt{1+\frac{e^2\cos^4\varphi_c}{1-e^2}},\quad A=\frac{aBk_c\sqrt{1-e^2}}{1-e^2\sin^2\varphi_c},\quad D=\frac{B\sqrt{1-e^2}}{\cos\varphi_c\sqrt{1-e^2\sin^2\varphi_c}}\ (D\ge1)$$
+$$F=D+\operatorname{sign}(\varphi_c)\sqrt{D^2-1},\quad H=Fe^{-B\psi_c},\quad G=\tfrac12\Big(F-\frac1F\Big),\quad \gamma_0=\sin^{-1}\frac{\sin\alpha_c}D,\quad \lambda_0=\lambda_c-\frac{\sin^{-1}(G\tan\gamma_0)}B$$
+$$u_c=\frac AB\operatorname{atan2}\big(\sqrt{D^2-1},\cos\alpha_c\big)\operatorname{sign}(\varphi_c)\ \text{(variant B)};\quad u_c=0\ \text{(variant A)};\quad u_c=A(\lambda_c-\lambda_0)\ \text{if }\alpha_c=90°$$
+
+**Forward.** $Q=He^{B\psi}$, $S=\frac12(Q-\frac1Q)$, $T=\frac12(Q+\frac1Q)$, $L=B(\lambda-\lambda_0)$:
+$$U=\frac{S\sin\gamma_0-\sin L\cos\gamma_0}T,\quad v=\frac A{2B}\ln\frac{1-U}{1+U},\quad u'=\frac AB\operatorname{atan2}(S\cos\gamma_0+\sin L\sin\gamma_0,\ \cos L),\quad u=u'-u_c$$
+$$E=v\cos\gamma_c+u\sin\gamma_c+E_{F|c},\qquad N=u\cos\gamma_c-v\sin\gamma_c+N_{F|c}$$
+$$k=\frac{A\cos(Bu'/A)}{a\,m_\varphi\cos L},\qquad \gamma=\operatorname{atan2}\big(\sin\gamma_0+S\cos\gamma_0\sin L,\ T\cos\gamma_0\cos L\big)-\gamma_c$$
+
+**Inverse.** $v=(E-E_F)\cos\gamma_c-(N-N_F)\sin\gamma_c$, $\ u'=(N-N_F)\cos\gamma_c+(E-E_F)\sin\gamma_c+u_c$;
+$$Q'=e^{-Bv/A},\ S'=\tfrac12\Big(Q'-\frac1{Q'}\Big),\ T'=\tfrac12\Big(Q'+\frac1{Q'}\Big),\ V'=\sin\frac{Bu'}A,\ U'=\frac{V'\cos\gamma_0+S'\sin\gamma_0}{T'}$$
+$$\psi=\frac1B\Big(\tfrac12\ln\frac{1+U'}{1-U'}-\ln H\Big),\qquad \lambda=\lambda_0-\frac1B\operatorname{atan2}\Big(S'\cos\gamma_0-V'\sin\gamma_0,\ \cos\frac{Bu'}A\Big)$$
+
+Lines: use Simpson's rule and the general $t-T$ rule of C.4.
+
+**Accuracy and limits.** Exactly conformal; the scale along the axis is only nearly constant because the aposphere is not the ellipsoid. Fails at $|U|=1$ (the two poles of the oblique system).
+
+**Numerical care.** Variants A and B differ only in the false origin; mixing them shifts coordinates by hundreds of kilometres, so it is seen at once. The difference $\gamma_c\ne\alpha_c$ (Borneo) is not. [S89] counts longitude west positive.
+
+**Example 1** (published [EPSG], recomputed). Timbalai 1948 / RSO Borneo, variant B: $a=6377298.556$, $1/f=300.8017$, $\varphi_c=4°$, $\lambda_c=115°$, $\alpha_c=53°18'56.9537''$, $\gamma_c=53°07'48.3685''$, $k_c=0.99984$, $E_c=590476.87$, $N_c=442857.65$. $B=1.003303209$, $A=6376278.686$, $D=1.002425787$, $F=1.072121256$, $H=1.000002991$, $\gamma_0=0.927295218$, $\lambda_0=1.914373469$, $u_c=738096.09$. Point $5°23'14.1129''$N $115°48'19.8196''$E: $u=163238.163$, $v=-69702.787$; $E=679245.73$, $N=596562.78$ m. Recomputed 679245.7282, 596562.7775.
+
+**Example 2** (constants published [S89 sec. 3.33], recomputed; point derived). Alaska zone 1, variant A, GRS 80: $\varphi_c=57°$, $\lambda_c=-133°40'$, $\tan\alpha_c=-3/4$, $\gamma_c=\alpha_c$, $k_c=0.9999$, $E_F=5000000$, $N_F=-5000000$ m. Published: $B=1.000296461404$, $\ln H=0.00442683393$, $\sin\gamma_0=-0.3270129554$, $\cos\gamma_0=0.9450198553$, $\lambda_0=101.513839560°$ W; all reproduced. Derived: the centre maps to $E=818676.7336$, $N=575097.6886$; the point 55°30'N 131°30'W to $E=955579.0347$, $N=410252.4186$ m, $k=0.99990141772$, $\gamma=1.80014419°$ ($k$ and $\gamma$ also checked by numerical differentiation).
+
+**Laborde (Madagascar)** in short [EPSG 1.3.6.2]: a conformal sphere with $B$ as above, $\varphi_s=\sin^{-1}(\sin\varphi_c/B)$, $R=ak_c\sqrt{1-e^2}/(1-e^2\sin^2\varphi_c)$, $C=\psi(\varphi_s)|_{e=0}-B\psi(\varphi_c)$; $\ L=B(\lambda-\lambda_c)$, $q=C+B\psi$, $P=\tan^{-1}\sinh q$; the unit vector is rotated so that the centre is at the origin, giving
+$$U=\cos P\cos L\cos\varphi_s+\sin P\sin\varphi_s,\ V=\cos P\cos L\sin\varphi_s-\sin P\cos\varphi_s,\ W=\cos P\sin L,$$
+$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m (not recomputed). $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
+
+**Sources.** [EPSG], [S89].
+
+## C.6 Oblique (double) stereographic and polar stereographic
+
+**Purpose.** Netherlands RD, New Brunswick and Prince Edward Island; UPS and polar mapping.
+
+**Double stereographic** [EPSG 1.3.7.1]. The ellipsoid is mapped conformally to a sphere, then the sphere to the plane:
+$$R=\sqrt{M_0N_0},\quad n=\sqrt{1+\frac{e^2\cos^4\varphi_0}{1-e^2}},\quad w(\varphi)=e^{2n\psi},\quad s_0=\frac{w_0-1}{w_0+1},\quad c=\frac{(n+\sin\varphi_0)(1-s_0)}{(n-\sin\varphi_0)(1+s_0)}$$
+$$\sin\chi=\frac{c\,w-1}{c\,w+1},\qquad \Delta\Lambda=n(\lambda-\lambda_0),\qquad \mathcal B=1+\sin\chi\sin\chi_0+\cos\chi\cos\chi_0\cos\Delta\Lambda$$
+$$E=E_0+\frac{2Rk_0\cos\chi\sin\Delta\Lambda}{\mathcal B},\quad N=N_0+\frac{2Rk_0(\sin\chi\cos\chi_0-\cos\chi\sin\chi_0\cos\Delta\Lambda)}{\mathcal B},\quad k=\frac{2k_0Rn\cos\chi}{\mathcal B\,a\,m_\varphi}$$
+
+Inverse: $x=E-E_0$, $y=N-N_0$, $\varrho=\sqrt{x^2+y^2}$, $\vartheta=2\tan^{-1}\frac{\varrho}{2Rk_0}$; $\ \sin\chi=\cos\vartheta\sin\chi_0+\frac{y\sin\vartheta\cos\chi_0}\varrho$, $\ \Delta\Lambda=\operatorname{atan2}(x\sin\vartheta,\ \varrho\cos\chi_0\cos\vartheta-y\sin\chi_0\sin\vartheta)$; $\lambda=\lambda_0+\Delta\Lambda/n$; $\psi=\frac1{2n}\ln\frac{1+\sin\chi}{c(1-\sin\chi)}$; $\varphi(\psi)$. ($\varrho=0$: the origin.) This is the standard spherical inverse and is equivalent to the $g,h,i,j$ form in [EPSG].
+
+Example (published, recomputed): Amersfoort / RD New, Bessel $1/f=299.15281$, $\varphi_0=52°09'22.178''$, $\lambda_0=5°23'15.500''$, $k_0=0.9999079$, $E_0=155000$, $N_0=463000$; 53°N 6°E: $R=6382644.571$, $n=1.000475857$, $c=1.007576465$, $\chi_0=0.909684757$, $\chi=0.924394997$; $E=196105.283$, $N=557057.739$ m. $k=0.99997255896$ (derived).
+
+**Polar stereographic, north pole** [EPSG 1.3.7.2]:
+$$\varrho=\frac{2ak_0e^{-\psi}}{\sqrt{(1+e)^{1+e}(1-e)^{1-e}}},\quad E=E_0+\varrho\sin(\lambda-\lambda_0),\quad N=N_0-\varrho\cos(\lambda-\lambda_0),\quad k=\frac{\varrho}{a\,m_\varphi},\quad \gamma=\lambda-\lambda_0$$
+South pole: replace $\psi$ by $-\psi$, $N=N_0+\varrho\cos(\lambda-\lambda_0)$, $\gamma=-(\lambda-\lambda_0)$. If a standard parallel $\varphi_F$ with unit scale is given: $k_0=\tfrac12m_Fe^{|\psi_F|}\sqrt{(1+e)^{1+e}(1-e)^{1-e}}$. Inverse: $\varrho$ from the coordinates, $\psi=-\ln\frac{\varrho\sqrt{(1+e)^{1+e}(1-e)^{1-e}}}{2ak_0}$. At the pole $k=k_0$ (the quotient is $0/0$).
+
+Example (published, recomputed): UPS North, WGS 84, $k_0=0.994$, $E_0=N_0=2000000$; 73°N 44°E: $e^{-\psi}=0.150412808$, $\varrho=1900814.564$, $E=3320416.75$, $N=632668.43$ m. $k=1.01619505273$ (derived).
+
+**Sources.** [EPSG].
+
+## C.7 Equal-area projections in short
+
+$q(\varphi)=(1-e^2)\Big[\dfrac{\tanh^{-1}(e\sin\varphi)}e+\dfrac{\sin\varphi}{1-e^2\sin^2\varphi}\Big]$, $q_P=q(90°)$, $\xi_a=\sin^{-1}(q/q_P)$ as in A.3.
+
+**Albers** [EPSG 1.3.13; SN87]. $\nu=\dfrac{m_1^2-m_2^2}{q_2-q_1}$, $\mathcal C=m_1^2+\nu q_1$, $\varrho=\dfrac a\nu\sqrt{\mathcal C-\nu q}$, $\vartheta=\nu(\lambda-\lambda_0)$, $E=E_0+\varrho\sin\vartheta$, $N=N_0+\varrho_0-\varrho\cos\vartheta$. Scale along the parallel $\varrho\nu/(a\,m_\varphi)$, along the meridian its reciprocal. Inverse: $q=(\mathcal C-\varrho^2\nu^2/a^2)/\nu$, $\xi_a$, then table "$\varphi$ from $\xi_a$". Example (published [SN87], recomputed): Clarke 1866, parallels 29.5° and 45.5°, origin 23°N 96°W, point 35°N 75°W: $E=1885472.7$, $N=1535925.0$ m.
+
+**Lambert azimuthal equal-area** [EPSG 1.3.11]. $R_q=a\sqrt{q_P/2}$, $D=\dfrac{a\,m_0}{R_q\cos\xi_0}$, $\mathcal B=R_q\sqrt{\dfrac2{1+\sin\xi_0\sin\xi_a+\cos\xi_0\cos\xi_a\cos\Delta\lambda}}$,
+$E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m.
+
+Neither may be used for angles or lengths of a survey. For parcel areas use B.4 or the ENU plane.
+
+## C.8 State Plane systems
+
+**SPCS 83** [S89]. Constants of all zones: Appendix A of [S89] (zone code, projection L, T or O, central meridian and scale or standard parallels, grid origin, false coordinates in **metres**). Lambert polynomial constants: Appendix C. Those tables are not repeated here. Alaska zone 1 is oblique Mercator (C.5); the others are C.1 or C.3. Scale at the axis is designed for a grid distortion of at most about 1:10000 in most zones. False coordinates are metric by definition; the foot (US survey or international) is a matter of state law (group G).
+
+**SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.)
+
+**SPCS 2022** [NGS22, effective 1 July 2023]. Conformal projections only: Lambert (one parallel), Transverse Mercator, and Hotine oblique Mercator with centre origin. Design facts taken from that document: distortion is evaluated **at the topographic surface**, not on the ellipsoid; NGS-designed zones have criteria from ±50 to ±400 ppm, and lower-distortion zones are designed by the states; linear distortion changes by 15.7 ppm per 100 m of height (4.8 ppm per 100 ft); the criterion can be estimated from the zone width $w$ perpendicular to the axis as $\pm0.00154\,w^2$ ppm ($w$ in km); ±20 ppm needs $w\le57$ km and a height range of at most 64 m. The final zone constants were not read, see "Not confirmed".
+
+## C.9 UTM, UPS, MGRS and USNG
+
+UTM is C.1 with the constants of C.2; UPS is C.6 (north of 84°N, south of 80°S). MGRS string: zone number, latitude band letter, two letters for the 100 km square, then an even number of digits.
+
+- Band letters C to X without I and O, 8° each from 80°S; X covers 72° to 84°N.
+- Column letter of $\lfloor E/100000\rfloor$ (1 to 8): set by zone modulo 3: zones 1, 4, … use A–H; 2, 5, … use J–R; 3, 6, … use S–Z (I and O skipped).
+- Row letter of $\lfloor N/100000\rfloor\bmod20$: A–V without I and O; odd zones start at A, even zones start at F.
+- Digits are **truncated**, never rounded: the reference names the south-west corner of a square.
+
+Example (derived): $E=628042.12$, $N=4428834.71$, zone 13, 40°N: band T (40° to 48°); column 6 of set 1 = F; row $44\bmod20=4$, odd zone, letter E; **13T FE 28042 28834**. Check with GeographicLib's GeoConvert. Decoding needs the band to restore the multiple of 2000 km in $N$. USNG is the same string on NAD 83. The rules in this entry come from general knowledge and are listed under "Not confirmed".
+
+## C.10 Grid to ground: elevation factor, combined factor, low distortion projections
+
+**Purpose.** A tape or total station measures at the ground. The plane coordinate system is scaled on the ellipsoid.
+
+**Formulas** [S89 sec. 4.1]. With $h=H+N_g$ the mean **ellipsoidal** height of the line:
+$$k_h=\frac{R_\alpha}{R_\alpha+h},\qquad s=k_h\,D_{horizontal},\qquad D_{grid}=k_{12}\,s,\qquad CF=k_h\,k_{12},\qquad \text{linear distortion }\delta=CF-1$$
+Ground from grid: $D=D_{grid}/CF$. Ground area = grid area $/CF^2$.
+
+**Radius.** Best is $R_\alpha$ of A.2 in the azimuth of the line; $R_G$ is enough. Error of $k_h$ from a wrong radius: $\delta k_h=h\,\delta R/R^2$. At $h=1650$ m the constant 6372000 m of [S89] gives 0.9997411216 against 0.9997412110 with $R_G$: 0.09 ppm. Using $H$ instead of $h$ costs 0.157 ppm per metre of geoid height [S89: 0.16]: −4.8 ppm for −30 m.
+
+**Per line or per project.** $\partial CF/\partial h=-0.157$ ppm per metre; $\partial k/\partial E=E'/r^2$, for example 0.31 ppm per 100 m at $E'=128$ km. A single project factor is allowed if the largest deviation over the site, both terms added, times the longest line stays below the tolerance. Otherwise reduce every line.
+
+**Example** (derived). C.3 example 2 with $h=1650$ m: $R_G$ gives $k_h=0.999741210970$, $k=1.000000000000$, $CF=0.999741210970$, $\delta=-258.8$ ppm: a ground distance of 1000.000 m is 999.741 m on the grid.
+
+**"Modified state plane" coordinates.** Dividing state plane coordinates by $CF$ gives coordinates that look like state plane but are up to hundreds of metres away: at $N=517837$ m the factor above moves a point 134 m. They have no registered definition, no software recognises them, and two projects with different factors do not fit. If a project must use them:
+
+1. scale about a **named point**, not about the origin: $\mathbf x_{ground}=\mathbf x_P+(\mathbf x_{grid}-\mathbf x_P)/CF$;
+2. subtract large round offsets so that the numbers cannot be mistaken for state plane;
+3. record: parent system with frame and epoch, zone, unit of length and its exact definition, $CF$ to 10 decimals, the direction in which it is applied (multiply or divide), $\mathbf x_P$, the offsets, and one point in both systems as a check.
+
+**Low distortion projection (LDP).** A real conformal projection whose developable surface is raised to the ground [NGS22 for criteria]. Design:
+
+1. Take the representative ellipsoidal height $h_0$ of the area (weighted to where people build).
+2. Choose the type by shape: north-south extent Transverse Mercator, east-west Lambert with one parallel, oblique Hotine. A slope across the axis can be compensated by moving the axis off centre.
+3. Axis scale $k_0=1+h_0/R_G$, rounded to five or six decimals.
+4. Compute $\delta=k\,\dfrac{R_G}{R_G+h}-1$ on a height grid of the area; adjust axis position and $k_0$ until the range and the mean are smallest.
+5. Choose a central meridian and latitude of origin in round arc minutes, false coordinates in round metres that keep all values positive and unlike state plane, and name the frame.
+
+Expected distortion on the axis from height range $\pm\Delta h$: $\pm0.157\,\Delta h$ ppm; from half-width $w/2$: $(w/2)^2/2R^2$. Example (derived): $h_0=1650$ m at 39°45′N: $k_0=1.000258856$, used as 1.00026.
+
+An LDP needs no combined factor in the field: grid distance equals ground distance within the design criterion, and every program can transform it exactly.
+
+**Sources.** [S89], [NGS22]. Dennis's own papers were not read; see "Not confirmed".
+
+---
+
+# D. Datum and frame transformations (started)
+
+Only D.1 is written. The other entries of group D and all of E, F and G are open; see the coverage table.
+
+## D.1 ITRF2020 to NATRF2022 and its sisters: Euler pole rotation, with a sign error in the published equation
+
+**Purpose.** The plate-fixed frames of the modernised US reference system, and Canada's from 2027.
+
+**Definition** [NGSB]. All four frames equal ITRF2020 at epoch 2020.0 and rotate with their plate after that.
+
+**Constants** (milliarcseconds per year). *Beta values, may change.* NGS states: rotation positive counter-clockwise by the right-hand rule.
+
+| Frame | $\Omega_X$ | $\Omega_Y$ | $\Omega_Z$ | Source |
+|---|---|---|---|---|
+| NATRF2022 | 0.046 | −0.704 | −0.047 | [NGSB] |
+| CATRF2022 | −0.056 | −0.957 | 0.589 | [NGSB] |
+| PATRF2022 | −0.409 | 1.063 | −2.188 | [NGSB] |
+| MATRF2022 | −8.089 | 5.937 | 2.159 | [NGSB] |
+| NATRF2022, Canada | **−0.046** | **0.704** | **0.047** | [NRC], "v0, February 2026" |
+
+**The conflict.** NGS and NRCan publish the same rotation with opposite signs. The NGS table is the motion **of the plate** in ITRF2020; the NRCan table is the rotation that takes ITRF2020 coordinates **back** to the plate frame.
+
+**Formula, with the NGS table.** Velocity of the plate in ITRF2020: $\mathbf v=\boldsymbol\omega\times\mathbf X$. With $\boldsymbol\omega=K\boldsymbol\Omega$, $K=\dfrac{\pi}{648\cdot10^{6}}$ rad per mas, $\Delta t=t-2020.0$ in years:
+$$\mathbf X_{NATRF2022}(t)=\mathbf X_{ITRF2020}(t)-\Delta t\,\boldsymbol\omega\times\mathbf X=\mathbf X-K\Delta t\begin{bmatrix}0&-\Omega_Z&\Omega_Y\\\Omega_Z&0&-\Omega_X\\-\Omega_Y&\Omega_X&0\end{bmatrix}\mathbf X$$
+
+**What the NGS page prints** (as two images): $\mathbf X_f=\mathbf X_g-\Delta\mathbf X$ with $\Delta\mathbf X=K\Delta t\begin{bmatrix}0&\Omega_Z&-\Omega_Y\\-\Omega_Z&0&\Omega_X\\\Omega_Y&-\Omega_X&0\end{bmatrix}\mathbf X_g$. That matrix is the *transpose* of the one above, so with the NGS table the printed equation **adds** the plate motion instead of removing it. With the NRCan signs the printed equation is right. Until NGS corrects the page: use the formula above with the NGS table, and test every implementation with the station below.
+
+**Test** (velocity published, comparison derived). GODE, Greenbelt, Maryland: 39.021728°N 76.826834°W [JPL]. $\mathbf X\approx(1130776.8,\,-4831255.2,\,3994198.4)$ m. NGS table: $\mathbf v=(-14.733,\,-1.148,\,2.782)$ mm/yr, that is **east −14.607, north +3.571** mm/yr. JPL's published GNSS velocity: **east −14.655, north +4.197** mm/yr. The signs and size agree, so the NGS table is the plate motion. After ten years the right transformation adds $(+0.1473,\,+0.0115,\,-0.0278)$ m to the ITRF2020 position; the printed equation gives the opposite and is wrong by 0.30 m.
+
+**Accuracy and limits.** The remainder of 0.6 mm/yr north is real residual motion (and frame difference); NGS plans an intra-frame model for it. Linear in $\Delta t$; second-order terms are below $10^{-9}$ m per century.
+
+**Sources.** [NGSB], [NRC], [JPL]. The finding was first made by lane R1 of this project and was checked here independently from both pages and the equation images.
+
+---
+
 # Sources
 
 All links read on 2026-12-24. "PD" = work of the United States government, public domain in the US.
@@ -822,6 +1172,11 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [LN39] | E. J. Krakiwsky, D. B. Thomson, *Geodetic Position Computations*, UNB Lecture Notes 39 (1974, reprinted) | http://www2.unb.ca/gge/Pubs/LN39.pdf | free to read; copyright UNB |
 | [J16] | C. Jekeli, *Geometric Reference Systems in Geodesy*, Ohio State University, Aug 2016 | https://kb.osu.edu/bitstream/handle/1811/77986/Geom_Ref_Sys_Geodesy_2016.pdf (read through web.archive.org; the direct link refuses scripts) | free to read; copyright of the author |
 | [S89] | J. E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5 (1989, reprinted) | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf | PD |
+| [SN87] | J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987) | https://pubs.usgs.gov/pp/1395/report.pdf | PD |
+| [NGS22] | *Procedures for Design and Modification of the State Plane Coordinate System of 2022*, NGS 2023-1214-03-A3, effective 1 July 2023 | https://geodesy.noaa.gov/INFO/Policy/files/SPCS2022-Procedures.pdf | PD |
+| [NGSB] | NGS beta page *NATRF2022, PATRF2022, CATRF2022, and MATRF2022* | https://beta.ngs.noaa.gov/NATRF2022/index.html | PD; beta |
+| [NRC] | Canadian Geodetic Survey, *Reference System Updates*, "NATRF2022 v0 (February 2026)" | https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/nad83-docs.php | Crown copyright; terms of use on the site not read |
+| [JPL] | JPL GNSS time series, table of positions and velocities, station GODE | https://sideshow.jpl.nasa.gov/post/tables/table2.html | public; no licence statement read |
 | [ERFA] | ERFA `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006) | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c | BSD-3-Clause; witness for the formula only |
 
 # Not confirmed
@@ -830,3 +1185,9 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **B.5 Bowring 1981.** Written from general knowledge and tested numerically; no published text was read. Wanted: Survey Review 26 (1981), or DTIC ADA129121, whose server refused the download.
 - **A.1** GPS broadcast date of WGS 84 (G2296): only a trade journal gives it. The two G1674 dates look interchanged in the source. NGA.STND.0036 itself could not be read.
 - **B.4** The switch point between the two start values of the inverse problem is a choice of this document.
+- **C.2, C.9** UTM zone exceptions and the MGRS/USNG lettering rules are from general knowledge. Wanted: NGA.STND.0037 and the FGDC USNG standard.
+- **C.3** The zone constants of example 2 were not compared with Appendix A of [S89]. No worked example of the NGS polynomial form, because the scanned coefficient table was not read reliably.
+- **C.5** The Laborde example was copied but not recomputed.
+- **C.8** Final SPCS 2022 zone constants, and the size of the SPCS 27 rounding differences.
+- **C.10** M. L. Dennis's papers on low distortion projections were not read; the design steps follow the criteria of [NGS22] and elementary formulas.
+- **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
