@@ -8,6 +8,8 @@ How far to trust a statement:
 - **†**: I saw this only in a search result summary, not on the page itself. Check it before building on it.
 - **[GK]**: general professional knowledge that I did not look up for this report.
 
+Some sites refuse automated readers (Carlson help, O'Reilly/Safari, McKissock), so I could not re-check those links by program. They open in a normal browser as far as I know.
+
 This is a research report, not legal advice. State rules change, so a licensed surveyor must confirm them for each project.
 
 ## Summary
@@ -52,7 +54,7 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 | PPP-RTK | One study reports under 2 cm horizontal, static, in [under 5 minutes][ppprtk]† | Density of the correction network | Service coverage, frame of the service |
 | Mobile lidar | TxDOT design grade: [±0.05 ft vertical RMSE on hard surfaces][txdot] | Trajectory, GNSS outages, control spacing | Ground control and check points, base stations, passes in both directions |
 | Terrestrial lidar | mm to cm at close range [GK] | Registration between scans, incidence angle, range | Scan overlap, targets tied to control |
-| UAS photogrammetry | Published studies report roughly [2 to 7 cm RMSE][uas]†, depending on control and flight design | Control layout, camera model, height above ground, surface texture | Ground control, independent check points, overlap, flight height |
+| UAS photogrammetry | Vertical RMSE of [2.1 cm with dense ground control and 5.5 cm with PPK alone][uas]; [5.6 cm with RTK and no ground control][uas2] | Control layout, camera model, height above ground, surface texture | Ground control, independent check points, overlap, flight height |
 | UAS lidar | Several cm, vegetation dependent [GK] | Trajectory, boresight, vegetation | Calibration lines, check points under canopy |
 
 These numbers come from different definitions (95 percent, RMSE, closure ratio). **They must not be compared without conversion.** The tool should store the kind of accuracy statement next to every number.
@@ -83,7 +85,7 @@ For airborne lidar, the current federal contract standard is the USGS [Lidar Bas
 8. **Checks.** A list of daily checks: known-point shots, height re-measurement, level peg test, prism constant.
 9. **The evidence search.** Search areas for each record monument, computed from the deeds. This is often the main reason for the visit.
 
-**Sources, section 1:** [Caltrans Surveys Manual ch. 5][caltrans5] · [WAC 332-130-090][wa-090] · [FGCC 1984 standards][fgcs84] · [USGS trigonometric levelling][usgs-trig] · [NOAA TM NOS NGS 92][ngs92] · [About OPUS][opus] · [NGS real-time guidelines 2.1][rtk] · [version 3.1][rtk31]† · [HAS evaluation 2026][has26] · [HAS validation 2023][has23] · [PPP-RTK release][ppprtk]† · [TxDOT mobile lidar][txdot] · [UAS study][uas]† · [USGS Lidar Base Specification][lbs]
+**Sources, section 1:** [Caltrans Surveys Manual ch. 5][caltrans5] · [WAC 332-130-090][wa-090] · [FGCC 1984 standards][fgcs84] · [USGS trigonometric levelling][usgs-trig] · [NOAA TM NOS NGS 92][ngs92] · [About OPUS][opus] · [NGS real-time guidelines 2.1][rtk] · [version 3.1][rtk31]† · [HAS evaluation 2026][has26] · [HAS validation 2023][has23] · [PPP-RTK release][ppprtk]† · [TxDOT mobile lidar][txdot] · [UAS review][uas] · [UAS RTK study][uas2] · [USGS Lidar Base Specification][lbs]
 
 ---
 
@@ -95,7 +97,7 @@ File layouts belong to the format reference. This section covers status, opennes
 
 | Maker | Field software | Native job | Best route in |
 |---|---|---|---|
-| Trimble | Trimble Access | `.job` (binary, no public specification found) | JobXML (`.jxl`), an XML file with a [published schema][jxl]. Trimble Access itself reads [only the reduced section][jxl-help]† when it opens a JXL |
+| Trimble | Trimble Access | `.job` (binary, no public specification found) | JobXML (`.jxl`), an XML file with a [published schema][jxl]. Trimble Access itself reads [only the reduced points][jxl-help] when it opens a JXL |
 | Leica (Hexagon) | Captivate, Viva | DBX, the [native database][dbx]† (no public specification found) | GSI text for observations; HeXML, described as [LandXML plus missing information][dbx]† |
 | Topcon and Sokkia | MAGNET Field | MAGNET job (no public specification found) | Raw exports such as [GTS-7, RW5, SDR][topcon]† |
 | Carlson | SurvCE, SurvPC | Carlson job plus RW5 | RW5, a comma separated text file; Carlson [hosts a record description][rw5]† |
@@ -113,7 +115,7 @@ I did not check the current export menus of Emlid and CHC.
 | RW5 | Yes, through Carlson† | Text | [Total Open Station][tops], GPL v3 (a subset of records) | Yes |
 | SDR33, GTS-7 | No official page found | Text [GK] | Partial | Yes, usually |
 | DBX, `.job`, MAGNET | None found | Binary | None found | Yes, but only through vendor software |
-| RINEX 2, 3, 4 | Yes, free. Current: [4.02][rinex], editorial release 1 September 2025 | Text | [georinex][georinex] reads versions 2 and 3 | Yes, this is the raw GNSS exchange format |
+| RINEX 2, 3, 4 | Yes, free. Current: [4.02][rinex], editorial release 1 September 2025 | Text | [georinex][georinex], MIT, reads versions 2 and 3 | Yes, this is the raw GNSS exchange format |
 | RTCM 10403 | Sold by RTCM. Current: [10403.4][rtcm] with amendment | Binary | Several open decoders [GK] | Corrections and observations, real time |
 | NMEA 0183 | Sold; [copyrighted, version 4.30][nmea] | Text | Many [GK] | No, positions only |
 | GVX | Yes, free, from [NGS][gvx] | Text (XML) | Any XML library | Vectors with covariance; the best form for RTK results |
@@ -135,7 +137,7 @@ I did not check the current export menus of Emlid and CHC.
 
 **Licence warning.** GPL code (Total Open Station, LibreDWG) cannot be linked into a closed product without consequences. It can serve as a reference to test against. The owner should take advice before using it.
 
-**Sources, section 2:** [JobXML schema 5.61][jxl] · [Trimble Access help][jxl-help]† · [Trimble community thread][jxl-gone]† · [HeXML and DBX][dbx]† · [MAGNET import guide][topcon]† · [Carlson raw data help][rw5]† · [Total Open Station][tops] · [RINEX 4.02][rinex] · [georinex][georinex] · [RTCM][rtcm] · [NMEA 0183][nmea] · [GVX][gvx] · [LandXML][landxml] · [DXF at the Library of Congress][dxf] · [LibreDWG][libredwg] · [IFC][ifc] · [GeoPackage][gpkg] · [LAS][las] · [LASzip][laszip] · [libE57Format][e57]
+**Sources, section 2:** [JobXML schema 5.61][jxl] · [Trimble Access help][jxl-help] · [Trimble community thread][jxl-gone]† · [HeXML and DBX][dbx]† · [MAGNET import guide][topcon]† · [Carlson raw data help][rw5]† · [Total Open Station][tops] · [RINEX 4.02][rinex] · [georinex][georinex] · [RTCM][rtcm] · [NMEA 0183][nmea] · [GVX][gvx] · [LandXML][landxml] · [DXF at the Library of Congress][dxf] · [LibreDWG][libredwg] · [IFC][ifc] · [GeoPackage][gpkg] · [LAS][las] · [LASzip][laszip] · [libE57Format][e57]
 
 ---
 
@@ -296,7 +298,7 @@ The order is a guide, not a formula, and it varies:
 - some sources place [adjoining boundaries as a separate step above courses][calls]†;
 - area can control where the deed makes the quantity the point of the deal†;
 - a monument called for but never set cannot control†;
-- [North Carolina's Supreme Court][tice]† describes the order as what is *usually* controlling.
+- North Carolina's Supreme Court (*Tice v. Winchester*, 225 N.C. 673, 1945)† describes the order as what is *usually* controlling.
 
 **Senior and junior rights.** Where descriptions from a common owner overlap, the earlier conveyance normally keeps its full land, and the later one takes what is left. Lots created at the same time by one plat share excess and shortage instead [GK]. This needs the *dates* of the chain of title, which is why the tool must store them.
 
@@ -316,7 +318,7 @@ A water boundary therefore needs a date, a definition of the line (ordinary high
 
 ### 5.5 Possession
 
-Adverse possession and acquiescence are for owners, lawyers and courts to settle. Cooley's classic essay says surveyors ["are not and cannot be judicial officers"][cooley], but also that long acquiescence in a boundary can be conclusive. The surveyor records facts: fences, walls, mowing, buildings, their age, and what neighbours say. ALTA/NSPS surveys require conflicts between record and possession to be [reported, and boundary decisions explained][alta].
+Adverse possession and acquiescence are for owners, lawyers and courts to settle. Cooley's classic essay says surveyors ["are not and cannot be judicial officers"][cooley], but also that long acquiescence in a boundary can be conclusive. The surveyor records facts: fences, walls, mowing, buildings, their age, and what neighbours say. The ALTA/NSPS standard names [possession lines that differ from the title lines][alta] as one source of uncertainty, and wants fundamental boundary decisions explained on the plat.
 
 ### 5.6 What software must never decide, and what it can prepare
 
@@ -331,7 +333,7 @@ Adverse possession and acquiescence are for owners, lawyers and courts to settle
 | Whether water movement was slow or sudden | Dated shorelines from maps and imagery |
 | That the work is ready to be sealed | An open-items list |
 
-**Sources, section 5:** [31 TAC 7.5][tx-dignity] · [Study guide on conflicting calls][calls]† · [Tice v. Winchester][tice]† · [BLM cadastral tools][blm] · [Corner manual quoting the BLM definitions][ccr] · [SB 1072, units][tx-foot] · [Water boundaries guide][riparian]† · [CFedS water course][cfeds]† · [Cooley, reprinted and discussed][cooley] · [ALTA/NSPS 2026][alta]
+**Sources, section 5:** [31 TAC 7.5][tx-dignity] · [Study guide on conflicting calls][calls]† · [BLM cadastral tools][blm] · [Corner manual quoting the BLM definitions][ccr] · [SB 1072, units][tx-foot] · [Water boundaries guide][riparian]† · [CFedS water course][cfeds]† · [Cooley, reprinted and discussed][cooley] · [ALTA/NSPS 2026][alta]
 
 ---
 
@@ -378,7 +380,7 @@ A description must identify the land without doubt and match the plat. Texas ask
 
 | Standard | Status | Core |
 |---|---|---|
-| FGDC Geospatial Positioning Accuracy Standards, incl. part 3 (NSSDA) | [Published in 1998][nssda], still listed | 95 percent confidence, tested against independent points [GK] |
+| FGDC Geospatial Positioning Accuracy Standards, incl. part 3 (NSSDA) | Published in 1998 (cited so in [Oregon's statute][or-209]), [still listed by FGDC][nssda] | 95 percent confidence, tested against independent points [GK] |
 | ASPRS Positional Accuracy Standards | **Edition 2, version 2 (2024)** | [RMSE only, no 95 percent figure; at least 30 check points instead of 20][asprs] |
 | USGS Lidar Base Specification | [2025 rev. A][lbs] | Federal lidar purchases |
 | ALTA/NSPS | [2026][alta] | 95 percent, between corners |
@@ -407,7 +409,7 @@ Land system entries and the zone counts for California, Florida and Washington a
 | **Florida** | PLSS plus Spanish grants | Board of Professional Surveyors and Mappers | [5J-17.051][fl-051], [5J-17.052][fl-052] | [No number: depends on type and use; must be independently verified][fl-051] | Subdivision plats under [ch. 177][fl-177]; none found for ordinary boundary surveys | 3 | [US survey foot for plats][fl-177] |
 | **Washington** | PLSS | Board of Registration for Professional Engineers and Land Surveyors | WAC 332-130 | [1:10,000 city centre, 1:5,000 elsewhere][wa-090]; or a [95 percent relative accuracy][wa-080] | Record of survey [within 90 days][wa-058] | 2 | [0.3048 m exactly][wa-foot] |
 | **Oregon** | PLSS | OSBEELS | [ORS 209][or-209], [ORS 92][or-92] | Plats: [0.1 ft or 1:10,000, whichever is greater][or-92] | Map to the county surveyor [within 45 days][or-209] | [2][or-zones], plus the state's own low distortion zones | International foot for SPCS 83, per an [NGS Q&A][ngs-qa]† |
-| **Colorado** | PLSS | AES Board | CRS 38-51; 4 CCR 730-1 | [No number: professional judgement and standard of care][co-rule] (read in a rule draft) | [Plat must be deposited][co-107] when a monument is set, or accepted and not of record | [3][co-zones] | [US survey foot for CCS83][co-foot]; since [SB25-019][co-sb] the newest NGS system may also be used |
+| **Colorado** | PLSS | AES Board | CRS 38-51; 4 CCR 730-1 | [No number: professional judgement and standard of care][co-rule] (read in a rule draft) | [Plat must be deposited][co-107] when a monument is set, or accepted and not of record, [within twelve months][co-501] | [3][co-zones] | [US survey foot for CCS83][co-foot]; since [SB25-019][co-sb] the newest NGS system may also be used |
 | **North Carolina** | Metes and bounds | NCBELS | [21 NCAC 56 .1600][nc-1603] | Classes AA to C: [1:20,000, 1:10,000, 1:7,500, 1:5,000, or ellipses from 0.05 ft + 30 ppm to 0.15 ft + 150 ppm][nc-1603] | Plats under [GS 47-30][nc-4730], with precision shown *before* adjustment | 1 | US survey foot for NAD 83†; [international foot for NATRF2022][nc-102], once NGS gives official notice |
 | **New York** | Colonial, metes and bounds | State Board for Engineering, Land Surveying and Geology | [Practice guidelines of 2000][ny-guide], which are guidance and not rules | None found in state rules | [Subdivision maps][ny-334] with the county clerk | [4][ny-dot] | Statute not read; the state DOT uses the [US survey foot][ny-dot] |
 | **Ohio** | Mixed: several early federal systems and the Virginia Military District | State Board of Registration for Professional Engineers and Surveyors | [OAC 4733-37][oh-04] | [1:10,000; 0.02 ft for lines under 200 ft; figure closes within 0.02 ft][oh-04] | Copy filed with public agencies ["when required"][oh-05] | [2][oh-157] | [Metres for the 1983 system][oh-157c]; the board rule uses the [US survey foot][oh-04] for metric equivalents |
@@ -422,14 +424,14 @@ Land system entries and the zone counts for California, Florida and Washington a
 ### What differs most
 
 1. **The accuracy rule**: ratio, ellipse, positional tolerance or no number. Limits differ by a factor of several between states.
-2. **The filing duty and its deadline**: 45 days, 90 days, or none found.
+2. **The filing duty and its deadline**: 45 days, 90 days, twelve months, or none found.
 3. **The foot**, and whether it changes with the datum.
 4. **Readiness for the 2022 system.** California, North Carolina, Washington and Colorado have acted. [Ohio's statute][oh-157] covers only the 1927 and 1983 systems.
 5. **Local rules** by county, which this table does not cover.
 
 **Pending or uncertain.** Arizona has a [2025 proposal][az-prop] that replaces the number with a "standard of care", and a bill ([SB 1756][az-sb]) for the coordinate system. North Carolina's text is conditional on an NGS notice that has not been given.
 
-**Sources, section 7:** California [8762][ca-8762], [8764][ca-8764], [8810][ca-foot] · Texas [138.81][tx-81], [138.83][tx-83], [138.91][tx-91], [SB 1072][tx-foot], [NRC 21][tx-nr]† · Florida [5J-17.051][fl-051], [5J-17.052][fl-052], [ch. 177][fl-177] · Washington [332-130-080][wa-080], [-090][wa-090], [RCW 58.09.040][wa-058], [RCW 58.20][wa-foot] · Oregon [ORS 92][or-92], [ORS 209][or-209], [OAR 734-005-0010][or-zones] · Colorado [38-51-107][co-107], [38-52-102][co-zones], [38-52-103][co-foot], [SB25-019][co-sb], [rule draft][co-rule] · North Carolina [21 NCAC 56][nc-1603], [GS 47-30][nc-4730], [GS 102-1.2][nc-102] · New York [guidelines][ny-guide], [RPL 334][ny-334], [DOT manual][ny-dot] · Ohio [4733-37-04][oh-04], [4733-37-05][oh-05], [ch. 157][oh-157], [157.03][oh-157c] · Arizona [standards][az-min], [33-105][az-105], [33-131][az-131], [33-132][az-132], [proposal][az-prop], [SB 1756][az-sb]
+**Sources, section 7:** California [8762][ca-8762], [8764][ca-8764], [8810][ca-foot] · Texas [138.81][tx-81], [138.83][tx-83], [138.91][tx-91], [SB 1072][tx-foot], [NRC 21][tx-nr]† · Florida [5J-17.051][fl-051], [5J-17.052][fl-052], [ch. 177][fl-177] · Washington [332-130-080][wa-080], [-090][wa-090], [RCW 58.09.040][wa-058], [RCW 58.20][wa-foot] · Oregon [ORS 92][or-92], [ORS 209][or-209], [OAR 734-005-0010][or-zones] · Colorado [38-51-107][co-107], [38-50-101][co-501], [38-52-102][co-zones], [38-52-103][co-foot], [SB25-019][co-sb], [rule draft][co-rule] · North Carolina [21 NCAC 56][nc-1603], [GS 47-30][nc-4730], [GS 102-1.2][nc-102] · New York [guidelines][ny-guide], [RPL 334][ny-334], [DOT manual][ny-dot] · Ohio [4733-37-04][oh-04], [4733-37-05][oh-05], [ch. 157][oh-157], [157.03][oh-157c] · Arizona [standards][az-min], [33-105][az-105], [33-131][az-131], [33-132][az-132], [proposal][az-prop], [SB 1756][az-sb]
 
 ---
 
@@ -556,7 +558,8 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [has23]: https://link.springer.com/article/10.1007/s10291-023-01410-y
 [ppprtk]: https://www.eurekalert.org/news-releases/1090255
 [txdot]: https://www.txdot.gov/content/dam/docs/division/row/survey/mobile-lidar-for-design.pdf
-[uas]: https://pmc.ncbi.nlm.nih.gov/articles/PMC7219658
+[uas]: https://mdpi.com/2504-446X/5/2/50
+[uas2]: https://isprs-annals.copernicus.org/articles/X-1-2024/169/2024/isprs-annals-X-1-2024-169-2024.pdf
 [lbs]: https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online
 [jxl]: https://ww2.trimble.com/schema/JobXML/5_6/JobXMLSchema-5.61.xsd
 [jxl-help]: https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Software-upgrading-jobs.htm
@@ -623,7 +626,6 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [geog]: https://geographiclib.sourceforge.io/
 [tx-dignity]: https://www.law.cornell.edu/regulations/texas/31-Tex-Admin-Code-SS-7-5
 [calls]: https://open-exam-prep.com/study-guides/ms-land-surveyor/boundary-law-hierarchy-deeds/hierarchy-of-conflicting-calls
-[tice]: https://cite.case.law/nc/225/673/
 [blm]: https://www.blm.gov/programs/lands-and-realty/cadastral-survey/cadastral-tools
 [ccr]: https://cdn.ymaws.com/www.osls.org/resource/resmgr/Docs/CCR_INSTRUCTION_MANUAL_2012.pdf
 [riparian]: https://www.mckissock.com/?p=91008
@@ -654,6 +656,7 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [or-zones]: https://oregon.public.law/rules/oar_734-005-0010
 [ngs-qa]: https://geodesy.noaa.gov/web/science_edu/webinar_series/Nov-2022-Webinar-QandA.pdf
 [co-106]: https://colorado.public.law/statutes/crs_38-51-106
+[co-501]: https://colorado.public.law/statutes/crs_38-50-101
 [co-107]: https://colorado.public.law/statutes/crs_38-51-107
 [co-zones]: https://colorado.public.law/statutes/crs_38-52-102
 [co-foot]: https://colorado.public.law/statutes/crs_38-52-103
