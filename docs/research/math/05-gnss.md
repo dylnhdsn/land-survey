@@ -78,6 +78,10 @@ What *partial* and *not confirmed* mean for each entry is listed in the last sec
 - **published**: the inputs and the result are printed in the cited source. We also evaluated the formulas *as written here* on those inputs, and the text says how closely the result agrees.
 - **derived**: we computed the result from the formulas written here with a short scratch script in double precision. It has not been checked by an independent program or person.
 
+### 0.1a Parts of an entry
+
+Every entry has nine parts: (1) name and purpose; (2) inputs and outputs with units; (3) symbols, in 0.2 or beside the formula; (4) formulas in computation order, with iteration, inverse and partial derivatives where a solver needs them; (5) constants; (6) accuracy and limits; (7) numerical care; (8) an example; (9) sources. Parts 2, 5, 6, 7 and 9 are in the *data sheet* under the heading of the entry; the text of the entry gives details. Edition, link and terms of the keys S1 to S14 are in 0.5. Sources outside this list are linked where they are used. The read date is 2026-12-24 for everything we opened. A source that refused our request, or of which we saw only an abstract or a search extract, is marked where it is used and in "Not confirmed"; do not count it as read. "Our choice" or "common practice" marks a number without a source. A size in a data sheet that the text of the entry does not source is our working value, not a published one.
+
 ### 0.2 Notation
 
 | Symbol | Meaning | Unit |
@@ -167,6 +171,15 @@ A covariance matrix is moved with the same matrix: $Q_{ENU}=\mathbf R_L Q_{XYZ}\
 
 **Purpose.** Gives the wavelength of each observation, and the time scale and frame of each ephemeris.
 
+| Data sheet | |
+|---|---|
+| In | system letter, satellite number, FDMA channel $k$ (−7 to +6) |
+| Out | $f$ Hz, $\lambda$ m, time offsets s, frame name |
+| Constants | frequencies in the table; 0.3 |
+| Accuracy, limits | frame realisations change with the years: H.1 |
+| Numerical care | keep $f$ as an exact integer in Hz; never store $\lambda$ rounded |
+| Sources, terms | [S1], [S4], [S5], [S6], [S13], [S14] |
+
 **Input and output.** Input: a RINEX satellite letter, a band digit and, for GLONASS, the channel $k$. Output: $f$ in Hz, and the frame and time scale.
 
 | Letter | System | Bands: RINEX digit = MHz | Broadcast frame | Time scale |
@@ -204,6 +217,15 @@ Compute $tow$ from the integer day number and the seconds separately, not from a
 
 **Purpose.** Links the measured code, phase and Doppler to the unknowns. Every later group starts here.
 
+| Data sheet | |
+|---|---|
+| In | ranges and delays, m; clocks, s; ambiguity, cycles |
+| Out | modelled $P,L$ (m), $D$ (Hz) |
+| Constants | $c$ |
+| Accuracy, limits | first-order ionosphere only; higher orders: C.1 |
+| Numerical care | subtract a large common number first: a range of 2 × 10⁷ m leaves 4 × 10⁻⁹ m of double precision |
+| Sources, terms | [S2] chapter 4, [S3] E.3 |
+
 **Inputs and outputs.** All terms are in metres except where stated.
 
 **Formulas** ([S2] eq. 4.2 and 4.3; [S3] eq. E.3.2 to E.3.6):
@@ -231,6 +253,15 @@ $$\dot\rho=\mathbf e^{T}(\mathbf v^s-\mathbf v_r)+\frac{\omega_e}{c}\left(v^s_yx
 ## A.3 RINEX observation files
 
 **Purpose.** The input format of every baseline.
+
+| Data sheet | |
+|---|---|
+| In | text file; code m, phase cycles, Doppler Hz, S/N dB-Hz |
+| Out | one record per epoch, satellite and signal |
+| Constants | phase shift table of RINEX |
+| Accuracy, limits | decimals: 0.001 m and 0.001 cycle |
+| Numerical care | fixed columns, not split at blanks; an empty field is "missing", not zero |
+| Sources, terms | [S4] |
 
 **Version 3 and 4 structure.** The header has the label in columns 61–80 of each line and ends with `END OF HEADER`. Records a processor must use:
 
@@ -274,6 +305,15 @@ Epoch flags: 0 good; 1 power failure since the last epoch; 2 antenna starts to m
 
 **Purpose.** Broadcast orbits, clocks, ionosphere and time offsets.
 
+| Data sheet | |
+|---|---|
+| In | text file; SI units, angles in **radians** in RINEX |
+| Out | one ephemeris record with its reference times |
+| Constants | none |
+| Accuracy, limits | GPS record: normally ±2 h around $t_{oe}$; GLONASS ±15 min |
+| Numerical care | exponent letters D and E; week number of the *reference* time |
+| Sources, terms | [S4], [S1], [S5] |
+
 **GPS LNAV record** (one line of clock data, then seven lines of four values, format D19.12):
 
 | Line | Value 1 | Value 2 | Value 3 | Value 4 |
@@ -303,15 +343,28 @@ GLONASS record: line 0 has $-\tau_n$, $+\gamma_n$ and the message frame time; li
 
 ## A.5 Other formats, in outline
 
+**Purpose.** To say which other files a baseline processor meets and where their formats are written down.
+
+| Data sheet | |
+|---|---|
+| In | the named files |
+| Out | positions, clocks, delays, antenna and bias values |
+| Constants | none |
+| Accuracy, limits | outline only: not enough to write a reader |
+| Numerical care | check units in the header of each file: SP3 is in km and µs |
+| Sources, terms | the linked format documents; RTCM is a paid standard |
+
 | Format | Content | What to take care of | Specification |
 |---|---|---|---|
 | SP3-c, SP3-d | satellite centre-of-mass position in **km**, clock in **µs**, every 5 or 15 min | 0.000000 position or 999999.999999 clock = missing; the time system is in the `%c` line; frame name in line 1 | [sp3d.pdf](https://files.igs.org/pub/data/format/sp3d.pdf) |
 | RINEX CLK | clocks in s, 30 s or 5 min, records `AS`, `AR` | must come from the same centre as the orbit | [IGS formats](https://igs.org/formats-and-standards/) |
 | IONEX | vertical TEC maps; stored value × 10^EXPONENT TECU | 9999 = missing; sun-fixed interpolation (C.4) | [ionex1.pdf](https://files.igs.org/pub/data/format/ionex1.pdf) |
-| ANTEX 1.4 | antenna offsets and variations in **mm** | order north, east, up; validity dates for satellites (D.3) | [antex14.txt](https://files.igs.org/pub/data/format/antex14.txt) |
+| ANTEX 1.4 | antenna offsets and variations in **mm** | order north, east, up; validity dates for satellites (B.7), receivers (D.4) | [antex14.txt](https://files.igs.org/pub/data/format/antex14.txt) |
 | SINEX | solutions with full covariance | upper or lower triangle; covariance, correlation or normal matrix | [IGS formats](https://igs.org/formats-and-standards/) |
 | SINEX BIA, DCB | code and phase biases in ns | OSB is absolute, DSB is a difference | same |
 | ERP | pole $x_p,y_p$ in 10⁻⁶ arcsec, UT1−UTC in 10⁻⁷ s, LOD | version 2 header names the columns | same |
+
+**Example (derived).** An SP3 line `PG01  26560.000000 0.000000 0.000000 100.000000` means satellite G01 at $x$ = 26 560 000 m with $dT$ = 100 µs = 1 × 10⁻⁴ s, which is 29 979.246 m of range.
 
 RTCM 3 stream: preamble 0xD3, 6 reserved bits, 10-bit length, message, 24-bit CRC. Message groups: 1005/1006 base position (ARP, with height in 1006); 1007/1008/1033 antenna and receiver; 1019, 1020, 1042, 1044, 1045/1046 ephemerides; 1230 GLONASS code-phase biases; MSM 1071–1077 GPS, 1081–1087 GLONASS, 1091–1097 Galileo, 1111–1117 QZSS, 1121–1127 BeiDou. The last digit gives the content: 4 = full code and phase plus C/N0; 5 adds Doppler; 7 = 5 at high resolution. State-space corrections (SSR): RTCM 1057–1068 for GPS and GLONASS orbits, clocks and code biases; IGS SSR in message 4076; Galileo HAS on E6-B; QZSS CLAS on L6D and MADOCA-PPP on L6E; BeiDou PPP-B2b.
 
@@ -329,6 +382,15 @@ The RTCM standard is sold, not open; the message list above is common knowledge 
 ## B.1 Broadcast orbit: GPS, Galileo, QZSS, NavIC and BeiDou MEO/IGSO
 
 **Purpose.** ECEF position of the satellite antenna phase centre at a given system time.
+
+| Data sheet | |
+|---|---|
+| In | ephemeris (rad, m, s), time $t$ of the system, s |
+| Out | ECEF position, m, at transmission, frame of the system |
+| Constants | $\mu,\omega_e$ of the system, 0.3 |
+| Accuracy, limits | about 1 m; inside the fit interval only |
+| Numerical care | bring $t-t_{oe}$ into ±302 400 s; Kepler to 10⁻¹³ rad |
+| Sources, terms | [S1] Table 20-IV, [S6], [S13], [S14] |
 
 **Inputs.** The ephemeris of A.4 (radians, metres, seconds) and $t$, the system time of **transmission**. **Output.** $\mathbf r^s$ in the ECEF frame of the instant $t$, m.
 
@@ -382,6 +444,15 @@ $\mathbf r^s$ = (6 364 868.618, −14 298 233.062, 21 851 197.941) m, **publishe
 
 **Purpose.** BeiDou GEO satellites (C01–C05, C59 and up) have a near-zero inclination, so the fit is made in a plane tilted by 5°.
 
+| Data sheet | |
+|---|---|
+| In | D2 ephemeris of a GEO satellite |
+| Out | ECEF position, m, BDCS |
+| Constants | $\mu,\omega_e$ of BeiDou; tilt −5° |
+| Accuracy, limits | as B.1 |
+| Numerical care | the node formula differs from B.1: use one switch for GEO |
+| Sources, terms | [S6] |
+
 **Formulas** ([S6] Table 5-11). Steps 1 to 6 as in B.1 with the BeiDou constants and $t$ in BDT. Then
 $$\Omega_k=\Omega_0+\dot\Omega\,t_k-\omega_et_{oe}$$
 Form $\mathbf X_G$ with step 8 of B.1 and this $\Omega_k$, and rotate:
@@ -399,6 +470,15 @@ $$\mathbf r^s=\mathbf R_3(\omega_et_k)\,\mathbf R_1(-5^\circ)\,\mathbf X_G,\qqua
 ## B.3 Broadcast orbit: GLONASS by numerical integration
 
 **Purpose.** GLONASS sends position, velocity and lunisolar acceleration at $t_b$. The user integrates the motion.
+
+| Data sheet | |
+|---|---|
+| In | position m, velocity m/s, acceleration m/s² at $t_b$ (RINEX: km) |
+| Out | position m, velocity m/s, PZ-90 |
+| Constants | 0.3 |
+| Accuracy, limits | ±15 min; metres |
+| Numerical care | step 60 s or less; integrate backwards also |
+| Sources, terms | [S5] A.3.1.2 |
 
 **Inputs.** $\mathbf r,\mathbf v$ (m, m/s; convert from km) and $\mathbf a_{LS}$ (m/s²) at $t_b$ in PZ-90 ECEF. **Output.** Position and velocity at $t$, $|t-t_b|\le15$ min.
 
@@ -432,6 +512,15 @@ Use $|h|$ = 60 s and make the last step the remainder.
 ## B.4 Satellite clock, relativity and group delay
 
 **Purpose.** The satellite clock offset for the signal in use.
+
+| Data sheet | |
+|---|---|
+| In | $a_{f0},a_{f1},a_{f2}$, $T_{GD}$, $ISC$, $BGD$ (s); orbit |
+| Out | satellite clock $dT^s$, s, for one named signal |
+| Constants | $F$; $\gamma$ of the frequency pair |
+| Accuracy, limits | ns level (broadcast) |
+| Numerical care | use the clock with the group delay that belongs to the same message |
+| Sources, terms | [S1], [S6], [S11], [S12], [S13], [S14] |
 
 **Formulas** ([S1] §20.3.3.3.3):
 $$dT^s=a_{f0}+a_{f1}(t-t_{oc})+a_{f2}(t-t_{oc})^2+\Delta t_{rel},\qquad\Delta t_{rel}=F\,e\sqrt A\sin E_k=-\frac{2\,\mathbf r^s\!\cdot\mathbf v^s}{c^2}$$
@@ -485,6 +574,15 @@ $$PR=\frac{PR_{B2ap}-k_{12}PR_{B1Cp}}{1-k_{12}}-\frac{c\,(T_{GDB2ap}-k_{12}T_{GD
 
 **Purpose.** Satellite centre-of-mass position between the epochs of an SP3 file.
 
+| Data sheet | |
+|---|---|
+| In | SP3 epochs (km, µs), $t$ |
+| Out | position m, clock s |
+| Constants | none |
+| Accuracy, limits | interpolation error below 1 mm with 9 to 11 points of 15 min; clocks need 30 s files |
+| Numerical care | subtract the central epoch before the polynomial; no use at the file ends |
+| Sources, terms | [S3], format SP3-d |
+
 **Inputs.** $n+1$ epochs $t_0<\dots<t_n$ and coordinates in m (SP3 km × 1000). Use $n$ = 10 for 15 min files, with $t$ in the central interval. **Output.** Position at $t$ in the ECEF frame of the instant $t$.
 
 **Formulas.** Rotate every node to the frame of the instant $t$ so that the curve is smooth: $\mathbf x_j\leftarrow\mathbf R_3(\omega_e(t-t_j))\,\mathbf x_j$. Then Neville's scheme ([S3] eq. E.4.34 and E.4.35): $p_{j,j}=x_j$ and
@@ -519,6 +617,15 @@ At $t$ = 7650 s the orbit gives (22 153 293.9831, −10 235 277.6244, 10 953 358
 
 **Purpose.** $\rho^s_r$ between the satellite at transmission and the receiver at reception, in one frame.
 
+| Data sheet | |
+|---|---|
+| In | receiver time tag s, code m, orbit and clock |
+| Out | satellite position at transmission in the frame of reception, m; range, m |
+| Constants | $c,\omega_e$ |
+| Accuracy, limits | 0.1 mm after two iterations |
+| Numerical care | never mix the Sagnac formula and the rotation |
+| Sources, terms | [S2], [S3] |
+
 **Formulas** ([S2] §5.1.1; [S3] eq. E.3.7, E.3.8):
 1. $t^s=t_r-P/c-dT^s(t^s)$, where $t_r$ is the receiver time tag. Use the clock from $t_r-P/c$ first; one repetition is enough. This needs no receiver clock.
 2. $\mathbf r^s(t^s)$ from B.1 to B.5, in the frame of the instant $t^s$.
@@ -543,6 +650,15 @@ It is below 2 cm, and below 0.1 mm in double differences on lines under 100 km.
 
 **Purpose.** Moves the centre-of-mass position of a precise orbit to the antenna phase centre. Broadcast orbits already refer to the phase centre.
 
+| Data sheet | |
+|---|---|
+| In | satellite position m, Sun position m, ANTEX offsets (mm in the file) |
+| Out | phase centre correction, m |
+| Constants | none beyond the ANTEX file |
+| Accuracy, limits | yaw wrong by up to 180° near noon and midnight |
+| Numerical care | the offset is given from the mass centre in the satellite frame; watch mm to m |
+| Sources, terms | [S2], ANTEX 1.4 |
+
 **Formulas** ([S2] eq. 5.76 to 5.81). With $\mathbf r_\odot$ the Sun in ECEF (D.2):
 $$\hat{\mathbf k}=-\frac{\mathbf r^s}{|\mathbf r^s|},\quad\hat{\mathbf j}=\frac{\hat{\mathbf k}\times\hat{\mathbf e}_\odot}{|\hat{\mathbf k}\times\hat{\mathbf e}_\odot|},\ \ \hat{\mathbf e}_\odot=\frac{\mathbf r_\odot-\mathbf r^s}{|\mathbf r_\odot-\mathbf r^s|},\quad\hat{\mathbf i}=\hat{\mathbf j}\times\hat{\mathbf k}$$
 $$\mathbf r^s_{APC}=\mathbf r^s_{CoM}+[\hat{\mathbf i}\ \hat{\mathbf j}\ \hat{\mathbf k}]\,\mathbf d_{PCO}$$
@@ -562,6 +678,15 @@ $\mathbf d_{PCO}$ is read from ANTEX in the order X, Y, Z of the satellite body,
 
 **Purpose.** Turning either antenna about the line of sight changes the phase. Needed for point positioning and for baselines above a few hundred kilometres.
 
+| Data sheet | |
+|---|---|
+| In | satellite and receiver axes, line of sight |
+| Out | correction, cycles; times $\lambda$: m |
+| Constants | none |
+| Accuracy, limits | exact but for the yaw model |
+| Numerical care | keep continuity: add whole turns; limit the arccos argument to ±1 |
+| Sources, terms | [S2], [S3] |
+
 **Formulas** ([S2] eq. 5.71 to 5.74, after Wu et al. 1993). $\hat{\mathbf a},\hat{\mathbf b}$: receiver east and north; $\hat{\mathbf a}',\hat{\mathbf b}'$: satellite $\hat{\mathbf i},\hat{\mathbf j}$ of B.7; $\hat{\boldsymbol\rho}$: unit vector **from satellite to receiver**.
 $$\mathbf d=\hat{\mathbf a}-\hat{\boldsymbol\rho}(\hat{\boldsymbol\rho}\cdot\hat{\mathbf a})+\hat{\boldsymbol\rho}\times\hat{\mathbf b},\qquad\mathbf d'=\hat{\mathbf a}'-\hat{\boldsymbol\rho}(\hat{\boldsymbol\rho}\cdot\hat{\mathbf a}')-\hat{\boldsymbol\rho}\times\hat{\mathbf b}'$$
 $$\zeta=\hat{\boldsymbol\rho}\cdot(\mathbf d'\times\mathbf d),\quad\delta=\operatorname{sign}(\zeta)\arccos\frac{\mathbf d'\cdot\mathbf d}{|\mathbf d'||\mathbf d|},\quad\omega=\frac{\delta}{2\pi}+\operatorname{nint}\Big(\omega_{prev}-\frac{\delta}{2\pi}\Big)$$
@@ -578,6 +703,15 @@ $\omega$ is in cycles and is multiplied by $\lambda_i$ for the range. Start with
 ## B.9 The whole code model for one satellite
 
 **Purpose.** An end-to-end test of groups A to C. Published in [S2b] session 5.2 exercise 5.
+
+| Data sheet | |
+|---|---|
+| In | one ephemeris, one approximate position, one code value |
+| Out | code residual, m |
+| Constants | as B.1 to B.6 |
+| Accuracy, limits | some metres |
+| Numerical care | as in the entries used |
+| Sources, terms | [S2b] |
 
 | Term | Value (m) | Entry |
 |---|---|---|
@@ -600,6 +734,15 @@ The remaining −7.35 m contains the receiver clock.
 
 **Purpose.** Links the electron content to the delay on each frequency.
 
+| Data sheet | |
+|---|---|
+| In | TEC, el/m² (1 TECU = 10¹⁶); $f$, Hz |
+| Out | delay, m, positive for code |
+| Constants | 40.3 m³/s² |
+| Accuracy, limits | second order: millimetres to 1 to 2 cm in range |
+| Numerical care | sign: code plus, phase minus |
+| Sources, terms | [S2] |
+
 **Formulas** ([S2] §5.4.1). With STEC in electrons/m²:
 $$I_i=\frac{40.3}{f_i^2}\,STEC,\qquad 1\ \text{TECU}=10^{16}\ \text{el/m}^2,\qquad I_i=\gamma_iI_1$$
 Code is delayed by $+I_i$ and phase is advanced by $-I_i$. One TECU is 0.162 37 m on L1, 0.267 42 m on L2 and 0.291 18 m on L5.
@@ -620,6 +763,15 @@ Near the poles use $\lambda_{pp}=\lambda+\operatorname{atan2}(\sin\psi\sin Az,\ 
 ## C.2 Klobuchar broadcast model
 
 **Purpose.** L1 delay for a single-frequency user, from 8 broadcast coefficients. It removes about half of the RMS error [S1].
+
+| Data sheet | |
+|---|---|
+| In | $\alpha,\beta$ (powers of semicircles), $\phi,\lambda$, $El,Az$, GPS seconds |
+| Out | delay on L1, m |
+| Constants | those of the ICD in the formulas |
+| Accuracy, limits | removes about half of the delay (RMS) |
+| Numerical care | the ICD works in semicircles; the amplitude is not below zero; the period not below 72 000 s |
+| Sources, terms | [S1] §20.3.3.5.2.5 |
 
 **Inputs.** $\phi,\lambda,El,Az$ **in semicircles** (radians divided by $\pi$); $t_{GPS}$ seconds; $\alpha_0..\alpha_3$ in s/semicircleⁿ, $\beta_0..\beta_3$ in s/semicircleⁿ. **Output.** L1 delay, m.
 
@@ -646,6 +798,15 @@ For frequency $i$ multiply by $\gamma_i$. BeiDou D1/D2 uses a related model with
 
 **Purpose.** The Galileo single-frequency model. **Inputs.** $a_{i0},a_{i1},a_{i2}$ from the navigation message, the month, UT, and both end points of the ray.
 
+| Data sheet | |
+|---|---|
+| In | three coefficients, position, time |
+| Out | STEC, TECU |
+| Constants | in the document of the EU |
+| Accuracy, limits | better than C.2 on the mean |
+| Numerical care | a table of the model is needed: not given here |
+| Sources, terms | [Galileo ionosphere document](https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_Ionospheric_Model.pdf), EU terms |
+
 **Steps.** (1) Modified dip latitude $\mu$ from a grid file. (2) Effective ionisation level $Az=a_{i0}+a_{i1}\mu+a_{i2}\mu^2$, limited to 0…400 sfu; when all three are zero use 63.7. (3) Build the electron density profile with E, F1 and F2 layers from ITU-R coefficient maps. (4) Integrate the density along the ray for STEC. (5) $I_i=40.3\,STEC/f_i^2$.
 
 The sunspot equivalent of $Az$ is $R_{12}=\sqrt{167273+1123.6\,(Az-63.7)}-408.99$ [S2 §5.4.1].
@@ -657,6 +818,15 @@ The full model needs the data files of the European Commission document and is n
 ## C.4 IONEX maps
 
 **Purpose.** Vertical TEC from global maps, for long single-frequency lines or as a pseudo-observation (I.7).
+
+| Data sheet | |
+|---|---|
+| In | map file, $\phi,\lambda$ of the pierce point, time UT |
+| Out | VTEC, TECU, and delay, m |
+| Constants | shell height and Earth radius of the file header |
+| Accuracy, limits | 2 to 8 TECU |
+| Numerical care | rotate the maps with the Sun; exponent in the header |
+| Sources, terms | IONEX 1.0, open IGS format |
 
 **Formulas** ([IONEX 1.0](https://files.igs.org/pub/data/format/ionex1.pdf); [S3] eq. E.5.20). Grid cell with $p,q\in[0,1]$ the fractions in longitude and latitude:
 $$V=(1-p)(1-q)V_{00}+p(1-q)V_{10}+(1-p)q\,V_{01}+pq\,V_{11}$$
@@ -672,11 +842,31 @@ Take $R_E$ and $H_{ion}$ from the file header (usually 6371 km and 450 km), pier
 
 ## C.5 Ionosphere-free combination
 
+**Purpose.** To name the combination that removes the first-order ionosphere.
+
+| Data sheet | |
+|---|---|
+| In | $L_1,L_2$ or $P_1,P_2$, m |
+| Out | $L_C,P_C$, m |
+| Constants | frequencies |
+| Accuracy, limits | noise three times that of L1 |
+| Numerical care | see E.1 |
+| Sources, terms | see E.1 |
+
 See E.1 for the factors. What remains is the higher-order terms (C.1), a noise factor of about 3, and the loss of integer ambiguities.
 
 ## C.6 Troposphere: zenith delays
 
 **Purpose.** The neutral atmosphere delays code and phase equally, by about 2.3 m in the zenith.
+
+| Data sheet | |
+|---|---|
+| In | $\phi$, $h$ or $H$ (say which), pressure hPa, temperature K, humidity as a fraction, day of year |
+| Out | $ZHD,ZWD$, m |
+| Constants | in the formulas |
+| Accuracy, limits | see the entry |
+| Numerical care | Saastamoinen takes $H$ in km, GPT3 the ellipsoidal $h$ in m; Q in g/kg in the grid |
+| Sources, terms | [S2], [S3]; TU Wien programs (no licence line); VMF data CC BY 4.0 |
 
 **Standard atmosphere** ([S3] eq. E.5.1 to E.5.3), $H$ in m, $h_{rel}$ a fraction:
 $$p=1013.25(1-2.2557\times10^{-5}H)^{5.2568},\quad T_K=15-6.5\times10^{-3}H+273.16,\quad e=6.108\,h_{rel}\exp\frac{17.15T_K-4684}{T_K-38.45}$$
@@ -762,6 +952,15 @@ With a 15° mask and no estimated troposphere, 100 m of height difference in sum
 ## C.7 Mapping functions
 
 **Purpose.** Zenith to slant: $T=m_h(El)\,ZHD+m_w(El)\,ZWD$.
+
+| Data sheet | |
+|---|---|
+| In | $El$, $\phi,\lambda$ rad, $h$ m, date |
+| Out | $m_h,m_w$, no unit |
+| Constants | in the tables |
+| Accuracy, limits | see the entry |
+| Numerical care | below 3° no model is safe; the hydrostatic height correction only once |
+| Sources, terms | [S2]; TU Wien and IERS programs |
 
 **Common form** (Marini, normalised; [S2] eq. 5.69):
 $$m(El;a,b,c)=\frac{1+\dfrac{a}{1+\dfrac{b}{1+c}}}{\sin El+\dfrac{a}{\sin El+\dfrac{b}{\sin El+c}}}$$
@@ -883,6 +1082,17 @@ First point: $b_h$ = 0.002 710 364, $b_w$ = 0.001 347 118, $c_h$ = 0.057 809 273
 
 ## C.8 Estimating the wet delay and gradients
 
+**Purpose.** To let the data find the part of the delay that no model gives.
+
+| Data sheet | |
+|---|---|
+| In | $m_h,m_w$, $ZHD$, $El,Az$ |
+| Out | $ZWD$, m; gradients $G_N,G_E$, m |
+| Constants | none |
+| Accuracy, limits | see the entry |
+| Numerical care | start sigma 0.1 to 0.3 m; without observations below 15° do not estimate gradients |
+| Sources, terms | [S3] E.5 |
+
 **Formula** ([S3] eq. E.5.5, E.5.6):
 $$T=m_h\,ZHD+m_w\,ZWD+m_w\cot El\,(G_N\cos Az+G_E\sin Az)$$
 **Partials:** $\partial T/\partial ZWD=m_w$; $\partial T/\partial G_N=m_w\cot El\cos Az$; $\partial T/\partial G_E=m_w\cot El\sin Az$.
@@ -900,6 +1110,15 @@ $$T=m_h\,ZHD+m_w\,ZWD+m_w\cot El\,(G_N\cos Az+G_E\sin Az)$$
 ## D.1 Solid Earth tide, step 1
 
 **Purpose.** The ground moves by up to 0.4 m each day. A baseline sees only the difference between its ends.
+
+| Data sheet | |
+|---|---|
+| In | station m, Sun and Moon positions m, UTC and TT |
+| Out | displacement of the mark, m, ECEF |
+| Constants | Love numbers in the tables |
+| Accuracy, limits | 1 mm (step 1 and 2) |
+| Numerical care | degrees and radians; do not remove the permanent tide twice |
+| Sources, terms | [S10] |
 
 **Inputs.** Station $\mathbf r$, Sun and Moon positions in ECEF (m). **Output.** $\Delta\mathbf r$ in ECEF, m, to be **added** to the tide-free station position.
 
@@ -1025,6 +1244,15 @@ The largest difference is 0.64 mm. The **full** model gives (−0.051 799, 0.074
 
 **Purpose.** For D.1, B.7 and B.8. A precision of 1 % is enough.
 
+| Data sheet | |
+|---|---|
+| In | time TT or UT1, Julian centuries |
+| Out | positions m, ECEF |
+| Constants | in the series |
+| Accuracy, limits | on the one tested date: Sun 6 × 10⁻⁵, Moon 7 × 10⁻⁴ relative; this changes the tide by up to 0.26 mm at a station and 0.007 mm in a 100 km line |
+| Numerical care | rotate from the equator of date with sidereal time; reduce angles before the sine |
+| Sources, terms | USNO page (US government); Orekit source, Apache-2.0 |
+
 **Formulas** (the low-precision series as programmed in RTKLIB, `sunmoonpos`; its published test compares with JPL DE405). $T$ = Julian centuries of TT from J2000.0; angles in degrees; '' terms divided by 3600:
 
 $l=134.96340251+1717915923.2178''T$; $\ l'=357.52910918+129596581.0481''T$; $\ F=93.27209062+1739527262.8478''T$; $\ D=297.85019547+1602961601.2090''T$; $\ \varepsilon=23.439291-0.0130042T$.
@@ -1037,7 +1265,7 @@ To ECEF: $\mathbf R_3(\theta_g)$ with $\theta_g=280.46061837+360.98564736629\,(J
 
 **Example (published reference, [S7]).** 2010-12-31 08:09:10 UTC, DE405: Sun (70 842 740 307.08, 115 293 403 265.15, −57 704 700 666.97) m, Moon (350 588 081.15, 29 854 134.64, −136 870 369.17) m. The series above agrees to 7 parts in 10⁵ for the Sun and 1.1 parts in 10³ for the Moon.
 
-This first series is witnessed by library code only (BSD-2-Clause).
+This first series is witnessed by **library code only** (RTKLIB, BSD-2-Clause).
 
 **Published formulas, to be preferred.**
 
@@ -1052,11 +1280,22 @@ $\mathbf r_\odot=R(\cos L,\cos\varepsilon\sin L,\sin\varepsilon\sin L)$, 1 au = 
 - $\beta_M''=18520\sin(F+\Delta\lambda+412''\sin2F+541''\sin l')-526\sin(F-2D)+44\sin(l+F-2D)-31\sin(-l+F-2D)-25\sin(-2l+F)-23\sin(l'+F-2D)+21\sin(-l+F)+11\sin(-l'+F-2D)$
 - $R_M/\text{km}=385000-20905\cos l-3699\cos(2D-l)-2956\cos2D-570\cos2l+246\cos(2l-2D)-205\cos(l'-2D)-171\cos(l+2D)-152\cos(l+l'-2D)$
 
-Orekit's code prints 297.85207 for the constant of $D$. The mean elongation at J2000.0 is 297.8502° ([S10]-type arguments, and the first series above: 297.85020), so 297.85027 is right and the digits in the code are swapped; the effect is 0.0018°. To ECEF as above.
+Orekit's code prints 297.85207 for the constant of $D$. The first series above has 297.85020 for the same angle. So we take 297.85027 and read the digits in the code as swapped; that is our conclusion, the book was not read. The effect is 0.0018°. To ECEF as above.
 
-**Example (published reference, [S7]).** Same instant, 2010-12-31 08:09:10 UTC: $T$ = 0.109 975 098; $L$ = 279.528 811°, $R$ = 0.983 321 696 au; $\lambda_M$ = 230.231 147°, $\beta_M$ = −3.581 075°, $R_M$ = 377 514 553 m; $\theta_g$ = 221.939 755°. ECEF Sun (70 845 633.9, 115 284 564, −57 702 760.6) km, Moon (350 601.288, 29 584.217, −136 823.789) km. Against DE405: 6 parts in 10⁵ (Sun), 7 parts in 10⁴ (Moon). The tide changes by less than 0.2 mm.
+**Example (published reference, [S7]).** Same instant, 2010-12-31 08:09:10 UTC: $T$ = 0.109 975 098; $L$ = 279.528 811°, $R$ = 0.983 321 696 au; $\lambda_M$ = 230.231 147°, $\beta_M$ = −3.581 075°, $R_M$ = 377 514 553 m; $\theta_g$ = 221.939 755°. ECEF Sun (70 845 633.9, 115 284 564, −57 702 760.6) km, Moon (350 601.288, 29 584.217, −136 823.789) km. Against DE405: 6 parts in 10⁵ (Sun), 7 parts in 10⁴ (Moon). With the degree-2 tide of D.1 (step 1) on a 3° grid of the whole Earth, this difference changes the displacement by at most 0.26 mm (of 262 mm), and the vector of a 100 km line by at most 0.007 mm (computed by us, for this date only).
 
 ## D.3 Pole tide and ocean loading, in outline
+
+**Purpose.** To say how large the smaller site motions are and how they are applied.
+
+| Data sheet | |
+|---|---|
+| In | pole coordinates arcsec, date; ocean loading file in BLQ form, m and degrees |
+| Out | displacement, m (E, N, U) |
+| Constants | secular pole of the IERS |
+| Accuracy, limits | pole below 25 mm; ocean loading up to 5 cm at coasts |
+| Numerical care | signs of BLQ: up, west, south |
+| Sources, terms | [S10] |
 
 **Pole tide** ([S2] eq. 5.89), pole coordinates $x_p,y_p$ in arcsec **relative to the mean pole**, with $m_1=x_p-\bar x_p$ and $m_2=-(y_p-\bar y_p)$. In mm, geocentric latitude:
 $$\delta U=-32\sin2\phi\,(m_1\cos\lambda+m_2\sin\lambda),\quad\delta E=-9\sin\phi\,(-m_1\sin\lambda+m_2\cos\lambda)$$
@@ -1072,6 +1311,15 @@ which replaces the older mean pole ($m_1=x_p-x_s$, $m_2=-(y_p-y_s)$). Below 25 m
 ## D.4 Receiver antenna: phase centre, variation, height
 
 **Purpose.** Reduces the measured range to the mark. An antenna height error goes fully into the height.
+
+| Data sheet | |
+|---|---|
+| In | ANTEX values mm, height reading m, $El,Az$ |
+| Out | correction of the range, m; vector mark to phase centre, m |
+| Constants | antenna dimensions of the maker or IGS |
+| Accuracy, limits | calibration 1 to 2 mm |
+| Numerical care | azimuth pattern turns with the antenna: orient it north |
+| Sources, terms | ANTEX 1.4 (open IGS format), [S3] |
 
 **Chain.** $\mathbf r_{APC,i}=\mathbf r_{mark}+\mathbf R_L^T(\boldsymbol\Delta_{ARP}+\mathbf d_{PCO,i})$, both vectors in (E, N, U), and the variation by direction.
 
@@ -1098,6 +1346,15 @@ $$\delta\rho_i=-\mathbf d_{PCO,i}\cdot\mathbf e_{ENU}+PCV_i(z,Az),\qquad\mathbf 
 ## E.1 Two-frequency combinations
 
 **Purpose.** Remove or isolate one term. Used for long lines, slip detection and wide-lane fixing.
+
+| Data sheet | |
+|---|---|
+| In | $P,L$ on two frequencies, m or cycles |
+| Out | combinations m or cycles, and their noise |
+| Constants | frequencies |
+| Accuracy, limits | table of noise in the entry |
+| Numerical care | build the factors from $f$, not from rounded numbers |
+| Sources, terms | [S2], [S3] |
 
 **Formulas** ([S2] eq. 4.4 to 4.19), $f_1>f_2$:
 
@@ -1133,6 +1390,16 @@ Noise for equal and independent errors $\sigma$ in metres: $n=\sqrt{a^2+b^2}$ fo
 ## E.2 Three frequencies
 
 **Purpose.** Faster wide-lane fixing, [S2] §6.3.1.2. For $f_1>f_2>f_3$ with $f_2,f_3$ close:
+
+| Data sheet | |
+|---|---|
+| In | $P,L$ on three frequencies |
+| Out | wide-lanes and their ambiguities |
+| Constants | frequencies |
+| Accuracy, limits | fixing in one epoch for the extra wide-lane |
+| Numerical care | use one tracking code per frequency |
+| Sources, terms | [S2]; the rest derived |
+
 1. Extra-wide lane: $N_{EW}=\operatorname{nint}\big[(L_{W,23}-P_{N,23})/\lambda_{EW}\big]$; one epoch is enough.
 2. Wide lane: from the now unambiguous $L_{W,23}-\lambda_{EW}N_{EW}$ and $L_{W,12}$: $N_W=\operatorname{nint}\big[(L_{W,12}-L_{W,23}+\lambda_{EW}N_{EW}-\delta_I)/\lambda_W\big]$, with $\delta_I=(f_1/f_2-f_1^2/(f_2f_3))I_1$ the difference of the two ionospheric terms.
 3. $N_1$: by LAMBDA, or on short lines $N_1=\operatorname{nint}\big[(L_1-L_2-\lambda_2N_W)/(\lambda_1-\lambda_2)\big]$.
@@ -1146,6 +1413,15 @@ In a processor that puts all frequencies into LAMBDA, these steps are done by th
 ## E.3 Single, double and triple differences and their covariance
 
 **Purpose.** Removes clocks and hardware delays; makes ambiguities integer.
+
+| Data sheet | |
+|---|---|
+| In | zero-difference values and sigmas |
+| Out | differences and full covariance matrix |
+| Constants | none |
+| Accuracy, limits | none: exact algebra |
+| Numerical care | never treat double differences as independent |
+| Sources, terms | [S3], [S8] |
 
 **Formulas.** For $m$ satellites, base $b$, rover $r$, reference satellite 1:
 $$\Delta L^s=L^s_r-L^s_b,\qquad\nabla\Delta L^{s1}=\Delta L^s-\Delta L^1=\mathbf D\,\Delta\mathbf L,\qquad\mathbf D=[-\mathbf 1_{m-1}\ \ \mathbf I_{m-1}]$$
@@ -1174,6 +1450,15 @@ General inverse without a matrix inversion, $w_s=1/\sigma_s^2$, $W=\sum_{s=1}^mw
 
 **Purpose.** Approximate coordinates (needed to about 10 m for a baseline) and the receiver clock.
 
+| Data sheet | |
+|---|---|
+| In | codes m, satellite positions m, clocks s, 4 or more satellites |
+| Out | position m, ECEF; receiver clock s; DOP |
+| Constants | none |
+| Accuracy, limits | 1 to 5 m (single frequency code) |
+| Numerical care | start at the Earth centre works; iterate to 1 mm |
+| Sources, terms | [S2], [S3] |
+
 **Formulas** ([S2] §6.1; [S3] E.6). For each satellite, $y_s=P^s-\big(\rho^s_0-c\,dT^s+T^s+I^s\big)-c\,dt_{r,0}$, row $[-\mathbf e^{sT}\ \ 1]$, plus one more column of 0/1 for each further constellation (inter-system bias).
 $$\hat{\mathbf x}=(\mathbf G^T\mathbf W\mathbf G)^{-1}\mathbf G^T\mathbf W\mathbf y,\qquad\mathbf W=\operatorname{diag}(1/\sigma_s^2)$$
 Start at the Earth's centre or the RINEX header; update, recompute $El$, $T$, $I$, and repeat until the position changes by less than 0.1 mm. From the Earth's centre 5 to 8 rounds are needed; leave out $T$ and $I$ in the first two.
@@ -1194,6 +1479,15 @@ GDOP 2.4872, PDOP 2.1697, HDOP 1.2750, VDOP 1.7555, TDOP 1.2160.
 
 **Purpose.** Baseline vector and real-valued ambiguities with their covariance.
 
+| Data sheet | |
+|---|---|
+| In | double differences m, satellite positions, base coordinates m (good to 5 m) |
+| Out | $\hat{\mathbf b}$ m, $\hat{\mathbf a}$ cycles, full covariance |
+| Constants | $\sigma_L,\sigma_P$ of G.3 |
+| Accuracy, limits | decimetres after minutes, millimetres after hours |
+| Numerical care | $\mathbf N$ mixes m and cycles: scale to unit diagonal before the Cholesky step |
+| Sources, terms | [S3] E.7, [S8]; tutorial of I.14 |
+
 **Model.** Parameters $\mathbf b$ (3 coordinates of the rover, base held) and $\mathbf a$ (double-difference ambiguities, cycles). For epoch $k$, with $\mathbf A_k=-\mathbf D\,[\mathbf e^1_r\dots\mathbf e^m_r]^T$ and $\mathbf y$ observed minus computed:
 $$\begin{bmatrix}\mathbf y_L\\\mathbf y_P\end{bmatrix}_k=\begin{bmatrix}\mathbf A_k&\lambda\mathbf I\\\mathbf A_k&\mathbf 0\end{bmatrix}\begin{bmatrix}\mathbf b\\\mathbf a\end{bmatrix},\qquad Q_k=\begin{bmatrix}\mathbf D\mathbf S_L\mathbf D^T&0\\0&\mathbf D\mathbf S_P\mathbf D^T\end{bmatrix}$$
 $$\mathbf N=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf H_k,\quad\mathbf u=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf y_k,\quad\hat{\mathbf x}=\mathbf N^{-1}\mathbf u,\quad\mathbf N^{-1}=\begin{bmatrix}Q_{\hat b}&Q_{\hat b\hat a}\\Q_{\hat a\hat b}&Q_{\hat a}\end{bmatrix}$$
@@ -1209,6 +1503,15 @@ Check of the symmetry of roles: the ambiguity block of $\mathbf N$ is $\lambda^2
 ## F.3 LAMBDA: decorrelation
 
 **Purpose.** Finds the integer vector $\check{\mathbf a}=\arg\min_{\mathbf a\in\mathbb Z^n}(\hat{\mathbf a}-\mathbf a)^TQ_{\hat a}^{-1}(\hat{\mathbf a}-\mathbf a)$. Direct search is slow because the ambiguities of short sessions are strongly correlated.
+
+| Data sheet | |
+|---|---|
+| In | $\hat{\mathbf a}$ cycles, $Q_{\hat a}$ cycle² |
+| Out | $\mathbf Z$ (integers), $\mathbf L,\mathbf D,\hat{\mathbf z}$ |
+| Constants | none |
+| Accuracy, limits | exact; the search time depends on it |
+| Numerical care | subtract whole cycles from $\hat{\mathbf a}$ first; test $\det\mathbf Z=\pm1$; swap only for a gain over 10⁻⁶ relative |
+| Sources, terms | [S8], [S9] |
 
 **Inputs.** $\hat{\mathbf a}$ (cycle), $Q_{\hat a}$ (cycle², symmetric, positive definite). **Outputs.** Integer $\mathbf Z$ with $|\det\mathbf Z|=1$, $\hat{\mathbf z}=\mathbf Z^T\hat{\mathbf a}$, $Q_{\hat z}=\mathbf Z^TQ_{\hat a}\mathbf Z=\mathbf L^T\mathbf D\mathbf L$.
 
@@ -1262,6 +1565,17 @@ which is the published matrix in another order. Order and sign of the rows of $\
 
 ## F.4 LAMBDA: search and back-transformation
 
+**Purpose.** To find the integer vector nearest to the float vector.
+
+| Data sheet | |
+|---|---|
+| In | $\mathbf L,\mathbf D,\hat{\mathbf z}$, number of candidates $p$ |
+| Out | $p$ best vectors, distances (no unit) |
+| Constants | none |
+| Accuracy, limits | exact |
+| Numerical care | see the entry |
+| Sources, terms | [S8], [S9] |
+
 **Recursion.** From level $n$ down to 1, with $\bar z_n=\hat z_n$:
 $$\bar z_k=\hat z_k+\sum_{i>k}(z_i-\bar z_i)\,l_{ik},\qquad dist_k=\sum_{i\ge k}\frac{(z_i-\bar z_i)^2}{d_i}$$
 **Trap:** the bracket holds the *conditional* value $\bar z_i$, not the float value $\hat z_i$. With $\hat z_i$ the result looks sensible and is wrong; it failed the published tests below.
@@ -1290,6 +1604,17 @@ For the 3 × 3 case the candidates are found in the order $\mathbf z$ = (−5, 1
 **Sources.** [S8] Ch. 5; [S9]; Teunissen 1995 cited there. Second witness: RTKLIB; [LAMBDA software, TU Delft](https://www.tudelft.nl/citg/over-faculteit/afdelingen/geoscience-remote-sensing/research/lambda/lambda).
 
 ## F.5 Validation and the fixed solution
+
+**Purpose.** To decide whether the integers may be trusted, and to use them.
+
+| Data sheet | |
+|---|---|
+| In | candidates, distances, float solution and covariance |
+| Out | decision; fixed vector m and covariance m² |
+| Constants | thresholds: ratio 3 and $P_0$ are conventions |
+| Accuracy, limits | no test proves a fix; systematic errors spoil all of them |
+| Numerical care | use the scaled $Q$ for the difference test |
+| Sources, terms | [S3], [S8]; Verhagen et al. 2011 (author copy) |
 
 **Fixed solution.**
 $$\check{\mathbf b}=\hat{\mathbf b}-Q_{\hat b\hat a}Q_{\hat a}^{-1}(\hat{\mathbf a}-\check{\mathbf a}),\qquad Q_{\check b}=Q_{\hat b}-Q_{\hat b\hat a}Q_{\hat a}^{-1}Q_{\hat a\hat b}$$
@@ -1338,6 +1663,15 @@ First row of $\mathbf A_1$: (−0.489 56, 0.671 579, 0.366 116).
 
 **Purpose.** Sequential estimation: long static sessions with changing atmosphere, kinematic lines, RTK, PPP.
 
+| Data sheet | |
+|---|---|
+| In | state, covariance, observations with covariance |
+| Out | updated state and covariance |
+| Constants | process noise: C.8, I.7 |
+| Accuracy, limits | equal to the batch solution when $\mathbf Q=0$ |
+| Numerical care | Joseph form or square-root form; keep the matrix symmetric |
+| Sources, terms | standard formulas; [S3] in part |
+
 **Filter** ([S3] eq. E.7.1 to E.7.5):
 $$\hat{\mathbf x}^-_k=\mathbf F\hat{\mathbf x}_{k-1},\ \ \mathbf P^-_k=\mathbf F\mathbf P_{k-1}\mathbf F^T+\mathbf Q;\quad\mathbf K=\mathbf P^-\mathbf H^T(\mathbf H\mathbf P^-\mathbf H^T+\mathbf R)^{-1};\quad\hat{\mathbf x}=\hat{\mathbf x}^-+\mathbf K(\mathbf y-h(\hat{\mathbf x}^-))$$
 $$\mathbf P=(\mathbf I-\mathbf K\mathbf H)\mathbf P^-(\mathbf I-\mathbf K\mathbf H)^T+\mathbf K\mathbf R\mathbf K^T\quad\text{(Joseph form, stays symmetric)}$$
@@ -1362,6 +1696,17 @@ $$\mathbf C_k=\mathbf P_k\mathbf F^T(\mathbf P^-_{k+1})^{-1},\ \ \hat{\mathbf x}
 **Sources.** [S3] E.7(1); [S2] §6.1.2. The SRIF and RTS formulas are standard (Bierman; Rauch, Tung, Striebel) and were not read in an open source: "Not confirmed". Second witness: RTKLIB, Ginan.
 
 ## F.7 Kinematic and RTK
+
+**Purpose.** To position a moving rover against a base.
+
+| Data sheet | |
+|---|---|
+| In | as F.2, epoch by epoch; base data with their age |
+| Out | rover position per epoch, m |
+| Constants | process noise of the motion |
+| Accuracy, limits | 1 cm + 1 ppm horizontally is the usual claim of receiver makers (common practice, no source cited) |
+| Numerical care | start the ambiguities again after every loss of lock |
+| Sources, terms | [S3] E.7 |
 
 **State** ([S3] eq. E.7.7): rover position, velocity, single-difference ambiguities of each frequency; on long lines also $ZWD$ and gradients of both ends and one vertical ionosphere per satellite (eq. E.7.25).
 **Transition:** $\mathbf r\leftarrow\mathbf r+\mathbf v\tau$; everything else constant. Velocity noise $\mathbf Q_v=\mathbf R_L^T\operatorname{diag}(\sigma_{ve}^2\tau,\sigma_{vn}^2\tau,\sigma_{vu}^2\tau)\mathbf R_L$. Without dynamics, reset the position each epoch to the code solution with variance 10⁴ m². Static: no noise on the position.
@@ -1389,15 +1734,39 @@ $$\mathbf C_k=\mathbf P_k\mathbf F^T(\mathbf P^-_{k+1})^{-1},\ \ \hat{\mathbf x}
 
 ## F.8 Network RTK, in outline
 
+**Purpose.** To explain what a network correction service does.
+
+| Data sheet | |
+|---|---|
+| In | observations of three or more reference stations |
+| Out | corrections at the rover, m |
+| Constants | none |
+| Accuracy, limits | outline: not enough to write a server |
+| Numerical care | needs integer ambiguities between the stations first |
+| Sources, terms | general knowledge: not confirmed |
+
 **VRS:** the service interpolates the corrections to the user's place and sends observations of a virtual base: $L_V=L_A+(\rho_V-\rho_A)+\delta_{int}$. **MAC:** full observations of a master and ambiguity-levelled correction differences for auxiliaries, split into dispersive and non-dispersive parts; the rover interpolates. **FKP:** the service sends gradients:
 $$\delta r_0=6.37\,\big[N_0(\phi-\phi_R)+E_0(\lambda-\lambda_R)\cos\phi_R\big],\qquad\delta r_I=6.37\,H\,\big[N_I(\phi-\phi_R)+E_I(\lambda-\lambda_R)\cos\phi_R\big],\ H=1+16(0.53-El/\pi)^3$$
 with gradients in ppm, differences in rad, results in m; then $\delta L_1=\delta r_0-(120/154)\delta r_I$ and $\delta L_2=\delta r_0-(154/120)\delta r_I$. **Not confirmed** from an open source.
+
+**Example (derived).** Reference stations at $(\Delta E,\Delta N)$ = (30, 0) and (0, 40) km from the master with corrections 24 mm and −20 mm: $a$ = 0.8 mm/km, $b$ = −0.5 mm/km. At the user (10, 10) km: 8 − 5 = 3 mm.
 
 Interpolation at the user: plane fit $\delta(\Delta E,\Delta N)=a\Delta E+b\Delta N$ by least squares over the reference stations.
 
 A vector to a virtual base has no physical mark at its base end. In a network it must be entered as a vector to the real master station, or as an observed position.
 
 ## F.9 Precise point positioning
+
+**Purpose.** To position one receiver without a base.
+
+| Data sheet | |
+|---|---|
+| In | code and phase of two frequencies, precise orbits and clocks, all of B to D |
+| Out | position m in the frame of the orbits |
+| Constants | none |
+| Accuracy, limits | 1 cm after hours; 30 min and more to converge |
+| Numerical care | a missing correction goes fully into the position |
+| Sources, terms | [S2], [S3] |
 
 **Model** ([S2] §6.2; [S3] E.8), ionosphere-free, with precise orbits and clocks:
 $$P_C=\rho+c\,dt_r-c\,dT^s+m_hZHD+m_wZWD,\qquad L_C=P_C\text{ model}+B_C+\lambda_N\omega$$
@@ -1420,6 +1789,15 @@ The solution is in the frame and epoch of the orbits; see H.
 
 **Purpose.** A missed slip of one cycle spoils a static line by centimetres.
 
+| Data sheet | |
+|---|---|
+| In | phase and code per receiver and arc |
+| Out | list of slips: epoch, satellite, cycles |
+| Constants | thresholds in the entry |
+| Accuracy, limits | GF alone misses (77,60); MW alone misses (n,n) |
+| Numerical care | reset the mean after each slip |
+| Sources, terms | [S2], [S3] |
+
 **Geometry-free test** ([S2] §4.3.1.1). $L_I=L_1-L_2$ per satellite and receiver. Fit a second-degree polynomial to the last $N_I$ = 10 values, predict, and flag if
 $$|L_I(k)-p(t_k)|>a_0-a_1e^{-\Delta t/T_0},\qquad a_1=a_0/2,\ T_0=60\ \text{s},\ a_0\approx\tfrac32(\lambda_2-\lambda_1)=0.081\ \text{m (our choice for L1/L2)}$$
 Flag also after a gap over 60 s. **Blind spot:** $(\Delta N_1,\Delta N_2)$ = (9,7) gives 3.2 mm; (77,60) gives exactly zero.
@@ -1440,6 +1818,17 @@ Flag if $|B_k-m_{k-1}|>4\,S_{k-1}$, with a lower limit of about 0.8 m for the th
 
 ## G.2 Multipath indicators
 
+**Purpose.** To see code multipath and noise per satellite.
+
+| Data sheet | |
+|---|---|
+| In | $P_1$ or $P_2$, $L_1,L_2$, m |
+| Out | $MP_1,MP_2$, m |
+| Constants | frequencies |
+| Accuracy, limits | one constant per arc is unknown |
+| Numerical care | take the mean off per arc, not per day |
+| Sources, terms | derived from E.1 |
+
 $$MP_1=P_1-\Big(1+\frac{2}{\gamma-1}\Big)L_1+\frac{2}{\gamma-1}L_2,\qquad MP_2=P_2-\frac{2\gamma}{\gamma-1}L_1+\Big(\frac{2\gamma}{\gamma-1}-1\Big)L_2,\quad\gamma=\frac{f_1^2}{f_2^2}$$
 Geometry, clocks, troposphere and first-order ionosphere cancel. A constant from the ambiguities remains: take off the mean of each arc between slips and report the RMS. L1/L2: $\gamma$ = 1.646 944, $2/(\gamma-1)$ = 3.091 457. A good geodetic site has 0.2 to 0.5 m.
 
@@ -1448,6 +1837,17 @@ Check: ionosphere in $MP_1$: $I_1[1+(1+a)-a\gamma]$ with $a=2/(\gamma-1)$ equals
 **Example (derived).** $P_1$ = 100.80, $L_1$ = 100.00, $L_2$ = 99.75 m: $MP_1$ = 100.80 − 409.1457 + 308.3727 = 0.0271 m.
 
 ## G.3 Weights, residual tests and RAIM
+
+**Purpose.** To weight observations and to find wrong ones.
+
+| Data sheet | |
+|---|---|
+| In | $El$ or S/N, residuals and covariance |
+| Out | $\sigma$ m; test values |
+| Constants | critical values of the normal and χ² tables |
+| Accuracy, limits | tests assume normal errors without correlation in time |
+| Numerical care | test one observation at a time, the largest first |
+| Sources, terms | [S3]; the rest standard statistics |
 
 **Weights** for a zero-difference phase or code, common forms:
 $$\sigma^2=a^2+\frac{b^2}{\sin^2El}\ (a=b=3\ \text{mm phase, code 100 times}),\quad\sigma=a+b\,e^{-El/c}\ [S2\ 6.25],\quad\sigma^2=C\cdot10^{-(C/N_0)/10}$$
@@ -1467,6 +1867,15 @@ For the last (SIGMA-ε) model, $C$ is about 0.224 m²Hz for L1 phase and depends
 
 **Purpose.** Formal baseline sigmas are too small, because epoch-to-epoch correlation (multipath, atmosphere) is not modelled. With 1 s data the formal sigma falls with $1/\sqrt n$; the real error does not.
 
+| Data sheet | |
+|---|---|
+| In | formal covariance, session length, repeated vectors |
+| Out | scale factor |
+| Constants | correlation time, estimated from the data |
+| Accuracy, limits | a factor of 2 stays open |
+| Numerical care | scale the covariance, not the coordinates |
+| Sources, terms | derived; [Eckl et al. 2001](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) for the check |
+
 **Ways to scale**, from best to simplest:
 1. **From repeats and loops.** With $m$ repeated components, difference $d$ and formal sigma $\sigma_d$: $k^2=\frac1m\sum(d/\sigma_d)^2$. Multiply all covariances by $k^2$.
 2. **Variance component estimation** in the network adjustment (M3 document), one factor per receiver type or session length.
@@ -1484,6 +1893,15 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 ## H.1 Frame and epoch of each product
 
 **Purpose.** A coordinate without frame and epoch is not a survey coordinate. A computed vector is in the frame of the **orbits** and at the epoch of the **observations**.
+
+| Data sheet | |
+|---|---|
+| In | name of the orbit or correction source, date |
+| Out | frame and epoch of the result |
+| Constants | none |
+| Accuracy, limits | realisations of a frame differ by mm to cm |
+| Numerical care | write frame *and* epoch in every result |
+| Sources, terms | [S4], IGS and NGS pages linked in the entry |
 
 | Product | Frame | Source |
 |---|---|---|
@@ -1506,11 +1924,33 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 
 ## H.2 To NAD 83(2011) epoch 2010.0 and the 2022 frames
 
+**Purpose.** To send the reader to the frame formulas of document M1.
+
+| Data sheet | |
+|---|---|
+| In | ITRF2020 or IGS20 position m, epoch |
+| Out | NAD 83(2011) epoch 2010.0 |
+| Constants | see M1 |
+| Accuracy, limits | the 2022 frames: see M1 for their state |
+| Numerical care | transform the coordinates, never the vector alone |
+| Sources, terms | M1 document of this project |
+
 **Steps today.** (1) Position in the current ITRF/IGS frame at the epoch of observation. (2) To NAD 83(2011) at the same epoch by the 14-parameter transformation of NGS. (3) From the observation epoch to 2010.0 with the velocity model in HTDP. OPUS uses this route, but transforms the *vectors* and recomputes the point from the NAD 83 coordinates of the CORS, so that the result fits the surrounding network ([OPUS](https://geodesy.noaa.gov/OPUS/about.jsp)).
 
 **2022 frames.** NATRF2022, PATRF2022, CATRF2022 and MATRF2022 are plate-fixed frames tied to ITRF2020 by an Euler pole rotation of each plate. On the read date they are published as **beta** and are not the official reference system of the United States: see [NGS New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml) and a [2026 notice of the test period](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing). Program frame and epoch as data, not as constants. Formulas and parameters: M1 document.
 
 ## H.3 What OPUS and OPUS-Projects do
+
+**Purpose.** To compare our results with those of NGS.
+
+| Data sheet | |
+|---|---|
+| In | RINEX file, antenna, height |
+| Out | coordinates, peak-to-peak, m |
+| Constants | $1.6926=3/\sqrt\pi$ |
+| Accuracy, limits | see the entry |
+| Numerical care | peak-to-peak is not a sigma |
+| Sources, terms | NGS pages, US government |
 
 **OPUS static** (2 to 48 h; [OPUS](https://geodesy.noaa.gov/OPUS/about.jsp)): dual-frequency file; software PAGES; three independent single baselines, each to one CORS, from ionosphere-free double differences; the answer is the **mean** of the three. **OPUS rapid static** (15 min to 2 h): software RSGPS. NGS uses its own CORS coordinates at the epoch of the data.
 
@@ -1531,6 +1971,15 @@ This hub design is the model for I.10. The distant station is a rule worth copyi
 ## H.4 Mission planning
 
 **Purpose.** Finds when a site has enough satellites with good geometry, behind its own obstructions.
+
+| Data sheet | |
+|---|---|
+| In | almanac or broadcast orbit, site, mask, time |
+| Out | satellite count, DOP by time |
+| Constants | as B.1 |
+| Accuracy, limits | almanac: some km, enough for the plan |
+| Numerical care | rise and set: step 5 min or less |
+| Sources, terms | as B.1 |
 
 **Almanac.** Orbit values per satellite: $e$, $t_{oa}$, $\delta i$, $\dot\Omega$, $\sqrt A$, $\Omega_0$, $\omega$, $M_0$, and the week. The position uses B.1 with all missing terms zero and $i=0.30\ \text{semicircle}+\delta i$ ([S1] §20.3.3.5.2.1). In YUMA files $i$ is the full inclination in radians; in SEM files it is $\delta i$ in semicircles relative to 0.30.
 
@@ -1559,6 +2008,17 @@ This section puts the entries in program order. Each step has a test, so that th
 
 ## I.1 Read and check the inputs
 
+**Purpose.** To stop bad input before it spoils a solution.
+
+| Data sheet | |
+|---|---|
+| In | two RINEX files, orbits, antenna file, field heights |
+| Out | one checked session, or a list of faults |
+| Constants | none |
+| Accuracy, limits | finds formal faults only |
+| Numerical care | compare names of antennas as 20 characters with the dome |
+| Sources, terms | A.3 to A.5 |
+
 | Input | Check | Stop or warn |
 |---|---|---|
 | Two observation files (A.3) | common time over 5 min; same or matching signals; time system | stop without overlap |
@@ -1569,9 +2029,20 @@ This section puts the entries in program order. Each step has a test, so that th
 | Base coordinates | frame, epoch; difference to F.1 | warn over 10 m |
 | Movement | epoch flags 2 to 5 | split the file |
 
+**Example (derived).** File A runs 08:00:00 to 09:10:00 at 15 s, file B 08:20:00 to 09:30:00 at 5 s: common time 50 min, common interval 15 s, 201 common epochs. The slant height 1.500 m to the edge of an antenna of radius 0.150 m, entered as a vertical height, would be wrong by $1.500-\sqrt{1.500^2-0.150^2}$ = 7.5 mm.
+
 **Test.** Read a file, write it again, compare. Count epochs, satellites and gaps.
 
 ## I.2 Signals, GLONASS and inter-system biases
+
+| Data sheet | |
+|---|---|
+| In | signals of both receivers, receiver types and firmware |
+| Out | list of signals; $\kappa_{rb}$ m per channel; reference satellite per system |
+| Constants | bias tables in the entry |
+| Accuracy, limits | see the entry |
+| Numerical care | sum up: sign rule in the entry |
+| Sources, terms | papers named in the entry: CC BY-NC (Wanninger 2012), CC BY (Paziewski 2015); [S3] |
 
 **Choice.** For each constellation choose two (or three) frequencies seen by both receivers, and one tracking code per frequency. Equal codes at both ends are best. L1C/A–L2W against L1C/A–L2C is allowed: after the RINEX phase alignment (A.3) the phases match, while the codes keep a bias that only disturbs MW.
 
@@ -1657,15 +2128,39 @@ With $\kappa^0$ = 0 both would round to wrong integers. With the table value the
 
 ## I.3 Epoch matching, mask, satellite positions
 
+**Purpose.** To compute both receivers at the same epochs with the right satellite positions.
+
+| Data sheet | |
+|---|---|
+| In | time tags s, codes m, orbits |
+| Out | satellite positions per receiver, m; list of used satellites |
+| Constants | 0.3 |
+| Accuracy, limits | 0.1 mm |
+| Numerical care | one common position for both receivers is a fault |
+| Sources, terms | B.6 |
+
 1. Match time tags within half the smaller interval, at most 5 ms; with different rates use the common multiples.
 2. Compute B.6 **separately for each receiver** with its own $P$ and clock. The clocks differ by up to 1 ms, in which a satellite range changes by up to 0.8 m.
 3. Keep the receiver clock error below 1 µs (F.1), or use step 1 of B.6, which does not need it.
 4. Mask: 10° for the position (GLONASS and long lines 10 to 15°), 5° to 7° only with estimated troposphere and elevation weights.
 5. Drop unhealthy satellites, and satellites with an SP3 gap.
 
+**Example (derived), data of I.14, epoch 0.** Rover codes give travel times $P/c$ of 67.485 ms (satellite 1) and 70.137 ms (satellite 2); base codes give 67.520 and 70.193 ms, longer by the clock difference of 35 µs and the geometry. When the satellite position of the base is used for the rover too, the rover ranges change by +3.3, +21.4, +10.4, +16.5, +17.4 and −4.3 mm (satellites 1 to 6), and the double differences to satellite 1 by +18.1, +7.0, +13.1, +14.1 and −7.6 mm. This is the fault that rule 2 forbids. The published case is the 7 m line IND1 to IND2 of the tutorial in I.14: with a rover clock off by up to 1 ms the ambiguities could not be fixed (ratios 1.61, 1.10, 1.37); with ranges computed per receiver the ratio was 2.26 and the vector right to 12 mm.
+
 **Test.** B.1 to B.9 examples. Zero baseline: identical satellite positions to 1 mm.
 
 ## I.4 Corrections in order, with their sizes
+
+**Purpose.** To apply every correction once, with the right sign.
+
+| Data sheet | |
+|---|---|
+| In | all models of B to D |
+| Out | computed range per receiver, satellite, frequency, m |
+| Constants | as in the entries |
+| Accuracy, limits | table in the entry |
+| Numerical care | log each term on its own; compare with the size column |
+| Sources, terms | entries named in the table; Bernese manual (free to read, copyright AIUB) |
 
 The computed range for one receiver, satellite and frequency:
 $$\hat L=\underbrace{|\mathbf R_3(\omega_e\tau)\mathbf r^s-\mathbf r_r|}_{1,2}-\underbrace{c\,dT^s}_{3}+\underbrace{T}_{4}\mp\underbrace{I_i}_{5}+\underbrace{\delta\rho_{r,i}}_{6}+\underbrace{\delta\rho^s_i}_{7}+\underbrace{\lambda_i\omega}_{8},\qquad\mathbf r_r=\mathbf r_{mark}+\Delta\mathbf r_{tide}\ (9)$$
@@ -1687,9 +2182,22 @@ $$\hat L=\underbrace{|\mathbf R_3(\omega_e\tau)\mathbf r^s-\mathbf r_r|}_{1,2}-\
 
 The numbers of the fifth column are **derived** estimates: orbit-like errors as $\delta/\rho$ with $\rho$ = 20 000 km (published form: Bauersima's rule, Bernese §2.2, with 25 000 km: 2.5 m gives 0.1 ppm); rotation as $\omega_e\tau$ = 7.292E-5 × 0.0763 = 5.6E-6; the height rule as 2.277 mm/hPa × 0.12 hPa/m.
 
+**Example (derived), data of I.14, epoch 0, satellite 3 ($El$ = 28.35°).** Terms 1 and 2 at the base: the distance without Earth rotation is 22 931 957.887 m, with it 22 931 935.195 m (−22.692 m). Term 4: 4.8378 m at the base and 4.6464 m at the rover, which is 314 m higher; satellite 1 has 2.3213 and 2.2293 m. The double difference 3−1 of the troposphere is (4.6464 − 4.8378) − (2.2293 − 2.3213) = −0.0994 m, half a cycle of L1: why the published night session in I.14 fixed wrong integers without this term.
+
 **Test.** Switch each correction off, one at a time, on a 50 km line. The change must have the size of the table. This finds sign errors: a wrong sign doubles the effect.
 
 ## I.5 Cycle slips and outliers
+
+**Purpose.** To give each unbroken phase arc its own ambiguity.
+
+| Data sheet | |
+|---|---|
+| In | phases m, codes m |
+| Out | list of arcs; slips; removed data |
+| Constants | limits in the entry |
+| Accuracy, limits | half cycles can stay hidden for minutes |
+| Numerical care | repair only when the integer is certain, else start a new ambiguity |
+| Sources, terms | G.1; limits are our choice |
 
 Per receiver: LLI flag, gap over 60 s, geometry-free and MW tests (G.1). Then per baseline: triple differences with the code or triple-difference solution, with limits of 0.07 m + 2 ppm. Then after the float solution: any normalised phase residual over 3.29, or a residual series that steps by a multiple of $\lambda$ (or $\lambda/2$), starts a new ambiguity.
 
@@ -1697,9 +2205,22 @@ Drop arcs shorter than 5 min or 10 epochs; they carry an ambiguity but little ge
 
 **Triple-difference solution** as a robust start: observations $\nabla\Delta L(t_k)-\nabla\Delta L(t_{k-1})$, design $\mathbf A_k-\mathbf A_{k-1}$, no ambiguities; reject over $4\hat\sigma$ (median-based $\hat\sigma=1.4826\,\text{MAD}$), repeat. It gives decimetres in an hour, enough to find slips.
 
+**Example (derived).** I.14, Part 2: a slip of one cycle at satellite 5 found with a triple-difference residual of 0.1912 m (1.005 cycles) and repaired; without the repair $\mathbf v^TQ^{-1}\mathbf v$ rises from 13.13 to 390.55 with 22 degrees of freedom ($\chi^2_{0.999}$ = 48.27).
+
 **Test.** Add slips of (1,0), (0,1), (1,1), (9,7), (77,60) cycles to clean data at known epochs. All must be found; (9,7) by MW, (1,1) by the geometry-free or triple-difference test.
 
 ## I.6 Reference satellite, design matrix, weights
+
+**Purpose.** To build the equations of one epoch.
+
+| Data sheet | |
+|---|---|
+| In | corrected ranges, unit vectors, sigmas |
+| Out | $\mathbf H_k,\mathbf y_k,Q_k$ |
+| Constants | $\sigma_L,\sigma_P$ of G.3 |
+| Accuracy, limits | as E.3 |
+| Numerical care | same satellite order in all matrices |
+| Sources, terms | E.3, F.2 |
 
 **Reference.** Per constellation and epoch, the satellite with the highest elevation among those without a slip; change it only when it sets below 30° or is lost. With single-difference ambiguities in the state (E.3) a change needs no action. With double-difference ambiguities transform: new reference $q$: $\ \nabla\Delta N^{sq}=\nabla\Delta N^{s1}-\nabla\Delta N^{q1}$, $\ \nabla\Delta N^{1q}=-\nabla\Delta N^{q1}$, as an integer matrix $\mathbf T$ applied to $\hat{\mathbf a}$ and $\mathbf TQ\mathbf T^T$.
 
@@ -1709,9 +2230,22 @@ Drop arcs shorter than 5 min or 10 epochs; they carry an ambiguity but little ge
 
 **Accumulation.** Add $\mathbf H^TQ^{-1}\mathbf H$ per epoch. Eliminate a finished ambiguity $a$ from the normal equations at once: $\mathbf N_{xx}\leftarrow\mathbf N_{xx}-\mathbf N_{xa}\mathbf N_{aa}^{-1}\mathbf N_{ax}$, $\mathbf u_x\leftarrow\mathbf u_x-\mathbf N_{xa}\mathbf N_{aa}^{-1}\mathbf u_a$; keep the eliminated blocks if it is to be fixed later.
 
+**Example (derived).** I.14, Part 2, prints $\mathbf A_0$ and $\mathbf D\mathbf S\mathbf D^T$ of the first epoch. Check of one element: satellites 1 and 2 have $1/\sin^2El$ summed over both receivers of 2.0419 and 2.9228; the diagonal is their sum 4.9647, every off-diagonal element 2.0419.
+
 **Test.** Change the reference satellite: the float vector must not change by more than 0.01 mm.
 
 ## I.7 Float solution
+
+**Purpose.** To solve vector and real ambiguities with the parameters that the length asks for.
+
+| Data sheet | |
+|---|---|
+| In | all epochs |
+| Out | float vector m, ambiguities, covariance, residuals |
+| Constants | limits in the table |
+| Accuracy, limits | see the table |
+| Numerical care | iterate until the vector moves less than 0.1 mm |
+| Sources, terms | sources in the entry: NGS (US government), Bernese and GAMIT manuals (free to read) |
 
 **Batch:** F.2. **Sequential:** F.6 with $\mathbf Q=0$ for position and ambiguities. Both must give the same answer to 0.01 mm: a strong test.
 
@@ -1749,9 +2283,22 @@ So our bands are a choice inside the published ranges: 10 km (range: a few km to
 
 **Troposphere.** $ZHD$ at both ends from C.6 with the *same* source for both; $ZWD$ as a random walk, RTKLIB default 0.1 mm/√s (6 mm/√h). Constrain to $0.1\pm0.1$ m.
 
+**Examples.** Published: the 18 m and 15 km lines of I.14, Part 1. Derived: I.14, Part 2, and the normal matrix in F.2.
+
 **Test.** On a 5 km line fixed, weighted and float models must agree within their sigmas, and the float model must have the largest sigma.
 
 ## I.8 Ambiguity resolution
+
+**Purpose.** To choose, find and check the integers.
+
+| Data sheet | |
+|---|---|
+| In | float ambiguities and covariance |
+| Out | integers, success rate, ratio, decision |
+| Constants | thresholds in the entry |
+| Accuracy, limits | a wrong set can pass: see test 9 of I.12 |
+| Numerical care | wide-lane first on long lines |
+| Sources, terms | F.3 to F.5; Bernese manual Table 8.1 |
 
 **Short lines:** all $\nabla\Delta N_1,\nabla\Delta N_2$ (and $N_5$) of all constellations together in F.3 to F.5.
 
@@ -1772,6 +2319,17 @@ So our bands are a choice inside the published ranges: 10 km (range: a few km to
 **Example (derived).** Double-difference MW noise with 0.3 m code is 2 × 0.248 = 0.497 cycle per epoch. The mean of 20 min with a correlation time of 60 s has 20 independent values: 0.111 cycle; $P$ = erf(3.181) = 0.999 99. One epoch alone: $P$ = erf(0.711) = 0.686.
 
 ## I.9 Fixed solution and the report
+
+**Purpose.** To give the final vector and an honest report.
+
+| Data sheet | |
+|---|---|
+| In | fixed integers, float solution |
+| Out | vector m, covariance m², quality figures |
+| Constants | none |
+| Accuracy, limits | table in the entry |
+| Numerical care | antenna reductions before the report: mark to mark |
+| Sources, terms | F.5, G.4; the choice of figures is ours |
 
 Vector and covariance: F.5; covariance scaled by G.4. Quality figures:
 
@@ -1796,6 +2354,17 @@ Definitions of commercial programs differ and are partly not public. State ours 
 
 ## I.10 Several receivers in one session
 
+**Purpose.** To solve all receivers of a session at once, so that vectors carry their correlations.
+
+| Data sheet | |
+|---|---|
+| In | $n$ receivers, common epochs |
+| Out | $n-1$ vectors and one full covariance matrix |
+| Constants | none |
+| Accuracy, limits | trivial vectors must not be added |
+| Numerical care | any set of independent lines gives the same answer when the covariance is full |
+| Sources, terms | [S8]; OPUS-Projects guide |
+
 $n$ receivers give $n(n-1)/2$ baselines, but only $n-1$ are **independent**; the others are **trivial**. Entering all of them as if independent makes the network look better than it is.
 
 **Rigorous.** Use one base and form double differences for all receivers. For satellites with single-difference operator $\mathbf D$ and receivers with $\mathbf C=[-\mathbf 1\ \mathbf I_{n-1}]$, zero-difference covariance $\operatorname{diag}(\sigma_{r,s}^2)$:
@@ -1809,6 +2378,17 @@ and with equal weights $Q_{session}=\sigma^2(\mathbf C\mathbf C^T)\otimes(\mathb
 **Example (derived).** Three receivers, $Q$ of F.5 (EE 4.629 mm²). Vectors AB, AC: cross-covariance EE 2.315 mm². BC = AC − AB: $4.629+4.629-2\times2.315$ = 4.629 mm², the same as a direct solution, and no new information. Treated as independent, AB would get weight from the way over C and its variance would fall to 3.086 mm², a factor of 1.5 too small.
 
 ## I.11 Output and hand-over
+
+**Purpose.** To hand vectors to the network adjustment and to other programs.
+
+| Data sheet | |
+|---|---|
+| In | vectors, covariance, frame, epoch, marks |
+| Out | GVX, G-file and our own record |
+| Constants | field widths of the formats |
+| Accuracy, limits | rounding: 0.1 mm for the vector |
+| Numerical care | sign: from base to rover; write covariance, not only sigmas |
+| Sources, terms | NGS format pages, US government |
 
 **To the network adjustment** (M3 document): $\Delta\mathbf X$ mark to mark in ECEF, $3\times3$ or session covariance after scaling (G.4), frame and epoch, solution type, both mark names, both antenna heights. A setup error at a mark is common to all vectors of the session from this mark.
 
@@ -1836,6 +2416,17 @@ Row and column count the components through the session: vector $j$ has the rows
 
 ## I.12 Proof of the processor
 
+**Purpose.** To prove that the program is right.
+
+| Data sheet | |
+|---|---|
+| In | examples, public data, second program |
+| Out | pass or fail for each test |
+| Constants | tolerances: our proposal |
+| Accuracy, limits | see the tables |
+| Numerical care | never tune the program on the data that prove it |
+| Sources, terms | named in the entry |
+
 **Expected accuracy (published).** Eckl, Snay, Soler, Cline, Mader, J. Geodesy 75 (2001) 633, [abstract](https://link.springer.com/article/10.1007/s001900100204) (paper paywalled); a [summary by the authors](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) is open. IGS final orbits, ambiguities fixed, neutral atmosphere estimated, 26 to 300 km, 4 to 24 h, $T$ in hours:
 $$S_N=\frac{9.5\pm2.1}{\sqrt T},\qquad S_E=\frac{9.9\pm3.1}{\sqrt T},\qquad S_U=\frac{36.5\pm9.1}{\sqrt T}\ \ \text{mm}$$
 with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 5.0, 18.3 mm; $T$ = 24 h gives 1.9, 2.0, 7.5 mm.
@@ -1853,7 +2444,7 @@ with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 
 
 **Reading of the table.** Two scientific programs with the same data and models agree to 1 to 2 mm horizontally and 3 to 5 mm in height for a week of data. In the Iraqi study the frames are not clean (it treats WGS 84 as equal to ITRF2014), so its errors of TBC and RTKLIB cannot be blamed on the mathematics alone. They are **not** a target for us.
 
-**Not found** (searched twice, 2026-12-24): any open paper with TBC, Infinity, GAMIT, Bernese and RTKLIB on the same lines; any result for Leica Infinity or Emlid Studio by line and session length. The NOAA study of 490 files with five services ([DS1](https://repository.library.noaa.gov/view/noaa/51701)) refused our request; from its search extract: sessions of 2 to 10 h on six marks. The paper on [commercial packages up to 30 km](https://www.researchgate.net/publication/290495843_Comparison_of_GPS_commercial_software_packages_to_processing_static_baselines_up_to_30_km) and [Younes and Handousa 2026](https://reference-global.com/article/10.2478/arsa-2026-0002) could not be opened in full. So agreement *by line and session length* rests on Eckl et al. only.
+**Not found** (searched twice, 2026-12-24): any open paper with TBC, Infinity, GAMIT, Bernese and RTKLIB on the same lines; any result for Leica Infinity or Emlid Studio by line and session length. The NOAA study of 490 files with five services ([DS1](https://repository.library.noaa.gov/view/noaa/51701)) refused our request; from its search extract: sessions of 2 to 10 h on six marks. The paper on [commercial packages up to 30 km](https://www.researchgate.net/publication/290495843_Comparison_of_GPS_commercial_software_packages_to_processing_static_baselines_up_to_30_km) and [Younes and Handousa 2026](https://reference-global.com/article/10.2478/arsa-2026-0002) could not be opened in full; the second reports sub-centimetre accuracy in static use, with the choice of software still visible. So agreement *by line and session length* rests on Eckl et al. only.
 
 **Data (link only, nothing downloaded):**
 
@@ -1885,14 +2476,23 @@ with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 
 **Second witness: what a later unit would do with RTKLIB-EX.** Nothing was downloaded for this plan.
 - *Program:* `rnx2rtkp` (command line) of [RTKLIB-EX](https://github.com/rtklibexplorer/RTKLIB/releases), version 2.5.1 of 22 June 2026. The source files carry the BSD 2-clause text; GitHub shows the licence as "other": read it first.
 - *Input:* the two RINEX files, navigation file or SP3 and CLK, ANTEX file.
-- *Options* (names from its `options.c`): `pos1-posmode` = static; `pos1-frequency` = L1, then L1+L2; `pos1-soltype` = combined; `pos1-elmask` = ours; `pos1-ionoopt` = off, then dual-freq (ionosphere-free) and est-stec; `pos1-tropopt` = saas, then est-ztd; `pos1-sateph` = precise; `pos1-tidecorr` = off, then on; `pos2-armode` = continuous, then fix-and-hold off; `pos2-gloarmode` = off; `pos2-arthres` = 3; `stats-errphase`, `stats-errphaseel` and `stats-eratio1` set to our weights; `ant2-pos1..3` = the held base; `ant1-anttype`, `ant2-anttype` and heights as in the field notes; `out-outstat` = residual.
-- *Compare:* X, Y, Z of the last epoch; the six covariance numbers; the ratio; the integers (from the state file, after change to our reference satellite); residual series per satellite; troposphere estimates.
+- *Options* (names from its `options.c`): `pos1-posmode` = static; `pos1-frequency` = L1, then L1+L2; `pos1-soltype` = combined; `pos1-elmask` = ours; `pos1-ionoopt` = off, then dual-freq (ionosphere-free) and est-stec; `pos1-tropopt` = saas, then est-ztd; `pos1-sateph` = precise; `pos1-tidecorr` = off, then on; `pos2-armode` = continuous (not fix-and-hold); `pos2-gloarmode` = off; `pos2-arthres` = 3; `stats-errphase`, `stats-errphaseel` and `stats-eratio1` set to our weights; `ant2-pos1..3` = the held base; `ant1-anttype`, `ant2-anttype` and heights as in the field notes; `out-outstat` = residual.
+- *Compare:* X, Y, Z of the last epoch; the six covariance numbers; the ratio; the fix flag and the residual series per satellite (`$SAT` lines of the status file). The manual lists no integers in these lines, so equal integers are proved through the vector: one wrong cycle moves it by centimetres; troposphere estimates.
 - *Order:* I.14 Part 2 written as RINEX (exact answer known); then the UPC lines; then two CORS lines of 5 and 50 km.
 - *Expected differences:* RTKLIB is a filter with its own troposphere and weight model. With equal settings expect 1 to 2 mm; more needs an explanation.
 
 Test 9 matters most: a wrong fix that looks good is the worst fault a baseline processor can have.
 
 ## I.13 What scientific packages do beyond commercial processors
+
+| Data sheet | |
+|---|---|
+| In | – |
+| Out | – |
+| Constants | none |
+| Accuracy, limits | state of the pages on the read date |
+| Numerical care | – |
+| Sources, terms | the linked pages |
 
 | Package | What it does more | Terms |
 |---|---|---|
@@ -1918,6 +2518,15 @@ The lines of Bernese, GAMIT/GLOBK and GipsyX follow the linked pages. For PRIDE 
 ## I.14 One line through steps I.3 to I.9
 
 **Purpose.** To follow one baseline with numbers from the observations to the report. Part 1 is a real data set with published results. Part 2 is a simulated data set on the same line, small enough to be printed in full.
+
+| Data sheet | |
+|---|---|
+| In | printed in the entry |
+| Out | printed in the entry |
+| Constants | C.6; $\omega_e$ and $c$ of 0.3 |
+| Accuracy, limits | last digit: rounding of the input, some 0.1 mm |
+| Numerical care | add the observations in double precision |
+| Sources, terms | gAGE/UPC tutorial (open to read, no licence line); own simulation |
 
 ### Part 1: real lines (published)
 
