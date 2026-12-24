@@ -47,7 +47,7 @@
 | G | NGS network and local accuracy (G.6) | partial: polynomial without open source | 1 | 1 |
 | G | ALTA/NSPS relative positional precision, 2026 (G.7) | done | 2 | 0 |
 | G | ASPRS 2024 (G.8) | done | 1 | 1 |
-| G | State standards: 6 states and the NSPS model (G.9) | done; currency see end | 1 | 0 |
+| G | State standards: 11 states and the NSPS model (G.9) | done; Arizona's new rule not readable | 1 | 0 |
 | H | Distance, azimuth, angle (H.1) | done; angle without numbers | 2 | 1 |
 | H | Parcel area (H.2) | done | 1 | 0 |
 | H | Height difference (H.3) | done | 1 | 1 |
@@ -1442,24 +1442,69 @@ $\mathrm{RMSE}_{3D}=\sqrt{0.15^2+0.10^2}=0.18$ m, found $\sqrt{0.148^2+0.083^2}=
 
 ## G.9 Positional tolerances of state minimum standards
 
-$D$ is the distance between the points compared, $P$ the traverse length, $n$ the number of angles. All were read on 2026-12-24 at the page given; check the current text before use, as these are legal rules.
+**Purpose.** Decides whether a finished boundary survey meets the minimum standard of the state where the land lies. Used after the adjustment, and in planning (L.2) as the target.
 
-| State, rule | Formula |
-|---|---|
-| **Virginia**, 18VAC10-20-370 | 95 % ellipse, **neither axis** over $0.10\ \text{ft}+50\,\text{ppm}\,D$ (rural), $0.05\ \text{ft}+30\,\text{ppm}\,D$ (urban/suburban), relative to any other point of the survey. Traverse: angular $\le10''\sqrt n$, 1:20 000 (urban/suburban); $\le20''\sqrt n$, 1:10 000 (rural). GPS-set boundary points: $0.07\ \text{ft}$ (20 mm + 50 ppm) at 95 % |
-| **Wisconsin**, A-E 7.06(3) | relative positional accuracy at 95 % between any 2 adjacent property corners $\le0.13\ \text{ft}+100\,\text{ppm}\,D$; traverse closure under 1:3000 |
-| **Iowa**, 193C-11.6(6) | 95 %: subdivision boundaries $\pm(0.13\ \text{ft}+D/10\,000)$; other land surveys $\pm(0.26\ \text{ft}+D/5000)$; unadjusted closure $\le$ 1:5000; angles $\le30''\sqrt n$ |
-| **Tennessee**, 0820-03-.05 | Category I: $15''\sqrt n$, $P/10\,000$; II: $25''\sqrt n$, $P/7500$; III: $30''\sqrt n$, $P/5000$; parcels of 1 acre or less: 0.10 ft at any corner |
-| **Oklahoma**, OAC 245:15-13 | closure 1:10 000 or position $\pm0.10$ ft (zero lot line, dense urban); 1:10 000 or $\pm0.25$ ft (lots, lines to 300 ft, to 2 acres); 1:10 000 or $\pm0.50$ ft (2 to 40 acres); 1:10 000 or $\pm1.0$ ft (rural, 40 acres and more); 1:7500 or $\pm1.5$ ft (the same in rough or wooded terrain) |
-| **Mississippi**, Rule 21 (July 2005 text) | distance accuracy by class A to D: $0.03\ \text{ft}+50\,\text{ppm}$; $0.05+100$; $0.07+150$; $0.10+200$ |
-| **NSPS model standard** (2002), not a law | 95 %: urban $0.07\ \text{ft}+50\,\text{ppm}$; suburban $0.13+100$; rural $0.26+200$ |
+**Inputs.** $D>0$, the distance between the two points compared, in feet (US survey foot or international foot: 2 ppm apart, which does not matter here); $\Sigma_\Delta$ of the pair (G.4), in m² or ft²; for closure rules the misclosures $f$, $f_\beta$ (I.1, I.2), the traverse length $P$ and the number of angles $n\ge1$; the class of the survey; the date. **Outputs.** The tolerance $T$ in feet or seconds, and pass or fail.
 
-General form for a rule table in software: $T=c+m\,D$ with $c$, $m$, unit, confidence level, the measure (semi-major axis, either axis, distance) and the set of pairs it applies to (adjacent corners, any two points).
+**Symbols.** $c$ constant part (ft), $m$ proportional part (1 ppm $=10^{-6}$), $a,b$ semi-axes of the $1\sigma$ relative ellipse, $\sigma_D$ standard deviation of the distance.
 
-**Example (derived).** Example 1 of G.7, $D=130$ m $=426.509$ US survey ft, $\mathrm{RPP}=13.88$ mm $=0.0455$ ft. Virginia urban/suburban: $0.05+30\times10^{-6}\times426.5=0.0628$ ft, passes. Wisconsin: $0.13+0.0427=0.1727$ ft, passes.
+**Formulas.** Positional rule: $T=c+mD$. What is compared with $T$ depends on the rule:
 
-**Sources.** [Virginia](https://law.lis.virginia.gov/admincode/title18/agency10/chapter20/section370/); [Wisconsin](https://docs.legis.wisconsin.gov/document/administrativecode/A-E%207.06); [Iowa](https://www.legis.iowa.gov/docs/iac/chapter/02-18-2026.193C.11.pdf); [Tennessee](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-0820-03-.05);
-[Oklahoma](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/OAC%20Ch%2015_Subchapter%2013_Nov%202020.pdf); [Mississippi](https://www.pepls.ms.gov/sites/pepls/files/PEPLS%202020/Surveying%20Standards/Rule%2021CurrentStndsofPracticeJuly12005%20(1).pdf); [NSPS model](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/Model_Standards/sectionc.pdf). State rules are public law.
+$$\text{ellipse rules: }2.4477\,a\le T;\qquad \text{distance rules at 95 \%: }1.9600\,\sigma_D\le T$$
+
+"Neither axis" of the ellipse means the larger one decides: the same test as the semi-major axis. Closure rule: $f\le P/K$ and $|f_\beta|\le K''\sqrt n$.
+All were read on **2026-12-24** in the text linked under Sources.
+
+| State, rule, date of the text | Positional rule at 95 % | Between which points | Closure rule |
+|---|---|---|---|
+| **Arizona**, Boundary Survey Minimum Standards 2001, item 5. **Probably replaced**: see below | $0.25\ \text{ft}+100\,\text{ppm}\,D$ | adjoining points of the survey | – |
+| **Iowa**, 193C-11.6(6), chapter of 2026-02-18 | subdivision boundaries $0.13\ \text{ft}+D/10\,000$; other land surveys $0.26\ \text{ft}+D/5000$ | – | unadjusted 1:5000; $30''\sqrt n$ |
+| **Mississippi**, Part 901 rule 7.5, effective 2026-10-16 | "accuracy of distances", no confidence level named: A $0.03\ \text{ft}+50$ ppm; B $0.05+100$; C $0.07+150$ | – | A 1:10 000, $15''\sqrt n$; B 1:7500, $25''\sqrt n$; C 1:5000, $30''\sqrt n$ |
+| **North Carolina**, 21 NCAC 56 .1603, amended 2020-07-01 | neither axis over: AA $0.05\ \text{ft}+30$ ppm; A $0.10+50$; B $0.12+90$; C $0.15+150$ | corner to the control points (B, C: or corners) used | AA 1:20 000, $10''\sqrt n$; A 1:10 000, $20''\sqrt n$; B 1:7500, $25''\sqrt n$; C 1:5000, $30''\sqrt n$ |
+| **Ohio**, OAC 4733-37-04, effective 2022-07-27 | no confidence level named: distance error $\le D/10\,000$, but 0.02 ft for $D<200$ ft; direction error $\le10^{-4}$ rad (21″) | any two points | plat figure must close to 0.02 ft in latitude and in departure |
+| **Oklahoma**, OAC 245:15-13-2, amended 2020-11-01 | alternative to the closure, no confidence level named: (A) 0.10 ft; (B) 0.25; (C) 0.50; (D) 1.0; (E) 1.5 ft | – | (A)–(D) 1:10 000; (E) 1:7500 |
+| **Oregon**, ORS 92.050(2), plats only | no confidence level named: $\max(0.1\ \text{ft},\,D/10\,000)$ | monuments of the plat | – |
+| **Tennessee**, 0820-03-.05, amended 2025-05-07 | lots of 1 acre or less: 0.10 ft at any corner | – | I 1:10 000, $15''\sqrt n$; II 1:7500, $25''\sqrt n$; III 1:5000, $30''\sqrt n$ |
+| **Virginia**, 18VAC10-20-370 | neither axis over: rural $0.10\ \text{ft}+50$ ppm; urban/suburban $0.05+30$; corners set by GPS 0.07 ft (20 mm ± 50 ppm) | any other point of the survey | rural 1:10 000, $20''\sqrt n$; urban/suburban 1:20 000, $10''\sqrt n$ |
+| **Washington**, WAC 332-130-085 (effective 2019-01-13) and -090 (1990) | $0.07\ \text{ft}+200\,\text{ppm}\,D$; needed where the closure rule does not fit the method | the two positions tested, $D$ from the map | city business areas and Lambert grid traverses 1:10 000, $10''\sqrt n$; all other 1:5000, $30''\sqrt n$ |
+| **Wisconsin**, A-E 7.06(3) | $0.13\ \text{ft}+100\,\text{ppm}\,D$ | any 2 adjacent property corners | 1:3000 |
+| **NSPS model standard** 2002, not a law | urban $0.07\ \text{ft}+50$ ppm; suburban $0.13+100$; rural $0.26+200$ | – | – |
+
+Oklahoma classes: (A) zero lot line, dense urban; (B) lots, lines to 300 ft, to 2 acres; (C) lines to 1000 ft, 2 to 40 acres; (D) rural, 40 acres or more; (E) the same in rough or wooded terrain.
+
+**Arizona.** A new rule R4-30-305 is reported in force since 2026-11-24. The hosts of the state refuse automated reading and the Cornell copy still shows that number as "[Repealed]", so the new text was not read. The 2025 proposal of the surveyors' association has no figure for the accuracy; it asks for the standard of care of the time and place. The final text may differ. Treat the 2001 formula as history until a person has read the notice.
+
+**Constants.** The $c$, $m$, $K$ of the table. Where a rule prints feet and metres they are not equal (0.05 ft = 15.24 mm, printed 0.015 m): the feet are used here.
+
+**Accuracy and limits.** The rules are minimum standards, and several say so. A closure rule can pass with a large scale error or a blunder in a side shot (I.2). Rules without a confidence level (Mississippi, Ohio, Oklahoma, Oregon) do not say how to test: applying them at 95 % is a choice of this document. They are law and change: Mississippi changed twice in 2025 and 2026.
+
+**Numerical care.** Store for each rule: state, citation, date from, date to, class, $c$, $m$, unit, confidence level, measure (semi-major axis, distance, direction), and the pairs it applies to. Choose by the date of the survey. Convert $a$ to feet before the comparison, not $T$ to a rounded metre value.
+
+**Example (derived).** The pair of G.7, example 1: $D=130$ m $=426.508$ US survey ft, $2.4477\,a=13.875$ mm $=0.04552$ ft, $1.96\,\sigma_D=8.101$ mm $=0.02658$ ft, $1.96\,\sigma_\theta=17.57''$.
+
+| Rule | $T$ (ft) | Test value (ft) | Result |
+|---|---|---|---|
+| Mississippi A | 0.0513 | 0.0266 (distance) | pass |
+| North Carolina AA, Virginia urban | 0.0628 | 0.0455 | pass |
+| Ohio | 0.0427 and 21″ | 0.0266 and 17.57″ | pass (the major axis, 0.0455, would not) |
+| Oregon plat | 0.1000 | 0.0266 | pass |
+| Washington | 0.1553 | 0.0455 | pass |
+| Wisconsin, Iowa subdivision | 0.1727 | 0.0455 | pass |
+| Arizona 2001 | 0.2927 | 0.0455 | pass |
+
+**Sources** (all state rules: public law, no copyright claimed on the page; read 2026-12-24).
+[Arizona 2001](https://www.az.blm.gov/surveys/Library/ARIZONA%20BOUNDARY%20SURVEY%20MINIMUM%20STANDARDS.pdf), [Arizona proposal 2025](https://azpls.org/PDFs/2025%20Minimum%20Standard%20Proposal.pdf);
+[Iowa](https://www.legis.iowa.gov/docs/iac/chapter/02-18-2026.193C.11.pdf);
+[Mississippi, rules effective 2026-10-16](https://www.pepls.ms.gov/sites/pepls/files/PEPLS%202020/Rules%20%26%20Regulation/2026%20Rule%20Revisions%2010-16-26%20as%20submitted%20to%20SOS.pdf);
+[North Carolina](http://reports.oah.state.nc.us/ncac/title%2021%20-%20occupational%20licensing%20boards%20and%20commissions/chapter%2056%20-%20engineers%20and%20surveyors/21%20ncac%2056%20.1603.pdf);
+[Ohio](https://codes.ohio.gov/ohio-administrative-code/chapter-4733-37);
+[Oklahoma](https://www.law.cornell.edu/regulations/oklahoma/OAC-245-15-13-2) (Cornell, updated quarterly);
+[Oregon](https://oregon.public.law/statutes/ors_92.050);
+[Tennessee](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-0820-03-.05);
+[Virginia](https://law.lis.virginia.gov/admincode/title18/agency10/chapter20/section370/);
+Washington [-085](https://app.leg.wa.gov/WAC/default.aspx?cite=332-130-085), [-090](https://app.leg.wa.gov/WAC/default.aspx?cite=332-130-090);
+[Wisconsin](https://docs.legis.wisconsin.gov/document/administrativecode/A-E%207.06);
+[NSPS model](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/Model_Standards/sectionc.pdf) (copyright NSPS, free to read).
 
 ---
 
@@ -1997,7 +2042,7 @@ With the coordinates of A and B as printed: $\Omega=13.541432$, $\hat\sigma_0=0.
 
 1. *Rounding of the covariances cannot do it.* With $g=Pv$, a change $dQ$ of the covariances changes $\Omega$ by $-g^TdQ\,g$. With every printed covariance moved by its full half digit (0.0005 cm²) in the worst direction, the sum is 0.0117. The difference to explain is 0.0269.
 2. *Units and scaling are right.* Covariances in cm² times $10^{-4}$ give m². The published standard deviations, redundancy numbers and $\nabla_0$ come out with them. Leaving out the correlations gives 13.5607, further away.
-3. *The held coordinates do it.* The source also prints its reduced observations $l$ to 0.01 mm. They differ from $l$ computed with the printed coordinates by a constant for every vector that touches A, and by another for B, and by nothing for vectors between new points: the third decimal of a millimetre-level coordinate was cut in print.
+3. *The held coordinates do it.* The source also prints its reduced observations $l$ to 0.01 mm. They differ from $l$ computed with the printed coordinates by a constant for every vector that touches A, and by another for B, and by nothing for vectors between new points: the fifth decimal of the coordinates in metres is missing in print.
    Observed minus printed: A $(-0.03,\,0.01,\,0.03)$ mm, B $(-0.02,\,0.01,\,-0.04)$ mm. So the source used
    A (402.35087, −4 652 995.30109, 4 349 760.77753), B (8086.03178, −4 642 712.84739, 4 360 439.08326).
 4. With these, or directly with the printed $l$: $\Omega=13.514430$, $\hat\sigma_0=0.707485$ (published 13.5145 and 0.707486), and all 39 residuals equal the published ones to 0.01 mm.
@@ -2148,7 +2193,7 @@ Formulas or statements whose source is missing, indirect or in conflict. No entr
 | G.5 | $0.5887(a+b)$ for CEP: common approximation, no primary source read | compared with the exact integral, 0.3 % at $b/a=0.75$, 1.5 % at 0.5 |
 | G.6 | The $K$ polynomial (Leenhouts 1985): no open primary source found | the exact integral (0.003) and one NGS datasheet value |
 | G.7 | The standard does not state the multiplier (2.4477 or F) nor the use of $\hat\sigma_0$ | the choice is left open in the entry |
-| G.9 | Mississippi: the text read is dated July 2005; Oklahoma: November 2020. Later changes were not excluded. All state rules need a check at the time of use | the pages linked |
+| G.9 | Arizona: the new R4-30-305 could not be read, only the 2001 text and the 2025 proposal. Oklahoma, Oregon and Tennessee were read in public copies, not on the state's own site. Whether rules without a confidence level are meant at 95 % is not stated in them | the pages linked, read 2026-12-24 |
 | H.2, I.3 | J. Mahun's pages refuse automated reads and were seen in search extracts only | the formulas are derived here |
 | H.8 | El-Rabbany 1994 (263 s): read only as quoted by Miller. A first order Gauss-Markov process is a model, not a proven law for RTK | Miller's report |
 | I.3 | A primary source for the Crandall formula | derived from its assumption, which the ArcGIS page confirms (directions fixed) |
