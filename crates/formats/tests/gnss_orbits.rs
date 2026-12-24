@@ -65,7 +65,10 @@ fn counts_of_the_document() {
         assert_eq!(counts(&file)[1], 32);
         assert_eq!(file.report.problems, []);
         let g01 = &file.epochs[0].satellites[0];
-        assert_eq!(g01.position.vector, Some([9_950_635.414, -20_205_485.937, -13_973_830.231]));
+        // The step from kilometres to metres rounds in the last bit, 4 nanometres.
+        let expected = [9_950_635.414, -20_205_485.937, -13_973_830.231];
+        let read = g01.position.vector.unwrap();
+        assert!(read.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-8), "{read:?}");
         assert!((g01.position.clock.unwrap() - 49.177_035e-6).abs() < 1e-18);
         // Exponents 7, 6, 8 and 122: 1.25^7 mm and 1.025^122 ps.
         let sigmas = g01.position.sigmas;
@@ -212,7 +215,7 @@ fn wide_clock(version: &str) -> String {
         head("    37", "LEAP SECONDS"),
         head("    18", "LEAP SECONDS GNSS"),
         head("     1    IGS20", "# OF SOLN STA / TRF"),
-        head("TEST00XXX 00000X000           1234567891 -2345678912  3456789123", "SOLN STA NAME / NUM"),
+        head("TEST00XXX 00000X000            1234567891 -2345678912  3456789123", "SOLN STA NAME / NUM"),
         head("     1", "# OF CLK REF"),
         head("TEST00XXX 00000X000                           1.000000000000E-09", "ANALYSIS CLK REF"),
         head("", "END OF HEADER"),
@@ -254,6 +257,11 @@ fn clock_files_without_a_clear_time() {
     assert_eq!(clocks(without.as_bytes()).unwrap_err(), Error::MissingTimeScale);
     let glonass = wide_clock("3.04").replace("   GPS", "   GLO");
     assert_eq!(clocks(glonass.as_bytes()).unwrap_err().name(), "unclear-time-scale");
+    // Shifted by one column, Y would lose its sign: the station must be refused.
+    let shifted = wide_clock("3.04").replace("            1234567891", "           1234567891");
+    let shifted = clocks(shifted.as_bytes()).unwrap();
+    assert!(shifted.header.stations.is_empty());
+    assert!(shifted.report.has_problem(ProblemKind::UnreadableField));
     let beidou = clocks(wide_clock("3.04").replace("   GPS", "   BDS").as_bytes()).unwrap();
     assert_eq!(beidou.header.time_scale.value, TimeScale::BeiDou);
     // The old meaning of LEAP SECONDS in a new file, told by its size.

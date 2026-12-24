@@ -46,3 +46,14 @@ What was wrong or unclear in `docs/research/` while the readers were written. Th
 ## 9. Excerpts from closed servers
 
 - Some printed excerpts come from files of servers whose `robots.txt` bars us: the SP3, clock, ANTEX and `BAIE` ones, and those of RINEX 4. They were not used as tests. The tests for these records are written by hand and say so.
+
+## 10. RINEX 3: number of messages of E24
+
+- **Wrong:** "The file holds E24 three times for the same Toc (sources 258, 513, 516)."
+- **Evidence:** `BRDC00IGS_R_20201360000_01D_MN.rnx` holds it four times; the fourth has source 517, I/NAV of E1 and E5b merged. The table of samples has the right count, 4 records.
+- **Code:** reads all four.
+
+## 11. RINEX 2 navigation of gLAB: `DELTA-UTC` is shifted too
+
+- **Missing:** the entry lists the lines in which gLAB leaves the columns, for observation files. In `demo.10n` the line `DELTA-UTC: A0,A1,T,W` is shifted by one column. Read by columns, A1 loses the last digit of its exponent, D-12 becomes D-1, and still looks like a number.
+- **Code:** does not split at blanks, because the entry allows that for two labels only. It refuses the line, `unreadable-field`. In all formats a number that crosses the border of its field is refused.

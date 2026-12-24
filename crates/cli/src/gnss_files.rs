@@ -168,7 +168,7 @@ pub fn summary(mut request: Request) -> Outcome {
             let file = input.read(read_observations)?;
             let header = file.headers.first().ok_or_else(|| not_found("the file has no header".into()))?;
             let times: Vec<&Stamp> = file.epochs().map(|epoch| &epoch.time).collect();
-            let satellites = file.epochs().flat_map(|epoch| &epoch.satellites);
+            let satellites: Vec<_> = file.epochs().flat_map(|epoch| &epoch.satellites).collect();
             let position = header.approximate_position.as_ref().map(|p| [p.x_m, p.y_m, p.z_m]);
             let result = json!({
                 "version": header.version.value.to_string(),
@@ -181,8 +181,8 @@ pub fn summary(mut request: Request) -> Outcome {
                 "first_epoch": times.first().map(|stamp| time(stamp)),
                 "last_epoch": times.last().map(|stamp| time(stamp)),
                 "events": file.events().count(),
-                "satellite_records": satellites.clone().filter(|s| !s.observations.is_empty()).count(),
-                "satellites": names(satellites.map(|record| record.satellite)),
+                "satellite_records": satellites.iter().filter(|s| !s.observations.is_empty()).count(),
+                "satellites": names(satellites.iter().map(|record| record.satellite)),
             });
             (result, file.report)
         }

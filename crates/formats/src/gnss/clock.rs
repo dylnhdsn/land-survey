@@ -245,6 +245,11 @@ impl Parts {
                 let mut position_m = [0.0; 3];
                 for (value, first) in position_m.iter_mut().zip([26, 38, 50]) {
                     let first = first + layout.shift;
+                    if line.is_cut(first, first + 10) {
+                        let detail = "a coordinate crosses the border of its field";
+                        report.problem(ProblemKind::UnreadableField, line.place(first), detail);
+                        return;
+                    }
                     match line.integer(first, first + 10) {
                         Ok(Some(found)) => *value = found.value as f64 / 1000.0,
                         Ok(None) => {

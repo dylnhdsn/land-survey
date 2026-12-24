@@ -66,9 +66,10 @@ fn galileo_e24() {
             Broadcast::State { .. } => panic!("no state vector"),
         })
         .collect();
+    // The document names three of them; the file has a fourth, 517.
     let mut sorted = sources.clone();
     sorted.sort_unstable();
-    assert_eq!(sorted, [258, 513, 516]);
+    assert_eq!(sorted, [258, 513, 516, 517]);
     let fnav = e24[sources.iter().position(|s| *s == 258).unwrap()];
     assert_eq!(fnav.message, MessageType::Fnav);
     assert_eq!(fnav.clock_time.written.to_string(), "2020-05-15T00:00:00");
@@ -89,7 +90,6 @@ fn galileo_e24() {
 fn all_samples() {
     for name in [
         "rtklib/07590920.05n",
-        "georinex/demo.10n",
         "georinex/demo_nav3.17n",
         "georinex/galileo3.15n",
         "georinex/brdc0320.16l.txt",
@@ -100,6 +100,19 @@ fn all_samples() {
         assert!(file.ephemerides().count() > 0, "{name}");
         assert_eq!(file.report.problems, [], "{name}");
     }
+}
+
+/// The line `DELTA-UTC` of this file stands one column too far right. Read by columns, the exponent
+/// D-12 would become D-1: the whole line must be refused, by name.
+#[test]
+fn a_shifted_header_line() {
+    let Some(file) = read("georinex/demo.10n") else { return };
+    assert_eq!(file.ephemerides().count(), 2);
+    assert!(!file.report.problems.is_empty());
+    assert!(
+        file.report.problems.iter().all(|p| p.kind == ProblemKind::UnreadableField && p.place.line() == 9)
+    );
+    assert!(!file.records.iter().any(|record| matches!(record, NavigationRecord::TimeOffset(_))));
 }
 
 #[test]
@@ -141,8 +154,7 @@ fn by_hand(head: &str, first: &str, lines: usize, orbit: bool) -> String {
     text
 }
 
-const HEAD: &str = "\
-     4.02           NAVIGATION DATA     M                   RINEX VERSION / TYPE
+const HEAD: &str = "     4.02           NAVIGATION DATA     M                   RINEX VERSION / TYPE
     18                                                      LEAP SECONDS
                                                             END OF HEADER
 ";

@@ -509,7 +509,10 @@ impl<'a> Reader<'a, '_> {
             let lock = digit(first + 14, '7', &mut self.report)
                 .map(|digit| LockIndicator { digit, layout: self.layout });
             let strength = digit(first + 15, '9', &mut self.report).filter(|digit| *digit != 0);
-            let stated = self.report.keep(line.decimal(first, first + 13)).filter(|found| found.value != 0.0);
+            let stated = self
+                .report
+                .keep(line.decimal_beside_digits(first, first + 13))
+                .filter(|found| found.value != 0.0);
             let Some(stated) = stated else {
                 if let Some(lock) = lock.filter(|l| l.lost_lock() && kind.code.quantity() == Quantity::Phase)
                 {

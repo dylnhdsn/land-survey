@@ -913,8 +913,13 @@ fn header_line(
             found.klobuchar(System::Gps, None, None, label == "ION BETA", values, place);
         }
         "DELTA-UTC: A0,A1,T,W" if old => {
+            let before = report.problems.len();
             let (a0, a1) = (report.keep(line.decimal(4, 22)), report.keep(line.decimal(23, 41)));
             let (second, week) = (whole(report, 42, 50), whole(report, 51, 59));
+            if report.problems.len() > before {
+                // Part of a time offset must not pass for a whole one.
+                return;
+            }
             let label = Found { value: "GPUT".to_owned(), place };
             found.offset(label, a0, a1, week, second, TimeScale::Gps, None, None);
         }

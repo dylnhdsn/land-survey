@@ -37,7 +37,7 @@ fn counts(file: &ObservationFile) -> (usize, usize, usize, [i64; 2]) {
         .iter()
         .flat_map(|s| &s.observations)
         .filter(|o| o.code.quantity() == Quantity::Pseudorange)
-        .map(|o| (o.value / 1000.0) as i64)
+        .map(|o| (o.value / 1000.0).round() as i64)
         .collect();
     let span = [ranges.iter().copied().min().unwrap_or(0), ranges.iter().copied().max().unwrap_or(0)];
     (file.epochs().count(), with_values, file.events().count(), span)
@@ -138,7 +138,7 @@ fn hatanaka_version_3() {
     assert!((l2i.value * 299_792_458.0 / 1_561_098_000.0 - 39_967_809.778).abs() < 0.0005);
     assert_eq!(c2i.place.column(), None);
     let span = counts(&file).3;
-    assert_eq!(span, [19_227, 39_968 - 1]);
+    assert_eq!(span, [19_227, 39_968]);
 }
 
 /// Antenna moves, new site, moves again: the header changes with the site.
@@ -182,7 +182,7 @@ fn picoseconds_of_version_4() {
 
 #[test]
 fn scale_factors_are_undone() {
-    let factor = ("G  100  1 L1C", "SYS / SCALE FACTOR");
+    let factor = ("G  100   1 L1C", "SYS / SCALE FACTOR");
     let file = by_hand(
         "3.05",
         &[TYPES, factor],

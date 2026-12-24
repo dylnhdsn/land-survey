@@ -600,7 +600,7 @@ impl HeaderReader {
             reader.record(line, report)?;
         }
         let end = end.ok_or(Error::MissingHeaderEnd)?;
-        reader.finish(options, report)?;
+        reader.finish(None, options, report)?;
         Ok((reader, end))
     }
 
@@ -621,9 +621,7 @@ impl HeaderReader {
         // The version and the scale of the file hold for all of it.
         self.header.version = before.version;
         self.header.system = before.system;
-        let scale = before.time_scale;
-        self.finish(options, report)?;
-        self.header.time_scale = scale;
+        self.finish(Some(before.time_scale), options, report)?;
         let changed = {
             let mut now = self.header.clone();
             now.comments.clone_from(&before.comments);
@@ -1000,8 +998,13 @@ impl HeaderReader {
         }
     }
 
-    /// Conclusions that need the whole header.
-    fn finish(&mut self, options: &ReadOptions<'_>, report: &mut Report) -> Result<()> {
+    /// Conclusions that need the whole header. After an event the time scale is known already.
+    fn finish(
+        &mut self,
+        known: Option<Concluded<TimeScale>>,
+        options: &ReadOptions<'_>,
+        report: &mut Report,
+    ) -> Result<()> {
         if let Some((_, open)) = self.open_types.take()
             && open != 0
         {
@@ -1017,7 +1020,10 @@ impl HeaderReader {
                 report.problem(ProblemKind::GlonassSlotCount, self.header.version.place, detail);
             }
         }
-        self.header.time_scale = self.time_scale(options)?;
+        self.header.time_scale = match known {
+            Some(known) => known,
+            None => self.time_scale(options)?,
+        };
         let scale = self.header.time_scale.value;
         let mut place = |time: Option<HeaderTime>| {
             let time = time?;

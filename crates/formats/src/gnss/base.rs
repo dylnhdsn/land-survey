@@ -533,7 +533,30 @@ impl<'a> Line<'a> {
     }
 
     /// A field with a decimal point. A blank field is `None`.
+    /// Whether a number crosses the border of a field: a digit or point on both sides of its end, or
+    /// a sign, digit or point before its first digit. Such a line has shifted columns, and the part
+    /// inside the field would be another number that looks right.
+    pub fn is_cut(&self, first: usize, last: usize) -> bool {
+        let digit = |column: usize| column > 0 && matches!(self.column(column), '0'..='9' | '.');
+        let sign = |column: usize| column > 0 && matches!(self.column(column), '+' | '-');
+        (digit(last) && digit(last + 1)) || (digit(first) && (digit(first - 1) || sign(first - 1)))
+    }
+
+    /// A number whose neighbours are blank or begin with a sign.
     pub fn decimal(&self, first: usize, last: usize) -> std::result::Result<Option<Found<f64>>, BadField> {
+        if self.is_cut(first, last) {
+            let detail = "a number crosses the border of its field".to_owned();
+            return Err(BadField { place: self.place(first), detail });
+        }
+        self.decimal_beside_digits(first, last)
+    }
+
+    /// A number that may have a digit of another field right beside it, as observations have.
+    pub fn decimal_beside_digits(
+        &self,
+        first: usize,
+        last: usize,
+    ) -> std::result::Result<Option<Found<f64>>, BadField> {
         self.found(first, last)
             .map(|found| match parse_decimal(found.value) {
                 Ok(value) => Ok(Found { value, place: found.place }),
@@ -832,6 +855,15 @@ mod tests {
         assert_eq!(l.decimal(30, 40).unwrap(), None);
         assert_eq!(l.decimal(18, 19).unwrap_err().place, Place::new(7, 19));
         assert_eq!(l.words(1, 60).iter().map(|w| w.place.column().unwrap()).collect::<Vec<_>>(), [3, 19]);
+    }
+
+    #[test]
+    fn numbers_across_the_border_of_a_field() {
+        let l = line("  1.25D-12 -3.5");
+        assert!(l.decimal(1, 9).is_err() && l.decimal(1, 10).is_ok());
+        assert!(l.decimal(13, 15).is_err() && l.decimal(11, 15).is_ok());
+        // Two fields that touch at a sign are right.
+        assert_eq!(line("1.5E-03-2.5E-03").decimal(8, 15).unwrap().unwrap().value, -0.0025);
     }
 
     #[test]

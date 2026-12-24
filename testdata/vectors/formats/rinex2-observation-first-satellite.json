@@ -51,7 +51,7 @@
     "S1": 42,
     "S2": 40,
     "antenna_height_m": 0.903,
-    "repairs": "wide-antenna-fields shifted-header-time"
+    "repairs": "wide-antenna-fields wide-antenna-fields shifted-header-time"
   },
   "tolerance": {
     "epoch": {
@@ -100,5 +100,5 @@
       "why": "the document prints the number of the file; a reader must not change a digit"
     }
   },
-  "notes": "The document prints 2 of the 14 satellites of the epoch; the count and the list of the epoch line are cut to them here. All other lines are those of the document."
+  "notes": "The document prints 2 of the 14 satellites of the epoch; the count and the list of the epoch line are cut to them here. The antenna offset and the approximate position both have fields 15 wide, so the repair stands twice. All other lines are those of the document."
 }
