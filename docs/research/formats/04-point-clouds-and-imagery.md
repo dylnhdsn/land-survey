@@ -569,14 +569,14 @@ Mixed: an XML tree for the metadata, binary sections for points and images. Litt
 | Float | precision `single` or `double` (double), minimum, maximum | text; empty means 0 |
 | String | | text, often CDATA |
 | Blob | fileOffset, length | binary section |
-| CompressedVector | fileOffset, recordCount | children `prototype` (record layout) and `codecs` (empty = bit packing) |
+| CompressedVector | fileOffset, recordCount | children `prototype` (record layout) and `codecs` (empty = bit packing, the only case met; refuse a file with an entry) |
 
 **Blob section** at `fileOffset`: 16-byte header (uint8 id 0; 7 zero bytes; uint64 section length), then `length` bytes of the JPEG or PNG.
 
-**CompressedVector section** at `fileOffset`, 32-byte header: uint8 id 1; 7 zero bytes; uint64 section logical length; uint64 physical offset of the first
+**CompressedVector section** at `fileOffset`, 32-byte header: uint8 id 1; 7 zero bytes; uint64 section logical length, **these 32 bytes included**; uint64 physical offset of the first
 data packet; uint64 physical offset of the first index packet.
 
-**Packets** follow one another from the first data packet to the end of the section. Each starts with uint8 type, uint8 flags, uint16 (length - 1). Length is a multiple of 4, at most 65536.
+**Packets** follow one another from the first data packet to the end of the section. Each starts with uint8 type, uint8 flags, uint16 (length - 1). Length counts the **whole packet, header included**; it is a multiple of 4, at most 65536. The flags are not needed for reading (0 in the files tested).
 
 | Type | Content |
 |---|---|
@@ -587,9 +587,9 @@ data packet; uint64 physical offset of the first index packet.
 **Decoding.** There is one bytestream per leaf field of the prototype, in prototype order. For each field, join its bytestreams from all data packets, then:
 
 - Integer and ScaledInteger: width w = number of bits needed for (maximum - minimum). Values are packed without gaps, least significant bit first, across byte
-  and packet borders. raw = minimum + bits. If w = 0, no bits are stored and every value is `minimum`.
+  and packet borders. raw = minimum + bits. If w = 0, no bits are stored and every value is `minimum`; the field still has its entry in the packet, with length 0.
 - Float: 4 or 8 bytes IEEE.
-- String: if bit 0 of the first byte is 0, length = byte >> 1; if 1, length = the 8-byte little-endian number >> 1. Then the UTF-8 bytes.
+- String: if bit 0 of the first byte is 0, length = byte >> 1; if 1, length = the 8-byte little-endian number >> 1, its first byte being the one just tested. Then the UTF-8 bytes. From the reference code; no string field was met in a file.
 
 Stop after `recordCount` records; the last bits are padding.
 
@@ -614,11 +614,24 @@ Date-times are Structures: dateTimeValue (Float, GPS seconds since 1980-01-06) a
 | sensorVendor, sensorModel, sensorSerialNumber, sensorHardwareVersion, sensorSoftwareVersion, sensorFirmwareVersion | meta | |
 | temperature, relativeHumidity, atmosphericPressure | raw | degrees C, percent, pascal, at the sensor; not said whether applied to the ranges |
 | acquisitionStart, acquisitionEnd | raw | date-times |
-| pose / rotation (w, x, y, z), pose / translation (x, y, z) | coordinate | scanner frame to file frame: P = R(q) p + t. Missing = identity |
+| pose / rotation (w, x, y, z), pose / translation (x, y, z) | coordinate | scanner frame to file frame: P = R(q) p + t, formula below the table. Missing = identity |
 | cartesianBounds, sphericalBounds, indexBounds | meta | **`cartesianBounds` is in the file frame, after the pose**, the points are before it (real: `translationWithoutRotation.e57`, points 0 to 1, pose 4, 5, 6, bounds 4 to 5); xMinimum..., rangeMinimum..., azimuthStart, azimuthEnd, rowMinimum... |
 | intensityLimits, colorLimits | meta | needed to scale intensity and colour |
 | pointGroupingSchemes / groupingByLine | meta | idElementName (`rowIndex` or `columnIndex`); groups: idElementValue, startPointIndex, pointCount |
 | points | | CompressedVector; fields below |
+
+Rotation, right-handed, quaternion first divided by its length:
+
+```text
+        | 1-2(yy+zz)   2(xy-wz)     2(xz+wy)   |
+R(q) =  | 2(xy+wz)     1-2(xx+zz)   2(yz-wx)   |
+        | 2(xz-wy)     2(yz+wx)     1-2(xx+yy) |
+```
+
+So w = cos(a/2), z = sin(a/2) turns the scan by +a counter-clockwise seen from above. This is the usual formula; it was not tested on a file, because none with a rotated pose was had.
+
+Names of the limits: `xMinimum`, `xMaximum`, the same with `y`, `z`; `rangeMinimum/Maximum`, `elevationMinimum/Maximum`, `azimuthStart`, `azimuthEnd`; `rowMinimum/Maximum`, `columnMinimum/Maximum`, `returnMinimum/Maximum`; `intensityMinimum/Maximum`; `colorRedMinimum/Maximum`, the same with `Green`, `Blue`.
+Scaling to 0..1: (value - minimum) / (maximum - minimum). **Real** (`ColouredCubeFloat.e57`): `<colorRedMaximum type="Integer">255</colorRedMaximum> <colorRedMinimum type="Integer"/>`, so 0 to 255.
 
 **points / prototype** (each optional, any order):
 
@@ -647,6 +660,10 @@ Projection, with (0,0) the outer corner of the top left pixel; the pinhole camer
 
 - pinhole: u = ppx - (x/z) f/pw; v = ppy + (y/z) f/ph. The libE57 page prints a minus sign in the second equation as well, which does not fit y up with v down. The plus sign here is our own derivation: test with a real file.
 - spherical: u = W/2 - az/pw; v = H/2 - el/ph.
+- cylindrical: not given in the sources read; keep the picture without projecting.
+- `imageMask` is a Blob holding a PNG; the sources read do not say what its values mean. Ignore it.
+
+Images are not needed for coordinates: an importer of points may leave all of this out.
 
 **Real excerpt**, shortened, from the [libE57 example page](http://www.libe57.org/example.html):
 
@@ -675,7 +692,9 @@ Projection, with (0,0) the outer corner of the top left pixel; the pinhole camer
 
 Annotation: a Z+F scan, turned about the vertical by 2 atan2(z, w) = -130.97 degrees, at (-104.379, 71.935, -0.511) m. X takes 32 bits per point in steps of 0.01 mm, the invalid state 2 bits, the
 intensity 15 bits, running from 0 to 1. The example is from a pre-release writer: its `fileOffset="40"` lies inside the 48-byte header, limit names are spelt `...Mimimum`, and
-its spherical bounds are plainly not radians. Accept such names as aliases.
+its spherical bounds are plainly not radians. Accept the misspelt names as aliases, and do not use bounds of spherical coordinates for anything; compute bounds from the points. The excerpt shows only names and types: with this `fileOffset` its points cannot be reached. For a file that can be followed to its points see section 8.
+
+**Real, from the first byte to a point** (`translationWithoutRotation.e57`, 3 072 bytes): header at 0: `ASTM-E57`, 1, 0, file length 3072, XML at 140 with 2808 bytes, page 1024. The XML gives pose translation 4, 5, 6, no rotation, and `<points type="CompressedVector" fileOffset="48" recordCount="4">` with cartesianX, Y, Z as Float `single`. At 48: `01`, 7 zero bytes, section length 92, first data packet at 80, no index (0). At 80: `01 00 3b 00 03 00 10 00 10 00 10 00`: data packet, flags 0, length 0x3b + 1 = 60, 3 bytestreams of 16 bytes each. X stream from 92: `00 00 00 00  00 00 80 3f  00 00 00 00  00 00 80 3f` = 0, 1, 0, 1; Y stream: 0, 0, 1, 1; Z stream: 0, 0, 0, 0. First point (0, 0, 0) in the scanner frame, (4, 5, 6) in the file frame. 32 + 60 = 92 closes the section, and the XML follows at 140.
 
 ### 5. Lost or ambiguous
 
@@ -684,7 +703,7 @@ its spherical bounds are plainly not radians. Accept such names as aliases.
 - "One unified cloud" exports drop pose and grid. Ask for separate structured setups.
 - Leica offers a "compatibility format" switch that alters what is written, for ReCap; leave it off.
 - libe57.org warns that a Leica sample has camera axes Z forward, Y down instead of the standard's.
-- Files over the page checksum: some writers leave bad CRCs; offer to read on with a warning (`bad-crc.e57` is a test file for this).
+- Page checksums: some writers leave wrong ones; offer to read on with a warning (`bad-crc.e57` is a test file for this).
 
 ### 6. Mapping
 
@@ -934,7 +953,7 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 
 1. **Name, maker, versions.** Leica Geosystems (Hexagon) single-file project with setups, images, control and assets. `.lgs`; newer `.lgsx`. Written by Cyclone REGISTER 360 and PUBLISHER, read by CloudWorx, TruView, Cyclone.
 2. **Status.** Not published. [Leica help on LGS](https://rcdocs.leica-geosystems.com/cyclone-register-360/latest/lgs-files).
-3. **Container.** Binary, **unknown**. A file can carry a password (search result, [Hexagon GeoCloud](https://rcdocs.leica-geosystems.com/en/hexagon-geocloud/latest/supported-file-formats), not opened).
+3. **Container.** Binary, **unknown**. A file can carry a password ([Hexagon GeoCloud](https://rcdocs.leica-geosystems.com/en/hexagon-geocloud/latest/supported-file-formats), read 2026-12-24).
 4. **Record types.** Unknown in layout. Contents as Leica lists them include control files, images, views, slices and metadata.
 5. **Lost on export.** E57 "as separate files" or "Separate Setups" keeps grid and panoramas for tripod setups; the unified export and LAS do not. An LGS used as *input* is exported without its scan grid.
 6. **Mapping.** Through E57 or PTX.
@@ -1115,7 +1134,7 @@ Also GDAL's [`DJI_M3T.JPG`](https://github.com/OSGeo/gdal/tree/master/autotest/g
 **Pix4D CRS in XMP.** Two GDAL samples (`pix4d_xmp_crs_vertcs_ellipsoidal.jpg`, `..._orthometric.jpg`) hold, in `http://pix4d.com/camera/1.0/`, `Camera:HorizCS` = `EPSG:6318` and `Camera:VertCS` = `ellipsoidal` or `EPSG:6360`: the one place where an image states its datum and height type. DJI declares this namespace **without** the last slash; accept both.
 
 - [su-fmi sunflower dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024): DJI Phantom 4 Multispectral images with MRK files, CC-BY-4.0.
-- [orthority tests/data](https://github.com/leftfield-geospatial/orthority/tree/main/tests/data): test images (page loads; single files not checked).
+- [orthority tests/data](https://github.com/leftfield-geospatial/orthority/tree/main/tests/data): test images; one tested above.
 
 ### 9. Sources
 
@@ -1138,13 +1157,13 @@ Columns published by DJI in the [P1 manual](https://dl.djicdn.com/downloads/Zenm
 ### 3. Container
 
 ASCII, one line per photo, no header. **11 tab-separated fields** ([ph4rtk_ppk](https://raw.githubusercontent.com/sbonaime/ph4rtk_ppk/master/rinex_to_ppk.py) splits so); the 10th holds three numbers separated by comma and space. Splitting on any white space gives 13 tokens
-([Propeller's converter](https://raw.githubusercontent.com/PropellerAero/propeller-ppk-spec/master/dji_to_propeller_ppk.py) does that). Values carry a suffix `,N` `,E` `,V` `,Lat` `,Lon` `,Ellh` `,Q`: **use the suffix, not the position**. Datum: that of the RTK service, not stated.
+([Propeller's converter](https://raw.githubusercontent.com/PropellerAero/propeller-ppk-spec/master/dji_to_propeller_ppk.py) does that). Values carry a suffix `,N` `,E` `,V` `,Lat` `,Lon` `,Ellh` `,Q`: **check the suffix**; tokens 1, 2, 3 and 10 to 12 have none and go by position. Trim blanks inside the fields. Negative numbers are written with a minus sign, as in `-10,N`; south and west are negative degrees. GPS week 0 began on 1980-01-06, weeks begin on Sunday at 0 h GPS time. Datum: that of the RTK service, not stated.
 
 ### 4. Record
 
 | Token | Example | Class | Meaning |
 |---|---|---|---|
-| 1 | `10` | meta | photo number in the folder |
+| 1 | `10` | meta | photo number: the digits of the image name (10 = `DJI_0010.JPG`, 29 = `MAX_0029.JPG`). On the Phantom 4 Multispectral the last digit is the sensor: 0 the colour JPEG, 1 to 5 the band TIFFs, each with its own line |
 | 2 | `208621.329853` | raw | exposure time, GPS seconds of week. The FAQ adds "UTC time"; the manual says GPS TOW. **It is GPS time**: photo 10 gives 09:57:01.33, the image's own clock 12:56:42 at UTC+3, 09:56:42 UTC; the difference is the 18 leap seconds and about 1 s of camera clock |
 | 3 | `[2323]` | raw | GPS week |
 | 4 | `39,N` | reduced | offset antenna phase centre to camera, north, **mm** |
@@ -1154,7 +1173,9 @@ ASCII, one line per photo, no header. **11 tab-separated fields** ([ph4rtk_ppk](
 | 8 | `23.53407314,Lon` | coordinate | longitude, degrees |
 | 9 | `717.485,Ellh` | coordinate | ellipsoidal height, m |
 | 10-12 | `1.328788, 0.988809, 2.440440` | meta (quality) | standard deviations north, east, up, m |
-| 13 | `16,Q` | meta | 0 none, 16 single, 34 float, 50 fixed |
+| 13 | `16,Q` | meta | 0 none, 16 single, 34 float, 50 fixed; any other value: keep it, do not count it as fixed |
+
+Tokens 10 to 12 describe the position in tokens 7 to 9 (the XMP of the image repeats both together). The classes raw, reduced, coordinate and meta are defined at the head of this file.
 
 Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024/blob/main/16.07.2024/aerial/100_Timestamp.MRK), CC-BY-4.0. It was flown without RTK (flag 16, sigmas over 1 m).
 
@@ -1162,7 +1183,7 @@ Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi datase
 
 **Documentation error:** the P1 manual names token 7 longitude and token 8 latitude. The labels in the real file and the FAQ show latitude first.
 
-**PPK use.** Interpolate the post-processed antenna trajectory at token 2, then: camera N = N + token4/1000, E = E + token5/1000, height = h - token6/1000. The coordinates in tokens 7 to 9 already include the offset: do not add it to them.
+**PPK use.** The trajectory comes from the user's PPK program (e.g. a RTKLIB `.pos` file, family 2): time, antenna position, height. Bring it to GPS week and seconds (UTC + 18 s since 2017-01-01). Interpolate it at token 2, linearly between the two epochs on either side; with 5 Hz data at 10 m/s they lie 2 m apart; refuse gaps over 1 s. DJI prescribes no method. Then, with antenna latitude φ, longitude λ, ellipsoidal height h, and the offsets in m, n = token4/1000, e = token5/1000, d = token6/1000: camera φ = φ + n/(M + h), λ = λ + e/((ν + h) cos φ) (radians), height = h - d. M and ν are the ellipsoid's radii of curvature in the meridian and prime vertical ([math 01](../math/01-geodesy.md)). The offsets point to true north and east by the manual's wording (north, east): do not add them to grid coordinates without the convergence. The result is in the frame of the PPK base. The coordinates in tokens 7 to 9 already include the offset: do not add it to them.
 
 **Files beside it:**
 
