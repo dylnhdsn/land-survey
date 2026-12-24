@@ -40,9 +40,18 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Grid methods: NADCON, NTv2, PROJ (D.7) | done; window rule of the biquadratic form not confirmed | 1 | 0 |
 | NAD 83(2011) to NATRF2022 (D.8) | done as published (beta) | 1 | 1 |
 | Covariance propagation (D.9) | done | 1 | 0 |
-| **E** Heights and gravity | **not done** | 0 | 0 |
-| **F** Time and Earth orientation | **not done** | 0 | 0 |
-| **G** Units, bearings, norths | **not done** | 0 | 0 |
+| **E** Normal gravity (E.1) | done | 1 | 0 |
+| Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 3 | 0 |
+| $H=h-N$ and error budget (E.4) | done | 1 | 0 |
+| Geoid models (E.5) | partial: EGM2008, xGEOID and BYN formats not read; GEOID18 interpolation not confirmed | 1 | 0 |
+| Vertical datums, VERTCON, IGLD 85, VDatum (E.6) | partial: tidal datums and hydraulic correctors in outline | 1 | 0 |
+| Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
+| **F** Time scales and dates (F.1, F.2) | done; GNSS system constants not confirmed | 1 | 0 |
+| Celestial to terrestrial (F.3) | done (outline, as asked) | 1 | 0 |
+| Tides and loading (F.4), tide systems (F.5) | done (outline) | 2 | 0 |
+| **G** Length units (G.1) | partial: list of states and arpent not confirmed | 2 | 1 |
+| Angles (G.2), directions (G.3) | done | 2 | 0 |
+| Magnetic declination (G.4) | partial: WMM report not read, no published test value | 1 | 0 |
 
 
 ## How to read an entry
@@ -1405,6 +1414,301 @@ The projection matrix follows from the azimuth rule $t=\alpha-\gamma$ of the fro
 
 ---
 
+# E. Heights and gravity
+
+## E.1 Normal gravity on and above the ellipsoid
+
+**Purpose.** Gravity of the reference ellipsoid. Needed for normal and dynamic heights, geoid work and levelling corrections.
+
+**In/out.** $\varphi$ (geodetic, rad), $h$ (m). Out: $\gamma$ (m/s²). 1 mGal = $10^{-5}$ m/s²; 1 gpu = 10 m²/s².
+
+**Constants, GRS 80** [M80]: $GM=3986005\cdot10^8$ m³/s², $\omega=7292115\cdot10^{-11}$ rad/s, $\gamma_e=9.7803267715$, $\gamma_p=9.8321863685$ m/s², $k=0.001931851353$, $m=\omega^2a^2b/GM=0.00344978600308$, $U_0=62636860.850$ m²/s².
+
+**Formulas**
+
+Somigliana, closed [M80]: $\displaystyle\ \gamma_0=\gamma_e\frac{1+k\sin^2\varphi}{\sqrt{1-e^2\sin^2\varphi}},\qquad k=\frac{b\gamma_p}{a\gamma_e}-1$
+
+Series [M80], relative error $10^{-10}$: $\ \gamma_0=\gamma_e(1+0.0052790414\,s+0.0000232718\,s^2+0.0000001262\,s^3+0.0000000007\,s^4)$, $s=\sin^2\varphi$. The short conventional series $9.780327(1+0.0053024\sin^2\varphi-0.0000058\sin^22\varphi)$ is good to 0.1 mGal.
+
+Above the ellipsoid, second order in $h$:
+$$\gamma(\varphi,h)=\gamma_0\Big[1-\frac2a(1+f+m-2f\sin^2\varphi)h+\frac{3h^2}{a^2}\Big]$$
+The linear free-air gradient $-0.3086$ mGal/m is its first term rounded.
+
+Mean normal gravity between the ellipsoid and normal height $H^*$: $\ \bar\gamma=\gamma_0\Big[1-(1+f+m-2f\sin^2\varphi)\dfrac{H^*}a+\dfrac{H^{*2}}{a^2}\Big]$.
+
+**Accuracy and limits.** The height formula was tested here against differentiation of the exact ellipsoidal potential (derived): 0.01 mGal at 1650 m, 0.04 mGal at 8000 m. Use $h$ for gravity disturbances and $H^*$ for anomalies.
+
+**Example** (derived; the constants $k,m,U_0$ recompute to the published digits). $\varphi=40°$: $\gamma_0=9.8016982964$ (series 9.8016982965); at $h=1650$ m $\gamma=9.7966084919$ m/s². $\gamma_0(45°)=9.8061992025$.
+
+**Sources.** [M80]; the second-order height term is the standard expansion (Heiskanen and Moritz), tested as stated.
+
+## E.2 Geopotential numbers and the four kinds of height
+
+**Purpose.** Levelling gives path-dependent sums. The geopotential number removes the path; each height system divides it by a different gravity.
+
+**Definitions** [VER ch. 16]
+$$C=W_0-W_P=\int_{geoid}^Pg\,dn\approx\sum_ig_i\,\delta n_i$$
+$\delta n_i$ = levelled difference of a section, $g_i$ = mean surface gravity of the section.
+
+| Height | Formula | Used by |
+|---|---|---|
+| Orthometric (Helmert) | $H=\dfrac C{\bar g},\ \ \bar g=g+0.0424\,H$ ($C$ in gpu, $g$ in gal, $H$ in **km**) [NAVD] | NAVD 88, NAPGD2022 (with a better $\bar g$) |
+| Normal | $H^*=C/\bar\gamma$ | much of Europe |
+| Dynamic | $H^{dyn}=C/\gamma_{45}$, $\gamma_{45}=9.806199$ m/s² | IGLD 85 |
+| Ellipsoidal | $h=H+N=H^*+\zeta$ | GNSS |
+
+In SI units $\bar g=g+4.24\cdot10^{-7}H$ (m/s², m). This is Poincaré-Prey reduction to mid-depth with density 2670 kg/m³: $-\frac12(\partial\gamma/\partial h+4\pi G\rho)H$.
+
+**Computation.** *Helmert:* iterate $H=C/(g+4.24\cdot10^{-7}H)$ from $H=C/g$; 3 steps. *Normal:* closed series
+$$H^*=\frac C{\gamma_0}\Big[1+(1+f+m-2f\sin^2\varphi)\frac C{a\gamma_0}+\Big(\frac C{a\gamma_0}\Big)^2\Big]$$
+
+**Geoid and quasigeoid:** $\ N-\zeta=H^*-H=\dfrac{\bar g-\bar\gamma}{\bar\gamma}H\approx\dfrac{\Delta g_B}{\bar\gamma}H$ with the Bouguer anomaly $\Delta g_B$; negative in mountains.
+
+**Partials.** $\partial H/\partial C\approx1/\bar g$; $\partial H/\partial g\approx-H/\bar g$: at 1650 m, 1 mGal changes $H$ by 1.7 mm.
+
+**Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530929$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41320$ m by both forms.
+
+**Accuracy and limits.** Helmert heights are off the true orthometric height by the density and terrain error: centimetres in flat land, decimetres in high mountains. Dynamic heights are not lengths. Water does not flow between equal dynamic heights; it may flow between equal orthometric heights.
+
+**Sources.** [VER sec. 16.5], [NAVD] (0.0424 form), [M80].
+
+## E.3 Corrections to levelled height differences
+
+**With gravity.** For a line A to B, $\gamma_r=\gamma_{45}$ as reference value:
+$$H_B-H_A=\sum\delta n+OC,\qquad OC=\sum_i\frac{g_i-\gamma_r}{\gamma_r}\delta n_i+\frac{\bar g_A-\gamma_r}{\gamma_r}H_A-\frac{\bar g_B-\gamma_r}{\gamma_r}H_B$$
+The first term alone is the dynamic correction. It is equivalent, and simpler for software, to accumulate $C_B=C_A+\sum g_i\delta n_i$ and convert with E.2. Adjust geopotential differences, not heights.
+
+**Without gravity** (normal-orthometric, NGVD 29 practice) [HM3 sec. 5.5.2]. $H$ mean height of the section, $\varphi$ mean latitude, $\Delta\varphi$ northward change in radians, $\alpha=0.002644$, $\beta=0.000007$:
+$$OC=-2\alpha H\sin2\varphi\Big[1+\Big(\alpha-\frac{2\beta}\alpha\Big)\cos2\varphi\Big]\Delta\varphi$$
+
+**Example 1** (derived). $H_A=1500$ m, $g_A=9.7965$, $g_B=9.7958$; sections (50 m, 9.7964), (60 m, 9.7961), (40 m, 9.7959). $\bar g_A=9.797136$, $\bar g_B=9.7964996$. Dynamic correction −0.153765 m, $OC=+0.091948$ m, $H_B=1650.09195$ m. Through $C_B=16165.1260$ m²/s²: $H_B=1650.09203$ m; the 0.08 mm difference comes from using the uncorrected $H_B$ in the last term, repeat once.
+
+**Example 2** (derived). $H=1500$ m, $\varphi=40°$, $\Delta\varphi=0.1°$: $OC=-13.627$ mm.
+
+**Care.** The sign: going north at constant levelled height, orthometric height decreases. Rod, temperature, refraction and collimation corrections belong to the levelling reference, not here.
+
+**Sources.** [HM3], [VER].
+
+## E.4 $H=h-N$: use, error budget and relative form
+
+$$H=h-N,\qquad \sigma_H^2=\sigma_h^2+\sigma_N^2,\qquad \Delta H=\Delta h-\Delta N,\quad\sigma_{\Delta H}^2=\sigma_{\Delta h}^2+\sigma_{\Delta N}^2$$
+
+Conditions: $h$ and $N$ on the same ellipsoid, frame, epoch and tide system. GEOID18 only with NAD 83(2011) epoch 2010.0 [G18]; GEOID2022 with the 2022 frames at the date of $N$. The exact relation has the plumb line instead of the normal: the error is $h\,\varepsilon^2/2$, 0.01 mm at 1000 m and 30″.
+
+Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n_i+a_e\,e_i+v_i$; design row $(1,\,n_i,\,e_i)$ with $n,e$ from the centroid. Use three parameters only with at least four well-spread marks.
+
+**Example** (derived). $h=1623.456$, $\sigma_h=0.012$; $N=-16.789$, $\sigma_N=0.0127$ (the GEOID18 fit): $H=1640.245$ m, $\sigma_H=0.0175$ m.
+
+## E.5 Geoid models in use: format, spacing, interpolation, error
+
+| Model | Kind, surface | Grid | Prescribed interpolation | Stated error |
+|---|---|---|---|---|
+| GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.b` (D.7) and ASCII | not found on the pages read; NGS tools use the biquadratic of D.7 | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
+| xGEOID19B [G18] | gravimetric, annual experimental series; basis of GEOID18 | 1′ | | |
+| GEOID2022 [NAPD], beta | gravimetric, $W_0=62636856.00$ m²/s², ITRF2020, GRS 80, tide-free | static 1′ (regions NA, AS, GC), rate 15′ global; GGXF; `.b` also described | text: bicubic 4×4; uncertainty bilinear | grid `geoidHeightUncertainty` ($1\sigma$) |
+| CGG2013a / CGVD2013 [NRC] | gravimetric, same $W_0$ | `.byn` | header of the new BYN files names it | not read |
+| HTv2.0 [NRC] | hybrid to CGVD28, separate files for epochs 1997, 2002, 2010, 2020 | `.byn` | | |
+| EGM2008 | global harmonics to degree 2190, also as grids | | | not read |
+
+**Hybrid or gravimetric.** A gravimetric geoid is an equipotential surface. A hybrid geoid is that surface bent to pass through a levelling datum, errors included: residuals $r=h-H-N_{grav}$ at bench marks are modelled by collocation and added. Heights from a hybrid geoid agree with published bench marks; heights from a gravimetric geoid agree with physics. NAVD 88 itself has a bias and a tilt across the continent of decimetres to more than a metre against a modern geoid.
+
+**Time-dependent geoid of NAPGD2022** [NAPD]. Interpolate both grids at $(\varphi,\lambda)$, then
+$$N(t)=N_{SGEOID}+\dot N_{DGEOID}\,\frac{MJD-58849}{365.25},\qquad \sigma_N^2=\sigma_S^2+\Big(\frac{MJD-58849}{365.25}\sigma_{\dot N}\Big)^2$$
+with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6.978781656; $\dot N=-0.0010$ m/yr gives −6.979 mm.
+
+**Design constants of NAPGD2022** [B2 Table 3]: tide-free; $W_0$ as above; static epoch 2020.00; normal field GRS 80; global model to degree 2190; mean gravity along the plumb line after Flury and Rummel (2009). The blueprint named GeoTIFF as grid format, the beta uses GGXF.
+
+**Interpolation error** (rule of D.7): with 1′ grids below 1 mm in flat terrain, up to about 1 cm in high mountains for the bilinear rule. (Size estimated here, not published.)
+
+## E.6 Vertical datums and their transformations
+
+| Datum | Kind | Relation |
+|---|---|---|
+| NGVD 29 | normal-orthometric, fixed to 26 tide gauges, distorted | $H_{88}=H_{29}+\Delta(\varphi,\lambda)$, VERTCON grid; 3.0 [TR68] biquadratic, in NCAT and VDatum only; 4.0 in the beta. The grid is a function of position only; expect centimetres |
+| NAVD 88 | Helmert orthometric, one fixed mark (Father Point/Rimouski) | $C=H(g+4.24\cdot10^{-7}H)$ |
+| IGLD 85 | dynamic, same adjustment and zero as NAVD 88 [NAVD] | $H^{dyn}=C/9.806199$; water-level work adds a published **hydraulic corrector** per lake station |
+| NAPGD2022 | orthometric from GEOID2022 | $H=h-N(t)$ |
+| Tidal datums (MLLW, MLW, MSL, MHW, MHHW) | local means of 19 years of observations | offsets at the gauge; between gauges VDatum's modelled fields |
+
+**VDatum** chains: ITRF → NAD 83 → NAVD 88 → local mean sea level → tidal datum. Total random error is the root sum of squares of the steps [VDAT]: $\sigma=\sqrt{\sum\sigma_i^2}$; its tables give the values per region. A datum is legal only with its epoch (National Tidal Datum Epoch).
+
+**Example** NAVD 88 to IGLD 85 without the hydraulic corrector (derived): $H=1650.40273$ m, $g=9.7960$: $C=16168.5$, $H^{dyn}=1648.80399$ m.
+
+## E.7 Geoid height from spherical harmonics
+
+**Purpose.** Evaluate a global model (EGM2008, GM2022).
+
+**In/out.** Fully normalised coefficients $\bar C_{nm},\bar S_{nm}$ with their $GM$, $R$ and tide system; point $(\varphi,\lambda,h)$. Out: height anomaly $\zeta$, geoid height $N$.
+
+**Fully normalised Legendre functions**, $t=\sin\varphi'$, $u=\cos\varphi'$ (geocentric latitude, A.3):
+$$\bar P_{00}=1,\quad\bar P_{11}=\sqrt3\,u,\quad\bar P_{mm}=u\sqrt{\frac{2m+1}{2m}}\,\bar P_{m-1,m-1}\ (m\ge2)$$
+$$\bar P_{nm}=a_{nm}\,t\,\bar P_{n-1,m}-b_{nm}\bar P_{n-2,m},\quad a_{nm}=\sqrt{\frac{(2n-1)(2n+1)}{(n-m)(n+m)}},\quad b_{nm}=\sqrt{\frac{(2n+1)(n+m-1)(n-m-1)}{(n-m)(n+m)(2n-3)}}$$
+($b_{nm}=0$ for $n=m+1$.) Derivative: $\ \dfrac{d\bar P_{nm}}{d\varphi'}=\dfrac1u\Big[-n\,t\,\bar P_{nm}+\sqrt{\dfrac{(n^2-m^2)(2n+1)}{2n-1}}\,\bar P_{n-1,m}\Big]$. **Test:** $\sum_{m=0}^n\bar P_{nm}^2=2n+1$.
+
+**Synthesis.** Subtract the normal field: for $n=2,4,6,8$, $\bar C^U_{n0}=-J_n/\sqrt{2n+1}\cdot\dfrac{GM_0}{GM}\Big(\dfrac aR\Big)^n$ and $\Delta\bar C_{n0}=\bar C_{n0}-\bar C^U_{n0}$. Then
+$$T(r,\varphi',\lambda)=\frac{GM}r\sum_{n=2}^{n_{max}}\Big(\frac Rr\Big)^n\sum_{m=0}^n(\Delta\bar C_{nm}\cos m\lambda+\bar S_{nm}\sin m\lambda)\,\bar P_{nm}(t)$$
+$$\zeta=\zeta_0+\frac{T(P)}{\gamma(Q)},\qquad \zeta_0=\frac{GM-GM_0}{r\gamma}-\frac{W_0-U_0}\gamma,\qquad N=\zeta+\frac{\bar g-\bar\gamma}{\bar\gamma}H$$
+$\gamma(Q)$ is normal gravity at $h_P-\zeta$ (one iteration). Evaluating $T$ at the ellipsoid and adding the topographic term $-2\pi G\rho H^2/\gamma$ is the short form; [BAR] shows that the correction reaches metres in the highest mountains.
+
+**Numerical care.** The recursion underflows in double arithmetic for degrees above about 1900 near the poles. Scale $\bar P_{mm}/u^m$ by $10^{-280}$, recurse without $u^m$, and sum over $m$ by Horner's rule in $u$ (Holmes and Featherstone 2002, seen in abstract). Sum from high degrees to low.
+
+**Example** (derived). $\sin\varphi'=\sin40°$: $\bar P_{20}=0.267800147301$ (closed form $\sqrt5(3t^2-1)/2$ agrees), $\bar P_{21}=1.907072013316$, $\bar P_{22}=1.136379961603$, $\bar P_{30}=-0.794308844275$, $\bar P_{33}=0.940266424407$, $\bar P_{40}=-1.282603372540$, $\bar P_{42}=1.862209074468$, $\bar P_{44}=0.763978534041$. Sums of squares 5, 7, 9 for $n=2,3,4$. Zero-degree term with $GM=3986004.415\cdot10^8$, $W_0=62636856.0$, $r=6371008$ m, $\gamma=9.7976$: $\zeta_0=-0.4422$ m.
+
+**Sources.** [BAR]; the recursion is the standard column recursion, tested by the sum rule.
+
+---
+
+# F. Time and Earth orientation
+
+## F.1 Time scales
+
+**Relations** (seconds). $TT=TAI+32.184$. $UTC=TAI-\Delta AT$, $\Delta AT=37$ since 1 January 2017; no leap second at the end of December 2026 [BULC].
+
+| Scale | Relation | Zero of its count |
+|---|---|---|
+| GPS time (also QZSS) | $TAI-19$; $GPST-UTC=\Delta AT-19=18$ | 6 Jan 1980 0h UTC, MJD 44244 |
+| Galileo GST | $TAI-19$ | 22 Aug 1999 0h (GPS week 1024) |
+| BeiDou BDT | $TAI-33$; $GPST-BDT=14$ | 1 Jan 2006 0h UTC, GPS week 1356 |
+| GLONASS | $UTC+3$ h, **with** leap seconds | |
+
+The system offsets are nominal; broadcast messages carry the remaining nanoseconds (GGTO and others). The table of system constants is from general knowledge, see "Not confirmed".
+
+**Care.** Keep all processing in GPST or TAI. During a leap second UTC reads 23:59:60. Never compute an interval by subtracting UTC labels.
+
+## F.2 Calendar, Julian date, GPS week, decimal year
+
+**Formulas** (integer division $\lfloor\cdot\rfloor$) [NAPD]: $\ a=\lfloor(14-M)/12\rfloor$, $y=Y+4800-a$, $m=M+12a-3$,
+$$JDN=D+\lfloor(153m+2)/5\rfloor+365y+\lfloor y/4\rfloor-\lfloor y/100\rfloor+\lfloor y/400\rfloor-32045,\qquad MJD=JDN-2400001$$
+(MJD at 0h; $JD=MJD+2400000.5$.) Back, with $j=MJD+2400001$: $a=j+32044$, $b=\lfloor(4a+3)/146097\rfloor$, $c=a-\lfloor146097b/4\rfloor$, $d=\lfloor(4c+3)/1461\rfloor$, $e=c-\lfloor1461d/4\rfloor$, $m=\lfloor(5e+2)/153\rfloor$; $D=e-\lfloor(153m+2)/5\rfloor+1$, $M=m+3-12\lfloor m/10\rfloor$, $Y=100b+d-4800+\lfloor m/10\rfloor$.
+
+GPS: $n=MJD-44244$, week $w=\lfloor n/7\rfloor$, day of week $n\bmod7$ (0 = Sunday), $TOW=86400(n\bmod7)+$ seconds of day in GPST. The legacy message sends $w\bmod1024$ (rollovers 22 Aug 1999, 7 Apr 2019, next 21 Nov 2038): $w=w_{10}+1024\lfloor(w_{ref}-w_{10}+512)/1024\rfloor$ with an approximate week $w_{ref}$. The modern message has 13 bits.
+
+Decimal year, calendar form: $t=Y+\dfrac{MJD-MJD(Y,1,1)}{365\text{ or }366}$. Julian form, used for NAPGD2022: $t=2020+(MJD-58849)/365.25$. They differ by up to 0.002 yr, 0.05 mm of plate motion: harmless for coordinates, but choose one for comparisons.
+
+**Example** (derived; MJD 58849 for 1 Jan 2020 is published [NAPD]). 24 Dec 2026: $JDN=2461399$, $MJD=61398$, week 2450, day 4 (Thursday), $w_{10}=402$, calendar decimal year 2026.978082, Julian 2026.978782.
+
+## F.3 Celestial to terrestrial frame, in outline
+
+$$\mathbf X_{ITRS}=\mathbf W(t)\,\mathbf R_3(ERA)\,\mathbf Q^T(t)\,\mathbf X_{GCRS}$$
+in the notation in which $\mathbf R_3$ rotates the frame about $z$. $\mathbf Q$: precession-nutation from the pole coordinates $X,Y$ and the locator $s$, IAU 2006/2000A [IERS ch. 5]. $\mathbf W$: polar motion. Earth rotation angle [IERS Eq. 5.14], $T_u=JD(UT1)-2451545.0$:
+$$ERA=2\pi(0.7790572732640+1.00273781191135448\,T_u)$$
+Polar motion, first order: $\mathbf W\approx\begin{bmatrix}1&0&x_p\\0&1&-y_p\\-x_p&y_p&1\end{bmatrix}$ (row form giving ITRS from the intermediate frame).
+
+A surveying library needs this only for inertial orbit integration and for astronomic azimuths. Satellite positions from broadcast or SP3 files are already Earth-fixed; there only the **Earth rotation during signal travel** counts: $\mathbf X'=\mathbf R_3(\omega\tau)\mathbf X$, $\omega=7.2921151467\cdot10^{-5}$ rad/s. Pointers: chapter 5 for the transformation (IAU SOFA/ERFA routines implement it), chapter 8 for subdaily terms, IERS Bulletin A for $x_p,y_p,UT1-UTC$. For the full series read those sources: this outline is not enough to write the routine.
+
+**Example** (derived). 24 Dec 2026 12h UT1, $MJD=61398.5$: $T_u=9854.0$, $ERA=272.684105191°$.
+
+**Care.** Split $T_u$ into day and fraction and drop whole turns before multiplying: double arithmetic otherwise loses 6 digits.
+
+## F.4 Site displacements: solid tide, ocean loading, pole tide
+
+**Solid Earth tide**, degree 2, main term (vertical range up to 0.4 m) [IERS ch. 7]:
+$$\Delta\mathbf r=\sum_{j=Moon,Sun}\frac{GM_jR_e^4}{GM_\oplus R_j^3}\Big\{h_2\hat{\mathbf r}\Big[\tfrac32(\hat{\mathbf R}_j\!\cdot\hat{\mathbf r})^2-\tfrac12\Big]+3l_2(\hat{\mathbf R}_j\!\cdot\hat{\mathbf r})\big[\hat{\mathbf R}_j-(\hat{\mathbf R}_j\!\cdot\hat{\mathbf r})\hat{\mathbf r}\big]\Big\}$$
+$h_2=0.6078-0.0006P_2(\sin\varphi)$, $l_2=0.0847+0.0002P_2(\sin\varphi)$, $P_2(x)=(3x^2-1)/2$. Good to about 1 cm; 1 mm needs the degree 3 and frequency-dependent terms of that chapter.
+
+**Ocean loading:** $\ \Delta c=\sum_{j=1}^{11}f_jA_{cj}\cos(\omega_jt+\chi_j+u_j-\Phi_{cj})$ with amplitudes and phases per station from a loading service, up to 0.1 m on coasts [IERS sec. 7.1.2].
+
+**Pole tide** [IERS Eqs. 7.21 to 7.26], mm, $m_1,m_2$ in arc seconds, colatitude $\theta$:
+$$m_1=x_p-x_s,\ m_2=-(y_p-y_s),\quad x_s=55.0+1.677(t-2000),\ y_s=320.5+3.460(t-2000)\ \text{(mas)}$$
+$$S_r=-33\sin2\theta\,(m_1\cos\lambda+m_2\sin\lambda),\ S_\theta=-9\cos2\theta\,(m_1\cos\lambda+m_2\sin\lambda),\ S_\lambda=9\cos\theta\,(m_1\sin\lambda-m_2\cos\lambda)$$
+(up, **south**, east.) Example (derived): 40°N 105°W, $t=2026.978$, $x_p=0.150''$, $y_p=0.350''$ assumed: $m_1=0.04976''$, $m_2=0.06384''$; $S_r=2.423$, $S_\theta=-0.117$, $S_\lambda=-0.182$ mm.
+
+**When needed.** Relative GNSS below 50 km cancels nearly all of it. PPP needs every term. Corrections are **subtracted** from the instantaneous position to give the regularised one.
+
+## F.5 Tide systems
+
+*Tide-free*: all tidal effects removed, the permanent part too (ITRF coordinates in practice, GEOID18-type NGS products, NAPGD2022). *Zero-tide*: the permanent direct attraction removed, the permanent deformation kept (IAG recommendation for gravity). *Mean-tide*: both kept (the mean sea surface). For the crust, zero and mean are the same [IERS ch. 1].
+
+**Crust** [IERS Eq. 7.14], metres, $P_2=P_2(\sin\varphi)$:
+$$h_{mean}=h_{free}+(-0.1206+0.0001P_2)P_2,\qquad \Delta_{north}=(-0.0252-0.0001P_2)\sin2\varphi$$
+**Geoid**, from the zero-frequency amplitude $H_0=-0.31460$ m of [IERS ch. 7]: $\sqrt{5/4\pi}\,H_0=-0.19844$ m, and with $k\approx0.3$:
+$$N_{mean}=N_{zero}-0.1984P_2,\qquad N_{zero}=N_{free}-0.1984\,k\,P_2,\qquad N_{mean}=N_{free}-0.1984(1+k)P_2$$
+**Heights:** $H=h-N$ needs both in one system; $H_{mean}-H_{free}=\big[-0.1206+0.1984(1+k)\big]P_2=0.137\,P_2$.
+
+| Latitude | $h_{mean}-h_{free}$ | $N_{mean}-N_{zero}$ |
+|---|---|---|
+| 0° | +0.06033 | +0.09922 |
+| 40° | −0.01444 | −0.02377 |
+| 90° | −0.12050 | −0.19844 |
+
+(derived; [IERS] states about −12 cm at the poles and +6 cm at the equator for the first column.) The value of $k$ used by each geoid model is in its header; EGM2008 lists $C_{20}$ in both systems.
+
+---
+
+# G. Units, angles and directions
+
+## G.1 Length
+
+**Definitions.** International foot $=0.3048$ m exactly. US survey foot $=1200/3937$ m $=0.3048006096012192\ldots$ m. Ratio survey/international $=1.000002000004$: 2 ppm, 1.000 ft in 500000 ft.
+
+**Retirement** [NISTF]. The survey foot is deprecated: 31 December 2022 was its last day, except for historic and legacy use. From 1 January 2023 "foot" means 0.3048 m. SPCS 2022 has only the international foot; SPCS 83 and SPCS 27 keep the foot they had.
+
+**Legal foot for SPCS 83.** Set by each state; NGS publishes feet only where the state defined them, otherwise metres [NGSF]. One NGS presentation of 2023 counts 6 jurisdictions with a law for the international foot and 28 for the survey foot (seen in a search extract only). The state list was not read at an official source, see "Not confirmed". **A program must store the foot as a property of the coordinate system and never guess it.**
+
+| Unit | Exact definition | Metres |
+|---|---|---|
+| Rod, pole, perch | 16.5 ft | 5.0292 (int.), 5.02921006 (survey) |
+| Gunter's chain | 66 ft = 100 links = 4 rods | 20.1168, 20.11684023 |
+| Link | 0.66 ft | 0.201168 |
+| Engineer's chain | 100 ft | 30.48 |
+| Furlong; statute mile | 660 ft; 5280 ft = 80 chains | 201.168; 1609.344 |
+| Fathom | 6 ft | 1.8288 |
+| Acre | 10 square chains = 43560 ft² | 4046.8564224 m² (int.), 4046.87261 m² (survey) |
+| Vara, Texas | $33\frac13$ in $=\frac{25}9$ ft [USSC] | 0.846667 |
+| Vara, California (Land Office practice) | 33 in = 2.75 ft [USSC] | 0.8382 |
+| Vara, Mexican standard as measured | 32.9682 in [USSC] | 0.837392 |
+| League (Texas) | 5000 varas; square league 4428.4 acres [USSC] | 4233.33 |
+| League (California) | 5000 varas; 4340.278 acres [USSC] | 4191.0 |
+| Arpent | area; side of the square arpent differs by state | see below |
+
+Arpent: values around 191.8 to 192.5 ft for the side and 0.846 to 0.851 acre for the area are in use in Louisiana and Missouri; only secondary sources were seen. Historic chains and varas varied from their definition: retrace by the ratio record/measured between found marks, not by the table.
+
+Old deeds mean the survey foot; for a line of 1000 ft the difference is 0.6 mm, for a State Plane coordinate it is metres.
+
+**Example 1** (published [USSC], recomputed): $5000\times\frac{25}9$ ft $=13888.889$ ft; squared and divided by 43560: 4428.40 acres. $13750^2/43560=4340.278$ acres.
+**Example 2** (derived): $E=2963503.91$ survey ft $=903277.7984$ m $=2963509.837$ international ft, 5.927 ft more.
+
+**Care.** Convert with $m=ft\cdot1200/3937$ in one operation. Areas use the square of the factor.
+
+## G.2 Angles
+
+$1°=60'=3600''$; circle $=400$ gon; $1$ gon $=0.9°$; 1 mil (NATO) $=360°/6400=0.05625°$ [NISTB]. $\rho''=648000/\pi=206264.806247$.
+DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign from the text, since $-0°30'$ has no signed degree. Decimal to DMS: work in integers of the last printed unit, $n=\operatorname{round}(|x|\cdot3600\cdot10^p)$, then divide; this never prints $60''$. Example (derived): $-0.508333333°\to n=183000$ ($p=2$) $\to-0°30'30.00''$.
+
+## G.3 Bearings, azimuths and the norths
+
+**Bearing to north azimuth:** N β E: $\beta$; S β E: $180°-\beta$; S β W: $180°+\beta$; N β W: $360°-\beta$. **South azimuth** (old NGS practice, before NAD 83): $\alpha_S=\alpha_N\pm180°$. Back azimuth on the grid: $t\pm180°$ exactly; on the ellipsoid the forward azimuths differ from that by the convergence of meridians (B).
+
+**Conversion between the norths**, all clockwise, longitude east positive:
+
+| From | To | Formula |
+|---|---|---|
+| Astronomic azimuth $A$ | geodetic $\alpha$ | $\alpha=A-(\Lambda-\lambda)\sin\varphi-(\xi\sin\alpha-\eta\cos\alpha)\cot z$ (A.7) |
+| Geodetic $\alpha$ | grid $t$ | $t=\alpha-\gamma+(t-T)$ (C.4) |
+| Magnetic $\alpha_M$ | geodetic | $\alpha=\alpha_M+D$, $D$ declination, east positive |
+| Magnetic | grid | $t=\alpha_M+D-\gamma$ ("grid variation" $D-\gamma$) |
+
+**Historic bearings:** a magnetic bearing of year $t_1$ retraced at $t_2$: $\alpha_{M2}=\alpha_{M1}+D(t_1)-D(t_2)$; $D$ before 1900 from the historic model of NOAA, not from the current one.
+
+**Example** (derived). C.1 example 2: $\gamma=0.964312°$; $\alpha=35°$ over 20 km, $t-T=-5.546''$: $t=35-0.964312-0.001541=34.034147°$. With an assumed $D=+7.50°$: $\alpha_M=27.5°$.
+
+## G.4 Magnetic declination from the World Magnetic Model
+
+**Current model:** WMM2025, released 17 December 2024, valid to the end of 2029 [WMM].
+
+**Formulas.** Degree $n_{max}=12$, reference radius $R=6371200$ m, Schmidt semi-normalised functions $\breve P_{nm}=\bar P_{nm}/\sqrt{2n+1}$ (E.7). Coefficients at time $t$: $g_{nm}(t)=g_{nm}+\dot g_{nm}(t-2025.0)$, same for $h$. With geocentric $r,\varphi'$ of the point (A.4):
+$$X'=-\sum_{n=1}^{12}\Big(\frac Rr\Big)^{n+2}\sum_{m=0}^n(g\cos m\lambda+h\sin m\lambda)\frac{d\breve P_{nm}}{d\varphi'}$$
+$$Y'=\frac1{\cos\varphi'}\sum\Big(\frac Rr\Big)^{n+2}\sum m(g\sin m\lambda-h\cos m\lambda)\breve P_{nm},\quad Z'=-\sum(n+1)\Big(\frac Rr\Big)^{n+2}\sum(g\cos m\lambda+h\sin m\lambda)\breve P_{nm}$$
+Rotate to the ellipsoid normal, $\psi=\varphi'-\varphi$: $X=X'\cos\psi-Z'\sin\psi$, $Y=Y'$, $Z=X'\sin\psi+Z'\cos\psi$. $\ D=\operatorname{atan2}(Y,X)$. Annual change: the same sums with $\dot g,\dot h$ give $\dot X,\dot Y$, and $\dot D=(X\dot Y-Y\dot X)/(X^2+Y^2)$.
+
+**Accuracy and limits.** The model carries only the main field. Local anomalies of degrees, daily change and magnetic storms of tenths of a degree remain: declination serves for finding old lines, never for control. Fails near the magnetic poles.
+
+**Example** (derived, dipole only, to test the signs, with rounded example coefficients that are **not** the model's: $g_{10}=-29350$, $g_{11}=-1410$, $h_{11}=4545$ nT, $r=R$, $\varphi=\varphi'=40°$, $\lambda=-105°$): $X=19896.1$, $Y=2538.3$, $Z=43898.6$ nT, $D=7.2704°$. For a full test use the test values that NOAA publishes with the coefficient file.
+
+**Sources.** [WMM] for the model and its dates; formulas are the standard spherical harmonic field equations, see "Not confirmed".
+
+---
+
 # Sources
 
 All links read on 2026-12-24. "PD" = work of the United States government, public domain in the US.
@@ -1443,6 +1747,20 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [NCAT] | NGS beta NCAT, last updated 12 Nov 2026 | https://beta.ngs.noaa.gov/NCAT/ | PD; beta |
 | [NGSB-H] | NGS beta home page | https://beta.ngs.noaa.gov/ | PD; beta |
 | [B3] | *Blueprint for the Modernized NSRS, Part 3*, NOAA TR NOS NGS 67 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0067.pdf | PD |
+| [VER] | M. Vermeer, *Physical Geodesy*, Aalto University (2020) | https://aaltodoc.aalto.fi/handle/123456789/45176 | CC BY-SA 4.0 according to the publisher; confirm |
+| [NAVD] | D. Zilkoski, J. Richards, G. Young, *Results of the General Adjustment of the North American Vertical Datum of 1988* (1992) | https://geodesy.noaa.gov/PUBS_LIB/NAVD88/navd88report.htm | PD |
+| [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
+| [G18] | NGS, *GEOID18 technical details* | https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml | PD |
+| [B2] | *Blueprint for the Modernized NSRS, Part 2*, NOAA TR NOS NGS 64, Table 3 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0064.pdf | PD |
+| [VDAT] | NOAA, *Estimation of Vertical Uncertainties in VDatum* | https://vdatum.noaa.gov/docs/est_uncertainties.html | PD |
+| [BAR] | F. Barthelmes, *Definition of Functionals of the Geopotential and Their Calculation from Spherical Harmonic Models*, GFZ STR09/02, rev. Jan 2013 | https://icgem.gfz.de/docs/str-0902-revised.pdf | free to read |
+| [IERS] | *IERS Conventions (2010)*, TN 36, updated chapters 1, 5, 6, 7 | https://iers-conventions.obspm.fr/ (read through web.archive.org) | free to use with citation |
+| [BULC] | IERS Bulletin C, latest | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
+| [NISTF] | NIST, *U.S. Survey Foot* | https://www.nist.gov/pml/us-surveyfoot | PD |
+| [NISTB] | NIST SP 811, Appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | PD |
+| [NGSF] | NGS policy on NAD 83 plane coordinates in feet | https://www.ngs.noaa.gov/INFO/Policy/NAD83FEETPOLICY2.html | PD |
+| [USSC] | *United States v. Perot*, 98 U.S. 428 (1878) | https://www.law.cornell.edu/supremecourt/text/98/428 | PD |
+| [WMM] | NCEI/BGS, *World Magnetic Model* page | https://www.ncei.noaa.gov/products/world-magnetic-model | PD |
 | [ERFA] | ERFA `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006) | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c | BSD-3-Clause; witness for the formula only |
 
 # Not confirmed
@@ -1458,3 +1776,6 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** TRANS4D papers; the file form of IFDM2022.
 - **D.7** The rule by which NGS software picks the 3×3 window; the size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT); which of the two cubic forms NGS uses.
+- **E.5** EGM2008 grid formats and error, xGEOID pages, the BYN format, the interpolation NGS prescribes for GEOID18. **E.6** Hydraulic correctors, tidal datum computation.
+- **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
+- **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
