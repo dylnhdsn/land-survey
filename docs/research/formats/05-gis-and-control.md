@@ -465,13 +465,25 @@ Constructed example, from the blank form's own layout:
 
 ## GeodesyML
 
-**Verdict:** partly specified
+**Verdict:** partly specified (site log part laid out here and tested; measurement part by element names)
 
-A GML (XML) application schema of Geoscience Australia and partners for geodetic data; in practice an XML form of the site log. The IGS guidelines accept site metadata "in an IGS site log (ASCII) or GeodesyML"
-([IGS guidelines](https://international-gnss-service.github.io/IGS_CORS_Guidelines/en/data/metadata), dated 2026-06-15). The [project page](https://github.com/GeoscienceAustralia/egeodesy) says it holds XSD files, third-party schemas and
-Schematron rules, and names Java bindings and web services. `geodesyml.org` did not resolve and the schema files could not be opened at the addresses tried. **Unknown here:** element names, version, licence.
-**Container:** XML; CRS and units by GML attributes **[unverified]**. **Classes:** meta, with approximate coordinates. **Lost:** nothing against the site log is known. **Mapping:** as the site log. **Readers:** GeodesyML-Java-Bindings (named on the project page, licence not checked).
-**Samples:** none found. To finish: read the XSD in the GeodesyML repository. Read 2026-12-24.
+**1. Name.** XML exchange format for geodetic data of the Australian and New Zealand survey committee (ICSM), led by Geoscience Australia; schema versions 0.4, 0.5 and 0.6. In practice it is the XML form of the site log; the IGS accepts site metadata "in an IGS site log (ASCII) or GeodesyML" ([guidelines](https://international-gnss-service.github.io/IGS_CORS_Guidelines/en/data/metadata)).
+**2. Status.** Public: XSD files, code lists and examples in the [IGS copy](https://github.com/International-GNSS-Service/GeodesyML). Its README names no licence.
+**3. Container.** UTF-8 XML on GML 3.2; root `geo:GeodesyML`, namespace `urn:xml-gov-au:icsm:egeodesy:0.5` (the number is the version: match without it). Objects stand beside one another under the root and point to each other by `xlink:href="#id"`. The CRS is an attribute, `srsName="EPSG:7789"` (Cartesian) or `EPSG:7912` (latitude, longitude, height). Metres, degrees; dates `YYYY-MM-DDZ` or with time.
+
+**4. Elements** (from the 0.5 schemas; `siteLog.xsd` has the same names in 0.6; `?` optional, `*` repeated).
+
+| Object | Children in order | Class |
+|---|---|---|
+| `siteLog` | formInformation, siteIdentification, siteLocation, gnssReceiver?*, gnssAntenna?*, surveyedLocalTie?*, frequencyStandard?*, collocationInformation?*, humiditySensor?*, pressureSensor?*, temperatureSensor?*, waterVaporSensor?*, otherInstrumentation?*, radioInterference?*, multipathSource?*, signalObstruction?*, localEpisodicEffect?*, siteOwner?, siteContact?*, siteMetadataCustodian, siteDataCenter?*, siteDataSource?, moreInformation?, dataStream? : the sections of the IGS log, below | meta |
+| `gnssAntenna` | manufacturerSerialNumber, igsModelCode, antennaReferencePoint, marker-arpUpEcc., marker-arpNorthEcc., marker-arpEastEcc. (**the full stop belongs to the name**), alignmentFromTrueNorth, antennaRadomeType, radomeSerialNumber, antennaCableType, antennaCableLength, dateInstalled, dateRemoved (as in the sample) | meta; eccentricities reduced |
+| `approximatePositionITRF` | cartesianPosition, geodeticPosition, each a `gml:Point` with `gml:pos` | coordinate |
+| Measurements | `HorizontalAngle` (base, angle), `DirectionSet` (direction*, directionPairQuality), `GNSSBaselineCluster` (Baseline*, baselinePairQuality), `GNSSPointCluster`; a line has atSetup, toSetup, atNode, atHeight, toNode, toHeight, value, quality; covariance between lines and between points | **raw or reduced**: the schema can carry observations with full covariance. No file with them was found |
+
+**Real** (`MOBS.xml`, Melbourne): `<gml:pos srsName="EPSG:7912">-37.82941634 144.9753351 40.674</gml:pos>`: latitude, longitude, ellipsoidal height. Antenna `<geo:igsModelCode codeSpace="urn:igs-org:gnss-antenna-model-code" ... codeListValue="ASH701945C_M">ASH701945C_M</geo:igsModelCode>`, `<geo:marker-arpUpEcc.>0.0</...>`, `<geo:dateInstalled>2002-10-21Z</geo:dateInstalled> <geo:dateRemoved/>`: still in place, because the end date is empty.
+
+**5. Ambiguous.** The schema makes most elements optional, so an empty element and a missing one both mean "unknown". **6. Mapping.** Metadata (equipment history), control coordinate (approximate only); the measurement objects would map to direction set and GNSS vector.
+**7. Readers.** [GeodesyML-Java-Bindings](https://github.com/GeoscienceAustralia/GeodesyML-Java-Bindings) (Java, BSD-style licence of Geoscience Australia, quiet). **8. Tested.** [`MOBS.xml`](https://github.com/GeoscienceAustralia/GeodesyML-Java-Bindings/tree/master/src/test/resources) (55 820 bytes, SHA-256 `9b8a4ba376dae02b`; same licence): well-formed, elements as above. Not covered here: the content of the remaining sections element by element; take them from the XSD. **9.** Read 2026-12-24.
 
 ## NCAT, VDatum and HTDP inputs and outputs
 
