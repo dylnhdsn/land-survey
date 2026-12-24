@@ -1,0 +1,18 @@
+[package]
+name = "landsurvey-adjust"
+description = "Least squares adjustment, statistics, error propagation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+landsurvey-core.workspace = true
+
+[dev-dependencies]
+faer.workspace = true
+landsurvey-testkit.workspace = true

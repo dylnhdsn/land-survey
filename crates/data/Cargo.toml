@@ -1,0 +1,17 @@
+[package]
+name = "landsurvey-data"
+description = "The data layer: measurements, control, adjustments, parcels and drawings of a project"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+landsurvey-core.workspace = true
+
+[dev-dependencies]
+landsurvey-testkit.workspace = true
