@@ -34,8 +34,13 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.13 | Covariance of tie points | done | 1 | – |
 | B.14 | Number and place of control points | partial: study thresholds not readable | 2 | 1 |
 | B.15 | Accuracy assessment with check points | done | 2 | 1 |
+| C.1 | Semi-global matching, in outline | done; recursion derived, 2008 paper not opened | 1 | – |
+| C.2 | Epipolar rectification, disparity to depth | done | 1 | – |
+| C.3 | Orthorectification | done | 1 | – |
+| C.4 | Surface model and terrain model | done | 1 | – |
+| C.5 | Error propagation to a 3D point | done | 1 | – |
 
-Groups C to F: not written yet.
+Groups D to F: not written yet.
 
 ## 0. How to read this document
 
@@ -104,6 +109,7 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [TRI] | B. Triggs, P. McLauchlan, R. Hartley, A. Fitzgibbon, *Bundle adjustment: a modern synthesis*, 2000. [Record](https://inria.hal.science/inria-00548290v1); read in the [copy at Johns Hopkins](https://www.cs.jhu.edu/~misha/ReadingSeminar/Papers/Triggs00.pdf) | copyright kept; open deposit at HAL |
 | [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
 | [SAN] | E. Sanz-Ablanedo and others, *Accuracy of UAV and SfM photogrammetry survey as a function of the number and location of ground control points used*, Remote Sensing 10(10), 2018, 1606. [Abstract](https://doaj.org/article/cd53e85a2e5c478784ad7a4489f44d0d) | open access; only the abstract was readable |
+| [SGM] | H. Hirschmüller, *Semi-Global Matching – Motivation, Developments and Applications*, Photogrammetric Week 2011, 173–184. [PDF](https://elib.dlr.de/73119/1/180Hirschmueller.pdf) | author's institute, copyright kept |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -1009,5 +1015,136 @@ Blunder in [ASPRS] addendum III: a difference above three times the required RMS
 **Example (derived).** $n=30$, RMSE 30 mm: 95 % limits of $\sigma$: $30\sqrt{30/46.979}=23.97$ mm and $30\sqrt{30/16.791}=40.10$ mm. Area 2500 km²: 50 points, as in the table.
 
 **Sources.** [ASPRS] 7.12, 7.16, C.3, C.7, addendum III; confidence limits: `03-adjustment.md` A.3, F.1.
+
+---
+
+# C. Dense products
+
+## C.1 Dense matching: semi-global matching, in outline
+
+**Purpose.** A depth for nearly every pixel of an oriented image pair; the source of point clouds and surface models from images.
+
+**Inputs and outputs.** Two rectified images (C.2), range of disparities $0\dots D-1$ (pixels), penalties. Out: disparity $d(\mathbf p)$ with fraction, or "no value".
+
+**Symbols.** $C(\mathbf p,d)$ matching cost; $L_{\mathbf r}$ cost along path direction $\mathbf r$; $P_1<P_2$ penalties; $[\cdot]$ 1 if true, else 0.
+
+**Formulas.** *Cost by census.* For each pixel a bit string over a window (for example 9 × 7): bit 1 where the neighbour is darker than the centre. $C(\mathbf p,d)$ is the number of different bits (Hamming distance) between pixel $\mathbf p$ of image 1 and pixel $\mathbf p-(d,0)$ of image 2.
+*Energy to be made small*:
+$$E(D)=\sum_{\mathbf p}\Big(C(\mathbf p,D_p)+\sum_{q\in N_p}P_1[|D_p-D_q|=1]+\sum_{q\in N_p}P_2[|D_p-D_q|>1]\Big)$$
+*Paths*, from the image edge inwards, for 8 (or 16) directions $\mathbf r$, $L=C$ at the edge:
+$$L_{\mathbf r}(\mathbf p,d)=C(\mathbf p,d)+\min\Big(L_{\mathbf r}(\mathbf p{-}\mathbf r,d),\ L_{\mathbf r}(\mathbf p{-}\mathbf r,d\pm1)+P_1,\ \min_iL_{\mathbf r}(\mathbf p{-}\mathbf r,i)+P_2\Big)-\min_kL_{\mathbf r}(\mathbf p{-}\mathbf r,k)$$
+$S(\mathbf p,d)=\sum_{\mathbf r}L_{\mathbf r}(\mathbf p,d)$; $d^*=\arg\min_dS$. Fraction by a parabola:
+$$d=d^*+\frac{S(d^*-1)-S(d^*+1)}{2\big(S(d^*-1)-2S(d^*)+S(d^*+1)\big)}$$
+*Consistency*: match again with image 2 as reference; keep $\mathbf p$ only when both disparities agree within 1.
+
+**Constants.** $P_1,P_2$ depend on the cost and are tuned; $P_2$ is often lowered at strong image edges.
+
+**Accuracy and limits.** Working value 0.2 to 1 pixel on textured surfaces (from no source read, see "Not confirmed"). Fails on water, glass, uniform paint; edges of roofs and kerbs are rounded; vegetation is random. Census keeps working under local changes of brightness.
+
+**Numerical care.** The last term keeps $L$ below $C_{\max}+P_2$, so 16-bit integers are enough. The parabola pulls fractions towards whole pixels.
+
+**Example (derived).** One row, 3 pixels, 4 disparities, $C=(5,2,6,9),(4,6,1,7),(8,3,5,2)$, $P_1=1$, $P_2=4$, paths from the left and from the right.
+Left: (5,2,6,9), (5,6,2,11), (11,4,5,3). Right: (9,3,6,10), (6,7,2,7), (8,3,5,2). Sum: (14,5,12,19), (11,13,4,18), (19,7,10,5). Disparities 1, 2, 3; with fraction 1.0625, 1.8913, 3 (at the edge, no fraction).
+**Second route.** By hand, left path, pixel 2, $d=0$: $4+\min(5,\,2+1,\,2+4)-2=5$.
+
+**Sources.** Energy, census, paths, consistency test: [SGM] equation 2 and pp. 175–176. The recursion is not printed there; it is the dynamic programming solution of that energy along one line (H. Hirschmüller, IEEE PAMI 30(2), 2008, not opened). Parabola: derivation.
+
+## C.2 Epipolar rectification, disparity to depth
+
+**Purpose.** Turns both images so that matches lie in the same row.
+
+**Inputs and outputs.** Two poses, $c$; out a common rotation $R_n$, homographies, and 3D points from disparity.
+
+**Symbols.** $\mathbf b=\mathbf X_{02}-\mathbf X_{01}$, $B=|\mathbf b|$; index $n$: rectified image; $c_n$ its principal distance.
+
+**Formulas.** Columns of $R_n$: $\mathbf n_1=\mathbf b/B$; $\mathbf n_2=\mathbf z_m\times\mathbf n_1/|\cdot|$ with $\mathbf z_m$ the mean of the third columns of $R_1,R_2$; $\mathbf n_3=\mathbf n_1\times\mathbf n_2$.
+Rectified direction to original image $i$: $\mathbf w=R_i^TR_n(x_n,y_n,-c_n)^T$, $x=-c\,w_1/w_3$, $y=-c\,w_2/w_3$, then distortion (A.8), pixel (A.7), interpolation (C.3).
+Disparity $d=x_{n1}-x_{n2}>0$; in the rectified frame of image 1
+$$X_n=\frac{B\,x_{n1}}d,\quad Y_n=\frac{B\,y_n}d,\quad Z_n=-\frac{c_nB}d,\qquad\mathbf X=\mathbf X_{01}+R_n(X_n,Y_n,Z_n)^T$$
+
+**Constants.** None.
+
+**Accuracy and limits.** Fails when the base points into the image (epipole inside the picture). An orientation error shows as row difference: the RMS of $y_{n1}-y_{n2}$ of tie points must be below about half a pixel.
+
+**Numerical care.** Interpolate each image once only: put rectification and distortion into one mapping.
+
+**Example (derived).** $B=49.14$ m, $c_n=7954.5455$ pixels, $x_{n1}=1000$, $y_n=500$, $d=3276$: $(X_n,Y_n,Z_n)=(15.000,\,7.500,\,-119.318182)$ m.
+**Second route.** $1000\cdot119.318182/7954.5455=15.000$.
+
+**Sources.** Derivation from A.6; normal case A.12.
+
+## C.3 Orthorectification
+
+**Purpose.** An image with map geometry.
+
+**Inputs and outputs.** Image, pose, interior orientation, height model $Z(X,Y)$, cell size. Out: raster in the grid of the object frame.
+
+**Symbols.** $f_c,f_r$ fractions of column and row; $g_{ij}$ pixel values.
+
+**Formulas.** For each cell centre $(X,Y)$: height $Z$ from the model; A.6 with distortion to $(x,y)$; A.7 to $(C,W)$; value there. Bilinear, in the corner convention: $C'=C-\frac12$, $W'=W-\frac12$, $i=\lfloor W'\rfloor$, $j=\lfloor C'\rfloor$, $f_c=C'-j$, $f_r=W'-i$,
+$$g=(1-f_r)\big((1-f_c)g_{i,j}+f_cg_{i,j+1}\big)+f_r\big((1-f_c)g_{i+1,j}+f_cg_{i+1,j+1}\big)$$
+*True orthophoto*: with a surface model, a cell is visible only if no surface point on the ray from $\mathbf X_0$ to the cell is higher than the ray. Test by steps along the ray, or keep for each image pixel the smallest distance and refuse cells farther away by more than a tolerance.
+*Mosaic*: for each cell the image with the smallest ray angle $\tau$, seams along lines of low contrast, not across buildings.
+Error of position:
+$$\sigma_{XY}^2=\Big(\frac Hc\sigma_x\Big)^2+(\tan\tau\,\sigma_Z)^2+\sigma_{\text{orientation}}^2$$
+
+**Constants.** None.
+
+**Accuracy and limits.** The height model decides far from the nadir. With a terrain model, roofs and bridges lean (A.13).
+
+**Numerical care.** Cell not smaller than the GSD. The world file names the **centre** of the first cell, GeoTIFF usually its corner: half a cell (`docs/research/formats/04-point-clouds-and-imagery.md`).
+
+**Example (derived).** Cell (1080,2050), $Z=110$, pose of A.6: pixel $C=5046.389793$, $W=2881.351357$ (A.7); $j=5045$, $i=2880$, $f_c=0.889793$, $f_r=0.851357$; values 100, 110 / 120, 140: $g=133.5004$. Height wrong by 0.5 m: $\tan\tau=\sqrt{80^2+50^2}/510=0.184981$, shift 0.0925 m.
+**Second route.** The ray from $\mathbf X_0$ to $(1080,2050,110.5)$ cut with $Z=110$ gives a point 0.09258 m away from $(1080,2050)$. The small difference to 0.0925 is of second order: the denominator is 509.5 m instead of 510 m.
+
+**Sources.** Derivation from A.6; [ASPRS] section 7.3 for the accuracy classes of orthophotos.
+
+## C.4 Digital surface model and terrain model
+
+**Purpose.** Names and makes the two height products from a cloud.
+
+**Inputs and outputs.** Points; cell $\Delta$; out raster of heights, or a triangulated surface (E).
+
+**Symbols.** DSM: top of everything. DTM (bare earth): ground without buildings and plants.
+
+**Formulas.** *DSM*: per cell the highest, or a high percentile (for example 95 %), of the last cleaned points; empty cells by interpolation (E). *DTM*: classify ground (D), then triangulate the ground points (E). Normalised heights: $\mathrm{nDSM}=\mathrm{DSM}-\mathrm{DTM}$.
+Points per cell $n=\rho\Delta^2$ at density $\rho$; share of empty cells for points placed at random $e^{-n}$. For less than 5 % empty cells $n\ge3$: $\Delta\ge\sqrt{3/\rho}$.
+Mean of a cell: $\sigma^2\approx\sigma_z^2/n+\frac{\Delta^2}{12}(\tan^2\alpha_X+\tan^2\alpha_Y)/n+\sigma_{\text{common}}^2$, slopes $\alpha$; $\Delta^2/12$ is the variance of a uniform position in the cell.
+
+**Constants.** $\frac1{12}$.
+
+**Accuracy and limits.** Images see the ground only where at least two rays reach it: under plants no DTM from photogrammetry. The highest value of $n$ noisy points is too high by about $\sigma_z\cdot1.16$ for $n=5$: for hard ground use the median or mean.
+
+**Numerical care.** State the cell reference (centre or corner) and the value for "no data".
+
+**Example (derived).** $\rho=25$ points/m²: $\Delta=0.5$ m, $n=6.25$, empty $0.19\,\%$. $\sigma_z=20$ mm, slope 10 % in $X$: $\sqrt{(400+20833\cdot0.01)/6.25}=9.87$ mm.
+**Second route.** $\Delta^2/12=0.0208333$ m² $=20833$ mm²; $608.33/6.25=97.33$; root 9.87.
+
+**Sources.** Derivation. Expected maximum of 5 normal values, 1.163: checked by simulation with $10^7$ random numbers.
+
+## C.5 Error propagation from image measurement to a 3D point
+
+**Purpose.** Covariance for each point of a dense cloud, as needed by surfaces and volumes.
+
+**Inputs and outputs.** $\sigma_{x},\sigma_y$ of the reference pixel, $\sigma_d$ of the disparity, geometry of C.2, pose covariance. Out: $\Sigma_{\mathbf X}$.
+
+**Symbols.** 0.1, C.2.
+
+**Formulas.**
+$$J_n=\frac{\partial(X_n,Y_n,Z_n)}{\partial(x,y,d)}=\frac Bd\begin{bmatrix}1&0&-x/d\\0&1&-y/d\\0&0&c_n/d\end{bmatrix},\qquad\Sigma_n=J_n\operatorname{diag}(\sigma_x^2,\sigma_y^2,\sigma_d^2)J_n^T$$
+$$\Sigma_{\mathbf X}=R_n\Sigma_nR_n^T+\Sigma_{\text{pose}},\qquad\Sigma_{\text{pose}}=K_jS^{-1}K_j^T\hat\sigma_0^2\ \text{(B.13), taken from the nearest tie points}$$
+$\sigma_{Z_n}=Z_n^2\sigma_d/(c_nB)$, the normal case of A.12. Several pairs: $\Sigma_n^{-1}$ add up as far as the pairs are independent; pairs that share an image are not. Rigorous: B.3 with all rays.
+Splitting for later use: **random** part $\Sigma_n$ (averages out) and **common** part $\Sigma_{\text{pose}}$ (does not, equal for neighbouring points).
+
+**Constants.** None.
+
+**Accuracy and limits.** The depth error grows with the square of the distance. Smoothing in the matching correlates neighbours over several pixels: averaging $n$ points gives less than $1/\sqrt n$.
+
+**Numerical care.** Work in the rectified frame, turn at the end.
+
+**Example (derived).** C.2 with $\sigma_x=\sigma_y=0.1$, $\sigma_d=0.3$ pixel: $\sigma_{X_n}=2.034$, $\sigma_{Y_n}=1.650$, $\sigma_{Z_n}=10.927$ mm; correlation of $X_n$ and $Z_n$ $-0.675$.
+**Second route.** $119.318^2\cdot0.3/(7954.5\cdot49.14)=10.93$ mm.
+
+**Sources.** Derivation (`03-adjustment.md` A.4).
 
 ---
