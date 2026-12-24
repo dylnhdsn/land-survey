@@ -220,6 +220,8 @@ named! {
         BlankSystemLetter = "blank-system-letter", "The system of the version line was used.";
         /// The label column of a clock file does not fit its version.
         ClockLayoutByLabel = "clock-layout-by-label", "The columns were taken from the place of the labels.";
+        /// The system field of a clock file holds the letters of several systems instead of M.
+        SeveralSystemLetters = "several-system-letters", "Read as a mixed file.";
     }
 }
 

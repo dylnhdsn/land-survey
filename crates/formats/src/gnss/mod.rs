@@ -15,7 +15,9 @@
 //!   whose data have no meaning without the missing part is refused with an [`Error`].
 //! - A known fault of a writing program is read, and becomes a repair in the report.
 
+mod antex;
 mod base;
+mod clock;
 mod codes;
 mod container;
 mod crinex;
@@ -24,11 +26,14 @@ mod identify;
 mod messages;
 mod navigation;
 mod observation;
+mod sp3;
 
+pub use antex::{Antenna, AntennaFile, AntennaFrequency, AntennaKind, Calibration, Pattern, PcvType, read_antennas};
 pub use base::{
     Basis, Concluded, Error, Found, Packing, Place, ProblemKind, ReadOptions, Remark, RepairKind, Report,
     Result, SatelliteId, SourceFile, Stamp, System, WarningKind,
 };
+pub use clock::{ClockFile, ClockHeader, ClockKind, ClockRecord, ClockReference, ClockStation, read_clocks};
 pub use codes::{ObservationCode, Quantity, carrier_frequency_hz};
 pub use container::UNPACKED_LIMIT;
 pub use crinex::expand as expand_crinex;
@@ -47,3 +52,4 @@ pub use observation::{
     Event, EventKind, LockIndicator, Observation, ObservationEpoch, ObservationFile, ObservationRecord,
     SatelliteObservations, read_observations,
 };
+pub use sp3::{OrbitEpoch, OrbitFile, OrbitHeader, OrbitSatellite, OrbitSigmas, OrbitState, read_orbits};

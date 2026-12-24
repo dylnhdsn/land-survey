@@ -15,8 +15,8 @@ pub fn sha256(data: &[u8]) -> String {
         while high - low > 1 {
             let middle = u128::midpoint(low, high);
             let fits = if cube {
-                // (middle/2^32)^3 <= prime; compared in two steps to stay within 128 bits.
-                middle * middle / (1 << 32) * middle <= u128::from(prime) << 64
+                // Exact: the product stays below 2^111. Rounding here gives wrong constants.
+                middle * middle * middle <= u128::from(prime) << 96
             } else {
                 middle * middle <= u128::from(prime) << 64
             };
@@ -53,6 +53,12 @@ pub fn sha256(data: &[u8]) -> String {
         h.iter_mut().zip(v).for_each(|(h, v)| *h = h.wrapping_add(v));
     }
     h.iter().map(|word| format!("{word:08x}")).collect()
+}
+
+/// The example of FIPS 180-4 for the text "abc".
+#[test]
+fn sha256_of_the_standard() {
+    assert_eq!(sha256(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 }
 
 fn folder() -> PathBuf {
