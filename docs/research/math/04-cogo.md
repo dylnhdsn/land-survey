@@ -36,7 +36,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | D.1 | Closure of lines and curves | done | 1 | – |
 | D.2 | Area: shoelace, segments, DMD, units | done | 3 | 2 |
 | D.3 | Grid, ground and ellipsoid area | done | 2 | 1 |
-| D.4 | Centroid and perimeter | done; no second route | 1 | – |
+| D.4 | Centroid and perimeter | done | 1 | – |
 | D.5 | Cutting off an area by a straight line | done | 4 | 2 |
 | D.6 | Sliding line with a curved side | done | 1 | – |
 | D.7 | Single proportion; excess and deficiency in a block | done | 1 | – |
@@ -72,8 +72,15 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | G.7 | Contour lines | done | 1 | – |
 | G.8 | Volumes | done | 2 | – |
 | G.9 | Stake-out and tolerance check | done | 1 | – |
+| H.1 | LandXML points, directions, units | done | 1 | 1 |
+| H.2 | LandXML line, curve, spiral | done | 2 | 1 |
+| H.3 | LandXML alignments | done | 1 | – |
+| H.4 | LandXML parcels, observations | done | 1 | – |
+| H.5 | LandXML surfaces | done | 1 | – |
+| H.6 | DXF line, arc, bulge | done | 1 | – |
+| H.7 | DXF ellipse, object coordinates | done | 1 | – |
 
-66 entries, 90 worked examples, 30 of them published.
+73 entries, 98 worked examples, 32 of them published.
 
 ## 0. How to read this document
 
@@ -136,6 +143,8 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [BRN] | Brown County, Wisconsin, *Plat Review Form*, 2023. [PDF](https://www.browncountywi.gov/i/f/files/Planning-and-Land-Services/Property%20Listing/PLAT_Review_Form_2023.pdf) | public record |
 | [ADA] | Ada County, Idaho, *Plat Review Guide*, 4 March 2020. [PDF](https://adacounty.id.gov/developmentservices/wp-content/uploads/sites/37/Plat_Review_Guide_20200304.pdf) | public record |
 | [WIS] | Wisconsin Department of Administration, *Platting Manual, Mapping Requirements*. [PDF](https://doa.wi.gov/DIR/_WI_Platting_Manual-Mapping_Requirements.pdf) | public record |
+| [LX] | LandXML-1.2 schema, 2008. [XSD](http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd); tables in `docs/research/formats/03-exchange-and-cad.md`; sense of `rot`, `INF`, station equations and angle defaults checked in the schema | free to read and use |
+| [DXF] | Autodesk, *DXF Reference*, 2014. [PDF](https://images.autodesk.com/adsk/files/autocad_2014_pdf_dxf_reference_enu.pdf); tables in the same document; bulge, ellipse parameters and arbitrary axis rule checked in the PDF | free to read, copyright kept |
 
 "Elementary geometry" as a source means: the formula follows from the definition in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -520,7 +529,7 @@ Two solutions exist for: $R,C$ when $C<2R$ (minor and major arc); $L,M$ when $\f
 
 **Constants.** The bounds above (derived).
 
-**Accuracy and limits.** Conditions: $C<L$, $2T>L$, $C<2T$, $M<X_e$, $C\le2R$, $M\le2R$; for $T,X_e$: $X_e<T$. If one is broken, the data are wrong. Small arcs from $L,C$ are hopeless: $1-C/L\approx\Delta^2/24$, so with $\Delta=16.5°$ and both rounded to 0.01 ft, $\Delta$ is uncertain by about 0.03 rad. Prefer pairs with $R$ or $\Delta$.
+**Accuracy and limits.** Conditions: $C<L$, $2T>L$, $C<2T$, $M<X_e$, $C\le2R$, $M\le2R$; for $T,X_e$: $X_e<T$. If one is broken, the data are wrong. Flat arcs from $L,C$ are weak: $1-C/L\approx\Delta^2/24$, so $d\Delta\approx\frac{12}\Delta\,d(C/L)$. In example 2 of B.1, with $L$ and $C$ rounded to 0.01 ft, $\Delta$ is uncertain by 0.0013 rad (4.5′) and $R$ by 5 ft; at $\Delta=2°$ the pair is useless. Prefer pairs with $R$ or $\Delta$.
 
 **Numerical care.** Use the half-angle forms given; $\arccos$ near 1 loses half the digits.
 
@@ -957,7 +966,7 @@ Area from unbalanced courses depends on the start point: balance first or comput
 
 **Formulas.**
 $$S_{ground}=\frac{S_{grid}}{CF^2},\qquad S_{ell}=\frac{S_{grid}}{k^2},\qquad S_{ground}=\frac{S_{ell}}{k_h^2}\approx S_{ell}\Big(1+\frac{2h}{\bar R}\Big)$$
-Large parcel: mean of $1/CF^2$ over the figure, by triangles or $\frac16(\ldots+4\,\text{middle}+\ldots)$. Exact ellipsoidal area of a geodesic polygon: `01-geodesy.md` B.4.
+Large parcel: mean of $1/CF^2$ over the figure, by triangles, each with the factor at its centroid. Exact ellipsoidal area of a geodesic polygon: `01-geodesy.md` B.4.
 
 **Constants.** $2/\bar R=0.314$ ppm per metre, 0.0957 ppm per foot of height.
 
@@ -967,6 +976,7 @@ Large parcel: mean of $1/CF^2$ over the figure, by triangles or $\frac16(\ldots+
 
 **Example (published, [BLM] 2-24, p. 32).** Section at 44°25′ N, 6000 ft: plane (grid) 639.5732 acres, at sea level 639.6325, at 6000 ft 640.0000. Check of the last step with $\bar R=20\,906\,000$ ft: $639.6325\,(1+6000/20906000)^2=639.9997$ acres; the Manual's radius is not printed, and the difference of 0.0003 acre is within it.
 **Example 2 (derived).** $S_{grid}=6301.404$, $CF=0.99974121$: $6304.667$ sq ft.
+**Second route.** Every length divided by $CF$ before the area: the same, because the factor enters twice; the difference to the grid, 518 ppm, is $2\,(1-CF)$.
 
 **Sources.** [BLM] 2-23, 2-24, 2-26; `01-geodesy.md` C.10.
 
@@ -989,7 +999,7 @@ Segment: its centroid lies on the bisector of $\Delta$ at distance $\dfrac{4R\si
 **Numerical care.** Reduce to vertex 1 first; use the signed $S$.
 
 **Example (derived).** Figure of D.5: $S=9519.247950$ m², centroid (2089.515543, 4059.638861).
-**Second route.** None beyond the evaluation; treat as single computation.
+**Second route.** Signed triangles from the outside point (2000,4000), centroids weighted by area: (2089.515543, 4059.638861).
 
 **Sources.** Elementary (integrals over triangles).
 
@@ -1154,7 +1164,7 @@ $$\omega=\mathrm{wrap}_\pi(\theta^m-\theta^r),\qquad m=\frac{D^m}{D^r},\qquad\th
 
 **Numerical care.** As I.3.
 
-**Example (derived).** Courses E 10.00, E 20.00, E 10.00 ch end 0.40 ch north of the corner: the points move south by 0.10, 0.30, 0.40. Published run-throughs of the same rule: `03-adjustment.md` I.3 ([DEA]).
+**Example (derived).** Courses E 10.00, E 20.00, E 10.00 ch end 0.40 ch north of the corner: the points move south by 0.10, 0.30, 0.40. Published run-throughs of the same rule: `03-adjustment.md` I.3 (source [DEA] there).
 **Second route.** The corrections of the courses, 0.10, 0.20, 0.10, are proportional to the lengths.
 
 **Sources.** [BLM] 7-53, p. 176; 9-69, p. 300.
@@ -1799,7 +1809,7 @@ Radial or non-radial lines at a curve: label when $|\mathrm{wrap}_\pi(\theta-\th
 | Clackamas County, Oregon [CLK] | perimeter, lot and easement closure, curve data with 5 parts | dimensions to 0.01 ft |
 | Wisconsin statute 236.15(2) [WIS] | latitude and departure closure of the survey | 1:3,000 |
 
-**Accuracy and limits.** A ratio punishes small lots: with rounding to 0.01 ft and 1″ the expected $f$ is 0.006 ft (F.6), which for a lot of 400 ft perimeter is 1:67,000, but with bearings to 1′ it is worse than 1:20,000 for most lots.
+**Accuracy and limits.** A ratio punishes small lots: with rounding to 0.01 ft and 1″ the expected $f$ is 0.006 ft (F.6), which for a lot of 400 ft perimeter is 1:67,000, but with bearings to 1′ it is about 1:23,000 whatever the size, so one lot in two or three fails 1:20,000.
 These limits are for plat arithmetic. The accuracy of the survey is another matter: `03-adjustment.md` G.7, G.9.
 
 **Numerical care.** Compute from the strings, not from the stored coordinates.
@@ -1908,3 +1918,193 @@ Grid coordinates and ground distance: $s_{ground}=s/CF$.
 **Second route.** Forward from the station with $45°+338.962489°-360°=23.962489°$ and 98.488578: (5040.000, 2090.000).
 
 **Sources.** Elementary; guard band: derived from normal error theory.
+
+---
+
+# H. Exchange of geometry: LandXML and DXF
+
+File structure, units and dialects are in `docs/research/formats/03-exchange-and-cad.md`. Here: only the conversion of numbers to and from the conventions of 0.1.
+
+## H.1 LandXML: points, directions, angles, units
+
+**Purpose.** Reads positions and directions without a swapped axis or a wrong north.
+
+**Inputs and outputs.** Element text and attributes. Out: $E,N,H$; $\theta$ in rad.
+
+**Symbols.** $v$ number as written.
+
+**Formulas.** Point text is **northing easting [elevation]**: $N=v_1$, $E=v_2$, $H=v_3$.
+Direction: take it as clockwise from north, $\theta=\mathrm{wrap}_{2\pi}(v\,c)$, with $c$ by unit: radians 1; grads $\pi/200$; decimal degrees $\pi/180$; `decimal dd.mm.ss` is packed text DDD.MMSSss:
+$$v^\circ=d+\frac m{60}+\frac s{3600},\quad\text{digits after the point padded to 4: }m=\text{digits 1–2},\ s=\text{digits 3–4 and the rest as decimals}$$
+Test on any element with both coordinates and a direction, trying three readings: $\theta$; $\frac\pi2-\theta$ (anticlockwise from east); $-\theta$ (anticlockwise from north). Take the one that agrees with A.2 for all elements.
+
+**Constants.** `foot` 0.3048 m, `USSurveyFoot` $1200/3937$ m.
+
+**Accuracy and limits.** The schema text says anticlockwise, real files are clockwise (section "Angle units" of the formats document). A missing `directionUnit` means radians by the schema: test the size. Unit `foot` in a state plane file is often really the survey foot: a shift of 2 ppm of the coordinate, 4 ft at 2 000 000 ft.
+
+**Numerical care.** Parse packed angles as text: 45.3 is 45°30′, and 45.29999 from a float is wrong.
+
+**Example (published attribute, APAS 2025 paper quoted in the formats document).** `azimuth="254.4010"` packed: 254°40′10″ = 254.669444°, with `horizDistance="15.856"`: $\Delta E=-15.2918$, $\Delta N=-4.1921$.
+**Second route.** A.2 back: azimuth 254.669444°, 15.856000
+
+**Sources.** [LX]; `docs/research/formats/03-exchange-and-cad.md` 4.
+
+## H.2 LandXML `CoordGeom`: line, curve, spiral, irregular line
+
+**Purpose.** Elements to and from A, B and C.
+
+**Inputs and outputs.** `Start`, `End`, `Center`, `PI`, `rot`, `radius…`. Out: $(\mathbf p_0,\theta_0,\kappa,R,\Delta)$ or spiral.
+
+**Symbols.** $\kappa=+1$ for `rot="cw"`, $-1$ for `ccw`.
+
+**Formulas.** *Line:* A.2. *Curve* with centre:
+$$R=\tfrac12\big(|\mathbf p_0-\mathbf c|+|\mathbf p_1-\mathbf c|\big),\quad\Delta=\mathrm{wrap}_{2\pi}[\kappa(\theta_{c1}-\theta_{c0})],\quad\theta_0=\theta_{c0}+\kappa\tfrac\pi2$$
+Without centre, from `radius`, `rot`: $\Delta=2\arcsin\frac C{2R}$, or $2\pi$ minus this when `delta` or `length` says so (B.4, two solutions); $\mathbf c=\mathbf p_0+\kappa R\,\mathbf r(\theta_0)$, $\theta_0=\theta_C-\kappa\Delta/2$.
+*Spiral:* `INF` is $1/R=0$. Curvatures $k_0,k_1$ (signed by $\kappa$), $\tau(\ell)=k_0\ell+\frac{(k_1-k_0)\ell^2}{2L}$; entry ($k_0=0$): C.1 from `Start` with the tangent `Start`→`PI`. Exit ($k_1=0$): C.1 from `End` with tangent `End`→`PI` and $-\kappa$. Compare the computed far point with the one written.
+*Writing:* all of `length`, `radius`, `rot`, `delta`, `chord`, `Start`, `Center`, `End`, `PI`, each from the same unrounded values.
+*IrregularLine:* the point list is the geometry; `dir` and `length` belong to the straight connection.
+
+**Constants.** None.
+
+**Accuracy and limits.** Two radii that differ by more than rounding: the centre is inconsistent; keep $\mathbf p_0,\mathbf p_1$ and $R$, rebuild the centre. `crvType="chord"`: the length may be the railroad length (B.2): compare with $R\Delta$. Any `spiType` other than clothoid is not covered by C.1.
+
+**Numerical care.** For very flat curves the centre is far away and loses digits: prefer $R$ and `rot`.
+
+**Example 1 (published, J-LandXML schema description).** `Spiral length="37.5" radiusEnd="150." radiusStart="INF" rot="ccw"`: computed end within $0.6\cdot10^{-6}$ m of the printed one (C.1, example 1). The following `Curve radius="150."`: both radii from the printed centre are 150.000000.
+**Example 2 (derived), curve of D.1.** `rot="cw" radius="120." delta="50." length="104.719755" chord="101.428383"`, Start `100. 80.`, Center `100. -40.`, End `8.074667 37.134513`.
+**Second route.** Reading example 2 back: $\theta_{c0}=90°$, $\theta_{c1}=140°$, $\Delta=50°$, $\theta_0=180°$.
+
+**Sources.** [LX].
+
+## H.3 LandXML alignments: stations, profile
+
+**Purpose.** Station of a point and design height.
+
+**Inputs and outputs.** `Alignment` with `staStart`, `CoordGeom`, `StaEquation`, `ProfAlign`. Out: C.7, C.5 input.
+
+**Symbols.** C.7: $a_i=$ `staAhead`, $b_i=$ `staBack`, $\epsilon_i$ from `staIncrement`.
+
+**Formulas.** $x=\sum$ element lengths before $+\,\ell$ (B.5, C.4). `staInternal` counts on without equations from `staStart`: $x_i=$ `staInternal` $-$ `staStart`. Check $b_i$ by C.7.
+`PVI` text: station height. `ParaCurve length=L`: PVI in the middle, C.5. `UnsymParaCurve lengthIn, lengthOut`: C.5 with $L_1,L_2$. `CircCurve` radius: replace by $r=1/R$ in C.5 for grades below 10 %, else a true circle.
+Offsets are positive to the right, as $q$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Profile stations may be internal or displayed: when an equation exists, test which one makes the profile end at the alignment's end.
+
+**Numerical care.** Sum element lengths from the geometry, compare with `length`.
+
+**Example (derived).** The equation of C.7 written: `<StaEquation staInternal="2500" staBack="2500" staAhead="2450"/>` with `staStart="1000"`: $x_1=1500$; second: `staInternal="4050" staBack="4000" staAhead="4100"`: $x_2=3050$.
+**Second route.** C.7.
+
+**Sources.** [LX].
+
+## H.4 LandXML parcels and survey observations
+
+**Purpose.** Keeps record values apart from drawing coordinates.
+
+**Inputs and outputs.** `Parcel`, `ReducedObservation`, `ReducedArcObservation`. Out: D.1 courses in two versions.
+
+**Symbols.** `chordAzimuth` $\theta_C$; `length` arc $L$; `radius` $R$.
+
+**Formulas.** Parcel area: shoelace with segments (D.2) over `Start`→`End` of all pieces; absolute value; compare with `area`. Arc observation: $\Delta=L/R$, $C=2R\sin\frac\Delta2$, $\kappa$ from `rot`, then B.3.
+Raw observation: azimuth $=$ backsight azimuth $+$ (`horizAngle` $-$ circle reading of the backsight), $+\pi$ for `directFace="false"`; $s_h=$ `slopeDistance`$\,\sin z$ before other corrections (M2).
+
+**Constants.** None.
+
+**Accuracy and limits.** No ring closure, sense of turning or hole marking is promised by the schema. In cadastral dialects the **observation** is the legal value, and the `CgPoint` may be for drawing only (Victoria).
+
+**Numerical care.** Order the pieces by coordinates with a tolerance; a piece may be reversed: then exchange ends and change $\kappa$.
+
+**Example (derived).** Arc record $R=120$, $L=104.72$: $\Delta=0.87266667=50°00'00.4''$, $C=101.4286$.
+**Second route.** D.1: 50°, 101.4284.
+
+**Sources.** [LX].
+
+## H.5 LandXML surfaces
+
+**Purpose.** TIN to and from G.6.
+
+**Inputs and outputs.** `Pnts/P` (id; north east height), `Faces/F` (three ids). Out: triangles.
+
+**Symbols.** `i="1"` invisible face; `n` neighbours.
+
+**Formulas.** Orientation by G.6 after the exchange of the axes: a face anticlockwise in $(N,E)$ is clockwise in $(E,N)$; turn it so that $o>0$. Skip faces with `i="1"`. Area in plan $\frac12\sum o$, surface area $\frac12\sum|\mathbf n|$; compare with `area2DSurf`, `area3DSurf`.
+
+**Constants.** None.
+
+**Accuracy and limits.** Without `Faces` a new triangulation from `SourceData` may differ from the author's: heights between points change.
+
+**Numerical care.** Ids are not indices: use a map.
+
+**Example (derived).** Triangle of G.6: plan area 300, surface area $300\sqrt{1+0.0180556}=302.6962$.
+**Second route.** Half the length of the normal vector $(30,0,4)\times(10,20,1)$: 302.6962.
+
+**Sources.** [LX].
+
+## H.6 DXF: line, arc, bulge
+
+**Purpose.** Curves of a drawing to B and back.
+
+**Inputs and outputs.** ARC: centre, $R$, angles $\varphi_0,\varphi_1$ in **degrees**, anticlockwise from east. LWPOLYLINE: vertices with bulge $b$ (code 42). Out: B.3.
+
+**Symbols.** $c$ chord length, $\mathbf n=(-d_N,d_E)/c$ left normal of $\mathbf d=\mathbf p_1-\mathbf p_0$.
+
+**Formulas.** DXF X $=E$, Y $=N$. $\theta=\mathrm{wrap}_{2\pi}(\frac\pi2-\varphi)$.
+ARC runs **anticlockwise** from $\varphi_0$ to $\varphi_1$: $\kappa=-1$, $\Delta=\mathrm{wrap}_{2\pi}(\varphi_1-\varphi_0)$. A right curve is written by exchanging its ends.
+Bulge:
+$$b=-\kappa\tan\frac\Delta4,\quad\Delta=4\operatorname{atan}|b|,\quad R=\frac{c(1+b^2)}{4|b|},\quad M=\frac{|b|c}2,\quad\mathbf c=\frac{\mathbf p_0+\mathbf p_1}2+\mathbf n\,\frac{c(1-b^2)}{4b}$$
+Area of the closed polyline: shoelace $+\sum\operatorname{sign}(b)\,S_g$. Reversing a polyline: order reversed, bulge of each segment moves to its new first vertex and changes sign.
+
+**Constants.** None.
+
+**Accuracy and limits.** The bulge holds every arc below 360° without a second solution. ARC loses the direction and the connection to its neighbours.
+
+**Numerical care.** $|b|<10^{-6}$: straight. Do not store the centre from the bulge; store $b$.
+
+**Example (derived), curve of D.1.** $(80,100)\to(37.134513,8.074667)$, right, 50°: $b=-0.221694663$; $R=120.000000$; centre $(-40,100)$. As ARC: centre $(-40,100)$, 120, start 310°, end 360°.
+**Second route.** Segment area from $b$: 767.665317 as in D.2. $\Delta=200°$ gives $|b|=1.191753593$, above 1.
+
+**Sources.** [DXF]; formats document 4.6.
+
+## H.7 DXF: ellipse and object coordinate system
+
+**Purpose.** The two DXF conventions that move geometry silently.
+
+**Inputs and outputs.** ELLIPSE: centre, major axis vector $\mathbf m$, ratio $\rho$, parameters $t_0,t_1$ (**rad**). OCS: extrusion $\mathbf z$. Out: points in $E,N$.
+
+**Symbols.** $\mathbf m^\perp=(-m_N,m_E)$ for $\mathbf z=(0,0,1)$.
+
+**Formulas.** $\mathbf p(t)=\mathbf c+\mathbf m\cos t+\rho\,\mathbf m^\perp\sin t$. The parameter is not the direction angle: for direction $\psi$ from the major axis
+$$t=\operatorname{atan2}(\sin\psi,\ \rho\cos\psi)$$
+OCS to world, arbitrary axis rule: if $|z_x|<\frac1{64}$ and $|z_y|<\frac1{64}$: $\mathbf a_x=(0,1,0)\times\mathbf z$, else $(0,0,1)\times\mathbf z$; normalise; $\mathbf a_y=\mathbf z\times\mathbf a_x$; $\mathbf p_w=x\,\mathbf a_x+y\,\mathbf a_y+z\,\mathbf z$. For $\mathbf z=(0,0,-1)$: $(x,y,z)\to(-x,y,-z)$; an anticlockwise arc becomes clockwise, bulges change sign.
+
+**Constants.** $1/64$.
+
+**Accuracy and limits.** LINE, POINT, ELLIPSE, SPLINE and 3D polylines are in world coordinates; ARC, CIRCLE, LWPOLYLINE, TEXT and INSERT are in the OCS.
+
+**Numerical care.** For $\mathbf z=(0,0,-1)$ use the $1/64$ rule and not an exact comparison with zero.
+
+**Example (derived).** $a=10$, $b=4$, direction 30° from the major axis: $t=55.284996°=0.964905$ rad, point (5.694948, 3.287980). OCS with $\mathbf z=(0,0,-1)$: arc centre $(-100,50)$, $R=10$, 0° to 90° becomes world centre (100,50), from (90,50) to (100,60), clockwise.
+**Second route.** $\operatorname{atan2}(3.287980,5.694948)=30.000000°$. In world: directions from the centre 180° then 90°: falling, so clockwise.
+
+**Sources.** [DXF].
+
+---
+
+# Not confirmed
+
+Nothing here may be used as a fact before somebody has read a primary source.
+
+1. **Current AREMA text of the ten-chord spiral.** Only sold. C.3 uses a transcription of the old association booklet [AREA] and one printed table value [FM5]. Its deflection and chord formulas (angle to the end from $\cos0.3\Delta$ with a small correction) were seen in two forms and are left out.
+2. **Highway spirals of AASHTO and Hickerson.** They are taken to be clothoids measured along the curve. No printed state example could be opened; the formulas are derived, and C.1 is checked with a published railway/road file (J-LandXML).
+3. **Superelevation tables** (C.6): no agency document read.
+4. **Tangent and secant methods** (E.10): the choice of miles 1 and 5 is from general knowledge of the older Manuals (1947, 1973), which were not read.
+5. **CMM and GCDB** (E.3): the formulas give the quantities the Manual defines. How the BLM programs compute them inside was not read.
+6. **Manual figure 7-10 and 7-12** (D.10, D.12): only part of the numbers can be read from the text layer; the full figures were not recomputed.
+7. **Table 9-2** (D.2): the balanced latitudes and departures were read as printed; the balancing itself was not repeated.
+8. **Completeness of the grammar** in F.1, and the source for extending sidelines in F.8.
+9. **Sheet sizes and usual scales** (G.3): from general knowledge; standards not opened.
+10. **G.6, G.8, G.9**: derived from definitions; no textbook opened, no published numbers.
+11. **LandXML and DXF** (H): the attribute lists were taken from `docs/research/formats/03-exchange-and-cad.md`, a first pass that is still being checked. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
+12. **Arpent** (D.2): settled by the Manual for two regions, with its own words "very nearly" and a warning about local values. For other regions: not settled.
