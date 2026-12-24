@@ -184,7 +184,7 @@ Azimuth 90.0002394 + 0 = 90.0002394°. Distance 281.14719 × (1 - 3.9909·10⁻�
 | 5 (measured data) | 0 original measured value; 1 typed in; 2 measured, horizontal correction on; 3 measured, horizontal correction off; 4 result of a special function |
 | 6 (unit) | 0 metre, last digit 1 mm; 1 foot, last digit 1/1000 ft; 2 gon (400); 3 degrees decimal; 4 degrees sexagesimal; 5 mil (6400); 6 metre, 1/10 mm; 7 foot, 1/10000 ft; 8 metre, 1/100 mm |
 
-`.` in an info position means "no information". The data is an integer; the unit code places the decimal point: divide by 10³ (0, 1), 10⁴ (6, 7), 10⁵ (8). Angles have five decimals: `17920860` with unit 2 is 179.20860 gon; sexagesimal is `DDDMMSSs`: `08748240` with unit 4 is 87°48'24.0". (The table in one source prints 179.086 for the first; the digits say 179.2086.) The unit is given word by word, so a file may mix units. The foot is not named as US survey or international: ask.
+`.` in an info position means "no information". The data is an integer; the unit code places the decimal point: divide by 10³ (0, 1), 10⁴ (6, 7), 10⁵ (8). Angles have five decimals, mil angles four: `17920860` with unit 2 is 179.20860 gon; sexagesimal is `DDDMMSSs`: `08748240` with unit 4 is 87°48'24.0". (The table in one source prints 179.086 for the first; the digits say 179.2086.) The unit is given word by word, so a file may mix units. The foot is not named as US survey or international: ask.
 
 **4. Words.** Every measured line starts with 11, every code line with 41.
 
@@ -229,11 +229,11 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **5. Lost or ambiguous.**
 - **No header.** Vertical angle type, foot type, coordinate system and scale are not recorded.
-- Slope distance word 31 is what the instrument displays, that is with ppm and prism constant applied **[unverified in the sources read; confirmed practice]**. Words 51, 58, 59 are then a record, not an instruction.
+- Slope distance word 31 is what the instrument displays, that is with ppm and prism constant applied (common practice; the sources read do not say it, and the test files have a constant of 0 or no word 32 to compare: **not proven**). Words 51, 58, 59 are then a record, not an instruction.
 - The recording mask decides what exists: a file with only 11, 81, 82, 83 has no observations.
 - Station setup is not a record of its own. Station data comes from 84-88, from word 16, or from code blocks by the user's own convention. The importer must let the user map code numbers.
 - Which shot is the backsight is not marked. Face 2 is seen only from a zenith angle above 180° (200 gon); word 32 stays positive there (nine such shots in a real file).
-- A station can also appear as a line of its own: point name of the station in 11, orientation in 25, coordinates in 84-86, heights in 87, 88, without 21, 22, 31 (real file, `STAZLIB3`).
+- A station usually appears as a line of its own (Total Open Station describes the same pattern): point name of the station in 11, orientation in 25, coordinates in 84-86, heights in 87, 88, without 21, 22, 31 (real file, `STAZLIB3`).
 - 8 characters cut long point names.
 
 **6. Mapping.** 11 + 21, 22, 31 → direction, zenith angle, slope distance. 84-86, 88 → station setup. 87 → target height. 81-83 → point; 41-49 and 71-79 → code, attributes, linework commands. 51, 58, 59, 531, 538 → metadata. Backsight: by rule or question.
@@ -264,7 +264,7 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **Verdict:** specified here
 
-**1. Name, maker, versions.** Topcon. Text written by GTS-700/GPT-7000 instruments, TopSURV, MAGNET and Topcon Link. GTS-7+ adds calculated coordinates of side shots. Extensions `.gt7`, `.gts`, `.raw` **[extensions unverified]**. Read by Topcon tools, Carlson, Vulcan and others.
+**1. Name, maker, versions.** Topcon. Text written by GTS-700/GPT-7000 instruments, TopSURV, MAGNET and Topcon Link. GTS-7+ adds calculated coordinates of side shots. Extensions are not named in the sources read (`.gt7`, `.gts`, `.raw` are met): recognise the file by its first line and record words. Read by Topcon tools, Carlson, Vulcan and others.
 
 **2. Specification.** Public: [Topcon Link Reference Manual, P/N 7010-0522, appendix C, pp. C-6 to C-9](https://infosys.ars.usda.gov/svn/code/spare_parts/linear_rail/RTK_GPS/Documentation/TpcnLnk_rm.pdf) and [Maptek's description](https://help.maptek.com/vulcan/2026/topics/Appendices/Survey_Appendix_C/Appendices_TOPCON.HTM) (both read 2026-12-24). No restriction on readers stated.
 
@@ -354,7 +354,7 @@ Slope distance and angles are raw; horizontal and vertical distance reduced. Rea
 
 **Verdict:** `.tsj` closed: use export GTS-7 or LandXML. `.mjf` partly specified. Topcon XML partly specified.
 
-**1.** `.tsj` TopSURV job; `.mjf` MAGNET Field job; Topcon XML from Topcon Link/TopSURV. **2.** No published layout for the two job files. An open project shows that [an `.mjf` file is a SQLite 3 database](https://github.com/pas-by/mjf2gsi8/blob/master/gtTsRaw.java) (read 2026-12-24; made with a GT-1000), so its tables can be listed with any SQLite tool; the schema is unpublished and may change. `.tsj` layout **unknown**.
+**1.** `.tsj` TopSURV job; `.mjf` MAGNET Field job; Topcon XML from Topcon Link/TopSURV. **2.** No published layout for the two job files. An open project shows that [an `.mjf` file is a SQLite 3 database](https://github.com/pas-by/mjf2gsi8/blob/master/gtTsRaw.java) (read 2026-12-24; made with a GT-1000), so its tables can be listed with any SQLite tool; the schema is unpublished and may change. Tables used by that project: `tblTsOccups` (keyTsOccupations, fkeySoPoint, InstrumentHt), `tblSoPoints` (keySoPoint, Name), `tblTsShots` (fkeyTsOccupations, fkeyTargetStation, HAngle, VAngle, SDistance, TargetAntHeight), `tblCodesToPts`, `tblCodeDefs`. Angles are not sexagesimal (the project converts them); it **adds the prism constant itself**, so SDistance seems to be without it. Units and other tables: **unknown**. `.tsj` layout **unknown**.
 
 **4. Topcon XML** (sample on pp. C-9 to C-11 of the Topcon Link manual): root `data`; `Point` {PointNumber, Code, Northing, Easting, Height}; `Project` {JobName, DistanceUnitIndicator (`Feet`), AngleUnitIndicator (`DMS`), GridFactor, Scale, Elevation}; `Station` {StationPoint, StationCode, InstrumentHeight, `Observation`*, `BacksightPoint`}. `Observation` {AngleUnitIndicator, DistanceUnitIndicator, PointNumber, Code1, ObsType (`Backsight`, `Shotsight`), PrismHeight, HorizontalAngle, SlopeDistance, HorizontalDistance, VerticalAngle, VerticalDistance, and for some points Northing, Easting, Height}. `BacksightPoint` {PointNumber, BacksightBearing, Code1, BacksightAngle, coordinates}. Angles packed `DDD.MMSSs`. HorizontalAngle, VerticalAngle and SlopeDistance are raw, the other distances reduced. No schema was found, so other elements may exist.
 
@@ -627,7 +627,7 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 
 **Verdict:** specified here
 
-**1.** Nikon (instruments later sold by Spectra Geospatial, some under Trimble and other names). Text downloaded from DTM, NPL, NPR and Nivo instruments; extensions `.raw`, `.txt`; `.trn` appears in Nikon transfer tools **[unverified]**. The same instruments also write SDR2x and SDR33 (see that entry). Trimble Access has a [Nikon raw stylesheet](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/Nikon%20raw%20format.xsl).
+**1.** Nikon (instruments later sold by Spectra Geospatial, some under Trimble and other names). Text downloaded from DTM, NPL, NPR and Nivo instruments; extensions `.raw`, `.txt`; other extensions are **unknown**: recognise it by the first line `CO,Nikon RAW data format V2.00`. The same instruments also write SDR2x and SDR33 (see that entry). Trimble Access has a [Nikon raw stylesheet](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/Nikon%20raw%20format.xsl).
 
 **2.** Public: [NPL-322+ instruction manual](https://shop.frontierprecision.com/wp-content/uploads/2025/07/C273_En5_TotalStationNPL-322.pdf), pp. 162-164 and 169, and [Total Open Station's description](https://totalopenstation.readthedocs.io/en/latest/input_formats/if_nikon_raw_v200.html) (read 2026-12-24). No limit on readers stated.
 
@@ -712,7 +712,7 @@ Excerpt (STAR*DNA manual):
 110004+00000001 32..01+00172110 332101+00005532 83..01+00007564
 ```
 
-New line. Backsight on 101: distance 172.640 ft, staff 4.574 ft. Foresight on 1: 172.110 ft, staff 5.532 ft; height 7.564 ft. Check: 4.574 - 5.532 = -0.958, so point 101 is at 8.522, which is the height the same manual gives for 101.
+New line. Backsight on 101: distance 172.640 ft, staff 4.574 ft. Foresight on 1: 172.110 ft, staff 5.532 ft; height 7.564 ft. Check: 4.574 - 5.532 = -0.958, so point 101 is at 8.522, which is the height the same manual gives for 101. Recomputing all printed runs of the manual: 13 foresight heights agree within 0.001; three others stand in excerpts that the manual shows with lines edited or renumbered and do not agree.
 
 ### Trimble/Zeiss DiNi: M5 and REC-500
 
@@ -760,9 +760,9 @@ The older R4 and R5 layouts (`For R4|`, `For R5|`) are M5 with 4-digit addresses
 | `Db`, `Df` | sums of backsight and foresight distances of the line | reduced |
 | `dR`, `dh`, `Ri` | station difference, height difference, minimum sighting height | reduced |
 | `c_`, `rk`, `Of`, `Lx` | line of sight error, refraction coefficient, staff offset, staff length constant | meta |
+| `Hz`, `V1`, `SD`, `Y`, `X`, `ih`, `th` | total station M5: circle, zenith, slope distance, coordinates, heights | raw / coordinate |
 
 Order of a level line: `Start-Line` with `BF` or `BFFB`; the start height `Z`; per station `Rb`, `Rf` (BFFB: `Rb`, `Rf`, `Rf`, `Rb`), then a line with the foresight height `Z`; at the end a line `dz` + nominal `Z`, a line `Db`, `Df` + actual `Z`, and `End-Line`. Text lines announce a repeated measurement or station **before** the new readings: the readings before it must then be dropped. "Inverse measurement" (staff upside down) and "refraction ON / earth curvature ON" are also only text lines and act on what follows.
-| `Hz`, `V1`, `SD`, `Y`, `X`, `ih`, `th` | total station M5: circle, zenith, slope distance, coordinates, heights | raw / coordinate |
 
 ```text
 For M5|Adr  1|TO  Start-Line              BF     10|                 |                 |                 |
@@ -770,7 +770,7 @@ For M5|Adr  2|KD1 BM757 1                     2  10|Rb       0.50 ft |HD     234
 For M5|Adr  4|KD1  10                         2  10|Rf       7.51 ft |HD     128.48 ft |                 |
 ```
 
-(Shortened and re-spaced from the STAR*DiNi manual.) Line 1 starts a level line with method BF, line number 10. Line 2: backsight on BM757, staff 0.50 ft, distance 234.42 ft. Line 4: foresight on 10, 7.51 ft, 128.48 ft. `Start-Line`, `End-Line` and `Cont-Line` texts are written in the language of the instrument; the guide prints "Repeat measurement", "Repeat station" as well. Match them by a table of languages and warn at an unknown text.
+(Shortened and re-spaced from the STAR*DiNi manual; its next foresight, 12.10 ft, gives 850.47 + 0.50 - 12.10 = 838.87 ft, the printed `Z`.) Line 1 starts a level line with method BF, line number 10. Line 2: backsight on BM757, staff 0.50 ft, distance 234.42 ft. Line 4: foresight on 10, 7.51 ft, 128.48 ft. `Start-Line`, `End-Line` and `Cont-Line` texts are written in the language of the instrument; the guide prints "Repeat measurement", "Repeat station" as well. Match them by a table of languages and warn at an unknown text.
 
 Real Rec 500 and M5 lines of an Elta R55 total station ([Total Open Station samples](https://github.com/totalopenstation/totalopenstation/tree/main/sample_data/zeiss_elta_r55), GPL project; coordinates only):
 
@@ -806,7 +806,7 @@ Start on 468 at 100.0200. Backsight 7.3120, distance 45.305, instrument height 1
 
 ### Sokkia SDL
 
-**Verdict:** partly specified. Sokkia levels write SDR33 (see that entry) or CSV **[unverified]**. No public description was found with one search.
+**Verdict:** partly specified. SDR33 has level records 60 to 65 (see that entry); whether an SDL writes them or CSV is **unknown**. No public description was found with one search.
 
 **Common points 5 to 8.** Lost: staff calibration, collimation (two-peg) values, staff temperature, whether curvature is corrected (only Leica marks it). Mapping: level observation (back, fore, distance, repeats, standard deviation), height → computed value; code → point code. Open readers: Total Open Station for GSI words. Samples: the three MicroSurvey manuals above, shown in print; no licensed sample file confirmed.
 
@@ -1403,7 +1403,7 @@ The value -999999 means "not set".
 | Survey Pro `.job`, `.survey` | closed | binary job files of TDS/Spectra Survey Pro; no layout found | export `.raw`/`.rw5` (raw record) from the same program; it keeps angles, distances, vectors and covariance (`BL`, `CV`) |
 | TDS `.cr5` | partly specified | coordinate file with point number, N, E, elevation, note; binary/text layout not in the sources | export ASCII points |
 | SMI | partly specified | raw data text of SMI collectors; Carlson's [raw data editor](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Survey/Survey/EditProcess_Raw_Data_File/EditProcess_Raw_Data_File.htm) prints an excerpt and imports it | convert to RW5 in Carlson |
-| Carlson `.crd`, `.cgc`, `.crdb` | closed | binary coordinate files (`.crdb` is a SQLite database **[unverified]**); coordinates and description only | Carlson: export ASCII; use the RW5 for observations |
+| Carlson `.crd`, `.cgc`, `.crdb` | closed | binary coordinate files (`.crdb` is a SQLite database: Carlson's [manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/GIS/GIS_Data/Point_GIS_Editor/Point_GIS_Editor.html), search extract 2026-12-24, names a coordinates table with fields P, N, E, Z, D and more); coordinates and description only | Carlson: export ASCII; use the RW5 for observations |
 | FieldGenius `.dbf`, `.xml` | partly specified | dBase table of coordinates; project settings | the `.raw` file holds the observations |
 
 ## Stonex, CHC, South, ComNav, GeoMax, Emlid
@@ -1413,8 +1413,8 @@ The value -999999 means "not set".
 | Maker | Way in |
 |---|---|
 | Emlid Flow | CSV with header (below); RINEX and raw UBX for post-processing |
-| GeoMax | GSI (same family as Leica) and X-PAD exports **[unverified]** |
-| Stonex (Cube-a), CHC (LandStar), South (SurvStar, EGStar), ComNav (Survey Master) | custom CSV, DXF; some write RW5 **[unverified]**. Ask for RW5 where offered, else CSV with precision columns, plus RINEX for raw GNSS |
+| GeoMax | GSI in instruments of the Leica family; X-PAD: a reseller page lists GSI, LandXML and SDR for **import**; its export list is **unknown** (one search 2026-12-24, no maker page found) |
+| Stonex (Cube-a), CHC (LandStar), South (SurvStar, EGStar), ComNav (Survey Master) | custom CSV, DXF. RW5 files headed "Stonex Cube-a v6.3" (South receiver) and "Stonex SurvCE" exist in an [open project's tests](https://github.com/OpenRoLand/rw5/tree/master/tests/fixtures), with latitudes in decimal degrees in the first (see the RW5 entry); for CHC and ComNav **unknown**. Ask for RW5 where offered, else CSV with precision columns, plus RINEX for raw GNSS |
 
 Emlid's "all columns" CSV, header as [posted by a user](https://community.sparkfun.com/t/request-for-a-sample-emlid-project-csv-file/66823), options in [Emlid's guide](https://docs.emlid.com/emlid-flow/export-projects/) (read 2026-12-24): Name, Code, Easting, Northing, Elevation, Description, Longitude, Latitude, Ellipsoidal height, Origin, Tilt angle, Easting RMS, Northing RMS, Elevation RMS, Lateral RMS, Antenna height, Antenna height units, Solution status, (Correction type), Averaging start, Averaging end, Samples, PDOP, GDOP, Base easting, Base northing, Base elevation, Base longitude, Base latitude, Base ellipsoidal height, Baseline, Mount point, CS name, satellite counts per system. **East comes first.** Columns differ by version: map by header name. RMS gives variances only; a vector to the base can be formed from the base and rover positions, but its covariance is not in the file.
 
