@@ -248,4 +248,4 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | FGDC Cadastral Content Standard 1.4 | [6](06-legal-and-records.md) | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
 | ISO 19152 LADM (parts 1-5) | [6](06-legal-and-records.md) | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none | 0 | closed: use an implementing format |
 
-172 rows: 74 specified here, 74 partly specified, 24 closed.
+172 rows: 87 specified here, 62 partly specified, 22 closed, and 1 mixed (GeoLab and Columbus specified here, JAG3D partly). Counted from the verdict column by script.
