@@ -1077,7 +1077,7 @@ Other makers:
 |---|---|---|
 | senseFly, some Sony | `http://ns.sensefly.com/Camera/1.0/` | Roll, Pitch, Yaw; may be the aircraft's, not the camera's ([orthority source](https://raw.githubusercontent.com/leftfield-geospatial/orthority/main/orthority/exif.py)) |
 | Pix4D schema, used by Parrot and others | `http://pix4d.com/camera/1.0/`, prefix `Camera` | Roll, Pitch, Yaw, GPSXYAccuracy, GPSZAccuracy, ModelType, PrincipalPoint, PerspectiveFocalLength, PerspectiveFocalLengthUnits, PerspectiveDistortion, FisheyePolynomial, FisheyeAffineMatrix ([Parrot list](https://developer.parrot.com/docs/pdraw/photo-metadata.html)) |
-| Autel | unknown | the EVO II RTK manual gives no XMP list; dump a sample with ExifTool |
+| Autel EVO II RTK | **DJI's own namespace** `http://www.dji.com/drone-dji/1.0/`, but prefix `drone` | DJI's names, with `GpsLongtitude`. Real (`MAX_0029.JPG`): `tiff:Make="Autel Robotics"`, `RtkFlag="50"`, `DewarpData=" 1970-01-01;0.000000000000,0.0..."` and optical centre 0: **zeros mean "no calibration"**, never use them |
 
 ### 5. Lost or ambiguous
 
@@ -1176,7 +1176,7 @@ GNSS position with covariance (diagonal); time tag; offset as metadata of the im
 
 ### 7, 8. Readers and samples
 
-[ph4rtk_ppk](https://github.com/sbonaime/ph4rtk_ppk) (Python), [propeller-ppk-spec](https://github.com/PropellerAero/propeller-ppk-spec) (Python); licences not checked. **Tested:** `100_Timestamp.MRK` (28 242, `2ecfc306e22d`), `100_PPKRAW.bin` (932 225, `3441ac6d9aa0`), first 6 001 bytes of `100_Rinex.obs`, all CC-BY-4.0. A flight with RTK fixed (`50,Q`) was not had as MRK. Samples: the su-fmi dataset, folders `10.07.2024/aerial` and `16.07.2024/aerial`.
+[ph4rtk_ppk](https://github.com/sbonaime/ph4rtk_ppk) (Python), [propeller-ppk-spec](https://github.com/PropellerAero/propeller-ppk-spec) (Python); licences not checked. **Tested:** `100_Timestamp.MRK` (28 242, `2ecfc306e22d`), `100_PPKRAW.bin` (932 225, `3441ac6d9aa0`), first 6 001 bytes of `100_Rinex.obs`, all CC-BY-4.0. From the [Helenenschacht set](https://github.com/OpenDroneMap/odm_data_helenenschacht) (Autel EVO II RTK, GPL-3.0) `101FTASK_Timestamp.mrk` (23 654, `02124c391e3f`): 176 lines, all `50,Q`, sigmas 0.014, 0.014, 0.030 m; photo number and image name agree, and so do the positions in MRK and XMP. Samples: the su-fmi dataset, folders `10.07.2024/aerial` and `16.07.2024/aerial`.
 
 ### 9. Sources
 
@@ -1259,7 +1259,7 @@ at most recorded as opcodes **[unverified]**. Lost: often no DewarpData; match w
 
 ## Pix4D, Metashape and OpenDroneMap files
 
-**Verdict:** partly specified (image geolocation, ODM and OpenSfM files here; Metashape and Pix4D project files not laid out)
+**Verdict:** partly specified (image geolocation, ODM, OpenSfM and Pix4D's open project format OPF here; Metashape and `.p4d` project files not laid out)
 
 1. **Makers.** Pix4D (`.p4d`), Agisoft Metashape (`.psx` + `.files` folder, `.psz`), OpenDroneMap / OpenSfM.
 2. **Status.** Documented in user help, not as specifications. ODM and OpenSfM are open source.
@@ -1276,6 +1276,8 @@ Real line: `DJI_0028.JPG -91.9942096111111 46.84252125 198.609`.
 **ODM `shots.geojson`** ([source](https://raw.githubusercontent.com/OpenDroneMap/ODM/master/opendm/shots.py)): Point features with filename, camera, focal (ratio to the longer image side), width, height, capture_time, translation, rotation. **Trap:** here `translation` is the camera centre itself (normally in the projected CRS), not the t of `reconstruction.json`.
 
 **Pix4D outputs** ([list](https://support.pix4d.com/hc/en-us/articles/202977149)): `..._calibrated_internal_camera_parameters.cam`, `..._wkt.prj` and others; columns not checked: **unknown** here.
+**OPF, Open Photogrammetry Format** ([Pix4D](https://github.com/pix4d/opf-spec), version 1.0, CC BY 4.0, written by PIX4Dmatic): JSON files bound together by `project.opf` (`format`, `version`, `generator`, `items[]` with `type`, `resources[]` {`uri`, `format`}, `sources[]`). For survey work: `input_cameras` (a priori **coordinate** with `sigmas`, orientation `yaw_pitch_roll` or `omega_phi_kappa` in degrees with `sigmas_deg`, `height_above_takeoff_m`, ISO 8601 `time`, internals in pixels), `calibrated_cameras` (adjusted), `control_points` (next entry), `gps_bias`, `scene_reference_frame`, `point_cloud`. Yaw, pitch, roll refer to an image frame right-top-back and a navigation frame East-North-Down. **It says which values are measured and which adjusted, and carries uncertainties: the best form to ask of a Pix4D user.** **Real** (example of the specification): `"coordinates": [46.522838638888885, 6.549273638888889, 531.239990234375], "sigmas": [1.69, 1.69, 2.4]`: latitude, longitude, height; m.
+
 **Metashape exports:** Agisoft XML, PATB, BINGO, Inpho, Blocks Exchange, Bundler and others. Its XML: attributes not checked, **unknown** here. Ask for Blocks Exchange XML or a CSV of the Reference pane.
 
    Classes: positions, rotations **coordinate** (adjusted or a priori, not marked which); focal length and distortion **reduced**; accuracies **meta**.
@@ -1289,7 +1291,7 @@ Real line: `DJI_0028.JPG -91.9942096111111 46.84252125 198.609`.
 
 ## Ground control point files for photogrammetry
 
-**Verdict:** specified here (ODM); convention only (others)
+**Verdict:** specified here and tested (ODM `gcp_list.txt`), specified (Pix4D OPF control points); convention only (others)
 
 1-3. OpenDroneMap `gcp_list.txt` ([docs](https://docs.opendronemap.org/gcp/)): text, separated by spaces or tabs.
 4. Line 1: CRS, as a PROJ string, `EPSG:n` or `WGS84 UTM 16N`. Then one line per **mark**, so a point is repeated for each image:
@@ -1297,10 +1299,11 @@ Real line: `DJI_0028.JPG -91.9942096111111 46.84252125 198.609`.
 | Column | Class | Meaning |
 |---|---|---|
 | 1, 2, 3 | coordinate | X (easting), Y (northing), Z |
-| 4, 5 | raw | image x, y in pixels, from the top left **[origin unverified]** |
+| 4, 5 | raw | image x, y in pixels, from the **top left corner, y downward** (proven, see 8) |
 | 6 | meta | image file name |
-| 7 | meta | point name, optional |
-| 8, 9 | meta | extras |
+| 7 and on | meta | extras, kept as text; by custom the point name |
+
+Reader rules ([gcp.py](https://raw.githubusercontent.com/OpenDroneMap/ODM/master/opendm/gcp.py)): a byte order mark is dropped; lines starting with `#`, empty lines and lines with fewer than 6 fields are ignored; any white space separates, so an image name cannot hold a blank. With a geographic CRS the order is **longitude, latitude**. `WGS84 UTM 16N` = zone and hemisphere.
 
 ```text
 +proj=utm +zone=10 +ellps=WGS84 +datum=WGS84 +units=m +no_defs
@@ -1309,9 +1312,15 @@ Real line: `DJI_0028.JPG -91.9942096111111 46.84252125 198.609`.
 
    Real excerpt: point at E 544256.7, N 5320919.9, Z 5, seen at pixel (3044, 2622) of IMG_0525.jpg.
    Coordinate-only lists: `label,X,Y,Z[,accuracies]` in Pix4D and Metashape, order chosen on import. ODM's own page heads a file `GCP Label,Northing,Easting,Elevation` while the first number (529356) is the **easting**: check against the project area.
-5. **Lost.** Accuracy of the points, height type, checkpoint or control role.
+   **Real**, international control (`gcp_michigan_feet_valid.txt`, whole file): `EPSG:2251` / `26607594.75468351 -26813.882366498266 563.1987598425 1331 350 DJI_0002.JPG`: Michigan Central in feet, height in feet too.
+   **Real**, geographic (`gcp_list.txt` of the Helenenschacht set): `EPSG:4326` / `16.47592207⇥47.64350399⇥463.662⇥2501.095418408543⇥2452.0052112575277⇥MAX_0029.JPG⇥1`. The same point in the surveyor's list: header `Name;Easting;Northing;Elevation;Longitude;Latitude`, row `1;610852.39;5277733.59;463.662;16.47592207;47.64350399` (semicolons, byte order mark).
+
+   **OPF control points** (JSON, `application/opf-input-control-points+json`, [specification](https://github.com/pix4d/opf-spec), CC BY 4.0): `gcps[]` with `id`, `geolocation` {`crs` {`definition`, `geoid_height`}, `coordinates` [3], `sigmas` [3]} (**coordinate** with uncertainty), `marks[]` {`camera_id`, `position_px` [x, y], `accuracy`} (**raw**), `is_checkpoint` (true = only for checking); `mtps[]` = manual tie points without coordinates. Pixel (0, 0) is the top left corner of the top left pixel. **Trap:** `coordinates` follow the axis order of the CRS: for EPSG:4326 latitude first, the reverse of ODM.
+5. **Lost** (ODM file; OPF keeps them). Accuracy of the points, height type, checkpoint or control role.
 6. **Mapping.** Control coordinate with uncertainty (ask for the uncertainty); image marks fit no neutral record except image metadata.
-7-8. Reader: ODM [gcp.py](https://raw.githubusercontent.com/OpenDroneMap/ODM/master/opendm/gcp.py) (AGPL-3.0). Samples: sets in [ODMdata](https://github.com/OpenDroneMap/ODMdata), not checked one by one.
+7-8. Reader: ODM [gcp.py](https://raw.githubusercontent.com/OpenDroneMap/ODM/master/opendm/gcp.py) (AGPL-3.0). **Tested** 2026-12-24 (size, start of SHA-256): [ODM tests/assets](https://github.com/OpenDroneMap/ODM/tree/master/tests/assets) `gcp_extras.txt` (240, `c8fcf793b49f`), `gcp_latlon_south.txt` (55, `787446443d11`), `gcp_latlon_valid.txt` (182, `33978f1e80bb`), `gcp_michigan_feet_valid.txt` (85, `333fff824a3e`), `gcp_utm_north_valid.txt` (225, `44600d5892f3`); Helenenschacht `gcp_list.txt` (2 952, `79af7a75181a`) and `latlon-easting_northing.csv` (335, `6011ccab0b98`). More sets: [ODMdata](https://github.com/OpenDroneMap/ODMdata).
+   **Pixel origin.** Control point 1 is marked in images 29, 30 and 142. With the RTK camera positions, yaw 29.14° or 118.65°, a camera tilted 10° forward and the height above the point, the rule "y down from the top" gives one focal length from all three marks: 4038, 4112, 4133 pixels. Counting y upward gives contradictory values.
+   OPF was read as a specification with its own examples, not tested on a project from Pix4D.
 9. Read 2026-12-24.
 
 ---
