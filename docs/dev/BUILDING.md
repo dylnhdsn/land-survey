@@ -2,23 +2,21 @@
 
 ## Rules for every lane
 
-1. **One build folder for all worktrees.** `.cargo/config.toml` sets `target-dir = "../land-survey-target"`, beside the repository and never inside it. Do not set another one. Compiled dependencies are shared.
+1. **Every lane builds in a subfolder of its own** below the one build folder beside the repository: set `CARGO_TARGET_DIR` to the full path of `../land-survey-target/<lane>`, for example `.../land-survey-target/b0`, in every cargo call. Never build inside the repository.
 2. **Small builds.** The dev and test profiles have `debug = false` and `incremental = false`. To debug one problem, set `CARGO_PROFILE_DEV_DEBUG=true` for that one command.
 3. **One heavy run at a time for the whole scope**, with the true measured peak as `--uses-gb`. Every build and test goes through the queue of this computer.
+4. A lane deletes only its own subfolder, and only after its unit is accepted.
 
-**The finished program lies at one path for all lanes.** `../land-survey-target/debug/landsurvey.exe` is the program of the worktree that built last, perhaps not yours. Never call it directly. Start yours with `cargo run -q -p landsurvey-cli -- <command>`, which puts your build there first, or copy the file right after your build and call the copy. The step below is needed here too.
+**Why a subfolder for each lane.** Cargo gives the same crate the same file name in every worktree and then only compares file times. In one shared folder it can link your tests against the crates of another lane, without a warning, and the finished `landsurvey.exe` is the one of the lane that built last. `testkit` built by another lane would even read the vectors of that lane.
 
-**The shared folder can link your tests against the crates of another lane, without a warning.** Cargo gives the same crate the same file name in every worktree and then only compares file times. `testkit` built elsewhere would even read the vectors of that other worktree. Until there is a better way, run this before **every** cargo run, inside your own worktree only:
-
-```
-find crates -name '*.rs' -o -name Cargo.toml | xargs touch -d 2027-01-01
-```
-
-Your files are then always newer than what was built, so cargo builds your crates again. Contents and `git status` do not change. The step protects only when no other lane builds between it and the end of your run; that is why one run at a time is a rule.
+`.cargo/config.toml` names `../land-survey-target` itself as the folder. That is only the fallback for a call without `CARGO_TARGET_DIR`, so that nothing is ever built inside the repository. Results from the fallback do not count while several lanes work.
 
 ## Commands
 
+In Git Bash; the queue hands the variable on:
+
 ```
+export CARGO_TARGET_DIR=<parent of the repository>/land-survey-target/<lane>
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo fmt --check
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo clippy --workspace --all-targets -- -D warnings
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo test --workspace
