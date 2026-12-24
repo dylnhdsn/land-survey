@@ -43,7 +43,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | **E** Normal gravity (E.1) | done | 1 | 0 |
 | Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 3 | 0 |
 | $H=h-N$ and error budget (E.4) | done | 1 | 0 |
-| Geoid models (E.5) | partial: EGM2008, xGEOID and BYN formats not read; GEOID18 interpolation not confirmed | 1 | 0 |
+| Geoid models (E.5) | partial: EGM2008, xGEOID and BYN formats not read; GEOID18 interpolation from source code only | 1 | 0 |
 | Vertical datums, VERTCON, IGLD 85, VDatum (E.6) | partial: tidal datums and hydraulic correctors in outline | 1 | 0 |
 | Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
 | **F** Time scales and dates (F.1, F.2) | done; GNSS system constants not confirmed | 1 | 0 |
@@ -1512,12 +1512,41 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 
 | Model | Kind, surface | Grid | Prescribed interpolation | Stated error |
 |---|---|---|---|---|
-| GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.b` (D.7) and ASCII | not found on the pages read; NGS tools use the biquadratic of D.7 | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
+| GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.b` (D.7) and ASCII | natural cubic spline, 6×6 window (INTG, below) | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
 | xGEOID19B [G18] | gravimetric, annual experimental series; basis of GEOID18 | 1′ | | |
 | GEOID2022 [NAPD], beta | gravimetric, $W_0=62636856.00$ m²/s², ITRF2020, GRS 80, tide-free | static 1′ (regions NA, AS, GC), rate 15′ global; GGXF; `.b` also described | text: bicubic 4×4; uncertainty bilinear | grid `geoidHeightUncertainty` ($1\sigma$) |
 | CGG2013a / CGVD2013 [NRC] | gravimetric, same $W_0$ | `.byn` | header of the new BYN files names it | not read |
 | HTv2.0 [NRC] | hybrid to CGVD28, separate files for epochs 1997, 2002, 2010, 2020 | `.byn` | | |
 | EGM2008 | global harmonics to degree 2190, also as grids | | | not read |
+
+**GEOID18 and earlier NGS geoids: what INTG does** [INTG]. NGS's own program does **not** use the biquadratic rule of D.7. With $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$ (counted from 0 at the south-west node) and $n_\varphi,n_\lambda$ the numbers of rows and columns:
+
+1. If the point is within 0.0001° of node $(i,j)$ in both coordinates, the node value is returned.
+2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$.
+3. Nearer to the edge: the same on a 4×4 window; at the edge itself: bilinear.
+
+*Spline on $f_0\ldots f_{n-1}$ with unit spacing.* Second derivatives $r_k$ with $r_0=r_{n-1}=0$ from $\ r_{k-1}+4r_k+r_{k+1}=6(f_{k+1}-2f_k+f_{k-1})$. Solved by one sweep up and one down:
+$$q_0=r_0=0;\quad p=\tfrac12q_{k-1}+2,\ \ q_k=-\frac1{2p},\ \ r_k=\frac{3(f_{k+1}-2f_k+f_{k-1})-\frac12r_{k-1}}p\ (k=1\ldots n-2);\quad r_k\leftarrow q_kr_{k+1}+r_k\ (k=n-2\ldots1)$$
+Value at $x=J+t$, $0\le t<1$:
+$$S=f_J+t\Big[(f_{J+1}-f_J)-\tfrac13r_J-\tfrac16r_{J+1}+t\Big(\tfrac12r_J+\tfrac t6(r_{J+1}-r_J)\Big)\Big]$$
+Apply along each of the six rows at $x=2+(v-j)$, then once through the six results at $y=2+(u-i)$.
+
+*File layout read by INTG:* one header of **44 bytes with no FORTRAN record marks** (four 8-byte reals: south latitude, west longitude, latitude step, longitude step; three 4-byte integers: rows, columns, kind), then 4-byte reals; node $(i,j)$ starts at byte $44+4(i\,n_\lambda+j)$. This differs from the general `.b` description in D.7, which has a 4-byte mark before and after every record: decide by the file size, $44+4n_\varphi n_\lambda$ against $44+8+n_\varphi(4n_\lambda+8)$. If the kind is not 1 when read, the file has the other byte order.
+
+*Care.* Rule 1 is a shortcut of the program: up to 11 m from a node it ignores the slope of the geoid, which costs up to 1 mm for a slope of 100 mm/km. A library should interpolate always.
+
+*Example* (derived; synthetic 6×6 window, columns west to east):
+
+| | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| row 0 | −19.930 | −19.889 | −19.862 | −19.845 | −19.829 | −19.806 |
+| row 1 | −19.869 | −19.850 | −19.884 | −19.952 | −20.024 | −20.071 |
+| row 2 | −19.895 | −19.887 | −19.954 | −20.066 | −20.184 | −20.266 |
+| row 3 | −20.042 | −20.031 | −20.088 | −20.187 | −20.292 | −20.365 |
+| row 4 | −20.300 | −20.272 | −20.283 | −20.317 | −20.355 | −20.375 |
+| row 5 | −20.620 | −20.568 | −20.511 | −20.451 | −20.391 | −20.334 |
+
+Point $x=2.3$, $y=2.6$. Row results: −19.8562293, −19.9021838, −19.9846927, −20.1149457, −20.2916851, −20.4931811. Value **−20.0568497**; bilinear −20.0656600; the smooth function behind the nodes has −20.0565808. Second route: the same spline from a direct solution of the linear system for $r_k$, in the symmetric form of the cubic; it agrees to all 7 digits. This is not an independent check, and no real GEOID18 value was used.
 
 **Hybrid or gravimetric.** A gravimetric geoid is an equipotential surface. A hybrid geoid is that surface bent to pass through a levelling datum, errors included: residuals $r=h-H-N_{grav}$ at bench marks are modelled by collocation and added. Heights from a hybrid geoid agree with published bench marks; heights from a gravimetric geoid agree with physics. NAVD 88 itself is biased and tilted against a modern geoid (size: see "Not confirmed").
 
@@ -1759,6 +1788,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [VER] | M. Vermeer, *Geodesy: The science underneath*, Aalto University publication series SCIENCE + TECHNOLOGY 6/2019 | https://aaltodoc.aalto.fi/ (search the title; the direct link refuses scripts) | CC BY 4.0, stated in the book |
 | [NAVD] | D. Zilkoski, J. Richards, G. Young, *Results of the General Adjustment of the North American Vertical Datum of 1988* (1992) | https://geodesy.noaa.gov/PUBS_LIB/NAVD88/navd88report.htm | PD |
 | [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
+| [INTG] | NGS, `intg`, source code (files `interg.c`, `initsp.c`, `spline.c`, `spline6.c`), master branch | https://github.com/noaa-ngs/intg | US government work, no copyright in the US (17 U.S.C. 105); royalty-free licence elsewhere per its README; read for the method, no code copied |
 | [G18] | NGS, *GEOID18 technical details* | https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml | PD |
 | [B2] | *Blueprint for the Modernized NSRS, Part 2*, NOAA TR NOS NGS 64, Table 3 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0064.pdf | PD |
 | [VDAT] | NOAA, *Estimation of Vertical Uncertainties in VDatum* | https://vdatum.noaa.gov/docs/est_uncertainties.html | PD |
@@ -1785,7 +1815,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** TRANS4D papers; the file form of IFDM2022.
 - **D.7** The rule by which NGS software picks the 3×3 window; the size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT); which of the two cubic forms NGS uses.
-- **E.5** EGM2008 grid formats and error, xGEOID pages, the BYN format, the interpolation NGS prescribes for GEOID18. **E.6** Hydraulic correctors, tidal datum computation.
+- **E.5** EGM2008 grid formats and error, xGEOID pages, the BYN format; the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** Hydraulic correctors, tidal datum computation.
 - **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
 - **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
