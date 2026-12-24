@@ -59,8 +59,13 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.7 | Volumes and their uncertainty | done | 2 | 1 |
 | E.8 | Profiles and cross sections | done | 1 | – |
 | E.9 | Surface accuracy, Koppe and modern forms | done; ‰ sign read by order of size | 1 | – |
+| F.1 | Edges and lines, segment detector | done (outline) | 1 | – |
+| F.2 | RANSAC | done | 2 | 1 |
+| F.3 | Building footprints | partial: practice and pointers | 1 | – |
+| F.4 | Kerb lines | partial: practice and pointers | 1 | – |
 
-Group F: not written yet.
+
+Total: 57 entries, 54 done, 3 partial; 69 worked examples, 10 of them published, the others derived with a second route. What rests on weak evidence is in "Not confirmed" at the end.
 
 ## 0. How to read this document
 
@@ -145,8 +150,13 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [WSP] | L. Dunlap, J. Spinazola, *Interpolating water-table altitudes in west-central Kansas using kriging techniques*, USGS Water-Supply Paper 2238, 1984. [PDF](https://pubs.usgs.gov/wsp/2238/report.pdf) | work of the United States government |
 | [WIK] | *Fundamentals of Transportation/Earthwork*, Wikibooks. [Page](https://en.wikibooks.org/wiki/Fundamentals_of_Transportation/Earthwork) | CC BY-SA |
 | [KOP] | *Koppe Accuracy*, Cartography Playground. [Page](https://cartography-playground.gitlab.io/playgrounds/koppe-accuracy) | free to read |
-| [KAR] | W. Karel, K. Kraus, *Quality parameters of digital terrain models*, 2006. [PDF](https://www.isprs.org/proceedings/XXXVI/part2/pdf/karel.pdf) | ISPRS archives, free to read |
+| [KAR] | W. Karel, N. Pfeifer, C. Briese, *DTM quality assessment*, ISPRS Commission II Symposium, Vienna 2006, 7. [PDF](https://www.isprs.org/proceedings/XXXVI/part2/pdf/karel.pdf) | ISPRS archives, free to read |
 | [KRA] | K. Kraus and others, *Quality measures for digital terrain models*, ISPRS Congress 2004. [PDF](https://www.isprs.org/proceedings/XXXV/congress/comm2/papers/107.pdf) | ISPRS archives, free to read |
+| [LSD] | R. Grompone von Gioi and others, *LSD: a line segment detector*, Image Processing On Line 2, 2012, 35–55. [PDF](https://www.ipol.im/pub/art/2012/gjmr-lsd/article.pdf) | free to read, licence on the journal's page |
+| [RAN] | M. Fischler, R. Bolles, *Random sample consensus*, Comm. ACM 24(6), 1981. [Institute copy](https://www.sri.com/wp-content/uploads/2021/12/ransac-publication.pdf) | copy of SRI, copyright kept |
+| [ZOR] | S. Zorzi and others, *Machine-learned regularization and polygonization of building segmentation masks*, arXiv 2007.12587. [Abstract](https://arxiv.org/abs/2007.12587) | only the abstract read |
+| [P3D] | R. Sulzer and others, *The P³ dataset: pixels, points and polygons for multimodal building vectorization*, ISPRS Annals XI-2-2026, 349. [Abstract](https://isprs-annals.copernicus.org/articles/XI-2-2026/349/2026/) | open access; only the abstract read |
+| [IBR] | S. Ibrahim, D. Lichti, *Curb-based street floor extraction from mobile terrestrial lidar point cloud*, ISPRS Archives XXXIX-B5, 2012, 193. [Abstract](https://isprs-archives.copernicus.org/articles/XXXIX-B5/193/2012/) | open access; only the abstract read |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -1023,6 +1033,7 @@ Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
 
 **Example (published) [ASPRS] tables B.1, B.2.** Product 50 cm $\mathrm{RMSE}_H$. Planimetric only: triangulation and control 25 cm in plan, 50 cm in height. With elevation data (the same 50 cm): 25 and 25 cm.
 **Example (derived).** Table in B.10: a fifth point in the centre lowers $\sigma_Z$ from 69 to 29 mm.
+**Second route.** The errors of the simulated heights fall from 158 to 25 mm.
 
 **Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN].
 
@@ -1050,6 +1061,7 @@ Blunder in [ASPRS] addendum III: a difference above three times the required RMS
 
 **Example (published, recomputed) [ASPRS] C.7.** Check points by RTK with $\mathrm{RMSE}_{V2}=3$ cm, fit $\mathrm{RMSE}_{V1}=1$ cm: $\sqrt{1+9}=3.16$ cm.
 **Example (derived).** $n=30$, RMSE 30 mm: 95 % limits of $\sigma$: $30\sqrt{30/46.979}=23.97$ mm and $30\sqrt{30/16.791}=40.10$ mm. Area 2500 km²: 50 points, as in the table.
+**Second route.** Wilson and Hilferty: $\chi^2_p\approx n\big(1-\frac2{9n}+z_p\sqrt{\frac2{9n}}\big)^3$ gives 46.98 and 16.78 for $n=30$.
 
 **Sources.** [ASPRS] 7.12, 7.16, C.3, C.7, addendum III; confidence limits: `03-adjustment.md` A.3, F.1.
 
@@ -1753,3 +1765,130 @@ $$\text{airborne lidar: }\sigma_Z[\mathrm{cm}]=\pm\Big(\frac6{\sqrt n}+30\tan\al
 **Sources.** [KOP]; [KAR] equations 1, 2; [KRA] equations 1–3, appendix B; chords: derivation.
 
 ---
+
+# F. Feature extraction, in outline
+
+What is established is written as a procedure. What is research is named, with its source; no accuracy is claimed for it here.
+
+## F.1 Edges and straight lines in images and clouds
+
+**Purpose.** Position of an edge below one pixel; best line through edge points.
+
+**Inputs and outputs.** Grey values or points $(x_i,y_i)$. Out: gradient, edge position, line with residuals.
+
+**Symbols.** $\alpha_l$ direction of the line; $\nu$ its normal.
+
+**Formulas.** *Gradient* (weights 1, 2, 1 as in E.6): $g_x,g_y$, size $\sqrt{g_x^2+g_y^2}$, direction $\operatorname{atan2}(g_y,g_x)$. An edge pixel has the largest size along its own direction.
+*Below one pixel*: sizes $m_-,m_0,m_+$ along that direction: $\Delta=\dfrac{m_--m_+}{2(m_--2m_0+m_+)}$.
+*Line, residuals at right angles*: reduce to the centroid; $s_{xx}=\sum\bar x^2$, $s_{yy}$, $s_{xy}$;
+$$\alpha_l=\tfrac12\operatorname{atan2}(2s_{xy},\,s_{xx}-s_{yy}),\quad\boldsymbol\nu=(-\sin\alpha_l,\cos\alpha_l),\quad v_i=\boldsymbol\nu\cdot\bar{\mathbf x}_i,\quad\hat\sigma_0^2=\frac{\sum v^2}{n-2}$$
+$\sigma_{\alpha}\approx\hat\sigma_0/\sqrt{s_{ll}}$ with $s_{ll}$ = sum of squares along the line. Corner = intersection of two such lines (`04-cogo.md`).
+*Segment detector* [LSD], outline: reduce the image to 80 %; gradient on 2 × 2 pixels; drop small gradients; grow regions of pixels whose direction agrees within 22.5°, starting at the largest gradient; fit a rectangle; accept it when the expected number of such rectangles by chance in the image, $\mathrm{NFA}=(NM)^{5/2}\,\varkappa\,B(n,k,p)$, is at most 1 ($n$ pixels in the rectangle, $k$ with the right direction, $p$ precision, $\varkappa$ number of precisions tried, $B$ tail of the binomial distribution).
+
+**Constants.** 0.8; 22.5°; 1.
+
+**Accuracy and limits.** Established. In 3D: edge = intersection of two fitted planes (D.8), far better than the points at the edge itself, because the beam mixes both sides there.
+
+**Numerical care.** Remove distortion (A.8) before fitting long lines.
+
+**Example (derived).** Points (0,0.02), (1,0.49), (2,1.03), (3,1.51), (4,1.98): centroid (2,1.006), $s_{xx}=10$, $s_{yy}=2.44172$, $s_{xy}=4.94$; $\alpha_l=26.291859°$; $v=1.89,-19.68,21.52,8.92,-12.65$ mm (unit m); $\hat\sigma_0=19.09$ mm. Gradient sizes 12, 40, 30: $\Delta=+0.2368$ pixel.
+**Second route.** Smallest singular value of the reduced points divided by $\sqrt3$: 19.09 mm.
+
+**Sources.** [LSD] sections 2, 4 and 5; line: derivation, same as D.8 in the plane.
+
+## F.2 RANSAC
+
+**Purpose.** Model from data with many outliers: planes in clouds, relative orientation (B.5), resection (B.1).
+
+**Inputs and outputs.** Data, minimal solver for $s$ data, tolerance $t$, confidence $z$. Out: model, inliers.
+
+**Symbols.** $w$ share of inliers.
+
+**Formulas.** Repeat $k$ times: draw $s$ data at random; solve; count data with error below $t$. Keep the model with the largest count (or the smallest $\sum\min(e^2,t^2)$). Then least squares with all inliers, new inliers, once more.
+$$k=\frac{\log(1-z)}{\log(1-w^s)},\qquad E(k)=w^{-s},\qquad SD(k)=\frac{\sqrt{1-w^s}}{w^s}$$
+$w$ unknown: start with $k=\infty$, compute it anew from the best count. $t$: $\sigma\sqrt{\chi^2_{0.95;m}}$, that is $1.96\,\sigma$ for a distance ($m=1$) and $2.45\,\sigma$ for an image point ($m=2$).
+Several planes: find the largest, remove its points, repeat; demand that the points of a plane hang together and that their normals agree.
+
+**Constants.** $\sqrt{3.841}=1.960$, $\sqrt{5.991}=2.448$.
+
+**Accuracy and limits.** Established. Draws with noise need more than $k$. A dominant plane misleads the fundamental matrix (B.4).
+
+**Numerical care.** Fixed seed for repeatable results. Reject degenerate draws (points on a line) before solving.
+
+**Example (published) [RAN].** $w=0.5$, $s=4$, $z=0.90$: $k=\log0.1/\log(15/16)=35.7$. Recomputed: 35.68.
+**Example (derived).** $z=0.99$: line, $w=0.5$: 17; plane, $w=0.5$: 35; five-point, $w=0.6$: 57; eight-point, $w=0.5$: 1177.
+**Second route.** Line: $1-0.75^{17}=0.9925$, one draw less gives 0.98998, below 0.99.
+
+**Sources.** [RAN] section II; tolerance: `03-adjustment.md` A.3.
+
+## F.3 Building footprints
+
+**Purpose.** Outline of a building from a cloud or an orthophoto.
+
+**Inputs and outputs.** nDSM (C.4), points, image; out polygon.
+
+**Symbols.** None.
+
+**Formulas.** Established steps: (1) mask: nDSM above about 2 m and planar (small residual of D.8 in the neighbourhood) or not green in the image; (2) connected areas above a minimum size; (3) outline of the mask or alpha shape of the points; (4) fewer vertices (Douglas-Peucker with a tolerance of about two point spacings); (5) main direction = longest edges, or the rectangle of smallest area, which has one side on an edge of the convex hull; (6) least squares: lines $\boldsymbol\nu\cdot\mathbf x=d$ through the points of each side with conditions parallel or at right angles to the main direction, one unknown $\alpha_l$, one $d$ per side; corners by intersection.
+Precision of a side from $n$ edge points at spacing $L$: the last hit lies on average $L/2$ inside the edge: add $L/2$; remaining scatter $L/\sqrt{12n}$.
+
+**Constants.** None that are not tuned.
+
+**Accuracy and limits.** The outline is the **roof edge**, not the wall: eaves of 0.3 to 1 m. It is no substitute for a survey of the wall. Research: outlines directly from networks, trained on images or clouds ([ZOR] polygons from image masks; [P3D] clouds and images together). Their results depend on the training area; use as a proposal that a person checks.
+
+**Numerical care.** Force right angles only where the residuals allow it (test F.1 of `03-adjustment.md`).
+
+**Example (derived).** Points (0,0), (10.02,3.61), (6.79,12.93), (−3.20,9.40): smallest rectangle by its side (−3.20,9.40)–(6.79,12.93): direction 19.461° from the X axis, 10.710 × 9.929 m, 106.34 m². Spacing $L=0.2$ m, $n=50$: shift 0.10 m, scatter 8 mm.
+**Second route.** $\operatorname{atan2}(3.53,9.99)=19.461°$.
+
+**Sources.** Steps: common practice, written from the definitions, no text read for them, see "Not confirmed". Research: [ZOR], [P3D] (abstracts).
+
+## F.4 Kerb lines and breaklines
+
+**Purpose.** Upper and lower edge of a kerb from mobile or drone clouds.
+
+**Inputs and outputs.** Ground points, trajectory or street axis; out two 3D polylines.
+
+**Symbols.** $q$ offset across the street; $h_k$ height of the kerb.
+
+**Formulas.** Established steps for a visible kerb: (1) slices of 0.1 to 0.5 m at right angles to the axis (E.8); (2) in each slice the step: height difference of 5 to 20 cm within about 10 cm of $q$, slope of the face above 45°; largest response of the derivative of a Gaussian filter; (3) line on the road $z=a_1+b_1q$ and on the pavement $z=a_2+b_2q$ by F.1 without the points of the step; face at $q_k$ = median of its points; lower edge $(q_k,a_1+b_1q_k)$, upper edge $(q_k,a_2+b_2q_k)$; (4) join the slices, robust line or curve fit along the street, gaps where cars stand; (5) lowered kerbs: accept a smaller step only between two confirmed parts.
+
+**Constants.** Limits depend on the country's kerbs.
+
+**Accuracy and limits.** [IBR] use the chain ground, morphology, derivative of a Gaussian, closing of the line, and report detection rates of 95 % and 96.5 % for the street floor in two data sets; that is completeness, not accuracy of position. Images from above round the edge by one or two pixels (C.1). Lane marks, wires, trees, signs by learned classification: research and products, no confirmed accuracy found here.
+
+**Numerical care.** In a DTM keep upper and lower edge as two breaklines a few millimetres apart (E.1).
+
+**Example (derived).** Road $z=100.00-0.02q$, pavement $z=100.05+0.02q$ (points for $q>3.0$), face at $q_k=3.00$: lower edge 99.940, upper 100.110, $h_k=0.170$ m.
+**Second route.** $0.05+0.04\cdot3=0.170$.
+
+**Sources.** [IBR] (abstract); fit: derivation.
+
+---
+
+# Not confirmed
+
+Things that a reader must not take as sourced.
+
+1. **D. Brown's papers** (1966, 1971) on lens distortion were not readable; A.8 rests on later texts and source code. How distortion changes with the focus distance is not treated.
+2. **Pix4D**: axis signs of the fisheye model; sign of the tangential term $T_2$ against OpenCV ($p_1=T_1$, $p_2=-T_2$) is derived, not tested on real data.
+3. **Metashape**: the angle conventions come from a community manual only.
+4. **Rolling shutter** (A.10): the paper of Vautherin and others was read in parts only; some table columns were damaged.
+5. **A.12**: working values of $\sigma_x$ are experience values, not from a standard.
+6. **P3P** (B.1): two misprints of the paper are corrected here by derivation.
+7. **B.4**: the Sampson error is known from the literature; no source was opened.
+8. **B.5**: Nistér's paper of 2004 was not opened; the outline comes from [MAR] and derivation.
+9. **B.10**: "doming" and its cure by oblique images: shown by own simulation of one block. The paper by M. James and S. Robson (2014) was not opened.
+10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing. The rule "at least five" is derived.
+11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone.
+12. **C.1**: the recursion of semi-global matching is derived from the energy; the paper of 2008 was not opened. The accuracy of 0.2 to 1 pixel is an experience value.
+13. **D.2**: four of ten values of table B.8 of [ASPRS] differ from its formula by 1 or 2 mm. Reason unknown.
+14. **D.3**: the paper by Skaloud and Lichti (2006) was not readable; the method is derived.
+15. **D.4**: signs of the axis errors follow [LI9]; makers may use others.
+16. **D.6**: the paper by Besl and McKay (1992) was not opened; limits for rejecting pairs are usual choices.
+17. **D.9, cloth simulation**: witness is library source code only.
+18. **D.10**: LAS and E57 are taken from the formats document of this project, not read again.
+19. **E.1**: the insertion of constraints by flips is derived; no text was read.
+20. **E.9**: the ‰ in the photogrammetric formula and the root in the lidar formula are lost in the text layer of [KAR]; the constants are of 2000 to 2006.
+21. **F.3, F.4**: the steps and limits are common practice; no accuracy of position from a source.
+22. **Copies not from the issuer**: [TRI] (Johns Hopkins), [GLE] (OpenTopography), [ASPRS] (cnig.gouv.fr). They were not compared with the originals.
