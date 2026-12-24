@@ -24,7 +24,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Normal section, direction reductions (B.7) | done | 1 | 0 |
 | Great ellipse, rhumb line (B.8) | done (short) | 1 | 0 |
 | **C** Transverse Mercator (C.1, C.2) | done | 3 | 2 |
-| Lambert conformal conic, NGS polynomial (C.3) | done; no polynomial example | 2 | 1 |
+| Lambert conformal conic, NGS polynomial (C.3) | done | 3 | 1 |
 | t−T and line scale (C.4) | done | 2 | 0 |
 | Oblique Mercator, Laborde (C.5) | done | 3 | 3 |
 | Stereographic, polar (C.6) | done | 2 | 2 |
@@ -33,7 +33,13 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | UTM/UPS/MGRS/USNG (C.9) | partial: MGRS rules not confirmed | 1 | 0 |
 | Grid to ground, LDP (C.10) | partial: Dennis not read | 2 | 0 |
 | **D** NATRF2022 rotation (D.1) | done | 1 | 0 |
-| D: Helmert 3/7/14, Molodensky, grids, HTDP/IFVM/TRANS4D, parameter tables, NAD 83 path, covariance | **not done** | 0 | 0 |
+| Helmert 3/7/14 (D.2), Molodensky-Badekas (D.3) | done | 4 | 4 |
+| Molodensky, abridged Molodensky (D.4) | done | 1 | 1 |
+| Published parameters: ITRF, NAD 83, CSRS, ETRS89, GDA2020 (D.5) | done | 1 | 1 |
+| Motion between epochs: Euler pole, HTDP, IFVM (D.6) | partial: TRANS4D not read; IFDM2022 format not published where read | 1 | 0 |
+| Grid methods: NADCON, NTv2, PROJ (D.7) | done; window rule of the biquadratic form not confirmed | 1 | 0 |
+| NAD 83(2011) to NATRF2022 (D.8) | done as published (beta) | 1 | 1 |
+| Covariance propagation (D.9) | done | 1 | 0 |
 | **E** Heights and gravity | **not done** | 0 | 0 |
 | **F** Time and Earth orientation | **not done** | 0 | 0 |
 | **G** Units, bearings, norths | **not done** | 0 | 0 |
@@ -960,7 +966,9 @@ Inverse: $\gamma=\tan^{-1}\frac{E'}{R_0-N'}$, $\ u=N'-E'\tan\frac\gamma2$, $\ \D
 
 **Example 1** (published [EPSG 1.3.1.1], recomputed). NAD27 / Texas South Central, Clarke 1866 in US survey feet, $1/f=294.97870$: $\varphi_S=28°23'$, $\varphi_N=30°17'$, $\varphi_b=27°50'$, $\lambda_0=-99°$, $E_0=2000000$, $N_b=0$; point 28°30'N 96°W. $n=0.48991263$, $R_b=37807441.20$, $R=37565039.86$, $\gamma=0.02565177$; $E=2963503.91$, $N=254759.80$ ftUS. Recomputed 2963503.9128, 254759.8007.
 
-**Example 2** (derived). A zone with $\varphi_S=38°27'$, $\varphi_N=39°45'$, $\varphi_b=37°50'$, $\lambda_0=-105°30'$, $E_0=914401.8289$, $N_b=304800.6096$ m, GRS 80 (these are the constants of Colorado Central as used here; confirm against [S89] Appendix A before calling it that zone). $n=0.630689555224$, $\varphi_0=39°06'03.654042''$, $K=12518269.8410$, $R_b=7998699.7391$, $R_0=7857977.9317$, $k_0=0.999935909777$, $N_c=445522.41699$ m. Point $39°45'$N $104°45'$W: $E=978679.44171$, $N=517837.32740$ m, $\gamma=0.473017166418°$, $k=1.000000000000$. Check with NCAT.
+**Example 2** (constants published, point derived). Colorado Central, zone 0502, with $\varphi_S=38°27'$, $\varphi_N=39°45'$, $\varphi_b=37°50'$, $\lambda_0=-105°30'$, $E_0=914401.8289$, $N_b=304800.6096$ m, GRS 80 [S89 Appendix A and C, which print $B_0=39.1010150117°$, $\sin B_0=0.630689555225$, $R_b=7998699.7391$, $R_0=7857977.9317$, $N_c=445522.4170$, $K=12518269.8410$, $k_0=0.999935909777$: all reproduced]. $n=0.630689555224$, $\varphi_0=39°06'03.654042''$, $K=12518269.8410$, $R_b=7998699.7391$, $R_0=7857977.9317$, $k_0=0.999935909777$, $N_c=445522.41699$ m. Point $39°45'$N $104°45'$W: $E=978679.44171$, $N=517837.32740$ m, $\gamma=0.473017166418°$, $k=1.000000000000$. Check with NCAT.
+
+**Example 3, polynomial form** (coefficients published [S89 Appendix C], result derived). Same zone and point. $L=(111010.2938,\ 9.54770,\ 5.63848,\ 0.019957)$; $G=(9.008173565\cdot10^{-6},\ -6.97922\cdot10^{-15},\ -3.71064\cdot10^{-20},\ -1.0428\cdot10^{-27})$; $F=(0.999935909777,\ 1.23099\cdot10^{-14},\ 5.14\cdot10^{-22})$. $\Delta\varphi=0.6489849883°$, $u=72049.58030$ m, $R=7785928.35140$, $E=978679.44171$, $N=517837.32738$ m, $k=1.0000000045$: 0.02 mm from the closed form. Inverse: 39.7499999996°, longitude exact.
 
 **Sources.** [S89], [EPSG].
 
@@ -1026,7 +1034,7 @@ Lines: use Simpson's rule and the general $t-T$ rule of C.4.
 
 **Laborde (Madagascar)** in short [EPSG 1.3.6.2]: a conformal sphere with $B$ as above, $\varphi_s=\sin^{-1}(\sin\varphi_c/B)$, $R=ak_c\sqrt{1-e^2}/(1-e^2\sin^2\varphi_c)$, $C=\psi(\varphi_s)|_{e=0}-B\psi(\varphi_c)$; $\ L=B(\lambda-\lambda_c)$, $q=C+B\psi$, $P=\tan^{-1}\sinh q$; the unit vector is rotated so that the centre is at the origin, giving
 $$U=\cos P\cos L\cos\varphi_s+\sin P\sin\varphi_s,\ V=\cos P\cos L\sin\varphi_s-\sin P\cos\varphi_s,\ W=\cos P\sin L,$$
-$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m (not recomputed). $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
+$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
 
 **Sources.** [EPSG], [S89].
 
@@ -1117,9 +1125,7 @@ An LDP needs no combined factor in the field: grid distance equals ground distan
 
 ---
 
-# D. Datum and frame transformations (started)
-
-Only D.1 is written. The other entries of group D and all of E, F and G are open; see the coverage table.
+# D. Datum and frame transformations
 
 ## D.1 ITRF2020 to NATRF2022 and its sisters: Euler pole rotation, with a sign error in the published equation
 
@@ -1148,7 +1154,254 @@ $$\mathbf X_{NATRF2022}(t)=\mathbf X_{ITRF2020}(t)-\Delta t\,\boldsymbol\omega\t
 
 **Accuracy and limits.** The remainder of 0.6 mm/yr north is real residual motion (and frame difference); NGS plans an intra-frame model for it. Linear in $\Delta t$; second-order terms are below $10^{-9}$ m per century.
 
-**Sources.** [NGSB], [NRC], [JPL]. The finding was first made by lane R1 of this project and was checked here independently from both pages and the equation images.
+**Third witness.** NGS software uses the right form: HTDP takes ITRF2020 to NAD 83 with the coordinate-frame matrix (D.2) and rates $(0.0667,\,-0.7574,\,-0.0513)$ mas/yr [HTDP Eq. 5.1, Table 5], the same signs as the NATRF2022 table. In EPSG terms: the NGS values are **coordinate frame** rates, the NRCan values **position vector** rates, of the transformation ITRF2020 → NATRF2022.
+
+**Sources.** [NGSB], [NRC], [JPL], [HTDP]. The finding was first made by lane R1 of this project and was checked here independently from both pages and the equation images.
+
+---
+
+## D.2 Helmert transformation: 3, 7 and 14 parameters
+
+**Purpose.** Moves geocentric coordinates between two frames. The core of every modern datum change.
+
+**In/out.** In: $\mathbf X_A$ (m) at epoch $t$; translations $\mathbf T$ (m), rotations $\mathbf R=(R_X,R_Y,R_Z)$ (rad), scale difference $s$ (unitless), rates $\dot{\mathbf T},\dot{\mathbf R},\dot s$ per year, reference epoch $t_0$. Out: $\mathbf X_B$ at the **same** epoch $t$.
+
+**Two sign conventions.** With
+
+$$[\mathbf R]_\times=\begin{bmatrix}0&-R_Z&R_Y\\R_Z&0&-R_X\\-R_Y&R_X&0\end{bmatrix}$$
+
+| Convention | Small-angle formula | A positive $R_Z$ | Used by |
+|---|---|---|---|
+| Position vector (EPSG 1033, 1053) | $\mathbf X_B=\mathbf T+(1+s)\mathbf X_A+[\mathbf R]_\times\mathbf X_A$ | increases longitude | IERS, ITRF, EUREF, ISO 19111 |
+| Coordinate frame (EPSG 1032, 1056) | $\mathbf X_B=\mathbf T+(1+s)\mathbf X_A-[\mathbf R]_\times\mathbf X_A$ | decreases longitude | NGS (HTDP), Australia (GDA2020) |
+
+The two differ **only** in the sign of the three rotations and their rates. [EPSG] writes $(1+s)$ in front of the whole matrix; the difference, $sR|\mathbf X|$, is below $10^{-6}$ m for frame parameters of today, and up to a few millimetres for old datums ($s=5$ ppm, $R=5''$ gives 0.8 mm). Use the form of the parameter publisher.
+
+**Parameters at the epoch of the coordinates** [HTDP Eq. 5.2]
+$$P(t)=P(t_0)+\dot P\,(t-t_0)\qquad\text{for all seven }P$$
+
+Three parameters: $\mathbf R=0,s=0$. Seven: no rates.
+
+**Full rotation** [PROJ-H], position vector convention: replace $\mathbf I+[\mathbf R]_\times$ by $\mathbf R_Z\mathbf R_Y\mathbf R_X$ with
+
+$$\mathbf R_X=\begin{bmatrix}1&0&0\\0&c&-s\\0&s&c\end{bmatrix},\quad\mathbf R_Y=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},\quad\mathbf R_Z=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix}$$
+
+($c,s$ = cosine and sine of the angle of that axis). Published parameters were estimated with the small-angle form, so use the small-angle form with them. The full form is for large rotations, for example a local site calibration. Difference between both, all three angles equal (derived): 0.0001 mm at 0.03″, 0.12 mm at 1″, 12 mm at 10″.
+
+**Inverse.** Exact: $\ \mathbf X_A=\big[(1+s)\mathbf I\pm[\mathbf R]_\times\big]^{-1}(\mathbf X_B-\mathbf T)$. Common: apply the same formula with all signs reversed; error of the order $(|s|+|\mathbf R|)|\mathbf T|$, 0.0001 mm in the example below, up to 1 cm for old datums.
+
+**Velocities** (position vector; $-$ for coordinate frame): $\ \dot{\mathbf X}_B=\dot{\mathbf X}_A+\dot{\mathbf T}+\dot s\,\mathbf X_A\pm[\dot{\mathbf R}]_\times\mathbf X_A$.
+
+**Partials for estimating the parameters** from common points (position vector):
+$$\frac{\partial\mathbf X_B}{\partial(\mathbf T,\ s,\ \mathbf R)}=\begin{bmatrix}1&0&0&X&0&Z&-Y\\0&1&0&Y&-Z&0&X\\0&0&1&Z&Y&-X&0\end{bmatrix}$$
+Scale the last four columns (angles in milliarcseconds, $s$ in ppb) to keep the normal matrix well conditioned; for a region use D.3. Partials to the coordinates: $\partial\mathbf X_B/\partial\mathbf X_A=(1+s)\mathbf I\pm[\mathbf R]_\times$.
+
+**Accuracy and limits.** The formula is exact for its model; the parameters carry the error. A Helmert transformation knows nothing of crustal motion between two epochs: first move the point to the common epoch (D.6), then transform.
+
+**Numerical care.** 1 mas = $\pi/648\,000\,000$ rad $=4.84813681\cdot10^{-9}$ rad = 31 mm at the Earth's surface. 1 ppb = 6.4 mm in height. Units of published tables: mm, mas, ppb. Test the sign convention with one published point before use.
+
+**Example 1** (published [EPSG 2.4.3.2.1], recomputed). WGS 72 to WGS 84, position vector: $T_Z=4.5$ m, $R_Z=+0.554''$, $s=0.219$ ppm. $(3657660.66,\,255768.55,\,5201382.11)\to(3657660.78,\,255778.43,\,5201387.75)$. Recomputed: 3657660.7741, 255778.4300, 5201387.7491. The coordinate frame version has $R_Z=-0.554''$.
+
+**Example 2, 14 parameters with motion** (published [HTDP Exercise 5], recomputed). NAD 83(2011) at 2010.0 to ITRF2020 at 2020.0; point 39°N 98°W, $h=370$ m, NAD 83 velocity 0.78 mm/yr north, 2.21 east, −1.10 up.
+
+1. $\mathbf X=(-690801.675189,\,-4915309.323810,\,3992549.871191)$; $\mathbf v=(2.37578,\,1.02506,\,-0.08608)$ mm/yr.
+2. At 2020.0: $\mathbf X=(-690801.651431,\,-4915309.313559,\,3992549.870330)$.
+3. Parameters ITRF2020→NAD 83(2011) of D.5 at 2020.0: $\mathbf T=(1.01180,\,-1.91661,\,-0.55357)$ m, $\mathbf R=(27.44808,\,-7.99467,\,10.41876)$ mas, $s=-0.77119$ ppb, coordinate frame.
+4. Inverse: $\mathbf X=(-690802.57023,\,-4915307.96693,\,3992549.74611)$. Published: $-690802.570$, $-4915307.967$, $3992549.746$; $39°00'00.02173''$N, $98°00'00.04468''$W, $h=368.974$ m.
+
+**Example 3, velocity** (published [HTDP Exercise 7], recomputed). The same point and velocity in ITRF2008: published north −3.17, east −14.23, up 0.00 mm/yr; recomputed −3.170, −14.230, −0.001.
+
+**Sources.** [EPSG 2.4.3], [HTDP sec. 5], [PROJ-H].
+
+## D.3 Molodensky-Badekas (rotation about a local point)
+
+**Purpose.** As D.2, with the rotation about the centroid of the common points, so that translations and rotations are nearly uncorrelated.
+
+**Formula** (coordinate frame convention, [EPSG 2.4.3.3]), $\mathbf X_P$ = rotation point in the source frame:
+$$\mathbf X_B=(1+s)(\mathbf I-[\mathbf R]_\times)(\mathbf X_A-\mathbf X_P)+\mathbf X_P+\mathbf T$$
+Conversion to D.2 form: $\mathbf T_{D.2}=\mathbf T+\mathbf X_P-(1+s)(\mathbf I-[\mathbf R]_\times)\mathbf X_P$. Inverse: $\mathbf X_A=\mathbf X_P+\frac1{1+s}(\mathbf I-[\mathbf R]_\times)^{-1}(\mathbf X_B-\mathbf X_P-\mathbf T)$. The 10 numbers belong together; $\mathbf T$ of this model must never be used in D.2.
+
+**Example** (published [EPSG], recomputed). La Canoa to REGVEN: $\mathbf T=(-270.933,\,115.599,\,-360.226)$ m, $\mathbf R=(-5.266'',\,-1.238'',\,2.381'')$, $s=-5.109$ ppm, $\mathbf X_P=(2464351.59,\,-5783466.61,\,974809.81)$. $(2550408.96,\,-5749912.26,\,1054891.11)\to(2550138.46,\,-5749799.87,\,1054530.82)$. Recomputed 2550138.4553, −5749799.8703, 1054530.8150: the third value differs by 5 mm from the print, which rounds the inputs to centimetres.
+
+**Accuracy, care.** As D.2. **Sources.** [EPSG].
+
+## D.4 Molodensky, standard and abridged
+
+**Purpose.** Three-parameter datum shift directly in latitude, longitude and height. Legacy receivers and maps. New software should use A.4 + D.2 + A.5.
+
+**In/out.** $\varphi,\lambda,h$ on the source ellipsoid $(a,f)$; $\mathbf T=(\Delta X,\Delta Y,\Delta Z)$; $\Delta a,\Delta f$ = target minus source.
+
+**Standard** [N97 sec. 7.4], $b/a=1-f$, all quantities of the source ellipsoid:
+$$\Delta\varphi=\frac{-\Delta X\sin\varphi\cos\lambda-\Delta Y\sin\varphi\sin\lambda+\Delta Z\cos\varphi+\Delta a\frac{Ne^2\sin\varphi\cos\varphi}a+\Delta f\big[M\tfrac ab+N\tfrac ba\big]\sin\varphi\cos\varphi}{M+h}$$
+$$\Delta\lambda=\frac{-\Delta X\sin\lambda+\Delta Y\cos\lambda}{(N+h)\cos\varphi},\qquad
+\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta Z\sin\varphi-\Delta a\frac aN+\Delta f\frac baN\sin^2\varphi$$
+
+**Abridged** [EPSG 2.4.4.2], $q=a\Delta f+f\Delta a$:
+$$\Delta\varphi=\frac{-\Delta X\sin\varphi\cos\lambda-\Delta Y\sin\varphi\sin\lambda+\Delta Z\cos\varphi+q\sin2\varphi}M,\quad \Delta\lambda=\frac{-\Delta X\sin\lambda+\Delta Y\cos\lambda}{N\cos\varphi}$$
+$$\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta Z\sin\varphi+q\sin^2\varphi-\Delta a$$
+
+**Example** (published, recomputed). WGS 84 to ED50 (International 1924), $\mathbf T=(84.87,\,96.49,\,116.95)$ m, point $53°48'33.82''$N $2°07'46.38''$E, $h=73$ m, $\Delta a=251$, $\Delta f=1.41927\cdot10^{-5}$:
+
+| | $\Delta\varphi$ | $\Delta\lambda$ | $h$ (m) |
+|---|---|---|---|
+| Abridged, published | 2.743″ | 5.097″ | 28.091 |
+| Abridged, recomputed | 2.74261″ | 5.09709″ | 28.0908 |
+| Standard (derived) | 2.74542″ | 5.09703″ | 28.0214 |
+| Exact, published | 2.745″ | 5.097″ | 28.02 |
+| Exact, recomputed | 2.745416″ | 5.096915″ | 28.0248 |
+
+**Accuracy.** First order in the shift. For shifts of 100 to 200 m: abridged about 0.1 m, standard below 1 cm. Fails at the poles ($\Delta\lambda$). **Inverse:** signs reversed, with the other ellipsoid; not exact.
+
+## D.5 Published frame parameters for North America, and where the others are
+
+**ITRF2020 to other frames** [HTDP Table 5]. Epoch $t_0=2010.0$, **coordinate frame** convention (HTDP: "counterclockwise positive" with the matrix of D.2, second row). First line value, second line rate per year.
+
+| Target | $T_X$ mm | $T_Y$ | $T_Z$ | $R_X$ mas | $R_Y$ | $R_Z$ | $s$ ppb |
+|---|---|---|---|---|---|---|---|
+| **NAD 83(2011)**, CORS96, NSRS2007 (North America) | 1003.90 | −1909.61 | −541.17 | 26.78138 | −0.42027 | 10.93206 | −0.05109 |
+| rate | 0.79 | −0.70 | −1.24 | 0.06667 | −0.75744 | −0.05133 | −0.07201 |
+| **NAD 83(PA11)** (Pacific) | 909.5 | −2013.3 | −585.9 | 22.749 | 26.560 | −25.706 | 1.70 |
+| rate | 0.1 | 0.0 | −1.7 | −0.384 | 1.007 | −2.186 | 0.11 |
+| **NAD 83(MA11)** (Mariana) | 909.5 | −2013.3 | −585.9 | 28.711 | 11.785 | 4.417 | 1.70 |
+| rate | 0.1 | 0.0 | −1.7 | −0.020 | 0.105 | −0.347 | 0.11 |
+| ITRF2014 = IGS14, WGS 84(G2139) | −1.4 | −0.4 | 0.4 | 0 | 0 | 0 | −0.42 |
+| rate | 0.0 | −0.1 | 0.2 | 0 | 0 | 0 | 0.00 |
+| ITRF2008 = IGS08, WGS 84(G1762) | 0.2 | 1.5 | 2.8 | 0 | 0 | 0 | −0.44 |
+| rate | 0.0 | −0.1 | 0.1 | 0 | 0 | 0 | 0.03 |
+| ITRF2005 | 1.2 | 0.6 | −1.9 | 0 | 0 | 0 | 0.50 |
+| rate | 0.3 | −0.1 | 0.1 | 0 | 0 | 0 | 0.03 |
+| ITRF2000 | −0.7 | 0.8 | −25.7 | 0 | 0 | 0 | 1.70 |
+| rate | 0.1 | 0.0 | −1.7 | 0 | 0 | 0 | 0.11 |
+| ITRF97 = ITRF96 = ITRF94 | 6.0 | −0.9 | −62.4 | 0 | 0 | −0.26 | 3.38 |
+| rate | 0.1 | −0.6 | −3.1 | 0 | 0 | −0.02 | 0.12 |
+
+ITRF2020, IGS20, IGb20, ITRF2020-u2023 and WGS 84(G2296) are treated as one frame there.
+
+**Second witness** [PROJ-I], taken from the EPSG dataset, epoch 2015.0: ITRF2020→ITRF2014 $(-1.4,\,-0.9,\,1.4)$ mm, $-0.42$ ppb, rates $(0,\,-0.1,\,0.2)$. Moved to 2010.0 with D.2 this is $(-1.4,\,-0.4,\,0.4)$: agrees with the table. ITRF2008 and ITRF2005 agree as well.
+
+**Definition of NAD 83 (North America)** [HTDP Eq. 5.3], ITRF96→NAD 83, $t_0=1997.0$, coordinate frame: $\mathbf T=(0.9910,\,-1.9072,\,-0.5129)$ m, $\mathbf R=(25.79,\,9.65,\,11.66)$ mas, $\dot{\mathbf R}=(0.0532,\,-0.7423,\,-0.0316)$ mas/yr, $s=0$. The relation was adopted jointly by the US and Canada, and later ITRFs are linked to it with the **IGS** values between ITRF96 and ITRF97, which are not zero, although the IERS treats the two as equal. This is why NAD 83 must not be reached by chaining the IERS tables: use the NAD 83 row above directly.
+
+**NAD 83(CSRS)** has the same defining transformation. Its realisations (v7, v8) differ by adjustment and velocity grid, generally less than 1 cm at epoch 2010.0 [NRC]. Provinces adopted the epochs 1997.0, 2002.0 or 2010.0. **WGS 84(G1150, G1674)**: [HTDP] gives them small biases against their ITRF; see its table.
+
+**ETRS89** [EUR], position vector convention, $\mathbf X^E(t)=\mathbf X^I(t)+\mathbf T+[\dot{\mathbf R}]_\times\mathbf X^I(t)\,(t-1989.0)$:
+
+| From → to | $\mathbf T$ (mm) | $\dot{\mathbf R}$ (mas/yr) | Source |
+|---|---|---|---|
+| ITRF2014 → ETRF2014 | 0 | 0.085, 0.531, −0.770 | [EUR Table 1] |
+| ITRF2000 → ETRF2000 | 54, 51, −48 | 0.081, 0.490, −0.792 | [EUR Table 1] |
+| ITRF2020 → ETRF2020 | 0 | 0.086, 0.519, −0.753 | [EPSG-IO 10573] |
+
+Example (published [EUR App. B], recomputed): $(4027893.6719,\,307045.9064,\,4919475.1704)$ ITRF2014 at 2010.0 → ETRF2014 $(4027893.9620,\,307045.5480,\,4919474.9553)$; recomputed 4027893.96193, 307045.54806, 4919474.95530. Velocity $(-13.61,\,16.76,\,10.44)$ → $(0.20,\,-0.30,\,0.20)$ mm/yr.
+
+**GDA2020** [EPSG-IO 8049]: ITRF2014→GDA2020, **coordinate frame**, $t_0=2020.0$, all values zero, rates $\dot{\mathbf R}=(1.50379,\,1.18346,\,1.20716)$ mas/yr. GDA2020 equals ITRF2014 at 2020.0.
+
+**Official places.** ITRF: itrf.ign.fr (it did not serve the tables to this reader); IERS Conventions chapter 4; HTDP User Guide Table 5 with ISO registry and EPSG codes for each row. Every EPSG code names its convention: read it.
+
+**Accuracy.** ITRF to ITRF: 1 mm level. ITRF to NAD 83: the relation is a definition; the realisation (which stations, which velocities) adds 1 to 2 cm.
+
+## D.6 Motion between epochs: Euler poles, velocity grids, HTDP, TRANS4D, IFVM
+
+**Purpose.** Bring coordinates from the survey epoch to the reference epoch before a frame change.
+
+**Rigid plate** (position in m, $\boldsymbol\omega$ in rad/yr): $\ \mathbf v=\boldsymbol\omega\times\mathbf X,\quad\mathbf X(t_2)=\mathbf X(t_1)+\mathbf v\,(t_2-t_1)$.
+From a pole at $(\varphi_p,\lambda_p)$ (geocentric latitude) with rate $\Omega$: $\ \boldsymbol\omega=\Omega(\cos\varphi_p\cos\lambda_p,\ \cos\varphi_p\sin\lambda_p,\ \sin\varphi_p)$; back: $\Omega=|\boldsymbol\omega|$, $\varphi_p=\operatorname{atan2}(\omega_Z,\sqrt{\omega_X^2+\omega_Y^2})$, $\lambda_p=\operatorname{atan2}(\omega_Y,\omega_X)$. 1°/Myr = 3.6 mas/yr. Rigid motion has no vertical part.
+
+ITRF2020 plate motion model, mas/yr, right-hand rotation of the **plate** [PROJ-I, after Altamimi et al. 2023]: North America (0.045, −0.666, −0.098); Pacific (−0.404, 1.021, −2.154); Caribbean (0.207, −1.422, 0.726); Eurasia (−0.085, −0.519, 0.753). Note that these differ slightly from the poles of D.1, and that EUREF's rates in D.5 have the opposite sign, because they take the motion **out**.
+
+**Velocity grid.** $(v_n,v_e,v_u)$ interpolated at the point (D.7), then $\mathbf v=\mathbf R^T(v_e,v_n,v_u)^T$ with the matrix of A.6. State the frame of the velocities: a NAD 83 velocity and an ITRF velocity of one point differ by 15 to 25 mm/yr.
+
+**HTDP** [HTDP]: bilinear interpolation in ten nested velocity grids in the western US and Alaska; elsewhere rigid plates; dislocation models for listed earthquakes added when the interval spans the event; vertical velocities largely not modelled. Order of work: (1) move in the source frame from $t_1$ to $t_2$, (2) Helmert at $t_2$ (D.2 example 2).
+
+**Dislocations.** For an interval that contains earthquake $k$ at $t_k$: $\mathbf X(t_2)=\mathbf X(t_1)+\mathbf v(t_2-t_1)+\sum_k\mathbf d_k$. The $\mathbf d_k$ come from the maker's model; do not interpolate across a fault.
+
+**Intra-frame model of the 2022 system** [B3 sec. 2.8, NCAT]. Called IFVM2022 in the blueprint and **IFDM2022** in the beta NCAT of November 2026. It holds the horizontal motion left after the Euler rotation, and all vertical motion. It connects reference epochs 2020.00, 2025.00 and so on.
+
+**TRANS4D** (Snay and others) extends HTDP to three-dimensional velocities; its papers were not read here.
+
+**Example** (derived, from the published parameters). GODE in D.1.
+
+**Accuracy.** Rigid plate: 1 mm/yr in stable interiors, useless in deforming zones (California: tens of mm/yr). Velocity error grows linearly with the interval.
+
+## D.7 Grid methods: interpolation and the common grid formats
+
+**Purpose.** NAD 27, NAD 83(1986), HARN and NAVD/NGVD differences are distortions of old adjustments and cannot be described by seven parameters. They are published as grids of shifts.
+
+**Position in the grid.** For a grid with south-west corner $(\varphi_0,\lambda_0)$ and steps $\delta\varphi,\delta\lambda$: $u=(\varphi-\varphi_0)/\delta\varphi$, $v=(\lambda-\lambda_0)/\delta\lambda$, $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$, $y=u-i$, $x=v-j$. Test that all needed nodes exist and are not "no data".
+
+**Bilinear** (2×2): $g=(1-y)[(1-x)g_{i,j}+x\,g_{i,j+1}]+y[(1-x)g_{i+1,j}+x\,g_{i+1,j+1}]$.
+
+**Biquadratic** (3×3; NADCON 5, VERTCON 3, GEOCON). One-dimensional rule on $f_0,f_1,f_2$ with $0\le x\le2$:
+$$Q(f;x)=f_0+x(f_1-f_0)+\tfrac12x(x-1)(f_2-2f_1+f_0)$$
+Apply $Q$ along three rows, then once across the three results. Window: the 3×3 block whose centre node is nearest to the point, $i_c=\operatorname{round}(u)$, $j_c=\operatorname{round}(v)$, moved inward at the edge; $x=v-j_c+1$, $y=u-i_c+1$. (The reports read do not state the choice of the window; see "Not confirmed".)
+
+**Bicubic** (4×4; NAPGD2022 [NAPD]). Two readings exist. *Cubic convolution:* on $f_{-1},f_0,f_1,f_2$, $0\le x\le1$:
+$$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\frac{f_2-f_0}2$$
+*Four-point Lagrange:* $L=-\frac{x(x-1)(x-2)}6f_{-1}+\frac{(x+1)(x-1)(x-2)}2f_0-\frac{(x+1)x(x-2)}2f_1+\frac{(x+1)x(x-1)}6f_2$. Apply along four rows, then across. Bicubic interpolation in *Numerical Recipes*, which NGS cites, takes the derivatives at the four corner nodes from centred differences; for separable cross derivatives that is the first form.
+
+**Applying the shift.** Forward: $\varphi_B=\varphi_A+\Delta\varphi(\varphi_A,\lambda_A)$. Inverse by iteration: $\varphi_A^{(0)}=\varphi_B$, $\varphi_A^{(k+1)}=\varphi_B-\Delta\varphi(\varphi_A^{(k)},\lambda_A^{(k)})$, both coordinates together, until the change is below $10^{-10}$ degree; 3 to 4 steps.
+
+**Formats**
+
+| Format | Layout |
+|---|---|
+| **.b** (NGS: GEOID, NADCON 5/6, VERTCON 3/4) [DOTB] | FORTRAN unformatted: every record has 4 bytes before and after. Header record: `xlatsw, xlonsw, dlat, dlon` (8-byte real, degrees, longitude 0 to 360 **east**), `nlat, nlon, ikind` (4-byte integer). Then `nlat` records, south to north, each `nlon` values west to east. `ikind`: 1 = 4-byte real, 0 = 4-byte integer, 2 = 2-byte integer, −1 = special 2-byte. Byte order: NADCON 6 states it in the extension (`.be`, `.le`), VERTCON 4 is little endian [NCAT]; else detect it from a plausible header |
+| **NTv2 .gsb** [ESRI-N] | Overview record of 11 fields, 16 bytes each (8-byte name, 8-byte value): NUM_OREC, NUM_SREC, NUM_FILE, GS_TYPE, VERSION, SYSTEM_F, SYSTEM_T, MAJOR_F, MINOR_F, MAJOR_T, MINOR_T. For each sub-grid 11 fields: SUB_NAME, PARENT, CREATED, UPDATED, S_LAT, N_LAT, E_LONG, W_LONG, LAT_INC, LONG_INC, GS_COUNT; then GS_COUNT nodes of four 4-byte reals (latitude shift, longitude shift, two accuracies in m). Nodes run south to north and **east to west**. **Longitudes and longitude shifts are positive WEST.** Unit GS_TYPE, normally seconds. Use the finest sub-grid that contains the point. Bilinear |
+| **GeoTIFF** (PROJ geodetic grids) [PROJ-G] | Sample 1 latitude offset, sample 2 longitude offset, default arc seconds; the metadata item `positive_value` gives the sign of the longitude; sub-grids are further images |
+| **GGXF** (NAPGD2022) [NAPD] | NetCDF-4 with groups; node coordinates from `affineCoeffs`: $\varphi_i=c_0+ic_1$, $\lambda_j=c_3+jc_5$; attribute `interpolationMethod` |
+
+**Conflict to note.** The GGXF sample printed in the NGS developer guide carries `interpolationMethod: biquadratic`, while the text of the same page prescribes bicubic 4×4, and bilinear for uncertainty grids. The text is newer in style and explicit; follow it, and check against the test-point table that NGS offers there.
+
+**NADCON 5 chain** [TR63]: transformations exist between consecutive realisations, in CONUS: USSD → NAD 27 → NAD 83(1986) → HARN → FBN → NSRS2007 → 2011. A path is the sum of its steps, in this order, with the position updated at each step. Errors of the steps add in quadrature.
+
+**PROJ pipeline form.** A chain of steps each with forward and inverse; a grid step takes geographic radians, so a typical datum change is: unit conversion → grid shift → unit conversion; and a Helmert change is: geographic to geocentric → Helmert → geocentric to geographic.
+
+**Example** (derived; synthetic grid). Nodes, rows south to north, columns west to east:
+
+| | col 0 | col 1 | col 2 | col 3 |
+|---|---|---|---|---|
+| row 0 | −19.930 | −19.889 | −19.862 | −19.845 |
+| row 1 | −19.869 | −19.850 | −19.884 | −19.952 |
+| row 2 | −19.895 | −19.887 | −19.954 | −20.066 |
+| row 3 | −20.042 | −20.031 | −20.088 | −20.187 |
+
+Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, window rows 1 to 3, columns 0 to 2, $x=1.3$, $y=0.6$: row results −19.854635, −19.899225, −20.040960; value **−19.8697316**. Cubic convolution: rows −19.879556, −19.8552335, −19.900170, −20.041779; value **−19.8719105**. Lagrange cubic: −19.8725048. The smooth function behind the nodes has −19.87155: the bilinear error is 17 mm here, where the surface is strongly curved, against 2 mm and 0.4 mm.
+
+**Accuracy.** Interpolation error of the bilinear rule: at most $\frac18\delta^2(|g_{xx}|+|g_{yy}|)$. The published accuracy of the grid is much larger: about 0.15 m for NAD 27 to NAD 83(1986) in CONUS as commonly quoted; NADCON 5 gives an error grid for each step, use it.
+
+**Sources.** [TR63 sec. 3.4, 10.2], [TR68 sec. 3.1.4], [DOTB], [NAPD], [ESRI-N], [PROJ-G], [EPSG 2.4.4.4].
+
+## D.8 The path NAD 83(2011) to NATRF2022
+
+**Published path** [B3 sec. 2.8; NCAT]. NAD 83(2011/PA11/MA11) at epoch 2010.00 → NATRF2022/PATRF2022/CATRF2022/MATRF2022 at epoch **2020.00** by **NADCON** (grids named NADCON 6.0.0 in the beta). From 2020.00 on, other epochs by the intra-frame model. Older datums reach 2010.00 through the chain of D.7. NCAT converts a State Plane 83 coordinate by grid → geographic → NADCON → geographic → SPCS2022.
+
+**What the grid contains.** Since NATRF2022 equals ITRF2020 at 2020.0, the shift is the Helmert transformation of D.5 plus ten years of motion in NAD 83 plus the distortions of real marks. A library can compute the smooth part itself and must take the grid for the official value.
+
+**Example** (published numbers of [HTDP Exercise 5], read in this way). At 39°N 98°W, 370 m: $\varphi$ +0.02173″ (+0.670 m), $\lambda$ −0.04468″ (1.075 m west), $h$ −1.026 m. Compare with NCAT beta.
+
+**Limits.** All products are beta (testing "until at least March 2027" [NGSB-H]); not for authoritative work.
+
+## D.9 Covariance propagation through transformations
+
+**Formulas.** For $\mathbf y=g(\mathbf x,\mathbf p)$ with independent $\mathbf x$ and parameters $\mathbf p$: $\ \boldsymbol\Sigma_y=\mathbf J_x\boldsymbol\Sigma_x\mathbf J_x^T+\mathbf J_p\boldsymbol\Sigma_p\mathbf J_p^T$.
+
+| Step | $\mathbf J_x$ | $\mathbf J_p$ |
+|---|---|---|
+| Geocentric ↔ local | $\mathbf R$ or $\mathbf R^T$ of A.6 | none |
+| $(\varphi,\lambda,h)$ (rad, m) → local metres | $\operatorname{diag}$: $\sigma_n=(M+h)\sigma_\varphi$, $\sigma_e=(N+h)\cos\varphi\,\sigma_\lambda$ | none |
+| Helmert (D.2) | $(1+s)\mathbf I\pm[\mathbf R]_\times\approx\mathbf I$ | the 3×7 matrix of D.2; with rates, the same matrix times $(t-t_0)$ |
+| Motion $\Delta t$ | $\mathbf I$ | $\Delta t\,\mathbf I$ on $\boldsymbol\Sigma_v$ |
+| Euler pole | $\mathbf I$ | $-\Delta t\,[\mathbf X]_\times$ on $\boldsymbol\Sigma_\omega$ |
+| Grid shift | $\mathbf I+\partial\Delta/\partial(\varphi,\lambda)\approx\mathbf I$ | $\sigma$ from the error grid |
+| Map projection | $k\begin{bmatrix}\cos\gamma&-\sin\gamma\\\sin\gamma&\cos\gamma\end{bmatrix}$ from $(e,n)$ to $(E,N)$ | none |
+| $H=h-N$ | $\sigma_H^2=\sigma_h^2+\sigma_N^2$ | |
+
+The projection matrix follows from the azimuth rule $t=\alpha-\gamma$ of the front matter: $\sin t=\sin\alpha\cos\gamma-\cos\alpha\sin\gamma$.
+
+**Relative covariance.** Errors of $\mathbf p$ are common to all points of a job. Two points transformed with the same parameters keep their relative accuracy: propagate the stacked vector of all points, not each point alone, when differences matter.
+
+**Example** (derived). 39°N 98°W; $\sigma_{e,n,h}=(5,4,12)$ mm; velocity $\sigma=(0.3,0.3,0.5)$ mm/yr; $\sigma_\omega=0.005$ mas/yr per axis; $\Delta t=10$ yr. Contribution of the pole: 1.544, 1.544, 0.005 mm. Total: $\sigma_e=6.032$, $\sigma_n=5.233$, $\sigma_h=13.000$ mm.
+
+**Sources.** Error propagation law; matrices from D.2 and A.6.
 
 ---
 
@@ -1177,6 +1430,19 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [NGSB] | NGS beta page *NATRF2022, PATRF2022, CATRF2022, and MATRF2022* | https://beta.ngs.noaa.gov/NATRF2022/index.html | PD; beta |
 | [NRC] | Canadian Geodetic Survey, *Reference System Updates*, "NATRF2022 v0 (February 2026)" | https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/nad83-docs.php | Crown copyright; terms of use on the site not read |
 | [JPL] | JPL GNSS time series, table of positions and velocities, station GODE | https://sideshow.jpl.nasa.gov/post/tables/table2.html | public; no licence statement read |
+| [HTDP] | *HTDP User Guide*, software version 3.6.0, NGS | https://geodesy.noaa.gov/TOOLS/Htdp/HTDP-user-guide.pdf | PD |
+| [EUR] | Z. Altamimi, *EUREF Technical Note 1: Relationship and Transformation between the International and the European Terrestrial Reference Systems* (edition with ITRF2014; a March 2024 edition with ITRF2020 exists and was not read) | https://etrs89.ign.fr/pub/EUREF-TN-1.pdf | free to read |
+| [EPSG-IO] | EPSG dataset entries 8049 and 10573, shown by epsg.io | https://epsg.io/8049, https://epsg.io/10573 | EPSG terms of use: free with attribution |
+| [PROJ-H], [PROJ-G] | PROJ documentation, *Helmert transform*; *Geodetic TIFF grids* | https://proj.org/en/stable/operations/transformations/helmert.html, https://proj.org/en/stable/specifications/geodetictiffgrids.html | MIT |
+| [PROJ-I] | PROJ `data/ITRF2020`, generated from EPSG; plate model after Altamimi et al., Geophys. Res. Lett. 2023 | https://github.com/OSGeo/PROJ/blob/master/data/ITRF2020 | MIT |
+| [TR63] | D. Smith, A. Bilich, *NADCON 5.0*, NOAA TR NOS NGS 63 | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0063.pdf | PD |
+| [TR68] | *VERTCON 3.0*, NOAA TR NOS NGS 68 | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0068.pdf | PD |
+| [DOTB] | NGS, *The ".b" format* | https://www.ngs.noaa.gov/NCAT/dot-b_format.pdf | PD |
+| [ESRI-N] | Esri, `ntv2-file-routines` README, describing the Canadian NTv2 developer's guide | https://github.com/Esri/ntv2-file-routines | Apache-2.0 as published by Esri; used for the format only |
+| [NAPD] | NGS beta, *NAPGD2022 Developer Guide* | https://beta.ngs.noaa.gov/NAPGD2022/developer-guide.html | PD; beta |
+| [NCAT] | NGS beta NCAT, last updated 12 Nov 2026 | https://beta.ngs.noaa.gov/NCAT/ | PD; beta |
+| [NGSB-H] | NGS beta home page | https://beta.ngs.noaa.gov/ | PD; beta |
+| [B3] | *Blueprint for the Modernized NSRS, Part 3*, NOAA TR NOS NGS 67 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0067.pdf | PD |
 | [ERFA] | ERFA `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006) | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c | BSD-3-Clause; witness for the formula only |
 
 # Not confirmed
@@ -1186,8 +1452,9 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **A.1** GPS broadcast date of WGS 84 (G2296): only a trade journal gives it. The two G1674 dates look interchanged in the source. NGA.STND.0036 itself could not be read.
 - **B.4** The switch point between the two start values of the inverse problem is a choice of this document.
 - **C.2, C.9** UTM zone exceptions and the MGRS/USNG lettering rules are from general knowledge. Wanted: NGA.STND.0037 and the FGDC USNG standard.
-- **C.3** The zone constants of example 2 were not compared with Appendix A of [S89]. No worked example of the NGS polynomial form, because the scanned coefficient table was not read reliably.
-- **C.5** The Laborde example was copied but not recomputed.
 - **C.8** Final SPCS 2022 zone constants, and the size of the SPCS 27 rounding differences.
 - **C.10** M. L. Dennis's papers on low distortion projections were not read; the design steps follow the criteria of [NGS22] and elementary formulas.
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
+- **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
+- **D.6** TRANS4D papers; the file form of IFDM2022.
+- **D.7** The rule by which NGS software picks the 3×3 window; the size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT); which of the two cubic forms NGS uses.
