@@ -50,6 +50,9 @@ A test vector is one worked example of a reference document, as a JSON file. The
 - **Text stays text:** packed angles, dates and long decimals are strings, because a float would change them.
 - A vector and a list of numbers: give each number a name (`x_m`, `y_m`, `z_m`). For long lists put `inputs` in as lists and compare a few named results.
 
+- **No test fetches anything from the web.** Everything a test needs is in the repository or computed.
+- **No test data from closed servers.** A file, or an excerpt of one, from a server whose `robots.txt` bars programs or AI agents is not used as test data. The coordinator keeps the list of these servers; look there before you take a real file.
+
 ## Use
 
 One test per crate runs all its vectors, as `crates/core/tests/vectors.rs` does:
