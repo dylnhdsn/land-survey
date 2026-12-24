@@ -37,13 +37,13 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Molodensky, abridged Molodensky (D.4) | done | 1 | 1 |
 | Published parameters: ITRF, NAD 83, CSRS, ETRS89, GDA2020 (D.5) | done | 1 | 1 |
 | Motion between epochs: Euler pole, HTDP, IFVM (D.6) | partial: TRANS4D not read; IFDM2022 format not published where read | 1 | 0 |
-| Grid methods: NADCON, NTv2, PROJ (D.7) | done; window rule of the biquadratic form not confirmed | 1 | 0 |
+| Grid methods: NADCON, NTv2, PROJ (D.7) | done | 2 | 1 |
 | NAD 83(2011) to NATRF2022 (D.8) | done as published (beta) | 1 | 1 |
 | Covariance propagation (D.9) | done | 1 | 0 |
 | **E** Normal gravity (E.1) | done | 1 | 0 |
-| Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 3 | 0 |
+| Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 4 | 1 |
 | $H=h-N$ and error budget (E.4) | done | 1 | 0 |
-| Geoid models (E.5) | partial: EGM2008, xGEOID and BYN formats not read; GEOID18 interpolation from source code only | 1 | 0 |
+| Geoid models (E.5) | done; open: XINTG rule (repository read only in part, technical report of xGEOID20 answered 404), CGG2013a error values (in the grid files) | 5 | 2 |
 | Vertical datums, VERTCON, IGLD 85, VDatum (E.6) | partial: tidal datums and hydraulic correctors in outline | 1 | 0 |
 | Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
 | **F** Time scales and dates (F.1, F.2) | done; GNSS system constants not confirmed | 1 | 0 |
@@ -1350,11 +1350,11 @@ ITRF2020 plate motion model, mas/yr, right-hand rotation of the **plate** [PROJ-
 
 **Biquadratic** (3×3; NADCON 5, VERTCON 3, GEOCON). One-dimensional rule on $f_0,f_1,f_2$ with $0\le x\le2$:
 $$Q(f;x)=f_0+x(f_1-f_0)+\tfrac12x(x-1)(f_2-2f_1+f_0)$$
-Apply $Q$ along three rows, then once across the three results. Window: the 3×3 block whose centre node is nearest to the point, $i_c=\operatorname{round}(u)$, $j_c=\operatorname{round}(v)$, moved inward at the edge; $x=v-j_c+1$, $y=u-i_c+1$. (The reports read do not state the choice of the window; see "Not confirmed".)
+Apply $Q$ along three rows, then once across the three results. Window: the 3×3 block whose centre node is nearest to the point, $i_c=\operatorname{round}(u)$, $j_c=\operatorname{round}(v)$, moved inward at the edge; $x=v-j_c+1$, $y=u-i_c+1$. This is the rule of NGS [TM84 sec. 2.1 and the listing of `biquad`]. At the edge the text of the memo says that the program falls back to bilinear, its listing moves the window inward; the difference concerns only the outermost half cell.
 
 **Bicubic** (4×4; NAPGD2022 [NAPD]). Two readings exist. *Cubic convolution:* on $f_{-1},f_0,f_1,f_2$, $0\le x\le1$:
 $$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\frac{f_2-f_0}2$$
-*Four-point Lagrange:* $L=-\frac{x(x-1)(x-2)}6f_{-1}+\frac{(x+1)(x-1)(x-2)}2f_0-\frac{(x+1)x(x-2)}2f_1+\frac{(x+1)x(x-1)}6f_2$. Apply along four rows, then across. Bicubic interpolation in *Numerical Recipes*, which NGS cites, takes the derivatives at the four corner nodes from centred differences; for separable cross derivatives that is the first form.
+*Four-point Lagrange:* $L=-\frac{x(x-1)(x-2)}6f_{-1}+\frac{(x+1)(x-1)(x-2)}2f_0-\frac{(x+1)x(x-2)}2f_1+\frac{(x+1)x(x-1)}6f_2$. Apply along four rows, then across. Bicubic interpolation in *Numerical Recipes*, which NGS cites, takes the derivatives at the four corner nodes from centred differences; for separable cross derivatives that is the first form. **The first form is the one NGS used for GEOID2022:** two published test values reproduce to 0.1 mm with it (E.5).
 
 **Applying the shift.** Forward: $\varphi_B=\varphi_A+\Delta\varphi(\varphi_A,\lambda_A)$. Inverse by iteration: $\varphi_A^{(0)}=\varphi_B$, $\varphi_A^{(k+1)}=\varphi_B-\Delta\varphi(\varphi_A^{(k)},\lambda_A^{(k)})$, both coordinates together, until the change is below $10^{-10}$ degree; 3 to 4 steps.
 
@@ -1367,7 +1367,7 @@ $$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\fra
 | **GeoTIFF** (PROJ geodetic grids) [PROJ-G] | Sample 1 latitude offset, sample 2 longitude offset, default arc seconds; the metadata item `positive_value` gives the sign of the longitude; sub-grids are further images |
 | **GGXF** (NAPGD2022) [NAPD] | NetCDF-4 with groups; node coordinates from `affineCoeffs`: $\varphi_i=c_0+ic_1$, $\lambda_j=c_3+jc_5$; attribute `interpolationMethod` |
 
-**Conflict to note.** The GGXF sample printed in the NGS developer guide carries `interpolationMethod: biquadratic`, while the text of the same page prescribes bicubic 4×4, and bilinear for uncertainty grids. The text is newer in style and explicit; follow it, and check against the test-point table that NGS offers there.
+**Conflict to note.** The GGXF sample printed in the NGS developer guide carries `interpolationMethod: biquadratic`, while the text of the same page prescribes bicubic 4×4, and bilinear for uncertainty grids and the DEM. The GGXF standard says that software shall apply the method named in the file, and bilinear if none is named [GGXF]. The published test values support the text: see E.5.
 
 **NADCON 5 chain** [TR63]: transformations exist between consecutive realisations, in CONUS: USSD → NAD 27 → NAD 83(1986) → HARN → FBN → NSRS2007 → 2011. A path is the sum of its steps, in this order, with the position updated at each step. Errors of the steps add in quadrature.
 
@@ -1383,6 +1383,8 @@ $$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\fra
 | row 3 | −20.042 | −20.031 | −20.088 | −20.187 |
 
 Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, window rows 1 to 3, columns 0 to 2, $x=1.3$, $y=0.6$: row results −19.854635, −19.899225, −20.040960; value **−19.8697316**. Cubic convolution: rows −19.879556, −19.8552335, −19.900170, −20.041779; value **−19.8719105**. Lagrange cubic: −19.8725048. The smooth function behind the nodes has −19.87155: the bilinear error is 17 mm here, where the surface is strongly curved, against 2 mm and 0.4 mm.
+
+**Example 2, biquadratic** (published [TM84 sec. 2], recomputed). Columns at $X=50,75,100$, rows at $Y=10,20,30$, point $X=87$, $Y=17$. The top row 88, 106, 93 gives $Q(1.48)=103.629$; the rows give, from $Y=10$ upward, 113.912, 98.098, 103.629; $Q(0.7)=100.601$. All printed digits agree. (The other six node values are in a figure of the memo and were not read.)
 
 **Accuracy.** Interpolation error of the bilinear rule: at most $\frac18\delta^2(|g_{xx}|+|g_{yy}|)$. The published accuracy of the grid is much larger: about 0.15 m for NAD 27 to NAD 83(1986) in CONUS as commonly quoted; NADCON 5 gives an error grid for each step, use it.
 
@@ -1477,6 +1479,17 @@ $$H^*=\frac C{\gamma_0}\Big[1+(1+f+m-2f\sin^2\varphi)\frac C{a\gamma_0}+\Big(\fr
 
 **Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530929$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41320$ m by both forms.
 
+**Example 2** (published values, recomputed here). NGS publishes test points for the beta of NAPGD2022 with $H$, surface gravity, $N-\zeta$ and $H^{dyn}$ [NAPT]. Route A, exact for these data: $H^*=H+(N-\zeta)$, $C=H^*\bar\gamma$ with $\bar\gamma$ of E.1, $H^{dyn}=C/9.806199$. Route B, the Helmert rule: $C=H(g+4.24\cdot10^{-7}H)$.
+
+| Point | $H$ m | $g$ m/s² | $N-\zeta$ m | $H^{dyn}$ published | route A | route B |
+|---|---|---|---|---|---|---|
+| Mexico City, 19.433333° | 2235.000 | 9.77948010 | −0.5000 | 2229.1218 | 2229.1219 | 2229.1263 |
+| Denver, 39.75320284° | 1583.519 | 9.79618160 | −0.3624 | 1582.0006 | 1582.0003 | 1582.0098 |
+| Mount Elbert, 39.1178231° | 3914.867 | 9.78988464 | −1.1479 | 3909.2009 | 3909.2015 | 3909.0166 |
+| Mauna Kea, 19.8206202° | 3975.178 | 9.78072382 | 1.3864 | 3965.9936 | 3965.9936 | 3965.5343 |
+
+Over all 87 lines of the table route A agrees to 0.6 mm, the rounding of the input; so the table confirms the sign of $N-\zeta$, the formula for $\bar\gamma$ and the constant 9.806199. Route B is off by up to 1.91 m. **Do not turn NAPGD2022 heights into geopotential numbers with the Helmert rule;** use the published grid of $N-\zeta$.
+
 **Accuracy and limits.** Helmert heights are off the true orthometric height by the density and terrain error: centimetres in flat land, decimetres in high mountains. Dynamic heights are not lengths. Water does not flow between equal dynamic heights; it may flow between equal orthometric heights.
 
 **Sources.** [VER sec. 16.5], [NAVD] (0.0424 form), [M80].
@@ -1513,11 +1526,11 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 | Model | Kind, surface | Grid | Prescribed interpolation | Stated error |
 |---|---|---|---|---|
 | GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.b` (D.7) and ASCII | natural cubic spline, 6×6 window (INTG, below) | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
-| xGEOID19B [G18] | gravimetric, annual experimental series; basis of GEOID18 | 1′ | | |
-| GEOID2022 [NAPD], beta | gravimetric, $W_0=62636856.00$ m²/s², ITRF2020, GRS 80, tide-free | static 1′ (regions NA, AS, GC), rate 15′ global; GGXF; `.b` also described | text: bicubic 4×4; uncertainty bilinear | grid `geoidHeightUncertainty` ($1\sigma$) |
-| CGG2013a / CGVD2013 [NRC] | gravimetric, same $W_0$ | `.byn` | header of the new BYN files names it | not read |
+| xGEOID14 to xGEOID20 [XG20] | gravimetric, annual experiments; type A without, type B with airborne gravity. xGEOID19B is the basis of GEOID18; xGEOID20 was made with Canada | 1′; `.b` in both byte orders, ASCII, GeoTIFF; geographic IGS14, GRS 80, static epoch 2020.00 | the program XINTG (its rule not read) | not stated on the pages read |
+| GEOID2022 [NAPD], beta | gravimetric, $W_0=62636856.00$ m²/s², ITRF2020, GRS 80, tide-free | static 1′ (regions NA, AS, GC), rate 15′ global; GGXF and `.b` | text: bicubic 4×4, confirmed below; uncertainty and DEM bilinear | grid `geoidHeightUncertainty` ($1\sigma$) |
+| CGG2013a / CGVD2013 [NRC] | gravimetric, same $W_0$ | `.byn`, below | "recommended method in the BYN header" of the beta CGVD2013v1; the header description of 2023 has no such field yet | per node in the companion `.err` file, itself BYN |
 | HTv2.0 [NRC] | hybrid to CGVD28, separate files for epochs 1997, 2002, 2010, 2020 | `.byn` | | |
-| EGM2008 | global harmonics to degree 2190, also as grids | | | not read |
+| EGM2008 [EGM8] | global harmonics to degree 2190, order 2159; WGS 84 ellipsoid, tide-free | 1′ and 2.5′ global grids, below | natural cubic spline, 6×6 window (NGA program) | grid against harmonics: 1 mm (1′), 1 cm (2.5′); the model itself: not read |
 
 **GEOID18 and earlier NGS geoids: what INTG does** [INTG]. NGS's own program does **not** use the biquadratic rule of D.7. With $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$ (counted from 0 at the south-west node) and $n_\varphi,n_\lambda$ the numbers of rows and columns:
 
@@ -1548,6 +1561,80 @@ Apply along each of the six rows at $x=2+(v-j)$, then once through the six resul
 
 Point $x=2.3$, $y=2.6$. Row results: −19.8562293, −19.9021838, −19.9846927, −20.1149457, −20.2916851, −20.4931811. Value **−20.0568497**; bilinear −20.0656600; the smooth function behind the nodes has −20.0565808. Second route: the same spline from a direct solution of the linear system for $r_k$, in the symmetric form of the cubic; it agrees to all 7 digits. This is not an independent check, and no real GEOID18 value was used.
 
+**GEOID2022: format, and which rule the published numbers support.**
+
+*`.b` file* [NAPD], [DOTB]. FORTRAN records with a 4-byte length before and after each. Header as in D.7, then one record per parallel, south to north. Read from the North American file `SGEOID2022.NA.N.beta_v0a.b`: little endian; length mark 44; south latitude 0°, west longitude 170°, both steps 1/60°, 5401 rows, 10801 columns, kind 1 (4-byte real). Node $(i,j)$, counted from 0, starts at byte $52+i(4n_\lambda+8)+4+4j$; the file has $52+n_\varphi(4n_\lambda+8)=233388064$ bytes, which is its size on the server. The format has no field for a no-data value.
+
+*GGXF file* [GGXF], [NAPD]. NetCDF-4; group path `SGEOID2022/NA/geoidHeight` and so on; array order $(i,j)$. The six numbers of `affineCoeffs` are $(A_0,A_1,A_2,B_0,B_1,B_2)$ with first coordinate (latitude) $=A_0+A_1i+A_2j$ and second (longitude) $=B_0+B_1i+B_2j$. The sign of $A_1$ says whether rows run north or south: never assume it. Missing nodes: attribute `noDataFlag` of the parameter, or the NetCDF attribute `missing_value` of the variable. In nested grids the child wins.
+
+*Test* (published values [NAPT], recomputed here). Rows are given south to north, columns west to east; $x$ and $y$ are measured from the node in the second row, third column.
+
+Pico de Orizaba, $x=0.35713$, $y=0.96268$; published $N=-3.2938$ m:
+
+| | $j-2$ | $j-1$ | $j$ | $j+1$ | $j+2$ | $j+3$ |
+|---|---|---|---|---|---|---|
+| $i-1$ | −3.1360 | −3.1883 | −3.2515 | −3.3339 | −3.4082 | −3.5026 |
+| $i$ | −3.0675 | −3.1481 | −3.2672 | −3.3665 | −3.4160 | −3.4723 |
+| $i+1$ | −3.0026 | −3.0988 | −3.2447 | −3.3633 | −3.4073 | −3.4500 |
+| $i+2$ | −2.9583 | −3.0458 | −3.1706 | −3.2822 | −3.3498 | −3.4311 |
+
+Mauna Kea, $x=0.60539$, $y=0.23721$; published $N=26.9093$ m:
+
+| | $j-2$ | $j-1$ | $j$ | $j+1$ | $j+2$ | $j+3$ |
+|---|---|---|---|---|---|---|
+| $i-1$ | 27.0781 | 27.1259 | 27.1107 | 27.0270 | 26.8641 | 26.6333 |
+| $i$ | 26.9525 | 27.0051 | 26.9871 | 26.9097 | 26.7377 | 26.4998 |
+| $i+1$ | 26.7483 | 26.8130 | 26.7944 | 26.7009 | 26.5290 | 26.2946 |
+| $i+2$ | 26.4769 | 26.5282 | 26.5097 | 26.4161 | 26.2495 | 26.0111 |
+
+| Rule | Pico de Orizaba | minus published | Mauna Kea | minus published |
+|---|---|---|---|---|
+| **Bicubic, centred differences (first form of D.7)** | **−3.29381** | **0.0 mm** | **26.90928** | **0.0 mm** |
+| Four-point Lagrange | −3.29419 | −0.4 | 26.90901 | −0.3 |
+| Biquadratic, nearest 3×3 | −3.29188 | +1.9 | 26.91085 | +1.5 |
+| Natural spline, 4×4 | −3.29536 | −1.6 | 26.91248 | +3.2 |
+| Bilinear | −3.28765 | +6.2 | 26.89220 | −17.1 |
+
+The published numbers support the text of the page (bicubic), not the attribute `biquadratic` of its sample. This is shown for the static geoid at two points only.
+
+*How the nodes were read.* No file was downloaded. The header (60 bytes) and eight ranges of 24 bytes were read with single byte-range requests, each answered with status 206. One earlier request for several ranges at once was answered with status 200, the whole file; it was closed without reading the body.
+
+*Dynamic part.* `DGEOID2022/GL/geoidVelocity`, 15′, global, in m/yr (the test table prints mm/yr), with an uncertainty grid; the formula is given below. The beta models the rate as constant; no periodic or episodic term is published.
+
+**EGM2008 grids** [EGM8]. FORTRAN sequential unformatted, one record per parallel, **north to south**, first record 90° N; in the record west to east from 0° E, 4-byte reals, metres. There is **no header**. 1′: 10801 rows, 21600 columns; 2.5′: 4321 rows, 8640 columns. Longitude 360° is not repeated: wrap the columns. With the record marks the files have $n_\varphi(4n_\lambda+8)=933292808$ and $149368328$ bytes (derived). Files with `SE` in the name are little endian, the others big endian. No no-data value: every node is valid. The values contain the zero-degree term −0.41 m and refer to WGS 84.
+
+*Interpolation:* the program of NGA uses the natural cubic spline given above for INTG, always with the 6×6 window $i-2\ldots i+3$, $j-2\ldots j+3$. Padding: columns wrap at 0°/360°. Beyond a pole the rows are mirrored with the longitude turned by 180°; the program takes the pole row itself as the first mirrored row, a copy one row too many, which matters only within three rows of a pole.
+
+*Test values* (published [EGM8], output of NGA's harmonic synthesis and of both interpolation programs): $(37°,\,241°)$: −26.151 m; $(36°,\,242.983333°)$: −29.170 or −29.171 m in the three files; north pole 14.899 m; south pole −30.150 m. They could not be recomputed here without the grid.
+
+*Error of simpler rules* on these grids (published [GLIB], against the harmonics, maximum and root mean square): 1′ bilinear 25 mm and 0.8 mm; 2.5′ bilinear 135 mm and 3.2 mm; 2.5′ cubic 31 mm and 0.8 mm; 5′ bilinear 478 mm and 12 mm. GeographicLib stores the heights as 16-bit integers, $N=-108+0.003\,p$ m, big endian by the PGM rules, rows from 90° N, and fits a cubic on 12 nodes by least squares.
+
+**BYN files** (CGG2013a, HTv2.0 and others) [BYN]. Header of 80 bytes, then the nodes **by rows from the north**, each row west to east.
+
+| Byte | Field | Type | Meaning |
+|---|---|---|---|
+| 0, 4, 8, 12 | South, North, West, East | 4-byte integer | bounds, arc seconds |
+| 16, 18 | DLat, DLon | 2-byte integer | spacing, arc seconds |
+| 20 | Global | 2-byte | 0 regional, 1 global |
+| 22 | Type | 2-byte | 1 geoid or height conversion, 2 and 3 deflections, 4 gravity, 5 DEM |
+| 24 | Factor | 8-byte real | value = integer / Factor |
+| 32 | SizeOf | 2-byte | 2 or 4 bytes per node |
+| 34 | VDatum | 2-byte | 1 CGVD28, 2 CGVD2013, 3 NAVD 88, 4 NAPGD2022 |
+| 36, 38 | Static system, its realisation | 2-byte | frame in which the geoid does not move: 0 ITRF/WGS 84, 1 NAD 83(CSRS), 2 NATRF2022; version number |
+| 40 | Data | 2-byte | 0 value, 1 its error, 2 velocity, 3 error of the velocity |
+| 42 | SubType | 2-byte | for type 1: 0 geoid, 1 height anomaly, 2 hybrid, 3 and 4 datum conversion |
+| 44, 46 | Datum, Ellipsoid | 2-byte | frame of the grid, codes as at 36; 0 GRS 80, 1 WGS 84 |
+| 48 | ByteOrder | 2-byte | 0 big endian, 1 little endian |
+| 50 | Scale | 2-byte | 1: bounds and spacing are multiplied by 1000 |
+| 52, 60 | $W_0$, $GM$ | 8-byte real | m²/s², m³/s² |
+| 68 | TideSystem | 2-byte | 0 tide-free, 1 mean, 2 zero |
+| 70, 72 | Realisation, Epoch | 2-byte, 4-byte real | of the frame at 44; decimal year |
+| 76, 78 | PtType, spare | 2-byte | 0 point, 1 mean value; zero |
+
+The byte positions are the running sums of the document minus the field length. No data: 32767 for 2-byte nodes; for 4-byte nodes the integer $9999.0\times$ Factor, which shows that Factor divides. Rows $=(North-South)/DLat+1$, columns $=(East-West)/DLon+1$; size $=80+rows\cdot columns\cdot SizeOf$. Node: $\varphi_i=North-i\,DLat$, $\lambda_j=West+j\,DLon$. *Byte order:* read byte 48 as a little-endian integer: 1 means little endian, 0 means big endian, anything else is an error.
+
+*Example* (derived, invented header). South 50°, north 60°, west −100°, east −90°: 180000, 216000, −360000, −324000″; steps 120″; 4 bytes; Factor 1000. Rows 301, columns 301, size 362484 bytes. Point 52.51° N, 95.255° W: $i=(60-52.51)\cdot30=224.7$, $j=(100-95.255)\cdot30=142.35$; node $(224,142)$ starts at byte $80+4(224\cdot301+142)=270344$. An integer −23456 there is −23.456 m.
+
 **Hybrid or gravimetric.** A gravimetric geoid is an equipotential surface. A hybrid geoid is that surface bent to pass through a levelling datum, errors included: residuals $r=h-H-N_{grav}$ at bench marks are modelled by collocation and added. Heights from a hybrid geoid agree with published bench marks; heights from a gravimetric geoid agree with physics. NAVD 88 itself is biased and tilted against a modern geoid (size: see "Not confirmed").
 
 **Time-dependent geoid of NAPGD2022** [NAPD]. Interpolate both grids at $(\varphi,\lambda)$, then
@@ -1556,7 +1643,7 @@ with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6
 
 **Design constants of NAPGD2022** [B2 Table 3]: tide-free; $W_0$ as above; static epoch 2020.00; normal field GRS 80; global model to degree 2190; mean gravity along the plumb line after Flury and Rummel (2009). The blueprint named GeoTIFF as grid format, the beta uses GGXF.
 
-**Interpolation error** (rule of D.7): with 1′ grids below 1 mm in flat terrain, up to about 1 cm in high mountains for the bilinear rule. (Size estimated here, not published.)
+**Interpolation error.** On 1′ grids the bilinear rule is off by 6 and 17 mm at the two mountain points above and by at most 25 mm for EGM2008 [GLIB]; its root mean square is below 1 mm. Use the rule of the maker, else the bicubic.
 
 ## E.6 Vertical datums and their transformations
 
@@ -1788,6 +1875,13 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [VER] | M. Vermeer, *Geodesy: The science underneath*, Aalto University publication series SCIENCE + TECHNOLOGY 6/2019 | https://aaltodoc.aalto.fi/ (search the title; the direct link refuses scripts) | CC BY 4.0, stated in the book |
 | [NAVD] | D. Zilkoski, J. Richards, G. Young, *Results of the General Adjustment of the North American Vertical Datum of 1988* (1992) | https://geodesy.noaa.gov/PUBS_LIB/NAVD88/navd88report.htm | PD |
 | [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
+| [NAPT] | NGS beta, *NAPGD2022 test cases*, `NAPGD2022TestCases.beta_v0a.csv`, updated 2026-04-23 | https://beta.ngs.noaa.gov/NAPGD2022/files/NAPGD2022TestCases.beta_v0a.csv | PD; beta |
+| [GGXF] | OGC 22-051r7, *Gridded Geodetic data eXchange Format* v1.0 (2024-01-08), sec. 5.6.1, tables B.2, B.10 | https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format | OGC licence, free to implement |
+| [TM84] | D. Smith, *Biquadratic Interpolation*, NOAA TM NOS NGS 84 (rev. 25 Jan 2022) | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0084.pdf | PD |
+| [EGM8] | NGA, *EGM2008, WGS 84 version*, page, README, `interp_1min.f`, OUTPUT1 to 3 | https://web.archive.org/web/2020id_/https://earth-info.nga.mil/GandG/wgs84/gravitymod/egm2008/egm08_wgs84.html | US government; read for the method, no code copied |
+| [GLIB] | C. Karney, *GeographicLib: Geoid height* | https://geographiclib.sourceforge.io/C++/doc/geoid.html | MIT |
+| [BYN] | Canadian Geodetic Survey, *BYN Grid Format Description*, 26 June 2023 | https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/NRCan_Geoid_GridFormat_EN_2023.pdf | Government of Canada; terms not stated in the file |
+| [XG20] | NGS beta, *xGEOID20*, main and download pages, archived copy of 2023 | https://web.archive.org/web/2023id_/https://beta.ngs.noaa.gov/GEOID/xGEOID20/ | PD |
 | [INTG] | NGS, `intg`, source code (files `interg.c`, `initsp.c`, `spline.c`, `spline6.c`), master branch | https://github.com/noaa-ngs/intg | US government work, no copyright in the US (17 U.S.C. 105); royalty-free licence elsewhere per its README; read for the method, no code copied |
 | [G18] | NGS, *GEOID18 technical details* | https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml | PD |
 | [B2] | *Blueprint for the Modernized NSRS, Part 2*, NOAA TR NOS NGS 64, Table 3 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0064.pdf | PD |
@@ -1814,8 +1908,8 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** TRANS4D papers; the file form of IFDM2022.
-- **D.7** The rule by which NGS software picks the 3×3 window; the size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT); which of the two cubic forms NGS uses.
-- **E.5** EGM2008 grid formats and error, xGEOID pages, the BYN format; the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** Hydraulic correctors, tidal datum computation.
+- **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
+- **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** Hydraulic correctors, tidal datum computation.
 - **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
 - **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
