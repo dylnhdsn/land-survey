@@ -289,6 +289,8 @@ const PARALLEL_SINE: f64 = 1e-10;
 /// - With a circle: a gap up to `tolerance_m` counts as touching and gives one point; a larger one
 ///   is `no-crossing` with the gap. An overlap below 1 nm also counts as touching.
 /// - Two circles with one centre: `concentric`, or `same-element`.
+/// - `same-element` speaks of the full lines and circles. Two segments or curves on one of them give
+///   it also when they only meet at an end or lie apart: compare their ends then.
 ///
 /// A crossing within `tolerance_m` of the end of a segment or curve counts as that end, and its
 /// point is the end point itself.

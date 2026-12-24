@@ -633,3 +633,61 @@ fn forward_is_used_by_courses() {
     assert_eq!(closure(start, start, &[there, back]).unwrap().ratio, None);
     near_point(forward(forward(start, az(33.0), 77.0), az(213.0), 77.0), start, 1e-9);
 }
+
+#[test]
+fn a_tangent_curve_does_not_cross_its_neighbours() {
+    // Street line, tangent curve, street line, with corners rounded to a millimetre or not at all,
+    // at coordinates of a state plane. The line and the circle then meet twice, close together.
+    for turn in [Turn::Right, Turn::Left] {
+        for radius in [6.0, 300.0, 5_000.0] {
+            for azimuth in (0..36).map(|i| f64::from(i) * 10.0 + 0.123) {
+                for unit in [1e-3, 0.0] {
+                    let round = |q: Point| {
+                        if unit == 0.0 {
+                            return q;
+                        }
+                        p((q.east_m / unit).round() * unit, (q.north_m / unit).round() * unit)
+                    };
+                    let start = p(600_000.0, 4_000_000.0);
+                    let size = CurveElements::new(radius, deg(40.0)).unwrap();
+                    let arc = Curve::from_tangent(start, az(azimuth), turn, size).unwrap();
+                    let before = forward(start, az(azimuth), -radius);
+                    let after = forward(arc.end(), arc.end_tangent(), radius);
+                    let back = forward(before, az(azimuth), -radius);
+                    let away = forward(back, az(azimuth), -3.0 * radius);
+                    let side = back.distance_m(away) * turn.sign();
+                    let far = Line { through: away, azimuth: az(azimuth) }.point_at(0.0, side);
+                    let corner = |q: Point, arc: bool| {
+                        let shape =
+                            if arc { Shape::Arc { turn, central_angle: deg(40.0) } } else { Shape::Straight };
+                        let side = Side { shape, record: None, source: source("side") };
+                        (Vertex { point: round(q), source: source("corner") }, side)
+                    };
+                    let lot = Figure::new(
+                        frame(),
+                        vec![
+                            corner(before, false),
+                            corner(start, true),
+                            corner(arc.end(), false),
+                            corner(after, false),
+                            corner(far, false),
+                        ],
+                    )
+                    .unwrap();
+                    assert_eq!(lot.check_crossings(), Ok(()), "{turn:?} {radius} {azimuth} {unit}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn parts_of_one_line_or_circle() {
+    let segment = |a: f64, b: f64| Element::Segment(Segment { from: p(a, 0.0), to: p(b, 0.0) });
+    for (a, b) in [(5.0, 15.0), (10.0, 20.0), (12.0, 20.0)] {
+        let common = intersect::intersect(&segment(0.0, 10.0), &segment(a, b), 1e-6);
+        assert_eq!(common.unwrap_err(), Error::SameElement);
+    }
+    // Two sides on one line that only meet at their corner do not cross.
+    polygon(&[(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (10.0, 10.0)]).check_crossings().unwrap();
+}

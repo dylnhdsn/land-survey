@@ -34,7 +34,7 @@ Vectors are named after their entry: `a3-…` is in `testdata/vectors/cogo/a3-*.
 |---|---|---|---|
 | A.1 | done, in `core` | `Azimuth`, `Bearing` | vectors a1 |
 | A.2 | done | `plane::inverse`, `forward`, `forward_partials`, `angle_at` | vectors a2; G `forward_and_inverse_…`, `partials_…`, `angle_is_…` |
-| A.3 | done | `intersect::intersect`, `two_directions_sigma_m` | vectors a3; G `lines_near_parallel`, `segments_say_…`, `error_of_an_intersection_…` |
+| A.3 | done | `intersect::intersect`, `two_directions_sigma_m` | vectors a3; G `lines_near_parallel`, `segments_say_…`, `error_of_an_intersection_…`; F `parts_of_one_line_…` |
 | A.4 | done | `intersect::intersect` | vectors a4; G `line_and_circle_near_the_tangent` |
 | A.5 | done | `intersect::intersect`, `two_distances_sigma_m` | vectors a5; G `two_circles_in_every_position` |
 | A.6 | done | `Line::locate`, `Line::point_at`, `Segment::nearest` | vectors a6; G `station_and_offset_…` |
