@@ -1383,6 +1383,108 @@ Course N 12°15′ E, 79.45 ch, $\delta=+8.2°$: $A=20.45°$, $S=1598.283$ m. $\
 
 ---
 
+# H. Error budget of a point
+
+## H.1 What a specification means
+
+**Purpose.** From a data sheet to $\sigma$ of the observation as it was made.
+
+**In/out.** In: data sheet values, number of sets $n$, faces. Out: $\sigma_d,\sigma_z$ (rad), $\sigma_S$ (m), GNSS $\sigma$ (m).
+
+**Formulas.**
+
+- *Angle, "1″ (ISO 17123-3)":* standard deviation of **one direction** (or one zenith angle) observed **once in both faces**, for one pointing per face. So
+$$\sigma_{d,n\,sets}=\frac{\sigma_{ISO}}{\sqrt n},\qquad\sigma_{d,1\,face}=\sqrt2\,\sigma_{ISO},\qquad\sigma_\beta=\sqrt2\,\sigma_d$$
+ One face also keeps collimation, trunnion and index errors: A.3 to A.5. DIN 18723 part 3 used the same quantity. The display resolution says nothing about $\sigma$.
+- *Distance, "1 mm + 1.5 ppm (ISO 17123-4)":* one distance; $S$ in km times 1.5 mm. Linear or quadratic: B.1. The ppm part does not contain the error of the weather data:
+$$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\sigma_e)^2}\quad(°C,\ hPa)$$
+- *Level, "0.3 mm (ISO 17123-2)":* for 1 km of **double-run** levelling. Single run: $\times\sqrt2$. Length $L$ km: $\times\sqrt L$.
+- *GNSS, "8 mm + 1 ppm horizontal, 15 mm + 1 ppm vertical, RMS":* makers seldom say whether the horizontal figure is per axis or radial. Radial: $\sigma_{axis}=\sigma_{hz}/\sqrt2$. Taking it per axis is the safe choice. It excludes centring, pole, multipath and frame.
+- *Probability:* one $\sigma$ covers 68 % in 1D, 39 % in 2D, 20 % in 3D. 95 %: 1.960, 2.448, 2.795 times $\sigma$.
+
+| Typical a priori $\sigma$ | Value |
+|---|---|
+| Direction, 1″ instrument, one set | 1″ |
+| Zenith angle, same | 1″, plus $\sigma_k$ (C.2) |
+| Distance to prism | 1 mm + 1.5 ppm, plus $\sigma_{met}$ |
+| Optical or laser plummet on a tripod, per axis | 0.5 to 1.5 mm |
+| Prism pole by hand, 2 m, 8′ vial, per axis | 2 to 5 mm |
+| Instrument or pole height | 1 to 2 mm |
+| Levelling, digital, double run | 0.3 to 0.7 mm$\sqrt{km}$ |
+
+(Table: planning values of this document, not sourced, except the first and third row, which repeat common data sheets.)
+
+**Constants.** 1.960, 2.448, 2.795: square roots of the 95 % points of $\chi^2$ with 1, 2, 3 degrees of freedom.
+
+**Accuracy and limits.** A specification is a laboratory value. Use the network's own variance components when there are enough data: `03-adjustment.md` E.4.
+
+**Numerical care.** ppm × km = mm.
+
+**Example (derived).** 1″ instrument, one face: 1.414″; an angle from it: 2.0″. $\sigma_t=2$ °C, $\sigma_p=3$ hPa: 1.90 ppm, more than the 1.5 ppm of the sheet.
+
+**Sources.** ISO 17123 parts [2](https://www.iso.org/standard/27120.html), 3 and [4](https://www.iso.org/standard/54624.html) and DIN 18723 are paywalled and were not read: the meanings are from general knowledge and agree with the maker's sheets, "Not confirmed". Partials: B.2.
+
+## H.2 Point by total station
+
+**Purpose.** Covariance of one polar shot.
+
+**In/out.** In: $D,z$; backsight distance $D_b$; angle $\beta$ from the backsight to the point; $\sigma_d$ of one pointing, $\sigma_z$, $\sigma_S$, $\sigma_{met}$, $\sigma_k$ (rad, m); centring per axis: $\sigma_{ci}$ instrument, $\sigma_{cb}$ backsight target, $\sigma_{ct}$ prism; $\sigma_{hi},\sigma_{ht}$. Out: covariance along the line, across it, and up.
+
+**Formulas.** With $\rho=D/D_b$:
+$$\sigma_{along}^2=\sin^2z\,(\sigma_S^2+\sigma_{met}^2)+(S\cos z\,\sigma_z)^2+\sigma_{ci}^2+\sigma_{ct}^2$$
+$$\sigma_{across}^2=2D^2\sigma_d^2+\rho^2\sigma_{cb}^2+\sigma_{ci}^2(1+\rho^2-2\rho\cos\beta)+\sigma_{ct}^2$$
+$$\sigma_{up}^2=(D\sigma_z)^2+\cos^2z\,(\sigma_S^2+\sigma_{met}^2)+\Big(\frac{D^2}{2R}\sigma_k\Big)^2+\sigma_{hi}^2+\sigma_{ht}^2,\qquad|\sigma_{along,across}|=\rho\,|\sin\beta|\,\sigma_{ci}^2$$
+Station and backsight coordinates are held free of error here; add $\Sigma$ of the station, and the backsight's error across the line times $\rho$. Semi-axes are the roots of the eigenvalues; turn to $E,N$ with $\mathbf J$ of G.5. In an adjustment do not use this sum: let the program build it from the parts, since $\sigma_{ci}$ is shared by all shots of a set-up.
+
+**Constants.** $R=6377433$ m, $\sigma_k=0.1$. **Accuracy and limits.** First order. **Numerical care.** Angles in radians.
+
+**Example (derived, second route).** 1″ and 1 mm + 1.5 ppm instrument, one face ($\sigma_d=\sigma_z=1.414''$); $\sigma_{met}=1.901$ ppm; $\sigma_{ci}=\sigma_{cb}=1$, $\sigma_{ct}=2.5$, $\sigma_{hi}=\sigma_{ht}=1$ mm; $D_b=200$ m, $\beta=120°$, $z=88°$. All in mm:
+
+| Part | 100 m | 500 m |
+|---|---|---|
+| Along: EDM | 1.149 | 1.749 |
+| weather | 0.190 | 0.950 |
+| zenith angle | 0.024 | 0.120 |
+| instrument, prism centring | 1.000, 2.500 | 1.000, 2.500 |
+| **Along** | **2.934** | **3.350** |
+| Across: pointing to the point, to the backsight | 0.685, 0.685 | 3.426, 3.426 |
+| backsight target | 0.500 | 2.498 |
+| instrument, prism centring | 1.323, 2.500 | 3.121, 2.500 |
+| **Across** | **3.031** | **6.761** |
+| Up: zenith angle | 0.685 | 3.426 |
+| distance | 0.041 | 0.070 |
+| refraction | 0.078 | 1.958 |
+| instrument, prism height | 1.000, 1.000 | 1.000, 1.000 |
+| **Up** | **1.574** | **4.192** |
+| Covariance along/across, mm² | 0.433 | 2.164 |
+| Semi-axes | 3.069, 2.894 | 6.771, 3.330 |
+| 95 %: larger semi-axis; up | 7.51; 3.08 | 16.57; 8.22 |
+
+Second route: a simulation with 400 000 draws of the true geometry gave along 2.938 and 3.350, across 3.029 and 6.767, covariance 0.441 and 2.181. At 100 m the pole decides; at 500 m the short backsight and the pointing do.
+
+**Sources.** Derived; `03-adjustment.md` E.3 for the centring in an angle.
+
+## H.3 Point by RTK
+
+**Purpose.** The same for a single RTK occupation.
+
+**In/out.** In: data sheet, baseline $B$ (km), pole and vial, base set-up, heights. Out: $\sigma$ per axis and up (m).
+
+**Formulas.**
+$$\sigma_{axis}^2=\sigma_{hz}^2(B)+\sigma_{pole}^2+\sigma_{c,base}^2,\qquad\sigma_{up}^2=\sigma_v^2(B)+\sigma_{hr}^2+\sigma_{hb}^2,\qquad\sigma_{pole}=\frac{H_p\beta}{\sqrt2}$$
+($\beta$ radial tilt, E.7.) $n$ independent occupations from the same base: only the rover parts fall by $1/n$. For orthometric heights add $\sigma_{\Delta N_g}$. Errors of the base coordinates shift all points alike.
+
+**Constants.** None. **Accuracy and limits.** Open sky, fixed ambiguities. A wrong fix is a blunder of decimetres that no $\sigma$ describes: the second occupation is the check.
+
+**Numerical care.** None.
+
+**Example (derived).** 8 mm + 1 ppm and 15 mm + 1 ppm, $B=5$ km, 2 m pole with 8′ tilt, $\sigma_{c,base}=1.5$, $\sigma_{hr}=\sigma_{hb}=2$ mm. Horizontal 13.0, pole 3.291, base 1.5: $\sigma_{axis}=13.49$ mm. Up: 20.0, 2, 2: 20.20 mm. 95 %: 33.0 mm horizontal (radius), 39.6 mm vertical. If the 13 mm are radial: 9.88 mm per axis, 24.2 mm at 95 %. Two independent occupations: 9.60 mm per axis, 14.35 mm up.
+Against H.2: the total station is better at 100 m and at 500 m, by a factor 2 to 5; RTK does not grow with the distance from a set-up.
+
+**Sources.** Derived; E.4, E.7.
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
