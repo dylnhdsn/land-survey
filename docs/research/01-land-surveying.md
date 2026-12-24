@@ -4,11 +4,12 @@ Research report R1 for the land survey tool. All pages were read on **2026-12-24
 
 How far to trust a statement:
 
-- **Plain link**: I opened the page and the text supports the statement.
-- **†**: I saw this only in a search result summary, not on the page itself. Check it before building on it.
-- **[GK]**: general professional knowledge that I did not look up for this report.
+- **A linked statement** was checked against the opened page. For long laws, manuals and court opinions that means the passage in question, not the whole text.
+- **Conclusions of this report** are marked as such ("my reading", "I infer", "our reading"). Section 9 is a conclusion as a whole.
+- **"Not found"** always comes with what was searched. It never means that nothing exists.
+- **The marks † and [GK]** remain only in section 2, which the format reference (unit F1) replaces. † means seen only in a search result summary. [GK] means general knowledge that was not looked up.
 
-Some sites refuse automated readers (Carlson help, O'Reilly/Safari, McKissock), so I could not re-check those links by program. They open in a normal browser as far as I know.
+Some sites refuse automated readers or limit how fast one may ask. Where that kept a source from being read, the text says so.
 
 This is a research report, not legal advice. State rules change, so a licensed surveyor must confirm them for each project.
 
@@ -19,8 +20,8 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 **The five findings that matter most for the build**
 
 1. **The US reference system is about to change, but has not changed yet.** NAD 83 and NAVD 88 are [still the official datums][beta-nd]. The replacements (NATRF2022 and its sister frames, NAPGD2022, SPCS2022) are on the NGS beta site for [testing only, until at least March 2027][beta]. The official switch is now [projected for September 2027][sco], according to one outside report that quotes NGS. The tool must handle both systems from its first day, and must never mix them silently.
-2. **Every coordinate needs its full identity.** That means frame, realisation, epoch, projection zone, unit (including which foot), geoid model, and grid or ground. The two feet differ by 2 parts per million, which is 4 ft at a coordinate of 2,000,000 ft. State law differs on which foot applies, and in California, North Carolina and others it depends on the datum.
-3. **Accuracy rules differ in kind, not only in number.** The national title survey standard uses [2 cm (0.07 ft) + 50 ppm at 95 percent][alta], taken from a least squares adjustment. Some states use closure ratios, some use error ellipses, and some give no number at all. The rules must be data that can be swapped per state and per date, not code.
+2. **Every coordinate needs its full identity.** That means frame, realisation, epoch, projection zone, unit (including which foot), geoid model, and grid or ground. The two feet differ by 2 parts per million, which is 4 ft at a coordinate of 2,000,000 ft. State law differs on which foot applies. In California and North Carolina it depends on the datum, and in Washington the statute and the state's survey board point to different feet (section 7).
+3. **Accuracy rules differ in kind, not only in number.** The national title survey standard uses [2 cm (0.07 ft) + 50 ppm at 95 percent][alta], taken from a least squares adjustment. Of the ten states read, some use closure ratios, some use limits at 95 percent, and five give no number at all (section 7). Boundary law differs in the same way: the order in which conflicting deed calls count is not the same in Texas as in California and Oregon (section 5.2). All of this must be data that can be swapped per state and per date, not code.
 4. **Most import formats lose the evidence.** Coordinates alone cannot be adjusted again or checked. The tool should take raw observations wherever they exist, keep the original file unchanged, and mark coordinate-only imports as such.
 5. **A licensed person must be able to check and redo every step.** NCEES says AI output must be [verifiable, with clear documentation of methods, data sources and assumptions][ncees-ps]. Texas says licensees are [ultimately responsible for what they seal][tx-ai]. The record of how a result came about is therefore a core product feature.
 
@@ -31,6 +32,9 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 - The text of the North Carolina board's AI guideline of July 2025. I have it only from a [secondary source][lunan].
 - The final text of Arizona's new boundary survey standards (R4-30-305), reported in force since 24 November 2026. The state's sites refuse automated reading.
 - The text of New York's state plane act (Laws of 1995, ch. 605). NGS lists it as US survey foot.
+- The later history of the court cases in section 5. No citator was used. For some states no case was found on senior rights, on sharing excess among lots, or on estoppel (tables in 5.2 and 5.5).
+- USACE manuals EM 1110-1-1003 (2011) and EM 1110-1-1005: the official site refuses automated reading, so section 1 uses an older edition and a course version, marked as such.
+- Whether private surveyors must keep records for a set time in California, Texas, Washington, Oregon, North Carolina and Ohio. The rules read name no period.
 - Public specifications for Leica DBX, Trimble `.job`, and the Topcon and Sokkia native formats. I found none, which does not prove that none exist.
 - Terms of use for some test data sets in section 3, and the numbers inside them. I did not download any.
 
@@ -1488,7 +1492,7 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 
 1. Fix the coordinate identity and the provenance model before any computation is written.
 2. Build the adjustment engine against test sets 1 to 3 of section 3.3.
-3. Pick **one state** for the first rule set. North Carolina and Ohio have clear numbers. Washington has clear numbers, a clear filing rule and a simple foot.
+3. Pick **one state** for the first rule set. North Carolina and Ohio have clear numbers. Washington has clear numbers and a clear filing rule, but its foot needs a decision by the licensee (section 7). Leave Arizona until a person has read its new rule.
 4. Bring in a licensed surveyor early, for sections 5 and 8 above all.
 5. Read the NGS status again in January, March and September 2027.
 
