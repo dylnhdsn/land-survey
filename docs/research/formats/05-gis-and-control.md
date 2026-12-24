@@ -303,7 +303,7 @@ s_E = 0.0019 m, s_h = 0.0035 m. Combined factor 1.00000422 × 0.99994990 = 0.999
 
 ## NGS web services (JSON over HTTP)
 
-**Verdict:** specified here (requests and the NCN/mark responses; the NCAT response names only in part)
+**Verdict:** specified here, tested on live answers
 
 ### 1 to 3. Name, status, container
 Public, no key, GET requests, JSON answers: [overview](https://geodesy.noaa.gov/web_services/). UTF-8 JSON; **numbers arrive as strings** in the
@@ -345,7 +345,22 @@ Real excerpt, from the [NCN API page](https://geodesy.noaa.gov/web_services/ncn-
  "netAccU":"0.22","netCorrNE":"0.04930200","orthoHt":"21.87","vertDatum":"NAVD 88","vertSource":"GPS OBS","dynamicHt":" "}
 ```
 
-Geoid response: `geoidModel`, `station`, `lat`, `latDms`, `lon`, `lonDms`, `geoidHeight` (m), `error` (m).
+Geoid response: `geoidModel`, `station`, `lat`, `latDms`, `lon`, `lonDms`, `units`, `geoidHeight`, `error`. **Real:** 40° N, 80° W, model 14: `"geoidHeight": -33.203, "error": 0.034` (m; the error is a 95 % figure by [math 01](../math/01-geodesy.md), E.5).
+
+**NCAT response** (all strings; `"N/A"` = not asked or not possible; **thousands commas inside the numbers**, unlike the mark service):
+
+| Fields | Meaning | Class |
+|---|---|---|
+| `ID`, `nadconVersion`, `vertconVersion`, `srcDatum`, `destDatum`, `srcVertDatum`, `destVertDatum` | run and datums; keep them with the result | meta |
+| `srcLat`, `srcLatDms`, `srcLon`, `srcLonDms`, `srcEht`, `srcOrthoht`; the same with `dest` | input and result; degrees (west negative), `N400559.94549`, metres | coordinate |
+| `deltaLat`, `deltaLon` | shift in **metres** | reduced |
+| `sigLat`, `sigLon`; `sigLat_m`, `sigLon_m`; `sigEht`, `sigOrthoht` | error of the shift in arc-seconds; in metres; heights in metres | quality |
+| `heightUnits`; `spcZone`; `spcNorthing_m`, `spcEasting_m`, the same with `_usft`, `_ift` | grid coordinates of the result in three units | coordinate |
+| `spcConvergence`, `spcScaleFactor`, `spcCombinedFactor`; `utmZone`, `utmNorthing`, `utmEasting`, `utmConvergence`, `utmScaleFactor`, `utmCombinedFactor`; `x`, `y`, `z`; `usng` | derived values | reduced / coordinate |
+
+**Real:** 40.1, −105.2, NAD 27 to NAD 83(1986): `"destLat": "40.0999848578"`, `"destLon": "-105.2005412866"`, `"deltaLat": "-1.681"`, `"deltaLon": "-46.155"`, `"sigLat": "0.002495"`, `"sigLat_m": "0.0770"`, `"spcZone": "CO N-0501"`, `"spcNorthing_usft": "1,279,410.346"`. The same shift computed from the grid files agrees to 10⁻¹⁰ degree (entry NGS `.b`).
+
+**Tested** 2026-12-24: `pid`, `cors`, `ncors`, `ght`, `llh` and `spc` all answered. The answer for HV1846 has every value of the datasheet above; `vertOrder` is the digit `1`, not `FIRST`; `spcZone` is `MD`; `stability` a letter.
 
 ### 5 to 9
 **Lost:** superseded values, methodology text, descriptions; NGS itself says the text datasheet is the comprehensive source.
