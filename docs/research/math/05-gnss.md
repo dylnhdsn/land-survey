@@ -1923,7 +1923,7 @@ Read the frame name from line 1 of the SP3 file, not from the date. A name that 
 **Rules for a baseline processor.**
 1. Bring the base coordinates to the orbit frame at the observation epoch: $\mathbf X(t)=\mathbf X(t_0)+\mathbf V(t-t_0)$, then the 14-parameter transformation if the frames differ (formulas: M1 document).
 2. Compute the vector there and store frame and epoch with it.
-3. Move the **vector** to the target frame: $\Delta\mathbf X'=(1+s)\mathbf R\,\Delta\mathbf X+(\mathbf V_r-\mathbf V_b)(t'-t)$. Translations cancel. Rotations and scale matter: 1 mas turns a line of 100 km by 0.5 mm.
+3. Move the **vector** to the target frame: $\Delta\mathbf X'=(1+s)\mathbf R\,\Delta\mathbf X+(\mathbf V_r-\mathbf V_b)(t'-t)$. Translations cancel. Rotations and scale matter: 1 mas turns a line of 100 km by 0.5 mm. The sign of the rotations in $\mathbf R$ depends on the publisher: NGS (HTDP) gives them in the coordinate frame form, IERS and ITRF in the position vector form, with opposite signs; matrices in `01-geodesy.md` D.2.
 
 **Example (derived).** 1 mas = 4.848 137E-9 rad; × 100 000 m = 0.485 mm. ITRF to NAD 83 has rotations of the order of 25 mas, so about 12 mm on 100 km: the vector **must** be transformed (the exact parameters are in M1).
 
@@ -1937,12 +1937,12 @@ Read the frame name from line 1 of the SP3 file, not from the date. A name that 
 | Out | NAD 83(2011) epoch 2010.0 |
 | Constants | see M1 |
 | Accuracy, limits | the 2022 frames: see M1 for their state |
-| Numerical care | transform the coordinates, never the vector alone |
+| Numerical care | transform the coordinates, or the vector by rule 3 of H.1 with rotation, scale and velocities; never carry a vector over unchanged |
 | Sources, terms | M1 document of this project |
 
 **Steps today.** (1) Position in the current ITRF/IGS frame at the epoch of observation. (2) To NAD 83(2011) at the same epoch by the 14-parameter transformation of NGS. (3) From the observation epoch to 2010.0 with the velocity model in HTDP. OPUS uses this route, but transforms the *vectors* and recomputes the point from the NAD 83 coordinates of the CORS, so that the result fits the surrounding network ([OPUS](https://geodesy.noaa.gov/OPUS/about.jsp)).
 
-**2022 frames.** NATRF2022, PATRF2022, CATRF2022 and MATRF2022 are plate-fixed frames tied to ITRF2020 by an Euler pole rotation of each plate. On the read date they are published as **beta** and are not the official reference system of the United States: see [NGS New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml) and a [2026 notice of the test period](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing). Program frame and epoch as data, not as constants. Formulas and parameters: M1 document.
+**2022 frames.** NATRF2022, PATRF2022, CATRF2022 and MATRF2022 are plate-fixed frames tied to ITRF2020 by an Euler pole rotation of each plate. NGS and NRCan publish that rotation with opposite signs, and the equation printed by NGS does not fit its own table: use `01-geodesy.md` D.1. On the read date they are published as **beta** and are not the official reference system of the United States: see [NGS New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml) and a [2026 notice of the test period](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing). Program frame and epoch as data, not as constants. Formulas and parameters: M1 document.
 
 ## H.3 What OPUS and OPUS-Projects do
 
