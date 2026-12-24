@@ -61,10 +61,10 @@ Before any importer is released it needs **real files**. This work downloaded no
 | File | Written by | Checked by the lane |
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic (the first scale of Topcon DL was ten times too large, corrected); GeoLab, Columbus, DNA, DiNi M5 and Rec 500 checked against the makers' documents, by F2a. F2a parsed real files of JobXML, GSI-8/16, RW5, SDR2x/SDR33, Nikon, GTS-6, Geodimeter, KOF, Gama, DNA, M5 and Rec 500, and proved the JobXML correction rules, by recomputing coordinates. Printed files only: GTS-7, STAR*NET, SMI, KOF observations, level formats. No real file: GeoLab, Columbus, FBK, SDMS, B-file. Hashes and results in 01 |
-| 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
+| 02 | a subagent; checked and completed field by field by lane F2e | parsers written from the entries were run on some 70 real files; excerpts are marked real or constructed; no "unverified" mark left. Holes are listed under "Weak spots" |
 | 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and all other entries completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. DGN V7: one 2D file recomputed. IFC, PDF georegistration, File Geodatabase, CSV, Esri grid, GeoTIFF: 15 more files read, clothoid and map registration recomputed. **No sample file: Carlson GRD and TIN, 12da, GENIO, REB, SVG, InfraGML** |
-| 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
-| 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
+| 04 | a subagent; checked and completed by unit F2c | Read by scripts written from the entries: LAS 18 files, LAZ, COPC 2, E57 8, PTX 4, PTS 4, PLY 5, PCD 7, drone images 6, MRK 2, PPKRAW, control point lists 7, world files 3, GeoTIFF 3, JPEG 2000 3, ECW headers 2, DNG 1. LAS waveform sign, MRK time (GPS) and pixel origin settled. **No sample: RCS, LGS, FLS, ZFS, RXP, TZF; LAS formats 5, 8, 9; E57 spherical points** |
+| 05 | a subagent; checked and completed by unit F2c | Grids of every kind read, NADCON 5 compared with NCAT; datasheet columns on 1 837 marks; CORS lists, site logs, GeodesyML; WKT and PROJJSON parsed; BLM layers and GCDB files recomputed; VDatum, HTDP, parcels, 3DEP and flood services answered. **No sample: a file with a site calibration, GLO images** |
 | 06 | a subagent; checked and completed by F2d | Every entry checked against its sources, long sources by search and in parts; paywalled ISO and licence-bound MISMO text not read. PRIA tables equal the DTDs (54 elements, by script). Both description grammars were run as printed: 878 of 916 calls in 14 real Federal Register notices read, 50 of 87 figures closed, the other 37 sorted by cause; in 30 real land orders 9 of 54 lists give the printed acres, the rest hold lots, exceptions or misprints. Lots read by hand on 1 notice. One plat PDF opened for its image data. **Not tested: whole PRIA file, TIFF, reading of a plat image, old field notes; Saint Paul title file not reopened (size).** Points for counsel are listed in 06 |
 
 The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (KOF description, one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
@@ -119,43 +119,43 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Code tables .fld, .fcl, .fxl, .fdb_xdef, .f2f_xdef, AutoMAP | [1](01-total-station-and-field-jobs.md) | Carlson, Trimble, Autodesk, MicroSurvey | mixed | unpublished | - | - | - | none | 0 | partly specified |
 | RINEX 2.10/2.11 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
 | RINEX 3.00-3.05 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
-| RINEX 4.00-4.02 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 0 confirmed | specified here |
+| RINEX 4.00-4.02 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 1 | specified here |
 | RINEX met | [2](02-gnss.md) | IGS/RTCM | text | public | weather | sensor accuracy | sensor position | none confirmed | 1 | specified here |
 | CRINEX 1/3 | [2](02-gnss.md) | GSI | text | public (source) | yes | as RINEX | as RINEX | hatanaka, georinex (MIT) | 3 | specified here |
 | Trimble T01/T02/T04 | [2](02-gnss.md) | Trimble | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | Trimble RT17/RT27 | [2](02-gnss.md) | Trimble | binary | not public | yes | unknown | unknown | RTKLIB, RT17 (BSD-2) | 0 | partly specified |
 | Leica MDB, LB2 | [2](02-gnss.md) | Leica | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | GREIS (JPS, TPS) | [2](02-gnss.md) | Javad, Topcon | binary | public manual | yes | C/N0, flags | not checked | RTKLIB (BSD-2) | 1 | partly specified |
-| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 0 | partly specified |
-| UBX | [2](02-gnss.md) | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 1 | specified here (RXM-RAWX) |
+| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | specified here (5 blocks) |
+| UBX | [2](02-gnss.md) | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 2 | specified here (RXM-RAWX) |
 | NovAtel OEM | [2](02-gnss.md) | NovAtel | binary | public manual | yes | sigmas | not checked | RTKLIB (BSD-2) | 2 | partly specified |
 | CHC HCN | [2](02-gnss.md) | CHC | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | BINEX | [2](02-gnss.md) | EarthScope | binary | public | yes | C/N0 | site metadata | RTKLIB (BSD-2) | 0 | partly specified |
-| RTCM 2/3, NTRIP | [2](02-gnss.md) | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 3 | partly specified |
-| NMEA 0183 GGA/GST | [2](02-gnss.md) | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 0 | specified here |
-| SP3-c/d | [2](02-gnss.md) | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4+ | specified here |
+| RTCM 2/3, NTRIP | [2](02-gnss.md) | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 5 | partly specified (frame, station messages, MSM header, NTRIP 1) |
+| NMEA 0183 GGA/GST | [2](02-gnss.md) | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| SP3-c/d | [2](02-gnss.md) | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4 | specified here |
 | ANTEX 1.4 | [2](02-gnss.md) | IGS | text | public | no | RMS blocks | n/a | RTKLIB (BSD-2) | 2+ | specified here |
 | ANTEX 2.0 | [2](02-gnss.md) | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
-| RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | not recorded | RTKLIB (BSD-2) | 0 | partly specified |
-| GNSS Vector Exchange | [2](02-gnss.md) | Trimble | text (XML) | public stylesheet | no | sigmas, correlations (ECEF) | geocentric deltas | none | 0 | partly specified |
+| RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
+| GNSS Vector Exchange | [2](02-gnss.md) | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | not reachable | no | more | yes | none | 0 | partly specified |
-| CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 0 | specified here (records) |
-| CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | not read | no | yes | frame | none | 0 | partly specified |
-| AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
+| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
+| CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
+| AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
 | PTNL,PJK | [2](02-gnss.md) | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
-| Leica SKI ASCII | [2](02-gnss.md) | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
-| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | [2](02-gnss.md) | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmea2 (MIT) | 0 | partly specified (GGK specified here) |
-| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH` sigmas **[unverified]** | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
-| ComNav raw | [2](02-gnss.md) | ComNav | binary | NovAtel-like **[unverified]** | yes | yes | WGS 84 | none | 0 | partly specified; use RINEX |
+| Leica SKI ASCII | [2](02-gnss.md) | Leica | text | not found; read from an example | vectors | cofactors and m0, not covariances | WGS 84 | none | 1 printed | partly specified |
+| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | [2](02-gnss.md) | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
+| ComNav raw | [2](02-gnss.md) | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | [2](02-gnss.md) | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes **[unverified]** | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
 | LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
-| OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file and SINEX public | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
-| YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
-| SINEX 2.x | [2](02-gnss.md) | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
-| BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
-| CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
+| OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
+| YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
+| SINEX 2.x | [2](02-gnss.md) | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |
+| BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB (BSD-2) | 2 | specified here |
+| CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 or more each | specified here |
 | LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL-3.0), partial | 60+, 19 tested | specified here |
 | DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 2 folders, 7 tested | specified here (survey subset) |
 | DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
@@ -183,57 +183,57 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Esri ASCII grid | [3](03-exchange-and-cad.md) | Esri | text | public | no | no | .prj only | GDAL (MIT) | 2 tested | specified here |
 | GeoTIFF / COG grids | [3](03-exchange-and-cad.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
 | 12da, GENIO, REB | [3](03-exchange-and-cad.md) | 12d, Bentley, Germany | text | public (12da); by third parties (GENIO, REB) | no | no | no | 12da_to_agent (MIT) | 1 invented | partly specified (12da: survey subset from the maker's document, not tested on a real file) |
-| LAS 1.0-1.5 | [4](04-point-clouds-and-imagery.md) | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 10+ | specified here |
-| LAZ | [4](04-point-clouds-and-imagery.md) | rapidlasso | binary | open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | 5+ | partly specified |
-| COPC | [4](04-point-clouds-and-imagery.md) | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 4+ | specified here (points need LAZ library) |
-| E57 | [4](04-point-clouds-and-imagery.md) | ASTM | XML + binary | standard sold; open reference code | partly (spherical points, pose) | no | optional string | libE57Format (BSL-1.0), pye57 (MIT) | 15+ | specified here |
-| PTX | [4](04-point-clouds-and-imagery.md) | Leica | text | not published; described openly | no (pose, grid) | no | no | PDAL (BSD) | 5 | specified here |
-| PTS | [4](04-point-clouds-and-imagery.md) | Leica | text | not published; described openly | no | no | no | PDAL (BSD) | 4 | specified here |
+| LAS 1.0-1.5 | [4](04-point-clouds-and-imagery.md) | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 18 tested | specified here, tested |
+| LAZ | [4](04-point-clouds-and-imagery.md) | rapidlasso | binary | public specification and open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | tested | partly specified (container here, tested; decoder by library) |
+| COPC | [4](04-point-clouds-and-imagery.md) | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 2 tested | specified here, tested (points need LAZ library) |
+| E57 | [4](04-point-clouds-and-imagery.md) | ASTM | XML + binary | standard sold; open reference code | partly (spherical points, pose) | no | optional string | libE57Format (BSL-1.0), pye57 (MIT) | 8 tested | specified here, tested |
+| PTX | [4](04-point-clouds-and-imagery.md) | Leica | text | not published; described openly | no (pose, grid) | no | no | PDAL (BSD) | 4 tested | specified here, tested (point order from one sample) |
+| PTS | [4](04-point-clouds-and-imagery.md) | Leica | text | not published; described openly | no | no | no | PDAL (BSD) | 4 tested | specified here, tested |
 | XYZ/TXT/CSV cloud | [4](04-point-clouds-and-imagery.md) | none | text | convention | no | no | no | PDAL (BSD) | 4+ | specified here |
-| PLY | [4](04-point-clouds-and-imagery.md) | Stanford | text or binary | public | no | no | no | PDAL (BSD), trimesh (MIT) | 5 | specified here |
-| PCD | [4](04-point-clouds-and-imagery.md) | PCL | text or binary | public | no | no | no | PCL (BSD) | 2 collections | specified here |
-| RCP/RCS | [4](04-point-clouds-and-imagery.md) | Autodesk | binary | closed | no | unknown | unknown | none | 0 | closed: use export structured E57 from ReCap Pro |
-| LGS/LGSx | [4](04-point-clouds-and-imagery.md) | Leica | binary | closed | unknown | unknown | unknown | none | 0 | closed: use export E57 (separate setups) or PTX |
-| FLS/FWS | [4](04-point-clouds-and-imagery.md) | FARO | binary | closed; SDK ended 2022 | yes, not readable | unknown | unknown | none | 0 | closed: use export E57 from SCENE |
+| PLY | [4](04-point-clouds-and-imagery.md) | Stanford | text or binary | public | no | no | no | PDAL (BSD), trimesh (MIT) | 5 tested | specified here, tested |
+| PCD | [4](04-point-clouds-and-imagery.md) | PCL | text or binary | public | no | no | no | PCL (BSD) | 7 tested | specified here, tested |
+| RCP/RCS | [4](04-point-clouds-and-imagery.md) | Autodesk | binary | closed | no | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export structured E57 from ReCap Pro |
+| LGS/LGSx | [4](04-point-clouds-and-imagery.md) | Leica | binary | closed | unknown | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export E57 (separate setups) or PTX |
+| FLS/FWS | [4](04-point-clouds-and-imagery.md) | FARO | binary | closed; SDK ended 2022 | yes, not readable | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export E57 from SCENE |
 | ZFS/ZFPRJ | [4](04-point-clouds-and-imagery.md) | Zoller + Froehlich | binary | closed | yes, not readable | unknown | unknown | none | 0 | closed: use export E57 from LaserControl |
 | RXP/RDBX | [4](04-point-clouds-and-imagery.md) | RIEGL | binary | closed; library for customers | yes, via library | unknown | unknown | PDAL plugin (BSD) + RIEGL library | 0 | closed: use export E57 or LAS |
-| TZF/RWP/TDX | [4](04-point-clouds-and-imagery.md) | Trimble | binary | closed | unknown | unknown | unknown | none | 0 | closed: use export gridded E57 |
-| Drone EXIF/XMP | [4](04-point-clouds-and-imagery.md) | DJI and others | XML in JPEG/TIFF | public in part | partly (position, attitude) | yes (RtkStd, RtkFlag) | no | ExifTool (GPL-3.0) | 2 collections | specified here (DJI); partly (others) |
-| DJI .MRK | [4](04-point-clouds-and-imagery.md) | DJI | text | public | partly (time, offset) | yes (3 sigmas, flag) | no | ph4rtk_ppk | 2 | specified here |
-| DJI PPK .bin/.obs | [4](04-point-clouds-and-imagery.md) | DJI | RTCM / RINEX | public in part | yes | as RINEX | no | RTKLIB, see family 2 | see family 2 | partly specified |
+| TZF/RWP/TDX | [4](04-point-clouds-and-imagery.md) | Trimble | binary | closed; X9 `.tzf` described by a third party | `.tzf`: range, two angles, tilt (third party) | unknown | unknown | trimble-tzf (Apache-2.0), X9 `.tzf` only, not run | 0 | closed: use export gridded E57 |
+| Drone EXIF/XMP | [4](04-point-clouds-and-imagery.md) | DJI and others | XML in JPEG/TIFF | public in part | partly (position, attitude) | yes (RtkStd, RtkFlag) | no; Pix4D tags may name it | ExifTool (GPL-3.0) | 6 tested | specified here, tested (DJI, Autel); partly (others) |
+| DJI .MRK | [4](04-point-clouds-and-imagery.md) | DJI | text | public | partly (time, offset) | yes (3 sigmas, flag) | no | ph4rtk_ppk | 2 tested | specified here, tested |
+| DJI PPK .bin/.obs | [4](04-point-clouds-and-imagery.md) | DJI | RTCM / RINEX | public in part | yes | as RINEX | no | RTKLIB, see family 2 | 1 of each tested | partly specified (RTCM and RINEX as in family 2, tested) |
 | DJI flight log | [4](04-point-clouds-and-imagery.md) | DJI | binary | closed; reverse-engineered | no | no | no | dji-log-parser (MIT) | 0 | partly specified |
-| World file | [4](04-point-clouds-and-imagery.md) | Esri | text | public convention | no | no | no | GDAL (MIT) | 1 | specified here |
-| GeoTIFF tags | [4](04-point-clouds-and-imagery.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | see family 3 | partly specified (full in family 3) |
-| DNG | [4](04-point-clouds-and-imagery.md) | Adobe | binary | published, not opened | no | no | no | ExifTool (GPL-3.0) | 0 | partly specified |
-| ECW | [4](04-point-clouds-and-imagery.md) | Hexagon | binary | closed; SDK | no | no | yes | GDAL + SDK | 0 | closed: use export GeoTIFF |
-| JPEG 2000 | [4](04-point-clouds-and-imagery.md) | ISO/IEC | binary | standard sold | no | no | yes | OpenJPEG (BSD) | 0 | partly specified |
-| Pix4D/Metashape/ODM files | [4](04-point-clouds-and-imagery.md) | several | text, XML, JSON | user help | no | partly (accuracies) | partly | ODM (AGPL-3.0) | 1 collection | partly specified |
-| GCP files | [4](04-point-clouds-and-imagery.md) | several | text | public (ODM) | image marks only | no | yes (ODM) | ODM (AGPL-3.0) | 1 collection | specified here |
-| NGS datasheet | [5](05-gis-and-control.md) | NGS | text | public PDF, 2026-12-03; columns measured | no | σ N, E, h, correlation; orders | datum, realization, epoch | none alive found | 2 opened + state archives | specified here |
-| NGS web services | [5](05-gis-and-control.md) | NGS | JSON | public pages | no | as datasheet; geoid error | datum, epoch in fields | any JSON library | 1 excerpt + example URLs | specified here |
-| CORS coordinate files | [5](05-gis-and-control.md) | NGS | text | by example | no | none | frame and epoch in text | none found | 3 opened | specified here |
-| IGS site log | [5](05-gis-and-control.md) | IGS | text | public v2.0 | no | tie accuracy | ITRF, approximate | none examined | 2 opened | specified here |
-| GeodesyML | [5](05-gis-and-control.md) | Geoscience Australia | XML | public XSD, not reached | no | unknown | GML | GeodesyML Java bindings (not checked) | 0 | partly specified |
-| NCAT / VDatum / HTDP files | [5](05-gis-and-control.md) | NGS, NOAA | text | public guides, source | HTDP through Bluebook | VDatum vertical uncertainty | outside the file | HTDP source (not checked) | 4 rows quoted | specified here |
-| NGS geoid `.bin` | [5](05-gis-and-control.md) | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | 2 linked | specified here |
-| NGS `.b` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | archive linked | specified here |
-| NADCON `.las/.los` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | archive linked | specified here |
-| NADCON 5, VERTCON 3 grids (NGS `.b`) | [5](05-gis-and-control.md) | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | see entry | specified here (entry NGS `.b`) |
-| GTX | [5](05-gis-and-control.md) | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | VDatum packages | specified here |
-| NTv2 | [5](05-gis-and-control.md) | NRCan | binary or text | no maker document; 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | 2 named | specified here |
-| BYN | [5](05-gis-and-control.md) | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 0 | specified here |
-| ISG | [5](05-gis-and-control.md) | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | 0 files, 3 examples | specified here |
-| GTG | [5](05-gis-and-control.md) | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | 3 named | specified here |
-| WKT 2:2019 | [5](05-gis-and-control.md) | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | examples in standard | specified here |
-| WKT 1, Esri `.prj` | [5](05-gis-and-control.md) | OGC, Esri | text | public, dialects | no | no | is one | PROJ, GDAL (MIT) | registry exports | specified here |
+| World file | [4](04-point-clouds-and-imagery.md) | Esri | text | public convention | no | no | no | GDAL (MIT) | 3 tested | specified here, tested |
+| GeoTIFF tags | [4](04-point-clouds-and-imagery.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | 3 tested | partly specified (georeference here, tested; full in family 3) |
+| DNG | [4](04-point-clouds-and-imagery.md) | Adobe | binary | published, page refused access | no | no | no | ExifTool (GPL-3.0) | 1 tested (metadata) | partly specified |
+| ECW | [4](04-point-clouds-and-imagery.md) | Hexagon | binary | closed; SDK | no | no | yes | GDAL + SDK | 2 tested (header) | closed: use export GeoTIFF (georeference of version 2 laid out) |
+| JPEG 2000 | [4](04-point-clouds-and-imagery.md) | ISO/IEC | binary | standard sold | no | no | yes | OpenJPEG (BSD) | 3 tested (georeference) | partly specified (georeference here, tested) |
+| Pix4D/Metashape/ODM files | [4](04-point-clouds-and-imagery.md) | several | text, XML, JSON | user help; OPF public (CC BY 4.0) | no | partly (accuracies) | partly | ODM (AGPL-3.0) | 1 collection; OPF examples | partly specified (OPF, geolocation, ODM here) |
+| GCP files | [4](04-point-clouds-and-imagery.md) | several | text | public (ODM, Pix4D OPF) | image marks only | OPF: sigmas | yes (ODM) | ODM (AGPL-3.0) | 7 tested | specified here, tested (ODM) |
+| NGS datasheet | [5](05-gis-and-control.md) | NGS | text | public PDF, 2026-12-03; columns measured | no | σ N, E, h, correlation; orders | datum, realization, epoch | none alive found | 1 837 marks tested | specified here, tested |
+| NGS web services | [5](05-gis-and-control.md) | NGS | JSON | public pages | no | as datasheet; geoid error | datum, epoch in fields | any JSON library | live answers tested | specified here, tested |
+| CORS coordinate files | [5](05-gis-and-control.md) | NGS | text | by example | no | none | frame and epoch in text | none found | 2 460 stations tested | specified here, tested |
+| IGS site log | [5](05-gis-and-control.md) | IGS | text | public v2.0 | no | tie accuracy | ITRF, approximate | none examined | 2 tested | specified here, tested |
+| GeodesyML | [5](05-gis-and-control.md) | Geoscience Australia | XML | public XSD, read | no | unknown | GML | GeodesyML Java bindings (not checked) | 1 tested | partly specified (site log part here, tested) |
+| NCAT / VDatum / HTDP files | [5](05-gis-and-control.md) | NGS, NOAA | text | public guides, source | HTDP through Bluebook | VDatum vertical uncertainty | outside the file | HTDP source (U.S. government work) | 5 files, 2 services tested | specified here, tested |
+| NGS geoid `.bin` | [5](05-gis-and-control.md) | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | tested | specified here, tested |
+| NGS `.b` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | tested | specified here, tested |
+| NADCON `.las/.los` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | tested | specified here, tested |
+| NADCON 5, VERTCON 3 grids (NGS `.b`) | [5](05-gis-and-control.md) | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
+| GTX | [5](05-gis-and-control.md) | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
+| NTv2 | [5](05-gis-and-control.md) | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
+| BYN | [5](05-gis-and-control.md) | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| ISG | [5](05-gis-and-control.md) | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
+| GTG | [5](05-gis-and-control.md) | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
+| WKT 2:2019 | [5](05-gis-and-control.md) | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |
+| WKT 1, Esri `.prj` | [5](05-gis-and-control.md) | OGC, Esri | text | public, dialects | no | no | is one | PROJ, GDAL (MIT) | tested | specified here, tested |
 | PROJ string, PROJJSON | [5](05-gis-and-control.md) | PROJ | text, JSON | public, schema 0.7 | no | accuracy members | is one | PROJ (MIT) | documentation examples | specified here |
 | EPSG registry | [5](05-gis-and-control.md) | IOGP | database | public, terms | no | accuracy of operations | is one | PROJ (MIT) | not applicable | specified here |
-| Calibration files (.dc, .cal, TRFSET, .gc3, ...) | [5](05-gis-and-control.md) | Trimble, Leica, Carlson, Topcon, MicroSurvey | mixed | unpublished | no | residuals in some | maker's own | none found | 0 | closed: use JobXML or the report |
-| CadNSDI / GCDB | [5](05-gis-and-control.md) | BLM | geodatabase, SHP, REST | fields from the service | no | in the point layer | NAD 83 | GDAL (MIT) | service + state files | specified here |
-| GLO records | [5](05-gis-and-control.md) | BLM | images | web site only | as pictures | no | none | image libraries | 0 | partly specified |
-| County parcels | [5](05-gis-and-control.md) | counties | mixed | none common | no | no | state plane mostly | GDAL (MIT) | 0 | partly specified |
-| 3DEP | [5](05-gis-and-control.md) | USGS | LAZ, GeoTIFF, EPT | public specification, not read | point clouds | in reports | per project | GDAL (MIT), PDAL (BSD) | 1 bucket | partly specified |
-| FEMA NFHL | [5](05-gis-and-control.md) | FEMA | geodatabase, SHP, REST | public PDF, not read | no | no | NAD 83 [unverified] | GDAL (MIT) | 0 opened | partly specified |
+| Calibration files (.dc, .cal, TRFSET, .gc3, ...) | [5](05-gis-and-control.md) | Trimble, Leica, Carlson, Topcon, MicroSurvey | mixed | JobXML schema and TDS records public; others unpublished | no | residuals in some | maker's own | none found | 0 | partly specified (JobXML, TDS records, not tested); others closed: use JobXML or the report |
+| CadNSDI / GCDB | [5](05-gis-and-control.md) | BLM | geodatabase, SHP, REST | fields from the service; GCDB guide of BLM Oregon | no | in the point layer | NAD 83 | GDAL (MIT) | layers and GCDB files tested | specified here, tested |
+| GLO records | [5](05-gis-and-control.md) | BLM | images | web site only; TIFF and JPEG 2000 by BLM rule | as pictures | no | none | image libraries | 0 | partly specified |
+| County parcels | [5](05-gis-and-control.md) | counties | mixed | none common | no | no | state plane mostly | GDAL (MIT) | 1 service tested | partly specified |
+| 3DEP | [5](05-gis-and-control.md) | USGS | LAZ, GeoTIFF, EPT | public specification 1.2 read, newest not | point clouds | in reports | per project | GDAL (MIT), PDAL (BSD) | 2 services tested | partly specified |
+| FEMA NFHL | [5](05-gis-and-control.md) | FEMA | geodatabase, SHP, REST | public PDF, refused access; field list from a university copy | no | no | NAD 83 [unverified]; services give Web Mercator | GDAL (MIT) | 2 services tested | partly specified |
 | Scanned documents (TIFF, PDF) | [6](06-legal-and-records.md) | county recorders, BLM | binary | published (TIFF 6.0, PDF 1.7) | as images only | OCR confidence only | none | Tesseract, olmOCR (Apache 2.0) and others | 4 | partly specified |
 | Deed | [6](06-legal-and-records.md) | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none found | 0 linked (personal data) | partly specified |
 | Metes-and-bounds and strip description | [6](06-legal-and-records.md) | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | MetesParser (AGPL-3.0) | 14 tested | specified here |
