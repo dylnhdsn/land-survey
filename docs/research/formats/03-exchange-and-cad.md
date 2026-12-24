@@ -1,0 +1,1056 @@
+# 03. Exchange, CAD and design formats
+
+Conventions of this file. Every field is classed **raw** (an instrument reading), **reduced** (computed from readings), **coordinate** (position or geometry, including its uncertainty) or **meta**. Links were opened on 2026-12-24 unless marked "(not opened)". **[unverified]** marks a statement from general knowledge that was not checked against an opened source. Sources carry "read 2026-12-24". N, E, H = northing, easting, height.
+
+Two warnings apply to the whole family:
+
+1. Except for LandXML `Survey` data, these files hold results, not observations. A drawing or a GIS layer cannot be adjusted.
+2. Axis order differs. LandXML text is **north, east, elevation**. DXF, DWG, DGN, Shapefile, GeoPackage, GeoJSON, KML and IFC map coordinates are **x/east first**. GML follows the coordinate system's own definition.
+
+## LandXML 1.0, 1.1, 1.2 and 2.0
+
+**Verdict:** specified here (1.2 in full for survey, points, parcels, geometry, alignments, surfaces and plan features; 1.0, 1.1 and 2.0 as differences)
+
+### 1. Name, versions, writers, readers
+
+LandXML, by the LandXML.org industry consortium; `.xml`. Versions on the [specification page](http://www.landxml.org/Spec.aspx): 0.88 (July 10, 2000), 1.0 (June 7, 2002), 1.1 (July 21, 2006), 1.2 (July 29, 2008), 2.0 "Working Draft" (June 20, 2014). The [home page](http://www.landxml.org/) says 1.2 was ratified on August 15, 2008. The 2.0 schema file itself carries "Date Posted: 8/15/2022", so the draft was still edited after 2014, but it is still labelled a draft: read 1.2 first, accept 2.0.
+
+Written by Autodesk Civil 3D, Carlson, Bentley, 12d, Leica instruments (the "LandXML Export" of FlexLine instruments, and HeXML, which is LandXML with a Leica extension namespace **[unverified]**), Topcon and Trimble software **[unverified]**, and by cadastral agencies in Australia, New Zealand, Singapore and Japan.
+
+### 2. Status of the specification
+
+Public XML schemas: [1.0](http://www.landxml.org/schema/LandXML-1.0/LandXML-1.0.xsd), [1.1](http://www.landxml.org/schema/LandXML-1.1/LandXML-1.1.xsd), [1.2](http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd), [2.0 draft](http://www.landxml.org/schema/LandXML-2.0/LandXML-2.0.xsd). The site calls LandXML a "non-proprietary data standard"; no licence text for the schema was found (unknown). Any party may write a reader; no patent claim was found.
+
+### 3. Container
+
+- XML text; encoding from the XML declaration. Root element `LandXML`, namespace `http://www.landxml.org/schema/LandXML-1.2` (the version number changes with the version). Match elements by local name after checking that the namespace begins with `http://www.landxml.org/schema/LandXML-`.
+- Elements of other namespaces are allowed at many places (`any(other ns)` below). Skip them but keep them.
+- The children of the root and of `Survey` may come in any order and may repeat. Do not rely on order; read twice (first index names and ids, then resolve).
+- **Coordinates are element text**, numbers separated by white space, in the order **northing easting [elevation]**. The schema says so in the documentation of `PointType`, `CgPoint` and `P`, and [Autodesk says the same](https://help.autodesk.com/cloudhelp/2023/ENU/Civil3D-UserGuide/files/GUID-4D10ABA5-5EA0-41A8-BB61-C3F446CE7C6B.htm). Profile text (`PVI`, `ProfSurf`) is **station elevation**; cross section text is **offset elevation**.
+- A point is given by text, by `pntRef` (the `name` of another point element), or by both. With both, the text is the position and the reference only supplies attributes. An element may be empty of both: the point is then unknown, not at 0,0.
+- Point names are strings and need not be unique across nested `CgPoints` groups. Civil 3D exports the point number as `name` when a point has no name (Autodesk page above).
+
+**Units.** `Units` holds exactly one of `Metric` or `Imperial`. All lengths use `linearUnit`. `foot` is not further defined in the schema; `USSurveyFoot` is separate. Many United States files say `foot` for survey feet **[unverified]**: warn when coordinates exceed about 100 000 and the coordinate system is a state plane zone.
+
+**Angle units.** `angularUnit` governs attributes of type `angle` and `zenithAngle`; `directionUnit` governs type `direction`; `latLongAngularUnit` governs `latLongAngle` (default decimal degrees). Both of the first two **default to radians when absent**.
+
+| Value | Meaning | Example for 45 deg 30 min 25 s |
+|---|---|---|
+| `radians` | radians | 0.794246 |
+| `grads` | 400 to the circle | 50.563272 |
+| `decimal degrees` | degrees | 45.506944 |
+| `decimal dd.mm.ss` | **packed** degrees, minutes, seconds in one decimal number: DDD.MMSSss | `45.3025` |
+
+Read packed values as text, not as a floating point number: pad the decimals with zeros to four digits, then digits 1-2 are minutes, 3-4 whole seconds, the rest decimals of seconds. `12.233` is 12 deg 23 min 30 s. A minus sign applies to the whole angle.
+
+**Zero and sense of directions: the schema text and practice disagree.** The schema documentation of `Units` says angles run counter-clockwise from east and that directions are "measured counter-clockwise from 0 degrees = north". Real files do not do this. Check with the Leica file quoted in 4.12: from S1 (N 1000, E 1000) to S2 (N 1004.603425, E 982.042372) the clockwise azimuth from north is 315.9757 gon, and the file says `azimuth="315.975684"`. New Zealand's Landonline [states](https://www.linz.govt.nz/sites/default/files/lol_landxml-cadastral-survey-data-exchange-format_v3.0_20220301.pdf) that it expects 0 at north and positive clockwise, although the same document's table for `Curve` repeats "East = 0, counter clockwise". Rule for a reader:
+
+1. Assume every `direction` value is a clockwise azimuth from north.
+2. Test it: for each `Line` with `dir`, `Start` and `End`, or each oriented observation with a `TargetPoint` position, compute the azimuth from the coordinates. Compare with (a) clockwise from north, (b) counter-clockwise from north, (c) counter-clockwise from east, each in each unit. Take the hypothesis that fits most lines and report it.
+3. `horizAngle` in a `RawObservation` is a circle reading or an angle from the backsight, clockwise positive (4.12), never an angle from east.
+
+**Coordinate system.** `CoordinateSystem` is optional and its attributes are free text; `epsgCode`, `ogcWktCode`, `horizontalDatum`, `verticalDatum` matter most. There is no field for epoch or geoid model at file level (only `gsModel` in `RedVerticalObservation`). Scale and sea level factors are in `SurveyHeader` (`scaleFactor`, `seaLevelCorrectionFactor`, `combinedFactor`, `applySeaLevelCorrection`, `applyAtmosphericCorrection`). When nothing is given, treat coordinates as an unknown local system.
+
+### 4. Elements in full (LandXML 1.2)
+
+The tables below were generated by script from the 1.2 schema file, so names (including the schema's own misspellings `localUncertainity`, `ellipsiodalHeight`) and types are exact. Notation of the content column: `?` optional, `*` any number, `+` one or more, `/` alternatives, `text:` the type of the element text.
+
+#### 4.1 Base types
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `PointType` | text: Point3dOpt | **coordinate:** `ellipsoidHeight` ellipsoidHeightType, `latitude` latLongAngle, `longitude` latLongAngle, `northingStdError` double, `eastingStdError` double, `elevationStdError` double<br>**meta:** `name` string, `desc` string, `code` string, `state` stateType, `pntRef` pointNameRef, `featureRef` featureNameRef, `pointGeometry` pointGeometryType, `DTMAttribute` DTMAttributeType, `timeStamp` dateTime, `role` surveyRoleType, `determinedTimeStamp` dateTime, `zone` string |
+| `PointType3dReq` | text: Point3dReq | **meta:** `name` string, `desc` string, `code` string, `state` stateType, `pntRef` pointNameRef, `featureRef` featureNameRef, `pointGeometry` pointGeometryType, `DTMAttribute` DTMAttributeType, `timeStamp` dateTime, `role` surveyRoleType |
+| `RawObservationType` | (TargetPoint, OffsetVals?, (FieldNote* / Feature*)*) | **raw:** `targetHeight` double, `horizAngle` angle, `slopeDistance` double, `zenithAngle` zenithAngle, `directFace` boolean, `upperStadia` double, `rod` double, `lowerStadia` double, `circlePositionSet` double<br>**reduced:** `horizDistance` double, `vertDistance` double, `azimuth` direction<br>**meta:** `setupID` IDREF, `targetSetupID` IDREF, `setID` string, `purpose` purposeType, `unused` boolean, `coordGeomRefs` coordGeomNameRefs, `timeStamp` dateTime, `alignRef` alignmentNameRef, `alignStationName` string, `alignOffset` offsetDistance, `status` observationStatusType |
+
+`Point3dOpt` is a list of 0 to 3 doubles; `Point3dReq` in the schema also allows 0 to 3, despite its name; `Point2dReq` is exactly 2. `northingStdError` and its fellows are standard errors in linear units; there are no covariances between components.
+
+#### 4.2 File level elements
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `LandXML` | (Units / CoordinateSystem? / Project? / Application* / Alignments* / CgPoints* / Amendment* / GradeModel* / Monuments* / Parcels* / PlanFeatures* / PipeNetworks* / Roadways* / Surfaces* / Survey* / FeatureDictionary* / any(other ns)?)+ | **meta:** `date`! date, `time`! time, `version`! string, `language` string, `readOnly` boolean, `LandXMLId` int, `crc` integer |
+| `Units` | (Metric / Imperial) | - |
+| `Metric` |  | **meta:** `areaUnit`! metArea, `linearUnit`! metLinear, `volumeUnit`! metVolume, `temperatureUnit`! metTemperature, `pressureUnit`! metPressure, `diameterUnit` metDiameter, `widthUnit` metWidth, `heightUnit` metHeight, `velocityUnit` metVelocity, `flowUnit` metFlow, `angularUnit` angularType=radians, `directionUnit` angularType=radians, `latLongAngularUnit` latLongAngularType=decimal degrees, `elevationUnit` elevationType=meter |
+| `Imperial` |  | **meta:** `areaUnit`! impArea, `linearUnit`! impLinear, `volumeUnit`! impVolume, `temperatureUnit`! impTemperature, `pressureUnit`! impPressure, `diameterUnit` impDiameter, `widthUnit` impWidth, `heightUnit` impHeight, `velocityUnit` impVelocity, `flowUnit` impFlow, `angularUnit` angularType=radians, `directionUnit` angularType=radians, `latLongAngularUnit` latLongAngularType=decimal degrees, `elevationUnit` elevationType=meter |
+| `CoordinateSystem` | (Start?, FieldNote*, Feature*, any(other ns)?) | **meta:** `desc` string, `name` string, `epsgCode` string, `ogcWktCode` string, `horizontalDatum` string, `verticalDatum` string, `ellipsoidName` string, `horizontalCoordinateSystemName` string, `geocentricCoordinateSystemName` string, `fileLocation` anyURI, `rotationAngle` angle, `datum` string, `fittedCoordinateSystemName` string, `compoundCoordinateSystemName` string, `localCoordinateSystemName` string, `geographicCoordinateSystemName` string, `projectedCoordinateSystemName` string, `verticalCoordinateSystemName` string |
+| `Project` | (Feature* / any(other ns)?)* | **meta:** `name`! string, `desc` string, `state` stateType |
+| `Application` | ((Author* / any(other ns)?)) | **meta:** `name`! string, `desc` string, `manufacturer` string, `version` string, `manufacturerURL` string, `timeStamp` dateTime |
+| `Author` | (any(other ns)?) | **meta:** `createdBy` string, `createdByEmail` string, `company` string, `companyURL` string, `timeStamp` dateTime |
+| `Feature` | (Property*, DocFileRef*, Feature*) | **meta:** `name` string, `code` string, `source` string |
+| `Property` |  | **meta:** `label`! string, `value`! string |
+| `DocFileRef` |  | **meta:** `name`! string, `location`! anyURI, `fileType` string, `fileFormat` string |
+| `FeatureDictionary` | (DocFileRef*) | **meta:** `name`! string, `version` string |
+| `FieldNote` | (any(other ns)?)+ | - |
+| `Amendment` | (AmendmentItem+) | **meta:** `dealingNumber` string, `amendmentDate` date, `comments` string |
+| `AmendmentItem` |  | **meta:** `elementName` string, `oldName` string, `newName` string |
+
+`Feature` with `Property label= value=` is the extension mechanism. Everything a maker could not fit is there (prism constants, atmospheric data, codes). Keep all of it. `Feature code` and `source` name the vocabulary.
+
+#### 4.3 Points and monuments
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `CgPoints` | (CgPoint*, CgPoints*, Feature*) | **meta:** `desc` string, `name` string, `state` stateType, `code` string, `zoneNumber` zoneNumberType, `DTMAttribute` DTMAttributeType |
+| `CgPoint` | text: PointType | **coordinate:** `localUncertainity` double, `positionalUncertainity` double<br>**meta:** `oID` string, `surveyOrder` string, `pntSurv` survPntType, `zoneNumber` zoneNumberType, `surveyHorizontalOrder` string, `surveyVerticalOrder` string |
+| `Monuments` | (Monument+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `Monument` |  | **meta:** `name`! string, `pntRef` pointNameRef, `featureRef` featureNameRef, `desc` string, `state` monumentState, `type` monumentType, `condition` monumentCondition, `category` monumentCategory, `beacon` beaconType, `beaconProtection` beaconProtectionType, `oID` string, `reference` string, `originSurvey` string |
+
+#### 4.4 Survey observations
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `Survey` | (SurveyHeader, Equipment?, (SurveyMonument? / CgPoints? / InstrumentSetup? / LaserSetup? / GPSSetup? / TargetSetup? / GPSVector / GPSPosition / ObservationGroup / ControlChecks / FieldNote* / Feature*)*) | **meta:** `desc` string, `date` date, `startTime` dateTime, `endTime` dateTime, `state` stateType, `horizontalAccuracy` string, `verticalAccuracy` string |
+| `SurveyHeader` | (Annotation* / AdministrativeArea* / AdministrativeDate* / CoordinateSystem? / Units? / MapPoint* / Personnel* / FieldNote* / Feature* / SurveyorCertificate* / PurposeOfSurvey* / HeadOfPower*)* | **raw:** `pressure` double, `temperature` double<br>**meta:** `name`! string, `desc` string, `purpose` purposeType, `startTime` dateTime, `endTime` dateTime, `surveyor` string, `surveyorFirm` string, `surveyorReference` string, `surveyorRegistration` string, `surveyPurpose` string, `type` surveyType, `class` string, `county` string, `applyAtmosphericCorrection` boolean, `applySeaLevelCorrection` boolean, `scaleFactor` double, `seaLevelCorrectionFactor` double, `combinedFactor` double, `jurisdiction` jurisdictionType, `submissionDate` date, `documentStatus` documentStatusType, `surveyFormat` surveyFormatType, `surveyStatus` surveyStatusType, `communityTitleSchemeNo` int, `communityTitleSchemeName` string, `fieldNoteFlag` boolean, `fieldNoteReference` string, `fieldReport` string |
+| `HeadOfPower` |  | **meta:** `name`! headOfPowerType |
+| `AdministrativeArea` |  | **meta:** `adminAreaType`! adminAreaTypeType, `adminAreaName` string, `adminAreaCode` string, `pclRef` parcelNameRefs |
+| `AdministrativeDate` |  | **meta:** `adminDateType`! adminDateTypeType, `adminDate`! date |
+| `Annotation` |  | **meta:** `type`! annotationType, `name` string, `desc` string, `pclRef` parcelNameRefs |
+| `SurveyorCertificate` |  | **meta:** `name`! string, `certificateType` string, `textCertificate` string, `surveyDate` date |
+| `PurposeOfSurvey` |  | **meta:** `name`! purpSurvType |
+| `Personnel` |  | **meta:** `name` string, `role` surveyorRoleType, `regType` registrationType, `regNumber` string |
+| `Equipment` | ((InstrumentDetails / LaserDetails / GPSReceiverDetails / GPSAntennaDetails), (FieldNote* / Feature*)*) | - |
+| `InstrumentDetails` | (Corrections, (FieldNote* / Feature*)*) | **raw:** `edmVertOffset` double<br>**meta:** `id`! ID, `edmAccuracyConstant` double, `edmAccuracyppm` double, `horizAnglePrecision` double, `manufacturer` string, `model` string, `serialNumber` string, `zenithAnglePrecision` double, `carrierWavelength` double, `refractiveIndex` double, `horizCollimation` double, `vertCollimation` double, `stadiaFactor` double |
+| `LaserDetails` | ((FieldNote* / Feature*)*) | **raw:** `laserVertOffset` double<br>**meta:** `id`! ID, `manufacturer` string, `model` string, `serialNumber` string |
+| `GPSAntennaDetails` | ((Monument* / FieldNote* / Feature*)*) | **coordinate:** `latitude` double, `longitude` double, `altitude` double, `ellipsiodalHeight` double, `orthometricHeight` double<br>**meta:** `id`! ID, `manufacturer` string, `model` string, `serialNumber` string |
+| `GPSReceiverDetails` | ((FieldNote* / Feature*)*) | **meta:** `id`! ID, `manufacturer` string, `model` string, `serialNumber` string |
+| `Corrections` | ((FieldNote* / Feature*)*) | **meta:** `refractionCoefficient` double, `applyRefractionCoefficient` boolean, `sphericity` double, `prismEccentricity` double |
+| `SurveyMonument` | (Feature*) | **meta:** `mntRef`! monumentNameRef, `purpose`! monumentPurpose, `state` monumentState, `adoptedSurvey` string, `disturbedMonument` string, `disturbedDate` date, `disturbedAnnotation` string, `replacedMonument` string, `replacedDate` date, `replacedAnnotation` string |
+| `InstrumentSetup` | ((InstrumentPoint? / Backsight* / TargetSetup* / RawObservation* / ObservationGroup* / ControlChecks* / FieldNote* / Feature*)*) | **raw:** `instrumentHeight`! double<br>**reduced:** `orientationAzimuth` direction, `circleAzimuth` direction<br>**meta:** `id`! ID, `instrumentDetailsID` IDREF, `stationName`! string, `status` observationStatusType |
+| `LaserSetup` | (InstrumentPoint? / Backsight? / TargetSetup* / RawObservation / FieldNote* / Feature*)* | **raw:** `instrumentHeight` double<br>**meta:** `id`! ID, `stationName`! string, `laserDetailsID` IDREF, `magDeclination` double |
+| `GPSSetup` | ((TargetSetup* / GPSPosition / FieldNote* / Feature*)*) | **raw:** `antennaHeight`! double<br>**meta:** `id`! ID, `stationName`! string, `GPSAntennaDetailsID` IDREF, `GPSReceiverDetailsID` IDREF, `observationDataLink` string, `stationDescription` string, `startTime` GPSTime, `stopTime` GPSTime |
+| `TargetSetup` | ((FieldNote* / Feature*)*) | **raw:** `targetHeight` double, `edmTargetVertOffset` double, `prismConstant` double<br>**meta:** `id` ID |
+| `InstrumentPoint` | text and attributes of `PointType` | |
+| `Backsight` | (BacksightPoint?, (FieldNote* / Feature*)) | **raw:** `targetHeight` double, `circle`! angle<br>**reduced:** `azimuth` direction<br>**meta:** `id` ID, `setupID` IDREF |
+| `BacksightPoint` | text and attributes of `PointType` | |
+| `RawObservation` | text: RawObservationType | - |
+| `TestObservation` | text: RawObservationType | **raw:** `setup1RodA` double, `setup1RodB` double, `setup2RodA` double, `setup2RodB` double |
+| `TargetPoint` | text and attributes of `PointType` | |
+| `OffsetVals` |  | **raw:** `offsetInOut` double, `offsetLeftRight` double, `offsetUpDown` double |
+| `ObservationGroup` | (TargetPoint?, (Backsight / RawObservation+ / ReducedObservation / RedHorizontalPosition? / ReducedArcObservation? / RedVerticalObservation? / FieldNote* / Feature*)*) | **meta:** `id`! ID, `purpose` purposeType, `setupID` IDREF, `targetSetupID` IDREF, `setID` string, `coordGeomRefs` coordGeomNameRefs, `alignRef` alignmentNameRef, `alignStationName` string, `alignOffset` offsetDistance |
+| `ControlChecks` | ((TestObservation* / ObservationGroup* / PointResults* / FieldNote* / Feature*)*) | - |
+| `PointResults` | (TargetPoint?, (FieldNote* / Feature*)*) | **reduced:** `meanHorizAngle` double, `horizStdDeviation` double, `meanzenithAngle` zenithAngle, `vertStdDeviation` double, `meanSlopeDistance` double, `slopeDistanceStdDeviation` double<br>**meta:** `setupID` IDREF, `targetSetupID` IDREF |
+| `GPSVector` | (TargetPoint, GPSQCInfoLevel1?, GPSQCInfoLevel2?, (FieldNote* / Feature*)*) | **reduced:** `dX`! double, `dY`! double, `dZ`! double, `horizontalPrecision` double, `verticalPrecision` double<br>**meta:** `setupID_A`! IDREF, `setupID_B`! IDREF, `startTime` dateTime, `endTime` dateTime, `purpose` purposeType, `setID` string, `solutionDataLink` string, `coordGeomRefs` coordGeomNameRefs |
+| `GPSPosition` | (TargetPoint, GPSQCInfoLevel1?, GPSQCInfoLevel2?, (FieldNote* / Feature*)*) | **coordinate:** `wgsHeight`! double, `wgsLatitude`! double, `wgsLongitude`! double<br>**meta:** `setupID` IDREF, `setID` string, `purpose` string, `coordGeomRefs` coordGeomNameRefs, `pntRef` pointNameRef |
+| `GPSQCInfoLevel1` |  | **meta:** `GPSSolnType` GPSSolutionTypeEnum, `GPSSolnFreq` GPSSolutionFrequencyEnum, `nbrSatellites` integer, `RDOP` double |
+| `GPSQCInfoLevel2` |  | **reduced:** `covarianceXX` double, `covarianceXY` double, `covarianceXZ` double, `covarianceYY` double, `covarianceYZ` double, `covarianceZZ` double, `RMS` double, `ratio` double, `referenceVariance` double<br>**meta:** `GPSSolnType` GPSSolutionTypeEnum, `GPSSolnFreq` GPSSolutionFrequencyEnum, `nbrSatellites` integer, `startTime` GPSTime, `stopTime` GPSTime |
+| `ReducedObservation` | (TargetPoint?, OffsetVals?, (FieldNote* / Feature*)*) | **reduced:** `targetHeight` double, `azimuth` direction, `horizDistance` double, `vertDistance` double, `horizAngle` angle, `slopeDistance` double, `zenithAngle` zenithAngle, `azimuthAccuracy` double, `distanceAccuracy` double, `angleAccuracy` double, `MSLDistance` string, `spherDistance` string<br>**meta:** `purpose` purposeType, `setupID` IDREF, `targetSetupID` IDREF, `targetSetup2ID` IDREF, `setID` string, `equipmentUsed` equipmentType, `date` date, `distanceType` observationType, `azimuthType` observationType, `angleType` observationType, `adoptedAzimuthSurvey` string, `adoptedDistanceSurvey` string, `adoptedAngleSurvey` string, `distanceAccClass` string, `azimuthAccClass` string, `angleAccClass` string, `azimuthAdoptionFactor` double, `distanceAdoptionFactor` double, `name` string, `desc` string, `state` stateType, `oID` string, `coordGeomRefs` coordGeomNameRefs, `alignRef` alignmentNameRef, `alignStationName` string, `alignOffset` offsetDistance |
+| `ReducedArcObservation` | (TargetPoint?, OffsetVals?, (FieldNote* / Feature*)*) | **reduced:** `chordAzimuth`! direction, `radius`! double, `length`! double, `arcAzimuthAccuracy` double, `arcLengthAccuracy` double<br>**meta:** `purpose` purposeType, `setupID` IDREF, `targetSetupID` IDREF, `setID` string, `rot`! clockwise, `equipmentUsed` equipmentType, `date` date, `arcType` string, `adoptedSurvey` string, `lengthAccClass` string, `azimuthAccClass` string, `azimuthAdoptionFactor` double, `lengthAdoptionFactor` double, `name` string, `desc` string, `state` stateType, `oID` string, `coordGeomRefs` coordGeomNameRefs, `alignRef` alignmentNameRef, `alignStationName` string, `alignOffset` offsetDistance |
+| `RedHorizontalPosition` | (FieldNote* / Feature*)* | **coordinate:** `latitude` string, `longitude` string, `localUncertainity` double, `positionalUncertainity` double<br>**meta:** `desc` string, `name`! string, `state` string, `oID` string, `purpose` purposeType, `setupID` IDREF, `date` date, `equipmentUsed` equipmentType, `horizontalDatum` string, `horizontalAdjustment` string, `horizontalFix` string, `currencyDate` string, `class` string, `order` string |
+| `RedVerticalObservation` | (FieldNote* / Feature*)* | **reduced:** `geosphoid` double<br>**coordinate:** `height` double, `localUncertainity` double, `positionalUncertainity` double<br>**meta:** `desc` string, `name`! string, `state` string, `oID` string, `purpose` purposeType, `setupID` IDREF, `date` date, `equipmentUsed` equipmentType, `verticalAdjustment` string, `verticalFix` string, `gsDatum` string, `gsModel` string, `gsMethod` string, `originMark` string, `verticalDatum` string, `class` string, `order` string |
+| `MapPoint` | text and attributes of `PointType` | |
+
+Meaning of the observation fields:
+
+| Field | Class | Meaning |
+|---|---|---|
+| `InstrumentSetup@instrumentHeight` | raw | Height of the tilting axis above the station mark. |
+| `InstrumentSetup@orientationAzimuth`, `circleAzimuth` | reduced | Not defined further in the schema. Writers use them differently: Leica writes 0 when readings are already oriented (4.12); Total Open Station [reads](https://totalopenstation.readthedocs.io/en/stable/input_formats/if_landxml.html) either as the azimuth of the zero of the circle. |
+| `Backsight@azimuth` | reduced | Azimuth to the backsight point. |
+| `Backsight@circle` | raw | Circle reading to the backsight (required). Orientation = `azimuth - circle`. |
+| `RawObservation@horizAngle` | raw | Circle reading, or angle right from the backsight. Azimuth = `horizAngle + azimuth(backsight) - circle(backsight)`. If a `Backsight` has `circle="0"`, it is an angle from the backsight. |
+| `@zenithAngle` | raw | 0 at the zenith, clockwise. Version 1.0 typed it as a plain `angle` without stating the zero. |
+| `@slopeDistance` | raw | Whether the prism constant and the atmospheric correction are in it is **not flagged**. Look in `Feature`. |
+| `@horizDistance`, `@vertDistance` | reduced | Computed. Do not use when slope and zenith are present. |
+| `@directFace` | raw | `true` = face 1 (direct). Absent = unknown; decide from the zenith angle (over a half circle = face 2). |
+| `@upperStadia`, `@rod`, `@lowerStadia` | raw | Level rod readings: upper wire, middle, lower wire. With `InstrumentDetails@stadiaFactor` they give the distance. |
+| `TestObservation@setup1RodA` ... `setup2RodB` | raw | Two-peg test readings of a level. |
+| `OffsetVals` | raw | Signs: in/out positive **away** from the instrument; left/right positive **right** seen from the instrument; up/down positive up. |
+| `@purpose` | meta | See `purposeType` in 4.10. |
+| `@status`, `@unused` | meta | `deleted` or `unused="true"`: import but do not adjust. |
+| `InstrumentDetails@edmAccuracyConstant`, `edmAccuracyppm`, `horizAnglePrecision`, `zenithAnglePrecision` | meta | A priori instrument accuracy. Units not stated in the schema. |
+| `GPSVector@dX dY dZ` | reduced | Vector from the setup `setupID_A` to `setupID_B`. Frame not stated; earth centred earth fixed is the sensible reading because of the names, but there is no attribute that says so **[unverified]**. |
+| `GPSQCInfoLevel2@covarianceXX` ... `ZZ` | reduced | Covariance of the vector, upper triangle, units not stated. Try linear unit squared and check that sqrt(covarianceXX) is millimetres to centimetres. `referenceVariance` may or may not be applied. |
+| `GPSPosition@wgsLatitude wgsLongitude wgsHeight` | coordinate | Plain doubles without a unit attribute type; expect decimal degrees, and test the range. |
+| `GPSSetup@startTime`, `stopTime`, `GPSQCInfoLevel2@startTime` | meta | GPS week x 604800 + seconds of week, one number. |
+| `ReducedObservation` | reduced | Bearing and distance as shown on a plan. `azimuthType`, `distanceType` = e.g. "Measured", "Adopted", jurisdiction lists. `azimuthAdoptionFactor`: rotation applied to an adopted plan. |
+| `ReducedArcObservation` | reduced | Arc: chord azimuth, radius, arc length, sense. |
+
+`InstrumentSetup` may contain its observations directly, or `ObservationGroup` elements may stand beside it in `Survey` and point back through `setupID`. A reader must accept both. All observations to the same point in one `ObservationGroup` share an orientation and are meant to be averaged.
+
+#### 4.5 Coordinate geometry
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `CoordGeom` | ((Line* / IrregularLine* / Curve* / Spiral* / Chain*)+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType, `oID` string |
+| `Line` | (Start, End, Feature*) | **coordinate:** `dir` direction, `length` double<br>**meta:** `desc` string, `name` string, `staStart` double, `state` stateType, `oID` string, `note` string |
+| `IrregularLine` | (Start, End, (PntList2D / PntList3D), Feature*) | **coordinate:** `dir` direction, `length` double<br>**meta:** `desc` string, `name` string, `staStart` double, `state` stateType, `oID` string, `source` string, `note` string |
+| `Curve` | (Start / Center / End / PI? / Feature*){3,unbounded} | **coordinate:** `chord` double, `delta` angle, `dirEnd` direction, `dirStart` direction, `external` double, `length` double, `midOrd` double, `radius` double, `tangent` double<br>**meta:** `rot`! clockwise, `crvType` curveType, `desc` string, `name` string, `staStart` double, `state` stateType, `oID` string, `note` string |
+| `Spiral` | ((Start / PI / End){3,3}, Feature*) | **coordinate:** `length`! double, `radiusEnd`! double, `radiusStart`! double, `chord` double, `constant` double, `dirEnd` direction, `dirStart` direction, `theta` angle, `totalY` double, `totalX` double, `tanLong` double, `tanShort` double<br>**meta:** `rot`! clockwise, `spiType`! spiralType, `desc` string, `name` string, `staStart` double, `state` stateType, `oID` string |
+| `Chain` | text: ChainType | **meta:** `name` string, `desc` string, `code` string, `state` stateType, `pointGeometry` pointGeometryType, `DTMAttribute` DTMAttributeType, `timeStamp` dateTime, `role` surveyRoleType, `station` station, `zone` string, `status` observationStatusType |
+| `Start` | text and attributes of `PointType` | |
+| `End` | text and attributes of `PointType` | |
+| `Center` | text and attributes of `PointType` | |
+| `PI` | text and attributes of `PointType` | |
+| `PntList2D` | text only | |
+| `PntList3D` | text only | |
+
+- `Line`: straight from `Start` to `End`. `dir` and `length` are derived; if they disagree with the coordinates by more than rounding, keep both (the plan figure and the coordinate figure).
+- `Curve`: radius = distance `Start` to `Center`. `rot` is the sense on the map seen from above: `cw` or `ccw`. If `Center` is missing, use `radius`, `rot` and `delta`: with chord c from Start to End, half angle asin(c / 2R), centre right of the chord for `cw`, left for `ccw`, and on the other side when the arc is longer than a half circle. `crvType` is `arc` or `chord` definition.
+- `Spiral`: `radiusStart` and `radiusEnd`; the text `INF` is a straight. For a clothoid the change of direction is L/(2 R1) signed + L/(2 R2). `constant` is not explained in the schema. `theta` total angle, `totalX`/`totalY` end coordinates along and across the entry tangent, `tanLong`/`tanShort` tangent lengths.
+- `Chain`: text is a list of `CgPoint` names in order: linework by reference.
+- `IrregularLine`: intermediate points, also including the two ends, as a list of 2 or 3 numbers per point. For parcels this is a natural boundary.
+
+#### 4.6 Parcels
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `Parcels` | (Parcel+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `Parcel` | ((Center? / CoordGeom / VolumeGeom* / Parcels* / Title* / Exclusions* / LocationAddress*)+, Feature*) | **coordinate:** `area` double, `dirClosure` direction, `distClosure` double<br>**meta:** `name`! string, `oID` string, `desc` string, `owner` string, `parcelType` string, `setbackFront` double, `setbackRear` double, `setbackSide` double, `state` parcelStateType, `taxId` string, `class` parcelClass, `useOfParcel` useOfParcelType, `parcelFormat` parcelFormat, `buildingNo` string, `buildingLevelNo` string, `volume` string, `pclRef` parcelNameRef, `lotEntitlements` string, `liabilityApportionment` string |
+| `VolumeGeom` | (CoordGeom){4,unbounded} | **meta:** `desc` string, `name`! string, `state` stateType, `oID` string |
+| `Title` |  | **meta:** `name`! string, `titleType` anySimpleType |
+| `Exclusions` |  | **coordinate:** `area`! double<br>**meta:** `exclusionType`! exclusType |
+| `LocationAddress` | (ComplexName*, RoadName*, AdministrativeArea*, AddressPoint*) | **meta:** `addressType` addressTypeType, `flatType` flatTypeType, `flatNumber` string, `floorLevelType` floorLevelTypeType, `floorLevelNumber` string, `numberFirst` int, `numberSuffixFirst` string, `numberLast` int, `numberSuffixLast` string |
+| `ComplexName` |  | **meta:** `desc` string, `priority` int |
+| `RoadName` |  | **meta:** `roadNameType` roadNameTypeType, `roadName` string, `roadNameSuffix` roadNameSuffixType, `roadType` roadTypeType, `pclRef` parcelNameRefs |
+| `AddressPoint` | text: PointType | **meta:** `addressPointType` addressPointTypeType |
+
+`Parcel` geometry is a ring of `CoordGeom` pieces, each running Start to End; the schema does not require closure or a direction. Close it by coordinates, then report the misclosure. A parcel may hold several `CoordGeom` (parts, holes): the schema does not mark holes. A nested `Parcels` with `pclRef` composes a parcel of others. `area` is in `areaUnit`. `dirClosure`, `distClosure` give the misclosure stated by the writer.
+
+#### 4.7 Alignments, profiles, cant and cross sections
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `Alignments` | (Alignment+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `Alignment` | ((Start? / CoordGeom / AlignPIs? / Cant?) / StaEquation* / Profile* / CrossSects? / Superelevation* / Feature*)+ | **coordinate:** `length`! double<br>**meta:** `name`! string, `staStart`! double, `desc` string, `oID` string, `state` stateType |
+| `AlignPIs` | (AlignPI){2,unbounded} | - |
+| `AlignPI` | (Station / PI / InSpiral? / Curve1? / ConnSpiral? / Curve2? / OutSpiral?)+ | - |
+| `Station` | text and attributes of `xs:double` | |
+| `InSpiral` | (Spiral) | - |
+| `Curve1` | (Curve) | - |
+| `ConnSpiral` | (Spiral) | - |
+| `Curve2` | (Curve) | - |
+| `OutSpiral` | (Spiral) | - |
+| `StaEquation` | (Feature*) | **meta:** `staAhead`! double, `staBack` double, `staInternal`! double, `staIncrement` stationIncrementDirectionType, `desc` string |
+| `Profile` | ((ProfSurf* / ProfAlign*)+, Feature*) | **meta:** `desc` string, `name` string, `staStart` double, `state` stateType |
+| `ProfSurf` | (PntList2D+, Feature*) | **meta:** `name`! string, `desc` string, `state` stateType |
+| `ProfAlign` | ((PVI* / ParaCurve* / UnsymParaCurve* / CircCurve*)+, Feature*) | **meta:** `name`! string, `desc` string, `state` stateType |
+| `PVI` | text: Point2dReq | **meta:** `desc` string |
+| `ParaCurve` | text: Point2dReq | **coordinate:** `length`! double<br>**meta:** `desc` string |
+| `UnsymParaCurve` | text: Point2dReq | **meta:** `lengthIn`! double, `lengthOut`! double, `desc` string |
+| `CircCurve` | text: Point | **coordinate:** `length`! double, `radius`! double<br>**meta:** `desc` string |
+| `Superelevation` | (BeginRunoutSta* / BeginRunoffSta* / FullSuperSta* / FullSuperelev+ / RunoffSta* / StartofRunoutSta* / EndofRunoutSta* / AdverseSE* / Feature*)+ | **meta:** `staStart` station, `staEnd` station |
+| `BeginRunoutSta` | text and attributes of `station` | |
+| `BeginRunoffSta` | text and attributes of `station` | |
+| `FullSuperSta` | text and attributes of `station` | |
+| `FullSuperelev` | text and attributes of `slope` | |
+| `RunoffSta` | text and attributes of `station` | |
+| `StartofRunoutSta` | text and attributes of `station` | |
+| `EndofRunoutSta` | text and attributes of `station` | |
+| `AdverseSE` | text and attributes of `adverseSEType` | |
+| `Cant` | ((CantStation* / SpeedStation*)+, Feature*) | **meta:** `name`! string, `desc` string, `state` stateType, `equilibriumConstant` double, `appliedCantConstant` double, `gauge`! double, `rotationPoint` string |
+| `CantStation` |  | **meta:** `station`! double, `equilibriumCant` double, `appliedCant`! double, `cantDeficiency` double, `cantExcess` double, `rateOfChangeOfAppliedCantOverTime` double, `rateOfChangeOfAppliedCantOverLength` double, `rateOfChangeOfCantDeficiencyOverTime` double, `cantGradient` double, `speed` double, `transitionType` spiralType, `curvature`! clockwise, `adverse` boolean |
+| `SpeedStation` |  | **meta:** `station`! double, `speed`! double |
+| `CrossSects` | (CrossSect+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType, `calcMethod` xsVolCalcMethodType, `curveCorrection` boolean, `swellFactor` double, `shrinkFactor` double |
+| `CrossSect` | (CrossSectSurf*, DesignCrossSectSurf*, Feature*) | **meta:** `sta`! double, `name` string, `desc` string, `angleSkew` angle, `areaCut` crossSectSurfaceArea, `areaFill` crossSectSurfaceArea, `centroidCut` double, `centroidFill` double, `sectType` string, `volumeCut` crossSectSurfaceVolume, `volumeFill` crossSectSurfaceVolume |
+| `CrossSectSurf` | (PntList2D+, Feature*) | **meta:** `name`! string, `desc` string, `state` stateType |
+| `DesignCrossSectSurf` | (CrossSectPnt*, Feature*) | **coordinate:** `area` crossSectSurfaceArea<br>**meta:** `name` string, `desc` string, `state` stateType, `side` sideofRoadType, `material` string, `closedArea` boolean, `typicalThickness` double, `typicalWidth` double, `volume` crossSectSurfaceVolume |
+| `CrossSectPnt` | text: PointType | **meta:** `dataFormat` dataFormatType=Offset Elevation, `alignRef` alignmentNameRef, `alignRefStation` station, `planFeatureRef` planFeatureNameRef, `planFeatureRefStation` station, `parcelRef` parcelNameRef, `parcelRefStation` station |
+
+Station of a point = `staStart` + distance along `CoordGeom`; `StaEquation` then renames stations: from internal station `staInternal` on, the displayed station is `staAhead`, counting up or down by `staIncrement`. `ParaCurve length` is centred on its PVI; the elevation at distance x from the start of the curve is `z0 + g1 x + (g2 - g1) x^2 / (2 L)`. In `UnsymParaCurve` the two halves join at the PVI. Offsets are positive to the right.
+
+#### 4.8 Surfaces
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `Surfaces` | (Surface+, SurfVolumes*, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `Surface` | ((SourceData? / Definition? / Watersheds?){1,3}, Feature*) | **meta:** `name`! string, `desc` string, `OID` string, `state` stateType |
+| `SourceData` | ((Chain* / PointFiles* / Boundaries* / Breaklines* / Contours* / DataPoints*), Feature*)+ | - |
+| `DataPoints` | (PntList3D*, Feature*)+ | **meta:** `name` string, `desc` string, `code` string, `state` stateType, `pntRef` pointNameRef, `pointGeometry` pointGeometryType, `DTMAttribute` DTMAttributeType |
+| `PointFiles` | (PointFile+, Feature*) | - |
+| `PointFile` |  | **meta:** `fileName`! string, `fileType`! string, `fileFormat`! string |
+| `Boundaries` | (Boundary+, Feature*) | - |
+| `Boundary` | ((PntList2D / PntList3D), Feature*) | **coordinate:** `area` double<br>**meta:** `bndType`! surfBndType, `edgeTrim`! boolean, `desc` string, `name` string, `state` stateType |
+| `Breaklines` | (Breakline*, RetWall*, Feature*) | - |
+| `Breakline` | ((PntList2D / PntList3D), Feature*) | **meta:** `brkType` breakLineType, `desc` string, `name` string, `state` stateType |
+| `RetWall` | (RetWallPnt{2,unbounded}, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `RetWallPnt` | text: PointType3dReq | **coordinate:** `height`! double<br>**meta:** `offset`! double |
+| `Contours` | (Contour+, Feature*) | - |
+| `Contour` | (PntList2D, Feature*) | **coordinate:** `elev`! double |
+| `Definition` | (Pnts, Faces+, Feature*) | **meta:** `surfType`! surfTypeEnum, `area2DSurf` double, `area3DSurf` double, `elevMax` double, `elevMin` double |
+| `Pnts` | (P{3,unbounded}) | - |
+| `P` | text: PointType | **meta:** `id`! positiveInteger |
+| `Faces` | (F+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `F` | text: FaceType | **meta:** `i` integer, `n` FaceType, `b` positiveInteger |
+| `Watersheds` | (Watershed+, Feature*) | - |
+| `Watershed` | ((PntList2D / PntList3D), Outlet*, Feature*) | **coordinate:** `area` double<br>**meta:** `name`! string, `desc` string |
+| `Outlet` | text: PointType3dReq | **meta:** `refWS` waterShedNameRef |
+| `SurfVolumes` | (SurfVolume+, Feature*) | **meta:** `desc` string, `name` string, `surfVolCalcMethod`! surfVolCMethodType |
+| `SurfVolume` | (Feature*) | **meta:** `surfBase`! surfaceNameRef, `surfCompare`! surfaceNameRef, `volCut`! double, `volFill`! double, `volTotal`! double, `desc` string, `name` string |
+
+- `P` is text north east elevation with a numeric `id`; `F` lists 3 ids (TIN) or 4 (grid). Ids need not be consecutive or start at 1.
+- `F@i="1"`: the face is part of the triangulation but **invisible**; leave it out of contours and volumes. Skipping this attribute is the commonest surface import error.
+- `F@n`: index (from 1, counting `F` elements) of the neighbour across each edge, 0 = none. `F@b`: bit mask 1, 2, 4 for breakline on side 1, 2, 3.
+- `SourceData` holds the breaklines and points from which the surface was made: without a `Definition` the triangulation must be rebuilt.
+- `RetWallPnt height` is positive when the point is at the bottom of the wall; `offset` negative left, positive right.
+
+#### 4.9 Plan features
+
+| Element | Content | Attributes (`!` = required, `=x` = default) |
+|---|---|---|
+| `PlanFeatures` | (PlanFeature+, Feature*) | **meta:** `desc` string, `name` string, `state` stateType |
+| `PlanFeature` | (CoordGeom / Location* / FieldNote* / Feature*)* | **meta:** `desc` string, `name` string, `state` stateType |
+| `Location` | text and attributes of `PointType` | |
+
+Linework (kerbs, fences, buildings) as `CoordGeom`. Civil 3D writes a feature line when the `Feature` child has `code` and `source`, else a 3D polyline (Autodesk page above). Codes are in `name` and `desc`, without a common vocabulary.
+
+#### 4.10 Enumerations
+
+| Type | Values |
+|---|---|
+| `angularType` | radians\|grads\|decimal degrees\|decimal dd.mm.ss |
+| `latLongAngularType` | radians\|grads\|decimal degrees\|decimal dd.mm.ss |
+| `elevationType` | meter\|kilometer\|feet\|miles |
+| `metLinear` | millimeter\|centimeter\|meter\|kilometer |
+| `impLinear` | foot\|USSurveyFoot\|inch\|mile |
+| `metArea` | hectare\|squareMeter\|squareMillimeter\|squareCentimeter |
+| `impArea` | acre\|squareFoot\|squareInch\|squareMiles |
+| `metVolume` | cubicMeter\|liter\|hectareMeter |
+| `impVolume` | US_gallon\|IMP_gallon\|cubicInch\|cubicFeet\|cubicYard\|acreFeet |
+| `metTemperature` | celsius\|kelvin |
+| `impTemperature` | fahrenheit\|kelvin |
+| `metPressure` | HPA\|milliBars\|mmHG\|millimeterHG |
+| `impPressure` | inchHG\|inHG |
+| `clockwise` | cw\|ccw |
+| `curveType` | arc\|chord |
+| `spiralType` | biquadratic\|bloss\|clothoid\|cosine\|cubic\|sinusoid\|revBiquadratic\|revBloss\|revCosine\|revSinusoid\|sineHalfWave\|biquadraticParabola\|cubicParabola\|japaneseCubic\|radioid\|weinerBogen |
+| `purposeType` | normal\|check\|backsight\|foresight\|traverse\|sideshot\|resection\|levelLoop\|digitalLevel\|remoteElevation\|recipricalObservation\|topo\|cutSheets\|asbuilt |
+| `surveyRoleType` | measured\|to stake out\|staked out\|calculated\|assistance point\|user entered point\|control point |
+| `survPntType` | monument\|control\|sideshot\|boundary\|natural boundary\|traverse\|reference\|administrative |
+| `observationStatusType` | modified\|deleted |
+| `stateType` | abandoned\|destroyed\|existing\|proposed |
+| `parcelStateType` | affected\|created\|encroached\|extinguished\|referenced\|proposed\|existing\|adjoining |
+| `surveyType` | compiled\|computed\|surveyed |
+| `DTMAttributeType` | determinebyfeature\|donotinclude\|spot\|spotandbreak\|void\|drapevoid\|breakvoid\|island\|boundary\|contour\|feature\|ground\|xsection\|user |
+| `pointGeometryType` | point\|curve |
+| `GPSSolutionTypeEnum` | Unknown\|Code\|Float\|Fixed\|Network Float\|Network Fixed\|WAAS Float\|WAAS Fixed |
+| `GPSSolutionFrequencyEnum` | Unknown\|L1\|L2\|L2 Squared\|Wide Lane\|Narrow Lane\|Iono Free |
+| `monumentCategory` | benchmark\|central\|reference\|rural\|standard traverse\|urban standard traverse |
+| `beaconType` | cairn\|chimney\|large quadripod\|lighthouse\|marine beacon\|mast\|mast with targets\|no beacon\|other\|pillar\|post\|small quadripod\|tower\|tripod\|unknown |
+| `beaconProtectionType` | cover\|cover and box\|fence enclosure\|marker post\|no protection\|other\|quadripod\|unknown |
+| `breakLineType` | standard\|wall\|proximity\|nondestructive |
+| `surfBndType` | outer\|void\|island |
+| `surfTypeEnum` | TIN\|grid |
+| `surfVolCMethodType` | grid\|composite |
+| `xsVolCalcMethodType` | AverageEndArea\|Prismoidal |
+| `dataFormatType` | Offset Elevation\|Slope Distance |
+| `sideofRoadType` | right\|left\|both |
+| `stationIncrementDirectionType` | increasing\|decreasing |
+| `adverseSEType` | non-adverse\|adverse |
+
+The types not listed here that end in lower-case names in the tables (`parcelClass`, `monumentType`, `equipmentType`, `observationType` and others) are free text in the schema; jurisdictions publish their own lists.
+
+#### 4.11 Elements outside this entry
+
+`PipeNetworks` (pipes, structures, flow), `GradeModel` (zones of a road body) and `Roadways` (lanes, speeds, crash data) are design data. A survey reader may skip them; pipe structures give useful points: `Struct` has a `Center` and inverts.
+
+#### 4.12 Annotated excerpts
+
+**A, observations.** Real lines of a file written by a Leica FlexLine instrument ("LandXML Export", version 2.50), posted by its owner on the [Notepad++ forum](https://community.notepad-plus-plus.org/topic/26548/search-and-replace-question-from-leica-xml-format-to-topcon-txt-format-for-surveying). The forum turned quotation marks into curly ones; they are restored here, and closing tags are added.
+
+```xml
+<Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter" angularUnit="grads" temperatureUnit="celsius" pressureUnit="HPA"/></Units>
+<InstrumentSetup id="TPSSetupID_S1_7" instrumentDetailsID="TPS_3338144" stationName="S1" instrumentHeight="1.490000" orientationAzimuth="0.000000">
+<InstrumentPoint pntRef="S1@4" name="S1" timeStamp="2024-10-17T12:13:15">1000.000000 1000.000000 100.000000</InstrumentPoint>
+<Backsight azimuth="315.975684" targetHeight="0.000000" circle="315.975684" setupID="TPSSetupID_S1_7">
+<BacksightPoint name="S2" pntRef="S2@8">1004.603425 982.042372 103.549492</BacksightPoint></Backsight>
+<RawObservation setupID="TPSSetupID_S1_7" purpose="backsight" targetHeight="1.765000" horizAngle="315.975684" zenithAngle="87.048171" horizDistance="18.538283" slopeDistance="18.928679" directFace="true" timeStamp="2024-10-17T12:15:54">
+<TargetPoint name="S2" pntRef="S2@9">1004.603425 982.042372 103.549492</TargetPoint>
+<Feature code="observationInfo"><Property label="EDMType" value="reflectorless"/><Property label="reflectorConstant" value="0.034400"/></Feature>
+</RawObservation></InstrumentSetup>
+```
+
+Checked by computation from the tables above: zenith 87.048171 gon and slope 18.928679 m give a horizontal distance of 18.53829 m (file 18.538283); with azimuth 315.975684 gon the target is N 1004.603427, E 982.042362, H = 100 + 1.490 + 18.928679 cos z - 1.765 = 103.54947 (file 103.549492). What this file teaches:
+
+- `directionUnit` is **missing**, so by the schema `azimuth` would be radians. It is in gon. When `directionUnit` is absent and a direction exceeds 2 pi, use `angularUnit`.
+- `Backsight@targetHeight` is 0 while the observation has 1.765. Trust the `RawObservation`.
+- `azimuth = circle` and `orientationAzimuth = 0`: the readings are already oriented; the true circle readings are lost.
+- `horizCollimation` in its `InstrumentDetails` and a block of `Property` values under `Corrections` (ppm, reference radius) hold the settings; `TPSCorrectionRef` in the observation points to them. The prism constant is a `Property` in `Feature`, not a schema attribute.
+
+**B, angles from the backsight in packed degrees.** Real, from a [Civil 3D textbook chapter](https://www.cengage.com/resource_uploads/downloads/1111137919_251017.pdf):
+
+```xml
+<RawObservation targetHeight="5.35" horizAngle="-3.5206" slopeDistance="10.6" zenithAngle="89.0604" directFace="true">
+<TargetPoint name="1051" desc="TREE 2 CIR10">1000.715029044817 1010.574548710302 100.266292027833</TargetPoint>
+```
+
+`-3.5206` is minus 3 deg 52 min 06 s, `89.0604` is 89 deg 06 min 04 s. Negative angles occur. `desc` carries code and linework commands (feature code `TREE`, size `2`, linework `CIR10`).
+
+**C, plan bearings.** Real, from an [APAS 2025 paper](https://www.apas.org.au/files/conferences/2025/Digital-Lines-LandXML-A-10-year-Vintage.pdf): the same boundary line in the New South Wales and the Victorian dialect.
+
+```xml
+<ReducedObservation name="21" desc="Boundary" setupID="IS31" targetSetupID="IS21" azimuth="254.4010" horizDistance="15.856"/>
+<ReducedObservation name="21" purpose="normal" setupID="IS31" targetSetupID="IS21" azimuth="254.4010" horizDistance="15.856"/>
+```
+
+Azimuth 254 deg 40 min 10 s, 15.856 m, from setup IS31 to IS21, whose `InstrumentPoint` refers to the `CgPoint`.
+
+**D, geometry.** Real, from the Japanese [J-LandXML schema description](https://www.mlit.go.jp/tec/content/J-LandXML_schema_v18.pdf):
+
+```xml
+<Line length="94.906"><Start name="BP">-134492.609300 -31243.259760</Start><End name="KA1-1">-134462.476634 -31153.264299</End></Line>
+<Spiral length="37.5" radiusEnd="150." radiusStart="INF" rot="ccw" spiType="clothoid"><Start name="KA1-1">-134462.476634 -31153.264299</Start><PI>-134454.532630 -31129.538410</PI><End name="KE1-1">-134449.108977 -31118.255675</End></Spiral>
+<Curve rot="ccw" radius="150."><Start name="KE1-1">-134449.108977 -31118.255675</Start><Center>-134313.917658 -31183.242652</Center><End name="KE1-2">-134408.933782 -31067.173982</End></Curve>
+```
+
+Checked: the line has length 94.906 and azimuth 71.488 deg; both radii are 150.000; the azimuth from centre to curve falls from 154.326 to 129.304 deg, that is counter-clockwise on the map; the spiral turns 37.5 / (2 x 150) rad = 7.162 deg, which equals 71.488 - (154.326 - 90).
+
+**E, faces**, same source: `<F i="1">9120 9146 9121</F>` is an invisible triangle, `<F>9418 9124 9123</F>` a visible one.
+
+### 5. Lost, ambiguous, dialects
+
+| Version step | Changes in the elements covered here (computed from the schema files) |
+|---|---|
+| 1.0 to 1.1 | Adds address elements, `AlignPIs`, `Cant`, `CrossSectPnt`, `DesignCrossSectSurf`, `RedHorizontalPosition`, `RedVerticalObservation`, `VolumeGeom`, `FeatureDictionary`, `epsgCode`, `ogcWktCode`, `latitude`, `longitude`, `latLongAngularUnit`, `elevationUnit`, `F@i`, `F@n`, `StaEquation@staIncrement`; `zenithAngle` gets its own type with zero at the zenith. |
+| 1.1 to 1.2 | Adds `TestObservation`, `upperStadia`, `rod`, `lowerStadia`, `circlePositionSet`, `align*` attributes, `status`, `stadiaFactor`, `northingStdError`, `eastingStdError`, `elevationStdError`, `featureRef`, `zone`, `F@b`; renames `ellipsoidElev` to `ellipsoidHeight` and `ellipsiodnalHeight` to `ellipsiodalHeight`; moves `headOfPower` from an attribute to an element. |
+| 1.2 to 2.0 draft | Removes no element. Adds `MaterialTable`, `SymbolTable`, `TextureImageTable`, typed pipe networks, an `m` attribute (material index), `Pond`, templates. Survey elements are unchanged: a 1.2 reader reads them. |
+
+- Not representable or not flagged: whether ppm and prism constant are applied; covariance of coordinates; geoid model and epoch; antenna height type (slant, to the phase centre).
+- Dialects: New South Wales, Victoria, New Zealand and Singapore add mandatory lists and give attributes local meaning. The [Victorian protocol](https://www.spear.land.vic.gov.au/spear/documents/eplan/Victorian_ePlan_Protocol_ver1.10.pdf) says its `CgPoint` coordinates "are used for rendering purposes only": the legal content is in the `ReducedObservation` elements. A parcel tool must prefer them there.
+- Invalid files are common (`time="9:00"`, curly quotes, swapped N and E from GIS tools). Do not validate against the schema before reading; read tolerantly and report.
+
+### 6. Mapping to the neutral model
+
+| LandXML | Neutral model |
+|---|---|
+| `InstrumentSetup` + `InstrumentPoint` | station setup |
+| `Backsight` | backsight |
+| `RawObservation` (`horizAngle`, `directFace`) | direction/angle set |
+| `RawObservation@zenithAngle`; `@slopeDistance` | zenith angle; slope distance |
+| `RawObservation@rod` with stadia | level observation |
+| `GPSVector` + `GPSQCInfoLevel2` | GNSS vector with covariance |
+| `GPSPosition` | GNSS position with covariance |
+| `CgPoint`, `Monument`, `TargetPoint` text | point with code and attributes; with standard errors or `role="control point"`: control coordinate with uncertainty |
+| `PlanFeature`, `Chain`, `Breakline`, `Contour` | linework |
+| `Surface` | surface |
+| `Parcel` + `ReducedObservation` | parcel with record bearings and distances |
+| `Equipment`, `Personnel`, `SurveyHeader`, `Application` | metadata |
+| Alignments, cant, roadways, pipe networks | do not fit; keep as design objects |
+
+### 7. Open readers and writers
+
+- [Total Open Station](https://raw.githubusercontent.com/totalopenstation/totalopenstation/main/README.rst) (Python; licence GPL **[unverified]**): reads and writes part of `Survey`.
+- [PerfectTIN](https://github.com/phma/perfecttin) (C++, LGPL-3.0 or later): writes surfaces.
+- No complete open reader of the survey part was found.
+
+### 8. Public sample files
+
+The [LandXML.org sample page](http://www.landxml.org/webapps/LandXMLSamples.aspx) lists more than 60 files; no licence stated. Useful ones, listed there with sizes (files not opened): `Loop1.xml` [8 KB], `sdr.xml` [12 KB], `omed1.xml` [46 KB] (Civil 3D 2008 survey data); `IS185989_0.xml` [22 KB] and nine more Australian plans with a TIF image of each plan; `Seaburg_Survey.xml` [51 KB]; `GSG_features_surfaces_with_volumes.xml` [1159 KB]; nine 2.0 files by Carlson.
+
+### 9. Sources (read 2026-12-24)
+
+The four schema files, home, specification and sample pages linked above; [Cumulative LandXML-1.2 Changes](http://www.landxml.org/schema/LandXML-1.2/Cumulative%20LandXML-1.2%20Changes.doc); LINZ 3.0, Victorian protocol, APAS paper, J-LandXML v18, Autodesk help pages, forum post and textbook chapter linked above; [miniCAD LandXML notes](https://mapsoft.com.au/version_5/help/landxml.htm) (how one importer applies `azimuth - circle`).
+
+## DXF, text and binary (survey subset)
+
+**Verdict:** specified here (the entities, tables and header variables a survey reader needs; proxy graphics, ACIS solids and dynamic block parameters are not)
+
+### 1. Name, versions, writers, readers
+
+Drawing Interchange File, Autodesk; `.dxf` for both the text and the binary form. Written and read by nearly all CAD and survey office software and by field controllers for stake-out maps. The version is in header variable `$ACADVER` ([ezdxf source](https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/lldxf/const.py)):
+
+| `$ACADVER` | Release | String encoding | Binary group code |
+|---|---|---|---|
+| AC1004 / AC1006 | R9 / R10 | `$DWGCODEPAGE`, else cp1252 | text only / 1 byte |
+| AC1009 | R11 and R12 | as above | 1 byte |
+| AC1012, AC1014 | R13, R14 | as above; `\U+nnnn` for other characters | see "Binary" |
+| AC1015, AC1018 | R2000, R2004 | as above | 2 bytes |
+| AC1021, AC1024, AC1027, AC1032 | R2007, R2010, R2013, R2018 | UTF-8 | 2 bytes |
+
+### 2. Status of the specification
+
+Public. Autodesk's DXF reference is free to read ([2012 PDF](https://images.autodesk.com/adsk/files/autocad_2012_pdf_dxf-reference_enu.pdf), [2014 PDF](https://images.autodesk.com/adsk/files/autocad_2014_pdf_dxf_reference_enu.pdf); the tables below are from the 2014 edition). Third parties read and write DXF without a licence. Not documented: custom object classes, proxy graphics contents, solids.
+
+### 3. Container
+
+**Text form.** Pairs of lines: a group code (integer, often padded with blanks) and a value. Trim the code; trim only the line end of a string value. Points are three separate pairs: x in code 10-18, y in code + 10, z in code + 20. Code 999 is a comment.
+
+| Group codes | Text value | Binary value |
+|---|---|---|
+| 0-9, 100, 102, 105, 300-309, 320-369, 390-399, 410-419, 430-439, 470-481, 1000-1003, 1005 | string (5, 105, 320-369, 390-399, 480-481, 1005: hexadecimal handle) | string ending with a 0 byte |
+| 10-59, 110-149, 210-239, 460-469, 1010-1059 | decimal number | 8-byte IEEE double |
+| 60-79, 170-179, 270-289, 370-389, 400-409, 1060-1070 | integer | 2-byte signed integer |
+| 90-99, 420-429, 440-459, 1071 | integer | 4-byte signed integer |
+| 160-169 | integer | 8-byte signed integer |
+| 290-299 | 0 or 1 | 1 byte |
+| 310-319, 1004 | hexadecimal digits | 1 length byte, then that many bytes |
+
+Sources: [ezdxf tag table](https://ezdxf.readthedocs.io/en/stable/dxfinternals/dxftags.html), ezdxf [types](https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/lldxf/types.py) and [tagger](https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/lldxf/tagger.py) source.
+
+**Binary form.** 22 bytes: `AutoCAD Binary DXF` CR LF 0x1A 0x00. Then pairs of code and value, all little-endian, no line ends. The code is 2 bytes; in files "prior to AutoCAD Release 14" (Autodesk's words) it is 1 byte, and then a code of 1000 or more is written as the byte 255 followed by the 2-byte code. ezdxf uses the 1-byte rule up to AC1009 only, so R13 is a contradiction between the sources. Do not depend on the version: the first pair is always (0, `SECTION`), so the bytes after the sentinel are `00 53` for 1-byte codes and `00 00 53` for 2-byte codes. Comments do not occur in binary files.
+
+**File structure.** `0 SECTION`, `2 <name>`, content, `0 ENDSEC`, and at the end `0 EOF`. Sections in order: HEADER, CLASSES (R13+), TABLES, BLOCKS, ENTITIES, OBJECTS (R13+), THUMBNAILIMAGE, ACDSDATA (R2013+). An R12 file needs only ENTITIES.
+
+- HEADER: `9 $NAME`, then one or more value pairs.
+- TABLES: `0 TABLE`, `2 <table name>`, entries that start with `0 <table name>`, then `0 ENDTAB`.
+- BLOCKS: `0 BLOCK`, its fields, entities, `0 ENDBLK`.
+- ENTITIES: every `0 <type>` starts an entity, which runs to the next code 0.
+- Within an entity, `100 <class name>` starts a subclass. The same code may mean different things in different subclasses, so keep the current subclass. `102 {NAME` ... `102 }` encloses application data: skip it (its 330 and 360 codes are not the entity's). `101 Embedded Object` (R2018) starts a nested object: stop reading codes for the outer entity there. Codes from 1001 on are extended data.
+- Autodesk warns that the order of codes is not guaranteed. Read into a table by code, except for repeated codes (polyline vertices, hatches, splines), where order carries the meaning.
+
+**Units.** Numbers are unitless. `$INSUNITS` (code 70) is the only hint:
+
+| Value | Unit | Value | Unit | Value | Unit |
+|---|---|---|---|---|---|
+| 0 | unitless | 5 | centimetre | 14 / 15 / 16 | dm / dam / hm |
+| 1 | inch | 6 | metre | 21 | US survey foot |
+| 2 | foot (international) | 7 | kilometre | 22 | US survey inch |
+| 3 | mile | 9 | mil | 23 | US survey yard |
+| 4 | millimetre | 10 | yard | 24 | US survey mile |
+
+Values 21 to 24 are in [ezdxf's units page](https://ezdxf.readthedocs.io/en/stable/concepts/units.html), not in the 2014 reference. `$INSUNITS` is often wrong: a drawing in survey feet usually says 2 or 0 **[unverified]**. Never convert without asking. `$LUNITS`, `$AUNITS` and `$MEASUREMENT` only affect display, line types and hatches. Stored angles are **degrees, counter-clockwise from the x axis** except where the tables say radians. To get an azimuth: `azimuth = 90 - angle`.
+
+**Axes.** x = east, y = north, z = elevation by custom only. The user may have worked in a rotated or shifted system: read `$UCSORG`, `$UCSXDIR`, `$UCSYDIR` as information, but entities are stored in the world system (WCS), or in the object system (OCS), never in the user system.
+
+**Coordinate system.** Only through a `GEODATA` object (R2009+), or an accompanying `.prj` file, which some GIS and drone programs write **[unverified]**.
+
+### 4. Records
+
+Everything geometric in DXF is a **coordinate**; everything else is **meta**. Text may hold record bearings, distances, point numbers and elevations: classify these as reduced values after parsing. DXF never holds raw observations.
+
+#### 4.1 HEADER variables to read
+
+| Variable | Code | Meaning |
+|---|---|---|
+| `$ACADVER` | 1 | version |
+| `$DWGCODEPAGE` | 3 | code page: `ANSI_1252`, `ANSI_1251`, `ANSI_932` (cp932), `ANSI_936` (gbk), `ANSI_949`, `ANSI_950`, `ANSI_874`, `ANSI_1250` ... `1258` |
+| `$INSUNITS`, `$MEASUREMENT` | 70 | unit; 0 English, 1 metric |
+| `$LUNITS`, `$LUPREC`, `$AUNITS`, `$AUPREC` | 70 | display format and precision. `$AUNITS`: 0 decimal degrees, 1 deg/min/s, 2 grad, 3 radian (4 = surveyor's units **[unverified]**) |
+| `$ANGBASE`, `$ANGDIR` | 50, 70 | direction of angle 0; 1 = clockwise. Display and input only; stored angles do not follow them (ezdxf units page) |
+| `$EXTMIN`, `$EXTMAX`, `$LIMMIN`, `$LIMMAX` | 10, 20, 30 | extents. Not reliable; recompute |
+| `$INSBASE` | 10, 20, 30 | base point when the file is inserted in another |
+| `$UCSNAME`, `$UCSORG`, `$UCSXDIR`, `$UCSYDIR` | 2; 10, 20, 30 | current user system in WCS |
+| `$PDMODE`, `$PDSIZE`, `$LTSCALE`, `$DIMSCALE`, `$TEXTSIZE` | 70, 40 | display |
+| `$TDCREATE`, `$TDUPDATE`, `$TDUCREATE`, `$TDUUPDATE` | 40 | local and universal times as Julian date with day fraction |
+
+#### 4.2 Codes common to all entities
+
+| Code | Meaning | Default |
+|---|---|---|
+| 0 | type | |
+| 5 | handle (hexadecimal) | |
+| 330 | owner | |
+| 8 | layer | |
+| 6 | line type name | BYLAYER |
+| 62 | colour index: 0 by block, 256 by layer, negative = layer off | 256 |
+| 420 | true colour 0x00RRGGBB | |
+| 370 | line weight in 1/100 mm | |
+| 48 | line type scale | 1 |
+| 60 | 1 = invisible | 0 |
+| 67 | 1 = paper space | 0 |
+| 210, 220, 230 | extrusion direction (OCS z axis) | 0, 0, 1 |
+| 39 | thickness | 0 |
+| 92 or 160, 310 | proxy graphics size and data | |
+
+#### 4.3 Tables
+
+| Table | Codes |
+|---|---|
+| LAYER | 2 name; 70 flags (1 frozen, 2 frozen in new viewports, 4 locked, 16 from an xref); 62 colour (negative = off); 6 line type; 290 plot flag; 370 line weight |
+| LTYPE | 2 name; 3 description; 73 number of elements; 40 pattern length; 49 dash (+), gap (-), dot (0), repeated; 74 element type (2 text, 4 shape), 9 text, 75 shape number, 46 scale, 50 rotation, 44/45 offset |
+| STYLE | 2 name; 40 fixed height; 41 width factor; 50 oblique angle; 71 flags (2 mirrored in x, 4 upside down); 3 font file, 4 big font **[unverified]** |
+| BLOCK_RECORD | 2 name; 340 layout; 70 insertion units (as `$INSUNITS`); 5 handle, which `330` of the entities refers to |
+| APPID | 2 name of an application that owns extended data |
+
+#### 4.4 Entities
+
+WCS or OCS says in which system the points are. "+" = repeated.
+
+| Entity | Fields |
+|---|---|
+| POINT (WCS) | 10,20,30 position; 50 angle of the x axis of the user system |
+| LINE (WCS) | 10,20,30 start; 11,21,31 end |
+| LWPOLYLINE (OCS) | 90 number of vertices; 70 flags (1 closed, 128 line type continuous); 38 elevation (one for all); 43 constant width; then per vertex: 10, 20 position+, 40, 41 start and end width, 42 bulge, 91 identifier. A new code 10 starts a new vertex; 40, 41, 42 belong to the last 10 |
+| POLYLINE + VERTEX+ + SEQEND | POLYLINE: 70 flags (1 closed, 2 curve-fit vertices added, 4 spline-fit added, 8 **3D polyline (WCS)**, 16 mesh, 32 mesh closed in N, 64 polyface); 30 elevation of a 2D polyline (OCS); 40, 41 default widths; 71, 72 mesh counts. VERTEX: 10,20,30 position; 42 bulge; 40, 41 widths; 70 flags (1 extra vertex from curve fitting, 8 from spline fitting, 16 spline frame control point, 32 3D vertex, 64 mesh vertex, 128 polyface); 71-74 vertex indices of a polyface face (from 1, negative = invisible edge). Ignore vertices with flag 16 when drawing the fitted curve |
+| ARC (OCS) | 10,20,30 centre; 40 radius; 50, 51 start and end angle in degrees, always counter-clockwise from 50 to 51 in the OCS |
+| CIRCLE (OCS) | 10,20,30 centre; 40 radius |
+| ELLIPSE (WCS) | 10,20,30 centre; 11,21,31 end of the major axis relative to the centre; 40 axis ratio; 41, 42 start and end parameter in **radians** (not angles) |
+| SPLINE (WCS) | 70 flags (1 closed, 2 periodic, 4 rational, 8 planar, 16 linear); 71 degree; 72, 73, 74 number of knots, control points, fit points; 40 knots+; 41 weights+; 10,20,30 control points+; 11,21,31 fit points+; 12.., 13.. tangents |
+| TEXT (OCS) | 1 string; 10,20,30 first alignment point; 40 height; 50 rotation in degrees; 41 width factor; 51 oblique; 7 style; 71 mirror flags; 72 horizontal (0 left, 1 centre, 2 right, 3 aligned, 4 middle, 5 fit), 73 vertical (0 baseline, 1 bottom, 2 middle, 3 top); 11,21,31 second alignment point: **the position when 72 or 73 is not 0** |
+| MTEXT | 3 text pieces+ of 250 characters, then 1 last piece: join in order; 10,20,30 position; 71 attachment (1-9, top left to bottom right by rows); 40 height; 41 box width; 11,21,31 direction of the text x axis (WCS), or 50 rotation in **radians** by the reference; 7 style; 44 line spacing |
+| INSERT (OCS) | 2 block; 10,20,30 position; 41, 42, 43 scales (default 1); 50 rotation in degrees; 70, 71, 44, 45 columns, rows and spacings; 66 = 1: ATTRIB entities follow, up to SEQEND |
+| ATTRIB (OCS) | 2 tag; 1 value; 70 flags (1 invisible, 2 constant); 10, 11, 40, 50, 72 as TEXT; 74 vertical alignment |
+| 3DFACE (WCS) | 10.., 11.., 12.., 13.. corners; triangle when the 4th equals the 3rd; 70 invisible edges (1, 2, 4, 8) |
+| SOLID, TRACE (OCS) | 10.. to 13.. corners; fill order is 1, 2, **4, 3** **[unverified]** |
+| HATCH (OCS) | 2 pattern; 70 solid; 91 number of paths; per path 92 type (bit 2 = polyline). Polyline path: 72 has bulge, 73 closed, 93 count, then 10, 20, 42. Edge path: 93 number of edges, per edge 72 type: 1 line (10,20 to 11,21), 2 arc (10,20 centre, 40 radius, 50, 51 angles, 73 counter-clockwise), 3 ellipse (10,20; 11,21; 40 ratio; 50, 51; 73), 4 spline (94 degree, 73, 74, 95 knots, 96 points, 40+, 10,20+, 42, 97 fit data). Then 97 number of source objects, 330+ |
+| DIMENSION | 2 name of the block that holds the drawn picture; 1 text override (empty or `<>` = the measurement); 42 measurement; 70 type (0 linear, 1 aligned, 2 angular, 3 diameter, 4 radius, 5 three-point angular, 6 ordinate, + 32, 64, 128 flags); 13.. and 14.. ends of the measured line (WCS); 10.. line position; 11.. text middle (OCS); 50 rotation |
+| LEADER | 76 count; 10,20,30 vertices+; 340 attached annotation |
+| IMAGE + IMAGEDEF | IMAGE: 10.. insertion (lower left); 11.. and 12.. vector of one pixel along width and height; 13, 23 size in pixels; 340 handle of IMAGEDEF, whose code 1 is the file name |
+| VIEWPORT | paper space window: 10.. centre, 40, 41 size on paper; 12, 22 view centre; 17.. target; 45 view height **[unverified]**. Plot scale = 41 / 45 |
+| ACAD_PROXY_ENTITY and unknown types | keep type, layer, handle; see 5 |
+
+#### 4.5 OCS to WCS
+
+For OCS entities with an extrusion other than (0, 0, 1) ([arbitrary axis rule](https://ezdxf.readthedocs.io/en/stable/concepts/ocs.html)):
+
+1. Az = unit vector of (210, 220, 230).
+2. If |Az.x| < 1/64 and |Az.y| < 1/64: Ax = (0,1,0) x Az, else Ax = (0,0,1) x Az. Normalise.
+3. Ay = Az x Ax, normalise.
+4. WCS point = x Ax + y Ay + z Az, where z is code 30 or 38.
+
+The usual case in survey drawings is (0, 0, -1), from mirroring: Ax = (-1, 0, 0), Ay = (0, 1, 0), so **x changes sign** and arcs turn over. A reader that ignores this throws such arcs to negative eastings.
+
+#### 4.6 Bulge
+
+Bulge b on vertex i describes the arc from vertex i to i+1 (the last vertex of a closed polyline: to the first). b = tan(theta/4), theta = included angle; b > 0 is counter-clockwise, b < 0 clockwise, 0 straight, 1 a half circle. With chord c:
+
+| Quantity | Formula |
+|---|---|
+| included angle | theta = 4 atan(\|b\|) |
+| radius | R = c (1 + b^2) / (4 \|b\|) |
+| arc length | R theta |
+| mid-ordinate | \|b\| c / 2 |
+| centre | midpoint + n c (1 - b^2) / (4 b), n = unit vector to the **left** of the chord (-dy, dx)/c |
+| bulge from R, c (minor arc) | \|b\| = x / (1 + sqrt(1 - x^2)), x = c / (2R) |
+
+For \|b\| below about 1e-6 treat as straight. In an OCS with z = -1 compute in the OCS first, then transform.
+
+#### 4.7 Blocks
+
+Position of block content: p' = insertion + R(rotation) S(scales) (p - block base point 10,20,30 of BLOCK), in the OCS of the INSERT; nested inserts repeat it. No automatic unit conversion: scales are explicit. BLOCK flags (70): 1 anonymous, 4 external reference (code 1 = path; its content is **not in the file**). Blocks `*Model_Space` and `*Paper_Space` mirror the ENTITIES section; other layouts are in `*Paper_Space0`, `*Paper_Space1`. Entities on layer 0 in a block take the layer of the INSERT **[unverified]**.
+
+#### 4.8 GEODATA (in OBJECTS)
+
+| Code | Meaning |
+|---|---|
+| 90 | version: 1 = 2009, 2 = 2010 (3 = 2013 and later **[unverified]**) |
+| 70 | 0 unknown, 1 local grid, 2 projected grid, 3 geographic |
+| 10,20,30 / 11,21,31 | design point in WCS / same point in the coordinate system (local grid) |
+| 12, 22 | north direction in the drawing |
+| 40, 41 | horizontal and vertical factor to metres |
+| 91, 92 | units |
+| 95, 141 | scale method (1 none, 2 user factor, 3 grid scale at the point, 4 prismoidal), user scale factor |
+| 294, 142, 143 | sea level correction flag, elevation, projection radius |
+| 301 (after 303 pieces **[unverified]**) | coordinate system as XML; the EPSG code is in `<Alias id="27700" type="CoordinateSystem">` with `<Namespace>EPSG Code</Namespace>` |
+| 93, 13/23, 14/24; 96, 97, 98, 99 | mesh points source and target (WGS 84); faces |
+
+Source: DXF reference and [ezdxf GeoData](https://ezdxf.readthedocs.io/en/stable/dxfobjects/geodata.html). It is evidence, not proof: the drawing may be at ground scale while GEODATA names a grid.
+
+#### 4.9 Extended data and survey blocks
+
+`1001 <application>` then 1000 string, 1002 `{` or `}`, 1003 layer, 1004 binary, 1005 handle, 1010/1020/1030 point, 1040 real, 1041 distance, 1042 scale, 1070 and 1071 integers, in meaningful order. Field and office software keeps point data there, undocumented.
+
+Survey points in drawings are usually INSERTs with attributes. Tags seen: Carlson `PNTNO`, `PNTELEV`, `PNTDESC` ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/General/Points/Points_Menu.htm)); block `SRVPNO1` with `PT#`, `DESC2` ([MicroSurvey help](https://helpdesk.microsurvey.com/article/339-reading-point-data-from-point-blocks)). The elevation is in the attribute; the INSERT z may be 0. Let the user map tags.
+
+#### 4.10 Excerpts
+
+**A, real:** part of an MTEXT from an AutoCAD 2018 file, printed in the [ezdxf documentation](https://ezdxf.readthedocs.io/en/stable/dxfinternals/dxftags.html); pairs shown as `code value`:
+
+`100 AcDbMText`, `10 2762.148`, `20 2327.073`, `30 0.0` (position), `40 2.5` (height), `41 18.852` (box width), `46 0.0` (annotation height, not in the 2014 table: ignore), `71 1` (top left), `72 5` (direction by style), `1 {\fArial|b0|i0|c162|p34;CHANGE;\P\P\PTEXT}` (text), `73 1`, `44 1.0` (line spacing), `101 Embedded Object` (stop). In the text, `\f...;` sets the font, `\P` is a new line and braces group: plain text = "CHANGE;", two empty lines, "TEXT".
+
+**B, constructed example:** a lot line with a curve.
+
+`0 LWPOLYLINE`, `5 2F`, `100 AcDbEntity`, `8 V-PROP-LINE`, `100 AcDbPolyline`, `90 3`, `70 0`, `38 0.0`, `10 1000.0`, `20 5000.0`, `10 1100.0`, `20 5000.0`, `42 0.4142135624`, `10 1200.0`, `20 5100.0`
+
+Segment 1: straight, 100 east. Segment 2: chord 141.421, b = tan(90/4 deg), so theta = 90 deg counter-clockwise, R = 141.421 x 1.171573 / 1.656854 = 100.000, factor (1 - b^2)/(4b) = 0.5, left normal (-0.7071, 0.7071), centre = (1150, 5050) + (-50, 50) = (1100, 5100), arc length 157.080.
+
+**C, constructed example, binary:** `00 00` `53 45 43 54 49 4F 4E 00` = (0, "SECTION") with 2-byte codes; `0A 00` `00 00 00 00 00 40 8F 40` = (10, 1000.0); `46 00` `01 00` = (70, 1).
+
+### 5. Lost or ambiguous
+
+- Lines computed from bearings and distances carry rounded coordinates; the record figures are only in text.
+- Large coordinates: text DXF is written with up to 16 digits, but some writers give 6 decimals or fewer. Check before adjusting anything.
+- 2D polylines lose elevation; contour elevation is in code 38 or 30.
+- R12 has no LWPOLYLINE, MTEXT, GEODATA, or true colour: splines and ellipses arrive as polylines.
+- Custom objects (Civil 3D points, surfaces, parcels, alignments) appear as their class name or as `ACAD_PROXY_ENTITY` with only a picture: 91 class, 92 size, 310 graphics. The meaning is gone (see DWG and Civil 3D below).
+- Some old writers give LINE coordinates in the order 10, 11, 20, 21 (ezdxf source notes an old QCAD); the read-by-code rule handles it.
+- Frozen or off layers often hold superseded work: import, but mark it.
+
+### 6. Mapping
+
+| DXF | Neutral model |
+|---|---|
+| POINT; INSERT with attributes | point with code (layer, block name, attributes) |
+| LINE, ARC, polylines, ELLIPSE, SPLINE | linework |
+| closed polylines on parcel layers | parcel (candidate, user confirms) |
+| 3DFACE, polyface | surface |
+| polylines with elevation | contours or breaklines for a surface |
+| TEXT, MTEXT, DIMENSION, LEADER | annotation; bearings and distances as reduced values |
+| IMAGE | image |
+| GEODATA, HEADER | metadata |
+| VIEWPORT, layouts, styles | do not fit; keep to redraw the plat |
+
+### 7. Open readers and writers
+
+[ezdxf](https://raw.githubusercontent.com/mozman/ezdxf/master/README.md) (Python, MIT, 1.4.x, active; the most complete); [GDAL DXF driver](https://gdal.org/en/stable/drivers/vector/dxf.html) (C++, MIT; flattens to simple features); [LibreDWG](https://raw.githubusercontent.com/LibreDWG/libredwg/master/README) (C, GPLv3+).
+
+### 8. Public sample files
+
+[ezdxf `examples_dxf`](https://github.com/mozman/ezdxf/tree/master/examples_dxf) (not opened; the ezdxf documentation points there; repository licence MIT): minimal files by version. The GDAL test suite `autotest/ogr/data/dxf` **[unverified path]**.
+
+### 9. Sources (read 2026-12-24)
+
+Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file structure](https://ezdxf.readthedocs.io/en/stable/dxfinternals/filestructure.html), [encoding](https://ezdxf.readthedocs.io/en/stable/dxfinternals/fileencoding.html), OCS, units, GeoData; ezdxf source: tagger, types, const, [bulge](https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/math/bulge.py).
+
+## DWG
+
+**Verdict:** partly specified. Read it through a library, or use export X: in AutoCAD-based software save as **DXF, R2000 or later, 16 decimal places** (command `DXFOUT` **[unverified]**).
+
+1. **Name.** Autodesk's drawing database, `.dwg` (templates `.dwt`). The first 6 bytes are the version, the same codes as `$ACADVER` in the DXF table above. Written by AutoCAD, Civil 3D, Map 3D, Carlson and many others.
+2. **Specification.** Autodesk publishes none. The Open Design Alliance publishes a reverse-engineered [Open Design Specification for .dwg files, version 5.4.1](https://www.opendesign.com/files/guestdownloads/OpenDesign_Specification_for_.dwg_files.pdf) as a free PDF. It covers AC1012 to AC1032 by name in its text. Its notice: copyright ODA, all rights reserved, "for informational use only", no warranty (also none of non-infringement). It grants no explicit right to implement; implementing facts from a published document is common practice, but let counsel confirm. ODA's own SDK needs a membership (terms and prices not read).
+   - Legal position, as [Wikipedia summarises it](https://en.wikipedia.org/wiki/.dwg): Autodesk sued ODA in 2006 over the "TrustedDWG" watermark, which contains the word Autodesk; ODA stopped writing it. In April 2010 they settled: ODA gave up its DWG trademarks. Autodesk's own [release](https://investors.autodesk.com/node/14936) (not opened, search result) says it does not prevent others from making software compatible with the format. Consequence: read freely, never write the watermark, do not use DWG as a brand.
+3. **Container.** Binary, bit-packed, little-endian. AC1012 to AC1015: a file header with a locator table to header variables, classes, object map; AC1018 on: compressed, partly encrypted pages; AC1021 has its own layout. Units, axes and coordinate system: the same variables and objects as DXF.
+4. **Records.** The same object model as DXF: use the DXF tables above for meaning. The bit layout is some 250 pages in the ODA document and is not repeated here.
+5. **Lost or ambiguous.** As DXF. Custom objects need the maker's code; else only proxy graphics remain.
+6. **Mapping.** As DXF.
+7. **Open readers.** [LibreDWG](https://raw.githubusercontent.com/LibreDWG/libredwg/master/README) (C, GNU GPL: linking it makes the whole program GPL; running its `dwg2dxf` or `dwgread` as a separate program is the usual way around, ask counsel); its README says it reads all DWG versions, that some objects are skipped, and that writing works for all versions. [GDAL CAD driver](https://gdal.org/en/stable/drivers/vector/cad.html) (libopencad, MIT, R2000 only **[unverified]**); [GDAL DWG driver](https://gdal.org/en/stable/drivers/vector/dwg.html) needs the ODA library.
+8. **Samples.** LibreDWG repository, folder `test/test-data` **[unverified path]**. None opened.
+9. **Sources** (read 2026-12-24): linked above.
+
+## Civil 3D objects inside DWG, and Carlson drawing conventions
+
+**Verdict:** closed: use export X. From Civil 3D: **LandXML 1.2** (points, surfaces, parcels, alignments, survey database) plus a DXF from "Export to AutoCAD" for the drawing.
+
+1. **What it is.** Civil 3D keeps points, surfaces, parcels, alignments, figures and survey data as custom objects (class names beginning `AECC_` **[unverified]**) in the DWG, and survey observations in a separate survey database.
+2. **Specification.** Not published. Only Autodesk's own API or the free Object Enabler reads them, and the [enabler](https://help.autodesk.com/cloudhelp/2026/ENU/Civil3D-ObjectEnabler/files/GUID-59033FCF-DAF7-4BCA-AC26-A35EABDF1930.htm) for 2026 installs only on AutoCAD 2026-based products.
+3. **How they degrade.** Without the enabler, objects are proxies. [Autodesk](https://help.autodesk.com/cloudhelp/2015/ENU/Civil3D-UserGuide/files/GUID-6878D722-8E65-4FD2-95E5-004E06A86071.htm): with `PROXYGRAPHICS` = 1 at saving time the file keeps the **last viewed picture** of each object, for the current viewport only; with 0 other programs see a box. In DXF the picture is the code 310 data of the entity; [ezdxf](https://ezdxf.readthedocs.io/en/stable/dxfentities/acad_proxy_entity.html) can turn it into lines and text. A label that reads 123.45 is then only text at a place; the point number, raw description, surface triangles that were not displayed, and parcel topology are gone.
+4. **Test for a reader.** If the CLASSES section or the entity list has `AECC_*` names or `ACAD_PROXY_ENTITY`, tell the user: "This drawing contains Civil 3D objects; please export LandXML."
+5. **What Civil 3D exports to LandXML** ([list](https://help.autodesk.com/cloudhelp/2023/ENU/Civil3D-UserGuide/files/GUID-4D10ABA5-5EA0-41A8-BB61-C3F446CE7C6B.htm)): points by group, alignments, parcels, TIN and grid surfaces, pipe networks, 3D polylines and feature lines. Raw observations need the separate [survey LandXML export](https://help.autodesk.com/cloudhelp/2023/ENU/Civil3D-UserGuide/files/GUID-E432AAC0-30E6-4EF0-8D94-DF1CEB70F10A.htm) from the survey database.
+6. **Carlson drawings.** Ordinary DWG/DXF objects. By the [Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/General/Points/Points_Menu.htm) each point is three entities: an INSERT with attributes `PNTNO`, `PNTELEV`, `PNTDESC`; a POINT whose x, y, z are the position; and a symbol INSERT (`SPT0` = none). Extra data links each to its `.CRD` file (contents undocumented). Read the POINT for coordinates and the nearest INSERT for number and description. The coordinate file has the full data: ask for it.
+7. **Mapping.** Points with attributes to point with code; the rest as DXF. **Raw or reduced data:** none.
+8. **Open readers, samples.** None for Civil 3D objects. Samples: DWF and LandXML pairs on the LandXML sample page.
+9. **Sources** (read 2026-12-24): linked above.
+
+## DGN V7 and V8
+
+**Verdict:** V7 partly specified (enough to walk the file and read lines); V8 closed: use export X = in MicroStation save as DXF, or as V7 DGN for old workflows.
+
+1. **Name.** Intergraph / Bentley MicroStation design files, `.dgn`; cell libraries `.cel`. V7 covers all versions up to 7; V8 dates from 2000 with a different internal structure ([Library of Congress](https://loc.gov/preservation/digital/formats/fdd/fdd000603.shtml)). Common at transport departments.
+2. **Specification.** V7: Intergraph's public ISFF document, with notes by Frank Warmerdam ([text](https://globec.whoi.edu/data/src/gdal-1.3.2/ogr/ogrsf_frmts/dgn/web/isff.txt), [annotated HTML](https://globec.whoi.edu/data/src/gdal-1.3.2/ogr/ogrsf_frmts/dgn/web/dgn.html)). V8: not public; read through Bentley or ODA libraries.
+3. **Container (V7).** Binary, a sequence of elements in 16-bit words. Short integers little-endian; **32-bit integers middle-endian** (PDP-11: high word first, each word little-endian): value = b[2] + b[3]*2^8 + b[0]*2^16 + b[1]*2^24, signed. Floating point is VAX D-float.
+
+| Bytes | Content |
+|---|---|
+| 0 | level in the low 6 bits; bit 0x80 = part of a complex element |
+| 1 | element type in the low 7 bits; bit 0x80 = deleted |
+| 2-3 | words to follow (element length = 4 + 2 x this) |
+| 4-27 | range: xlow, ylow, zlow, xhigh, yhigh, zhigh as 32-bit integers (stored with an offset of 2^31 **[unverified]**) |
+| 28-35 | graphic group, attribute index, properties, symbology **[unverified offsets]** |
+| 36- | element data: LINE (3) two points; LINE STRING (4), SHAPE (6), CURVE (11): 16-bit vertex count, then points; each point 2 or 3 32-bit integers **[unverified offsets]** |
+
+   Element types ([GDAL dgnlib.h](https://raw.githubusercontent.com/OSGeo/gdal/master/ogr/ogrsf_frmts/dgn/dgnlib.h)): 1 cell library, 2 cell header, 3 line, 4 line string, 5 group data, 6 shape, 7 text node, 9 TCB (design file header), 10 level symbology, 11 curve, 12 complex chain, 14 complex shape, 15 ellipse, 16 arc, 17 text, 18/19 surface and solid, 21-28 B-spline parts and 23 cone, 22 point string, 34/35 shared cell definition and use, 37 tag, 66 application element.
+
+   Units: coordinates are integers in units of resolution. From the TCB (type 9): sub-units per master unit at byte 1112 and resolution per sub-unit at byte 1116 (32-bit), names of the master and sub-unit at bytes 1120 and 1122 (2 characters each), 3D flag = bit 0x40 of byte 1214. Master coordinate = integer / (sub-units x resolution) - global origin ([GDAL dgnread.cpp](https://raw.githubusercontent.com/OSGeo/gdal/master/ogr/ogrsf_frmts/dgn/dgnread.cpp)). Resolution limits the stored precision and extent. x = east, y = north by custom. No coordinate system in the file.
+4. **Classes.** All geometry **coordinate**; the rest **meta**. No observations.
+5. **Lost.** Meaning is carried by level number (0-63 in V7), colour and weight: the user must supply the level table. Database links (attribute linkage) point outside.
+6. **Mapping.** Lines, strings, arcs, shapes: linework; cells and text: points with code, annotation.
+7. **Open readers.** [GDAL DGN driver](https://gdal.org/en/stable/drivers/vector/dgn.html) (V7, C++, MIT); [DGNv8 driver](https://gdal.org/en/stable/drivers/vector/dgnv8.html) needs ODA.
+8. **Samples.** GDAL `autotest/ogr/data/dgn` **[unverified path]**; none opened.
+9. **Sources** (read 2026-12-24): linked above.
+
+## IFC 4.3 (alignment and georeferencing)
+
+**Verdict:** partly specified (georeferencing and alignment parameters; the general file grammar and geometry kernel are not)
+
+1. **Name.** Industry Foundation Classes, buildingSMART; the documentation read is 4.3.2.0; `.ifc` (STEP text, ISO 10303-21), `.ifcxml`, `.ifczip`.
+2. **Specification.** [Public HTML](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversion.htm); free to implement (licence of the text not read).
+3. **Container.** Text lines `#id=IFCNAME(arg,arg,...);` with `$` for a missing value, `*` derived, `.ENUM.`, `'text'`, `(lists)` **[unverified, ISO text not opened]**. Units in `IfcUnitAssignment`. Local axes x, y, z; the map axes are east, north, height.
+
+   `IfcMapConversion` has SourceCRS, TargetCRS, then:
+
+| No. | Attribute | Class | Meaning |
+|---|---|---|---|
+| 3, 4, 5 | Eastings, Northings, OrthogonalHeight | coordinate | map position of the local origin |
+| 6, 7 | XAxisAbscissa, XAxisOrdinate (optional) | coordinate | east and north part of the direction of the local x axis; theta = atan2(ordinate, abscissa) |
+| 8 | Scale (optional, 1) | meta | **unit** conversion between project and map units |
+
+   E = Scale (x cos theta - y sin theta) + Eastings; N = Scale (x sin theta + y cos theta) + Northings; H = Scale z + OrthogonalHeight. A grid scale factor belongs in [`IfcMapConversionScaled`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversionScaled.htm) (separate factors for x, y, z), but writers put it in Scale: look at the value (0.3048 is a unit, 0.9998 a grid factor). [`IfcProjectedCRS`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcProjectedCRS.htm) names the system, best by EPSG code. In IFC 2x3 there is no map conversion; `IfcSite` latitude, longitude and elevation are only a hint.
+4. **Alignment records** (all **coordinate**).
+   - [Horizontal segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentHorizontalSegment.htm): start point, start direction (from the x axis, counter-clockwise), signed start and end radius (positive = left; 0 = straight **[unverified]**), length, type. Types: LINE, CIRCULARARC, CLOTHOID, CUBIC, BLOSSCURVE, COSINECURVE, SINECURVE, HELMERTCURVE, VIENNESEBEND.
+   - [Vertical segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentVerticalSegment.htm): StartDistAlong, HorizontalLength, StartHeight, start and end gradient as a ratio (uphill positive), optional radius, type CONSTANTGRADIENT, PARABOLICARC, CIRCULARARC, CLOTHOID.
+   - Cant segment: distance, length, cant left and right at start and end, type.
+5. **Lost.** Survey quality; many files have no map conversion at all.
+6. **Mapping.** Alignment and site geometry are design objects; `IfcMapConversion` is metadata. No raw observations.
+7. **Open readers.** [IfcOpenShell](https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/README.md) (C++/Python, LGPL, active).
+8. **Samples.** buildingSMART sample repositories on GitHub **[unverified]**; none opened.
+9. **Sources** (read 2026-12-24): linked above.
+
+## InfraGML and LandInfra; CityGML in short
+
+**Verdict:** partly specified (described only; hardly any survey software writes them)
+
+1. **Name.** LandInfra is an OGC concept standard ([15-111r1](https://docs.ogc.org/is/15-111r1/15-111r1.html)); InfraGML 1.0 is its GML encoding in parts, among them [part 6, survey (16-106r2)](https://docs.ogc.org/is/16-106r2/16-106r2.html) and [part 7, land division and condominium (16-107r2)](https://docs.ogc.org/is/16-107r2/16-107r2.html). It was meant to replace LandXML 1.2 with an OGC-governed model **[unverified]**. CityGML 3.0 concept model: [20-010](https://docs.ogc.org/is/20-010/20-010.html).
+2. **Specification.** Public, free to implement under the OGC notice.
+3. **Container.** XML with GML 3 geometry. Coordinate system by `srsName`; axis order follows the system's definition.
+4. **Records.** Part 6 (survey) uses four namespaces; element names below were read from the standard's text and examples (16-106r2):
+
+| Element | Content | Class |
+|---|---|---|
+| `lis:Survey` ... `lis:setup`, `lis:SurveyProcess` | the survey, its setups and processing | meta |
+| `liso:Setup` | `instrumentHeight` (uom), `validTime`, `instrumentPoint`, `observations`, `setupObservations` (backsight or orientation) | raw height |
+| `liso:SurveyObservation` | `resultTime`, `type`, `bInstrumentPoint`, and one of the observations below | meta |
+| `liso:TpsObservation` | `reflectorHeight`, `directFace` (true = face 1), `meanFace`, `horizontalAngle` + `hzAngleQuality`, `verticalAngle` + `vAngleQuality`, `slopeDistance` + `sDistanceQuality`; also `azimuth` + `azQuality`, `horizontalDistance` + `hDistanceQuality`, `inclinationLength`, `inclinationCross` with quality | **raw** with quality; azimuth and horizontal distance reduced |
+| `liso:AngularObservation`, `liso:DistanceObservation` | `angularType`, `angle`, `angularQuality`; `distanceType`, `distance`, `distanceQuality` | raw |
+| `liso:LevelObservation` | `deltaHeight` | level |
+| `liso:GnssObservation` | `antennaHeight`, with RTK and satellite information | position, vector |
+| `liso:ImageObservation`, `liso:PointCloudObservation` | references to files | raw |
+| `lise:SurveySensor` (`Tps`, `EDM`, `Level`, `GNSS`, `Camera`, `LaserScanner`), `Antenna`, `staff` | type, manufacturer, model, serial number, accuracies, `horizzontalOffset`, `verticallOffset` (so spelled) | meta |
+| `lise:ObservationCorrections` > `Correction` | `DistanceCorrection` (individual scale, projection distortion), `Offset`, `AngularCorrection`, `Transformation` | meta |
+| `lisr:SurveyResult` | geometry, `isComplete`, quality `PointQuality` {meanError, qxx, qxy, qxz, qyy, qyz, qzz}; Average, Stakeout, TargetPoint, DesignPoint | coordinate + **covariance** |
+
+   Every value carries `uom`, so units are never in doubt. Example from the standard: `<liso:horizontalAngle uom="deg">254.123</liso:horizontalAngle>` with `<liso:hzAngleQuality uom="deg">0.0001</liso:hzAngleQuality>` = a circle reading of 254.123° ± 0.0001°. Order, multiplicity and the vector part of the GNSS observation were not worked out: take them from the schema.
+5.-6. **Lost, mapping.** As LandXML: setups, observations and results fit; CityGML is buildings, terrain and vegetation at levels of detail, all **coordinate**.
+7. **Open readers.** GDAL's GML driver reads the geometry generically. None for the survey part found.
+8. **Samples.** None found.
+9. **Sources** (read 2026-12-24): linked above.
+
+## GeoJSON
+
+**Verdict:** specified here
+
+1. `.geojson`, `.json`; IETF [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946.txt) (2016); written by every GIS and web service.
+2. Public, free.
+3. UTF-8 JSON. Positions are arrays **[longitude, latitude, optional height in metres above the WGS 84 ellipsoid]** in degrees. RFC 7946 has no coordinate system field; the older 2008 form had a `crs` member, which still occurs: honour it.
+4. Objects:
+
+| Object | Members | Class |
+|---|---|---|
+| FeatureCollection | `type`, `features` [ ] | meta |
+| Feature | `type`, `geometry` (or null), `properties` { }, optional `id` | meta |
+| Point / MultiPoint, LineString / MultiLineString, Polygon / MultiPolygon | `coordinates`: a position; a list of positions (LineString, MultiPoint); a list of rings or lines (Polygon, MultiLineString); a list of polygons | coordinate |
+| GeometryCollection | `geometries` [ ] | coordinate |
+| any | optional `bbox` [west, south, (low), east, north, (high)] | coordinate |
+
+   Rings are closed (first = last position); outer ring counter-clockwise, holes clockwise; older files may break this, so do not reject. Constructed example: `{"type":"Feature","geometry":{"type":"Point","coordinates":[-104.99,39.74,1600.5]},"properties":{"code":"IP"}}` = a point at longitude -104.99, latitude 39.74, height 1600.5 m, code IP.
+5. The RFC itself calls WGS 84 "a relatively coarse" datum: NAD 83 or ITRF, and the epoch, are lost: an error of 1 to 2 m in the United States. RFC writers often round to 7 decimals (about 1 cm). Arcs become short lines. Files with projected coordinates and no `crs` exist: a value over 180 shows them.
+6. Points with code, linework, parcel (attributes only).
+7. [GDAL](https://gdal.org/en/stable/drivers/vector/geojson.html) (MIT); any JSON library.
+8. The RFC contains complete examples (IETF Trust terms); GDAL test data **[unverified path]**.
+9. Sources (read 2026-12-24): linked above.
+
+## KML and KMZ
+
+**Verdict:** partly specified (geometry and attributes are enough for survey input; styles, tours and network links are not described)
+
+1. `.kml` (XML), `.kmz` (ZIP holding a `.kml`, usually `doc.kml`, and images); OGC, from Google.
+2. Public: [OGC KML 2.3, 12-007r2](https://docs.ogc.org/is/12-007r2/12-007r2.html), [Google reference](https://developers.google.com/kml/documentation/kmlreference).
+3. Coordinates in `<coordinates>` are tuples **longitude,latitude[,altitude]** separated by blanks, WGS 84 degrees; metres. No other coordinate system.
+4. `Document` / `Folder` / `Placemark` with `name`, `description`, `ExtendedData` (**meta**), and `Point`, `LineString`, `LinearRing`, `Polygon` (`outerBoundaryIs`, `innerBoundaryIs`), `MultiGeometry` (**coordinate**). `altitudeMode`: `clampToGround` (default: the altitude is ignored), `relativeToGround`, `absolute` (above the vertical datum of KML, EGM96 **[unverified]**, not the ellipsoid). `GroundOverlay` is an image with a box and a rotation.
+5. Datum shift as in GeoJSON; positions digitised on imagery look like surveyed ones. Use for planning only.
+6. Points with code, linework, image. No observations.
+7. [GDAL LIBKML](https://gdal.org/en/stable/drivers/vector/libkml.html) and [KML](https://gdal.org/en/stable/drivers/vector/kml.html) drivers (MIT).
+8. Examples in the Google reference; no other sample opened.
+9. Sources (read 2026-12-24): linked above.
+
+## GML
+
+**Verdict:** partly specified (a grammar for application schemas; each needs its own reader)
+
+1. OGC Geography Markup Language, `.gml` (with `.xsd`, `.gfs` beside it); cadastral and mapping agencies.
+2. Public; the standard's text was not opened in this session.
+3. XML; coordinates in `gml:pos`, `gml:posList`, old `gml:coordinates`. **Axis order depends on `srsName`**: [GDAL's page](https://gdal.org/en/stable/drivers/vector/gml.html) explains that `urn:ogc:def:crs:EPSG::xxxx` means the EPSG order (latitude first, or northing first for some projected systems), while `EPSG:xxxx` is ambiguous. Check against the known area.
+4. Features with properties; `Point`, `LineString`, `Curve` with `Arc` segments, `Surface`, `Polygon` (**coordinate**).
+5.-6. Schema dependent; parcels, points, linework.
+7. GDAL GML driver (MIT). 8. Samples: none opened. 9. Source as linked (read 2026-12-24).
+
+## Shapefile and the .prj dialects
+
+**Verdict:** specified here
+
+### 1.-2. Name, status
+Esri; `.shp` geometry, `.shx` index, `.dbf` attributes, optional `.prj`, `.cpg` (encoding). [Technical description, 1998](https://www.esri.com/content/dam/esrisites/sitecore-archive/Files/Pdfs/library/whitepapers/pdfs/shapefile.pdf), public, freely implemented.
+
+### 3.-4. Layout
+`.shp` header, 100 bytes; `.shx` has the same header:
+
+| Byte | Field | Type |
+|---|---|---|
+| 0 | 9994 | int32 **big**-endian |
+| 24 | file length in 16-bit words | int32 big |
+| 28 | version 1000 | int32 little |
+| 32 | shape type | int32 little |
+| 36, 44, 52, 60 | Xmin, Ymin, Xmax, Ymax | double little |
+| 68, 76, 84, 92 | Zmin, Zmax, Mmin, Mmax | double little |
+
+Then records: record number (int32 big, from 1), content length in 16-bit words (int32 big), content. `.shx`: per record offset and length in words, int32 big. Content, all little-endian, begins with the shape type:
+
+| Type | Content after the type (all **coordinate**) |
+|---|---|
+| 0 Null | nothing |
+| 1 Point | X, Y |
+| 8 MultiPoint | box (4 doubles), NumPoints, points |
+| 3 PolyLine, 5 Polygon | box (byte 4), NumParts (36), NumPoints (40), Parts[NumParts] int32 = index of the first point of each part (44), points X, Y |
+| 11 PointZ | X, Y, Z, M |
+| 13 PolyLineZ, 15 PolygonZ, 18 MultiPointZ | as the 2D type, then Zmin, Zmax, Z[NumPoints], then optionally Mmin, Mmax, M[NumPoints] |
+| 21, 23, 25, 28 | the M types: 2D type plus the M block |
+| 31 | MultiPatch: also a part type array |
+
+M below -10^38 means no data. Outer rings of a polygon are clockwise, holes counter-clockwise. The M block is present only if the content length allows it.
+
+`.dbf` ([layout](https://www.clicketyclick.dk/databases/xbase/format/dbf.html)), little-endian: byte 0 version; 4 number of records (int32); 8 header length (int16); 10 record length (int16); 29 language code. From byte 32, field descriptors of 32 bytes: name (0-10, ends with 0), type (11: C text, N number, F float, D date YYYYMMDD, L logical), length (16), decimals (17); the list ends with 0x0D. Each record: 1 byte deletion mark (blank or `*`), then the fields as fixed-width text in order. Record n belongs to shape n. All attributes **meta**.
+
+`.prj` is one line of WKT 1 in Esri's dialect: names such as `GCS_North_American_1983`, `D_North_American_1983`, `NAD_1983_StatePlane_Colorado_Central_FIPS_0502_Feet`, no EPSG code, `UNIT["Foot_US",0.3048006096012192]` **[unverified names]**. Match by parameters, not by name. Units of x and y come only from here. No vertical system, no epoch.
+
+### 5. Lost
+No arcs (parcel curves become chords); field names of 10 characters; no true null; COGO bearings and distances survive only as attributes. A missing `.prj` is the commonest fault.
+### 6. Mapping
+Points with code, linework, parcel (polygon).
+### 7. Open readers
+[GDAL](https://gdal.org/en/stable/drivers/vector/shapefile.html) (MIT); pyshp (Python, MIT **[unverified]**).
+### 8. Samples
+County and state GIS downloads in great number; none opened here.
+### 9. Sources (read 2026-12-24)
+Linked above.
+
+## File Geodatabase and Esri parcel fabric export
+
+**Verdict:** partly specified: read with GDAL; or use export X = Shapefile or GeoPackage
+
+1. `.gdb` folder of `a000000nn.gdbtable`, `.gdbtablx`, index files; Esri ArcGIS 9.x and later.
+2. Format not published by Esri. Esri offers a [C++ API](https://github.com/Esri/file-geodatabase-api) whose repository is under the **Apache 2.0** licence: usable without a fee. Even Rouault's [reverse-engineered specification](https://github.com/rouault/dump_gdbtable/wiki/FGDB-Spec) describes the files ("work in progress").
+3.-4. Binary, little-endian; tables with a field description block (with the coordinate origin and scale of the geometry field) and rows of variable-length integers. ArcGIS Pro 3.2 added 64-bit object ids. Layout: see the linked wiki; not repeated. Coordinate system as Esri WKT per layer, with vertical system. True arcs are stored.
+   **Parcel fabric** ([Esri](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/whatisparcelfabric.htm)): a dataset of polygons, lines and points, driven by records (plats, deeds). The lines store **COGO dimensions from the legal document**: direction, distance, radius, arc length (fields `Direction`, `Distance`, `Radius`, `ArcLength`, `Radius2` **[unverified]**): **reduced**; point positions **coordinate**. Export: [Export Parcel Record Features](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/parcel/export-parcel-record-features.html) writes the parcels of one record as ordinary feature classes, or copy the geodatabase.
+5. Topology and rules are lost in any other format. No raw observations.
+6. Parcel with record dimensions; points; linework.
+7. [GDAL OpenFileGDB](https://gdal.org/en/stable/drivers/vector/openfilegdb.html) (MIT; reads ArcGIS 9.x, reads and writes 10 and later; also `.gdb.zip`); [FileGDB](https://gdal.org/en/stable/drivers/vector/filegdb.html) driver over Esri's API.
+8. None opened. 9. Sources (read 2026-12-24): linked above.
+
+## GeoPackage
+
+**Verdict:** partly specified (container and geometry header; the WKB body is given from general knowledge)
+
+1. `.gpkg`, OGC; the open successor of the shapefile. 2. Public: [1.3.1 read](https://www.geopackage.org/spec131/index.html).
+3. An SQLite 3 database, `application_id` = 0x47504B47 ("GPKG"). List the layers from `gpkg_contents`; the geometry column and system from `gpkg_geometry_columns`; systems from `gpkg_spatial_ref_sys` (`srs_id`, organisation, code, WKT). Axis order in geometries is x (east or longitude) first **[unverified in this session]**.
+4. Geometry blob: bytes `GP` (0x47 0x50), version, flags, `srs_id` int32, envelope, then ISO WKB. Flags: bit 0 byte order of the header (1 = little); bits 1-3 envelope (0 none, 1 = minx, maxx, miny, maxy, 32 bytes; 2 = plus z, 48; 3 = plus m, 48; 4 = both, 64); bit 4 empty geometry; bit 5 extended type. WKB **[unverified]**: byte order byte, uint32 type (1 point, 2 line, 3 polygon, 4-6 multi, 7 collection, 8 circular string, + 1000 for Z, 2000 for M), counts and doubles, all **coordinate**. Other columns **meta**.
+5. Curves are an extension. 6. Points, linework, parcels, grids. 7. [GDAL](https://gdal.org/en/stable/drivers/vector/gpkg.html) (MIT), any SQLite library. 8. [geopackage.org](https://www.geopackage.org/) links examples (not opened). 9. Sources (read 2026-12-24): linked above.
+
+## SVG and PDF as input, georegistered PDF
+
+**Verdict:** partly specified (the two georegistration encodings and the way to use them; not the PDF grammar, use a library)
+
+1. A plat often exists only as PDF. Kinds: vector PDF plotted from CAD; scanned PDF (image only: see `06-legal-and-records.md`); georegistered PDF (USGS maps, GIS layouts).
+2. PDF is ISO 32000. Adobe's georegistration (2008) went into ISO 32000-2:2017; the older TerraGo encoding is OGC Best Practice 08-139r3, offered "on a reasonable and non-discriminatory, royalty free basis"; "GeoPDF" is a TerraGo trademark ([Library of Congress](https://loc.gov/preservation/digital/formats/fdd/fdd000312.shtml)). The OGC file itself did not open (redirect page).
+3. **Coordinates.** PDF user space: 1/72 inch, origin lower left, y up. SVG: y **down**, scaled by [`viewBox`](https://www.w3.org/TR/SVG2/coords.html). Paper to ground: plot scale x 1/72 inch. At 1 inch = 50 ft one point is 0.69 ft: coordinates measured from a PDF are for drawing and checks only; the written bearings and distances are the data.
+4. **Records.**
+   - Page content: path operators `m l c re h S f`, `cm` for matrices, text `Tj TJ` with `Tm`, layers as optional content **[unverified]**. All **coordinate** (paper). Arcs arrive as Bezier curves: refit circles. Text gives **reduced** values.
+   - Adobe / ISO encoding, as [GDAL reads it](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/pdf/pdfdataset.cpp): page `/VP` array of viewports, each with `/BBox` and `/Measure` with `/Subtype /GEO`; in it `/GPTS` (latitude, longitude pairs), `/LPTS` (the same points in the unit square of the BBox), `/Bounds`, `/GCS` with `/EPSG` or `/WKT`. Fit the transformation from LPTS to GPTS **after projecting GPTS** to the system in GCS. Some writers put northing, easting in GPTS (GDAL tests for values over 91 or 361).
+   - OGC / TerraGo encoding: page `/LGIDict`, one dictionary or an array of map frames; `/CTM` (6 numbers, page to map) or `/Registration` (list of 4 numbers: page x, y, map x, y), `/Projection` with `/ProjectionType`, `/Datum`, parameters, or `/WKT`; `/Neatline`; `/Description`.
+5. Lost: line codes, precision, everything but the picture. 6. Linework (paper), annotation, image.
+7. [GDAL PDF](https://gdal.org/en/stable/drivers/raster/pdf.html) raster and [vector](https://gdal.org/en/stable/drivers/vector/pdf.html) (MIT; needs Poppler (GPL), PoDoFo or PDFium).
+8. USGS US Topo maps, public domain **[unverified, no link opened]**. 9. Sources (read 2026-12-24): linked above.
+
+## CSV and TXT with headers
+
+**Verdict:** specified here (a procedure, since no standard fixes the columns). Headerless PNEZD files are in `01-total-station-and-field-jobs.md`.
+
+1.-2. `.csv`, `.txt`; no owner. GDAL's [CSV driver](https://gdal.org/en/stable/drivers/vector/csv.html) adds a side file `.csvt` with column types.
+3. **Reading.** Encoding: byte order mark, else UTF-8, else cp1252. Separator: the one of `, ; tab |` that gives the same number of fields in most lines, outside double quotes; `""` inside quotes is one quote. With `;` test for decimal commas.
+4. **Columns.** Match header names without case, blanks and units:
+
+| Meaning | Names | Class |
+|---|---|---|
+| point | point, pt, name, number, id, pnt | meta |
+| north | n, north, northing, y | coordinate |
+| east | e, east, easting, x | coordinate |
+| height | z, elev, elevation, height, h; keep apart: ellipsoid(al) height | coordinate |
+| code | code, desc, description, layer | meta |
+| latitude, longitude | lat, lon, lng, longitude | coordinate |
+| quality | hrms, vrms, sigma, sd, std, pdop | coordinate quality |
+
+   Units may be in the header ("Northing (ftUS)"): keep them. Constructed example: `Name;Easting (m);Northing (m);Code` / `101;350991,357;5814496,815;IP` = point 101, E 350991.357, N 5814496.815, code IP, separator `;`, decimal comma.
+5. `x` = north in some countries (Germany's older usage and others **[unverified]**): confirm the order on a map. System, epoch, units and geoid are usually absent. 6. Point with code; GNSS position when sigmas are given.
+7. Any CSV library. 8. See files 01 and 02. 9. Source (read 2026-12-24): GDAL page.
+
+## Trimble TTM and Topcon TIN surfaces
+
+**Verdict:** closed: use export X = LandXML surface from Trimble Business Center, or DXF 3DFACE
+
+1. `.ttm`, Trimble triangulated terrain model, written by Trimble Access from three or more points of a job and by Trimble Business Center ([Trimble Access help](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-DTMs.htm), [TBC help](https://help.fieldsystems.trimble.com/tbc/1578.htm)). Topcon `.tn3`, `.tp3` likewise.
+2. No published specification and no open reader was found in the searches made. Layout **unknown**. Carlson converts it (commands `ttm2tin`, `tin2ttm`, [manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Site_Road_Design/Surface/Trimble_TTM_File/Trimble_TTM_File.html)).
+3.-6. Binary **[unverified]**; triangles and vertices (**coordinate**); units and system unknown; maps to surface. 7. None found. 8. None found. 9. Sources (read 2026-12-24): linked above.
+
+## Carlson TIN and FLT
+
+**Verdict:** partly specified (points and triangles; the header and other records are unknown). Export X = LandXML from Carlson.
+
+1. `.tin`, binary triangulation; `.flt`, older, edges only ([Carlson DTM API](https://files.carlsonsw.com/mirror/manuals/Carlson_2016/source/Programming_Interfaces/DTM/DTM_API.html)).
+2. Not published. What follows is from the **writer** in [PerfectTIN](https://raw.githubusercontent.com/phma/perfecttin/master/carlsontin.cpp) (C++, LGPL-3.0 or later), whose author says he does not know whether the header words mean anything.
+3.-4. Little-endian:
+
+| Order | Content |
+|---|---|
+| 1 | uint16 0xFF00 |
+| 2 | text `#Carlson DTM $Revision: 20717 $` + line feed (the revision will vary) |
+| 3 | 58 32-bit words (counted in the source listing), meaning unknown, different between programs |
+| 4 | uint16 0x003E |
+| 5 | point records: uint16 0x1C01, int32 number from 1, three doubles x, y, z (**coordinate**) |
+| 6 | triangle records: uint16 0x0D04, int32 a, b, c (point numbers), 1 byte 0 |
+
+   Robust reading: after the text line, search for the first `01 1C 01 00 00 00`. Stop with a message at any unknown tag: Carlson's own files may hold others (edges, breaklines). x = east (inferred from the DXF convention of the program). No units, no coordinate system.
+5. Hidden triangles, breaklines unknown. 6. Surface. 7. PerfectTIN (writer only). 8. None found; make one with PerfectTIN. 9. Sources (read 2026-12-24): linked above.
+
+## Carlson GRD grid
+
+**Verdict:** specified here
+
+1.-2. `.grd`, text; layout in the [Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2018/source/Site_Road_Design/Surface/Make_3D_Grid_File/Make_3D_Grid_File.htm).
+3.-4. One value per line: 1 lower left **Y**, 2 lower left X, 3 upper right Y, 4 upper right X, 5 X resolution, 6 Y resolution, then the elevations (**coordinate**) from the lower left, left to right, row by row to the upper right; `N` = no value. "Resolution" is ambiguous: number of cells or cell size. Decide by the count of elevations: if it equals (r5 + 1)(r6 + 1), they are cell counts; if it equals (width/r5 + 1)(height/r6 + 1), sizes. Constructed example: `0 0 10 20 2 1 100 101 102 103 N 105` (one per line) = 2 x 1 cells of 10 by 10, first row 100, 101, 102 at y = 0, second 103, none, 105 at y = 10.
+   Other `.grd` files are common: Golden Software Surfer (`DSAA`, `DSBB`, `DSRB` at the start **[unverified]**). Test for these first.
+5. No units or coordinate system. Grids run north-south and east-west only. 6. Surface. 7. None found. 8. None found. 9. Source (read 2026-12-24): as linked.
+
+## Esri ASCII grid
+
+**Verdict:** specified here
+
+1.-2. `.asc`; [Esri's public description](https://desktop.arcgis.com/en/arcmap/latest/manage-data/raster-and-images/esri-ascii-raster-format.htm). 3. Text; keywords without regard to case.
+4. `NCOLS`, `NROWS`; `XLLCORNER`/`YLLCORNER` (corner of the lower left cell) or `XLLCENTER`/`YLLCENTER` (its centre); `CELLSIZE`; `NODATA_VALUE` (optional, default -9999); then the values, blank separated, **row 1 at the top (north)**. Centre of column i, row j (from 0): x = xllcorner + (i + 0.5) cs, y = yllcorner + (nrows - j - 0.5) cs. Values **coordinate**, header **meta**. Constructed example: `NCOLS 2 NROWS 1 XLLCORNER 0 YLLCORNER 0 CELLSIZE 10 5.1 -9999` = height 5.1 at (5, 5), none at (15, 5).
+5. System only in a `.prj` beside it. 6. Surface. 7. [GDAL AAIGrid](https://gdal.org/en/stable/drivers/raster/aaigrid.html) (MIT). 8. The Esri page shows a sample. 9. Sources (read 2026-12-24): linked above.
+
+## GeoTIFF and COG grids
+
+**Verdict:** partly specified (georeferencing tags; the TIFF container and compression are not). See also files 04 and 05.
+
+1.-2. `.tif`; [OGC GeoTIFF 1.1, 19-008r4](https://docs.ogc.org/is/19-008r4/19-008r4.html) and [Cloud Optimized GeoTIFF, 21-026](https://docs.ogc.org/is/21-026/21-026.html); public. 3. TIFF tags in either byte order.
+4. Tags (all **meta**): 33550 ModelPixelScale (sx, sy, sz); 33922 ModelTiepoint (i, j, k, x, y, z); 34264 ModelTransformation (16 numbers); 34735 GeoKeyDirectory (4 uint16: version, revision, minor, count; then per key id, tag, count, value); 34736 doubles; 34737 text; 42113 GDAL no-data as text **[unverified]**. Keys: 1024 model type (1 projected, 2 geographic); 1025 raster type (**1 = pixel is area, 2 = pixel is point**: half a pixel of shift); 2048 geodetic system; 3072 projected system (EPSG); 3076 linear unit; 4096 vertical system; 4099 vertical unit. Position: x = X + (col - i) sx, y = Y - (row - j) sy. Pixel values are heights (**coordinate**). COG is a GeoTIFF with internal tiles and overviews, ordered for partial reading: any reader works.
+5. Height unit and vertical datum are often missing; heights may be ellipsoidal. 6. Surface, image. 7. [GDAL](https://gdal.org/en/stable/drivers/raster/gtiff.html) (MIT), libtiff/libgeotiff. 8. USGS 3DEP (see file 05). 9. Sources (read 2026-12-24): linked above.
+
+## Added: 12d ASCII, GENIO, REB
+
+**Verdict:** closed or undocumented in what was found: use export X = LandXML 1.2
+
+1. **12da** (`.12da`, `.12daz`; 12d Solutions, Australia): text strings with points, lines, polylines, super strings, alignments; [Trimble Access](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-12da.htm) reads it. **GENIO** (MOSS/MX, now Bentley): road strings as text; [exported by MXROAD and 12d](https://help.fieldsystems.trimble.com/trimble-access/latest/en/genioroad-intro.htm). **REB** data types 45, 49, 58 (Germany): points and triangles **[unverified]**.
+2.-4. No public layout was found in the searches made: **unknown**; not specified. 5.-6. Strings, surfaces and alignments (**coordinate**). 7.-8. None found. 9. Sources (read 2026-12-24): linked above.
+
+## Index rows
+
+| Format | Family | Maker | Text/binary | Specification status | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples (count) | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LandXML 1.2 (1.0, 1.1, 2.0 draft) | 3 | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL, unverified), partial | 60+ | specified here |
+| DXF | 3 | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 1 folder | specified here (survey subset) |
+| DWG | 3 | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 0 opened | partly specified; export DXF |
+| Civil 3D objects in DWG | 3 | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
+| Carlson drawing conventions | 3 | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
+| DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |
+| DGN V8 | 3 | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
+| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
+| InfraGML / LandInfra | 3 | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
+| CityGML | 3 | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
+| GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in RFC) | specified here |
+| KML/KMZ | 3 | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in reference) | partly specified |
+| GML | 3 | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 0 | partly specified |
+| Shapefile and .prj | 3 | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 0 opened | specified here |
+| File Geodatabase | 3 | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| Esri parcel fabric export | 3 | Esri | binary | public in part | no | partly | yes | GDAL (MIT) | 0 | partly specified |
+| GeoPackage | 3 | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| SVG | 3 | W3C | text | public | no | no | no | many | 0 | partly specified |
+| PDF, georegistered PDF | 3 | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 0 opened | partly specified |
+| CSV/TXT with headers | 3 | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
+| Trimble TTM, Topcon TN3/TP3 | 3 | Trimble, Topcon | binary | closed | no | no | unknown | none found | 0 | closed: use export LandXML |
+| Carlson TIN / FLT | 3 | Carlson | binary | reverse-engineered in part | no | no | no | PerfectTIN, writer (LGPL) | 0 | partly specified |
+| Trimble `.tin` | 3 | Trimble | binary | not found | no | no | no | none | 0 | closed: use export LandXML |
+| Carlson GRD | 3 | Carlson | text | public | no | no | no | none found | 0 | specified here |
+| Esri ASCII grid | 3 | Esri | text | public | no | no | .prj only | GDAL (MIT) | 1 (on page) | specified here |
+| GeoTIFF / COG grids | 3 | OGC | binary | public | no | no | yes | GDAL (MIT) | see file 05 | partly specified |
+| 12da, GENIO, REB | 3 | 12d, Bentley, Germany | text | not found | no | no | unknown | none found | 0 | closed: use export LandXML |
+
+## Weak spots
+
+- LandXML and DXF were read closely and their excerpts recomputed. The other entries rest on shorter reading of the linked pages, with more **[unverified]** marks.
+- LandXML: `orientationAzimuth`, `circleAzimuth`, spiral `constant`, units of the covariance and the frame of `GPSVector` are not defined by the schema. Only one real file with raw observations was checked (Leica); the Topcon, Trimble and Carlson dialects were not.
+- DXF: the survey excerpt B and the binary excerpt C are constructed, not from real files. The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
+- DGN V7: offsets of the display header and of the point data are unverified.
+- InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
+- The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.
+- TTM, TN3, 12da, GENIO and REB: no layout found; a longer search might find one.
+- Sample files were not opened, by order; counts are of files listed on pages. Few licences for samples are stated anywhere.
+
