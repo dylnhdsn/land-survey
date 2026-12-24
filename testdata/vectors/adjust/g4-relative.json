@@ -1,0 +1,68 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Relative ellipse of two points",
+  "operation": "relative-precision",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 3.6.2",
+  "inputs": {
+    "joint_mm2": [
+      242.418995,
+      -58.572339,
+      73.65771,
+      -99.478773,
+      -58.572339,
+      350.00886,
+      90.279185,
+      254.866819,
+      73.65771,
+      90.279185,
+      280.033832,
+      94.217223,
+      -99.478773,
+      254.866819,
+      94.217223,
+      425.30532
+    ],
+    "east": 338.676,
+    "north": -1542.387
+  },
+  "expected": {
+    "d11_mm2": 375.137407,
+    "d12_mm2": 44.844472,
+    "d22_mm2": 265.580543,
+    "major_mm": 19.7776,
+    "minor_mm": 15.7976,
+    "azimuth_degrees": 70.347
+  },
+  "tolerance": {
+    "d11_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "d12_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "d22_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

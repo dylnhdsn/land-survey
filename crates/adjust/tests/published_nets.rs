@@ -120,13 +120,15 @@ fn published_net_of_k3() {
         near(s.omega(), 1.492_044, 5.1e-7, "Omega");
         near(s.variance_factor().unwrap().sqrt(), 0.352_615, 5.1e-7, "sigma_0");
         assert_eq!(s.redundancy(), 12);
-        let values = [1003.057_150, 2640.005_076, 2323.062_648, 2638.474_204, 2661.738_609, 1096.086_709];
+        let values = [1003.057150, 2640.005076, 2323.062648, 2638.474204, 2661.738609, 1096.086709];
         let sigmas = [0.001, 0.597, 0.549, 0.660, 0.590, 0.727];
         for i in 0..6 {
             near(s.values()[i], values[i], 5.1e-7, "coordinate");
             near(100.0 * s.sigma(i, VarianceFactor::APosteriori).unwrap(), sigmas[i], 5.1e-4, "sigma");
         }
-        for (point, a, b, azimuth) in [(1, 0.60, 0.00, 0.119), (2, 0.68, 0.52, 173.648), (3, 0.77, 0.54, 29.094)] {
+        for (point, a, b, azimuth) in
+            [(1, 0.60, 0.00, 0.119), (2, 0.68, 0.52, 173.648), (3, 0.77, 0.54, 29.094)]
+        {
             let q = s.cofactors(&net.unknown_coordinates(points[point])).unwrap();
             let e = ErrorEllipse::from_covariance(&q).unwrap().scaled(0.352_615);
             near(100.0 * e.major_m, a, 5.1e-3, "a");
@@ -221,11 +223,11 @@ fn two_blunders_are_found_one_after_the_other() {
     assert_eq!((found.ending, found.restored.len(), found.kept.len()), (Ending::Clean, 0, 34));
     near(found.solution.variance_factor().unwrap(), 1.3156, 5.1e-5, "variance factor");
     let published = [
-        (1, 477_233.7245, 420_353.5885),
-        (4, 477_991.6396, 420_400.5799),
-        (6, 477_665.2224, 420_323.3184),
-        (102, 476_455.8905, 419_741.3760),
-        (203, 477_463.8354, 419_819.5837),
+        (1, 477233.7245, 420353.5885),
+        (4, 477991.6396, 420400.5799),
+        (6, 477665.2224, 420323.3184),
+        (102, 476455.8905, 419741.3760),
+        (203, 477463.8354, 419819.5837),
     ];
     for (name, e, n) in published {
         let place = net.unknown_coordinates(id(name));

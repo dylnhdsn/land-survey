@@ -1,0 +1,122 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Variance components, first step",
+  "operation": "variance-components",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.4",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[KR] 3.6.1, after Ghilani (2010) Ex. 16.1",
+  "inputs": {
+    "points": [
+      [
+        "R",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "Q",
+        1000,
+        800,
+        "held"
+      ],
+      [
+        "S",
+        1223,
+        1186.5,
+        "held"
+      ],
+      [
+        "T",
+        1400,
+        1186.5,
+        "held"
+      ],
+      [
+        "U",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "R",
+        "U",
+        200.0,
+        50
+      ],
+      [
+        "distance",
+        "U",
+        "S",
+        100.0,
+        80
+      ],
+      [
+        "angle",
+        "R",
+        "Q",
+        "U",
+        266.6666666666667,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "S",
+        "U",
+        "T",
+        266.6851851851852,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "U",
+        "R",
+        "S",
+        166.66666666666666,
+        9.25925925925926
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "first_omega_1": 6.926,
+    "first_omega_2": 2.997,
+    "first_r_1": 1.35,
+    "first_r_2": 1.65,
+    "first_factor_1": 5.14,
+    "first_factor_2": 1.81
+  },
+  "tolerance": {
+    "first_omega_1": {
+      "absolute": 0.0006,
+      "why": "the source gives 6.926, the document reproduces 6.926414 with the observations as printed"
+    },
+    "first_omega_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_r_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_r_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_factor_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_factor_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Redundancy numbers of a level net",
+  "operation": "level-quality",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "r_1": 0.654869,
+    "r_2": 0.886182,
+    "r_3": 0.329448,
+    "r_4": 0.432621,
+    "r_5": 0.509175,
+    "r_6": 0.187705
+  },
+  "tolerance": {
+    "r_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_4": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_5": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_6": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

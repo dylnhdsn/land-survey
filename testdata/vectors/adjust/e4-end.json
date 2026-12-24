@@ -1,0 +1,187 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Variance components, both methods",
+  "operation": "variance-components",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.4",
+    "example": "Example, continuation"
+  },
+  "kind": "derived",
+  "source": "[KR] 3.6.1, after Ghilani (2010) Ex. 16.1",
+  "inputs": {
+    "points": [
+      [
+        "R",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "Q",
+        1000,
+        800,
+        "held"
+      ],
+      [
+        "S",
+        1223,
+        1186.5,
+        "held"
+      ],
+      [
+        "T",
+        1400,
+        1186.5,
+        "held"
+      ],
+      [
+        "U",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "R",
+        "U",
+        200.0,
+        50
+      ],
+      [
+        "distance",
+        "U",
+        "S",
+        100.0,
+        80
+      ],
+      [
+        "angle",
+        "R",
+        "Q",
+        "U",
+        266.6666666666667,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "S",
+        "U",
+        "T",
+        266.6851851851852,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "U",
+        "R",
+        "S",
+        166.66666666666666,
+        9.25925925925926
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "first_omega_1": 6.926414,
+    "first_r_1": 1.347736,
+    "first_factor_1": 5.139297,
+    "first_omega_2": 2.996735,
+    "first_r_2": 1.652264,
+    "first_factor_2": 1.813714,
+    "second_factor_1": 5.427715,
+    "second_factor_2": 1.394416,
+    "third_factor_1": 5.596901,
+    "third_factor_2": 1.316103,
+    "factor_1": 5.661759,
+    "factor_2": 1.294703,
+    "h11": 1.118326,
+    "h12": 0.22941,
+    "h22": 1.422855,
+    "helmert_first_1": 5.958586,
+    "helmert_first_2": 1.145428,
+    "helmert_factor_1": 5.661759,
+    "helmert_factor_2": 1.294703
+  },
+  "tolerance": {
+    "first_omega_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_r_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_factor_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_omega_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_r_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_factor_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_factor_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_factor_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "third_factor_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "third_factor_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "factor_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "factor_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "h11": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "h12": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "h22": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "helmert_first_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "helmert_first_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "helmert_factor_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "helmert_factor_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

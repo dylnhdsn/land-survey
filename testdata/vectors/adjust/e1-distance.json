@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Sigma of a distance with centring",
+  "operation": "distance-sigma",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "distance_m": 1500,
+    "constant_mm": 2,
+    "ppm": 2,
+    "centring_mm": 1.5
+  },
+  "expected": {
+    "sigma_mm": 4.183
+  },
+  "tolerance": {
+    "sigma_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

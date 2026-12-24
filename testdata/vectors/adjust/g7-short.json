@@ -1,0 +1,77 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Relative Positional Precision of a short line",
+  "operation": "relative-precision",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.7",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "ALTA/NSPS 2026, 3.E",
+  "inputs": {
+    "joint_mm2": [
+      16,
+      3,
+      9,
+      2,
+      3,
+      25,
+      1,
+      12,
+      9,
+      1,
+      20,
+      -4,
+      2,
+      12,
+      -4,
+      30
+    ],
+    "east": 120,
+    "north": 50
+  },
+  "expected": {
+    "d11_mm2": 18.0,
+    "d12_mm2": -4.0,
+    "d22_mm2": 31.0,
+    "major_mm": 5.6685,
+    "precision_mm": 13.88,
+    "allowed_mm": 26.5,
+    "along_mm": 4.1331,
+    "passes": "yes"
+  },
+  "tolerance": {
+    "d11_mm2": {
+      "absolute": 1e-09,
+      "why": "small whole numbers, computed in full"
+    },
+    "d12_mm2": {
+      "absolute": 1e-09,
+      "why": "small whole numbers, computed in full"
+    },
+    "d22_mm2": {
+      "absolute": 1e-09,
+      "why": "small whole numbers, computed in full"
+    },
+    "major_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "precision_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "allowed_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "along_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes": {
+      "why": "must agree exactly"
+    }
+  }
+}

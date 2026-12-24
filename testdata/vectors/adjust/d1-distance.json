@@ -1,0 +1,68 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Row of a distance",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "points": [
+      [
+        "i",
+        1000,
+        1000,
+        "free"
+      ],
+      [
+        "j",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "i",
+        "j",
+        200.0,
+        1
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "row_1_1": -0.8660191,
+    "row_1_2": -0.500011,
+    "row_1_3": 0.8660191,
+    "row_1_4": 0.500011,
+    "l_1": 0.0044
+  },
+  "tolerance": {
+    "row_1_1": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_2": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_3": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_4": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

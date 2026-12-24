@@ -1,0 +1,88 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Danish without a jump",
+  "operation": "robust",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.9",
+    "example": "Table, Danish without a jump"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "function": [
+      "danish",
+      2
+    ],
+    "scale": "observation"
+  },
+  "expected": {
+    "x_mm_1": 1.691,
+    "x_mm_2": 2.52,
+    "x_mm_3": 2.17,
+    "f_4": 0.0038
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

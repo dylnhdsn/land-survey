@@ -1,0 +1,243 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "IGG III with the square, 1.5 and 4",
+  "operation": "robust",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.9",
+    "example": "Table, IGG III with the square, 1.5 and 4"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "function": [
+      "igg3",
+      1.5,
+      4
+    ],
+    "scale": "residual"
+  },
+  "expected": {
+    "x_mm_1": 1.77,
+    "x_mm_2": 2.557,
+    "x_mm_3": 2.148,
+    "f_4": 0.0,
+    "v1_mm_1": -7.3759,
+    "v1_mm_2": -13.7321,
+    "v1_mm_3": 5.6438,
+    "v1_mm_4": -8.9219,
+    "v1_mm_5": 6.4343,
+    "v1_mm_6": -2.7022,
+    "u1_1": 1.5191,
+    "u1_2": 1.2156,
+    "u1_3": 2.4582,
+    "u1_4": 3.3911,
+    "u1_5": 1.8034,
+    "u1_6": 2.079,
+    "f1_1": 0.9724,
+    "f1_2": 1.0,
+    "f1_3": 0.2321,
+    "f1_4": 0.0262,
+    "f1_5": 0.6421,
+    "f1_6": 0.426,
+    "u2_1": 0.1034,
+    "u2_2": 0.7495,
+    "u2_3": 1.3203,
+    "u2_4": 7.0492,
+    "u2_5": 0.1618,
+    "u2_6": 0.7354,
+    "f2_1": 1.0,
+    "f2_2": 1.0,
+    "f2_3": 1.0,
+    "f2_4": 0.0,
+    "f2_5": 1.0,
+    "f2_6": 1.0,
+    "steps": 3
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v1_mm_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u1_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "u2_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f2_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "steps": {
+      "why": "must agree exactly"
+    }
+  }
+}

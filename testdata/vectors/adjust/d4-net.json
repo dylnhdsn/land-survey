@@ -1,0 +1,201 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published net with two distances and three angles",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.4",
+    "example": "Example for D.1 and D.4"
+  },
+  "kind": "published",
+  "source": "[KR] 3.6.1, after Ghilani (2010) Ex. 16.1",
+  "inputs": {
+    "points": [
+      [
+        "R",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "Q",
+        1000,
+        800,
+        "held"
+      ],
+      [
+        "S",
+        1223,
+        1186.5,
+        "held"
+      ],
+      [
+        "T",
+        1400,
+        1186.5,
+        "held"
+      ],
+      [
+        "U",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "R",
+        "U",
+        200.0,
+        50
+      ],
+      [
+        "distance",
+        "U",
+        "S",
+        100.0,
+        80
+      ],
+      [
+        "angle",
+        "R",
+        "Q",
+        "U",
+        266.6666666666667,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "S",
+        "U",
+        "T",
+        266.6851851851852,
+        9.25925925925926
+      ],
+      [
+        "angle",
+        "U",
+        "R",
+        "S",
+        166.66666666666666,
+        9.25925925925926
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "row_1_1": 0.866,
+    "row_1_2": 0.5,
+    "row_2_1": -0.4989,
+    "row_2_2": -0.8666,
+    "row_3_1": 159.1619,
+    "row_3_2": -275.6685,
+    "row_4_1": 552.7606,
+    "row_4_2": -318.2367,
+    "row_5_1": -711.9225,
+    "row_5_2": 593.9052,
+    "l_1": 0.0044,
+    "l_2": 0.1887,
+    "l_3": 0.8086,
+    "l_4": -59.2544,
+    "l_5": 76.9643,
+    "step_1_cm": -11.14,
+    "step_2_cm": -1.28,
+    "value_1": 1173.0886,
+    "value_2": 1099.9872,
+    "redundancy": 3,
+    "omega": 9.92316,
+    "sigma_0": 1.81871
+  },
+  "tolerance": {
+    "row_1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_4_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_4_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_5_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_5_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "step_1_cm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "step_2_cm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "omega": {
+      "absolute": 1.5e-05,
+      "why": "the source gives 9.92316, the document reproduces 9.923148 with the observations as printed"
+    },
+    "sigma_0": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

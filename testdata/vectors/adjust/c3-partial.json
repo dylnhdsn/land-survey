@@ -1,0 +1,112 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Free level net, two datum marks",
+  "operation": "level-datum",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "C.3",
+    "example": "Partial trace"
+  },
+  "kind": "derived",
+  "source": "[OSU] 15.3 to 15.8; data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "datum": [
+      "A",
+      "D"
+    ]
+  },
+  "expected": {
+    "x_mm_1": -0.8027,
+    "x_mm_2": 2.9091,
+    "x_mm_3": 2.6651,
+    "x_mm_4": 0.8027,
+    "sigma_mm_1": 1.3519,
+    "sigma_mm_2": 2.9873,
+    "sigma_mm_3": 3.5359,
+    "sigma_mm_4": 1.3519,
+    "omega": 1.272123
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

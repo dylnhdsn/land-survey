@@ -1,0 +1,139 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Free level net, all marks",
+  "operation": "level-datum",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "C.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 15.3 to 15.8; data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "datum": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "expected": {
+    "x_mm_1": -2.1962,
+    "x_mm_2": 1.5155,
+    "x_mm_3": 1.2716,
+    "x_mm_4": -0.5909,
+    "height_1": 437.593804,
+    "height_2": 448.106516,
+    "height_3": 453.466272,
+    "height_4": 444.941409,
+    "sigma_mm_1": 2.1837,
+    "sigma_mm_2": 1.9481,
+    "sigma_mm_3": 2.3632,
+    "sigma_mm_4": 1.7036,
+    "trace_mm2": 17.0507,
+    "omega": 1.272123
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_4": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "trace_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

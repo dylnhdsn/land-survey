@@ -1,0 +1,68 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Critical values of tau for one test",
+  "operation": "tau-levels",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.4",
+    "example": "Table"
+  },
+  "kind": "derived",
+  "source": "[POPE]",
+  "inputs": {
+    "levels": [
+      0.05,
+      0.001
+    ],
+    "redundancies": [
+      3,
+      5,
+      10,
+      20
+    ]
+  },
+  "expected": {
+    "tau_1_1": 1.6454,
+    "tau_1_2": 1.8143,
+    "tau_1_3": 1.9039,
+    "tau_1_4": 1.9358,
+    "tau_2_1": 1.7303,
+    "tau_2_2": 2.1781,
+    "tau_2_3": 2.6786,
+    "tau_2_4": 2.9749
+  },
+  "tolerance": {
+    "tau_1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_1_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_1_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_2_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tau_2_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

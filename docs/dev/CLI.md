@@ -60,6 +60,11 @@ Errors of the command line itself, beside those of the libraries:
 | `network adjust` | least squares adjustment of linear equations, with priors and exact constraints | nothing |
 | `covariance propagate` | covariance of results from the covariance of the inputs | nothing |
 | `line fit` | y = intercept + slope · x through pairs of numbers with equal errors in x and y; not a line between points in coordinates | nothing |
+| `plane adjust` | adjustment and tests of a plane net of distances, azimuths, angles and directions | nothing |
+| `levels adjust` | adjustment and tests of a level net | nothing |
+| `ellipse describe` | error ellipse, region of confidence and circular radius of a point | nothing |
+| `precision check` | Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026 | nothing |
+| `quantile find` | quantiles of the normal, chi-squared, Student, F and tau distributions | nothing |
 
 ### convert
 
@@ -82,6 +87,23 @@ landsurvey line fit --x '[0, 1, 2, 3, 4]' --y '[0.1, 0.9, 2.2, 2.9, 4.1]'
 - `network adjust`: an observation says that the sum of coefficient times unknown in `terms` was observed as `value`. A held height is no unknown; put it into `value`. Optional: `priors` (as `observations`), `constraints` (without `sigma`), `method` (`cholesky`, `qr`, `svd`). `unit` in an observation is needed when its unknowns have different units. Results: `unknowns` with `sigma` a priori, `residuals` (adjusted minus observed), `redundancy_numbers`, `omega`, `redundancy`, `variance_factor` and more.
 - `covariance propagate`: an input without error has a row and a column of zeros in `covariance`.
 - Own errors: `unknown-name` (a name in `terms` is no unknown), `repeated-name` (two unknowns with one name).
+
+### plane adjust, levels adjust, ellipse describe, precision check, quantile find
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`, groups C to G). Lengths are in metres, sigmas and ellipses are one sigma and a priori, azimuths in results are degrees clockwise from grid north.
+
+```
+landsurvey levels adjust --json '{"marks": [{"name": "A", "height": 100, "held": true}, {"name": "B", "height": 101}], "lines": [{"from": "A", "to": "B", "value": 1.002, "sigma": 0.002}, {"from": "B", "to": "A", "value": -1.004, "sigma": 0.002}]}'
+landsurvey ellipse describe --covariance '[[531.7e-6, 602.0e-6], [602.0e-6, 837.6e-6]]' --redundancy 3
+landsurvey precision check --covariance '[[16e-6, 3e-6, 9e-6, 2e-6], [3e-6, 25e-6, 1e-6, 12e-6], [9e-6, 1e-6, 20e-6, -4e-6], [2e-6, 12e-6, -4e-6, 30e-6]]' --east 120 --north 50
+landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
+```
+
+- `plane adjust`: grid distances, grid azimuths, angles and direction sets, reduced to the grid before. `angle_unit` (`degree`, `gon`, `radian`) and `angle_sigma_unit` (`arc-second`, `milligon`, `radian`) are needed as soon as there is an angle. Points with `"held": true` are known without error.
+- Both nets: with `"datum": true` for some points or marks the net is free, and its datum is that of their approximate coordinates. Results: `points`, `omega`, `redundancy`, `variance_factor`, `global_test` (two-sided, 5 %), `single_test` (limits at 0.001), and for each of the `observations` its `residual` (adjusted minus observed), `redundancy_number`, `w`, `tau`, `estimated_blunder`, `detectable_bias` (power 0.80) and `bias_to_noise`. Residuals and biases are in metres and radians. `null` for `w` means that the other observations do not check this one.
+- `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
+- `quantile find`: `probability` is that of a smaller value.
+- Own errors: `unknown-name` (no point has this name), `repeated-name`.
 
 ## Adding a command
 

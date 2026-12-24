@@ -1,0 +1,79 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Observed coordinate differences",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "points": [
+      [
+        "i",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "j",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "difference",
+        "i",
+        "j",
+        173.095,
+        100.012,
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "row_1_1": 1.0,
+    "row_1_2": 0.0,
+    "row_2_1": 0.0,
+    "row_2_2": 1.0,
+    "l_1": -0.105,
+    "l_2": 0.012
+  },
+  "tolerance": {
+    "row_1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

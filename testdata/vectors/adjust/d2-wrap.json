@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A difference of azimuths across north",
+  "operation": "wrap",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.2",
+    "example": "Example, wrap test"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "observed_degrees": 359.9999,
+    "computed_degrees": 0.0001
+  },
+  "expected": {
+    "difference_arc_seconds": -0.72
+  },
+  "tolerance": {
+    "difference_arc_seconds": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

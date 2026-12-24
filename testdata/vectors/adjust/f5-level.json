@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Level of one test among 100",
+  "operation": "test-level",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[POPE]",
+  "inputs": {
+    "total": 0.05,
+    "tests": 100
+  },
+  "expected": {
+    "level": 0.000513,
+    "z": 3.474
+  },
+  "tolerance": {
+    "level": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "z": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
