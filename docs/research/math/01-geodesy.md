@@ -1161,7 +1161,16 @@ $$\mathbf X_{NATRF2022}(t)=\mathbf X_{ITRF2020}(t)-\Delta t\,\boldsymbol\omega\t
 
 **Test** (velocity published, comparison derived). GODE, Greenbelt, Maryland: 39.021728°N 76.826834°W [JPL]. $\mathbf X\approx(1130776.8,\,-4831255.2,\,3994198.4)$ m. NGS table: $\mathbf v=(-14.733,\,-1.148,\,2.782)$ mm/yr, that is **east −14.607, north +3.571** mm/yr. JPL's published GNSS velocity: **east −14.655, north +4.197** mm/yr. The signs and size agree, so the NGS table is the plate motion. After ten years the right transformation adds $(+0.1473,\,+0.0115,\,-0.0278)$ m to the ITRF2020 position; the printed equation gives the opposite and is wrong by 0.30 m.
 
-**Accuracy and limits.** The remainder of 0.6 mm/yr north is real residual motion (and frame difference); NGS plans an intra-frame model for it. Linear in $\Delta t$; second-order terms are below $10^{-9}$ m per century.
+**Accuracy and limits.** The remainder of 0.6 mm/yr north is real residual motion (and frame difference); NGS plans an intra-frame model for it. Linear in $\Delta t$; the neglected second-order term is at most $\frac12(|\boldsymbol\omega|\Delta t)^2R$, with $R=6371$ km. After 100 years (derived):
+
+| Frame | $\lvert\boldsymbol\Omega\rvert$ mas/yr | angle, rad | second-order term, m |
+|---|---|---|---|
+| NATRF2022 | 0.7071 | $3.43\cdot10^{-7}$ | $3.7\cdot10^{-7}$ |
+| CATRF2022 | 1.1251 | $5.45\cdot10^{-7}$ | $9.5\cdot10^{-7}$ |
+| PATRF2022 | 2.4667 | $1.20\cdot10^{-6}$ | $4.6\cdot10^{-6}$ |
+| MATRF2022 | 10.2636 | $4.98\cdot10^{-6}$ | $7.9\cdot10^{-5}$ |
+
+The linear form is therefore enough for every survey; only for the Mariana frame does the term approach 0.1 mm in a century.
 
 **Third witness.** NGS software uses the right form: HTDP takes ITRF2020 to NAD 83 with the coordinate-frame matrix (D.2) and rates $(0.0667,\,-0.7574,\,-0.0513)$ mas/yr [HTDP Eq. 5.1, Table 5], the same signs as the NATRF2022 table. In EPSG terms: the NGS values are **coordinate frame** rates, the NRCan values **position vector** rates, of the transformation ITRF2020 → NATRF2022.
 
