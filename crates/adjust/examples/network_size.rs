@@ -27,7 +27,7 @@ impl Equations for Lines {
         2 * self.0.len()
     }
     fn unit(&self, equation: usize) -> SiUnit {
-        if equation % 2 == 0 { Metre } else { Radian }
+        if equation.is_multiple_of(2) { Metre } else { Radian }
     }
     fn reduced(&self, x: &[f64], reduced: &mut [f64]) -> Result<()> {
         for (i, (a, b, distance, azimuth)) in self.0.iter().enumerate() {
