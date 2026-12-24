@@ -32,7 +32,6 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 - Whether Arizona's SB 1756 (new coordinate system law) or the 2025 proposal for new Arizona minimum standards was adopted.
 - The legal foot for New York's state plane system, and Oregon's from an Oregon legal text.
 - Public specifications for Leica DBX, Trimble `.job`, and the Topcon and Sokkia native formats. I found none, which does not prove that none exist.
-- The chapter text of the BLM Manual (the large file did not load). Its rules are cited here through a state association manual and BLM's own index page.
 - Terms of use for some test data sets in section 3, and the numbers inside them. I did not download any.
 
 ---
@@ -333,17 +332,153 @@ The order is a guide, not a formula, and it varies:
 
 ### 5.3 PLSS states and metes and bounds states
 
-- **PLSS.** The [2009 Manual of Surveying Instructions][blm] is the most recent edition, the ninth, with published errata. It governs federal surveys. Many states refer to it, but the state's own rules decide on private land [GK].
-- A corner is **existent** if [substantial evidence][ccr] identifies its original position. It is **obliterated** if no trace remains but the position can [still be recovered from evidence or testimony][ccr].
-- Only a **lost** corner is replaced by proportionate measurement, and this is the last resort [GK]. Software makes proportioning easy, which is exactly why it is dangerous: it can replace a findable corner with a computed one.
-- **Metes and bounds.** The land is described by its own calls. Adjoining deeds, old plats and marks in the field carry the weight.
-- **Texas** is a special case, with its own land grants and vara measurements ([one vara is 33 1/3 inches][tx-foot]).
+This section comes from the text of the BLM [Manual of Surveying Instructions (2009)](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) and its [errata page](https://www.blm.gov/sites/blm.gov/files/Errata.pdf). Numbers such as [7-8](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177) are Manual sections; each links to the PDF page.
+
+**Where the Manual applies**
+
+- 30 states were surveyed under the federal rectangular system. The other 20, including Texas, were not ([1-1](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=12)).
+- The Manual governs surveys of Federal interest lands authorized or approved by BLM. An old survey is governed by the edition in force when it was made ([1-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=12)). The tool must therefore store the date and instructions of each original survey.
+- On private land the Manual itself gives a layered answer:
+
+| Boundary | What controls, according to the Manual |
+|---|---|
+| Created when the United States owned both sides, in a public domain state | Federal law and the Manual edition that applies ([1-6](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=14)) |
+| Created when the United States owned neither side | State law, or the law of the earlier sovereign, at the time of creation ([1-6](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=14)) |
+| A section line, even with no federal land there today | Federal law generally controls its position ([1-7](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=14)) |
+| A line made by a local surveyor under state law | Depends on whether the state adopted the Manual or another standard ([1-7](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=14)) |
+| Restoration questions where no federal land is involved | BLM's methods are "advisory only" ([7-61](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=191)) |
+
+- This is BLM's own view. The Manual says a court makes the final decision on which law controls ([1-7](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=14)).
+- Some states make it binding. [Washington, WAC 332-130-030(1)](https://app.leg.wa.gov/WAC/default.aspx?cite=332-130-030) requires lost GLO or BLM corners to be reestablished, and sections subdivided, under the appropriate Manual, but lets the surveyor depart from this with an explanation. [Idaho Code 31-2709](https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH27/SECT31-2709/) ties the use of a survey as court evidence to the federal manual, with exceptions that include state authority and consent of the parties. [Nebraska 23-1908](https://nebraskalegislature.gov/laws/statutes.php?statute=23-1908) points to federal law, the BLM circular on lost corners and the State Surveyor's instructions. These are three examples, not a survey of all states.
+
+**Existent, obliterated, lost**
+
+| Status | Test | What follows |
+|---|---|---|
+| Existent | Substantial evidence identifies the original position, from the monument, its accessories, the field notes, an acceptable later record, physical evidence or reliable testimony ([6-11](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=159)) | Hold it. Original corners are not disturbed ([7-5](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)) |
+| Obliterated | No trace of monument or accessories remains, but substantial evidence still recovers the position ([6-17](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=160)) | Hold it. It is a kind of existent corner, not a kind of lost corner ([6-17](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=160)) |
+| Lost | Substantial evidence cannot fix the position; it can only be restored from other corners ([7-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)) | Proportionate measurement, after every other means is exhausted ([7-1](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)) |
+
+- **Standard of evidence.** Substantial evidence is what a reasonable mind might accept as adequate. It is more than a scintilla and less than a preponderance ([6-11](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=159)). The preponderance standard applies to a different question: upsetting an accepted official resurvey as fraudulent or grossly erroneous ([6-34](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=165)).
+- **Weight.** Direct evidence outweighs collateral evidence. Collateral evidence must have some tie to the original corner position ([6-17](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=160)). There are no set rules for what is sufficient; the surveyor judges ([6-15](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=160)).
+- **Testimony** should be first-hand, or marked as hearsay, and tested against known corners and the field notes ([6-20](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=161), [6-22](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=162)).
+- **Fences and occupation** are not evidence of the original survey by themselves; something must link them to it ([6-41](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=166)). But a local point set in good faith reliance on the original survey can replace the computed point ([6-35](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=165), [6-48](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=167)).
+- **Monument and corner are different things.** The corner is the point; the monument is the object that marks it ([6-8](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=159)). The data model needs both.
+- **Original corners win over measurements.** Differences between record and new measurements have no effect beyond the accepted corners ([7-5](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)).
+
+**Which proportion for which lost corner**
+
+Order of work: retrace first ([7-4](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)). Remove proven blunders and put them where they happened ([7-5](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=176)). Standard parallels come before other township exteriors, exteriors ordinarily before interior lines, and section corners before quarter corners ([7-7](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177)).
+
+| Lost corner or line | Method | Manual |
+|---|---|---|
+| Corner common to four townships | Double proportion: north and south corners fix latitude, east and west corners fix departure | [7-8](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177), [7-10](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177) |
+| Interior corner of four sections, all lines run | Double proportion. Control stops at the township boundary; restore a lost boundary corner first | [7-12](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=179) |
+| Township or section corner, line never established in one direction | Three-point control: proportion on the complete line, record distance from the one corner on the other | [7-13](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=179) |
+| Same, lines established in only two directions (intersecting lines) | Two-point control: record latitude from one line, record departure from the other | [7-14](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=179) |
+| Line ends with measurement from one direction only | One-point control: record bearing and distance from the nearest identified or restored regular corner. Only if the survey stopped at a recorded distance or the other lines were conclusively never established | [7-56](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=189) |
+| Standard corner on a base line, standard parallel or correction line | Single proportion between the nearest regular standard corners on each side | [7-18](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180), [7-19](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180) |
+| Section or quarter corner on a township boundary | Single proportion along the line. Control stops at the township corner | [7-20](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180) |
+| Same, but the record shows a bend, or strong evidence proves one | Not the straight-line method. Use the irregular boundary adjustment for a recorded bend; if evidence proves an unrecorded one, the double proportion rules apply | [7-20](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180), [7-34](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=182), [7-51](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=185) |
+| Quarter corner on an interior section line | Single proportion between the section corners, after those are found or restored. A nearer recorded monument on the line ordinarily takes control | [7-35](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=182) |
+| Two sets of corners from one survey of the line | All corners control equally | [7-22](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180) |
+| Two sets, senior and junior surveys | The senior survey fixed the line. A lost junior corner goes on that line by single proportion between the nearest regular corners | [7-23](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=180), [7-25](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=181) |
+| Closing corner | On the true line closed upon, single proportion between the nearest regular corners left and right | [7-41](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183), [7-44](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183) |
+| Meander corner on a line projected across the water | Usually single proportion. Irregular boundary adjustment if the line was not straight; one-point control if it was conclusively a terminal corner | [7-37](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=182), [7-40](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183) |
+| Irregular ("broken") township exterior or section line | Modified single proportion: proportion along the line, compass rule across it | [7-51](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=185), [7-52](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=185) |
+| Angle points of a record meander line | Compass rule: closing error spread by course length | [7-53](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=185) |
+| Grant or reservation boundary | Between identified points, rotate all record courses by one angle and scale all distances by one factor. Natural calls ordinarily come first | [7-54](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=187) |
+| Tract and special surveys; lode claims | Often no fixed rule. Lode claims: keep end lines substantially parallel if the record has them so | [7-55](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=188), [10-213](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=379) |
+| Corner recovered through a witness corner off the line | Not lost: record bearing and distance from the witness corner fixes it, ordinarily | [6-27](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=163) |
+| Lost line tree or witness point | Single proportion if the point is needed. Recovered ones are control | [6-28](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=163), [6-29](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=164) |
+| No regular control fits | Weighted control from several corners, only with specific approval | [7-59](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=189) |
+
+How to compute it:
+
+- Double proportion uses **cardinal equivalents** (latitudes and departures), not line lengths. Grid bearings and grid scale can introduce errors ([7-9](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177)). PLSS lines are mostly lines of constant bearing measured at ground elevation ([2-10](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=40)). A plain state plane calculation is not enough.
+- Single proportion on an east-west line needs a correction for the latitudinal curve ([7-17](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=179)).
+- An **index correction** for a consistent error in the original work applies only if the error is demonstrated. Otherwise 80.00 chains means exactly that ([7-15](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=179), [7-57](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=189)).
+- **Test case.** [Figure 7-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=178) has complete numbers. Record latitude 119.240 chains, retraced 120.493; the 40.000-chain part becomes 40.420. Record departure 79.979, retraced 80.569; the 39.999 part becomes 40.294. A recalculation for this report gives the same results. Figure 7-8 (irregular boundary) and figure 7-12 (weighted control) are further cases, but both had [published corrections](https://www.blm.gov/sites/blm.gov/files/Errata.pdf): use the corrected figures.
+
+**Closing corners found off the line**
+
+- In older surveys closing corners were usually set without retracing the line closed upon. One found off that line fixes the *direction* of the closing line but not its legal end. The end is the true intersection ([7-45](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183)).
+- The original position of the off-line monument still controls proportions along the closing line ([7-45](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183)). The tool must keep two points: the monument as found and the true corner.
+- A closing corner set without retracement ordinarily does not control the line closed upon. One set after a careful, recorded retracement does ([7-47](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=184)).
+
+**Subdivision of sections**
+
+1. Find or restore the corners on the section boundary, including the points for the sixteenth corners ([3-113](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=79)).
+2. Regular section: run straight lines between opposite quarter corners. Their intersection is the legal center ([3-114](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)). It is not the average of the corners. "Straight" here means constant bearing ([3-114](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)). The rule goes back to [43 U.S.C. 752](https://www.law.cornell.edu/uscode/text/43/752).
+3. Quarter section: set sixteenth corners at midpoint or by proportion on the same line, then connect opposite ones ([3-117](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)). In the last half mile against a township boundary, use 20 chains by proportionate measurement from the regular quarter corner ([3-117](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)).
+4. Excess or deficiency on lines ending at the north and west township boundaries goes in the last part next to that boundary ([3-115](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)). This is why the regular lots lie there. Section 6 normally has seven ([3-103](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=76)).
+
+Fractional sections and lots:
+
+- A section is fractional if it contains outlying areas protracted as surveyed, or is invaded (by water or a claim, for example) so that at least one quarter corner has not been or cannot be fixed ([3-106](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=77), [3-118](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=80)).
+- With no opposite corner, the statute says to run due north, south, east or west to the water or other limit. The Manual applies this with the **weighted mean bearing** of the opposite section lines, or parallel to one line where there is no opposite one or the plat shows it so ([3-120](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=81), [3-121](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=81)).
+- Fractional quarter sections follow the same idea, governed by the plat ([3-124](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=81)).
+- Lots are protracted on the official plat. After filing, a lot can be divided further only by survey or supplemental plat ([3-104](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=77)). Software must read lots from the plat and never invent them.
+- The method can change if it does not match the plat, or if good-faith occupation relied on a reasonable method ([3-122](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=81)).
+
+**Meander corners.** They mark where survey lines meet the water. They serve alignment, distance and acreage, not the water boundary itself ([6-30](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=164), [8-10](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=195)). A recovered one normally controls alignment and proportion ([6-30](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=164)). A lost one may in good conditions be restored from an unchanged shoreline ([7-38](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=183)).
+
+**How this was read.** The whole file loaded. Read closely: chapter 7, most of chapter 6, the subdivision of sections in chapter 3 and the main rules of chapter 8. Only searched: chapters 1, 2, 5, 9 and 10. Not read: chapter 4 and the appendices. Figures were read as text only, so check them by eye before using them as test data.
+
+**What this means for software.** Software makes proportioning easy, and that is the danger: it can replace a findable corner with a computed one. The tool should not offer a proportion until a surveyor has recorded the search, the evidence and the decision "lost". It should then ask how the original line was run, because the method depends on that ([7-7](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=177)). It should show the method, control corners, record and measured values, and the Manual section. It should also flag nearby monuments and occupation. A computed position is a search area first ([6-12](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=160)).
+
+**Metes and bounds.** The land is described by its own calls. PLSS proportioning is not a general tool here. State law ranks the calls; see 5.2.
+
+**Texas** was not surveyed under the federal system ([1-1](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=12)). It has its own [order of calls, 31 TAC 7.5](https://www.law.cornell.edu/regulations/texas/31-Tex-Admin-Code-SS-7-5), and measurement in varas. State law sets [one vara at 33 1/3 inches](https://capitol.texas.gov/tlodocs/87R/billtext/html/SB01072F.htm). Varas differ by place: the Manual gives 32.99312 inches for the public domain of the Southwest and 33.372 for Florida ([table 2-3](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=49)). Store the vara definition with each document.
 
 ### 5.4 Water boundaries
 
-Water boundaries usually move with slow change (accretion, reliction) and [stay in place after sudden change (avulsion)][riparian]†. The meander line of a federal survey is generally [not the boundary][cfeds]†. Ownership below the high water mark of navigable water follows state law†.
+This section states federal rules from chapter 8 of the Manual. After land has left federal ownership, state law usually decides who owns beds, banks and shores, unless a federal interest remains ([8-57](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=204)). State rules on avulsion vary considerably ([8-103](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=215)). Do not code the federal rule as a national default.
 
-A water boundary therefore needs a date, a definition of the line (ordinary high water, mean high tide, thread of the stream) and evidence on how it moved.
+**The line itself**
+
+| Water | Usual limit of upland under a federal conveyance | Manual |
+|---|---|---|
+| Navigable inland water | Ordinary high water mark (OHWM) | [8-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=194), [8-40](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=200) |
+| Nonnavigable river | Medial line | [8-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=194), [8-40](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=200) |
+| Nonnavigable lake, meandered | Center of the lake | [8-40](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=200) |
+| Tidal water | Line of mean high tide, averaged over 18.6 years | [8-2](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=194), [8-191](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=233) |
+
+- **A meander line is normally not the boundary.** It approximates the bank for area and platting. The water's OHWM or mean high tide line is the boundary ([3-159](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=92)).
+- **Exception: a "fixed and limiting boundary".** This applies to land omitted from the survey by gross error, which needs clear and convincing evidence ([8-169](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=230)). It also applies to a substantial accretion formed after survey but before entry or patent ([8-179](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=232)). An omitted area at least twice the lot area is a sign of gross error, but never the only test ([8-171](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=230)).
+- **OHWM** is found in the field from vegetation, soil and bank form ([3-164](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=93)). It is not the water's edge in an air photo ([8-130](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=220)).
+- **State variation.** Some states gave upland owners land down to low water, or the whole bed ([8-41](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=200)). Rights below the OHWM of navigable water, or below mean high tide, follow state law ([8-42](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=200)).
+- **"Middle" has several meanings.** The medial line lies halfway between the banks ([8-27](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=197)). The thread follows the deepest water ([8-71](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=208)). The thalweg follows the usual navigation route, not necessarily the deepest ([8-70](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=208)). The grant or law decides which is meant ([8-73](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=208)).
+- **Navigability** for title is judged at statehood ([8-35](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=198)). A surveyor's meander line does not settle it ([8-52](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=203)).
+
+**When the water moves**
+
+| Event | Meaning | Effect under the federal rule |
+|---|---|---|
+| Accretion | Gradual, grain-by-grain deposit | Boundary moves; the owner keeps the new land ([8-76](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=209), [8-108](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=216)) |
+| Reliction | Gradual uncovering as the water level falls | Same as accretion ([8-84](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=210), [8-109](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=216)) |
+| Erosion | Gradual removal of soil | Boundary moves; the owner loses the land ([8-110](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=217)) |
+| Avulsion | Sudden change of channel, with identifiable land left between old and new | Boundary stays where it was just before ([8-94](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=212)) |
+| Man-made channel change | Counts generally as avulsion | Boundary stays ([8-83](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=210), [8-94](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=212)) |
+| Submergence, then reemergence of the same soil | Water rises and falls; no erosion | Title stays with the record owner ([8-125](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=219)) |
+
+- Avulsion is never assumed. It needs positive evidence, such as air photos, news reports or witnesses. Without it, erosion and accretion are presumed ([8-97](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=214)).
+- Fast erosion is normally not avulsion under federal common law ([8-94](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=212)). Some states see this differently ([8-104](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=215)).
+- The boundary becomes fixed when the old channel is stagnant at ordinary flow. If the river returns to its old channel, the boundary can move again ([8-94](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=212)).
+
+**Sharing out new land (apportionment)**
+
+Each owner should get the land in front of the original holding. If one method fails to do this, use another or combine them ([8-132](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=220)).
+
+| Place | Methods named in the Manual |
+|---|---|
+| Rivers, navigable water ([8-133](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=221)) | (1) proportionate shoreline (new frontage in the ratio of the old); (2) perpendicular to the medial line, thread or thalweg, or to the bank ("colonial"); (3) proportionate acreage; (4) extension of the property line; (5) a combination of 1 and 2 |
+| Lakes ([8-138](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=223)) | (1) round lake (lines to a center); (2) long lake; (3) proportionate medial line; (4) colonial; (5) a combination |
+| Beds of nonnavigable rivers ([8-146](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=225)) | Find the medial line or thread first, then the starting points on the bank, then divide equitably |
+
+For omitted land the general rule is also the shoreline ratio, from *Johnston v. Jones*, 66 U.S. 209 (1862) ([8-186](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=232)). The tool can compute several methods side by side. It must not choose one.
+
+**What to store.** A water boundary needs a date, a definition of the line (OHWM, mean high tide, medial line, thread or thalweg), the governing law and evidence of how it moved. Keep separate: the record meander line, the OHWM at each date, any fixed line, and the partition lines. For mean high tide, store the tidal datum epoch and control station; the Manual asks for a comparison with a control station ([8-192](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf#page=234)).
 
 ### 5.5 Possession
 
@@ -362,7 +497,7 @@ Adverse possession and acquiescence are for owners, lawyers and courts to settle
 | Whether water movement was slow or sudden | Dated shorelines from maps and imagery |
 | That the work is ready to be sealed | An open-items list |
 
-**Sources, section 5:** [31 TAC 7.5][tx-dignity] · [Study guide on conflicting calls][calls]† · [BLM cadastral tools][blm] · [Corner manual quoting the BLM definitions][ccr] · [SB 1072, units][tx-foot] · [Water boundaries guide][riparian]† · [CFedS water course][cfeds]† · [Cooley, reprinted and discussed][cooley] · [ALTA/NSPS 2026][alta]
+**Sources, section 5:** [31 TAC 7.5][tx-dignity] · [Study guide on conflicting calls][calls]† · [BLM cadastral tools][blm] · [Corner manual quoting the BLM definitions][ccr] · [SB 1072, units][tx-foot] · [Cooley, reprinted and discussed][cooley] · [ALTA/NSPS 2026][alta] · [BLM Manual of Surveying Instructions 2009, full PDF on BLM's Arizona site](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) · [BLM errata](https://www.blm.gov/sites/blm.gov/files/Errata.pdf) · [43 U.S.C. 752](https://www.law.cornell.edu/uscode/text/43/752) · [WAC 332-130-030](https://app.leg.wa.gov/WAC/default.aspx?cite=332-130-030) · [Idaho Code 31-2709](https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH27/SECT31-2709/) · [Nebraska 23-1908](https://nebraskalegislature.gov/laws/statutes.php?statute=23-1908) · [31 TAC 7.5](https://www.law.cornell.edu/regulations/texas/31-Tex-Admin-Code-SS-7-5) · [Texas SB 1072 (2021)](https://capitol.texas.gov/tlodocs/87R/billtext/html/SB01072F.htm)
 
 ---
 
@@ -952,8 +1087,6 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [calls]: https://open-exam-prep.com/study-guides/ms-land-surveyor/boundary-law-hierarchy-deeds/hierarchy-of-conflicting-calls
 [blm]: https://www.blm.gov/programs/lands-and-realty/cadastral-survey/cadastral-tools
 [ccr]: https://cdn.ymaws.com/www.osls.org/resource/resmgr/Docs/CCR_INSTRUCTION_MANUAL_2012.pdf
-[riparian]: https://www.mckissock.com/?p=91008
-[cfeds]: https://cfeds.org/wp-content/uploads/2021/12/Course5.pdf
 [cooley]: https://amerisurv.com/2015/08/15/revisiting-cooley/
 [nssda]: https://www.fgdc.gov/standards/projects/accuracy/part3/chapter3
 [asprs]: https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf
