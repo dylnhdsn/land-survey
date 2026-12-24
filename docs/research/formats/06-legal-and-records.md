@@ -1085,7 +1085,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 | 8 | pyTRS, MetesParser | Noncommercial licence; AGPL-3.0 | Buy a licence or write our own without looking at their code |
 | 9 | US patent 5,761,328 (scanned survey text to vectors) | Google Patents: expired, "not a legal conclusion" | Are there later patents in force? Not searched |
 | 10 | Trimble TZF scan files | The layout is known only from an open project (Apache 2.0) whose authors say that they also looked at Trimble's software; see [file 04](04-point-clouds-and-imagery.md), entry TZF | May a reader be built on that description? Until answered: export E57 |
-| 11 | gufm1, magnetic field model 1590 to 1990, used for old compass bearings | The coefficients are offered at the University of Colorado with the owner's permission; no licence is stated. See [math 02](../math/02-observations.md), G.3 and [GUFM] | May the coefficients be shipped in a product sold for profit? Whom to ask? |
+| 11 | gufm1, magnetic field model, used here for compass bearings of 1590 to 1900 | The coefficients are offered at the University of Colorado with the owner's permission; no licence is stated. See [math 02](../math/02-observations.md), G.3 and [GUFM] | May the coefficients be shipped in a product sold for profit? Whom to ask? |
 
 ## Index rows
 

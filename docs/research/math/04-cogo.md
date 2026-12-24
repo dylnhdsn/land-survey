@@ -55,7 +55,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.8 | Meander lines | done; points to D.2, D.11 | 1 | 1 |
 | E.9 | Lost corner: which formula | done (table) | 0 | – |
 | E.10 | Solar, tangent and secant methods | done; historic rule not confirmed | 1 | – |
-| F.1 | Grammar of calls | done; completeness not confirmed | 1 | – |
+| F.1 | Grammar of calls | done; the tested grammar is in formats document 06 | 1 | – |
 | F.2 | Basis of bearings, rotation | done | 1 | – |
 | F.3 | Fit of record to found monuments | done | 1 | – |
 | F.4 | Checks: closure, curves, tangency, area | done | 1 | – |
@@ -1517,7 +1517,9 @@ along       = "along" ref , [ distance ] , [ to ] ;
 **Example (derived).** "… thence N 90°00′ E 80.00 feet to the beginning of a **non-tangent** curve concave westerly, radius 120.00 feet, chord bearing S 25°00′ W; thence southerly along said curve through a central angle of 50°00′ …": $\theta_C=205°$; concave west $\theta_{conc}=270°$: $\mathbf r(205°)=(-0.9063,0.4226)$, $\mathbf u(270°)=(-1,0)$, product $+0.906$, so $\kappa=+1$: the curve of D.1.
 **Second route.** Centre by B.3: $(-40,100)$, west of the PC (80,100).
 
-**Sources.** The grammar is this document's own summary of common wording; [BLM] chapter IX and [SNO] show the usual parts. "Not confirmed": completeness.
+**For a reader program use the grammar of `docs/research/formats/06-legal-and-records.md`** (metes and bounds, "Grammar"): it is compiled as printed, has the steps to find the items in real text, and was run on 14 federal notices with 87 figures, of which 50 close within 1 ft. The grammar above is the short form for the geometry. That file adds: side ties; numbered courses; several units in one distance; the initial tangent bearing as a third way to fix a non-tangent curve; "point of curvature" = tangent; tapered curves (keep as text, ask).
+
+**Sources.** The grammar is this document's own summary of common wording; [BLM] chapter IX and [SNO] show the usual parts; the tested one: formats document 06, with the BLM *Specifications for Descriptions of Land* (2017) as its source.
 
 ## F.2 Basis of bearings and rotation between descriptions
 
@@ -1690,7 +1692,7 @@ This holds for straight lines with mitres, for curves, and also for oblique stra
 **Example (derived), ft.** Centreline (0,0), (100,200), (300,250); 15 each side; ends on the lines $N=0$ and $E=300$. Right side: (16.770510,0), (110.331071,187.121122), (300,234.538354); left: ($-16.770510$,0), (89.668929,212.878878), (300,265.461646). Shoelace: 12892.862371.
 **Second route.** $30\,(223.606798+206.155281)=12892.862371$.
 
-**Sources.** Derived from A.7; the practice of extending sidelines: common wording, "Not confirmed" by a source read here.
+**Sources.** Derived from A.7; the practice of extending sidelines ("lengthened or shortened" to meet the boundaries): BLM *Specifications for Descriptions of Land* (2017), as read in `docs/research/formats/06-legal-and-records.md`, metes and bounds, excerpt C.
 
 ---
 
@@ -2104,12 +2106,12 @@ Nothing here may be used as a fact before somebody has read a primary source.
 
 1. **Current AREMA text of the ten-chord spiral.** Only sold. C.3 uses a transcription of the old association booklet [AREA] and one printed table value [FM5]. Its deflection and chord formulas (angle to the end from $\cos0.3\Delta$ with a small correction) were seen in two forms and are left out.
 2. **Highway spirals of AASHTO and Hickerson.** They are taken to be clothoids measured along the curve. No printed state example could be opened; the formulas are derived, and C.1 is checked with a published railway/road file (J-LandXML).
-3. **Superelevation tables** (C.6): no agency document read.
+3. **Superelevation tables** (C.6): no agency document read. The format files were searched for one: `03-exchange-and-cad.md` gives only the fields and units (LandXML `Cant` in millimetres or inches, `FullSuperelev` in percent; IFC cant segments), file 01 the SDR records 44 to 46. The design values stay open.
 4. **Tangent and secant methods** (E.10): the choice of miles 1 and 5 is from general knowledge of the older Manuals (1947, 1973), which were not read.
 5. **CMM and GCDB** (E.3): the formulas give the quantities the Manual defines. How the BLM programs compute them inside was not read.
 6. **Manual figure 7-10 and 7-12** (D.10, D.12): only part of the numbers can be read from the text layer; the full figures were not recomputed.
 7. **Table 9-2** (D.2): the balanced latitudes and departures were read as printed; the balancing itself was not repeated.
-8. **Completeness of the grammar** in F.1, and the source for extending sidelines in F.8.
+8. **Completeness of the grammar** in F.1: formats document 06 ran its longer grammar on 14 federal notices; 37 of 87 figures did not close, 4 of them unexplained, and older deeds and OCR text were not tested. The source for extending sidelines in F.8 is found.
 9. **Sheet sizes and usual scales** (G.3): from general knowledge; standards not opened.
 10. **G.6, G.8, G.9**: derived from definitions; no textbook opened, no published numbers.
 11. **LandXML and DXF** (H): the attribute lists come from `docs/research/formats/03-exchange-and-cad.md`, which has since compared all its LandXML tables with the 1.2 schema by script and parsed 19 real files, and has tested bulge and entity order on 7 real DXF files. Closed by it: the directions (H.1), the values that mean a straight in a spiral (H.2), the orientation of raw observations (H.4). Still open there and here: the frame of `GPSVector` and the unit of its covariance, `orientationAzimuth` and `circleAzimuth` (not defined by the schema), GEODATA and the $z=-1$ case on a real survey drawing. The direction reading of `Parcel` `dirClosure` was not tested in a file: compute the misclosure by D.1 instead. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
