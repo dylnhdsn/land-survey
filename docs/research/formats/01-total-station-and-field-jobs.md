@@ -1198,7 +1198,7 @@ Vector A to B in metres; variances XX, YY, ZZ 4, 5, 6 mm², covariances XY -1, X
 
 **6. Mapping.** `DSET`/`DIR` → direction set; `ANGL` → angle; `ZANG`/`VANG` → zenith angle; `DIST` → slope distance; `OHDF` → level observation; `3DD` → GNSS vectors with full covariance (also between vectors); `3DC` → GNSS position with covariance; fixed `PLO`/`NEO` → control. `AUX`, `4PAR`, `7PAR` have no place in the model: metadata, and warn. Setup, faces, ppm are not in the file.
 
-**7.** No open reader found. **8.** The ITRF local tie reports print GeoLab input ([Wuhan 2003](https://itrf.ign.fr/docs/local-ties/reports/Wuhan%20Colocation%20Survey%20v7.pdf), seen in a search result, not opened); no `.iob` file with terms was found. **9.** Links above.
+**7.** No open reader found. **8.** The ITRF local tie reports print GeoLab input ([Wuhan 2003](https://itrf.ign.fr/docs/local-ties/reports/Wuhan%20Colocation%20Survey%20v7.pdf), seen in a search result; the address answers 404 on 2026-12-24); no `.iob` file with terms was found. **9.** Links above.
 
 ## Columbus (Best-Fit Computing) text file
 
