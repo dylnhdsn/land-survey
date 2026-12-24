@@ -5,7 +5,7 @@ This is a reference to program from. It contains formulas, constants and test nu
 
 ## Coverage
 
-Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come from a cited source.
+Group status on 2026-12-24, second pass. "Pub." counts the worked examples whose numbers come from a cited source. Derived examples carry a **second route** of computation in the entry, with the digits that agree. A second route shows that the arithmetic and the formula fit together; it is not an independent check.
 
 | Item | Status | Examples | Pub. |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | **B** Meridian arc (B.1) | done | 1 | 0 |
 | Vincenty (B.2, B.3) | done | 4 | 1 |
 | Karney direct, inverse, area (B.4) | done | 5 | 4 |
-| Bowring short line (B.5) | not confirmed (tested numerically) | 1 | 0 |
+| Bowring short line (B.5) | formulas not confirmed: paper not open, DTIC refused the download; tested against B.2 | 1 | 0 |
 | Puissant, Gauss mid-latitude (B.6) | done | 1 | 0 |
 | Normal section, direction reductions (B.7) | done | 1 | 0 |
 | Great ellipse, rhumb line (B.8) | done (short) | 1 | 0 |
@@ -29,7 +29,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Oblique Mercator, Laborde (C.5) | done | 3 | 3 |
 | Stereographic, polar (C.6) | done | 2 | 2 |
 | Albers, LAEA (C.7) | done (short) | 2 | 2 |
-| SPCS 27, 83, 2022 (C.8) | done; SPCS 27 rounding differences not sourced | 0 | 3 |
+| SPCS 27, 83, 2022 (C.8) | done; the size of the SPCS 27 rounding differences: looked for in [SP13] and [S89], not found | 3 | 3 |
 | UTM/UPS/MGRS/USNG (C.9) | done | 5 | 2 |
 | Grid to ground, LDP (C.10) | done | 3 | 0 |
 | **D** NATRF2022 rotation (D.1) | done | 1 | 0 |
@@ -40,15 +40,15 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Grid methods: NADCON, NTv2, PROJ (D.7) | done | 2 | 1 |
 | NAD 83(2011) to NATRF2022 (D.8) | done as published (beta) | 1 | 1 |
 | Covariance propagation (D.9) | done | 1 | 0 |
-| **E** Normal gravity (E.1) | done | 1 | 0 |
+| **E** Normal gravity (E.1) | done | 2 | 1 |
 | Heights, geopotential numbers (E.2), orthometric correction (E.3) | done | 4 | 1 |
-| $H=h-N$ and error budget (E.4) | done | 1 | 0 |
+| $H=h-N$ and error budget (E.4) | done | 2 | 1 |
 | Geoid models (E.5) | done; open: XINTG rule (repository read only in part, technical report of xGEOID20 answered 404), CGG2013a error values (in the grid files) | 5 | 2 |
 | Vertical datums, VERTCON, tidal datums, IGLD 85, VDatum (E.6) | done | 5 | 2 |
 | Harmonic synthesis, Legendre functions (E.7) | done (outline) | 1 | 0 |
-| **F** Time scales and dates (F.1, F.2) | done | 2 | 0 |
-| Celestial to terrestrial (F.3) | done (outline, as asked) | 1 | 0 |
-| Tides and loading (F.4), tide systems (F.5) | done (outline) | 2 | 0 |
+| **F** Time scales and dates (F.1, F.2) | done | 3 | 1 |
+| Celestial to terrestrial (F.3) | done as an outline, as asked; precession-nutation series only pointed to | 3 | 2 |
+| Tides and loading (F.4), tide systems (F.5) | done as an outline; test case of the IERS tide routine: server did not answer | 3 | 1 |
 | **G** Length units (G.1) | done, but the arpent rests on secondary pages; two BLM glossaries, the 1949 glossary and NIST SP 811 were tried | 2 | 1 |
 | Angles (G.2), directions (G.3) | done | 2 | 0 |
 | Magnetic declination (G.4) | done | 4 | 2 |
@@ -1153,8 +1153,6 @@ Neither may be used for angles or lengths of a survey. For parcel areas use B.4 
 
 **Accuracy and limits.** Areas are exact on the ellipsoid; lengths change with direction. **Numerical care.** $q$ loses digits near $e=0$: use the `atanh` form. In the azimuthal case the centre needs $\mathcal B D$ with $\cos=1$, and the antipode has no image.
 
-**Second route.** None beyond the published example of the azimuthal case; for Albers no published ellipsoidal example was recomputed.
-
 **Sources.** [EPSG 1.3.13], [SN87 secs. 14, 24].
 
 ## C.8 State Plane systems
@@ -1543,6 +1541,8 @@ Example (published [EUR App. B], recomputed): $(4027893.6719,\,307045.9064,\,491
 
 **Numerical care.** Bring every parameter to the epoch first, $P(t)=P(t_0)+\dot P(t-t_0)$. The three units differ by 1000 between publications (m or mm, mas or ″, ppb or ppm).
 
+**Constants.** The tables of this entry are the constants. Their own uncertainty, where published, stands with them.
+
 **Sources.** Named at each table; [EUR] for the example.
 
 ## D.6 Motion between epochs: Euler poles, velocity grids, HTDP, TRANS4D, IFDM2022
@@ -1564,7 +1564,7 @@ ITRF2020 plate motion model, mas/yr, right-hand rotation of the **plate** [PROJ-
 
 *What is published (24 December 2026).* The beta NCAT uses the model and offers "IFDM2022 Grids" for download in NetCDF format. No page or document that describes the fields, the spacing, the units, the interpolation or the split into steady and sudden motion was found: `IFDM2022` pages on the beta site answer 404. The grids were not opened. So the file form is **not known here**, only its container.
 
-*Two descriptions that differ.* The memorandum of 2021 [TM90] says that the model will hold the **total** motion in ITRF2020, the plate rotation included. The present NGS page [NAMC] says that it holds the **residual** motion, 3-D, that the Euler rotation leaves. A program must find out which one the grids hold; the test is a stable station such as GODE: about 15 mm/yr east in the first case, below 1 mm/yr in the second.
+*Two descriptions that differ.* The memorandum of 2021 [TM90] says that the model will hold the **total** motion in ITRF2020, the plate rotation included. The Blueprint of the same year [B3 sec. 2.8] speaks of the residual horizontal and the complete vertical motion, and the present NGS page [NAMC] says that it holds the **residual** motion, 3-D, that the Euler rotation leaves. A program must find out which one the grids hold; the test is a stable station such as GODE: about 15 mm/yr east in the first case, below 1 mm/yr in the second.
 
 *Relation between the two* (from [TM90 Eqs. 13 to 20], written here for the motion of points). Displacement in local axes from $t_1$ to $t_2$, plate rotation $\boldsymbol\omega$ of D.1 in rad/yr, $\mathbf R$ of A.6 with rows east, north, up:
 $$\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{ITRF2020}=\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{plate\ frame}+(t_2-t_1)\,\mathbf R\,(\boldsymbol\omega\times\mathbf X)$$
@@ -1594,6 +1594,8 @@ The formulas are those of this entry: velocity from the grid, turned by $\mathbf
 **Second route.** The spherical form is the second route: 0.05 mm/yr east, 0.001 mm/yr north.
 
 **In/out.** In: position, two epochs (decimal years), velocity or model. Out: position at the second epoch, same frame. **Numerical care.** Add small displacements to full coordinates once, at the end. Do not extrapolate through an earthquake.
+
+**Constants.** Pole parameters of D.1; the grids of the models, which are files and not printed here.
 
 **Sources.** [HTDP], [B3 sec. 2.8], [TM90], [NAMC], [NCAT], [T4D], [JPL].
 
@@ -1649,6 +1651,8 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 
 **In/out.** In: grid with corner, spacing, row order and units; point (degrees). Out: shift or height in the unit of the grid, or "no value". **Numerical care.** Row order, longitude $0..360$ or $\pm180$, single precision of the nodes, and points on the last row decide most errors.
 
+**Constants.** None but the convolution weights in the formula; the data are the grid.
+
 **Sources.** [TR63 sec. 3.4, 10.2], [TR68 sec. 3.1.4], [DOTB], [NAPD], [ESRI-N], [PROJ-G], [EPSG 2.4.4.4].
 
 ## D.8 The path NAD 83(2011) to NATRF2022
@@ -1695,6 +1699,8 @@ The projection matrix follows from the azimuth rule $t=\alpha-\gamma$ of the fro
 **Purpose, in/out.** Sigmas after a change of frame or epoch. In: covariance (m²), sigmas of the parameters. Out: covariance in the target.
 
 **Numerical care.** Scale to millimetres before multiplying; keep the matrix symmetric. Published parameter sets often give no correlations: the result is then an upper guess, not a statistic.
+
+**Constants.** None; the sigmas of the parameters come from their publication.
 
 **Sources.** Error propagation law; matrices from D.2 and A.6.
 
@@ -1946,6 +1952,10 @@ with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6
 
 **Purpose, in/out.** Geoid height at a point. In: $\varphi,\lambda$ in the frame of the model (degrees), for GEOID2022 the date. Out: $N$ (m).
 
+**Accuracy and limits.** The error of each model stands with it above. Interpolation adds 1 to 2 mm at most in the tested cases when the wrong rule is used; the model error is centimetres.
+
+**Numerical care.** Take origin, spacing and row order from the header, never from the file name. Grids for the US often count longitude from 0° to 360° east. Refuse a point whose window leaves the grid instead of repeating the edge.
+
 **Sources.** Named at each part: [INTG], [G18], [GGXF], [TM84], [XG20], [EGM8], [BYN], [GLIB], [NAPT].
 
 ## E.6 Vertical datums and their transformations
@@ -2065,6 +2075,8 @@ $\gamma(Q)$ is normal gravity at $h_P-\zeta$ (one iteration). Evaluating $T$ at 
 
 **Accuracy and limits.** The published accuracy of EGM2008 as a geoid was not read; truncation at degree $n_{max}$ leaves out detail shorter than $20000/n_{max}$ km, 9 km for 2190.
 
+**Constants.** $GM$, $R$, the tide system and the coefficients come from the header of the model file; $J_n$, $GM_0$ and $U_0$ from the ellipsoid (A.1, E.1).
+
 **Sources.** [BAR]; the recursion is the standard column recursion, tested by the sum rule.
 
 ---
@@ -2164,6 +2176,8 @@ A surveying library needs this only for inertial orbit integration and for astro
 
 **Accuracy and limits.** The outline without $\mathbf Q$ is off by the full precession (50″ per year since 2000). UT1−UTC reaches 0.9 s, 13.5″: it must come from the bulletin.
 
+**Constants.** 0.7790572732640, 1.00273781191135448 and $\omega$, as in the formulas; J2000.0 = JD 2451545.0.
+
 **Sources.** [IERS ch. 5], [ERFA].
 
 ## F.4 Site displacements: solid tide, ocean loading, pole tide
@@ -2188,6 +2202,8 @@ $$S_r=-33\sin2\theta\,(m_1\cos\lambda+m_2\sin\lambda),\ S_\theta=-9\cos2\theta\,
 **Numerical care.** Unit vectors first; $GM_j/R_j^3$ is the only small number. Moon and Sun to 0.1 % are enough for 1 mm.
 
 **Second route.** Check the size: for the Moon overhead at 384400 km, $\varphi=0$, the first term is $0.0123\cdot6378136.6^4/384400000^3\cdot0.6081\approx0.218$ m, the known lunar maximum of about 0.2 m. **Published test:** the test case of the IERS routine DEHANTTIDEINEL was wanted; the server of the IERS Conventions did not answer on 24 December 2026. Use it before trusting an implementation.
+
+**Accuracy and limits.** Solid tide by the main term about 1 cm; ocean loading as good as the loading service; pole tide below 1 mm.
 
 **Sources.** [IERS ch. 7].
 
@@ -2294,6 +2310,8 @@ DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign fro
 
 **Second route.** $183000/360000=0.508333…$, all digits.
 
+**Constants.** $\pi$; the factors above are exact.
+
 **Sources.** [NISTB] for gon and degree. The mil of 1/6400 circle is a definition in use, not a unit of the SI guide.
 
 ## G.3 Bearings, azimuths and the norths
@@ -2392,10 +2410,12 @@ Functions at $\sin\varphi'=0.6$: $\breve P_{20}=0.04$, $\breve P_{21}=0.83138438
 
 **Past dates.** A bearing of 1880 needs the declination of 1880.
 
-- **IGRF-14** [IGRF]: 1900 to 2030, one coefficient set each five years, same formulas and radius; degree 13, and only 10 in the sets before the satellite era (up to 1995 by [IGRFB]); yearly change to degree 8 after the last set. Between two sets interpolate each coefficient linearly in time (the usual rule of the IGRF; not found stated on the two pages read). Code in the public domain. The later sets up to 2020 are definitive.
+- **IGRF-14** [IGRF]: 1900 to 2030, one coefficient set each five years, same formulas and radius; degree 13, and only 10 in the sets before the satellite era ("prior to 1995" by [IGRFB]; take the degree from the coefficient file); yearly change to degree 8 after the last set. Between two sets interpolate each coefficient linearly in time (the usual rule of the IGRF; not found stated on the two pages read). Code in the public domain. The later sets up to 2020 are definitive.
 - **1590 to 1900**: the historic model gufm1; the NOAA calculator joins it smoothly to the IGRF between 1890 and 1900 [DECH].
 - **US historic declination** [USHD]: a calculator of NOAA for the United States; see its help page for the years it covers per place.
 - NOAA states about 30 minutes for present dates [DECH]; old dates and old compasses are worse. A record of the declination on the plat itself, or two found marks on an old line, beats every model.
+
+**Constants.** $a=6371200$ m, the WGS 84 ellipsoid, and the coefficient file.
 
 **Sources.** [WMMR], [WMMT], [WMM], [IGRF], [IGRFB], [DECH], [USHD]. The formulas for $\breve P,\breve D$ in recursive form are the standard ones; they are proved here by Example 1.
 
@@ -2403,7 +2423,9 @@ Functions at $\sin\varphi'=0.6$: $\breve P_{20}=0.04$, $\breve P_{21}=0.83138438
 
 # Sources
 
-All links read on 2026-12-24. "PD" = work of the United States government, public domain in the US.
+All links read on 2026-12-24. "PD" = work of the United States government, public domain in the US. Web pages, program sources and data services without an edition or year carry no date of their own: what counts is their state on the read date.
+
+**An older edition was read** in two cases. (1) EPSG Guidance Note 7-2: the edition of July 2012 was read; the current one is version 75 (November 2026), behind a form for name and e-mail. Known of the change: the note now goes under the number 373-07-2, and section numbers cited here are those of 2012. What changed in the formulas was not seen; therefore every formula taken from it was tested, by its own printed example, and where possible against a second source (Karney, Snyder, Stem, the NGS manual for SPCS2022). (2) GLONASS interface document: 4.0 of 1998, see F.1.
 
 | Tag | Source, edition, year | Link | Licence / access |
 |---|---|---|---|
@@ -2436,14 +2458,14 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [EPSG-IO] | EPSG dataset entries 8049 and 10573, shown by epsg.io | https://epsg.io/8049, https://epsg.io/10573 | EPSG terms of use: free with attribution |
 | [PROJ-H], [PROJ-G] | PROJ documentation, *Helmert transform*; *Geodetic TIFF grids* | https://proj.org/en/stable/operations/transformations/helmert.html, https://proj.org/en/stable/specifications/geodetictiffgrids.html | MIT |
 | [PROJ-I] | PROJ `data/ITRF2020`, generated from EPSG; plate model after Altamimi et al., Geophys. Res. Lett. 2023 | https://github.com/OSGeo/PROJ/blob/master/data/ITRF2020 | MIT |
-| [TR63] | D. Smith, A. Bilich, *NADCON 5.0*, NOAA TR NOS NGS 63 | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0063.pdf | PD |
-| [TR68] | *VERTCON 3.0*, NOAA TR NOS NGS 68 | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0068.pdf | PD |
+| [TR63] | D. Smith, A. Bilich, *NADCON 5.0*, NOAA TR NOS NGS 63 (24 July 2017, revision of 31 August 2020) | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0063.pdf | PD |
+| [TR68] | *VERTCON 3.0*, NOAA TR NOS NGS 68 (23 July 2019) | https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0068.pdf | PD |
 | [DOTB] | NGS, *The ".b" format* | https://www.ngs.noaa.gov/NCAT/dot-b_format.pdf | PD |
 | [ESRI-N] | Esri, `ntv2-file-routines` README, describing the Canadian NTv2 developer's guide | https://github.com/Esri/ntv2-file-routines | Apache-2.0 as published by Esri; used for the format only |
 | [NAPD] | NGS beta, *NAPGD2022 Developer Guide* | https://beta.ngs.noaa.gov/NAPGD2022/developer-guide.html | PD; beta |
 | [NCAT] | NGS beta NCAT, last updated 12 Nov 2026 | https://beta.ngs.noaa.gov/NCAT/ | PD; beta |
 | [NGSB-H] | NGS beta home page | https://beta.ngs.noaa.gov/ | PD; beta |
-| [B3] | *Blueprint for the Modernized NSRS, Part 3*, NOAA TR NOS NGS 67 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0067.pdf | PD |
+| [B3] | *Blueprint for the Modernized NSRS, Part 3*, NOAA TR NOS NGS 67 (first 2019, revision of February 2021) | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0067.pdf | PD |
 | [VER] | M. Vermeer, *Geodesy: The science underneath*, Aalto University publication series SCIENCE + TECHNOLOGY 6/2019 | https://aaltodoc.aalto.fi/ (search the title; the direct link refuses scripts) | CC BY 4.0, stated in the book |
 | [NAVD] | D. Zilkoski, J. Richards, G. Young, *Results of the General Adjustment of the North American Vertical Datum of 1988* (1992) | https://geodesy.noaa.gov/PUBS_LIB/NAVD88/navd88report.htm | PD |
 | [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
@@ -2452,14 +2474,14 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [TM90] | D. Smith, D. Roman, P. McFarland, *The Mathematical Relation between IFVM2022 as Expressed in ITRF2020 with IFVM2022 as Expressed in the Four Terrestrial Reference Frames*, NOAA TM NOS NGS 90 (28 Oct 2021), Eqs. 5 to 20 | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0090.pdf | PD |
 | [NAMC] | NGS, *Naming convention* for the modernized NSRS | https://geodesy.noaa.gov/datums/newdatums/naming-convention.shtml | PD |
 | [T4D] | R. Snay et al., three papers on TRANS4D (2016, 2021, 2023), abstracts through OpenAlex | https://doi.org/10.1002/2016JB012884, https://doi.org/10.1061/(ASCE)SU.1943-5428.0000377, https://doi.org/10.1515/jag-2023-0004 | abstracts only |
-| [CT2] | NOAA, *Computational Techniques for Tidal Datums Handbook*, Special Publication NOS CO-OPS 2, secs. 3.4 and 4.2.1, Eqs. 1 to 14, Tables 3 to 9 | https://tidesandcurrents.noaa.gov/publications/Computational_Techniques_for_Tidal_Datums_handbook.pdf | PD |
+| [CT2] | NOAA, *Computational Techniques for Tidal Datums Handbook*, Special Publication NOS CO-OPS 2 (September 2003), secs. 3.4 and 4.2.1, Eqs. 1 to 14, Tables 3 to 9 | https://tidesandcurrents.noaa.gov/publications/Computational_Techniques_for_Tidal_Datums_handbook.pdf | PD |
 | [NTDE] | NOAA CO-OPS, *National Tidal Datum Epoch* | https://tidesandcurrents.noaa.gov/datum-updates/ntde/ | PD |
 | [COOPS] | NOAA CO-OPS, datums of station 8443970 | https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8443970/datums.json?units=metric | PD |
 | [IGLD17] | Coordinating Committee on Great Lakes Basic Hydraulic and Hydrologic Data, plan for the update of the IGLD (file of 29 Sept 2017) | https://greatlakescc.wpengine.com/wp-content/uploads/2022/04/IGLD_Update_20170929_220dpi.pdf | free to read |
 | [IGLDT] | NGS, tool IGLD 85 | https://geodesy.noaa.gov/TOOLS/IGLD85/igld85.shtml | PD |
 | [IGLDU] | NOAA CO-OPS, *IGLD update* | https://tidesandcurrents.noaa.gov/datum-updates/igld/ | PD |
 | [LWD] | NOAA CO-OPS, *Great Lakes Low Water Datums* | https://tidesandcurrents.noaa.gov/gldatums.html | PD |
-| [IS200] | *IS-GPS-200N*, NAVSTAR GPS Space Segment/Navigation User Segment Interfaces, sec. 3.3.4 | https://navcen.uscg.gov/sites/default/files/pdf/gps/IS-GPS-200N.pdf | public release |
+| [IS200] | *IS-GPS-200N*, NAVSTAR GPS Space Segment/Navigation User Segment Interfaces, revision N (1 August 2022), sec. 3.3.4 | https://navcen.uscg.gov/sites/default/files/pdf/gps/IS-GPS-200N.pdf | public release |
 | [GALICD] | European Union, *Galileo OS SIS ICD*, Issue 2.2, November 2025, secs. 5.1.2, 5.1.7, 5.1.8 | https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.2.pdf | terms of use on p. i; facts only used |
 | [BDSICD] | China Satellite Navigation Office, *BDS-SIS-ICD-B1I-3.0*, February 2019, secs. 3.3, 5.2.4 | http://en.beidou.gov.cn/SYSTEMS/ICD/201902/P020190227702348791891.pdf | free to read |
 | [GLOICD] | *GLONASS Interface Control Document*, edition 4.0, 1998 | https://www.unavco.org/help/glossary/docs/ICD_GLONASS_4.0_(1998)_en.pdf | free to read |
@@ -2476,7 +2498,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [VDAT] | NOAA, *Estimation of Vertical Uncertainties in VDatum* | https://vdatum.noaa.gov/docs/est_uncertainties.html | PD |
 | [BAR] | F. Barthelmes, *Definition of Functionals of the Geopotential and Their Calculation from Spherical Harmonic Models*, GFZ STR09/02, rev. Jan 2013 | https://icgem.gfz.de/docs/str-0902-revised.pdf | free to read |
 | [IERS] | *IERS Conventions (2010)*, TN 36, updated chapters 1, 5, 6, 7 | https://iers-conventions.obspm.fr/ (read through web.archive.org) | free to use with citation |
-| [BULC] | IERS Bulletin C, latest | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
+| [BULC] | IERS Bulletin C, latest (number 72, July 2026) | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
 | [NISTF] | NIST, *U.S. Survey Foot* | https://www.nist.gov/pml/us-surveyfoot | PD |
 | [SP13] | M. L. Dennis, *The State Plane Coordinate System: History, Policy, and Future Directions*, NOAA SP NOS NGS 13 (6 March 2018), Table C1, pp. 56 to 58 | https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf | PD |
 | [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, table 2-3; read in unit R1, not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
@@ -2506,7 +2528,9 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
-- **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline.
+- **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline. **F.4** No published test case was reached (wanted: DEHANTTIDEINEL of the IERS Conventions).
 - **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
-- **Check status.** All examples marked *derived* were computed by the author of this document with small scripts and not checked by a second person or with the named public calculators.
+- **C.6** That the direct and the double stereographic differ is stated without a number. **B.8, C.7, E.7, F.2** Remarks on use and on size without a tag are the author's.
+- **Second pass, corrections to the first.** C.8: the limits printed for ±20 ppm were those for ±5 ppm. D.1: size of the second-order term. E.5: GEOID18 is interpolated with a natural cubic spline, not biquadratic. G.4: invented coefficients replaced by the published example.
+- **Check status.** All examples marked *derived* were computed by the author of this document with small scripts; the second routes are by the same author. Nobody else has checked them, and the named public calculators were not used.
