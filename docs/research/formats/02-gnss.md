@@ -1388,12 +1388,54 @@ Text; header lines start with `%`. A line holds time, position, then `Q ns sdn s
 Order traps: for latitude/longitude output the order is N, E, U; for the ENU baseline it is E, N, U. The cross terms are signed square roots of covariances (m), not correlations. Q: 1 fix, 2 float, 3 SBAS, 4 DGPS, 5 single, 6 PPP.
 `.stat`: `$POS,week,tow,stat,x,y,z,xf,yf,zf`; `$VELACC`; `$CLK`; `$SAT,week,tow,sat,frq,az,el,resp,resc,vsat,snr,fix,slip,lock,outc,slipc,rejc`. Maps to GNSS position (or vector) with covariance.
 
-### Trimble GNSS Vector Exchange (XML)
+### GVX 1.0: GNSS Vector Exchange (NGS, also Trimble export)
 
-**Verdict:** partly specified: export stylesheet is public
-Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/GNSS%20Vector%20Exchange.xsl). A vector holds `ECEF_DELTAS` with `DX`, `DY`, `DZ` (**ground to ground**, i.e. marker to marker, geocentric) and `CORRELATION_MATRIX` with `SDX SDY SDZ` (standard deviations, square roots of the JobXML variances `VCVxx VCVyy VCVzz`) and
-`PXY PXZ PYZ` (correlations, not covariances). Units metres **[unverified]**. Source data: JobXML `PointRecord` with `ECEFDeltas` and `QualityControl2`
-([schema](https://ww2.trimble.com/schema/JobXML/6_2/JobXMLSchema-6.30.xsd)). JobXML deltas are antenna-based before the stylesheet reduces them: the stylesheet computes both ground positions first. **This is the best Trimble route for GNSS vectors.**
+**Verdict:** specified here
+
+1. **Name and use.** GNSS Vector Exchange format, D. Gillins and I. Sellars, NOAA National Geodetic Survey; 1.0 of 4 February 2021. `.gvx`, `.xml`. Made to carry RTK, network RTK and post-processed vectors with covariance into a network adjustment. Written by Trimble Access through the stylesheet [GNSS Vector Exchange.xsl](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/GNSS%20Vector%20Exchange.xsl); read by OPUS-Projects. **The best open route for GNSS vectors, and the best Trimble route.**
+2. **Status.** Public: [description](https://nweb.ngs.noaa.gov/data/formats/GVX/gvx_documentation.pdf), [schema](https://geodesy.noaa.gov/data/formats/GVX/schema_gvx.xml), [page](https://geodesy.noaa.gov/data/formats/GVX/). Work of the US government.
+3. **Container.** XML, UTF-8, root `GVX VERSION="1.0"`, no namespace. Metres and decimal degrees only; `Datetime` in **GPS time**, `YYYY-MM-DDThh:mm:ss.ss`.
+4. **Elements** (o = optional; `ID` values link the records)
+
+| Element | Content |
+|---|---|
+| `SOURCE_DATA` (one) | `NAME`, `CREATED_DATE`, `APPLICATION` (`NAME VERSION`, o `MANUFACTURER`), `CONVERTED_BY` |
+| `PROJECT_INFORMATION` (one) | `TITLE`, o `EMAIL_ADDRESS`, `PARTY_CHIEF`, `AGENCY`, `START_DATE`, `END_DATE`, o `REMARK` |
+| `REFERENCE_SYSTEM` (1-n) | `ID` = number in the ISO Geodetic Register (126 NAD 83(2011), 101 MA11, 188 PA11, 153 IGS14, 724 IGb14, 159 IGb08, 131 WGS 84 (G1762)), o `CODE`, `NAME`, `LINEAR_UNIT`, `ANGULAR_UNIT` (each `NAME`, o `SIGNIFICANT_DIGITS`, o `CONVERSION_FACTOR`: what was applied **before** writing) |
+| `EQUIPMENT` (2-n) | `ID`; `RECEIVER` `TYPE SERIAL_NUMBER FIRMWARE_VERSION`; `ANTENNA` `TYPE` (IGS name), o `CALIBRATION_TYPE` (`Absolute`, `Relative`), o `CALIBRATION_SOURCE`, `SERIAL_NUMBER` |
+| `SURVEY_SETUP` (1-n) | `ID`; `SOLUTION_TYPE` (`Single-baseRTK`, `NetworkRTK`, `Post-processed`); `OPERATOR`; `PROCESSING_SOFTWARE`; o `CORRECTOR_FORMAT`; o `NETWORKRTK` (`MOUNT_POINT`, `TYPE` = `VRS MAC MAX i-MAX FKP RTX Other`, address, port) |
+| `POINT` (n) | `ID`, `NAME`, o `CODE`, `EQUIPMENT_ID`, `ARP_HEIGHT` (mark to ARP, vertical), `POINT_TYPE` (`Keyed-in Code Float Fixed PartialFixed Adjusted`, `PPP Solution`), o `NETWORK_LOCATION`, o `TILT_COMPENSATOR` (1 or 0), `COORDINATES`: `REFERENCE_SYSTEM_ID`, `EPOCH` (decimal year), `GEODETIC_COORDINATES` (`LATITUDE LONGITUDE ELLIPSOIDAL_HEIGHT`), o `GEOCENTRIC_COORDINATES` (`X Y Z`), o `CORRELATION_MATRIX_LOCAL` (`SDN SDE SDU PNE PNU PEU`), o `CORRELATION_MATRIX` |
+| `GNSS_VECTOR` (n) | `ID`, `INITIAL_POINT_ID`, `TERMINAL_POINT_ID`, `SURVEY_SETUP_ID`, `OBSERVATION_TIME` (`START`, `END`, o `UTC_OFFSET` = local - UTC in hours, o `LEAP_SECONDS`), `QUALITY_CONTROL` (o `EPOCHS_USED`, o `MASK`, o `RMS`, o `DILUTION_PRECISION`, o `SATELLITE_USED`, `ORBIT`: `TYPE` = `Final Rapid Broadcast`, `Ultra-rapid observed half`, `Ultra-rapid predicted half`; `SOURCE`; o `REFERENCE_SYSTEM_ID`; o `CORRECTOR_AGE` in s) |
+| `GNSS_VECTOR/ECEF_DELTAS` | `DX DY DZ`: **mark to mark**, terminal minus initial point, geocentric axes; antenna heights are already applied |
+| `GNSS_VECTOR/CORRELATION_MATRIX` | `SDX SDY SDZ` standard deviations (m), `PXY PXZ PYZ` **correlations** |
+| `SESSION` (o, n) | attributes `ID`, `TOTAL_VECTORS`; `SESSION_TIME`; `CROSS_CORRELATION_MATRIX` with attribute `ORDER` (`XYZ`) and n(n-1)/2 `CCM_BLOCK` (`VECTOR_ID_COL`, `VECTOR_ID_ROW`, `CORRELATIONS` = nine values, comma separated) |
+
+   **Real**, from the NGS sample (lines left out):
+
+```
+<GNSS_VECTOR>
+  <INITIAL_POINT_ID>00000045</INITIAL_POINT_ID>
+  <TERMINAL_POINT_ID>00000057</TERMINAL_POINT_ID>
+  <ECEF_DELTAS>
+    <DX>43963.2117028116</DX>  <DY>-9932.1208660826</DY>  <DZ>-23217.5306241941</DZ>
+  </ECEF_DELTAS>
+  <CORRELATION_MATRIX>
+    <SDX>0.00562616507579</SDX>  <SDY>0.01601647336245</SDY>  <SDZ>0.01478952423068</SDZ>
+    <PXY>-0.45317068576054</PXY>  <PXZ>0.36179992590177</PXZ>  <PYZ>-0.78267735403562</PYZ>
+  </CORRELATION_MATRIX>
+</GNSS_VECTOR>
+```
+
+   Vector of 50.7 km from point 45 to 57; variance of X = 5.626² = 31.65 mm²; covariance XY = -0.45317 × 5.626 × 16.016 = -40.8 mm².
+5. **Traps.**
+   - **Frame of the vector.** The description says that deltas are in the frame of the `ORBIT`. In the sample, `ORBIT` names IGS14 (153), but every vector equals the difference of its two points in **NAD 83(2011)** (126) to 0.0001 mm. So test: if delta = difference of the points, the vector is in the points' frame. The two frames are turned by about 0.03", some 7 mm on 50 km.
+   - Correlations, not covariances. RTK vectors from one base are correlated, and nothing says so when `SESSION` is missing.
+   - A keyed-in base has `EQUIPMENT_ID` too, and `ARP_HEIGHT` 0.0000 may mean "not known".
+   - `EPOCH` belongs to the points, not to the vectors.
+6. **Mapping.** `GNSS_VECTOR` to GNSS vector with full 3 × 3 covariance (class *reduced*); `POINT` to approximate or control points by `POINT_TYPE`; `EQUIPMENT` and `ARP_HEIGHT` to metadata, **not** applied again.
+7. **Open readers.** None found. NGS's own converter `jxl2gvx.m` is named in the sample, not published on the page. For JobXML itself see the [schema](https://ww2.trimble.com/schema/JobXML/6_2/JobXMLSchema-6.30.xsd): `ECEFDeltas` there are between antennas; the stylesheet reduces them to the ground first.
+8. **Sample, tested 2026-12-24.** [`sample_gvx.xml`](https://geodesy.noaa.gov/data/formats/GVX/sample_gvx.xml), 50 235 bytes, SHA-256 `766686ea6db466beb0388ed2e335ff6294760bf78864a2a546eace049bd56e7c`: 20 points, 18 vectors, all with a positive definite matrix; geodetic and geocentric coordinates agree to 0.0001 mm on GRS 80; no `SESSION`. The page has three more: `052.jxl_1p0.gvx`, `053...`, `054...`. Schema: 59 719 bytes, SHA-256 `9cbb540957edbfa6a849e328231bd902c80630e33b545406a42488dae3bd7643`; it also accepts `metres`.
+9. **Sources.** Description (read in full), schema (value lists), sample; read 2026-12-24. Agrees with [M5, I.11](../math/05-gnss.md), which does not mention the frame trap.
 
 ### NGS G-file
 
