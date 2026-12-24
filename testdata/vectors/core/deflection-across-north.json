@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Deflection between two azimuths across north",
+  "operation": "deflection",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.1",
+    "example": "Example, second part"
+  },
+  "kind": "derived",
+  "source": "Elementary geometry",
+  "inputs": {
+    "from_azimuth_degrees": 350,
+    "to_azimuth_degrees": 10
+  },
+  "expected": {
+    "deflection_degrees": 20
+  },
+  "tolerance": {
+    "deflection_degrees": {
+      "absolute": 1e-12,
+      "why": "exact numbers; only the rounding of double precision"
+    }
+  }
+}

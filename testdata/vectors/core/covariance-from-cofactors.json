@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Cofactors and m0 of a Leica SKI ASCII baseline",
+  "operation": "cofactor-to-sigma",
+  "reference": {
+    "document": "docs/research/formats/02-gnss.md",
+    "entry": "Leica SKI ASCII",
+    "example": "Baseline ROB23 to JR20"
+  },
+  "kind": "published",
+  "source": "example page of the SKI ASCII file cited in the entry",
+  "inputs": {
+    "m0": 1.6353,
+    "cofactor_m2": 2.1e-07
+  },
+  "expected": {
+    "variance_mm2": 0.5616,
+    "sigma_mm": 0.75
+  },
+  "tolerance": {
+    "variance_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit, square millimetre"
+    },
+    "sigma_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit, millimetre"
+    }
+  },
+  "notes": "The file prints two digits of the cofactor."
+}

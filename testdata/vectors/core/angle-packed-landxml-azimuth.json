@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Packed azimuth of a LandXML file",
+  "operation": "packed-dms-to-degrees",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "H.1",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "attribute azimuth=\"254.4010\" of the APAS 2025 paper quoted in docs/research/formats/03-exchange-and-cad.md",
+  "inputs": {
+    "packed": "254.4010"
+  },
+  "expected": {
+    "degrees": 254.669444,
+    "dms": "254°40'10\""
+  },
+  "tolerance": {
+    "degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit, degree"
+    },
+    "dms": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  },
+  "notes": "The packed text is published; the decimal degrees are the document's."
+}

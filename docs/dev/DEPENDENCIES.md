@@ -29,9 +29,21 @@ The rows other than faer come from general knowledge of these crates; they were 
 - A matrix that is not positive definite gives an error and no panic (`crates/adjust/tests/linear_algebra.rs`). Wrong sizes do panic inside faer: check sizes before the call.
 - Features: `std` and `sparse-linalg` only. Threads (`rayon`) are off: results do not depend on the number of cores, and the tree stays smaller. A crate that needs threads asks for them here first.
 - How to read the sparse factor: the test `the_sparse_factor_can_be_read`.
-- faer changes its interface between 0.x versions. Keep calls to it inside a small module of each crate, and take matrices of other crates' interfaces as rows of numbers, not as faer types.
+- **Rule for every crate:** all calls to faer stay in one module of the crate, behind a small interface of our own, so that faer can be replaced. No faer type appears in the public form of a crate. faer also changes its interface between 0.x versions.
 
-**Licence of faer, in full.** The crate declares MIT. Its package also contains the notices of works from which parts were taken: `COPYING.LAPACK.BSD`, `COPYING.SUITE_SPARSE.AMD.BSD`, `COPYING.SUITE_SPARSE.COLAMD.BSD` (all BSD) and **`COPYING.EIGEN.MPL2`** (Mozilla Public License 2.0). MPL 2.0 is not GPL: it asks only that changes to the files under it are published, and it does not reach into our code. We use the crate unchanged. The package does not say which files are meant. When the program is given to others, all four notices go with it.
+**Licence of faer, in full.** The crate declares MIT. Its package also carries the notices of works from which parts were taken:
+
+| Notice file | Licence | Part |
+|---|---|---|
+| `COPYING.EIGEN.MPL2` | Mozilla Public License 2.0 | taken from Eigen; the package does not say which files |
+| `COPYING.LAPACK.BSD` | BSD | taken from LAPACK |
+| `COPYING.SUITE_SPARSE.AMD.BSD` | BSD | taken from AMD of SuiteSparse |
+| `COPYING.SUITE_SPARSE.COLAMD.BSD` | BSD | taken from COLAMD of SuiteSparse |
+
+What this asks of a product:
+
+- Ship the MIT licence of faer and all four notice files with it.
+- MPL 2.0 is not GPL: it covers the files under it and does not reach into our code. Changes to those files must be published, and the user must be told where their source is. We make no changes: faer is used **unchanged from crates.io**, and a patched copy is not allowed.
 
 ## The whole tree
 

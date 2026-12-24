@@ -1,0 +1,63 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "One instant in every time scale",
+  "operation": "utc-in-all-scales",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[IS200], [GALICD], [BDSICD], [GLOICD], [RNX4], [IERSL], [BULC]; second route: day count through MJD",
+  "inputs": {
+    "utc": "2026-12-24T12:00:00"
+  },
+  "expected": {
+    "tai": "2026-12-24T12:00:37",
+    "tt": "2026-12-24T12:01:09.184",
+    "gps": "2026-12-24T12:00:18",
+    "gps_week": 2450,
+    "gps_second_of_week": "388818",
+    "galileo_week": 1426,
+    "galileo_second_of_week": "388818",
+    "beidou": "2026-12-24T12:00:04",
+    "beidou_week": 1094,
+    "beidou_second_of_week": "388804",
+    "glonass": "2026-12-24T15:00:00"
+  },
+  "tolerance": {
+    "tai": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "tt": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "gps": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "gps_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "gps_second_of_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "galileo_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "galileo_second_of_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "beidou": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "beidou_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "beidou_second_of_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "glonass": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}

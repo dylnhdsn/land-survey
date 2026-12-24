@@ -1,0 +1,24 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A direction above 360 degrees, anticlockwise from east",
+  "operation": "direction-from-east",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "H.1",
+    "example": "Example 2, last sentence"
+  },
+  "kind": "derived",
+  "source": "[LX]",
+  "inputs": {
+    "degrees": 382.14158354
+  },
+  "expected": {
+    "azimuth_degrees": 67.858416
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit, degree"
+    }
+  }
+}

@@ -6,7 +6,7 @@
 2. **Small builds.** The dev and test profiles have `debug = false` and `incremental = false`. To debug one problem, set `CARGO_PROFILE_DEV_DEBUG=true` for that one command.
 3. **One heavy run at a time for the whole scope**, with the true measured peak as `--uses-gb`. Every build and test goes through the queue of this computer.
 
-Because the folder is shared, `../land-survey-target/debug/landsurvey.exe` is the program of the worktree that built last. Run your own with `cargo run -p landsurvey-cli -- …`, which rebuilds it when needed.
+**The finished program lies at one path for all lanes.** `../land-survey-target/debug/landsurvey.exe` is the program of the worktree that built last, perhaps not yours. Never call it directly. Start yours with `cargo run -q -p landsurvey-cli -- <command>`, which puts your build there first, or copy the file right after your build and call the copy. Tests are safe: cargo gives them the program that belongs to the same build.
 
 ## Commands
 
