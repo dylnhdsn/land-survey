@@ -8,6 +8,7 @@ Conventions of this file:
 
 - Every link was opened on 2026-12-24 unless it is marked "(not opened)". "Read 2026-12-24" applies to all sources.
 - **[unverified]** marks a statement from general knowledge that was not checked against a source in this session.
+- **Tested** means: real files or live answers were read by unit F2c with small readers written from the entry; they are not in the repository.
 - Fields are classed **raw** (an observation), **reduced** (computed or corrected from observations), **coordinate**
   (a position, height, or a grid value that changes one) or **meta**. Almost nothing in this family is raw.
 - Column numbers count from 1. Byte offsets count from 0. Types: `i16`, `i32` = two's-complement integers; `f32`, `f64` = IEEE 754.
@@ -1222,40 +1223,40 @@ For an ALTA/NSPS survey (Table A item 3 of the 2026 standards: flood zone classi
 
 | Format | Family | Maker | Text/binary | Specification status | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples (count) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| NGS datasheet | 5 | NGS | text | public PDF, 2026-12-03; columns measured | no | σ N, E, h, correlation; orders | datum, realization, epoch | none alive found | 2 opened + state archives | specified here |
-| NGS web services | 5 | NGS | JSON | public pages | no | as datasheet; geoid error | datum, epoch in fields | any JSON library | 1 excerpt + example URLs | specified here |
-| CORS coordinate files | 5 | NGS | text | by example | no | none | frame and epoch in text | none found | 3 opened | specified here |
-| IGS site log | 5 | IGS | text | public v2.0 | no | tie accuracy | ITRF, approximate | none examined | 2 opened | specified here |
-| GeodesyML | 5 | Geoscience Australia | XML | public XSD, not reached | no | unknown | GML | GeodesyML Java bindings (not checked) | 0 | partly specified |
-| NCAT / VDatum / HTDP files | 5 | NGS, NOAA | text | public guides, source | HTDP through Bluebook | VDatum vertical uncertainty | outside the file | HTDP source (not checked) | 4 rows quoted | specified here |
-| NGS geoid `.bin` | 5 | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | 2 linked | specified here |
-| NGS `.b` | 5 | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | archive linked | specified here |
-| NADCON `.las/.los` | 5 | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | archive linked | specified here |
-| NADCON 5, VERTCON 3 grids (NGS `.b`) | 5 | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | see entry | specified here (entry NGS `.b`) |
-| GTX | 5 | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | VDatum packages | specified here |
-| NTv2 | 5 | NRCan | binary or text | no maker document; 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | 2 named | specified here |
-| BYN | 5 | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 0 | specified here |
-| ISG | 5 | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | 0 files, 3 examples | specified here |
-| GTG | 5 | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | 3 named | specified here |
-| WKT 2:2019 | 5 | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | examples in standard | specified here |
-| WKT 1, Esri `.prj` | 5 | OGC, Esri | text | public, dialects | no | no | is one | PROJ, GDAL (MIT) | registry exports | specified here |
+| NGS datasheet | 5 | NGS | text | public PDF, 2026-12-03; columns measured | no | σ N, E, h, correlation; orders | datum, realization, epoch | none alive found | 1 837 marks tested | specified here, tested |
+| NGS web services | 5 | NGS | JSON | public pages | no | as datasheet; geoid error | datum, epoch in fields | any JSON library | live answers tested | specified here, tested |
+| CORS coordinate files | 5 | NGS | text | by example | no | none | frame and epoch in text | none found | 2 460 stations tested | specified here, tested |
+| IGS site log | 5 | IGS | text | public v2.0 | no | tie accuracy | ITRF, approximate | none examined | 2 tested | specified here, tested |
+| GeodesyML | 5 | Geoscience Australia | XML | public XSD, read | no | unknown | GML | GeodesyML Java bindings (not checked) | 1 tested | partly specified (site log part here, tested) |
+| NCAT / VDatum / HTDP files | 5 | NGS, NOAA | text | public guides, source | HTDP through Bluebook | VDatum vertical uncertainty | outside the file | HTDP source (U.S. government work) | 5 files, 2 services tested | specified here, tested |
+| NGS geoid `.bin` | 5 | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | tested | specified here, tested |
+| NGS `.b` | 5 | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | tested | specified here, tested |
+| NADCON `.las/.los` | 5 | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | tested | specified here, tested |
+| NADCON 5, VERTCON 3 grids (NGS `.b`) | 5 | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | tested, agrees with NCAT | specified here, tested (entry NGS `.b`) |
+| GTX | 5 | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | tested | specified here, tested |
+| NTv2 | 5 | NRCan | binary or text | maker's guide (archived copy); 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | tested | specified here, tested |
+| BYN | 5 | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 1 tested (reduced) | specified here, tested on a reduced file |
+| ISG | 5 | ISG | text | public PDF 2.0 | no | no | names, EPSG code | GDAL (MIT) | headers tested | specified here, headers tested |
+| GTG | 5 | PROJ | TIFF | public v0.3 | no | optional samples | codes or WKT | PROJ, GDAL (MIT) | tested | specified here, tested |
+| WKT 2:2019 | 5 | OGC/ISO | text | public 18-010r7 | no | ensemble, operation accuracy | is one | PROJ (MIT) | 52 examples parsed | specified here, tested |
+| WKT 1, Esri `.prj` | 5 | OGC, Esri | text | public, dialects | no | no | is one | PROJ, GDAL (MIT) | tested | specified here, tested |
 | PROJ string, PROJJSON | 5 | PROJ | text, JSON | public, schema 0.7 | no | accuracy members | is one | PROJ (MIT) | documentation examples | specified here |
 | EPSG registry | 5 | IOGP | database | public, terms | no | accuracy of operations | is one | PROJ (MIT) | not applicable | specified here |
-| Calibration files (.dc, .cal, TRFSET, .gc3, ...) | 5 | Trimble, Leica, Carlson, Topcon, MicroSurvey | mixed | unpublished | no | residuals in some | maker's own | none found | 0 | closed: use JobXML or the report |
-| CadNSDI / GCDB | 5 | BLM | geodatabase, SHP, REST | fields from the service | no | in the point layer | NAD 83 | GDAL (MIT) | service + state files | specified here |
-| GLO records | 5 | BLM | images | web site only | as pictures | no | none | image libraries | 0 | partly specified |
-| County parcels | 5 | counties | mixed | none common | no | no | state plane mostly | GDAL (MIT) | 0 | partly specified |
-| 3DEP | 5 | USGS | LAZ, GeoTIFF, EPT | public specification, not read | point clouds | in reports | per project | GDAL (MIT), PDAL (BSD) | 1 bucket | partly specified |
-| FEMA NFHL | 5 | FEMA | geodatabase, SHP, REST | public PDF, not read | no | no | NAD 83 [unverified] | GDAL (MIT) | 0 opened | partly specified |
+| Calibration files (.dc, .cal, TRFSET, .gc3, ...) | 5 | Trimble, Leica, Carlson, Topcon, MicroSurvey | mixed | JobXML schema and TDS records public; others unpublished | no | residuals in some | maker's own | none found | 0 | partly specified (JobXML, TDS records, not tested); others closed: use JobXML or the report |
+| CadNSDI / GCDB | 5 | BLM | geodatabase, SHP, REST | fields from the service; GCDB guide of BLM Oregon | no | in the point layer | NAD 83 | GDAL (MIT) | layers and GCDB files tested | specified here, tested |
+| GLO records | 5 | BLM | images | web site only; TIFF and JPEG 2000 by BLM rule | as pictures | no | none | image libraries | 0 | partly specified |
+| County parcels | 5 | counties | mixed | none common | no | no | state plane mostly | GDAL (MIT) | 1 service tested | partly specified |
+| 3DEP | 5 | USGS | LAZ, GeoTIFF, EPT | public specification 1.2 read, newest not | point clouds | in reports | per project | GDAL (MIT), PDAL (BSD) | 2 services tested | partly specified |
+| FEMA NFHL | 5 | FEMA | geodatabase, SHP, REST | public PDF, refused access; field list from a university copy | no | no | NAD 83 [unverified]; services give Web Mercator | GDAL (MIT) | 2 services tested | partly specified |
 
 ## Weak spots
 
 1. **Datasheet columns** are measured, not stated by NGS. They held on 1 837 marks of territories and foreign areas; `(E)`, tidal sheets and foot lines of a state with the international foot (`iFT`) were not seen.
-2. **NTv2** has no maker's document behind it here. Edge rules of nested grids, `GS_TYPE` other than seconds, `.gsa` widths and the unit of the accuracy values are open. No complete file was read; the check used the header of one dump.
-3. **No binary grid was downloaded** (rule of this task): layouts of `.b`, `.las/.los`, GTX, BYN are cross-read from documents and source code, and only sizes and headers were checked by arithmetic.
-4. **WKT 2 tables** give content and order, not every numeric or combination rule (allowed CS types per CRS, axis constraints). A small tree parser was run on the two WKT excerpts only; the grammar tables were not tested beyond that.
-5. **Maker calibration files** are nearly empty: one search each. The user's own exports are the way forward.
-6. **GeodesyML** elements, **CadNSDI point layer** fields, **GCDB** working files, **GLO** formats and terms, **3DEP** specification text and **FEMA** technical reference could not be read (403, no answer, script pages) and are marked unknown or [unverified].
-7. **County parcels** rest on general knowledge only.
+2. **NTv2** rests on the maker's guide in an archived copy, not from the issuer. What its entry marks as open stays open.
+3. **Grids** were tested on real files, large ones in parts. BYN was tested on a reduced file of the PROJ and GDAL kind, not on one from NRCan; ISG on headers.
+4. **WKT 2 tables** give content and order, not every numeric or combination rule (allowed CS types per CRS, axis constraints). A parser written from the tables read 52 of the standard's 93 examples; of the 41 others, which hold remarks or left-out parts, only five were looked at.
+5. **Calibration**: JobXML and the TDS records are laid out, but **no real file with a calibration was found**, so the arithmetic was not tested on one. The makers' own files stay unknown. The user's own exports are the way forward.
+6. Could not be read (403, no answer, script pages): the GCDB files `.SD`, `.LSA`, `.CON`, `.PGC`; resolution and terms of **GLO** images; the 2025 **3DEP** specification (1.2 was read); the **FEMA** technical reference (a university's field list was read instead).
+7. **County parcels** rest on general practice and one tested service.
 8. **NSRS modernization** status is a snapshot. NGS pages contradict each other; look again before coding, at the latest in January and in March 2027.
-9. Output columns of NCAT downloads and HTDP result files were not captured. SPCS2022 definitions, beta datasheet products and the new mark pages were not analysed.
+9. Output columns of NCAT and VDatum result files were not captured. SPCS2022 definitions, beta datasheet products and the new mark pages were not analysed.

@@ -2,7 +2,8 @@
 
 Read 2026-12-24 unless a line says otherwise. A statement marked **[unverified]** comes from general knowledge and was not
 checked against a source in this session. Links marked "(not opened)" came from a search result and were not opened. File names
-in the sample lists were read from the repository listing; the files themselves were not downloaded.
+in the sample lists were read from the repository listing. **Files under "Tested" were downloaded and read by unit F2c with small
+readers written from the entry alone**; size and the first 12 digits of the SHA-256 are given, the files are not in the repository.
 
 ## How to use this file
 
@@ -1351,42 +1352,42 @@ Reader rules ([gcp.py](https://raw.githubusercontent.com/OpenDroneMap/ODM/master
 
 | Format | Family | Maker | Text/binary | Specification status | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples (count) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| LAS 1.0-1.5 | 4 | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 10+ | specified here |
-| LAZ | 4 | rapidlasso | binary | open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | 5+ | partly specified |
-| COPC | 4 | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 4+ | specified here (points need LAZ library) |
-| E57 | 4 | ASTM | XML + binary | standard sold; open reference code | partly (spherical points, pose) | no | optional string | libE57Format (BSL-1.0), pye57 (MIT) | 15+ | specified here |
-| PTX | 4 | Leica | text | not published; described openly | no (pose, grid) | no | no | PDAL (BSD) | 5 | specified here |
-| PTS | 4 | Leica | text | not published; described openly | no | no | no | PDAL (BSD) | 4 | specified here |
+| LAS 1.0-1.5 | 4 | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 18 tested | specified here, tested |
+| LAZ | 4 | rapidlasso | binary | public specification and open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | tested | partly specified (container here, tested; decoder by library) |
+| COPC | 4 | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 2 tested | specified here, tested (points need LAZ library) |
+| E57 | 4 | ASTM | XML + binary | standard sold; open reference code | partly (spherical points, pose) | no | optional string | libE57Format (BSL-1.0), pye57 (MIT) | 8 tested | specified here, tested |
+| PTX | 4 | Leica | text | not published; described openly | no (pose, grid) | no | no | PDAL (BSD) | 4 tested | specified here, tested (point order from one sample) |
+| PTS | 4 | Leica | text | not published; described openly | no | no | no | PDAL (BSD) | 4 tested | specified here, tested |
 | XYZ/TXT/CSV cloud | 4 | none | text | convention | no | no | no | PDAL (BSD) | 4+ | specified here |
-| PLY | 4 | Stanford | text or binary | public | no | no | no | PDAL (BSD), trimesh (MIT) | 5 | specified here |
-| PCD | 4 | PCL | text or binary | public | no | no | no | PCL (BSD) | 2 collections | specified here |
-| RCP/RCS | 4 | Autodesk | binary | closed | no | unknown | unknown | none | 0 | closed: use export structured E57 from ReCap Pro |
-| LGS/LGSx | 4 | Leica | binary | closed | unknown | unknown | unknown | none | 0 | closed: use export E57 (separate setups) or PTX |
-| FLS/FWS | 4 | FARO | binary | closed; SDK ended 2022 | yes, not readable | unknown | unknown | none | 0 | closed: use export E57 from SCENE |
+| PLY | 4 | Stanford | text or binary | public | no | no | no | PDAL (BSD), trimesh (MIT) | 5 tested | specified here, tested |
+| PCD | 4 | PCL | text or binary | public | no | no | no | PCL (BSD) | 7 tested | specified here, tested |
+| RCP/RCS | 4 | Autodesk | binary | closed | no | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export structured E57 from ReCap Pro |
+| LGS/LGSx | 4 | Leica | binary | closed | unknown | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export E57 (separate setups) or PTX |
+| FLS/FWS | 4 | FARO | binary | closed; SDK ended 2022 | yes, not readable | unknown | unknown | PclIO (MIT), experimental, not run | 0 | closed: use export E57 from SCENE |
 | ZFS/ZFPRJ | 4 | Zoller + Froehlich | binary | closed | yes, not readable | unknown | unknown | none | 0 | closed: use export E57 from LaserControl |
 | RXP/RDBX | 4 | RIEGL | binary | closed; library for customers | yes, via library | unknown | unknown | PDAL plugin (BSD) + RIEGL library | 0 | closed: use export E57 or LAS |
-| TZF/RWP/TDX | 4 | Trimble | binary | closed | unknown | unknown | unknown | none | 0 | closed: use export gridded E57 |
-| Drone EXIF/XMP | 4 | DJI and others | XML in JPEG/TIFF | public in part | partly (position, attitude) | yes (RtkStd, RtkFlag) | no | ExifTool (GPL-3.0) | 2 collections | specified here (DJI); partly (others) |
-| DJI .MRK | 4 | DJI | text | public | partly (time, offset) | yes (3 sigmas, flag) | no | ph4rtk_ppk | 2 | specified here |
-| DJI PPK .bin/.obs | 4 (see 2) | DJI | RTCM / RINEX | public in part | yes | as RINEX | no | RTKLIB, see family 2 | see family 2 | partly specified |
+| TZF/RWP/TDX | 4 | Trimble | binary | closed; X9 `.tzf` described by a third party | `.tzf`: range, two angles, tilt (third party) | unknown | unknown | trimble-tzf (Apache-2.0), X9 `.tzf` only, not run | 0 | closed: use export gridded E57 |
+| Drone EXIF/XMP | 4 | DJI and others | XML in JPEG/TIFF | public in part | partly (position, attitude) | yes (RtkStd, RtkFlag) | no; Pix4D tags may name it | ExifTool (GPL-3.0) | 6 tested | specified here, tested (DJI, Autel); partly (others) |
+| DJI .MRK | 4 | DJI | text | public | partly (time, offset) | yes (3 sigmas, flag) | no | ph4rtk_ppk | 2 tested | specified here, tested |
+| DJI PPK .bin/.obs | 4 (see 2) | DJI | RTCM / RINEX | public in part | yes | as RINEX | no | RTKLIB, see family 2 | 1 of each tested | partly specified (RTCM and RINEX as in family 2, tested) |
 | DJI flight log | 4 | DJI | binary | closed; reverse-engineered | no | no | no | dji-log-parser (MIT) | 0 | partly specified |
-| World file | 4 | Esri | text | public convention | no | no | no | GDAL (MIT) | 1 | specified here |
-| GeoTIFF tags | 4 (see 3) | OGC | binary | public | no | no | yes | GDAL (MIT) | see family 3 | partly specified (full in family 3) |
-| DNG | 4 | Adobe | binary | published, not opened | no | no | no | ExifTool (GPL-3.0) | 0 | partly specified |
-| ECW | 4 | Hexagon | binary | closed; SDK | no | no | yes | GDAL + SDK | 0 | closed: use export GeoTIFF |
-| JPEG 2000 | 4 | ISO/IEC | binary | standard sold | no | no | yes | OpenJPEG (BSD) | 0 | partly specified |
-| Pix4D/Metashape/ODM files | 4 | several | text, XML, JSON | user help | no | partly (accuracies) | partly | ODM (AGPL-3.0) | 1 collection | partly specified |
-| GCP files | 4 | several | text | public (ODM) | image marks only | no | yes (ODM) | ODM (AGPL-3.0) | 1 collection | specified here |
+| World file | 4 | Esri | text | public convention | no | no | no | GDAL (MIT) | 3 tested | specified here, tested |
+| GeoTIFF tags | 4 (see 3) | OGC | binary | public | no | no | yes | GDAL (MIT) | 3 tested | partly specified (georeference here, tested; full in family 3) |
+| DNG | 4 | Adobe | binary | published, page refused access | no | no | no | ExifTool (GPL-3.0) | 1 tested (metadata) | partly specified |
+| ECW | 4 | Hexagon | binary | closed; SDK | no | no | yes | GDAL + SDK | 2 tested (header) | closed: use export GeoTIFF (georeference of version 2 laid out) |
+| JPEG 2000 | 4 | ISO/IEC | binary | standard sold | no | no | yes | OpenJPEG (BSD) | 3 tested (georeference) | partly specified (georeference here, tested) |
+| Pix4D/Metashape/ODM files | 4 | several | text, XML, JSON | user help; OPF public (CC BY 4.0) | no | partly (accuracies) | partly | ODM (AGPL-3.0) | 1 collection; OPF examples | partly specified (OPF, geolocation, ODM here) |
+| GCP files | 4 | several | text | public (ODM, Pix4D OPF) | image marks only | OPF: sigmas | yes (ODM) | ODM (AGPL-3.0) | 7 tested | specified here, tested (ODM) |
 
 ## Weak spots
 
-1. **LAS 1.3** was described from laspy's source and from the 1.4 text; the 1.3 document was not opened.
-2. **E57** rests on the open implementation, not on the paid ASTM standard. The meaning of invalid states 1 and 2, the dialect of `coordinateMetadata` and the pinhole v-sign need a test with a libe57.org sample.
-3. **LAZ** needs a library: the arithmetic coder is not described. The value for variable chunks is unverified.
-4. **PTX and PTS** have no maker specification. The point order inside PTX columns is unverified.
-5. **Binary excerpts**: the LAS example is constructed; no binary sample was downloaded, as the limits require. Before release, each binary reader must be run on the named samples.
-6. **Closed scan formats**: SDK licence texts of Autodesk, Z+F, RIEGL and Trimble were not found or not seen. Export menu names for LaserControl and RiSCAN PRO are unverified.
-7. **DJI**: angle signs, the exact NTRIP tag names, the values of AltitudeType and the GPS-or-UTC question in MRK need one real image and its MRK file. Autel's XMP is unknown.
+1. **LAS 1.3** was described from laspy's source, the 1.4 text and real 1.3 files; the 1.3 document could not be had. Point formats 5, 8 and 9 and version 1.5 were not met in a file.
+2. **E57** rests on the open implementation, not on the paid ASTM standard. Eight files were read, but none with spherical fields, row and column index, a rotated pose or image projections: test these before use (the libe57.org samples lead to a web page, not to the file).
+3. **LAZ** needs a library: the arithmetic coder is published by the maker but not laid out here.
+4. **PTX and PTS** have no maker specification. The point order of PTX rests on four neighbouring points of one file.
+5. **Samples are small** (limit 1 MB a file). Big project files with many scans or tiles were not tried.
+6. **Closed scan formats**: SDK licence texts of Autodesk, Z+F, RIEGL and Trimble were not found or not seen. Export menu names for LaserControl and RiSCAN PRO are unverified. The third-party readers (PclIO, trimble-tzf) were read about, not run, and nobody here checked their layouts on a file. The authors of trimble-tzf had also looked at the vendor's software: decide on that before using their findings in code.
+7. **DJI**: settled on real files: yaw sense, GPS time in the MRK, camera position in MRK and XMP. Open: the exact NTRIP tag names, a P1 image, sign of roll, senseFly and Parrot samples.
 8. **Pix4D `.cam` and Metashape XML** layouts are not given.
-9. **DNG, ECW, JPEG 2000** are short entries, as the unit allows for the last two; DNG was cut short because Adobe's page refused access.
+9. **DNG, ECW, JPEG 2000**: only metadata and georeference are laid out. The ECW header is an observation on two files of version 2.
 10. **Licences** of sample files are mostly those of the repository that holds them; the origin of single files was not traced.
