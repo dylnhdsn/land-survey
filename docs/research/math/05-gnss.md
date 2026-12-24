@@ -152,6 +152,7 @@ A covariance matrix is moved with the same matrix: $Q_{ENU}=\mathbf R_L Q_{XYZ}\
 | S6 | [BeiDou SIS ICD 2.0](https://gge.ext.unb.ca/Resources/beidou_icd_english_ver2.0.pdf), Dec 2013 (superseded for B1I by 3.0) | Public document |
 | S7 | [RTKLIB unit tests](https://github.com/tomojitakasu/RTKLIB/tree/master/test/utest) (t_atmos.c, t_lambda.c, t_ppp.c, t_coord.c), used for their printed test values only | BSD-2-Clause |
 | S8 | [P. J. de Jonge, A processing strategy for the application of the GPS in networks](https://repository.tudelft.nl/file/File_c0822748-c66b-4471-98d8-02606e4af1b9), TU Delft thesis, 1998 | Open repository, author's copyright |
+| S10 | IERS Conventions (2010), chapter 7, updated version of 1 Feb 2018 ([archived copy](https://web.archive.org/web/2020/https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf)). The registered edition is IERS Technical Note 36, G. Petit and B. Luzum (eds.), 2010 | Free to read; cite the IERS |
 | S9 | [Chang, Yang, Zhou, MLAMBDA](https://www.cs.mcgill.ca/~chang/pub/F2-3-Chang.pdf), 2005 | Author copy, publisher's copyright |
 
 ---
@@ -749,11 +750,104 @@ Largest step 2 term, the K1 wave, in the up direction: $\delta U=-0.012\sin2\phi
 
 **Permanent tide.** These formulas give "conventional tide-free" coordinates, the convention of ITRF and IGS. Do **not** take out the permanent part. The mean tide position differs by $[-0.1206+0.0001P_2]P_2$ m up and $[-0.0252+0.0001P_2]\sin2\phi$ m north [S2 eq. 5.86].
 
-**What is left out.** The out-of-phase terms and the other frequencies of step 2 give up to about 1 cm in the station position in total. See "Not confirmed".
+**The remaining parts of step 1** ([S10] eq. 8 to 11). $\Phi_j,\lambda_j$: geocentric latitude and longitude of the body in the Earth-fixed frame; $\delta_j=\lambda-\lambda_j$; $F_j=\frac{M_j}{M_E}\frac{R_E^4}{R_j^3}$; $\hat{\mathbf n},\hat{\mathbf e}$: north (perpendicular to $\hat{\mathbf r}$, geocentric) and east unit vectors. Sum each line over Sun and Moon.
 
-**When it may be dropped.** The difference between two ends grows with length: about 0.1 to 0.2 mm per km at worst (**derived** from the gradient of the formula: amplitude 0.4 m over about 3000 km). RTKLIB's manual asks for it above 500 km. For the best height it is wise above 50 km; it costs nothing to apply always.
+Transverse, latitude dependence, diurnal ($l^{(1)}$ = 0.0012) and semidiurnal ($l^{(1)}$ = 0.0024):
+$$\Delta\mathbf r=-l^{(1)}\sin\phi\,F_j\,3\sin\Phi_j\cos\Phi_j\,[\sin\phi\cos\delta_j\,\hat{\mathbf n}-\cos2\phi\sin\delta_j\,\hat{\mathbf e}]$$
+$$\Delta\mathbf r=-\tfrac12l^{(1)}\sin\phi\cos\phi\,F_j\,3\cos^2\Phi_j\,[\cos2\delta_j\,\hat{\mathbf n}+\sin\phi\sin2\delta_j\,\hat{\mathbf e}]$$
+Out of phase, diurnal ($h^I$ = −0.0025, $l^I$ = −0.0007):
+$$\Delta\mathbf r=-\tfrac34h^IF_j\sin2\Phi_j\sin2\phi\sin\delta_j\,\hat{\mathbf r}-\tfrac32l^IF_j\sin2\Phi_j\,[\cos2\phi\sin\delta_j\,\hat{\mathbf n}+\sin\phi\cos\delta_j\,\hat{\mathbf e}]$$
+Out of phase, semidiurnal ($h^I$ = −0.0022, $l^I$ = −0.0007):
+$$\Delta\mathbf r=-\tfrac34h^IF_j\cos^2\Phi_j\cos^2\phi\sin2\delta_j\,\hat{\mathbf r}+\tfrac34l^IF_j\cos^2\Phi_j\,[\sin2\phi\sin2\delta_j\,\hat{\mathbf n}-2\cos\phi\cos2\delta_j\,\hat{\mathbf e}]$$
 
-**Example (published result, [S7] t_ppp.c, tolerance 1 mm).** TSKB, $\mathbf r$ = (−3 957 198.431, 3 310 198.621, 3 737 713.474) m, 2010-06-07 01:02:03 UTC. With the Sun and Moon of D.2: $R_\odot$ = 1.518 185E11 m, $k_\odot$ = 0.908 530; $R_M$ = 3.971 248E8 m, $k_M$ = 0.662 325.
+**Step 2** ([S10] eq. 12, 13): corrections for the frequency dependence. $T$ in Julian centuries of TT from J2000.0, $t_h$ = hours of UT; angles in degrees:
+- $s=218.31664563+481267.88194T-0.0014663889T^2+1.85139\times10^{-6}T^3$
+- $\tau=15t_h+280.4606184+36000.7700536T+0.00038793T^2-2.58\times10^{-8}T^3-s$, formed with this $s$; **after** that add the precession to $s$: $s\leftarrow s+1.396971278T+0.000308889T^2+2.1\times10^{-8}T^3$
+- $h=280.46645+36000.7697489T+0.00030322222T^2$
+- $p=83.35324312+4069.01363525T-0.01032172222T^2-1.24991\times10^{-5}T^3$
+- $N'=234.95544499+1934.13626197T-0.00207561111T^2-2.13944\times10^{-6}T^3$
+- $p_s=282.93734098+1.71945766667T+0.00045688889T^2$
+
+The $T^4$ terms of the program are below $10^{-7}$ degree in this century.
+
+Diurnal: $\theta=\tau+k_1s+k_2h+k_3p+k_4N'+k_5p_s$, and with $\theta'=\theta+\lambda$:
+$$\Delta\mathbf r=(R^{ip}\sin\theta'+R^{op}\cos\theta')\sin2\phi\,\hat{\mathbf r}+(T^{ip}\cos\theta'-T^{op}\sin\theta')\sin\phi\,\hat{\mathbf e}+(T^{ip}\sin\theta'+T^{op}\cos\theta')\cos2\phi\,\hat{\mathbf n}$$
+Amplitudes in mm. The convention chapter prints the 11 terms with 0.05 mm and more; the IERS program uses all of these:
+
+| $k_1$ | $k_2$ | $k_3$ | $k_4$ | $k_5$ | $R^{ip}$ | $R^{op}$ | $T^{ip}$ | $T^{op}$ |
+|---|---|---|---|---|---|---|---|---|
+| −3 | 0 | 2 | 0 | 0 | −0.01 | 0 | 0 | 0 |
+| −3 | 2 | 0 | 0 | 0 | −0.01 | 0 | 0 | 0 |
+| −2 | 0 | 1 | −1 | 0 | −0.02 | 0 | 0 | 0 |
+| −2 | 0 | 1 | 0 | 0 | −0.08 | 0 | −0.01 | 0.01 |
+| −2 | 2 | −1 | 0 | 0 | −0.02 | 0 | 0 | 0 |
+| −1 | 0 | 0 | −1 | 0 | −0.10 | 0 | 0 | 0 |
+| −1 | 0 | 0 | 0 | 0 | −0.51 | 0 | −0.02 | 0.03 |
+| −1 | 2 | 0 | 0 | 0 | 0.01 | 0 | 0 | 0 |
+| 0 | −2 | 1 | 0 | 0 | 0.01 | 0 | 0 | 0 |
+| 0 | 0 | −1 | 0 | 0 | 0.02 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 0 | 0 | 0.06 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 | 0.01 | 0 | 0 | 0 |
+| 0 | 2 | −1 | 0 | 0 | 0.01 | 0 | 0 | 0 |
+| 1 | −3 | 0 | 0 | 1 | −0.06 | 0 | 0 | 0 |
+| 1 | −2 | 0 | −1 | 0 | 0.01 | 0 | 0 | 0 |
+| 1 | −2 | 0 | 0 | 0 | −1.23 | −0.07 | 0.06 | 0.01 |
+| 1 | −1 | 0 | 0 | −1 | 0.02 | 0 | 0 | 0 |
+| 1 | −1 | 0 | 0 | 1 | 0.04 | 0 | 0 | 0 |
+| 1 | 0 | 0 | −1 | 0 | −0.22 | 0.01 | 0.01 | 0 |
+| 1 | 0 | 0 | 0 | 0 | 12.00 | −0.80 | −0.67 | −0.03 |
+| 1 | 0 | 0 | 1 | 0 | 1.73 | −0.12 | −0.10 | 0 |
+| 1 | 0 | 0 | 2 | 0 | −0.04 | 0 | 0 | 0 |
+| 1 | 1 | 0 | 0 | −1 | −0.50 | −0.01 | 0.03 | 0 |
+| 1 | 1 | 0 | 0 | 1 | 0.01 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | −1 | −0.01 | 0 | 0 | 0 |
+| 1 | 2 | −2 | 0 | 0 | −0.01 | 0 | 0 | 0 |
+| 1 | 2 | 0 | 0 | 0 | −0.11 | 0.01 | 0.01 | 0 |
+| 2 | −2 | 1 | 0 | 0 | −0.01 | 0 | 0 | 0 |
+| 2 | 0 | −1 | 0 | 0 | −0.02 | 0 | 0 | 0 |
+
+(O1 is the row −1 0 0 0 0, P1 is 1 −2 0 0 0, K1 is 1 0 0 0 0. For K1 the chapter prints $R^{op}$ = −0.78, the program uses −0.80: a difference of 0.02 mm. The third-diurnal rows of the program have zero amplitude and are left out.)
+
+Long period: $\theta=k_1s+k_2h+k_3p+k_4N'+k_5p_s$, $P_2=(3\sin^2\phi-1)/2$:
+$$\Delta\mathbf r=(R^{ip}\cos\theta+R^{op}\sin\theta)P_2\,\hat{\mathbf r}+(T^{ip}\cos\theta+T^{op}\sin\theta)\sin2\phi\,\hat{\mathbf n}$$
+
+| Wave | $k_1$ | $k_2$ | $k_3$ | $k_4$ | $k_5$ | $R^{ip}$ | $R^{op}$ | $T^{ip}$ | $T^{op}$ |
+|---|---|---|---|---|---|---|---|---|---|
+| 18.6 years | 0 | 0 | 0 | 1 | 0 | 0.47 | 0.16 | 0.23 | 0.07 |
+| Ssa | 0 | 2 | 0 | 0 | 0 | −0.20 | −0.11 | −0.12 | −0.05 |
+| Mm | 1 | 0 | −1 | 0 | 0 | −0.11 | −0.09 | −0.08 | −0.04 |
+| Mf | 2 | 0 | 0 | 0 | 0 | −0.13 | −0.15 | −0.11 | −0.07 |
+| Mf side | 2 | 0 | 0 | 1 | 0 | −0.05 | −0.06 | −0.05 | −0.03 |
+
+With this full step 2, leave out the single K1 term given above: it is the short form of the same correction (its argument is $\theta_g$, and $\tau+s=\theta_g$ up to 180° in the usual definition of $\tau$; the sign is fixed by the published test below).
+
+**A printing difference.** For the permanent tide [S10] eq. 14b has $[-0.0252-0.0001P_2]\sin2\phi$ in the north component; the ESA book prints $+0.0001P_2$. The Conventions are the primary source. The effect is below 0.1 mm.
+
+**How large the difference between two ends is.** We evaluated the full model every 2 h over 28 days in March 2025 at latitudes 0°, 30°, 45° and 60°, for lines to the north and to the east (**derived**, vector length):
+
+| Length | 10 km | 50 km | 100 km | 500 km |
+|---|---|---|---|---|
+| Largest | 0.73 mm | 3.7 mm | 7.3 mm | 37 mm |
+| RMS | 0.29 mm | 1.5 mm | 2.9 mm | 15 mm |
+
+A paper on kinematic and static GPS in Denmark reports more than 5 mm for lines under 80 km and asks for the correction even in small networks ([Xu and Knudsen, DTU Orbit](https://orbit.dtu.dk/en/publications/earth-tide-effects-on-kinematicstatic-gps-positioning-in-denmark-/), abstract seen in a search result; the page refused our request). This agrees with the table: 5.9 mm at 80 km. RTKLIB's manual asks for the tide only above 500 km. **For survey work this limit is wrong**: always apply the tide. If it must be left out, do so only below about 10 km. In a 24 h session most of it averages out; in a rapid static session it does not.
+
+**Example 1 (published, IERS program DEHANTTIDEINEL, test case 1).** $\mathbf r$ = (4 075 578.385, 931 852.890, 4 801 570.154) m; Sun (137 859 926 952.015, 54 228 127 881.4350, 23 509 422 341.6960) m; Moon (−179 996 231.920 342, −312 468 450.131 567, −169 288 918.592 160) m; 2009-04-13 0 h UT (TT − UTC = 66.184 s); mass ratios 332 946.0482 and 0.012 300 037 1. (The Sun and Moon of this test are not at their real Earth-fixed places for that hour: it tests the arithmetic only.) Angles: $T$ = 0.092 799 473 402; $\tau$ = 141.590 482°, $s$ = 239.852 283°, $h$ = 21.318 927°, $p$ = 100.955 477°, $N'$ = 54.442 254°, $p_s$ = 283.096 910°.
+
+| Part (mm) | X | Y | Z |
+|---|---|---|---|
+| Degree 2 | 72.1328 | 61.6745 | 49.4081 |
+| Degree 3 | 0.1333 | −0.0978 | 0.1770 |
+| Out of phase, diurnal | −0.2836 | 0.1125 | −0.2471 |
+| Out of phase, semidiurnal | −0.2801 | 0.0294 | −0.0605 |
+| $l^{(1)}$ diurnal | 0.1565 | 0.0720 | −0.1468 |
+| $l^{(1)}$ semidiurnal | 0.0802 | 0.4461 | −0.1547 |
+| Step 2 diurnal | 5.1278 | 0.8182 | 6.0479 |
+| Step 2 long period | −0.0626 | −0.0143 | 0.1418 |
+
+**Published result:** (0.077 004 203 571 081 26, 0.063 040 563 218 249 68, 0.055 165 681 525 972 47) m. Our evaluation of the formulas above agrees to better than $10^{-11}$ mm, and so do test cases 2 and 3 of the program: 2012-07-13 0 h, result (−0.020 368 314 795 920 76, 0.056 582 547 762 259 72, −0.075 976 796 768 717 42) m, and 2015-07-15 0 h, result (0.005 095 708 691 723 64, 0.082 866 302 598 352 87, −0.063 663 492 540 418 96) m; their inputs are in the head of the program. With only the 11 printed terms of the chapter's table the largest error is 0.04 mm.
+
+**Example 2 (published result, [S7] t_ppp.c, tolerance 1 mm), with the short model (step 1 in phase and K1 only).** TSKB, $\mathbf r$ = (−3 957 198.431, 3 310 198.621, 3 737 713.474) m, 2010-06-07 01:02:03 UTC. With the Sun and Moon of D.2: $R_\odot$ = 1.518 185E11 m, $k_\odot$ = 0.908 530; $R_M$ = 3.971 248E8 m, $k_M$ = 0.662 325.
 
 | Part | X | Y | Z (m) |
 |---|---|---|---|
@@ -763,9 +857,9 @@ Largest step 2 term, the K1 wave, in the up direction: $\delta U=-0.012\sin2\phi
 | Our sum | −0.052 301 | 0.075 154 | 0.035 899 |
 | Published | −0.052 94 | 0.075 607 | 0.036 44 |
 
-The largest difference is 0.64 mm.
+The largest difference is 0.64 mm. The **full** model gives (−0.051 799, 0.074 415, 0.035 187) m, which is 2.06 mm away from the printed values, all of it in the up direction. The size is that of the other diurnal terms of step 2, so the printed values were evidently made with the short model. The file does not name their origin. The IERS test cases decide: the full model is right.
 
-**Sources.** [S2] §5.7.1. The IERS Conventions (2010), TN 36, Chapter 7 (iers-conventions.obspm.fr) could not be opened on the read date. Second witness: IERS DEHANTTIDEINEL, RTKLIB.
+**Sources.** [S10] §7.1.1 (IERS Conventions, chapter 7, updated text of 1 Feb 2018), read in the copy of the [Internet Archive](https://web.archive.org/web/2020/https://iers-conventions.obspm.fr/content/chapter7/icc7.pdf), because the IERS address did not resolve. Test values and the full term list: header and data of the IERS program [DEHANTTIDEINEL](https://github.com/rtklibexplorer/RTKLIB/tree/main/lib/iers/src) (IERS Conventions software licence: free use, changed copies must be renamed). [S2] §5.7.1. Second witness: this IERS program; RTKLIB for the short model.
 
 ## D.2 Positions of the Sun and the Moon
 
@@ -783,18 +877,37 @@ To ECEF: $\mathbf R_3(\theta_g)$ with $\theta_g=280.46061837+360.98564736629\,(J
 
 **Example (published reference, [S7]).** 2010-12-31 08:09:10 UTC, DE405: Sun (70 842 740 307.08, 115 293 403 265.15, −57 704 700 666.97) m, Moon (350 588 081.15, 29 854 134.64, −136 870 369.17) m. The series above agrees to 7 parts in 10⁵ for the Sun and 1.1 parts in 10³ for the Moon.
 
-**Status.** The only witness for the series is library code (BSD-2-Clause): see "Not confirmed".
+This first series is witnessed by library code only (BSD-2-Clause).
+
+**Published formulas, to be preferred.**
+
+*Sun* (US Naval Observatory, [approximate solar coordinates](https://aa.usno.navy.mil/faq/sun_approx), about 1′ within two centuries of 2000; US government). $D$ = JD − 2451545.0, degrees:
+$$g=357.529+0.98560028D,\quad q=280.459+0.98564736D,\quad L=q+1.915\sin g+0.020\sin2g$$
+$$R=1.00014-0.01671\cos g-0.00014\cos2g\ \text{au},\quad\varepsilon=23.439-0.00000036D$$
+$\mathbf r_\odot=R(\cos L,\cos\varepsilon\sin L,\sin\varepsilon\sin L)$, 1 au = 149 597 870 700 m.
+
+*Moon* (Montenbruck and Gill, *Satellite Orbits*, Springer 2000, low-precision model of chapter 3; the coefficients were read in the source of [Orekit](https://github.com/CS-SI/Orekit), Apache-2.0, which cites the book; the book itself was not read). $T$ in centuries, degrees; ″ = arc seconds:
+- $L_0=218.31617+481267.88088T$ (equinox of date; for J2000.0 subtract $1.3972T$); $l=134.96292+477198.86753T$; $l'=357.52543+35999.04944T$; $F=93.27283+483202.01873T$; $D=297.85027+445267.11135T$
+- $\Delta\lambda''=22640\sin l+769\sin2l-4586\sin(l-2D)+2370\sin2D-668\sin l'-412\sin2F-212\sin(2l-2D)-206\sin(l+l'-2D)+192\sin(l+2D)-165\sin(l'-2D)+148\sin(l-l')-125\sin D-110\sin(l+l')-55\sin(2F-2D)$; $\ \lambda_M=L_0+\Delta\lambda$
+- $\beta_M''=18520\sin(F+\Delta\lambda+412''\sin2F+541''\sin l')-526\sin(F-2D)+44\sin(l+F-2D)-31\sin(-l+F-2D)-25\sin(-2l+F)-23\sin(l'+F-2D)+21\sin(-l+F)+11\sin(-l'+F-2D)$
+- $R_M/\text{km}=385000-20905\cos l-3699\cos(2D-l)-2956\cos2D-570\cos2l+246\cos(2l-2D)-205\cos(l'-2D)-171\cos(l+2D)-152\cos(l+l'-2D)$
+
+Orekit's code prints 297.85207 for the constant of $D$. The mean elongation at J2000.0 is 297.8502° ([S10]-type arguments, and the first series above: 297.85020), so 297.85027 is right and the digits in the code are swapped; the effect is 0.0018°. To ECEF as above.
+
+**Example (published reference, [S7]).** Same instant, 2010-12-31 08:09:10 UTC: $T$ = 0.109 975 098; $L$ = 279.528 811°, $R$ = 0.983 321 696 au; $\lambda_M$ = 230.231 147°, $\beta_M$ = −3.581 075°, $R_M$ = 377 514 553 m; $\theta_g$ = 221.939 755°. ECEF Sun (70 845 633.9, 115 284 564, −57 702 760.6) km, Moon (350 601.288, 29 584.217, −136 823.789) km. Against DE405: 6 parts in 10⁵ (Sun), 7 parts in 10⁴ (Moon). The tide changes by less than 0.2 mm.
 
 ## D.3 Pole tide and ocean loading, in outline
 
 **Pole tide** ([S2] eq. 5.89), pole coordinates $x_p,y_p$ in arcsec **relative to the mean pole**, with $m_1=x_p-\bar x_p$ and $m_2=-(y_p-\bar y_p)$. In mm, geocentric latitude:
 $$\delta U=-32\sin2\phi\,(m_1\cos\lambda+m_2\sin\lambda),\quad\delta E=-9\sin\phi\,(-m_1\sin\lambda+m_2\cos\lambda)$$
 $$\delta N=-9\cos2\phi\,(m_1\cos\lambda+m_2\sin\lambda)$$
-[S2] prints these signs for latitude. The IERS text uses colatitude, where the sign of the horizontal terms differs with the axis direction (south, east). Below 25 mm; it cancels in baselines under 1000 km.
+These signs are confirmed by [S10] eq. 26, which uses the colatitude $\theta$ and the directions south and east: $S_r=-33\sin2\theta(m_1\cos\lambda+m_2\sin\lambda)$, $S_\theta=-9\cos2\theta(m_1\cos\lambda+m_2\sin\lambda)$, $S_\lambda=9\cos\theta(m_1\sin\lambda-m_2\cos\lambda)$. The current radial factor is **−33**, not −32 (Love number $h_2$ = 0.6207, chapter version of 2018). The reference pole is now the *secular pole*, in milliarcseconds, $t$ in years:
+$$x_s=55.0+1.677(t-2000),\qquad y_s=320.5+3.460(t-2000)$$
+which replaces the older mean pole ($m_1=x_p-x_s$, $m_2=-(y_p-y_s)$). Below 25 mm; it cancels in baselines under 1000 km.
 
-**Example (derived).** $\phi$ = 45°, $\lambda$ = 0°, $m_1$ = 0.1″, $m_2$ = 0: $\delta U$ = −3.2 mm, $\delta E$ = 0, $\delta N$ = 0.
+**Example (derived).** $\phi$ = 45°, $\lambda$ = 0°, $m_1$ = 0.1″, $m_2$ = 0: $\delta U$ = −3.3 mm (−3.2 mm with the older factor), $\delta E$ = 0, $\delta N$ = 0.
 
-**Ocean loading** ([S2] eq. 5.87): $\Delta c=\sum_{j=1}^{11}f_jA_{cj}\cos(\omega_jt+\chi_j+u_j-\Phi_{cj})$ for $c$ = up, west, south, waves M2, S2, N2, K2, K1, O1, P1, Q1, Mf, Mm, Ssa. A BLQ block has 6 lines of 11 values: amplitudes up, west, south (m), then phases in the same order (degrees, lag positive). Coefficients come from the [free ocean tide loading provider, Chalmers](http://holt.oso.chalmers.se/loading/). Up to 5 cm near some coasts. Within 100 km the difference is mostly below 5 mm, but near a coast it should be applied.
+**Ocean loading** ([S2] eq. 5.87): $\Delta c=\sum_{j=1}^{11}f_jA_{cj}\cos(\omega_jt+\chi_j+u_j-\Phi_{cj})$ for $c$ = up, west, south, waves M2, S2, N2, K2, K1, O1, P1, Q1, Mf, Mm, Ssa. A BLQ block has 6 lines of 11 values: amplitudes up, west, south (m), then phases in the same order (degrees, lag positive). Coefficients come from the [free ocean tide loading provider, Chalmers](http://holt.oso.chalmers.se/loading/). [S10] warns that the 11 waves alone, without nodal corrections and minor waves, may leave errors of several mm, up to 5 mm RMS at high latitudes; the IERS routine HARDISP interpolates 342 waves. Up to 10 cm in extreme places ([S10]). Within 100 km the difference is mostly below 5 mm, but near a coast it should be applied.
 
 ## D.4 Receiver antenna: phase centre, variation, height
 
@@ -1291,7 +1404,7 @@ $$\hat L=\underbrace{|\mathbf R_3(\omega_e\tau)\mathbf r^s-\mathbf r_r|}_{1,2}-\
 | 6 | Receiver antenna | D.4 | 50 to 160 mm, plus 20 mm | centimetres in height for mixed types | only for equal types, equal orientation, short lines |
 | 7 | Satellite antenna | B.7 | 1 to 3 m (precise orbits) | 0.1 mm/km | with broadcast orbits: must be left out |
 | 8 | Wind-up | B.8 | to 1 cycle | under 1 mm below 100 km | yes, below some hundred km |
-| 9 | Solid tide | D.1 | to 0.4 m | about 0.1 to 0.2 mm/km | below 500 km according to [S3]; we apply it always |
+| 9 | Solid tide | D.1 | to 0.4 m | up to 0.07 mm/km, 7 mm at 100 km | not above 10 km. [S3] says below 500 km, which is too generous: see D.1 |
 | 10 | Ocean loading | D.3 | to 5 cm | under 5 mm below 100 km | inland |
 | 11 | Pole tide, Shapiro | D.3, B.6 | 25 mm; 20 mm | below 0.1 mm at 100 km | yes |
 | – | Orbit error | B.1, B.5 | 1 m broadcast; 25 mm IGS | 0.05 mm/km; 0.001 mm/km | precise orbits over 100 km [S3] |
