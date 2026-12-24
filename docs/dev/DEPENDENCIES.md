@@ -6,9 +6,11 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 
 | Crate | Version | Licence | Used by | Why |
 |---|---|---|---|---|
+| `bzip2-rs` | 0.1.2 | MIT or Apache 2.0 | tests of `formats` only | unpacks one sample file; the readers refuse bzip2 |
 | `faer` | 0.24.4 | MIT, see below | math crates; so far a test of `adjust` | linear algebra, dense and sparse |
+| `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats` | gzip, in which GNSS files are exchanged. Only the feature `rust_backend`: everything is Rust, no zlib in C |
 | `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
-| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit |
+| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, tests of `formats` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit |
 
 `core` has none.
 
@@ -47,4 +49,6 @@ What this asks of a product:
 
 ## The whole tree
 
-The lock file is counted with `grep -c '^name' Cargo.lock`: 85 entries, 11 of them our own, so 74 from others. 60 of them are used on Windows; the rest are for other systems. All 60 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. The program itself, without faer, uses 5.
+The lock file is counted with `grep -c '^name' Cargo.lock`: 92 entries, 11 of them our own, so 81 from others. 67 of them are used on Windows; the rest are for other systems. All 67 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. The program itself, without faer, uses 10.
+
+`flate2` brings `crc32fast` (MIT or Apache 2.0), `miniz_oxide` (MIT, Zlib or Apache 2.0), `adler2` (0BSD, MIT or Apache 2.0) and `simd-adler32` (MIT). `bzip2-rs` brings `crc32fast` and `tinyvec` (Zlib, Apache 2.0 or MIT), for tests only.
