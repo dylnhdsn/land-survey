@@ -160,9 +160,10 @@ fn corner(before: &Strip, after: &Strip, limit: f64, finish: LongMitre) -> Resul
     } else {
         u2.times(w1).plus(u1.times(-w2)).times(1.0 / bend.sin())
     };
-    let is_long = !(mitre.length() <= limit * widest);
+    let is_long = mitre.length().is_nan() || mitre.length() > limit * widest;
     // The parallel lies outside the corner when it is on the other side than the bend.
-    let is_outer = bend.radians() * (w1 + w2) <= 0.0;
+    // Where the line doubles back the sense of the bend is only rounding, and there is no inside.
+    let is_outer = bend.radians() * (w1 + w2) <= 0.0 || half_cosine < 1e-9;
     if widest == 0.0 {
         Ok(Corner::Mitre(vertex))
     } else if is_long && (is_outer || (!same_width && bend.sin().abs() < 0.1)) {
@@ -191,7 +192,8 @@ fn finish(strips: &[Strip], corners: Vec<Corner>, vanished: Vec<usize>) -> Resul
             (Corner::Open(end, start, round), [before, after]) => {
                 let bend = before.line.azimuth.deflection_to(after.line.azimuth);
                 line.vertices.extend([end, start]);
-                line.sides.push(match Turn::of(bend.radians()) {
+                // Outside a corner the arc turns away from the side of the offset.
+                line.sides.push(match Turn::of(-before.width) {
                     Some(turn) if round => Shape::Arc { turn, central_angle: bend.abs() },
                     _ => Shape::Straight,
                 });

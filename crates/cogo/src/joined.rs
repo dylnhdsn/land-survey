@@ -3,7 +3,7 @@
 //! Reference: `docs/research/math/04-cogo.md` B.7 and B.8.
 
 use crate::ROUNDING_M;
-use crate::curve::{Curve, Reach, has_tangents};
+use crate::curve::{Curve, Reach};
 use crate::elements::{CurveElements, Known, solve};
 use crate::error::{Error, Result, finite, positive};
 use crate::plane::{Direction, Point, Turn, Vector};
@@ -35,10 +35,11 @@ pub fn between_two_lines(
     known: Known,
 ) -> Result<Curve> {
     let (turn, angle) = turn_between(first, second)?;
-    let elements = solve(Known::CentralAngle(angle), known)?.unique("only")?;
-    if !has_tangents(&elements) {
+    // Rounding can leave opposite directions a hair below 180°, with a tangent of 10¹⁶ radii.
+    if (Angle::HALF_CIRCLE - angle).radians() < 1e-9 {
         return Err(Error::NoCurve { reason: "the lines are parallel and do not meet" });
     }
+    let elements = solve(Known::CentralAngle(angle), known)?.unique("only")?;
     let tangent = elements.tangent_m().unwrap_or_default();
     Curve::from_tangent(crate::plane::forward(intersection, first, -tangent), first, turn, elements)
 }
@@ -197,9 +198,7 @@ pub fn compound(
     };
     let angle_1 = match by {
         CompoundBy::FirstAngle(angle) => angle,
-        CompoundBy::StartTangent(t) => {
-            whole - from_cosine(finite("tangent", t)? * sine - r2 + r1 * cosine)?
-        }
+        CompoundBy::StartTangent(t) => whole - from_cosine(finite("tangent", t)? * sine - r2 + r1 * cosine)?,
         CompoundBy::EndTangent(t) => from_cosine(r1 - r2 * cosine - finite("tangent", t)? * sine)?,
     };
     let angle_2 = whole - angle_1;

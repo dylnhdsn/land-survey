@@ -104,11 +104,7 @@ fn slice(figure: &Figure, axes: &Axes, x: f64) -> Slice {
                     let share = (x - a.1) / (b.1 - a.1);
                     let t = a.0 + share * (b.0 - a.0);
                     let at = (t, x);
-                    left += if a_left {
-                        below(a, at) + x * (b.0 - t)
-                    } else {
-                        x * (t - a.0) + below(at, b)
-                    };
+                    left += if a_left { below(a, at) + x * (b.0 - t) } else { x * (t - a.0) + below(at, b) };
                     entries.push(Entry { t, side, along: share * segment.length_m() });
                 }
             }
@@ -262,21 +258,12 @@ pub fn cut_with_azimuth(figure: &Figure, azimuth: Direction, side: Turn, area_m2
 /// # Errors
 /// `area-out-of-reach` with the least and the greatest area that lines through the point can cut
 /// off, `out-of-range`, `not-finite`.
-pub fn cut_through_point(
-    figure: &Figure,
-    point: Point,
-    side: Turn,
-    area_m2: f64,
-) -> Result<Solutions<Cut>> {
+pub fn cut_through_point(figure: &Figure, point: Point, side: Turn, area_m2: f64) -> Result<Solutions<Cut>> {
     let target = left_target(figure, side, area_m2)?;
     point.checked()?;
     let whole = figure.area_m2();
     let at = |azimuth: f64| {
-        slice(
-            figure,
-            &Axes::new(point, Direction::from_north_clockwise(Angle::from_radians(azimuth))),
-            0.0,
-        )
+        slice(figure, &Axes::new(point, Direction::from_north_clockwise(Angle::from_radians(azimuth))), 0.0)
     };
     let excess = |azimuth: f64| at(azimuth).left - target;
 
@@ -390,11 +377,7 @@ pub fn strip_depth_m(base_m: f64, lean: f64, area_m2: f64) -> Result<f64> {
 ///
 /// # Errors
 /// `cut-in-pieces` when the line crosses the figure in several pieces or not at all.
-pub fn divide(
-    figure: &Figure,
-    line: &intersect::Line,
-    source: &Arc<Provenance>,
-) -> Result<(Figure, Figure)> {
+pub fn divide(figure: &Figure, line: &intersect::Line, source: &Arc<Provenance>) -> Result<(Figure, Figure)> {
     let axes = Axes::new(line.through, line.azimuth);
     let slice = slice(figure, &axes, 0.0);
     let pieces: Vec<_> = slice.pieces().collect();
@@ -427,9 +410,7 @@ fn chain(figure: &Figure, from: Entry, to: Entry, source: &Arc<Provenance>) -> R
         };
         near.unwrap_or_else(|| {
             let place = match figure.elements().get(entry.side) {
-                Some(Element::Segment(s)) => {
-                    s.from.moved(s.from.to(s.to).times(entry.along / s.length_m()))
-                }
+                Some(Element::Segment(s)) => s.from.moved(s.from.to(s.to).times(entry.along / s.length_m())),
                 Some(Element::Curve(curve)) => curve.at(entry.along),
                 _ => figure.origin(),
             };
@@ -458,9 +439,6 @@ fn chain(figure: &Figure, from: Entry, to: Entry, source: &Arc<Provenance>) -> R
         }
         corners.push((point(Entry { t: 0.0, side, along: start }), part));
     }
-    corners.push((
-        point(to),
-        Side { shape: Shape::Straight, record: None, source: Arc::clone(source) },
-    ));
+    corners.push((point(to), Side { shape: Shape::Straight, record: None, source: Arc::clone(source) }));
     Ok(corners)
 }

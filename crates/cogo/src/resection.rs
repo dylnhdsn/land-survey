@@ -74,6 +74,10 @@ pub fn resection(sightings: &[Sighting; 3]) -> Result<Resection> {
     let (dx1, dy1) = (s23 * x12 - s12 * x23, s23 * y12 - s12 * y23);
     let (dx2, dy2) = (s31 * x23 - s23 * x31, s31 * y23 - s23 * y31);
     let determinant = dx1 * dy2 - dy1 * dx2;
+    // On the danger circle this is zero but for rounding, and the station would be any point.
+    if determinant.abs() <= 1e-13 * size * size {
+        return Err(Error::DangerCircle);
+    }
     let factor = k * s23 / determinant;
     let station = p2.target.moved(Vector::new(-factor * dx1, factor * dy1));
     if !(station.east_m.is_finite() && station.north_m.is_finite()) {

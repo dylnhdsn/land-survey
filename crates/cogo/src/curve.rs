@@ -6,12 +6,12 @@
 //! reference document writes them. Both are the same geometry; without the centre, very flat curves
 //! keep their digits.
 
+use crate::ROUNDING_M;
 use crate::elements::{CurveElements, Known, solve};
 use crate::error::{Error, Result};
 use crate::plane::{Direction, Point, Turn, Vector};
-use crate::{ROUNDING_M, elements};
 use landsurvey_core::Angle;
-use std::f64::consts::{FRAC_PI_2, TAU};
+use std::f64::consts::TAU;
 
 /// A circular curve: start point (PC), direction of the tangent there, sense, radius and central
 /// angle. It runs from start to end.
@@ -430,9 +430,4 @@ pub fn curve_end_sigma(chord: Angle, central_angle: Angle) -> Angle {
 /// As [`Curve::locate`].
 pub fn radial_foot(curve: &Curve, through: Point) -> Result<Point> {
     curve.locate(through).map(|position| position.foot)
-}
-
-/// Whether a central angle leaves room for tangents that meet.
-pub(crate) fn has_tangents(elements: &elements::CurveElements) -> bool {
-    elements.central_angle().radians() / 2.0 < FRAC_PI_2
 }

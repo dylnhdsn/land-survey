@@ -120,7 +120,8 @@ fn lines_near_parallel() {
 
 #[test]
 fn a_crossing_behind_the_instrument_is_negative() {
-    let crossing = intersect(&line(p(0.0, 0.0), 0.0), &line(p(10.0, -5.0), 90.0), 1e-6).unwrap().only().unwrap();
+    let crossing =
+        intersect(&line(p(0.0, 0.0), 0.0), &line(p(10.0, -5.0), 90.0), 1e-6).unwrap().only().unwrap();
     near(crossing.first.along_m().unwrap(), -5.0, 1e-12);
     near(crossing.second.along_m().unwrap(), -10.0, 1e-12);
 }
@@ -166,7 +167,11 @@ fn two_circles_in_every_position() {
     let with = |east: f64, radius: f64| intersect(&a, &circle(p(east, 0.0), radius), 1e-6);
     let both = with(60.0, 50.0).unwrap();
     // Looking east, the right side is south.
-    near_point(both.clone().on_side(Turn::Right, p(0.0, 0.0), p(60.0, 0.0)).unwrap().point, p(30.0, -40.0), 1e-10);
+    near_point(
+        both.clone().on_side(Turn::Right, p(0.0, 0.0), p(60.0, 0.0)).unwrap().point,
+        p(30.0, -40.0),
+        1e-10,
+    );
     near_point(both.on_side(Turn::Left, p(0.0, 0.0), p(60.0, 0.0)).unwrap().point, p(30.0, 40.0), 1e-10);
     near_point(with(80.0, 30.0).unwrap().only().unwrap().point, p(50.0, 0.0), 1e-9);
     near_point(with(20.0, 30.0).unwrap().only().unwrap().point, p(50.0, 0.0), 1e-9);
@@ -244,7 +249,10 @@ fn all_pairs_of_elements_return_the_curve() {
                 let best = found
                     .all()
                     .iter()
-                    .map(|c| (c.radius_m() / 1100.0 - 1.0).abs() + (c.central_angle().degrees() / degrees - 1.0).abs())
+                    .map(|c| {
+                        (c.radius_m() / 1100.0 - 1.0).abs()
+                            + (c.central_angle().degrees() / degrees - 1.0).abs()
+                    })
                     .fold(f64::INFINITY, f64::min);
                 // L with C at 2°: 1 − C/L is 5e-5, so four digits are lost, and C is itself rounded.
                 assert!(best < 1e-10, "{a:?} {b:?} at {degrees}°: {best}");
@@ -288,7 +296,8 @@ fn pairs_with_two_solutions_and_with_none() {
     // The bounds of B.4 for M/L and M/T.
     assert_eq!(count(Length(1.0), MiddleOrdinate(0.31)), Ok(1));
     assert_eq!(count(Length(1.0), MiddleOrdinate(0.32)), Ok(2));
-    assert_eq!(count(Length(1.0), MiddleOrdinate(0.362_306)), Ok(2));
+    // The document prints the greatest M/L, 0.36230568, rounded up (FINDINGS.md, 3).
+    assert_eq!(count(Length(1.0), MiddleOrdinate(0.362_305)), Ok(2));
     assert_eq!(count(Tangent(1.0), MiddleOrdinate(0.300_283)), Ok(2));
     for (a, b) in [
         (Length(1.0), MiddleOrdinate(0.362_307)),
@@ -346,7 +355,11 @@ fn directions_and_ends_of_a_curve() {
             same_direction(inverse(a.centre(), a.end()).unwrap().azimuth, a.end_radial(), 1e-11);
             same_direction(inverse(a.start(), a.end()).unwrap().azimuth, a.chord_direction(), 1e-9);
             if let Some(corner) = a.tangent_intersection().filter(|_| angle > 1.0 && angle < 170.0) {
-                near_point(forward(corner, a.end_tangent(), a.elements().tangent_m().unwrap()), a.end(), 1e-8);
+                near_point(
+                    forward(corner, a.end_tangent(), a.elements().tangent_m().unwrap()),
+                    a.end(),
+                    1e-8,
+                );
             }
             // The same curve by its other descriptions.
             let size = if angle > 180.0 { ArcSize::Major } else { ArcSize::Minor };
@@ -442,7 +455,8 @@ fn line_and_curve_and_tangent_points() {
     let a = curve(p(1000.0, 1000.0), 40.0, Turn::Right, 1100.0, 16.5);
     // Two curves that cross.
     let b = curve(p(1000.0, 1100.0), 90.0, Turn::Left, 800.0, 40.0);
-    let common = intersect(&Element::Curve(a), &Element::Curve(b), 1e-6).unwrap().within().unwrap().only().unwrap();
+    let common =
+        intersect(&Element::Curve(a), &Element::Curve(b), 1e-6).unwrap().within().unwrap().only().unwrap();
     near(common.point.distance_m(a.centre()), 1100.0, 1e-9);
     near(common.point.distance_m(b.centre()), 800.0, 1e-9);
     // Points where lines from outside touch: right angle at the circle, right one first.
@@ -577,6 +591,13 @@ fn sharp_corners_and_doubling_back() {
     near(arc.elements().radius_m(), 5.0, 1e-10);
     near_point(arc.centre(), p(100.0, 0.0), 1e-9);
     let back = [p(0.0, 0.0), p(100.0, 0.0), p(0.0, 0.0)];
+    for width in [5.0, -5.0] {
+        // Around the end, away from the side of the offset, through the point 5 m ahead.
+        let cap = offset_polyline(&back, &[width], 4.0, LongMitre::Round).unwrap();
+        let Shape::Arc { turn, central_angle } = cap.sides[1] else { panic!("no arc") };
+        let arc = Curve::from_ends(cap.vertices[1], cap.vertices[2], turn, central_angle).unwrap();
+        near_point(arc.point_at(arc.length_m() / 2.0, 0.0).unwrap(), p(105.0, 0.0), 1e-9);
+    }
     assert_eq!(offset_polyline(&back, &[5.0], 4.0, LongMitre::Bevel).unwrap().vertices.len(), 4);
 }
 

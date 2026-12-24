@@ -51,7 +51,10 @@ fn figure(corners: &[(f64, f64, Option<(Turn, f64)>)]) -> Figure {
                 Some((turn, angle)) => Shape::Arc { turn: *turn, central_angle: deg(*angle) },
             };
             let from = source(&format!("side {i}"));
-            (Vertex { point: p(*e, *n), source: Arc::clone(&from) }, Side { shape, record: None, source: from })
+            (
+                Vertex { point: p(*e, *n), source: Arc::clone(&from) },
+                Side { shape, record: None, source: from },
+            )
         })
         .collect();
     Figure::new(frame(), corners).unwrap()
@@ -112,7 +115,11 @@ fn centroid_of_a_flat_segment_is_steady() {
     // Across the switch of the formula at 0.001 rad.
     let height = |angle: f64| {
         let segment = figure(&[(0.0, 0.0, Some((Turn::Left, angle.to_degrees()))), (100.0, 0.0, None)]);
-        segment.centroid().unwrap().north_m / Curve::from_ends(p(0.0, 0.0), p(100.0, 0.0), Turn::Left, Angle::from_radians(angle)).unwrap().elements().middle_ordinate_m()
+        segment.centroid().unwrap().north_m
+            / Curve::from_ends(p(0.0, 0.0), p(100.0, 0.0), Turn::Left, Angle::from_radians(angle))
+                .unwrap()
+                .elements()
+                .middle_ordinate_m()
     };
     near(height(0.000_999), -0.4, 1e-6);
     near(height(0.001_001), -0.4, 1e-6);
@@ -132,7 +139,12 @@ fn crossings_of_the_boundary_are_found() {
     let bow = polygon(&[(0.0, 0.0), (10.0, 10.0), (10.0, 0.0), (0.0, 10.0)]);
     assert_eq!(bow.check_crossings().unwrap_err(), Error::SelfCrossing { sides: (0, 2) });
     // An arc that bulges through the opposite side.
-    let bulge = figure(&[(0.0, 0.0, Some((Turn::Right, 170.0))), (100.0, 0.0, None), (100.0, 20.0, None), (0.0, 20.0, None)]);
+    let bulge = figure(&[
+        (0.0, 0.0, Some((Turn::Right, 170.0))),
+        (100.0, 0.0, None),
+        (100.0, 20.0, None),
+        (0.0, 20.0, None),
+    ]);
     assert_eq!(bulge.check_crossings().unwrap_err(), Error::SelfCrossing { sides: (0, 2) });
     // A side that runs back over its neighbour.
     let spike = polygon(&[(0.0, 0.0), (10.0, 0.0), (5.0, 0.0), (5.0, 5.0)]);
@@ -142,7 +154,14 @@ fn crossings_of_the_boundary_are_found() {
 #[test]
 fn label_inside_a_concave_figure() {
     let u_shape = polygon(&[
-        (0.0, 0.0), (30.0, 0.0), (30.0, 30.0), (28.0, 30.0), (28.0, 2.0), (2.0, 2.0), (2.0, 30.0), (0.0, 30.0),
+        (0.0, 0.0),
+        (30.0, 0.0),
+        (30.0, 30.0),
+        (28.0, 30.0),
+        (28.0, 2.0),
+        (2.0, 2.0),
+        (2.0, 30.0),
+        (0.0, 30.0),
     ]);
     let centroid = u_shape.centroid().unwrap();
     assert!(!u_shape.contains(centroid));
@@ -178,14 +197,18 @@ fn the_direction_of_a_curve_can_be_stated_in_four_ways() {
     ] {
         let mut other = all.clone();
         other[2] = Course::Curve { elements: size, turn: Turn::Right, direction };
-        let (Element::Curve(a), Element::Curve(b)) = (expected[2], course::run(start, &other).unwrap()[2]) else {
+        let (Element::Curve(a), Element::Curve(b)) = (expected[2], course::run(start, &other).unwrap()[2])
+        else {
             panic!("not a curve")
         };
         near_point(a.end(), b.end(), 1e-10);
     }
-    let tangent = Course::Curve { elements: size, turn: Turn::Right, direction: CurveDirection::TangentToPrevious };
+    let tangent =
+        Course::Curve { elements: size, turn: Turn::Right, direction: CurveDirection::TangentToPrevious };
     let first = Course::Line { azimuth: az(180.0), length_m: 10.0 };
-    let Element::Curve(after) = course::run(start, &[first, tangent]).unwrap()[1] else { panic!("not a curve") };
+    let Element::Curve(after) = course::run(start, &[first, tangent]).unwrap()[1] else {
+        panic!("not a curve")
+    };
     near(after.start_tangent().north_clockwise().degrees(), 180.0, 1e-12);
     assert_eq!(course::run(start, &[tangent]).unwrap_err(), Error::NoPreviousCourse);
 }
@@ -559,7 +582,9 @@ fn best_circle_is_a_minimum_and_knows_its_precision() {
     let best = sum(fit.centre, fit.radius_m);
     near(best, fit.sum_of_squares_m2, 1e-13);
     let h = 1e-3;
-    for (e, n, r) in [(h, 0.0, 0.0), (-h, 0.0, 0.0), (0.0, h, 0.0), (0.0, -h, 0.0), (0.0, 0.0, h), (0.0, 0.0, -h)] {
+    for (e, n, r) in
+        [(h, 0.0, 0.0), (-h, 0.0, 0.0), (0.0, h, 0.0), (0.0, -h, 0.0), (0.0, 0.0, h), (0.0, 0.0, -h)]
+    {
         let moved = p(fit.centre.east_m + e, fit.centre.north_m + n);
         assert!(sum(moved, fit.radius_m + r) > best);
     }
@@ -574,7 +599,13 @@ fn best_circle_is_a_minimum_and_knows_its_precision() {
 #[test]
 fn precision_of_the_radius_is_that_of_repeated_fits() {
     // Move every point by a small step along its radius and add up the squares (law of errors).
-    let arc = Curve::from_tangent(p(0.0, 0.0), az(10.0), Turn::Right, CurveElements::new(200.0, deg(40.0)).unwrap()).unwrap();
+    let arc = Curve::from_tangent(
+        p(0.0, 0.0),
+        az(10.0),
+        Turn::Right,
+        CurveElements::new(200.0, deg(40.0)).unwrap(),
+    )
+    .unwrap();
     let noise = [1.0, -2.0, 1.5, 0.5, -1.0, 2.0, -1.5, 0.3];
     let place = |i: usize, off: f64| arc.point_at(arc.length_m() * i as f64 / 7.0, off).unwrap();
     let points: Vec<Point> = noise.iter().enumerate().map(|(i, v)| place(i, v * 1e-3)).collect();

@@ -57,11 +57,7 @@ pub fn best_line(points: &[Point], weights: Option<&[f64]>, holds: LineHolds) ->
         None => vec![1.0; points.len()],
         Some(given) if given.len() == points.len() => given.to_vec(),
         Some(given) => {
-            return Err(Error::CountMismatch {
-                what: "weights",
-                needed: points.len(),
-                found: given.len(),
-            });
+            return Err(Error::CountMismatch { what: "weights", needed: points.len(), found: given.len() });
         }
     };
     let (mut sum, mut total) = (Vector::new(0.0, 0.0), 0.0);
@@ -181,10 +177,8 @@ pub fn best_circle(points: &[Point], radius_m: Option<f64>) -> Result<BestCircle
     if determinant <= 1e-18 * (see + snn) * (see + snn) {
         return Err(straight);
     }
-    let mut centre = Vector::new(
-        (snn * be - sen * bn) / (2.0 * determinant),
-        (see * bn - sen * be) / (2.0 * determinant),
-    );
+    let mut centre =
+        Vector::new((snn * be - sen * bn) / (2.0 * determinant), (see * bn - sen * be) / (2.0 * determinant));
     let mut radius = (squares / count + centre.dot(centre)).sqrt();
     if let Some(given) = radius_m {
         // Keep the arc in place and move the centre along its axis.
@@ -218,8 +212,7 @@ pub fn best_circle(points: &[Point], radius_m: Option<f64>) -> Result<BestCircle
             return Err(straight);
         };
         let axis = state.axis;
-        let centre =
-            state.centre.plus(axis.right().times(across)).plus(axis.times(inwards + longer));
+        let centre = state.centre.plus(axis.right().times(across)).plus(axis.times(inwards + longer));
         let next = CircleState::new(&local, centre, state.radius + longer);
         let step = across.abs() + inwards.abs() + longer.abs();
         if next.radius > 1e8 * size {

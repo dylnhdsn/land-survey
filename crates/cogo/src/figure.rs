@@ -136,8 +136,10 @@ impl Figure {
             };
             let source = Arc::clone(&course.source);
             let next = Vertex { point: end, source: Arc::clone(&source) };
-            corners
-                .push((std::mem::replace(&mut vertex, next), Side { shape, record: Some(course.value), source }));
+            corners.push((
+                std::mem::replace(&mut vertex, next),
+                Side { shape, record: Some(course.value), source },
+            ));
         }
         Ok((Self::new(frame, corners)?, closure))
     }
@@ -250,9 +252,7 @@ impl Figure {
     /// Whether a point lies inside. A point on the boundary can give either answer.
     #[must_use]
     pub fn contains(&self, point: Point) -> bool {
-        crate::cut::pieces_through(self, point, east())
-            .into_iter()
-            .any(|(from, to)| from < 0.0 && to > 0.0)
+        crate::cut::pieces_through(self, point, east()).into_iter().any(|(from, to)| from < 0.0 && to > 0.0)
     }
 
     /// A point inside the figure for its label: the centroid when that is inside, otherwise the
@@ -318,9 +318,7 @@ impl Figure {
             .map(|((_, side), (next, _))| {
                 let shape = match side.shape {
                     Shape::Straight => Shape::Straight,
-                    Shape::Arc { turn, central_angle } => {
-                        Shape::Arc { turn: turn.opposite(), central_angle }
-                    }
+                    Shape::Arc { turn, central_angle } => Shape::Arc { turn: turn.opposite(), central_angle },
                 };
                 (next.clone(), Side { shape, ..side.clone() })
             })
@@ -396,13 +394,17 @@ pub struct DmdRow {
 ///
 /// # Errors
 /// `not-balanced` with the sums, `too-few`.
-pub fn dmd_area(courses: &[landsurvey_core::coordinates::GridDifferences], tolerance_m: f64) -> Result<(Vec<DmdRow>, f64)> {
+pub fn dmd_area(
+    courses: &[landsurvey_core::coordinates::GridDifferences],
+    tolerance_m: f64,
+) -> Result<(Vec<DmdRow>, f64)> {
     if courses.len() < 3 {
         return Err(Error::TooFew { what: "courses", needed: 3, found: courses.len() });
     }
     let (east_m, north_m) =
         courses.iter().fold((0.0, 0.0), |(east, north), c| (east + c.east_m, north + c.north_m));
-    if !(f64::hypot(east_m, north_m) <= tolerance_m) {
+    let miss = f64::hypot(east_m, north_m);
+    if miss.is_nan() || miss > tolerance_m {
         return Err(Error::NotBalanced { east_m, north_m });
     }
     let (mut dmd, mut before) = (0.0, 0.0);

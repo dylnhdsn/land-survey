@@ -225,9 +225,7 @@ impl fmt::Display for Error {
                 write!(f, "{what}: {found} given, {needed} needed")
             }
             Self::DangerCircle => f.write_str("the station lies on the circle through the known points"),
-            Self::DirectionsDoNotFit => {
-                f.write_str("no point sees the known points in the given directions")
-            }
+            Self::DirectionsDoNotFit => f.write_str("no point sees the known points in the given directions"),
             Self::NoBestFit { reason } => write!(f, "no best fit: {reason}"),
             Self::NotConverged { what } => write!(f, "{what} did not converge"),
             Self::OffsetVanishes { segment } => write!(f, "segment {segment} vanishes in the parallel"),

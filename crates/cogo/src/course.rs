@@ -220,9 +220,7 @@ impl Solutions<FoundPair> {
     /// # Errors
     /// `ambiguous` when two are equally close within 10⁻⁹ rad.
     pub fn nearest_direction(self, rough: Direction) -> Result<FoundPair> {
-        self.least("nearest-direction", 1e-9, |pair| {
-            rough.deflection_to(pair.first.azimuth).abs().radians()
-        })
+        self.least("nearest-direction", 1e-9, |pair| rough.deflection_to(pair.first.azimuth).abs().radians())
     }
 
     /// The pair with this sense of the turn from the first to the second course.
@@ -270,13 +268,10 @@ pub fn missing_two(
     let mut pairs = Vec::with_capacity(corners.len());
     for corner in corners {
         let (one, two) = (from.to(corner.point), corner.point.to(to));
-        let along = |azimuth: Direction, v: Vector| FoundCourse {
-            azimuth,
-            length_m: v.dot(Vector::along(azimuth)),
-        };
-        let free = |v: Vector| {
-            v.direction("a course").map(|azimuth| FoundCourse { azimuth, length_m: v.length() })
-        };
+        let along =
+            |azimuth: Direction, v: Vector| FoundCourse { azimuth, length_m: v.dot(Vector::along(azimuth)) };
+        let free =
+            |v: Vector| v.direction("a course").map(|azimuth| FoundCourse { azimuth, length_m: v.length() });
         pairs.push(match missing {
             MissingTwo::Lengths { first_azimuth, second_azimuth } => {
                 FoundPair { first: along(first_azimuth, one), second: along(second_azimuth, two) }

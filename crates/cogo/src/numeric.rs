@@ -24,7 +24,8 @@ pub fn tan_minus_x(x: f64) -> f64 {
         if x < 0.1 {
             // Series of sin x − x cos x = Σ (−1)^k x^(2k+3) (2k+2)/(2k+3)!
             let square = x * x;
-            let series = x * square
+            let series = x
+                * square
                 * (1.0 / 3.0 - square * (1.0 / 30.0 - square * (1.0 / 840.0 - square * (1.0 / 45360.0))));
             return series / x.cos();
         }
@@ -73,11 +74,7 @@ pub fn solve_3(m: [[f64; 3]; 3], b: [f64; 3]) -> Option<[f64; 3]> {
 
 /// Inverse of a symmetric positive 3×3 matrix.
 pub fn invert_3(m: [[f64; 3]; 3]) -> Option<[[f64; 3]; 3]> {
-    Some([
-        solve_3(m, [1.0, 0.0, 0.0])?,
-        solve_3(m, [0.0, 1.0, 0.0])?,
-        solve_3(m, [0.0, 0.0, 1.0])?,
-    ])
+    Some([solve_3(m, [1.0, 0.0, 0.0])?, solve_3(m, [0.0, 1.0, 0.0])?, solve_3(m, [0.0, 0.0, 1.0])?])
 }
 
 #[cfg(test)]

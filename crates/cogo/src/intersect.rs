@@ -143,10 +143,8 @@ impl Solutions<Crossing> {
             Turn::Right => "right-of",
             Turn::Left => "left-of",
         };
-        self.having(choice, |crossing| {
-            Turn::of(line.locate(crossing.point).offset_m) == Some(side)
-        })?
-        .unique(choice)
+        self.having(choice, |crossing| Turn::of(line.locate(crossing.point).offset_m) == Some(side))?
+            .unique(choice)
     }
 }
 
@@ -235,13 +233,10 @@ impl Element {
                 }
                 Base::Straight { from: segment.from, along: whole.times(1.0 / whole.length()) }
             }
-            Self::Circle(circle) => Base::Round {
-                centre: circle.centre.checked()?,
-                radius: positive("radius", circle.radius_m)?,
-            },
-            Self::Curve(curve) => {
-                Base::Round { centre: curve.centre(), radius: curve.elements().radius_m() }
+            Self::Circle(circle) => {
+                Base::Round { centre: circle.centre.checked()?, radius: positive("radius", circle.radius_m)? }
             }
+            Self::Curve(curve) => Base::Round { centre: curve.centre(), radius: curve.elements().radius_m() },
         })
     }
 
@@ -365,13 +360,7 @@ fn line_and_circle(
     Ok(if half == 0.0 { vec![at(foot)] } else { vec![at(foot - half), at(foot + half)] })
 }
 
-fn two_circles(
-    c1: Point,
-    r1: f64,
-    c2: Point,
-    r2: f64,
-    tolerance_m: f64,
-) -> Result<Vec<(Point, f64, bool)>> {
+fn two_circles(c1: Point, r1: f64, c2: Point, r2: f64, tolerance_m: f64) -> Result<Vec<(Point, f64, bool)>> {
     let between = c1.to(c2);
     let d = between.length();
     if d <= ROUNDING_M {

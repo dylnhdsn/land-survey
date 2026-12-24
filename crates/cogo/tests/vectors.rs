@@ -241,13 +241,9 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             out.direction("corner_degrees", inverse(at, side.vertices[1]).map_err(text)?.azimuth);
         }
         "offset-polyline" => {
-            let side = offset_polyline(
-                &input.points("vertices")?,
-                &[input.metres("width")?],
-                4.0,
-                LongMitre::Bevel,
-            )
-            .map_err(text)?;
+            let side =
+                offset_polyline(&input.points("vertices")?, &[input.metres("width")?], 4.0, LongMitre::Bevel)
+                    .map_err(text)?;
             for (i, point) in side.vertices.iter().enumerate() {
                 out.point([&format!("east_{i}"), &format!("north_{i}")], *point);
             }
@@ -354,8 +350,7 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             let start = input.metres("pi_station")? - size.tangent_m().ok_or("no tangent")?;
             let north = Direction::from_north_clockwise(Angle::ZERO);
             let curve = Curve::from_tangent(Point::from_metres(0.0, 0.0), north, Turn::Right, size);
-            let (angle, _) =
-                curve.map_err(text)?.deflection_and_chord(input.metres("station")? - start);
+            let (angle, _) = curve.map_err(text)?.deflection_and_chord(input.metres("station")? - start);
             out.degrees("deflection_degrees", angle);
         }
         "curve-locate" => {
@@ -511,7 +506,8 @@ fn compute(vector: &Vector) -> Answer<Actual> {
                 // The west part lies left of a line that runs north.
                 cut_with_azimuth(&figure, azimuth, Turn::Left, area).map_err(text)?
             } else {
-                let all = cut_through_point(&figure, input.point("through")?, Turn::Left, area).map_err(text)?;
+                let all =
+                    cut_through_point(&figure, input.point("through")?, Turn::Left, area).map_err(text)?;
                 match input.direction("near") {
                     Ok(near) => all.nearest_azimuth(near),
                     Err(_) => all.with_point_on(Turn::Left, inside),
@@ -524,7 +520,9 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             out.direction("azimuth_degrees", cut.line.azimuth);
             // The second route of the document: the area of the new figure.
             let (left, _) = divide(&figure, &cut.line, &source()).map_err(text)?;
-            if (left.area_m2() - area).abs() > 1e-6 || !left.contains(inside) && inside != left.corners()[0].0.point {
+            if (left.area_m2() - area).abs() > 1e-6
+                || !left.contains(inside) && inside != left.corners()[0].0.point
+            {
                 let on_corner = left.corners().iter().any(|(vertex, _)| vertex.point == inside);
                 if !on_corner || (left.area_m2() - area).abs() > 1e-6 {
                     return Err(format!("the part has {} m²", left.area_m2()));
@@ -555,7 +553,8 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             )
             .map_err(text)?;
             let due_north = Direction::from_north_clockwise(Angle::ZERO);
-            let cut = cut_with_azimuth(&figure, due_north, Turn::Left, input.number("area")?).map_err(text)?;
+            let cut =
+                cut_with_azimuth(&figure, due_north, Turn::Left, input.number("area")?).map_err(text)?;
             out.length("east_of_line", cut.pieces[0].from.east_m);
         }
         other => return Err(format!("unknown operation {other}")),
