@@ -29,9 +29,9 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Oblique Mercator, Laborde (C.5) | done | 3 | 3 |
 | Stereographic, polar (C.6) | done | 2 | 2 |
 | Albers, LAEA (C.7) | done (short) | 2 | 2 |
-| SPCS 27, 83, 2022 (C.8) | partial: SPCS 2022 final constants not read | 0 | 0 |
-| UTM/UPS/MGRS/USNG (C.9) | partial: MGRS rules not confirmed | 1 | 0 |
-| Grid to ground, LDP (C.10) | partial: Dennis not read | 2 | 0 |
+| SPCS 27, 83, 2022 (C.8) | done; SPCS 27 rounding differences not sourced | 0 | 3 |
+| UTM/UPS/MGRS/USNG (C.9) | done | 5 | 2 |
+| Grid to ground, LDP (C.10) | done | 3 | 0 |
 | **D** NATRF2022 rotation (D.1) | done | 1 | 0 |
 | Helmert 3/7/14 (D.2), Molodensky-Badekas (D.3) | done | 4 | 4 |
 | Molodensky, abridged Molodensky (D.4) | done | 1 | 1 |
@@ -942,7 +942,7 @@ $$\lambda=\lambda_0+\frac1{\cos\varphi_1}\Big[D-(1+2T_1+C_1)\frac{D^3}6+(5-2C_1+
 | UTM | 0.9996 | 6°, zone $z=\lfloor(\lambda°+180)/6\rfloor+1$, $\lambda_0=6z-183$ | 500000; 0 north, 10000000 south |
 | Gauss-Krüger | 1 | 3° or 6° | 500000, often with the zone number prefixed to $E$; $N$ from the equator |
 
-UTM is defined from 80°S to 84°N. The exceptions of the grid (zone 32V widened to 3°E–12°E; zones 31X, 33X, 35X, 37X over Svalbard) are part of MGRS practice; see "Not confirmed" for their source. UTM by itself names no datum.
+UTM is defined from 80°S to 84°N. The exceptions of the grid (zone 32V widened to 3°E–12°E; zones 31X, 33X, 35X, 37X over Svalbard) are in the NGA standard, see C.9 [G37]. UTM by itself names no datum.
 
 **Example** (published [EPSG]). Same point as C.1 example 1: $\mathcal A=0.02775415$, $T=1.47160434$, $C=0.00271699$, $\nu=6390266.03$, $m=5596050.46$, $m_0=5429228.60$; $E=577274.99$, $N=69740.50$. Inverse: $m_1=5599036.80$, $\varphi_1=0.88185987$, $\nu_1=6390275.88$, $\rho_1=6372980.21$, $T_1=1.47441726$, $C_1=0.00271391$, $D=0.02775243$. (The source prints the $\mathcal A,T,\nu,C$ labels shifted in the text layer; assigned here by magnitude.)
 
@@ -1085,18 +1085,126 @@ Neither may be used for angles or lengths of a survey. For parcel areas use B.4 
 
 **SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.)
 
-**SPCS 2022** [NGS22, effective 1 July 2023]. Conformal projections only: Lambert (one parallel), Transverse Mercator, and Hotine oblique Mercator with centre origin. Design facts taken from that document: distortion is evaluated **at the topographic surface**, not on the ellipsoid; NGS-designed zones have criteria from ±50 to ±400 ppm, and lower-distortion zones are designed by the states; linear distortion changes by 15.7 ppm per 100 m of height (4.8 ppm per 100 ft); the criterion can be estimated from the zone width $w$ perpendicular to the axis as $\pm0.00154\,w^2$ ppm ($w$ in km); ±20 ppm needs $w\le57$ km and a height range of at most 64 m. The final zone constants were not read, see "Not confirmed".
+**SPCS 2022**
+
+**Purpose.** State plane coordinates on the 2022 frames (NATRF2022 and its sisters), with small distortion **at the ground**.
+
+**In/out.** $\varphi,\lambda$ in the 2022 frame of the zone at the epoch of the coordinates; zone record; $h$ for the distortion. Out: $N,E$ (m, or international feet), $k$, $\gamma$, distortion.
+
+**Where the definitions are.** NGS publishes them as interactive web tables [SPZ], final beta of 14 May 2026: 953 zones, one record each. Fields: zone code (6 digits), abbreviation, name, type (statewide, multizone complete, multizone partial, special use), projection type, origin latitude, origin longitude east and west, scale at the projection origin, skew azimuth, false northing and easting in metres and in international feet, designer (NGS or state), reference frame. A second table gives one computed point for every zone; it is a complete test set. NGS says that it is passing the definitions to the ISO Geodetic Registry and to EPSG [SPL].
+
+**Formulas.** Three projection types only:
+
+| Code | Projection | Entry | Reading of the record |
+|---|---|---|---|
+| `LC1` | Lambert, one parallel | C.3 | $\varphi_0$ = origin latitude is both the central parallel and the latitude of the grid origin; $k_0$ = scale |
+| `TM` | Transverse Mercator (Gauss-Krüger) | C.1 | $M_0$ from the origin latitude; false northing 0 |
+| `OMC` | Hotine, centre origin (variant B) | C.5 | $\alpha_c$ = skew azimuth, may be negative; $\gamma_c=\alpha_c$; $N_c,E_c$ = false coordinates |
+
+With $k$ from the projection and $R_G=a\sqrt{1-e^2}/(1-e^2\sin^2\varphi)$ [D23 Eqs. 1, 2]: combined factor $CF=k\,R_G/(R_G+h)$, linear distortion $\delta=CF-1$ (ppm: $\times10^6$; 1 ppm = 1 mm/km).
+
+**Constants.** GRS 80. $k_0$ has at most 6 decimals. NGS false coordinates are multiples of 38100 m = 125000 ft, so that both units are whole numbers [NGS22 sec. 6].
+
+**Example** (published [SPZ], recomputed from the formulas of C.1, C.3, C.5):
+
+| | Zone 080001 CO, `LC1` | Zone 081008 CO_SNLV, `TM` | Zone 081006 CO_FRCR, `OMC` |
+|---|---|---|---|
+| Origin $\varphi_0$, $\lambda_0$ | 39°00′ N, 105°30′ W | 36°18′ N, 106°00′ W | 36°45′ N, 108°30′ W |
+| $k_0$; skew azimuth | 1.000000 | 1.000350 | 1.000260; −55° |
+| False N, E (m) | 381000, 952500 | 0, 419100 | 38100, 304800 |
+| Point | Denver 39.7400°, −104.9850°, $h=1590$ | Alamosa 37.4700°, −105.8700°, $h=2281$ | Cortez 37.3500°, −108.5850°, $h=1867$ |
+| $N$ (m) | 463283.835 | 129894.718 | 104708.442 |
+| $E$ (m) | 996647.621 | 430603.933 | 297266.047 |
+| $k$ | 1.000083369 | 1.000351629 | 1.000291073 |
+| $CF$ | 0.999833967 | 0.999993689 | 0.999998094 |
+| $\delta$ (ppm) | −166.033 | −6.311 | −1.906 |
+| $\gamma$ | +0°19′26.76″ | +0°04′44.71″ | −0°02′58.71″ |
+
+All values printed by NGS were reproduced to the last digit for these three points; so were three further zones (081010, 081015, 081017), with 0.5 mm as the largest difference in a coordinate.
+
+**Design method of NGS** [D23 sec. 3], [NGS22 sec. 6]:
+
+1. Grid of points with ellipsoidal heights over the zone, and points with population.
+2. Projection type by the long direction of the zone: north-south `TM`, east-west `LC1`, oblique `OMC`.
+3. First criterion from the width $w$ (km) across the axis: $\delta_0=\pm\Big(\dfrac w{4R}\Big)^2=\pm0.00154\,w^2$ ppm, $R=6371$ km. It is half of the largest scale change $w^2/8R^2$, with the two ends balanced.
+4. Axis at the middle of the zone, then moved to make the **range** of $\delta$ smallest (C.10 gives the closed form for a slope).
+5. $k_0$ so that the smallest criterion of the list ±5, 10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400 ppm holds for 90 % of the population, 75 % of the towns and 50 % of the area.
+6. Checks: negative distortion on 60 to 80 % of the area; the positive maximum below twice the negative one; balance of the edges; a distortion map.
+
+| Criterion | Width across the axis, flat ground | Height range, any width |
+|---|---|---|
+| ±5 ppm | 57 km | 64 m |
+| ±20 ppm | 114 km | 255 m |
+| ±50 ppm | 180 km | 637 m |
+| ±100 ppm | 255 km | 1274 m |
+| ±400 ppm | 510 km | 5097 m |
+
+(published [NGS22 Table 2]; inverse of step 3: $w=25.5\sqrt{\delta_0}$ km.) An earlier version of this entry gave the ±5 ppm row for ±20 ppm. NGS designs zones from ±50 ppm up; lower ones come from the states.
+
+**Accuracy and limits.** The projection is exact; $\delta$ is a design property of a point at a height. Height changes $\delta$ by −0.157 ppm per metre.
+
+**Numerical care.** Zones overlap in up to three layers: a coordinate without its zone code is ambiguous. Convert feet with 0.3048 only. The zones belong to the 2022 frames; NAD 83 coordinates put through them are wrong by metres.
+
+**Sources.** [SPZ], [SPL], [D23], [NGS22], [S89].
 
 ## C.9 UTM, UPS, MGRS and USNG
 
-UTM is C.1 with the constants of C.2; UPS is C.6 (north of 84°N, south of 80°S). MGRS string: zone number, latitude band letter, two letters for the 100 km square, then an even number of digits.
+**Purpose.** Text references for UTM and UPS coordinates, used by the military, rescue services and FEMA.
 
-- Band letters C to X without I and O, 8° each from 80°S; X covers 72° to 84°N.
-- Column letter of $\lfloor E/100000\rfloor$ (1 to 8): set by zone modulo 3: zones 1, 4, … use A–H; 2, 5, … use J–R; 3, 6, … use S–Z (I and O skipped).
-- Row letter of $\lfloor N/100000\rfloor\bmod20$: A–V without I and O; odd zones start at A, even zones start at F.
-- Digits are **truncated**, never rounded: the reference names the south-west corner of a square.
+**In/out.** $\varphi,\lambda$ (degrees) and a number $n$ of digits, 0 to 5 per coordinate. Out: a string without blanks, dashes or points. The string names a **square** with side $10^{5-n}$ m by its south-west corner.
 
-Example (derived): $E=628042.12$, $N=4428834.71$, zone 13, 40°N: band T (40° to 48°); column 6 of set 1 = F; row $44\bmod20=4$, odd zone, letter E; **13T FE 28042 28834**. Check with GeographicLib's GeoConvert. Decoding needs the band to restore the multiple of 2000 km in $N$. USNG is the same string on NAD 83. The rules in this entry come from general knowledge and are listed under "Not confirmed".
+**Symbols.** $z$ UTM zone 1 to 60; $E,N$ UTM coordinates (C.1, C.2) with false northing $10^7$ m in the south, or UPS coordinates (C.6).
+
+**Formulas** [G37 ch. 3, App. B].
+
+1. *Region.* UTM from 80° S to 84° N; else UPS.
+2. *Zone.* $z=\lfloor(\lambda+180)/6\rfloor+1$ with $\lambda\in[-180,180)$. Exceptions:
+
+| Latitude | Longitude | Zone |
+|---|---|---|
+| 56° to 64° N | 0° to 3° E | 31 |
+| 56° to 64° N | 3° to 12° E | 32 |
+| 72° to 84° N | 0° to 9°, 9° to 21°, 21° to 33°, 33° to 42° E | 31, 33, 35, 37 (32, 34, 36 do not exist there) |
+
+3. *Band letter:* C D E F G H J K L M (south), N P Q R S T U V W X (north), 8° each from 80° S; X is 12° high, 72° to 84° N. Index $\min(\lfloor(\varphi+80)/8\rfloor,19)$.
+4. *Column letter* of the 100 km square, $c=\lfloor E/10^5\rfloor$ from 1 to 8:
+
+| $z\bmod3$ | Letters for $c=1\ldots8$ |
+|---|---|
+| 1 | A B C D E F G H |
+| 2 | J K L M N P Q R |
+| 0 | S T U V W X Y Z |
+
+5. *Row letter:* alphabet A B C D E F G H J K L M N P Q R S T U V (20 letters), index $\lfloor N/10^5\rfloor\bmod20$ for odd zones and $(\lfloor N/10^5\rfloor+5)\bmod20$ for even zones. The same rule holds in the south, with the false northing included. Steps 4 and 5 give the six sets of the standard: the pattern repeats with $z\bmod6$.
+6. *Digits:* $\lfloor(E\bmod10^5)/10^{5-n}\rfloor$, then the same for $N$, each with $n$ digits and leading zeros. **Truncate, never round.**
+7. *Polar areas (UPS).* No zone number. First letter: north Y for $E<2\,000\,000$ m, Z else; south A for $E<2\,000\,000$ m, B else. Then column and row letter:
+
+| | Column letters, 100 km each | from $E$ | Row letters | from $N$ |
+|---|---|---|---|---|
+| North, Y | R S T U X Y Z | 1300 km | A B C D E F G H J K L M N P | 1300 km |
+| North, Z | A B C F G H J | 2000 km | same | 1300 km |
+| South, A | J K L P Q R S T U X Y Z | 800 km | A B C D E F G H J K L M N P Q R S T U V W X Y Z | 800 km |
+| South, B | A B C F G H J K L P Q R | 2000 km | same | 800 km |
+
+The columns skip D, E, I, M, N, O, V, W. (Read from the figures B-1 and B-2 of the standard.)
+
+**Inverse.** Column letter and digits give $E$. The row letter gives $N$ only modulo 2000 km: try $N=N_0+2\,000\,000\,q$, $q=0\ldots4$, convert each to latitude, and take the one whose latitude lies in the band, or within one square of it when none does (squares cross band borders). Refuse a column letter that the zone cannot have.
+
+**USNG** [USNG]: the same scheme and letters; the standard datum is NAD 83 "or its international equivalent" WGS 84. The two differ by 1 to 2 m, so a 1 m reference needs its frame.
+
+**Old maps.** On Bessel 1841, Clarke 1866 (NAD 27) and Clarke 1880 the row letter was shifted by ten letters: AA is AL there [G37 App. C]. NAD 27 references need this rule.
+
+**Accuracy and limits.** Position within the square is unknown: up to $\sqrt2\cdot10^{5-n}$ m from the corner. Neighbouring zones give different strings for one point near their border.
+
+**Numerical care.** Floating point noise at a square border changes the string: compute $E,N$ to 1 µm, then truncate once to the finest digit and cut the shorter forms from that. Longitude 180° belongs to zone 1; latitude 84° N belongs to UPS and 80° S to band C.
+
+**Examples** (published [G37 App. B], recomputed with C.1 and C.6):
+- 34°15′ N, 88°36′ E: $E=647329$, $N=3791034$ (the standard scaled 647000, 3791000): **45SXT4791**.
+- 86°46′ N, 132°30′ W: $E=1735267$, $N=2242583$; the standard scaled 1735000, 2243000 from a map and gives **YXK3543**; the exact value truncates to YXK3542. The letters agree.
+
+**Examples** (derived): 40° N, 103.5° W: **13TFE2804228834**. 60.4° N, 5.3° E (zone 32 by exception): $E=296191.55$, **32VKN9619101684**. 78.2° N, 15.6° E: **33XWG1369680760**. 85° S, 30° E: $E=2277728.70$, $N=2481040.21$, **BCS7772881040**. 33.85° S, 151.2° E: **56HLH3347153018**.
+
+**Sources.** [G37], [USNG]; UTM and UPS formulas as in C.1, C.2 and C.6.
 
 ## C.10 Grid to ground: elevation factor, combined factor, low distortion projections
 
@@ -1118,19 +1226,35 @@ Ground from grid: $D=D_{grid}/CF$. Ground area = grid area $/CF^2$.
 2. subtract large round offsets so that the numbers cannot be mistaken for state plane;
 3. record: parent system with frame and epoch, zone, unit of length and its exact definition, $CF$ to 10 decimals, the direction in which it is applied (multiply or divide), $\mathbf x_P$, the offsets, and one point in both systems as a check.
 
-**Low distortion projection (LDP).** A real conformal projection whose developable surface is raised to the ground [NGS22 for criteria]. Design:
+**Low distortion projection (LDP).** A real conformal projection whose scale is chosen for the ground instead of the ellipsoid; typical criterion ±20 ppm [D23 Table 1].
 
-1. Take the representative ellipsoidal height $h_0$ of the area (weighted to where people build).
-2. Choose the type by shape: north-south extent Transverse Mercator, east-west Lambert with one parallel, oblique Hotine. A slope across the axis can be compensated by moving the axis off centre.
-3. Axis scale $k_0=1+h_0/R_G$, rounded to five or six decimals.
-4. Compute $\delta=k\,\dfrac{R_G}{R_G+h}-1$ on a height grid of the area; adjust axis position and $k_0$ until the range and the mean are smallest.
-5. Choose a central meridian and latitude of origin in round arc minutes, false coordinates in round metres that keep all values positive and unlike state plane, and name the frame.
+*In/out.* Area, ellipsoidal heights $h_i$ on an even grid of points, weights (population, towns). Out: projection type, axis position, $k_0$, false coordinates, distortion statistics.
 
-Expected distortion on the axis from height range $\pm\Delta h$: $\pm0.157\,\Delta h$ ppm; from half-width $w/2$: $(w/2)^2/2R^2$. Example (derived): $h_0=1650$ m at 39°45′N: $k_0=1.000258856$, used as 1.00026.
+*Formulas.* At distance $x$ from the axis, $R=R_G$ at the middle latitude:
+$$\delta(x,h)=k(x)\frac R{R+h}-1\approx(k_0-1)+\frac{(x-x_0)^2}{2R^2}-\frac hR$$
+with the exact $k(x)$ of C.1, C.3 or C.5 in the final check. Over a flat area of width $w$ the best $\delta$ is $\pm(w/4R)^2$. If the ground falls or rises evenly across the axis, $h=h_m+s\,x$ ($s$ slope, $x$ from the middle), $\partial\delta/\partial x=0$ at the middle gives the best axis:
+$$x_0=-R\,s$$
+**The axis moves toward the low side**, even out of the area, and the slope then costs nothing. $k_0$ makes the largest and smallest $\delta$ equal and opposite: with $\delta$ computed for $k_0=1$, $\ k_0=\dfrac1{1+\frac12(\delta_{max}+\delta_{min})}$.
+
+*Steps.* (1) Heights $h=H+N_g$ on the grid. (2) Type by the long direction, or by the slope when the relief decides. (3) $x_0$ from the fitted slope. (4) $\delta$ at all points, $k_0$ by the rule above, rounded to 6 decimals. (5) Vary $x_0$ in steps of one arc minute until the range is smallest; repeat (4). (6) Weight by population if towns lie low; test the share of points inside the criterion. (7) Origin in round arc minutes; false coordinates that keep all values positive, unlike state plane, and never $N=E$ in the area; NGS uses multiples of 38100 m. (8) Publish name, frame, all constants, unit, and one test point with $N,E,k,\gamma$.
+
+*Worked design* (derived). Area at 40° N, 60 km wide from west to east, long north to south: `TM`. Height 1850 m at the west edge, 1550 m at the east edge: $h_m=1700$ m, $s=-0.005$, $R=6374384$ m.
+
+| | Axis in the middle | Axis moved by $x_0=-Rs=+31872$ m |
+|---|---|---|
+| $k_0$ | 1.000256 | 1.000249 |
+| $\delta$ west edge, middle, east edge (ppm) | −23.1, −10.7, +23.9 | +5.9, −5.2, +5.9 |
+| Range (ppm) | 47.0 | 11.1 |
+
+The moved axis lies 1.9 km east of the area and reaches the value $\pm0.00154\cdot60^2=\pm5.5$ ppm of flat ground. The simple rule $k_0=1+h_m/R=1.000267$ puts the zero of $\delta$ on the axis and not in the balance of the area.
+
+*Published check:* the `TM` and `LC1` zones in the example of C.8 are state-designed LDPs with their distortion values.
+
+*Limits.* Only an even slope can be compensated; hills of height range $\Delta h$ inside the area always cost $\pm0.0785\,\Delta h$ ppm. 114 km or 255 m use up ±20 ppm each.
 
 An LDP needs no combined factor in the field: grid distance equals ground distance within the design criterion, and every program can transform it exactly.
 
-**Sources.** [S89], [NGS22]. Dennis's own papers were not read; see "Not confirmed".
+**Sources.** [S89], [NGS22 sec. 6, Table 2], [D23]. The slope rule and the worked design are derived here from the formulas of [D23].
 
 ---
 
@@ -1855,6 +1979,11 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [J16] | C. Jekeli, *Geometric Reference Systems in Geodesy*, Ohio State University, Aug 2016 | https://kb.osu.edu/bitstream/handle/1811/77986/Geom_Ref_Sys_Geodesy_2016.pdf (read through web.archive.org; the direct link refuses scripts) | free to read; copyright of the author |
 | [S89] | J. E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5 (1989, reprinted) | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf | PD |
 | [SN87] | J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987) | https://pubs.usgs.gov/pp/1395/report.pdf | PD |
+| [SPZ] | NGS beta, *SPCS2022 zone definitions* and *Example coordinates and distortion values*, finalized beta of 14 May 2026 | https://beta.ngs.noaa.gov/SPCS/zone-definitions.shtml and https://beta.ngs.noaa.gov/SPCS/coordinates.shtml | PD; beta |
+| [SPL] | NGS beta, *SPCS2022, learn more* | https://beta.ngs.noaa.gov/SPCS/learn-more.html | PD; beta |
+| [D23] | M. L. Dennis, *The Future is Here: Introducing the State Plane Coordinate System of 2022*, FIG Working Week 2023, paper 12044, Eqs. 1 to 3, sec. 3 | https://www.fig.net/resources/proceedings/fig_proceedings/fig2023/papers/cinema03/CINEMA03_dennis_12044.pdf | free to read |
+| [G37] | NGA.STND.0037_2.0.0_GRIDS, *Universal Grids and Grid Reference Systems* (28 Feb 2014), ch. 2, 3, App. B, C | https://web.archive.org/web/2022id_/https://earth-info.nga.mil/php/download.php?file=coord-grids | US government |
+| [USNG] | FGDC-STD-011-2001, *United States National Grid*, sec. 3, 4, figs. 2, 3 | https://www.fgdc.gov/standards/projects/usng/fgdc_std_011_2001_usng.pdf | US government |
 | [NGS22] | *Procedures for Design and Modification of the State Plane Coordinate System of 2022*, NGS 2023-1214-03-A3, effective 1 July 2023 | https://geodesy.noaa.gov/INFO/Policy/files/SPCS2022-Procedures.pdf | PD |
 | [NGSB] | NGS beta page *NATRF2022, PATRF2022, CATRF2022, and MATRF2022* | https://beta.ngs.noaa.gov/NATRF2022/index.html | PD; beta |
 | [NRC] | Canadian Geodetic Survey, *Reference System Updates*, "NATRF2022 v0 (February 2026)" | https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/nad83-docs.php | Crown copyright; terms of use on the site not read |
@@ -1902,9 +2031,9 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **B.5 Bowring 1981.** Written from general knowledge and tested numerically; no published text was read. Wanted: Survey Review 26 (1981), or DTIC ADA129121, whose server refused the download.
 - **A.1** GPS broadcast date of WGS 84 (G2296): only a trade journal gives it. The two G1674 dates look interchanged in the source. NGA.STND.0036 itself could not be read.
 - **B.4** The switch point between the two start values of the inverse problem is a choice of this document.
-- **C.2, C.9** UTM zone exceptions and the MGRS/USNG lettering rules are from general knowledge. Wanted: NGA.STND.0037 and the FGDC USNG standard.
-- **C.8** Final SPCS 2022 zone constants, and the size of the SPCS 27 rounding differences.
-- **C.10** M. L. Dennis's papers on low distortion projections were not read; the design steps follow the criteria of [NGS22] and elementary formulas.
+- **C.9** The polar letters were read from two figures; the standard prints one polar example (YXK), which agrees.
+- **C.8** The size of the SPCS 27 rounding differences. The zone tables are called final beta by NGS; the rollout of the 2022 frames may still change them.
+- **C.10** The longer manual of Gillins et al. (2022, ch. 3), which [D23] names for low distortion projections, was not read. No published step-by-step design was found.
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** TRANS4D papers; the file form of IFDM2022.
