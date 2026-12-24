@@ -1457,6 +1457,14 @@ With $r=3$ these factors mean nothing statistically; the numbers are only a test
 
 **Purpose.** Asks whether the misfit agrees with the a priori precisions. The first test after every adjustment.
 
+**Inputs.** $\Omega$ (no unit with $\sigma_0^2=1$), $r\ge1$, $\alpha$ (0 to 1). **Outputs.** $T\ge0$, the limits, accept or reject.
+
+**Symbols.** $H_0$ null hypothesis; $\chi^2_{p;r}$ the value below which a chi-square variable lies with probability $p$; $F_{p;a,b}$ the same for F; $P_\Gamma$, $I_x(a,b)$ regularised incomplete gamma and beta functions; $t_\nu$ Student.
+
+**Constants.** $\alpha=0.05$ is usual; quantiles in the table.
+
+**Formulas.**
+
 **Statistic.** $T=\Omega/\sigma_0^2=r\hat\sigma_0^2/\sigma_0^2\sim\chi^2_r$ under $H_0$: the model, the weights and the data are all right.
 
 - **Two-sided**, level $\alpha$: accept when $\chi^2_{\alpha/2;r}\le T\le\chi^2_{1-\alpha/2;r}$. Used by most survey software (5 %).
@@ -1482,12 +1490,26 @@ Student: $P(|t_\nu|\le x)=1-I_{\nu/(\nu+x^2)}(\nu/2,1/2)$. Invert by bisection o
 
 Passing does not prove there is no blunder: with large $r$ one blunder is diluted.
 
+**Accuracy and limits.** Exact for normal errors and a linear model. The power is small for small $r$: at $r=3$ a doubled $\sigma_0$ still passes often.
+
+**Numerical care.** Use the series of $P_\Gamma(a,x)$ for $x<a+1$ and the continued fraction of $1-P_\Gamma$ beyond. Test the quantile routine with the table.
+
 **Example (published; [KR] 2.1).** $T=1.2721$, $r=3$. Two-sided 5 % limits 0.2158 and 9.3484: accept. [KR] uses the one-sided limit
 12.63 (that is $3\times4.21$, F.6): accept. Reproduced.
 
 **Sources.** [TT] 4.4; [TN] 3.4.1; [OSU] 9.4; [STU] 7.1.
 
 ## F.2 Redundancy numbers, standardised and studentised residuals
+
+**Purpose.** Tells how well each observation is checked by the others, and puts the residuals on a common scale.
+
+**Inputs.** $v$ (m or rad), $Q_v$, $P$, $\sigma_0$ or $\hat\sigma_0$. **Outputs.** $r_i$ (0 to 1 for a diagonal $P$), $w_i$ (no unit), $\tau_i$ ($\lvert\tau_i\rvert\le\sqrt r$).
+
+**Symbols.** $q_{v_i}$ diagonal element of $Q_v$; $\nabla_i$ an error in observation $i$ (observed minus true).
+
+**Constants.** None; the limits of the table are practice.
+
+**Formulas.**
 
 $$R=Q_vP,\qquad r_i=(Q_vP)_{ii},\qquad 0\le r_i\le1,\qquad \sum r_i=r$$
 
@@ -1508,6 +1530,8 @@ $$w_i=\frac{v_i}{\sigma_0\sqrt{q_{v_i}}}\quad(\text{standardised}),\qquad \tau_i
 
 **Numerical care.** For $r_i<10^{-6}$ do not form $w_i$: both parts are rounding noise. Report "uncontrolled".
 
+**Accuracy and limits.** With correlated observations $r_i$ can lie outside 0 to 1, and its simple reading is lost: use the general forms of F.3 and F.7. For the whole block of a GNSS vector report the sum of its three $r_i$ (0 to 3).
+
 **Example (published; [KR] 2.1).** $r_i$: 65.49, 88.62, 32.94, 43.26, 50.92, 18.77 %, sum 3.00. $|w_i|$: 0.76, 0.76, 0.11, 0.72, 0.52, 0.30.
 Reproduced: 0.654869, 0.886182, 0.329448, 0.432621, 0.509175, 0.187705.
 
@@ -1516,6 +1540,14 @@ Reproduced: 0.654869, 0.886182, 0.329448, 0.432621, 0.509175, 0.187705.
 ## F.3 Baarda's data snooping (w-test), variance factor known
 
 **Purpose.** Finds a single wrong observation.
+
+**Inputs.** $v$, $P$, $Q_v$, $\sigma_0$ (trusted), $\alpha_0$. **Outputs.** $w_i$ (no unit, sign of the residual), $T_q\ge0$, $\hat\nabla_i$ (unit of the observation), the suspect.
+
+**Symbols.** $E_q$ $(n\times q)$ picks $q$ observations; $z_p$ normal quantile.
+
+**Constants.** $z_{0.9995}=3.2905$; $\chi^2_{0.999;3}=16.266$.
+
+**Formulas.**
 
 $$w_i=\frac{e_i^TPv}{\sigma_0\sqrt{e_i^TPQ_vPe_i}}\sim N(0,1),\qquad \text{diagonal }P:\ w_i=\frac{v_i}{\sigma_0\sqrt{q_{v_i}}}$$
 
@@ -1530,6 +1562,10 @@ Rotation of the axes changes the $w$ of components but not $T_3$, so test the ve
 
 **Estimated size of the blunder**, observed minus true: $\hat\nabla_i=-\dfrac{e_i^TPv}{e_i^TPQ_vPe_i}$, for a diagonal $P$ $\hat\nabla_i=-v_i/r_i$.
 
+**Accuracy and limits.** Built for **one** blunder. With several the largest $\lvert w\rvert$ can point to a good observation. Two observations with $\lvert\rho_{ij}\rvert$ near 1 (F.10) cannot be told apart.
+
+**Numerical care.** Skip observations with $r_i<10^{-6}$. $E_q^TPQ_vPE_q$ is singular when a component of the vector is uncontrolled: use only the controlled part, with $q$ reduced.
+
 **Example 1 (published; [KR] 4.6).** Largest $|w|$ is 2.08 (A to E, X), below 3.29: no outlier. Reproduced 2.0787 with the general form.
 
 **Example 2 (derived).** B.1 with 25 mm added to observation 4 (B to D). $\Omega=12.253865>\chi^2_{0.95;3}=7.8147$: global test fails.
@@ -1541,6 +1577,14 @@ inserted plus the random error of the observation.
 ## F.4 Pope's tau test, variance factor estimated
 
 **Purpose.** The same search when $\sigma_0^2$ is not trusted and $\hat\sigma_0^2$ of the same adjustment is used.
+
+**Inputs.** $v$, $q_{v_i}$, $\hat\sigma_0$, $r\ge2$, $\alpha_0$. **Outputs.** $\tau_i$ from $-\sqrt r$ to $\sqrt r$, the critical value, the suspect.
+
+**Symbols.** $\tau_r$ the tau distribution; $t_{p;\nu}$ Student quantile; $\hat\sigma_{0(i)}$ factor without observation $i$.
+
+**Constants.** Critical values in the last table.
+
+**Formulas.**
 
 $$\tau_i=\frac{v_i}{\hat\sigma_0\sqrt{q_{v_i}}}\sim\tau_r,\qquad |\tau_i|\le\sqrt r$$
 
@@ -1554,6 +1598,8 @@ $\hat\sigma_{0(i)}^2=\hat\sigma_0^2(r-\tau_i^2)/(r-1)$, $t_i=\tau_i\sqrt{\dfrac{
 
 **Limits.** Needs $r\ge2$. For $r=2$, $t_1$ makes $\tau$ almost constant ($|\tau|\le1.414$): the test has no power. A large blunder raises $\hat\sigma_0$ too, so
 the values look moderate (example). For blocks of $P$ use the general numerator and denominator of F.3 divided by $\hat\sigma_0$.
+
+**Numerical care.** $r-\tau_i^2$ goes to 0 when one observation carries the whole misfit: set $t_i$ to infinity there. For a large $t$ the root form is stable as written.
 
 **Example 1 (published; [POPE] Appendix II, table for total $\alpha=0.10$, controlled over $m$ observations).** $r=2,m=3$: 1.412; $r=5,m=6$: 1.991; $r=10,m=11$: 2.333; $r=20,m=21$: 2.632. The
 formulas above with $\alpha_0=1-(1-\alpha)^{1/m}$ (F.5) give 1.412, 1.991, 2.333, 2.632: reproduced.
@@ -1571,18 +1617,41 @@ formulas above with $\alpha_0=1-(1-\alpha)^{1/m}$ (F.5) give 1.412, 1.991, 2.333
 
 ## F.5 The multiple-testing level
 
+**Purpose.** Chooses the level of a single test so that the search over many observations has a known total false alarm rate.
+
+**Inputs.** $\alpha$ (0 to 1), $m\ge1$ tests. **Outputs.** $\alpha_0$ and with it the critical value.
+
+**Symbols.** $\alpha$ total level, $\alpha_0$ level of one test.
+
+**Constants.** None.
+
+**Formulas.**
+
 Testing $m$ observations each at $\alpha_0$ gives a false alarm somewhere with probability about $m\alpha_0$. To keep the total at $\alpha$:
 
 $$\alpha_0=1-(1-\alpha)^{1/m}\approx\alpha/m$$
 
-This ignores correlation of the residuals, so it is slightly on the safe side. Example: $\alpha=0.05$, $m=100$: $\alpha_0=0.000513$, $z=3.474$.
 Two philosophies: **Pope** fixes the total $\alpha$ (critical values grow with $m$); **Baarda** fixes $\alpha_0$ and the power, and lets the level of the global test follow (F.6). Do not mix them in one report.
+
+**Accuracy and limits.** The formula is exact for independent tests. Residuals are correlated, so the true total level is a little lower: it is on the safe side.
+
+**Numerical care.** Compute $\alpha_0=-\mathrm{expm1}(\mathrm{log1p}(-\alpha)/m)$: the plain form loses digits for large $m$.
+
+**Example (derived).** $\alpha=0.05$, $m=100$: $\alpha_0=0.000513$, $z=3.474$. **Check (published):** the four $\tau$ values of [POPE] in F.4.
 
 **Sources.** [POPE] equation (9); [TN] 3.5.2.
 
 ## F.6 Non-centrality parameter and the B-method
 
 **Purpose.** $\lambda_0$ is the size of model error, in units of the test, that is found with power $\gamma$.
+
+**Inputs.** $\alpha_0$, $\gamma$ (0 to 1), dimension $q\ge1$. **Outputs.** $\delta_0$, $\lambda_0$ (no unit); $\alpha_r$ and critical value for the global test.
+
+**Symbols.** $\delta_0=\sqrt{\lambda_0}$; $\gamma$ power, $1-\gamma$ the chance to miss; $\chi'^2_{q,\lambda}$ non-central chi-square.
+
+**Constants.** $\alpha_0=0.001$, $\gamma=0.80$: $\delta_0=4.1321$, $\lambda_0=17.075$.
+
+**Formulas.**
 
 One-dimensional test: $\delta_0\approx z_{1-\alpha_0/2}+z_{\gamma}$, $\lambda_0=\delta_0^2$ (exact to 0.001 here; the other tail is negligible).
 
@@ -1605,17 +1674,35 @@ For $\alpha_0=0.001$, $\gamma=0.80$:
 | $\alpha_r$ (%) | 0.10 | 0.28 | 0.55 | 0.89 | 5.32 | 10.61 | 14.95 |
 | critical $\hat\sigma_0^2/\sigma_0^2$ | 10.828 | 5.865 | 4.211 | 3.385 | 1.734 | 1.407 | 1.281 |
 
+**Accuracy and limits.** Exact for normal errors with a known variance factor. Some texts use $\gamma=0.80$ with $\alpha_0=0.05$ ($\delta_0=2.80$): always state both.
+
+**Numerical care.** Start the sum at the largest term, $j\approx\lambda/2$, and go both ways until the terms are below $10^{-16}$. Find $\lambda$ by bisection: the probability falls steadily with $\lambda$.
+
 **Example (published).** [KR] prints $\alpha=0.6$ %, 4.21 ($r=3$); 5.3 %, 1.73 ($r=12$); 14.9 %, 1.28 ($r=27$); $\lambda_0=17.1$. Reproduced by the table.
 
 **Sources.** [TN] equations (3.52)–(3.62); [TT] 4.5 and Appendix B.
 
 ## F.7 Internal reliability: minimal detectable bias
 
+**Purpose.** The smallest error in each observation that the net can find. The main tool of planning (L), as it needs no measurements.
+
+**Inputs.** $A,P$ (so $Q_v$), $\sigma_0$, $\delta_0$ from F.6. **Outputs.** $\nabla_{0,i}>0$, unit of the observation (m or rad).
+
+**Symbols.** $\nabla_0$ minimal detectable bias (MDB); $d$ unit vector of a blunder in a block.
+
+**Constants.** $\delta_0=4.1321$; $\lambda_0(3)=21.545$.
+
+**Formulas.**
+
 $$\nabla_{0,i}=\delta_0\frac{\sigma_0}{\sqrt{e_i^TPQ_vPe_i}},\qquad \text{diagonal }P:\quad \nabla_{0,i}=\frac{\delta_0\,\sigma_{\ell_i}}{\sqrt{r_i}}$$
 
 The smallest blunder that the w-test finds with power $\gamma$. It needs no measurements, only $A$ and $P$: the main tool of planning (L). Infinite for $r_i=0$.
 
 **Vector blunder** (GNSS): in direction $d$ (unit vector), $\nabla_0(d)=\sqrt{\lambda_0(q)/\,d^TE_q^TPQ_vPE_qd}$; the largest is along the eigenvector of the smallest eigenvalue. $\lambda_0(3)=21.545$ for the same $\alpha$ and $\gamma$.
+
+**Accuracy and limits.** An MDB holds for one blunder at a time, for the w-test, and for the chosen $\alpha_0,\gamma$. It says nothing about the effect on the result: see F.8.
+
+**Numerical care.** For $r_i<10^{-6}$ report "not controlled", not a huge number.
 
 **Example (published; [KR] 2.1).** 3.06, 5.27, 2.88, 2.51, 2.90, 2.86 cm. Reproduced: 30.637, 52.674, 28.797, 25.129, 28.954, 28.613 mm.
 
@@ -1625,11 +1712,23 @@ The smallest blunder that the w-test finds with power $\gamma$. It needs no meas
 
 **Purpose.** What an undetected blunder of size $\nabla_0$ does to the result.
 
+**Inputs.** $Q_x,A,P$, $\nabla_{0,i}$ (F.7); $F$ of a function if wanted. **Outputs.** $\nabla x_i$ ($u$ values, m), $\nabla h$, $\bar\lambda_i\ge0$ (no unit).
+
+**Symbols.** $\bar\lambda_i$ squared bias-to-noise ratio; $\sigma_h$ standard deviation of $h$.
+
+**Constants.** Target $\sqrt{\bar\lambda}<6$ (practice).
+
+**Formulas.**
+
 $$\nabla x_i=Q_xA^TPe_i\nabla_{0,i},\qquad \nabla h=F\nabla x_i,\qquad
 \bar\lambda_i=\nabla x_i^TQ_x^{-1}\nabla x_i=\nabla_{0,i}^2p_i(1-r_i)=\lambda_0\frac{1-r_i}{r_i}\ (\text{diagonal }P)$$
 
 For any function $h$: $|\nabla h|\le\sigma_h\sqrt{\bar\lambda_i}$. $\sqrt{\bar\lambda_i}$ is the bias-to-noise ratio. A value
 under about 6 for all observations is a common design target (it corresponds to $r_i\approx0.32$).
+
+**Accuracy and limits.** $\nabla x_i$ depends on the datum, $\bar\lambda_i$ does not. In the nuisance unknowns (orientations) the effect is of no interest: take $\bar\lambda$ for the coordinates only, with the block of $Q_x$ inverted.
+
+**Numerical care.** Compute $\bar\lambda_i$ from $r_i$, not from $Q_x^{-1}$, which does not exist in a free net.
 
 **Example (derived).** Observation 2 of B.1: $\nabla_0=52.674$ mm moves B, C, D by 3.308, 5.995, 2.090 mm; $\sqrt{\bar\lambda}=1.4809$. Bound for C: $4.0484\times1.4809=5.995$ mm, reached here because
 observation 2 acts only on C.
@@ -1641,7 +1740,16 @@ observation 2 acts only on C.
 **Purpose.** Limits the pull of blunders without deciding first which observations are bad. A finder of
 blunders and a source of start values, not a replacement for the final least squares run.
 
+**Inputs.** $A,P,l$, $\sigma_{\ell_i}$ or $q_{v_i}$; the function and its constants. **Outputs.** $f_i$ from 0 to 1 (list those below 0.3), a robust $x$ (m).
+
+**Symbols.** $u_i\ge0$ scaled residual; $f(u)$ weight factor; $k,k_0,k_1,\epsilon$ constants of the functions; $\hat s$ robust scale.
+
+**Constants.** $1.4826=1/z_{0.75}$; others in the table.
+
+**Formulas.**
+
 **Algorithm.** Start $f_i=1$. (1) Solve with $\bar p_i=p_if_i$. (2) $u_i=|v_i|/\sigma_{\ell_i}$, or better $u_i=|w_i|$. (3) New $f_i$ from the table.
+
 (4) Repeat until $\max|\Delta f|<10^{-3}$, usually 5 to 25 steps. If the scale is not known use $\hat s=1.4826\,\mathrm{median}(|v_i|/\sigma_{\ell_i})$ and divide.
 
 | Method | $f(u)$ | Constants |
@@ -1661,6 +1769,10 @@ blunders and a source of start values, not a replacement for the final least squ
 above jumps at $u=k$; $\exp(1-(u/k)^2)$ is continuous and was used in the example. For correlated blocks reduce with one factor for the block:
 $\bar P_k=f_kP_k$ with $u_k=\sqrt{T_q/q}$. Danish and IGG III can end in a wrong local solution: start from Huber or L1. In a leverage point ($r_i$ near 0) no
 M-estimator can see the blunder. The covariance of a robust solution is not $(A^T\bar PA)^{-1}$ in the strict sense: remove what was found and finish with least squares.
+
+**Accuracy and limits.** Good up to a share of blunders that depends on the geometry, never more than half of the redundancy. Weak where $r_i$ is small.
+
+**Numerical care.** Keep $f_i\ge10^{-12}$ in step (1), or a point can lose its last observation and $N$ becomes singular. Hold $q_{v_i}$ of the first run in $u_i$: with the new weights it goes to $\sigma^2$ and the scale changes.
 
 **Example (derived).** The data of F.3 example 2 (25 mm in observation 4). Corrections to B, C, D in mm, clean solution (3.71, 3.47, 1.61):
 
@@ -1694,6 +1806,16 @@ V. Cvetkov, [Evaluating levelling adjustment methods](https://ph.pollub.pl/index
 
 ## F.10 Removing one blunder at a time
 
+**Purpose.** The order of work from a failed test to a clean set of observations.
+
+**Inputs.** The adjustment (B.1) with $w_i$ or $\tau_i$, $\hat\nabla_i$, $r_i$; critical values. **Outputs.** The clean solution; a list of removed observations with $w$, $\hat\nabla$ and reason.
+
+**Symbols.** $\rho_{ij}$ correlation of the tests of $i$ and $j$ (−1 to 1).
+
+**Constants.** 3.2905 for $\alpha_0=0.001$; 0.9 for $\lvert\rho\rvert$ (practice).
+
+**Formulas.** Procedure:
+
 1. Minimally constrained adjustment. Global test.
 2. Find the largest $|w_i|$ (or $|\tau_i|$, or $T_q$ scaled to its critical value for vectors).
 3. If it is under the critical value, stop. If the global test still fails, the cause is not a single blunder: check model and weights.
@@ -1702,7 +1824,18 @@ V. Cvetkov, [Evaluating levelling adjustment methods](https://ph.pollub.pl/index
 6. Check the rank and the $r_i$ after the removal, adjust again, go to 1.
 7. At the end try each removed observation again with the final solution: put it back if $|\hat\ell-\ell|<3.29\,\sigma$ of that difference.
 
-Report every removed observation with its reason. Published run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
+Report every removed observation with its reason.
+
+**Accuracy and limits.** At most $r$ observations can go. Several blunders can hide each other; F.9 is a second opinion.
+
+**Numerical care.** Remove by making the row disappear, not by a tiny weight. Compute $w$ again after each removal.
+
+**Example (derived).** F.3 example 2. Run 1: $\Omega=12.2539>7.8147$; largest $\lvert w\rvert$ is observation 4, $3.391>3.2905$; its $\rho$ with 1, 2, 3, 5, 6 is 0.556, 0.112, −0.624, −0.566, 0.580: separable. Removed.
+Run 2, $r=2$: $x=(1.7705,\,2.5574,\,2.1475)$ mm, $\Omega=0.754098<5.9915$, largest $\lvert w\rvert=0.841$: stop.
+Step 7: $\hat\ell-\ell=-20.623$ mm with $\sigma=6.0814$ mm, ratio $-3.391$ (the same as $w_4$ before, as it must be): stays out.
+In run 2 the $w$ of 1 and 3 are equal, and so are those of 5 and 6: $\rho=1$. A further blunder there could be seen but not placed.
+
+**Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
 
 **Sources.** [TN] 3.4 (detection, identification, adaptation); [TT] Appendix C; [TR87].
 
@@ -1712,7 +1845,15 @@ Report every removed observation with its reason. Published run-through with two
 
 ## G.1 Standard error ellipse
 
-**Input.** $\Sigma=\begin{bmatrix}\sigma_E^2&\sigma_{EN}\\ \sigma_{EN}&\sigma_N^2\end{bmatrix}$. **Output.** Semi-axes $a\ge b$, azimuth $\phi$ of the major axis, 0 to $\pi$ from north.
+**Purpose.** Shows the precision of a point in all directions at once.
+
+**Inputs.** Units m². $\Sigma=\begin{bmatrix}\sigma_E^2&\sigma_{EN}\\ \sigma_{EN}&\sigma_N^2\end{bmatrix}$. **Output.** Semi-axes $a\ge b$, azimuth $\phi$ of the major axis, 0 to $\pi$ from north, clockwise.
+
+**Symbols.** $k$ an auxiliary root; $\theta$ any azimuth.
+
+**Constants.** None.
+
+**Formulas.**
 
 $$k=\sqrt{(\sigma_N^2-\sigma_E^2)^2+4\sigma_{EN}^2},\quad a^2=\tfrac12(\sigma_E^2+\sigma_N^2+k),\quad b^2=\tfrac12(\sigma_E^2+\sigma_N^2-k)$$
 $$\phi=\tfrac12\,\mathrm{atan2}(2\sigma_{EN},\ \sigma_N^2-\sigma_E^2)\bmod\pi$$
@@ -1721,11 +1862,23 @@ Standard deviation in the direction $\theta$: $\sigma_\theta^2=\sigma_E^2\sin^2\
 
 **Numerical care.** For a very flat ellipse use $b^2=(\sigma_E^2\sigma_N^2-\sigma_{EN}^2)/a^2$, and set small negative values to 0. For $k=0$ the azimuth has no meaning.
 
+**Accuracy and limits.** Holds 39.35 % of the probability in 2D (G.2). It is relative to the datum: a held point has none.
+
 **Example (published; [KR] 3.6.1).** Point U: $a=6.57$, $b=1.45$ cm, $\phi=42.080159$ gon $=37.87214°$ (a posteriori). Reproduced from the $Q_U$ of D.4 with $\hat\sigma_0=1.818713$: 65.7203 mm, 14.4988 mm, 37.872139°.
 
 **Sources.** [OSU] 9.3.3, [OSU1] equations (10.38) and following (angle counted from the first axis, anticlockwise).
 
 ## G.2 Confidence regions in 1D, 2D and 3D
+
+**Purpose.** Turns a one-sigma region into one with a stated probability.
+
+**Inputs.** Semi-axes (m), $m=1,2,3$, $\alpha$, and $r$ if $\hat\sigma_0$ is used. **Outputs.** $k_m>0$ (no unit), the enlarged axes (m).
+
+**Symbols.** $m$ dimension; $k_m$ factor.
+
+**Constants.** 1.9600, 2.4477, 2.7955 for 95 %.
+
+**Formulas.**
 
 $$\text{axes}\times k_m,\qquad k_m=\sqrt{\chi^2_{1-\alpha;m}}\ \ (\sigma_0^2\text{ known}),\qquad k_m=\sqrt{m\,F_{1-\alpha;m,r}}\ \ (\hat\sigma_0^2\text{ used})$$
 
@@ -1742,14 +1895,32 @@ In 1D these are $z_{1-\alpha/2}$ and $t_{1-\alpha/2;r}$. In 2D: $k_2=\sqrt{-2\ln
 
 The standard ($1\sigma$) region holds 68.27 % in 1D, 39.35 % in 2D, 19.87 % in 3D. A 95 % ellipse is a statement on one point; for $m$ points together use $\alpha/m$.
 
+**Accuracy and limits.** Needs normal errors and no bias. Do not use the F factor with an a priori covariance, or the $\chi^2$ factor with an a posteriori one.
+
+**Numerical care.** For 2D and a known $r$ there is a closed form: $k_2=\sqrt{r(\alpha^{-2/r}-1)}$.
+
 **Example (published; [KR] 3.6.1).** $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
 
 **Sources.** [OSU] 9.3 (39.4 % for the 2D standard ellipse). The 2018 edition [OSU1], equation (10.32), prints 19.9 % there, which is the 3D value; $1-e^{-1/2}=39.35$ % is right and [NSSDA] uses it too.
 
 ## G.3 Error ellipsoid
 
+**Purpose.** The precision of a point in space.
+
+**Inputs.** $\Sigma_{ENU}$ $(3\times3$, m²$)$, or $\Sigma_{XYZ}$ with $\varphi,\lambda$. **Outputs.** Three semi-axes (m), each with azimuth (0 to $2\pi$) and elevation (0 to $\pi/2$).
+
+**Symbols.** $\lambda_k$ eigenvalues (not longitude), $e_k$ eigenvectors; $R$ rotation from geocentric to local axes (D.7).
+
+**Constants.** $k_3=2.7955$ for 95 %.
+
+**Formulas.**
+
 Eigenvalues $\lambda_1\ge\lambda_2\ge\lambda_3$ and unit eigenvectors $e_k$ of the $3\times3$ covariance in local $E,N,U$: semi-axes $\sqrt{\lambda_k}$ (times $k_3$), azimuth $\mathrm{atan2}(e_E,e_N)$, elevation $\arcsin e_U$, with the sign chosen so that $e_U\ge0$.
 Rotate a geocentric covariance to local first: $\Sigma_{ENU}=R\Sigma_{XYZ}R^T$. The horizontal ellipse is that of the $E,N$ block (the shadow of the ellipsoid), not a cut through it. Use a Jacobi or QR eigenvalue routine for symmetric matrices.
+
+**Accuracy and limits.** As G.2. When two eigenvalues are nearly equal, the directions of those two axes have no meaning.
+
+**Numerical care.** Convert to mm² first. Set eigenvalues below 0 by rounding to 0.
 
 **Example (derived).** $\Sigma=\begin{bmatrix}4&1&0.5\\1&6&-1\\0.5&-1&20\end{bmatrix}$ mm²: semi-axes 4.4814, 2.5250, 1.8820 mm; major axis at azimuth 158.81°, elevation 85.76°.
 
@@ -1759,10 +1930,24 @@ Rotate a geocentric covariance to local first: $\Sigma_{ENU}=R\Sigma_{XYZ}R^T$. 
 
 ## G.4 Relative ellipse between two points
 
+**Purpose.** The precision of one point as seen from another. It is what a boundary standard asks for.
+
+**Inputs.** The four $2\times2$ blocks of $\Sigma_x$ for $i,j$ (m²). **Outputs.** $\Sigma_\Delta$ (m²), and the ellipse of G.1.
+
+**Symbols.** $J$ $(2\times4)$; $I$ unit matrix.
+
+**Constants.** None.
+
+**Formulas.**
+
 $$\Sigma_\Delta=J\begin{bmatrix}\Sigma_{ii}&\Sigma_{ij}\\ \Sigma_{ji}&\Sigma_{jj}\end{bmatrix}J^T=\Sigma_{ii}+\Sigma_{jj}-\Sigma_{ij}-\Sigma_{ji},\qquad J=[-I\ \ I]$$
 
 then G.1 on $\Sigma_\Delta$. The cross blocks are needed: without them the ellipse is wrong, usually too large for near points. The relative ellipse does not
 depend on the shift datum, but it does depend on how rotation and scale of the datum are held, unless the net has azimuths and distances.
+
+**Accuracy and limits.** The covariance block of a pair without a common observation is not in the sparse inverse: compute it (J.4).
+
+**Numerical care.** Far from the datum point the blocks are large and nearly equal: keep full double precision, never use printed values.
 
 **Example (derived from the published net [KR] 3.6.2, K.3).** Points S, T, a priori factor. In the order $E_S,N_S,E_T,N_T$, mm²:
 
@@ -1774,6 +1959,16 @@ $a=19.7776$, $b=15.7976$ mm, azimuth 70.347°.
 **Sources.** Derived from the propagation law A.4 with [OSU] 9.3.3 for the ellipse.
 
 ## G.5 Circular measures: DRMS, CEP, NSSDA
+
+**Purpose.** One number for the horizontal precision, and what it means.
+
+**Inputs.** $a\ge b$ or $\sigma_E,\sigma_N$ (m); for NSSDA $n\ge20$ differences to check points (m). **Outputs.** Radii (m) with their probability.
+
+**Symbols.** $c=b/a$ (0 to 1); $R_p$ radius with probability $p$; $t$ integration variable; RMSE root mean square error.
+
+**Constants.** $1.1774=\sqrt{2\ln2}$; $2.4477$; $1.7308=2.4477/\sqrt2$; $1.9600$.
+
+**Formulas.**
 
 | Measure | Formula | Probability |
 |---|---|---|
@@ -1795,6 +1990,10 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 
 **Assumptions.** No systematic error, normal and independent errors, equal size in $E$ and $N$. An RMSE holds bias as well; if the mean error is not close to 0 the factors do not give 95 %.
 
+**Accuracy and limits.** CEP by $0.5887(a+b)$ is good to about 2 % for $c>0.5$. The radius from a covariance and the one from check points answer different questions: the first knows no bias.
+
+**Numerical care.** The integrand is smooth and periodic: the trapezoid rule with 200 intervals gives 10 digits for $c>0.1$. For $b=0$ use the normal distribution.
+
 **Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1417$; $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
 
 **Sources.** [NSSDA] Appendix 3-A. CEP factors: from the integral above.
@@ -1802,6 +2001,14 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 ## G.6 NGS circular 95 % radius (network accuracy)
 
 **Purpose.** One radius from an ellipse, as printed on NGS datasheets.
+
+**Inputs.** $a\ge b$, semi-axes at one sigma (cm or m). **Outputs.** $R_{95}$ in the same unit.
+
+**Symbols.** $C$ ratio of the axes, 0 to 1; $K$ factor, 1.9608 to 2.4508.
+
+**Constants.** The four coefficients.
+
+**Formulas.**
 
 $$C=b/a,\qquad K=1.960790+0.004071\,C+0.114276\,C^2+0.371625\,C^3,\qquad R_{95}=K\,a$$
 
@@ -1811,6 +2018,10 @@ $$C=b/a,\qquad K=1.960790+0.004071\,C+0.114276\,C^2+0.371625\,C^3,\qquad R_{95}=
 | exact (integral of G.5) | 1.96253 | 1.97651 | 2.03586 | 2.18580 | 2.23029 | 2.44775 |
 
 The polynomial agrees with the exact value to 0.003.
+
+**Accuracy and limits.** For 95 % only. The datasheet rounds to 0.01 cm.
+
+**Numerical care.** Take $a,b$ from the full covariance with its correlation. For $a=0$ return 0.
 
 **Example (published; [DSD], AC6803).** $\sigma_N=0.25$, $\sigma_E=0.20$ cm, $\rho=-0.05687389$: $a=0.250707$, $b=0.199113$, $C=0.794209$, $K=2.222274$, $R_{95}=0.5571$ cm. The datasheet prints **0.56**: reproduced.
 ($2.4477\times0.225=0.5507$ would give 0.55.)
@@ -1823,6 +2034,12 @@ The polynomial agrees with the exact value to 0.003.
 ## G.7 Relative Positional Precision (ALTA/NSPS, in force since 23 February 2026)
 
 **Purpose.** The measure of quality for ALTA/NSPS Land Title Surveys in the United States.
+
+**Inputs.** $\Sigma$ of two corners $(4\times4$, m²$)$, their coordinates (m). **Outputs.** RPP (m or ft), $\mathrm{RPP}_{\max}$, pass or fail.
+
+**Symbols.** $D$ direct distance between the corners; $a$ semi-major axis of the relative ellipse at one sigma.
+
+**Constants.** 0.020 m, 50 ppm; 0.07 ft; 2.4477.
 
 **Definition** ([ALTA] 3.E.i, restated). The length of the semi-major axis, in metres or feet, of the 95 % error ellipse of the line that connects the monuments or witnesses
 of **adjacent** boundary corners of the surveyed property. The 2026 text also allows an estimate from the standard deviation of the distance between the two, computed with the full covariance matrix of the coordinate inverse, taken to the 95 % level.
@@ -1850,11 +2067,25 @@ $a=5.6685$ mm, $\mathrm{RPP}=2.44775\times5.6685=$ **13.88 mm** $\le20+0.05\time
 
 **Example 2 (derived).** Line S-T of G.4, $D=1579.133$ m: a priori $\mathrm{RPP}=2.4477\times19.7776=48.41$ mm; limit $20+78.96=98.96$ mm: passes.
 
+**Accuracy and limits.** RPP measures the survey, not the boundary decision: the standard keeps the two apart. It is only as true as the weights.
+
+**Numerical care.** Compare unrounded values; round for the report only. Mind the unit of the 50 ppm part.
+
 **Changes from 2021** as [ALTA's FAQ](https://www.alta.org/policies-and-standards/policy-forms/downloadSub?formSubID=2274&type=pdf) explains them: the definition was narrowed to the line between adjacent corners; the allowable value did not change.
 
 **Sources.** [ALTA] sections 3.E.i–v and 6.B.x.
 
 ## G.8 ASPRS accuracy classes (Edition 2, Version 2, 2024)
+
+**Purpose.** The accuracy statement for maps, orthophotos, lidar and digital data in the United States.
+
+**Inputs.** Differences at the check points (m): product minus check; the RMSE of the check survey. **Outputs.** $\mathrm{RMSE}_H,\mathrm{RMSE}_V,\mathrm{RMSE}_{3D}$ (m or cm), the class.
+
+**Symbols.** Index 1: comparison; index 2: check point survey.
+
+**Constants.** 30 check points at least.
+
+**Formulas.**
 
 $$\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_X^2+\mathrm{RMSE}_Y^2},\qquad \mathrm{RMSE}_{3D}=\sqrt{\mathrm{RMSE}_H^2+\mathrm{RMSE}_V^2}$$
 
@@ -1863,6 +2094,10 @@ $$\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_X^2+\mathrm{RMSE}_Y^2},\qquad \mathrm{RMSE
 - The error of the check points is part of the result: with $\mathrm{RMSE}_1$ from the comparison and $\mathrm{RMSE}_2$ of the check point survey,
   $\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_{H1}^2+\mathrm{RMSE}_{H2}^2}$, and the same for $V$.
 - Vertical accuracy is reported apart for non-vegetated (NVA) and vegetated (VVA) terrain.
+
+**Accuracy and limits.** Not a boundary standard. An RMSE from 30 points is itself uncertain by about 13 % ($1/\sqrt{2n}$).
+
+**Numerical care.** Report the mean error beside the RMSE: a bias hides in it.
 
 **Example (published; [ASPRS] accuracy computation example, p. 63 of the text).** $\mathrm{RMSE}_H=\sqrt{0.147^2+0.019^2}=0.148$ m (class 15 cm), $\mathrm{RMSE}_V$ from 0.081 and 0.022 m; required
 $\mathrm{RMSE}_{3D}=\sqrt{0.15^2+0.10^2}=0.18$ m, found $\sqrt{0.148^2+0.083^2}=0.170$ m. Recomputed: 0.1482; $\sqrt{0.081^2+0.022^2}=0.0839$ (the source prints 0.083); 0.1697.
@@ -1943,6 +2178,16 @@ All entries apply A.4. Input: adjusted coordinates and the blocks of $\Sigma_x$ 
 
 ## H.1 Inversed distance, azimuth and angle
 
+**Purpose.** The precision of what a plat shows: bearings, distances and angles between adjusted points.
+
+**Inputs.** Coordinates (m), $\Sigma_\Delta$ (m²) or the $6\times6$ block. **Outputs.** $\sigma_s$ (m), $\sigma_\theta$ (rad), $\sigma_{s\theta}$ (m rad).
+
+**Symbols.** $j_s,j_\theta$ rows of partials with respect to $(\Delta E,\Delta N)$.
+
+**Constants.** $\rho''$.
+
+**Formulas.**
+
 With $\Sigma_\Delta$ from G.4 and $a,b$ from D:
 
 $$\sigma_s^2=j_s\Sigma_\Delta j_s^T,\quad j_s=\Big[\frac{\Delta E}{s}\ \frac{\Delta N}{s}\Big];\qquad
@@ -1952,6 +2197,8 @@ Angle at $i$ from $j$ to $k$: the $1\times6$ row of D.4 with the $6\times6$ cova
 
 **Limits.** The azimuth precision depends on the datum: holding a second point fixes the orientation without error. Not valid for $s$ close to $\sigma$ (A.5).
 
+**Numerical care.** $\sigma_\theta$ in seconds is $\rho''\sigma_\perp/s$, with $\sigma_\perp$ the error across the line: a quick check.
+
 **Example (derived from the published net [KR] 3.6.2).** Line S-T, $\Sigma_\Delta$ of G.4: $s=1579.13286$ m, $\theta=167.615590°$, $\sigma_s=15.8692$ mm, $\sigma_\theta=2.5758''$, correlation 0.0568.
 
 **Check (published).** $\sigma_s$ times $\hat\sigma_0=0.352615$ gives 5.596 mm; [KR] prints 0.560 cm for the adjusted distance S-T.
@@ -1959,6 +2206,16 @@ Angle at $i$ from $j$ to $k$: the $1\times6$ row of D.4 with the $6\times6$ cova
 **Sources.** [TN] A.2; [KR] 3.6.2 for the check.
 
 ## H.2 Area of a parcel
+
+**Purpose.** Area and its standard deviation, for the acreage on a plat.
+
+**Inputs.** Vertices $E_i,N_i$ (m) in order round the figure; $\Sigma$ $(2n\times2n$, m²$)$. **Outputs.** $S$ (m², sign from the sense of turning), $\sigma_S$ (m²).
+
+**Symbols.** $g$ gradient, order $E_1,N_1,E_2,\dots$
+
+**Constants.** 1 acre $=43560$ square feet.
+
+**Formulas.**
 
 Vertices $1..n$ in order, indices cyclic:
 
@@ -1975,6 +2232,8 @@ $S>0$ is anticlockwise with $E$ to the right. The area on the ground is the grid
 
 **Numerical care.** Subtract the first vertex from all coordinates first: with state plane values the products are $10^{12}$ and digits are lost.
 
+**Accuracy and limits.** For straight sides; add circular segments apart. The figure must not cross itself.
+
 **Example (derived).** (0,0), (100,0), (110,80), (5,75): $S=7925.0$ m². $g=(-37.5,-47.5,40,-55,37.5,47.5,-40,55)$ m. Independent, $\sigma=10$ mm: $\sigma_S=1.2874$ m² by both forms.
 With correlation 0.5 between all points for the same axis: 0.9104 m². Common errors shift the parcel and do not change the area, so independent treatment is too pessimistic here.
 
@@ -1982,12 +2241,40 @@ With correlation 0.5 between all points for the same axis: 0.9104 m². Common er
 
 ## H.3 Height difference
 
+**Purpose.** The precision of a height difference between adjusted points, or from a zenith angle.
+
+**Inputs.** Variances and covariance of the heights (m²); or $S$ (m), $z$ (rad, 0 to $\pi$), $h_i,h_t$ (m) with their $\sigma$. **Outputs.** $\sigma_{\Delta H}$ (m).
+
+**Symbols.** $\kappa$ refraction coefficient; $R$ earth radius (m); $h_i,h_t$ heights of instrument and target.
+
+**Constants.** $\kappa\approx0.13$, $R\approx6371000$ m.
+
+**Formulas.**
+
 $\sigma_{\Delta H}^2=\sigma_{H_i}^2+\sigma_{H_j}^2-2\sigma_{H_iH_j}$. **Example (derived from B.1).** C to D: $16.389823+7.310656-2\times5.714923=12.270633$ mm², $\sigma=3.503$ mm. Times $\hat\sigma_0=0.651184$: 2.281 mm; [KR] prints 2.28 mm (**published**).
 
 By trigonometric levelling $\Delta H=S\cos z+\dfrac{(1-\kappa)(S\sin z)^2}{2R}+h_i-h_t$:
 $\sigma^2=\cos^2z\,\sigma_S^2+(S\sin z)^2\sigma_z^2+\Big(\dfrac{(S\sin z)^2}{2R}\Big)^2\sigma_\kappa^2+\sigma_{h_i}^2+\sigma_{h_t}^2$.
 
+**Accuracy and limits.** The refraction term grows with $S^2$ and rules beyond about 500 m. $\kappa$ can be far from 0.13 near the ground.
+
+**Numerical care.** $\sigma_z$ in radians.
+
+**Example (derived), trigonometric.** $S=400$ m, $z=88°$, $\sigma_S=3$ mm, $\sigma_z=5''$, $\sigma_\kappa=0.05$, $\sigma_{h}=1.5$ mm each, $h_i=h_t$: $\Delta H=13.97071$ m; parts 0.105, 9.690, 0.627, 1.5, 1.5 mm; $\sigma_{\Delta H}=9.940$ mm.
+
+**Sources.** Derived from A.4; the height formula is in `docs/research/math/02-observations.md`. Check value: [KR] 2.1.
+
 ## H.4 A point set out from adjusted control
+
+**Purpose.** The precision of a corner set by angle and distance.
+
+**Inputs.** Coordinates of $i,b$ (m) with $\Sigma_{ib}$ $(4\times4$, m²$)$; $s$ (m), $\beta$ (rad, clockwise from the backsight); $\sigma_s,\sigma_{\text{mark}}$ (m), $\sigma_\beta$ (rad). **Outputs.** $E_p,N_p$ (m), $\Sigma_p$ (m²).
+
+**Symbols.** $a_b,b_b$ of the line $i\to b$ (common terms of D); $c_1,c_2$ partials of $E_p,N_p$ with respect to $\theta$.
+
+**Constants.** None.
+
+**Formulas.**
 
 Station $i$, backsight $b$, design angle $\beta$ and distance $s$ to $p$, $\theta=\theta_{ib}+\beta$:
 $E_p=E_i+s\sin\theta$, $N_p=N_i+s\cos\theta$. With $c_1=s\cos\theta$, $c_2=-s\sin\theta$ and $a,b$ for the line $i\to b$ (write $a_b,b_b$):
@@ -1997,9 +2284,25 @@ $$J=\begin{bmatrix}1-c_1a_b&c_1b_b&c_1a_b&-c_1b_b&\sin\theta&c_1\\-c_2a_b&1+c_2b
 
 $\Sigma_p=J\,\mathrm{diag}(\Sigma_{ib},\sigma_s^2,\sigma_\beta^2)J^T+\sigma_{\text{mark}}^2I$. $\sigma_\beta$ includes centring (E.3). For several points from one set-up stack the $J$: the points are correlated through $i$ and $b$, and the relative precision between them needs that.
 
+**Accuracy and limits.** A short backsight turns the control error into a large rotation: take the backsight longer than the sight to the point.
+
+**Numerical care.** Check $J$ with differences (A.4).
+
 **Example (derived).** With control free of error this is A.4: at 150 m, 3 mm and 5″, semi-axes 3.64 and 3.00 mm; with a marking error of 2 mm: 4.15 and 3.61 mm.
 
+**Sources.** Derived from A.4 and D.4.
+
 ## H.5 Intersected point
+
+**Purpose.** The precision of a point from two azimuths.
+
+**Inputs.** Stations (m) with $\Sigma_c$ (m²); $\theta_k$ (rad) with $\Sigma_\theta$ (rad²). **Outputs.** $\Sigma_p$ (m²).
+
+**Symbols.** $a_k,b_k$ common terms of D for the line from station $k$ to $p$; $A_c$ partials for the stations; $\gamma$ angle at $p$ (0 to $\pi$).
+
+**Constants.** None.
+
+**Formulas.**
 
 From stations 1, 2 with azimuths $\theta_1,\theta_2$ (position in I.7). Rows of D.2 for the new point $p$: $A=[a_k\ \ {-b_k}]$, $k=1,2$. With the control part $A_c$:
 
@@ -2007,10 +2310,26 @@ $$\Sigma_p=A^{-1}(\Sigma_\theta+A_c\Sigma_cA_c^T)A^{-T}$$
 
 Error-free control, equal $\sigma_\theta$ and intersection angle $\gamma$: $\sqrt{\sigma_E^2+\sigma_N^2}=\dfrac{\sigma_\theta\sqrt{s_1^2+s_2^2}}{\sin\gamma}$. Weak for $\gamma<30°$ or $>150°$.
 
+**Accuracy and limits.** No check at all: $r=0$. A third ray gives one (B.1).
+
+**Numerical care.** $\det A=\sin\gamma/(s_1s_2)$ up to sign: test it before inverting.
+
 **Example (derived).** Stations (0,0), (200,0), azimuths 35° and 320°, $\sigma_\theta=4''$: $p=(90.976974,\ 129.928583)$, $s_1=158.6135$, $s_2=169.6097$ m. $\sigma_E^2=8.0046$, $\sigma_N^2=13.7313$, $\sigma_{EN}=0.4548$ mm². Ellipse 3.710, 2.823 mm at 4.51°.
 Check: $\sigma_\theta\sqrt{s_1^2+s_2^2}/\sin75°=4.662$ mm $=\sqrt{8.0046+13.7313}$.
 
+**Sources.** Derived from A.4 and D.2.
+
 ## H.6 A point transformed by an estimated Helmert transformation
+
+**Purpose.** The precision of points after a site calibration or datum fit.
+
+**Inputs.** $p$ and $\Sigma_p$ (I.8); $x,y$ (m) with $\Sigma_{xy}$ (m²). **Outputs.** $\Sigma'$ (m²).
+
+**Symbols.** $a,b$ transformation parameters here; $c$ centroid; $d_c,r_i$ distances (m).
+
+**Constants.** None.
+
+**Formulas.**
 
 $X'=Dp$, $D=\begin{bmatrix}1&0&x&-y\\0&1&y&x\end{bmatrix}$ (I.8), $p=(t_E,t_N,a,b)$:
 
@@ -2018,9 +2337,25 @@ $$\Sigma'=D\Sigma_pD^T+\begin{bmatrix}a&-b\\b&a\end{bmatrix}\Sigma_{xy}\begin{bm
 
 For $m$ common points with equal weight and centroid $c$, each axis of the first part is $\sigma^2\Big(\dfrac1m+\dfrac{d_c^2}{\sum r_i^2}\Big)$, with $d_c$ the distance of the point from the centroid and $r_i$ those of the common points. It grows without limit outside the control.
 
+**Accuracy and limits.** Assumes errors of the common points without correlation. A common error of the control is not in it.
+
+**Numerical care.** With parameters that refer to the centroid $\Sigma_p$ is diagonal; otherwise the large covariances between shift and rotation must be kept with all digits.
+
 **Example (derived).** Data of I.8: $\hat\sigma=8.448$ mm, $\sum r^2=2\times10^6$ m². At the centroid 4.22 mm; 2500 m from it 15.52 mm for each axis.
 
+**Sources.** Derived from A.4 and I.8.
+
 ## H.7 Through a map projection
+
+**Purpose.** Carries a covariance from the ellipsoid to the grid and back.
+
+**Inputs.** $\Sigma_{en}$ (m²), $k$ (no unit), $\gamma$ (rad). **Outputs.** $\Sigma_{EN}$ (m²).
+
+**Symbols.** $R_\gamma$ the rotation in the formula; $M,\nu$ radii of curvature (m).
+
+**Constants.** None.
+
+**Formulas.**
 
 $(E,N)=F(\varphi,\lambda)$, with local meridian and prime vertical radii $M,\nu$, point scale $k$ and convergence $\gamma$ (positive when grid north is east of true north; `docs/research/math/01-geodesy.md` gives $\gamma$). For any conformal projection the Jacobian from local east and north on the ellipsoid $(e,n)$ is a rotation times the scale:
 
@@ -2030,13 +2365,25 @@ de=\nu\cos\varphi\,d\lambda,\ dn=M\,d\varphi$$
 Here an azimuth on the grid is the geodetic azimuth **minus** $\gamma$. $\Sigma_{EN}=k^2R_\gamma\Sigma_{en}R_\gamma^T$. $k$ matters for precision only through $k^2\approx1$; the rotation does matter for flat ellipses.
 Geocentric to local: $\Sigma_{enu}=R\Sigma_{XYZ}R^T$.
 
+**Accuracy and limits.** For conformal projections only. $k$ and $\gamma$ are taken as constant over the size of the ellipse.
+
+**Numerical care.** Test the sign of $\gamma$ with a north-south ellipse, as in the example.
+
 **Example (derived).** $\Sigma_{en}=\mathrm{diag}(4,16)$ mm², $\gamma=2°$, $k=0.9996$. $\sigma_E^2=0.99920(4\cos^2\gamma+16\sin^2\gamma)=4.0114$, $\sigma_N^2=15.9726$, $\sigma_{EN}=0.99920\sin\gamma\cos\gamma(4-16)=-0.4182$ mm². The major axis turns from azimuth 0° to 178°, as expected.
 
-**Sources for H.3–H.7.** Derived from A.4 and the partials of D; conformality of the projections in `docs/research/math/01-geodesy.md`.
+**Sources.** Derived from A.4; conformality of the projections in `docs/research/math/01-geodesy.md`.
 
 ## H.8 Mean of repeated RTK shots with time correlation
 
 **Purpose.** Shows why 180 one-second epochs are not 180 observations.
+
+**Inputs.** $\sigma$ of one epoch (m), $n$ epochs, $\Delta t,T$ (s, positive). **Outputs.** $\sigma_{\bar x}$ (m), $n_{\text{eff}}$ (1 to $n$).
+
+**Symbols.** $\rho$ correlation of neighbouring epochs (0 to 1); $m$ number of occupations.
+
+**Constants.** $T$: see below.
+
+**Formulas.**
 
 First order Gauss-Markov correlation, interval $\Delta t$, correlation time $T$ (to $1/e$): $\rho=e^{-\Delta t/T}$.
 
@@ -2048,6 +2395,10 @@ $\hat\rho_k=\sum_{i}(x_i-\bar x)(x_{i+k}-\bar x)/\sum_i(x_i-\bar x)^2$. The spre
 
 **Two separate occupations.** Treat the means as independent only if the time between them is several $T$ and the satellite geometry has changed (an hour or more).
 Set-up error and base error stay common: $\sigma^2=\sigma_{\text{common}}^2+\sigma_{\text{occ}}^2/m$.
+
+**Accuracy and limits.** The exponential model is a first approximation; multipath is periodic. $T$ varies from site to site.
+
+**Numerical care.** For $\rho$ near 1 use the sum or $1-\rho=-\mathrm{expm1}(-\Delta t/T)$.
 
 **Example (derived).** $\sigma=8$ mm, 180 epochs of 1 s, $T=115$ s: $\rho=0.991342$, $n_{\text{eff}}=1.582$, $\sigma_{\bar x}=6.36$ mm. The wrong formula $8/\sqrt{180}$ gives 0.60 mm.
 
