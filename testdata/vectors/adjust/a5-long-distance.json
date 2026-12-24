@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Second order bias of a distance of 100 m",
+  "operation": "distance-bias",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.5",
+    "example": "Example, s = 100 m"
+  },
+  "kind": "derived",
+  "source": "[TA] 7.1.2",
+  "inputs": {
+    "distance_m": 100.0,
+    "sigma_mm": 10.0
+  },
+  "expected": {
+    "bias_mm": 0.0005,
+    "first_order_is_enough": "yes"
+  },
+  "tolerance": {
+    "bias_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_order_is_enough": {
+      "why": "must agree exactly"
+    }
+  }
+}

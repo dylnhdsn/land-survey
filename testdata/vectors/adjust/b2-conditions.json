@@ -1,0 +1,141 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The same net by three loop conditions",
+  "operation": "level-conditions",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "B.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[TA] 3; [OSU] 4",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "conditions": [
+      [
+        1,
+        -1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "expected": {
+    "v_mm_1": 3.7117,
+    "v_mm_2": -8.5322,
+    "v_mm_3": -0.2439,
+    "v_mm_4": 1.8936,
+    "v_mm_5": -1.8625,
+    "v_mm_6": 0.3947,
+    "k_1": 59.2515,
+    "k_2": -74.4981,
+    "k_3": 43.8521,
+    "omega": 1.272123
+  },
+  "tolerance": {
+    "v_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

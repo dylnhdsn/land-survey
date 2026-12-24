@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Weights of the level net from its sigmas",
+  "operation": "weights",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.2",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1",
+  "inputs": {
+    "sigma": [
+      0.006,
+      0.004,
+      0.003
+    ]
+  },
+  "expected": {
+    "weight_1": 27777.8,
+    "weight_2": 62500.0,
+    "weight_3": 111111.1
+  },
+  "tolerance": {
+    "weight_1": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_2": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_3": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -366,6 +366,7 @@ dependencies = [
  "faer",
  "landsurvey-core",
  "landsurvey-testkit",
+ "serde_json",
 ]
 
 [[package]]

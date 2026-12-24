@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A posteriori variance factor of the level net",
+  "operation": "variance-factor",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.3",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1",
+  "inputs": {
+    "omega": 1.27212,
+    "redundancy": 3
+  },
+  "expected": {
+    "variance_factor": 0.424,
+    "sigma_0": 0.6512
+  },
+  "tolerance": {
+    "variance_factor": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_0": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

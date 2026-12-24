@@ -1,0 +1,86 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Taking observation 2 out of the level net",
+  "operation": "level-removal",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "J.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 7; [TN] 2.6.1",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "remove": 2
+  },
+  "expected": {
+    "x_mm_1": 3.10711,
+    "x_mm_2": 2.371934,
+    "x_mm_3": 1.223223,
+    "omega": 0.7016
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Probability within k sigma",
+  "operation": "probability-within",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.1",
+    "example": "Table"
+  },
+  "kind": "derived",
+  "source": "[OSU] 1.4, 1.5; [TT] Appendix A",
+  "inputs": {
+    "k": [
+      1,
+      1.6449,
+      1.96,
+      2,
+      2.5758,
+      3,
+      3.2905
+    ]
+  },
+  "expected": {
+    "p_1": 0.6827,
+    "p_2": 0.9,
+    "p_3": 0.95,
+    "p_4": 0.9545,
+    "p_5": 0.99,
+    "p_6": 0.9973,
+    "p_7": 0.999
+  },
+  "tolerance": {
+    "p_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "p_7": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
