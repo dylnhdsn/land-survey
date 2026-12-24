@@ -963,3 +963,422 @@ With $r=3$ these factors mean nothing statistically; the numbers are only a test
 [Least-squares variance component estimation](https://link.springer.com/article/10.1007/s00190-007-0157-x), J. Geodesy 2008 (abstract read only).
 
 ---
+
+# F. Testing and quality
+
+## F.1 Global test of the variance factor
+
+**Purpose.** Asks whether the misfit agrees with the a priori precisions. The first test after every adjustment.
+
+**Statistic.** $T=\Omega/\sigma_0^2=r\hat\sigma_0^2/\sigma_0^2\sim\chi^2_r$ under $H_0$: the model, the weights and the data are all right.
+
+- **Two-sided**, level $\alpha$: accept when $\chi^2_{\alpha/2;r}\le T\le\chi^2_{1-\alpha/2;r}$. Used by most survey software (5 %).
+- **One-sided** (only "too large" is an error): accept when $T\le\chi^2_{1-\alpha;r}$.
+- **Same test as F**: $\hat\sigma_0^2/\sigma_0^2\le F_{1-\alpha;r,\infty}=\chi^2_{1-\alpha;r}/r$.
+- **Two variance factors** (two epochs, or free and constrained): $\hat\sigma_{0,1}^2/\hat\sigma_{0,2}^2$, larger on top, against $F_{1-\alpha/2;r_1,r_2}$.
+
+| $r$ | $\chi^2_{0.025}/r$ | $\chi^2_{0.95}/r$ | $\chi^2_{0.975}/r$ |
+|---|---|---|---|
+| 3 | 0.0719 | 2.6049 | 3.1161 |
+| 10 | 0.3247 | 1.8307 | 2.0483 |
+| 30 | 0.5597 | 1.4591 | 1.5660 |
+| 100 | 0.7422 | 1.2434 | 1.2956 |
+
+**Computing quantiles.** $\chi^2$: $P(\chi^2_r\le x)=P_\Gamma(r/2,\,x/2)$, the regularised incomplete gamma function.
+F: $P(F_{a,b}\le x)=I_{ax/(ax+b)}(a/2,b/2)$, the regularised incomplete beta function.
+Student: $P(|t_\nu|\le x)=1-I_{\nu/(\nu+x^2)}(\nu/2,1/2)$. Invert by bisection or Newton.
+
+**When it fails, in this order.**
+1. *Too large*: look for a wrong datum or constraint (is the net minimally constrained?), then blunders (F.3–F.4), then model errors
+   (missing reduction, scale, wrong prism constant), then weights by group (E.4). Only then scale the covariance by $\hat\sigma_0^2$.
+2. *Too small*: a priori $\sigma$ too pessimistic, correlations ignored, or the same data entered twice. Coordinates hardly change, but the reported precision is wrong.
+
+Passing does not prove there is no blunder: with large $r$ one blunder is diluted.
+
+**Example (published; [KR] 2.1).** $T=1.2721$, $r=3$. Two-sided 5 % limits 0.2158 and 9.3484: accept. [KR] uses the one-sided limit
+12.63 (that is $3\times4.21$, F.6): accept. Reproduced.
+
+**Sources.** [TT] 4.4; [TN] 3.4.1; [OSU] 9.4; [STU] 7.1.
+
+## F.2 Redundancy numbers, standardised and studentised residuals
+
+$$R=Q_vP,\qquad r_i=(Q_vP)_{ii},\qquad 0\le r_i\le1,\qquad \sum r_i=r$$
+
+For a diagonal $P$: $r_i=1-q_{\hat\ell_i}/q_{\ell_i}$, and $\sigma_{v_i}=\sigma_{\ell_i}\sqrt{r_i}$.
+A blunder $\nabla_i$ shows in its own residual only by $\Delta v_i=-r_i\nabla_i$; the rest goes into the coordinates.
+
+| $r_i$ | Judgement |
+|---|---|
+| 0 | not checked at all: a blunder is invisible |
+| below 0.1 | poor |
+| 0.1 to 0.3 | weak |
+| 0.3 to 0.7 | good |
+| above 0.7 | very good, perhaps more observations than needed |
+
+(The limits are practice, not theory.)
+
+$$w_i=\frac{v_i}{\sigma_0\sqrt{q_{v_i}}}\quad(\text{standardised}),\qquad \tau_i=\frac{v_i}{\hat\sigma_0\sqrt{q_{v_i}}}\quad(\text{studentised})$$
+
+**Numerical care.** For $r_i<10^{-6}$ do not form $w_i$: both parts are rounding noise. Report "uncontrolled".
+
+**Example (published; [KR] 2.1).** $r_i$: 65.49, 88.62, 32.94, 43.26, 50.92, 18.77 %, sum 3.00. $|w_i|$: 0.76, 0.76, 0.11, 0.72, 0.52, 0.30.
+Reproduced: 0.654869, 0.886182, 0.329448, 0.432621, 0.509175, 0.187705.
+
+**Sources.** [TT] 4.3; [TN] 3.4.2; [POPE] pp. 11–15; [OSU] 9.1.
+
+## F.3 Baarda's data snooping (w-test), variance factor known
+
+**Purpose.** Finds a single wrong observation.
+
+$$w_i=\frac{e_i^TPv}{\sigma_0\sqrt{e_i^TPQ_vPe_i}}\sim N(0,1),\qquad \text{diagonal }P:\ w_i=\frac{v_i}{\sigma_0\sqrt{q_{v_i}}}$$
+
+$e_i$ is the unit vector of observation $i$. Use the general form whenever $P$ has blocks (GNSS). Suspect the
+observation with the largest $|w_i|$ if $|w_i|>z_{1-\alpha_0/2}$. Usual $\alpha_0=0.001$: 3.2905; $\alpha_0=0.01$: 2.5758; $\alpha_0=0.05$: 1.9600.
+
+**Whole vector test** for a GNSS baseline or a station, $q$ rows picked by $E_q$ $(n\times q)$:
+
+$$T_q=v^TPE_q\,(E_q^TPQ_vPE_q)^{-1}E_q^TPv\ \sim\ \sigma_0^2\chi^2_q$$
+
+Rotation of the axes changes the $w$ of components but not $T_3$, so test the vector as one.
+
+**Estimated size of the blunder**, observed minus true: $\hat\nabla_i=-\dfrac{e_i^TPv}{e_i^TPQ_vPe_i}$, for a diagonal $P$ $\hat\nabla_i=-v_i/r_i$.
+
+**Example 1 (published; [KR] 4.6).** Largest $|w|$ is 2.08 (A to E, X), below 3.29: no outlier. Reproduced 2.0787 with the general form.
+
+**Example 2 (derived).** B.1 with 25 mm added to observation 4 (B to D). $\Omega=12.253865>\chi^2_{0.95;3}=7.8147$: global test fails.
+$w=(-1.52,\,-1.22,\,2.46,\,\mathbf{-3.39},\,1.80,\,-2.08)$. Observation 4 is found. $\hat\nabla_4=20.62$ mm, against 25 mm
+inserted plus the random error of the observation.
+
+**Sources.** [TN] 3.4.2, equations (3.45)–(3.51); [TT] 4.3; [TR87]. Origin: Baarda 1968, *A testing procedure for use in geodetic networks*.
+
+## F.4 Pope's tau test, variance factor estimated
+
+**Purpose.** The same search when $\sigma_0^2$ is not trusted and $\hat\sigma_0^2$ of the same adjustment is used.
+
+$$\tau_i=\frac{v_i}{\hat\sigma_0\sqrt{q_{v_i}}}\sim\tau_r,\qquad |\tau_i|\le\sqrt r$$
+
+**Distribution from Student's t:**
+
+$$\tau_r=\frac{\sqrt r\;t_{r-1}}{\sqrt{r-1+t_{r-1}^2}},\qquad
+\boxed{\ \tau_{1-\alpha_0/2;\,r}=\frac{\sqrt r\;t_{1-\alpha_0/2;\,r-1}}{\sqrt{r-1+t_{1-\alpha_0/2;\,r-1}^2}}\ }$$
+
+**Equivalent t-test.** With the variance factor computed without observation $i$:
+$\hat\sigma_{0(i)}^2=\hat\sigma_0^2(r-\tau_i^2)/(r-1)$, $t_i=\tau_i\sqrt{\dfrac{r-1}{r-\tau_i^2}}\sim t_{r-1}$.
+
+**Limits.** Needs $r\ge2$. For $r=2$, $t_1$ makes $\tau$ almost constant ($|\tau|\le1.414$): the test has no power. A large blunder raises $\hat\sigma_0$ too, so
+the values look moderate (example). For blocks of $P$ use the general numerator and denominator of F.3 divided by $\hat\sigma_0$.
+
+**Example 1 (published; [POPE] Appendix II, table for total $\alpha=0.10$, controlled over $m$ observations).** $r=2,m=3$: 1.412; $r=5,m=6$: 1.991; $r=10,m=11$: 2.333; $r=20,m=21$: 2.632. The
+formulas above with $\alpha_0=1-(1-\alpha)^{1/m}$ (F.5) give 1.412, 1.991, 2.333, 2.632: reproduced.
+
+**Example 2 (derived).** Net of B.1, $r=3$: $\tau=(1.174,-1.160,-0.163,1.105,-0.802,0.466)$; critical 1.7303 for $\alpha_0=0.001$. [KR] prints 1.17, 1.16, 0.16, 1.11, 0.80, 0.47 for its $T$ (**published**).
+
+| $r$ | $\tau$ for $\alpha_0=0.05$ | $\tau$ for $\alpha_0=0.001$ |
+|---|---|---|
+| 3 | 1.6454 | 1.7303 |
+| 5 | 1.8143 | 2.1781 |
+| 10 | 1.9039 | 2.6786 |
+| 20 | 1.9358 | 2.9749 |
+
+**Sources.** [POPE] pp. 13–18, equations (6)–(9), Appendix II; [TR87].
+
+## F.5 The multiple-testing level
+
+Testing $m$ observations each at $\alpha_0$ gives a false alarm somewhere with probability about $m\alpha_0$. To keep the total at $\alpha$:
+
+$$\alpha_0=1-(1-\alpha)^{1/m}\approx\alpha/m$$
+
+This ignores correlation of the residuals, so it is slightly on the safe side. Example: $\alpha=0.05$, $m=100$: $\alpha_0=0.000513$, $z=3.474$.
+Two philosophies: **Pope** fixes the total $\alpha$ (critical values grow with $m$); **Baarda** fixes $\alpha_0$ and the power, and lets the level of the global test follow (F.6). Do not mix them in one report.
+
+**Sources.** [POPE] equation (9); [TN] 3.5.2.
+
+## F.6 Non-centrality parameter and the B-method
+
+**Purpose.** $\lambda_0$ is the size of model error, in units of the test, that is found with power $\gamma$.
+
+One-dimensional test: $\delta_0\approx z_{1-\alpha_0/2}+z_{\gamma}$, $\lambda_0=\delta_0^2$ (exact to 0.001 here; the other tail is negligible).
+
+| $\delta_0$ | $\gamma=0.80$ | $\gamma=0.90$ | $\gamma=0.95$ |
+|---|---|---|---|
+| $\alpha_0=0.05$ | 2.802 | 3.242 | 3.605 |
+| $\alpha_0=0.01$ | 3.417 | 3.857 | 4.221 |
+| $\alpha_0=0.001$ | **4.132** | 4.572 | 4.935 |
+
+The usual geodetic choice is $\alpha_0=0.001$, $\gamma=0.80$: $\lambda_0=17.075$.
+
+**General dimension $q$.** $\lambda$ solves $P(\chi'^2_{q,\lambda}\le\chi^2_{1-\alpha;q})=1-\gamma$, with
+$$P(\chi'^2_{q,\lambda}\le x)=\sum_{j=0}^\infty\frac{e^{-\lambda/2}(\lambda/2)^j}{j!}\,P(\chi^2_{q+2j}\le x)$$
+
+**B-method.** Choose the level $\alpha_r$ of the global test so that the same error is found with the same power: $\lambda(\alpha_r,\gamma,r)=\lambda(\alpha_0,\gamma,1)$.
+For $\alpha_0=0.001$, $\gamma=0.80$:
+
+| $r$ | 1 | 2 | 3 | 4 | 12 | 20 | 27 |
+|---|---|---|---|---|---|---|---|
+| $\alpha_r$ (%) | 0.10 | 0.28 | 0.55 | 0.89 | 5.32 | 10.61 | 14.95 |
+| critical $\hat\sigma_0^2/\sigma_0^2$ | 10.828 | 5.865 | 4.211 | 3.385 | 1.734 | 1.407 | 1.281 |
+
+**Example (published).** [KR] prints $\alpha=0.6$ %, 4.21 ($r=3$); 5.3 %, 1.73 ($r=12$); 14.9 %, 1.28 ($r=27$); $\lambda_0=17.1$. Reproduced by the table.
+
+**Sources.** [TN] equations (3.52)–(3.62); [TT] 4.5 and Appendix B.
+
+## F.7 Internal reliability: minimal detectable bias
+
+$$\nabla_{0,i}=\delta_0\frac{\sigma_0}{\sqrt{e_i^TPQ_vPe_i}},\qquad \text{diagonal }P:\quad \nabla_{0,i}=\frac{\delta_0\,\sigma_{\ell_i}}{\sqrt{r_i}}$$
+
+The smallest blunder that the w-test finds with power $\gamma$. It needs no measurements, only $A$ and $P$: the main tool of planning (L). Infinite for $r_i=0$.
+
+**Vector blunder** (GNSS): in direction $d$ (unit vector), $\nabla_0(d)=\sqrt{\lambda_0(q)/\,d^TE_q^TPQ_vPE_qd}$; the largest is along the eigenvector of the smallest eigenvalue. $\lambda_0(3)=21.545$ for the same $\alpha$ and $\gamma$.
+
+**Example (published; [KR] 2.1).** 3.06, 5.27, 2.88, 2.51, 2.90, 2.86 cm. Reproduced: 30.637, 52.674, 28.797, 25.129, 28.954, 28.613 mm.
+
+**Sources.** [TN] 3.5.2, equations (3.61)–(3.65); [TT] 4.5.
+
+## F.8 External reliability
+
+**Purpose.** What an undetected blunder of size $\nabla_0$ does to the result.
+
+$$\nabla x_i=Q_xA^TPe_i\nabla_{0,i},\qquad \nabla h=F\nabla x_i,\qquad
+\bar\lambda_i=\nabla x_i^TQ_x^{-1}\nabla x_i=\nabla_{0,i}^2p_i(1-r_i)=\lambda_0\frac{1-r_i}{r_i}\ (\text{diagonal }P)$$
+
+For any function $h$: $|\nabla h|\le\sigma_h\sqrt{\bar\lambda_i}$. $\sqrt{\bar\lambda_i}$ is the bias-to-noise ratio. A value
+under about 6 for all observations is a common design target (it corresponds to $r_i\approx0.32$).
+
+**Example (derived).** Observation 2 of B.1: $\nabla_0=52.674$ mm moves B, C, D by 3.308, 5.995, 2.090 mm; $\sqrt{\bar\lambda}=1.4809$. Bound for C: $4.0484\times1.4809=5.995$ mm, reached here because
+observation 2 acts only on C.
+
+**Sources.** [TN] 3.5.3, equations (3.66)–(3.72); [TT] 4.6.
+
+## F.9 Robust estimation by reweighting
+
+**Purpose.** Limits the pull of blunders without deciding first which observations are bad. A finder of
+blunders and a source of start values, not a replacement for the final least squares run.
+
+**Algorithm.** Start $f_i=1$. (1) Solve with $\bar p_i=p_if_i$. (2) $u_i=|v_i|/\sigma_{\ell_i}$, or better $u_i=|w_i|$. (3) New $f_i$ from the table.
+(4) Repeat until $\max|\Delta f|<10^{-3}$, usually 5 to 25 steps. If the scale is not known use $\hat s=1.4826\,\mathrm{median}(|v_i|/\sigma_{\ell_i})$ and divide.
+
+| Method | $f(u)$ | Constants |
+|---|---|---|
+| Huber | $1$ for $u\le k$; $k/u$ beyond | $k=1.5$ (1.345 for 95 % efficiency) |
+| L1 norm | $1/\max(u,\epsilon)$ | $\epsilon=10^{-4}$ or less |
+| Danish | $1$ for $u\le k$; $\exp(-(u/k)^2)$ beyond | $k=2$ to 3 |
+| IGG III | $1$ for $u\le k_0$; $\dfrac{k_0}{u}\Big(\dfrac{k_1-u}{k_1-k_0}\Big)^2$ for $k_0<u\le k_1$; $0$ beyond | $k_0=1.5$ to 2, $k_1=3$ to 8.5 |
+
+**Notes.** The Danish function has many published forms with other exponents, also one that starts only after a few plain steps. The form
+above jumps at $u=k$; $\exp(1-(u/k)^2)$ is continuous and was used in the example. For correlated blocks reduce with one factor for the block:
+$\bar P_k=f_kP_k$ with $u_k=\sqrt{T_q/q}$. Danish and IGG III can end in a wrong local solution: start from Huber or L1. In a leverage point ($r_i$ near 0) no
+M-estimator can see the blunder. The covariance of a robust solution is not $(A^T\bar PA)^{-1}$ in the strict sense: remove what was found and finish with least squares.
+
+**Example (derived).** The data of F.3 example 2 (25 mm in observation 4). Corrections to B, C, D in mm, clean solution (3.71, 3.47, 1.61):
+
+| Method | B | C | D | $f_4$ |
+|---|---|---|---|---|
+| Least squares | −7.376 | −1.732 | 4.702 | 1 |
+| Huber, $k=1.5$, 23 steps | −4.380 | −0.327 | 3.866 | 0.470 |
+| Danish (continuous), $k=2$, 12 steps | 1.691 | 2.520 | 2.170 | 0.0038 |
+| IGG III, 1.5 and 4 | 1.770 | 2.557 | 2.148 | 0 |
+
+The last line equals least squares without observation 4.
+
+**Sources.** Y. Boz, E. Gokalp, [Robust estimation of the outliers in GPS baseline components](https://fig.net/resources/proceedings/fig_proceedings/fig2006/papers/ps05_04/ps05_04_03_boz_gokalp_0361.pdf), FIG 2006, Table 1 (Huber, Danish, IGG III with the middle branch $k_0/u$ only, that is without the square);
+V. Cvetkov, [Evaluating levelling adjustment methods](https://ph.pollub.pl/index.php/bia/article/download/8789/5359/41773), equations (5)–(12) (with the square). **The two differ**: the form with the square is right for the three-part function, because it falls to zero at $k_1$ without a jump. The original paper (Yang and others 2002) was not found open.
+
+## F.10 Removing one blunder at a time
+
+1. Minimally constrained adjustment. Global test.
+2. Find the largest $|w_i|$ (or $|\tau_i|$, or $T_q$ scaled to its critical value for vectors).
+3. If it is under the critical value, stop. If the global test still fails, the cause is not a single blunder: check model and weights.
+4. Look at $\hat\nabla_i$ and at the field book: 1 m, 0.1 m, 1°, a prism constant, swapped digits. Repair if there is evidence, else remove **only this one**. Never remove several at once: one blunder raises the $w$ of its neighbours.
+5. Check that the observation with nearly the same $|w|$ is not fully correlated with it: $\rho_{ij}=\dfrac{e_i^TPQ_vPe_j}{\sqrt{(e_i^TPQ_vPe_i)(e_j^TPQ_vPe_j)}}$. If $|\rho|>0.9$ the data cannot tell which is wrong: remeasure.
+6. Check the rank and the $r_i$ after the removal, adjust again, go to 1.
+7. At the end try each removed observation again with the final solution: put it back if $|\hat\ell-\ell|<3.29\,\sigma$ of that difference.
+
+Report every removed observation with its reason. Published run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
+
+**Sources.** [TN] 3.4 (detection, identification, adaptation); [TT] Appendix C; [TR87].
+
+---
+
+# G. Precision of the result
+
+## G.1 Standard error ellipse
+
+**Input.** $\Sigma=\begin{bmatrix}\sigma_E^2&\sigma_{EN}\\ \sigma_{EN}&\sigma_N^2\end{bmatrix}$. **Output.** Semi-axes $a\ge b$, azimuth $\phi$ of the major axis, 0 to $\pi$ from north.
+
+$$k=\sqrt{(\sigma_N^2-\sigma_E^2)^2+4\sigma_{EN}^2},\quad a^2=\tfrac12(\sigma_E^2+\sigma_N^2+k),\quad b^2=\tfrac12(\sigma_E^2+\sigma_N^2-k)$$
+$$\phi=\tfrac12\,\mathrm{atan2}(2\sigma_{EN},\ \sigma_N^2-\sigma_E^2)\bmod\pi$$
+
+Standard deviation in the direction $\theta$: $\sigma_\theta^2=\sigma_E^2\sin^2\theta+\sigma_N^2\cos^2\theta+\sigma_{EN}\sin2\theta$ (the pedal curve, not the ellipse).
+
+**Numerical care.** For a very flat ellipse use $b^2=(\sigma_E^2\sigma_N^2-\sigma_{EN}^2)/a^2$, and set small negative values to 0. For $k=0$ the azimuth has no meaning.
+
+**Example (published; [KR] 3.6.1).** Point U: $a=6.57$, $b=1.45$ cm, $\phi=42.080159$ gon $=37.87214°$ (a posteriori). Reproduced from the $Q_U$ of D.4 with $\hat\sigma_0=1.818713$: 65.7203 mm, 14.4988 mm, 37.872139°.
+
+**Sources.** [OSU] 9.3.2, [OSU1] equations (10.38)–(10.45) (angle counted from the first axis, anticlockwise).
+
+## G.2 Confidence regions in 1D, 2D and 3D
+
+$$\text{axes}\times k_m,\qquad k_m=\sqrt{\chi^2_{1-\alpha;m}}\ \ (\sigma_0^2\text{ known}),\qquad k_m=\sqrt{m\,F_{1-\alpha;m,r}}\ \ (\hat\sigma_0^2\text{ used})$$
+
+In 1D these are $z_{1-\alpha/2}$ and $t_{1-\alpha/2;r}$. In 2D: $k_2=\sqrt{-2\ln\alpha}$ for a known factor.
+
+| $r$ | 1D, 95 % | 2D, 95 % | 3D, 95 % |
+|---|---|---|---|
+| 3 | 3.1824 | 4.3708 | 5.2754 |
+| 5 | 2.5706 | 3.4018 | 4.0284 |
+| 10 | 2.2281 | 2.8645 | 3.3354 |
+| 20 | 2.0860 | 2.6430 | 3.0488 |
+| 50 | 2.0086 | 2.5229 | 2.8931 |
+| ∞ | 1.9600 | 2.4477 | 2.7955 |
+
+The standard ($1\sigma$) region holds 68.27 % in 1D, 39.35 % in 2D, 19.87 % in 3D. A 95 % ellipse is a statement on one point; for $m$ points together use $\alpha/m$.
+
+**Example (published; [KR] 3.6.1).** $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
+
+**Sources.** [OSU] 9.3 (19.9 % is printed there for the 2D standard ellipse in the 2018 edition, equation (10.32); that is the 3D value. For 2D $1-e^{-1/2}=39.35$ %, which [NSSDA] also uses).
+
+## G.3 Error ellipsoid
+
+Eigenvalues $\lambda_1\ge\lambda_2\ge\lambda_3$ and unit eigenvectors $e_k$ of the $3\times3$ covariance in local $E,N,U$: semi-axes $\sqrt{\lambda_k}$ (times $k_3$), azimuth $\mathrm{atan2}(e_E,e_N)$, elevation $\arcsin e_U$, with the sign chosen so that $e_U\ge0$.
+Rotate a geocentric covariance to local first: $\Sigma_{ENU}=R\Sigma_{XYZ}R^T$. The horizontal ellipse is that of the $E,N$ block (the shadow of the ellipsoid), not a cut through it. Use a Jacobi or QR eigenvalue routine for symmetric matrices.
+
+**Example (derived).** $\Sigma=\begin{bmatrix}4&1&0.5\\1&6&-1\\0.5&-1&20\end{bmatrix}$ mm²: semi-axes 4.4814, 2.5250, 1.8820 mm; major axis at azimuth 158.81°, elevation 85.76°.
+
+**Example (published; [KR] 4.6).** Point C, axes 0.61, 0.61, 0.60 cm; at 95 % 1.83, 1.81, 1.78 cm ($r=27$, $k_3=2.98$).
+
+**Sources.** [OSU] 9.3.4.
+
+## G.4 Relative ellipse between two points
+
+$$\Sigma_\Delta=J\begin{bmatrix}\Sigma_{ii}&\Sigma_{ij}\\ \Sigma_{ji}&\Sigma_{jj}\end{bmatrix}J^T=\Sigma_{ii}+\Sigma_{jj}-\Sigma_{ij}-\Sigma_{ji},\qquad J=[-I\ \ I]$$
+
+then G.1 on $\Sigma_\Delta$. The cross blocks are needed: without them the ellipse is wrong, usually too large for near points. The relative ellipse does not
+depend on the shift datum, but it does depend on how rotation and scale of the datum are held, unless the net has azimuths and distances.
+
+**Example (derived from the published net [KR] 3.6.2, K.3).** Points S, T, a priori factor. In the order $E_S,N_S,E_T,N_T$, mm²:
+
+$$\Sigma=\begin{bmatrix}242.418995&-58.572339&73.657710&-99.478773\\&350.008860&90.279185&254.866819\\&&280.033832&94.217223\\&&&425.305320\end{bmatrix},\quad
+\Sigma_\Delta=\begin{bmatrix}375.137407&44.844472\\&265.580543\end{bmatrix}$$
+
+$a=19.7776$, $b=15.7976$ mm, azimuth 70.347°.
+
+**Sources.** [OSU] 9.3; propagation law A.4.
+
+## G.5 Circular measures: DRMS, CEP, NSSDA
+
+| Measure | Formula | Probability |
+|---|---|---|
+| DRMS | $\sqrt{\sigma_E^2+\sigma_N^2}=\sqrt{a^2+b^2}$ | 63.2 % ($a=b$) to 68.3 % ($b=0$) |
+| 2DRMS | $2\,$DRMS | 98.2 % to 95.4 % |
+| CEP | $1.1774\,\sigma$ for $a=b=\sigma$; $\approx0.5887(a+b)$ for $b/a>0.5$ | 50 % |
+| $R_{95}$, circular | $2.4477\,\sigma=1.7308\,$DRMS | 95 % for $a=b$ |
+
+With $\sigma=$ DRMS$/\sqrt2$, the 2D probability of a radius $R$ is $1-\exp(-R^2/2\sigma^2)$ for the circular case: DRMS gives $1-e^{-1}=0.6321$, 2DRMS gives $1-e^{-4}=0.9817$.
+
+**Exact radius for any ellipse.** $R_p$ solves, with $c=b/a$ and $\kappa(t)=\cos^2t+\sin^2t/c^2$,
+$$\frac{2}{\pi c}\int_0^{\pi/2}\frac{1-\exp(-R^2\kappa(t)/2a^2)}{\kappa(t)}\,dt=p$$
+
+**NSSDA** (tests against independent check points, at least 20):
+$\mathrm{RMSE}_E=\sqrt{\sum(E_{\text{data}}-E_{\text{check}})^2/n}$, $\mathrm{RMSE}_r=\sqrt{\mathrm{RMSE}_E^2+\mathrm{RMSE}_N^2}$.
+
+$$\text{Accuracy}_r=1.7308\,\mathrm{RMSE}_r=2.4477\,\mathrm{RMSE}_E\quad(\mathrm{RMSE}_E=\mathrm{RMSE}_N)$$
+$$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0.6\le\mathrm{RMSE}_{min}/\mathrm{RMSE}_{max}\le1),\qquad \text{Accuracy}_z=1.9600\,\mathrm{RMSE}_z$$
+
+**Assumptions.** No systematic error, normal and independent errors, equal size in $E$ and $N$. An RMSE holds bias as well; if the mean error is not close to 0 the factors do not give 95 %.
+
+**Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1417$; $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
+
+**Sources.** [NSSDA] Appendix 3-A. CEP factors: from the integral above.
+
+## G.6 NGS circular 95 % radius (network accuracy)
+
+**Purpose.** One radius from an ellipse, as printed on NGS datasheets.
+
+$$C=b/a,\qquad K=1.960790+0.004071\,C+0.114276\,C^2+0.371625\,C^3,\qquad R_{95}=K\,a$$
+
+| $C$ | 0.1 | 0.25 | 0.5 | 0.75 | 0.8 | 1 |
+|---|---|---|---|---|---|---|
+| $K$, polynomial | 1.96271 | 1.97476 | 2.03785 | 2.18490 | 2.22746 | 2.45076 |
+| exact (integral of G.5) | 1.96253 | 1.97651 | 2.03586 | 2.18580 | 2.23029 | 2.44775 |
+
+The polynomial agrees with the exact value to 0.003.
+
+**Example (published; [DSD], AC6803).** $\sigma_N=0.25$, $\sigma_E=0.20$ cm, $\rho=-0.05687389$: $a=0.250707$, $b=0.199113$, $C=0.794209$, $K=2.222274$, $R_{95}=0.5571$ cm. The datasheet prints **0.56**: reproduced.
+($2.4477\times0.225=0.5507$ would give 0.55.)
+
+**Definitions.** *Network accuracy*: the uncertainty at 95 % of the coordinates of a point relative to the geodetic datum, which the CORS realise.
+*Local accuracy*: the same relative to other directly connected, adjacent control points; for each pair compute $\Sigma_\Delta$ (G.4) and apply the same radius. Ellipsoid height: $1.96\,\sigma_h$.
+
+**Sources.** Definitions: [DSD], FGDC-STD-007.2-1998 as quoted there and in a [county copy of the definitions](https://www3.monroecounty.gov:443/files/finance/survey%20documents/Local%20Accuracy%20and%20Network%20Accuracy%20Definitions.pdf). The polynomial is known from Leenhouts (1985), but no open primary source was found: see "Not confirmed". It is supported here by the integral and by the datasheet example.
+
+## G.7 Relative Positional Precision (ALTA/NSPS, in force since 23 February 2026)
+
+**Purpose.** The measure of quality for ALTA/NSPS Land Title Surveys in the United States.
+
+**Definition** ([ALTA] 3.E.i, restated). The length of the semi-major axis, in metres or feet, of the 95 % error ellipse of the line that connects the monuments or witnesses
+of **adjacent** boundary corners of the surveyed property. The 2026 text also allows an estimate from the standard deviation of the distance between the two, computed with the full covariance matrix of the coordinate inverse, taken to the 95 % level.
+
+**Allowable** (3.E.v), with $D$ the direct distance between the two corners tested:
+
+$$\mathrm{RPP}_{\max}=0.020\ \text{m}+50\times10^{-6}D\qquad(0.07\ \text{ft}+50\times10^{-6}D)$$
+
+If site conditions make it larger, a note on the plat must say why (6.B.x).
+
+**Computation.**
+1. Correctly weighted adjustment, minimally constrained or with weighted control, that passes the global test.
+2. For each pair of adjacent corners: $\Sigma_\Delta$ (G.4), semi-major axis $a$ (G.1). Corners set by radial shots must be in the adjustment or be propagated (H.4), with target centring.
+3. $\mathrm{RPP}=2.4477\,a$, or $a\sqrt{2F_{0.95;2,r}}$ with the a posteriori factor.
+4. Compare with $\mathrm{RPP}_{\max}$ for this pair.
+
+0.02 m is 0.0656 ft and 0.07 ft is 0.0213 m: the two forms of the limit are not equal. Use the metric form for the decision, as it is the stricter one.
+The standard does not say whether 2.4477 or the F factor is to be used, nor whether to scale by $\hat\sigma_0$. State the choice.
+
+**Example 1 (derived).** Corners 1, 2, mm², order $E_1,N_1,E_2,N_2$; $\Delta E=120$, $\Delta N=50$, $D=130$ m:
+
+$$\Sigma=\begin{bmatrix}16&3&9&2\\3&25&1&12\\9&1&20&-4\\2&12&-4&30\end{bmatrix}\ \Rightarrow\ \Sigma_\Delta=\begin{bmatrix}18&-4\\-4&31\end{bmatrix}$$
+
+$a=5.6685$ mm, $\mathrm{RPP}=2.44775\times5.6685=$ **13.88 mm** $\le20+0.05\times130=26.5$ mm: passes. By the distance: $\sigma_D=4.1331$ mm, $1.96\,\sigma_D=8.10$ mm, smaller, because it leaves out the error across the line. The semi-major axis is the safe choice.
+
+**Example 2 (derived).** Line S-T of G.4, $D=1579.133$ m: a priori $\mathrm{RPP}=2.4477\times19.7776=48.41$ mm; limit $20+78.96=98.96$ mm: passes.
+
+**Changes from 2021** as [ALTA's FAQ](https://www.alta.org/policies-and-standards/policy-forms/downloadSub?formSubID=2274&type=pdf) explains them: the definition was narrowed to the line between adjacent corners; the allowable value did not change.
+
+**Sources.** [ALTA] sections 3.E.i–v and 6.B.x.
+
+## G.8 ASPRS accuracy classes (Edition 2, Version 2, 2024)
+
+$$\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_X^2+\mathrm{RMSE}_Y^2},\qquad \mathrm{RMSE}_{3D}=\sqrt{\mathrm{RMSE}_H^2+\mathrm{RMSE}_V^2}$$
+
+- A class is named by its RMSE limit in cm ("10-cm $\mathrm{RMSE}_H$ class"). There is no fixed list of classes and no tie to map scale. The 95 % level of earlier editions is no longer used.
+- At least 30 check points for a product to be called tested.
+- The error of the check points is part of the result: with $\mathrm{RMSE}_1$ from the comparison and $\mathrm{RMSE}_2$ of the check point survey,
+  $\mathrm{RMSE}_H=\sqrt{\mathrm{RMSE}_{H1}^2+\mathrm{RMSE}_{H2}^2}$, and the same for $V$.
+- Vertical accuracy is reported apart for non-vegetated (NVA) and vegetated (VVA) terrain.
+
+**Example (published; [ASPRS] accuracy computation example, p. 63 of the text).** $\mathrm{RMSE}_H=\sqrt{0.147^2+0.019^2}=0.148$ m (class 15 cm), $\mathrm{RMSE}_V$ from 0.081 and 0.022 m; required
+$\mathrm{RMSE}_{3D}=\sqrt{0.15^2+0.10^2}=0.18$ m, found $\sqrt{0.148^2+0.083^2}=0.170$ m. Recomputed: 0.1482; $\sqrt{0.081^2+0.022^2}=0.0839$ (the source prints 0.083); 0.1697.
+
+**Sources.** [ASPRS] sections 7.1–7.3, 7.16 and the worked example in the appendix.
+
+## G.9 Positional tolerances of state minimum standards
+
+$D$ is the distance between the points compared, $P$ the traverse length, $n$ the number of angles. All were read on 2026-12-24 at the page given; check the current text before use, as these are legal rules.
+
+| State, rule | Formula |
+|---|---|
+| **Virginia**, 18VAC10-20-370 | 95 % ellipse, **neither axis** over $0.10\ \text{ft}+50\,\text{ppm}\,D$ (urban/suburban), $0.05\ \text{ft}+30\,\text{ppm}\,D$ (urban). Traverse: angular $\le10''\sqrt n$, 1:20 000 (urban/suburban); $\le20''\sqrt n$, 1:10 000 (rural). GPS-set boundary points: $0.07\ \text{ft}$ (20 mm + 50 ppm) at 95 % |
+| **Wisconsin**, A-E 7.06(3) | relative positional accuracy at 95 % between any 2 adjacent property corners $\le0.13\ \text{ft}+100\,\text{ppm}\,D$; traverse closure under 1:3000 |
+| **Iowa**, 193C-11.6(6) | 95 %: subdivision boundaries $\pm(0.13\ \text{ft}+D/10\,000)$; other land surveys $\pm(0.26\ \text{ft}+D/5000)$; unadjusted closure $\le$ 1:5000; angles $\le30''\sqrt n$ |
+| **Tennessee**, 0820-03-.05 | Category I: $15''\sqrt n$, $P/10\,000$; II: $25''\sqrt n$, $P/7500$; III: $30''\sqrt n$, $P/5000$; parcels of 1 acre or less: 0.10 ft at any corner |
+| **Oklahoma**, OAC 245:15-13 | closure 1:10 000 or position $\pm0.10$ ft (zero lot line, dense urban); 1:10 000 or $\pm0.25$ ft (subdivision lots, lines to 300 ft, to 2 acres); further classes for larger tracts |
+| **Mississippi**, Rule 21 (July 2005 text) | distance accuracy by class A to D: $0.03\ \text{ft}+50\,\text{ppm}$; $0.05+100$; $0.07+150$; $0.10+200$ |
+| **NSPS model standard** (2002), not a law | 95 %: urban $0.07\ \text{ft}+50\,\text{ppm}$; suburban $0.13+100$; rural $0.26+200$ |
+
+General form for a rule table in software: $T=c+m\,D$ with $c$, $m$, unit, confidence level, the measure (semi-major axis, either axis, distance) and the set of pairs it applies to (adjacent corners, any two points).
+
+**Example (derived).** Example 1 of G.7, $D=130$ m $=426.509$ US survey ft, $\mathrm{RPP}=13.88$ mm $=0.0455$ ft. Virginia urban: $0.05+30\times10^{-6}\times426.5=0.0628$ ft, passes. Wisconsin: $0.13+0.0427=0.1727$ ft, passes.
+
+**Sources.** [Virginia](https://law.lis.virginia.gov/admincode/title18/agency10/chapter20/section370/); [Wisconsin](https://docs.legis.wisconsin.gov/document/administrativecode/A-E%207.06); [Iowa](https://www.legis.iowa.gov/docs/iac/chapter/02-18-2026.193C.11.pdf); [Tennessee](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-0820-03-.05);
+[Oklahoma](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/OAC%20Ch%2015_Subchapter%2013_Nov%202020.pdf); [Mississippi](https://www.pepls.ms.gov/sites/pepls/files/PEPLS%202020/Surveying%20Standards/Rule%2021CurrentStndsofPracticeJuly12005%20(1).pdf); [NSPS model](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/Model_Standards/sectionc.pdf). State rules are public law.
+
+---
