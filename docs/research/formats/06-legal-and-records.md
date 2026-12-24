@@ -674,7 +674,7 @@ Real lines (BLM Alaska guidelines, sample notes of U.S. Survey No. 8689), read w
 | `N. 81°08' E., 4.04 chs.` | meander course; azimuth 81.1333°; 4.04 ch = 266.64 ft |
 | `East, 5.50 chs. At 4.20 chs., Windy Creek, 25 lks. wide, 2 ft. deep, course N. 15° E.` | course due east, 5.50 ch; passing call at 4.20 ch; width 16.5 ft; the depth is in **feet**; "course" is the direction of the stream, not a boundary course |
 | `on the arc of a circular curve to the right, having a radius of 16.50 chs., long chord bears N. 44°45' E., 9.832 chs. dist.` | R and C given: D = 34.668°, arc = 9.984 ch. The next course in the sample is N. 62°05' E. = 44°45' + 17°20': the exit tangent agrees with half of D |
-| `A spruce, 8 ins. diam., bears N. 50° E., 27 lks. dist., mkd. C2 L2 S8689 BT.` | bearing tree: diameter 8 in, azimuth 50°, 17.82 ft from the corner; marks: corner 2, lot 2, survey 8689, BT |
+| `A spruce, 14 ins. diam., bears N. 15° E., 34 lks. dist., mkd. X BT.` (same guide, sample resurvey of U.S. Survey Nos. 461 and 1100) | bearing tree: diameter 14 in, azimuth 15°, 34 lks. = 22.44 ft from the corner; marks: X and BT = bearing tree |
 | `bears S. 24 1/2° E., 15 lks. dist., mkd. X BO on the NW face` | bearing object; fraction of a degree |
 
 Meander example (Lot 3): five courses, N80°05'W 5.30, S32°18'W 4.22, S75°20'E 4.85, N85°45'E 10.50, N68°01'W 8.29 chs., around an island. Computed misclosure: 0.001 chain in 33.16 chains, so the five courses close.
