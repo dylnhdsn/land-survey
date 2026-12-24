@@ -750,7 +750,7 @@ Excerpt (real, Denver, land description only; names left out): see entry "Lot an
 
 ## PRIA eRecording XML (request 2.4.2, document 2.4.1)
 
-**Verdict:** specified here (request and document, **tested on two printed fragments only**: no complete public file could be had; the *response* schema is not in the open package, its outline is below)
+**Verdict:** partly specified (request and document are complete here, but were **tested on two printed fragments only**, as no whole public file could be had; the *response* schema is not in the open package, its outline is below)
 
 **1. Name, maker, versions.** Property Records Industry Association. `PRIA_REQUEST_v2_4_2` (2007) wraps `PRIA_DOCUMENT_v2_4_1` (2006). A 3.0 is mentioned on [PRIA's pages](https://pria.us/?p=5288); the site refused the check of 2026-12-24 (status 403), so its state is **[unverified]**. Request 2.4.2 corrects 2.4.1: `REQUESTING_PARTY`, `RECEIVING_PARTY` and `SUBMITTING_PARTY` changed from exactly one to any number (readme in the package). Extension `.xml`. Written by eRecording vendors, read by county recorders.
 
@@ -1047,7 +1047,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 | ALTA/NSPS Land Title Survey 2026 | 6 | ALTA, NSPS | PDF | public, copyright | measured and record courses | RPP limit 2 cm + 50 ppm | ground distances | none found | 0 | partly specified |
 | BLM/GLO plats and field notes | 6 | GLO, BLM | scan or PDF text | public manuals | yes: bearings, chains, ties | none | true meridian | none found | 4 | partly specified |
 | Title commitment (ALTA 2021) | 6 | ALTA | PDF | form text public, use licensed | no | none | none | none found | 2 | partly specified |
-| PRIA eRecording XML 2.4.x | 6 | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 2 fragments, no whole file | specified here, not tested on a whole file |
+| PRIA eRecording XML 2.4.x | 6 | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 2 fragments, no whole file | partly specified, not tested on a whole file |
 | MISMO 3.x (legal description) | 6 | MISMO | text (XML) | licence acceptance needed | no | none | not read | none found | 0 | partly specified |
 | FGDC Cadastral Content Standard 1.4 | 6 | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
 | ISO 19152 LADM (parts 1-5) | 6 | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none | 0 | closed: use an implementing format |
