@@ -283,7 +283,7 @@ Low distortion projections reduce the difference by design. Oregon has an [offic
 |---|---|---|---|
 | Canada | NAD83(CSRS), newest version 8 (Nov 2024); provinces use older versions and epochs; heights in CGVD2013 | NATRF2022, "in early 2027" in parallel with the US according to NRCan. That does not match September 2027. Provinces are aiming at [2030][gogeo] | [NRCan][nrcan] |
 | UK | ETRS89 through OS Net, with OSTN15 and OSGM15 to the National Grid and heights | No announced replacement found | [Ordnance Survey][os] |
-| EU | ETRS89, in national realisations | ETRF2020 is [technically superior, differs by up to 7 cm from ETRF2000, and older ones may be kept for compatibility][epsg-etrf]. Germany has a [new realisation of ETRS89/DREF91 (Realization 2025)][bkg-de], in the EUREF overview of 30 June 2025 | [BKG][bkg] |
+| EU | ETRS89, in national realisations | ETRF2020 is [technically superior, differs by up to 7 cm from ETRF2000, and older ones may be kept for compatibility][epsg-etrf]. Germany has used [ETRS89/DREF91 Realization 2025, based on ETRF2020, since 1 July 2025][bkg-de] | [BKG][bkg] |
 | Australia | GDA2020 (static), legal basis [Determination 2026][landgate]; AHD heights | ATRF2014, time dependent and [optional][landgate] | [Landgate WA][landgate] |
 | New Zealand | NZGD2000, semi-dynamic, [reference epoch 2000.0][nzgd] | Same datum with an updated deformation model, current version [20180701][nzdef] | [LINZ][nzdef] |
 
