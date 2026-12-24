@@ -72,7 +72,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | G.7 | Contour lines | done | 1 | – |
 | G.8 | Volumes | done | 2 | – |
 | G.9 | Stake-out and tolerance check | done | 1 | – |
-| H.1 | LandXML points, directions, units | done | 1 | 1 |
+| H.1 | LandXML points, directions, units | done | 2 | 1 |
 | H.2 | LandXML line, curve, spiral | done | 2 | 1 |
 | H.3 | LandXML alignments | done | 1 | – |
 | H.4 | LandXML parcels, observations | done | 1 | – |
@@ -80,7 +80,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | H.6 | DXF line, arc, bulge | done | 1 | – |
 | H.7 | DXF ellipse, object coordinates | done | 1 | – |
 
-73 entries, 98 worked examples, 32 of them published.
+73 entries, 99 worked examples, 32 of them published.
 
 ## 0. How to read this document
 
@@ -1934,20 +1934,25 @@ File structure, units and dialects are in `docs/research/formats/03-exchange-and
 **Symbols.** $v$ number as written.
 
 **Formulas.** Point text is **northing easting [elevation]**: $N=v_1$, $E=v_2$, $H=v_3$.
-Direction: take it as clockwise from north, $\theta=\mathrm{wrap}_{2\pi}(v\,c)$, with $c$ by unit: radians 1; grads $\pi/200$; decimal degrees $\pi/180$; `decimal dd.mm.ss` is packed text DDD.MMSSss:
+Direction: first to radians, $w=v\,c$, with $c$ by unit: radians 1; grads $\pi/200$; decimal degrees $\pi/180$; `decimal dd.mm.ss` is packed text DDD.MMSSss:
 $$v^\circ=d+\frac m{60}+\frac s{3600},\quad\text{digits after the point padded to 4: }m=\text{digits 1–2},\ s=\text{digits 3–4 and the rest as decimals}$$
-Test on any element with both coordinates and a direction, trying three readings: $\theta$; $\frac\pi2-\theta$ (anticlockwise from east); $-\theta$ (anticlockwise from north). Take the one that agrees with A.2 for all elements.
+Then to an azimuth. Zero and sense are **not** given by the file. Three readings:
+$$\theta_a=\mathrm{wrap}_{2\pi}(w)\ \text{(clockwise from north)},\quad\theta_b=\mathrm{wrap}_{2\pi}(-w)\ \text{(anticlockwise from north)},\quad\theta_c=\mathrm{wrap}_{2\pi}(\tfrac\pi2-w)\ \text{(anticlockwise from east)}$$
+*Geometry* (`dir`, `dirStart`, `dirEnd`): **no default.** The coordinates are the geometry, the direction is only a check. For every `Line` with `dir`, `Start` and `End` compute $\theta$ by A.2; for each reading, and each of the four units, count the lines with $|\mathrm{wrap}_\pi(\theta_{read}-\theta)|<\varepsilon$ ($\varepsilon=0.0002$ rad, larger for short lines: coordinate rounding$/s$). Take the reading that fits **most lines** and report it with the count. Test curve and spiral directions separately: they can follow another rule than the lines. Directions without coordinates to test them: stop and ask.
+*Survey elements* (`azimuth`, `chordAzimuth`, `circleAzimuth`): $\theta_a$, tested in the same way wherever both points have coordinates.
 
 **Constants.** `foot` 0.3048 m, `USSurveyFoot` $1200/3937$ m.
 
-**Accuracy and limits.** The schema text says anticlockwise, real files are clockwise (section "Angle units" of the formats document). A missing `directionUnit` means radians by the schema: test the size. Unit `foot` in a state plane file is often really the survey foot: a shift of 2 ppm of the coordinate, 4 ft at 2 000 000 ft.
+**Accuracy and limits.** Among real files all three readings of geometry occur: $\theta_a$ (InRoads, Topocad), $\theta_c$ (Civil 3D 2005, GeoMath, Plateia, Carlson lines), $\theta_b$, the schema's own words (CECS). One line may prove nothing: $\theta_a=\theta_b$ for lines due north or south, $\theta_a=\theta_c$ at azimuth 45° and 225°. A missing `directionUnit` means radians by the schema: test the size. Unit `foot` in a state plane file is often really the survey foot: a shift of 2 ppm of the coordinate, 4 ft at 2 000 000 ft.
 
 **Numerical care.** Parse packed angles as text: 45.3 is 45°30′, and 45.29999 from a float is wrong.
 
-**Example (published attribute, APAS 2025 paper quoted in the formats document).** `azimuth="254.4010"` packed: 254°40′10″ = 254.669444°, with `horizDistance="15.856"`: $\Delta E=-15.2918$, $\Delta N=-4.1921$.
-**Second route.** A.2 back: azimuth 254.669444°, 15.856000
+**Example 1 (published attribute, APAS 2025 paper quoted in the formats document).** `azimuth="254.4010"` packed: 254°40′10″ = 254.669444°, with `horizDistance="15.856"`: $\Delta E=-15.2918$, $\Delta N=-4.1921$.
+**Second route.** A.2 back: azimuth 254.669444°, 15.856000.
+**Example 2 (derived), geometry.** Line from N 0, E 0 to N 40, E 30 with `dir="53.130102"`, degrees: A.2 gives $\theta=36.869898°$; $\theta_a=53.130102°$, $\theta_b=306.869898°$, $\theta_c=36.869898°$: anticlockwise from east. A value above 360 is reduced first: `382.14158354` read as $\theta_c$ is 67.858416°.
+**Second route.** $\operatorname{atan2}(40,30)=53.130102°$, the angle from east.
 
-**Sources.** [LX]; `docs/research/formats/03-exchange-and-cad.md` 4.
+**Sources.** [LX]; the findings in real files: `docs/research/formats/03-exchange-and-cad.md` as corrected on branch `lane/land-survey-f2b-check-format-dzu6` (commit f1cef77, not in main on 2026-12-24), section "Angle units".
 
 ## H.2 LandXML `CoordGeom`: line, curve, spiral, irregular line
 
@@ -1963,6 +1968,7 @@ Without centre, from `radius`, `rot`: $\Delta=2\arcsin\frac C{2R}$, or $2\pi$ mi
 *Spiral:* `INF` is $1/R=0$. Curvatures $k_0,k_1$ (signed by $\kappa$), $\tau(\ell)=k_0\ell+\frac{(k_1-k_0)\ell^2}{2L}$; entry ($k_0=0$): C.1 from `Start` with the tangent `Start`→`PI`. Exit ($k_1=0$): C.1 from `End` with tangent `End`→`PI` and $-\kappa$. Compare the computed far point with the one written.
 *Writing:* all of `length`, `radius`, `rot`, `delta`, `chord`, `Start`, `Center`, `End`, `PI`, each from the same unrounded values.
 *IrregularLine:* the point list is the geometry; `dir` and `length` belong to the straight connection.
+*Directions:* every $\theta$ above comes from coordinates. `dir`, `dirStart`, `dirEnd` never enter the geometry; compare them afterwards with the reading found in H.1. When writing them, use one reading for all elements and state it in the file's description.
 
 **Constants.** None.
 
@@ -2008,7 +2014,7 @@ Offsets are positive to the right, as $q$.
 **Symbols.** `chordAzimuth` $\theta_C$; `length` arc $L$; `radius` $R$.
 
 **Formulas.** Parcel area: shoelace with segments (D.2) over `Start`→`End` of all pieces; absolute value; compare with `area`. Arc observation: $\Delta=L/R$, $C=2R\sin\frac\Delta2$, $\kappa$ from `rot`, then B.3.
-Raw observation: azimuth $=$ backsight azimuth $+$ (`horizAngle` $-$ circle reading of the backsight), $+\pi$ for `directFace="false"`; $s_h=$ `slopeDistance`$\,\sin z$ before other corrections (M2).
+Raw observation: azimuth $=$ backsight azimuth $+$ (`horizAngle` $-$ circle reading of the backsight), $+\pi$ for `directFace="false"`, `azimuth` and `chordAzimuth` clockwise from north, tested by H.1; $s_h=$ `slopeDistance`$\,\sin z$ before other corrections (M2).
 
 **Constants.** None.
 
@@ -2106,5 +2112,5 @@ Nothing here may be used as a fact before somebody has read a primary source.
 8. **Completeness of the grammar** in F.1, and the source for extending sidelines in F.8.
 9. **Sheet sizes and usual scales** (G.3): from general knowledge; standards not opened.
 10. **G.6, G.8, G.9**: derived from definitions; no textbook opened, no published numbers.
-11. **LandXML and DXF** (H): the attribute lists were taken from `docs/research/formats/03-exchange-and-cad.md`, a first pass that is still being checked. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
+11. **LandXML and DXF** (H): the attribute lists were taken from `docs/research/formats/03-exchange-and-cad.md`, a first pass that is still being checked; its corrected text on the directions is on the branch named in H.1. The direction reading of `Parcel` `dirClosure` was not tested in a file: compute the misclosure by D.1 instead. The names of station equations and surface areas were compared with the schema itself on 2026-12-24. LandXML 2.0 is a draft; that note says its survey elements are the same as in 1.2.
 12. **Arpent** (D.2): settled by the Manual for two regions, with its own words "very nearly" and a warning about local values. For other regions: not settled.
