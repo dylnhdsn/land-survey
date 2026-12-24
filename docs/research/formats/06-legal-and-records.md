@@ -185,7 +185,7 @@ Document No. 652, filed February 01, 1906, in the official records of Sherburne 
 
 The grammar describes the **items**; the steps below it say how to find them in the text. It can be compiled into regular expressions as it stands.
 
-Notation: `"x"` is a text in any case, and a space in it is any white space. A word never matches inside a longer word. `,` = followed by, `|` = or, `[ ]` = may be missing, `{ }` = any number of times, `? ?` = said in words, `(* *)` = a remark. In a line with `=`, white space, commas and full stops may stand between the items. In a line with `:=`, nothing may. Where two alternatives match, take the first.
+Notation: `"x"` is a text in any case, and a space in it is any white space. A word never matches directly next to another letter; a digit may touch it (`N82°`, `NE1/4SE1/4`), so `\b` of regular expressions is not enough. `,` = followed by, `|` = or, `[ ]` = may be missing, `{ }` = any number of times, `? ?` = said in words, `(* *)` = a remark. In a line with `=`, white space, commas and full stops may stand between the items. In a line with `:=`, nothing may. Where two alternatives match, take the first.
 
 ```text
 digits     := ? 0-9, one or more ?
@@ -217,7 +217,7 @@ side       = ("to the" | "curving" | "curve") , ("right" | "left") | ("concave" 
 compass    = "north" | "south" | "east" | "west" | "northeast" | "northwest" | "southeast" | "southwest"
            | "northerly" | "southerly" | "easterly" | "westerly"
            | "northeasterly" | "northwesterly" | "southeasterly" | "southwesterly"
-radius     = "radius" , few , distance | distance , "radius" | "radius" , few , number
+radius     = distance , "radius" | "radius" , few , distance | "radius" , few , number
 angle      = ("central angle" | "delta" | "through an angle") , few , dms
 arc        = ("arc length" | "arc distance" | "length") , few , distance
 chordb     = "chord" , few , quadrant
@@ -229,10 +229,10 @@ thence     = "thence"
 start      = ("commencing" | "commence" | "beginning" | "begin") , few , ("at" | "on" | "from")
 pob        = ("point" | "place") , "of" , ["the"] , "beginning" | "POB"
 end        = ("point" | "place") , "of" , ("termination" | "terminus" | "ending")
-sidetie    = ("said point" | "from which" | "which bears" | "whence") , words , quadrant | "to a point" , quadrant
+sidetie    = ("said point" | "from which" | "which bears" | "whence") , words , quadrant | ("to a point" | "bears") , quadrant
 words      := ? at most 90 characters ?
 listno     := digits , ("." | ")") | "(" , digits , ")"
-lead       = "the following" , few , [digits | "(" , digits , ")"] , few , "courses"
+lead       = "the following" , few , [digits | "(" , digits , ")"] , few , "courses" , ["and distances"]
 area       = number , ["+/-"] , ("acres" | "acre" | "square feet" | "sq. ft" | "hectares")
 ```
 
@@ -240,19 +240,19 @@ area       = number , ["+/-"] , ("acres" | "acre" | "square feet" | "sq. ft" | "
 
 1. **Clean.** Join lines; drop page marks and markup; `[deg]` and `[ordm]` = °; join a number that was split after its point (`917. 70 feet`); two single quotes = `"`; `\3/4\` = 3/4.
 2. **Figures.** Each `start` opens a figure that runs to the next `start`; the words "point of beginning" are not a `start`. A figure without `thence` is dropped.
-3. **Segments.** Cut at each `thence`. After a `lead`, cut also at each `listno`, in the order 1, 2, 3, never directly before a digit (`450.78`); a letter l in `(l)` stands for 1. Cut also at a semicolon, or at "and", when a new course follows directly: a `quadrant`, or a general direction with "along the arc" (`..., 30.00 feet; NORTH 06°39'27" WEST, 950.31 feet; and, ...`). Compare the number of courses with the `lead`.
-4. **Side ties and second values.** Cut a segment at `sidetie`, unless a `curveword`, "radius", "radial" or "chord" stands in it or in the 40 characters before it (`the long chord of which bears ...` is curve data); what follows is kept apart. Take out each bracket, round or square, that begins with a `quadrant` or holds the word record, measured or basis, and keep it as the second value. A bracket with chord or radial data stays.
+3. **Segments.** Cut at each `thence`. The text before the first one names the start; it holds side ties, but no course. One exception: a first course may stand there without "thence" (Excerpt D: `West 105.495 feet; thence South ...`). If the figure does not close and that course closes it, take it and mark it "settled by closure". After a `lead`, cut also at each `listno`, in the order 1, 2, 3, never directly before a digit (`450.78`); a letter l in `(l)` stands for 1. Cut also at a semicolon, or at "and", when a new course follows directly: a `quadrant`, or a general direction (one or more `compass` words, `Southerly and Easterly`) with "along the arc" (`..., 30.00 feet; NORTH 06°39'27" WEST, 950.31 feet; and, ...`). Compare the number of courses with the `lead`.
+4. **Side ties and second values.** Cut a segment at `sidetie`, unless a `curveword`, "radius", "radial", "tangent" or "chord" stands in it or in the 40 characters before it (`the long chord of which bears ...` is curve data); what follows is kept apart. Take out each bracket, round or square, that begins with a `quadrant` or holds the word record, measured or basis, and keep it as the second value. A bracket with chord or radial data stays.
 5. **Pieces.** A segment may hold a line and the start of a curve, or two curves. Cut it before "beginning", "point on", "point of", "point being" when `curveword` follows within 60 characters.
-6. **Line or curve.** A piece is a curve if it has a `curveword` and one of `radius`, `angle`, `arc`, `chordb`, `radialb`, or "along" and then a `curveword` within 40 characters. A piece with an `angle` alone is a curve too. "Tangent to said curve" before a direction is dropped first: `TANGENT TO SAID CURVE NORTH 18°47'17" EAST, 367.12 FEET` is a line.
+6. **Line or curve.** A piece is a curve if it has a `curveword` and one of `radius`, `angle`, `arc`, `chordb`, `radialb`, or "along" and then a `curveword` within 40 characters. A piece with an `angle` alone is a curve too, and so is a piece cut off in step 5 that has a `side` ("a point of curvature to the right"). "Tangent to said curve" before a direction is dropped first: `TANGENT TO SAID CURVE NORTH 18°47'17" EAST, 367.12 FEET` is a line.
 7. **Line: direction.** The first `quadrant` or `azimuth`. If the piece has a sign ° or "degrees" but no `quadrant`, the direction is damaged: report it, do not fall back. Else the first `cardinal` with a `distance` close after it (at most 40 characters without a digit); else the first that is not followed by "-", line, corner, side, boundary, half, quarter, one, right, limit or of. So the `cardinal` in "along the Westerly line of" and in "said east-west line" is not a direction. "Northeasterly 850 feet" has no exact direction: report it.
 8. **Line: distance.** The part from the direction to the next `quadrant` is searched, with every `offset` taken out: first a `distance` after "distance of", then any `distance`, then `nounit`, then a bare `number` directly after the direction. A number further on is a section or lot number, not a distance. The last two have no unit: mark it, ask, never carry it forward silently. If nothing is found, take the last `distance` before the direction (`322 feet along ... N 0°49' W`).
-9. **Curve items** may stand in any order. Take out each `quadrant` and `dms` before looking for a distance, or the `35'` in `41°35'07"` is read as 35 feet. A `distance` without a label is the arc. A tapered curve is not computed.
+9. **Curve items** may stand in any order in the text. Look for them in this order and take each out once found: `chordb`, `tangentb`, `radialb`, `angle`, `chordl`, `radius`, `arc`. Take out each `quadrant` and `dms` before looking for a distance, or the `35'` in `41°35'07"` is read as 35 feet. A `distance` without a label is the arc. A tapered curve is not computed.
 10. **Split data.** `... to the beginning of a tangent 230.00 foot radius curve concave easterly; thence southerly along said curve through a central angle of ...`: items of the piece before the "thence" belong to the curve after it, if that one lacks them. A complete curve at the end of a segment is a course of its own, unless the next segment runs along "said curve". "Continuing along said curve" with a new angle takes radius and side from the last curve.
 11. **Side** of the curve: right or left; else from "concave": the curve turns to the side on which that compass direction lies; else from a radius point or central point given by a bearing.
 12. **Direction** of the curve, first that exists: `chordb`; `tangentb`; for a curve called tangent, the end direction of the course before; `radialb` (the tangent is at 90° to it; take the one nearer to the general direction, else to the course before). Without any of these, compare the end direction of the course before with the general direction (`Northerly along the arc`): up to 60° apart, take the course before and mark "taken as tangent"; more than 60° apart, the line before is a radius: take 90° to it, on the side of the general direction, and mark "taken as radial". A curve called non-tangent without a bearing is reported.
 13. **Tie.** After "commencing", all courses up to the first `pob` are the tie; the figure starts there and ends at the next `pob`. After "beginning" there is no tie, unless a "true point of beginning" is reached and a second one follows: then the courses up to the first are a tie (the closing call may say "point of beginning" only). Cut the last segment at the closing `pob`: what follows ("excepting ...", another parcel) is not part of the course. If "commencing" is followed by one `pob` only, at the last call, the figure starts at the first point: report it.
-14. **Open figures.** With `end`, or "centerline", "center line" or "strip" before the first `thence`, the figure is a line, not an area: no closure.
-15. **Report** each segment that gives no course, with its text; never drop it. A segment with a direction or "along ... to" but no number is reported as "no number".
+14. **Open figures.** With `end`, or "centerline", "center line" or "strip" before the first `thence` or in the caption before the `start`, the figure is a line, not an area: no closure.
+15. **Report** each segment that gives no course, with its text; never drop it. A segment that only holds a `lead` is not reported. The printed area is the first `area` after the closing `pob`, unless a new parcel heading comes before it. A segment with a direction or "along ... to" but no number is reported as "no number".
 16. **Checks.** Degrees 0-90 in a `quadrant`, 0-360 in an angle or an azimuth; minutes 0-59, seconds < 60: otherwise an error, not a value. Do not reverse, reorder or balance the courses. Azimuth from north, clockwise, for quadrant angle a: NE = a; SE = 180 - a; SW = 180 + a; NW = 360 - a.
 
 17. **Trial.** If a figure does not close and has at most eight curves marked "taken as tangent" or "taken as radial", try the other choice for them. Accept it only if the figure then closes, and mark it "settled by closure". The text alone does not say which it is.
@@ -489,7 +489,7 @@ few         := ? at most 40 characters without a digit ?
 number      := digits , {"," , digits} , ["." , digits]
 ```
 
-**Steps.** (1) Join lines and split symbols: no white space inside a symbol or after "1/". Rewrite the older forms, see "Traps". (2) Each `unit` opens a township; it holds for all that follows up to the next `unit`. (3) Each `area` ends a list: everything since the `area` before it belongs to this number. (4) Within a township cut at each `section`. (5) Within a section take out `aliquot`, `lots`, `tract` and `special`; drop `separator`, commas and full stops. **What is left is a qualifier** ("unsurveyed", "excepting ...", "those portions ..."): keep and report it. If it holds "1/", suspect a misprint. (6) A `section` with nothing after it is a whole section, nominally 640 acres; "secs. 8 thru 17" is ten of them. (7) Add up. The sum can be compared with the `area` only if the list has no lots, tracts, special surveys, qualifiers or townships without sections.
+**Steps.** (1) Join lines and split symbols: no white space inside a symbol or after "1/". Rewrite the older forms, see "Traps". (2) The text before the first `unit` holds the meridian and the state; a new meridian may come later. Each `unit` opens a township; it holds for all that follows up to the next `unit`. (3) Each `area` ends a list: everything since the `area` before it belongs to this number. (4) Within a township cut at each `section`. (5) Within a section take out `aliquot`, `lots`, `tract` and `special`; drop `separator`, commas, full stops and the words "the area(s) described". **What is left is a qualifier** ("unsurveyed", "excepting ...", "those portions ..."): keep and report it. If it holds "1/", suspect a misprint. (6) A `section` with nothing after it is a whole section, nominally 640 acres; "secs. 8 thru 17" is ten of them. (7) Add up. The sum can be compared with the `area` only if the list has no lots, tracts, special surveys, qualifiers or townships without sections.
 
 **The comma rule decides the area.** Without a comma, read "of the"; with a comma, read "and the".
 
@@ -1032,9 +1032,9 @@ Federal Register notices, plain text, from `https://www.federalregister.gov/docu
 
 ### Results of running the printed grammars
 
-A script took both grammars **from the text of this file**, compiled them, followed the numbered steps and ran on the 14 notices and on 30 public land orders. Text and script were corrected together until they said the same. The earlier printed version could not be run: 13 of its 30 metes and bounds productions and 4 of its 14 PLSS productions were prose. The first version that ran closed 32 figures; the faults it showed are now steps 4 to 9, 12 and 13.
+A script took both grammars **from the text of this file**, compiled them, followed the numbered steps and ran on the 14 notices and on 30 public land orders. The table above lists the files quoted in this document; the other notices are FR 2024-26534, 2024-26183, 2024-19926, 2024-01467 and 2025-06827 (the last has no metes and bounds), the other orders BLM notices and orders of 2024 to 2026. Text and script were corrected together until they said the same. The earlier printed version could not be run: 13 of its 30 metes and bounds productions and 4 of its 14 PLSS productions were prose. The first version that ran closed 32 figures; the faults it showed are now steps 4 to 9, 12 and 13.
 
-**Metes and bounds, final run.** 917 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel.
+**Metes and bounds, final run.** 917 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel. The other 24 closed figures have no area printed after them.
 
 The 39 segments not read: 16 without a number, 12 with a damaged direction, 5 with a value out of range, 4 tapered curves, 1 curve without a bearing, 1 curve without a side.
 
@@ -1048,7 +1048,7 @@ The 37 open figures by cause (each counted once, by its main cause):
 | A line, not an area: centre line of a strip, railway line, "terminus" | 6 | `to the North line of said subdivision and the terminus of said line` | Import as a line; no closure check; keep the width as an attribute |
 | Curve without a bearing, and step 12 or 17 cannot settle it | 2 | `along a non-tangent curve to the right, having a central angle of 19 degrees 02 minutes 52 seconds, a radius of 237.51 feet` | Report "direction missing"; with one such curve, propose the direction that closes, marked computed |
 | Wording of a small strip leaves out or doubles a side | 2 | `West ... 70 feet to the west line of Lot Three (3), 2 feet to the place of beginning` | Show the figure and the text side by side, ask |
-| Small gap spread over the courses | 2 | 2.09 ft in 13,261 ft; 1.97 ft in 4,014 ft | Accept with a warning; show gap and ratio; do not balance |
+| Small gap spread over the courses | 2 | 2.09 ft in 13,261 ft; 1.97 ft in 4,014 ft | Up to 1:2,000 of the perimeter (our own limit, not a legal one): accept with a warning; show gap and ratio; do not balance |
 | Not explained | 4 | gaps of 10.55, 12.78, 20.92 and 40.97 ft; no single change of a bearing or distance was found that closes them | Report the gap, import nothing as a boundary without a decision |
 
 No open figure is now known to be a fault of the grammar or the script; the four "not explained" could be.
