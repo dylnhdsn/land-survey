@@ -1991,7 +1991,19 @@ Source [KR] 4.6 after Ghilani (2010) ch. 17.6. A and B held (m): A (402.3509, �
 
 $n=39$, $u=12$, $r=27$, $\Omega=13.5145$, $\hat\sigma_0=0.707486$, largest $|w|=2.08$, no outlier.
 **Reproduced:** C (12046.58079, −4649394.08257, 4353160.06445), D (−3081.58310, −4643107.36916, 4359531.12335), E (−4919.33905, −4649361.21988, 4352934.45480), F (1518.80121, −4648399.14534, 4354116.69142).
-$\Omega=13.54143$, $\hat\sigma_0=0.708191$: **0.2 % above the published value**. The probable cause is that the covariances are printed with 3 decimals. An engine should reproduce the coordinates to 0.1 mm and $\Omega$ to 0.3 %.
+With the coordinates of A and B as printed: $\Omega=13.541432$, $\hat\sigma_0=0.708191$, 0.2 % above the published value.
+
+**The cause of the difference in $\Omega$: proven.** The source computed with more decimals for the held points A and B than it prints.
+
+1. *Rounding of the covariances cannot do it.* With $g=Pv$, a change $dQ$ of the covariances changes $\Omega$ by $-g^TdQ\,g$. With every printed covariance moved by its full half digit (0.0005 cm²) in the worst direction, the sum is 0.0117. The difference to explain is 0.0269.
+2. *Units and scaling are right.* Covariances in cm² times $10^{-4}$ give m². The published standard deviations, redundancy numbers and $\nabla_0$ come out with them. Leaving out the correlations gives 13.5607, further away.
+3. *The held coordinates do it.* The source also prints its reduced observations $l$ to 0.01 mm. They differ from $l$ computed with the printed coordinates by a constant for every vector that touches A, and by another for B, and by nothing for vectors between new points: the third decimal of a millimetre-level coordinate was cut in print.
+   Observed minus printed: A $(-0.03,\,0.01,\,0.03)$ mm, B $(-0.02,\,0.01,\,-0.04)$ mm. So the source used
+   A (402.35087, −4 652 995.30109, 4 349 760.77753), B (8086.03178, −4 642 712.84739, 4 360 439.08326).
+4. With these, or directly with the printed $l$: $\Omega=13.514430$, $\hat\sigma_0=0.707485$ (published 13.5145 and 0.707486), and all 39 residuals equal the published ones to 0.01 mm.
+
+A test of an engine should use the corrected A and B and expect 13.5144. With the coordinates as printed in the table it must give 13.5414.
+C.5 uses the printed coordinates.
 
 ---
 
@@ -2145,6 +2157,5 @@ Formulas or statements whose source is missing, indirect or in conflict. No entr
 | I.11 | What each vendor's calibration does in detail: no vendor manual was read | the mathematics only |
 | J.4 | Takahashi and others 1973: not read | derived; reproduces $Q_x$ of B.1 |
 | J.6 | The pivot limits $10^{-8}$ to $10^{-10}$ and the recipe that separates the two defects: own proposal, to be tuned | – |
-| K.4 | Published $\Omega=13.5145$, recomputed 13.5414. Rounded covariances are the probable cause, not proven | coordinates agree to 0.1 mm |
 | L.1 | Grafarend 1974: not read | secondary mentions; Schmitt's abstract for the third order |
 | L.3, L.4 | Optimality criteria without a geodetic source read; the greedy algorithm and the rules of thumb are a design proposal | gain formulas checked against a full recomputation |
