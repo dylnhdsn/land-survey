@@ -507,7 +507,7 @@ Constructed example, from the blank form's own layout:
 
 ## NCAT, VDatum and HTDP inputs and outputs
 
-**Verdict:** specified here (the text inputs); output columns partly
+**Verdict:** specified here and tested (text inputs, NCAT and VDatum service answers, HTDP output); the columns of NCAT's and VDatum's result **files** were not had
 
 | | NCAT | VDatum | HTDP |
 |---|---|---|---|
@@ -533,10 +533,18 @@ Source's own examples: `40.731671553,112.212671753,34.241,SALT` and `-86682.104,
 
 **VDatum command line** (4.x): `java -jar vdatum.jar ihorz:<datum>[:geo|utm|spc|xyz:<unit>:<zone>] [ivert:<datum>[:m|ft|us_ft[:height|sounding[:<geoid>]]]] ohorz:... [overt:...] -file:txt:<delimiter>,<x col>,<y col>[,<z col>[,append][,skip<n>]]:<in>;<out folder> [epoch:<in>:<out>] region:<n>`.
 Excerpt from the guide: header `ID,longitude,latitude,elevation`, row `H10536,-82.738573,27.602627,35.8102`, read with `txt:comma,1,2,3,skip1`. If header lines are not skipped, they come out as `-999999.0,...`. A log file per input records the settings.
-Its API is a GET request to `https://vdatum.noaa.gov/vdatumweb/api/convert` with `s_x, s_y, s_z, region, s_h_frame, s_coor, s_h_unit, s_h_zone, s_v_frame, s_v_unit, s_v_elevation, s_v_geoid`, the same with `t_`, and `epoch_in, epoch_out`; the JSON answer has `t_x, t_y, t_z` and a vertical `uncertainty`.
+Its API is a GET request to `https://vdatum.noaa.gov/vdatumweb/api/convert` with `s_x, s_y, s_z, region, s_h_frame, s_coor, s_h_unit, s_h_zone, s_v_frame, s_v_unit, s_v_elevation, s_v_geoid`, the same with `t_`, and `epoch_in, epoch_out`; the JSON answer has `t_x, t_y, t_z` and a vertical `uncertainty`. **All values come as text.** **Real answer** to the row above (NAD83_2011 ellipsoidal to NAVD88 with geoid18, 2026-12-24), shortened: `{"region":"CONTIGUOUS","s_h_frame":"NAD83_2011","s_v_geoid":"geoid18","s_x":"-82.738573","s_y":"27.602627","s_z":"35.8102","t_v_frame":"NAVD88","t_x":"-82.738573","t_y":"27.602627","t_z":"60.146","uncertainty":"0.060"}`: H = h - N, N = -24.336 m. Values left out in the question are filled in silently in the answer (`s_v_geoid`, epoch `0.0`): store the answer whole. A failed question gives `{"errorCode":412,"message":"..."}`. NCAT's answer: see the web services entry.
 
-**Lost:** none of the text files names its own datum, unit or epoch; only the run settings do: save them with the result. **Mapping:** point; control coordinate; metadata (settings). **Open code:** HTDP Fortran source in [noaa-ngs/htdp](https://github.com/noaa-ngs/htdp) (licence not checked);
-PROJ can use the same NOAA grids. **Samples:** the example rows above; the guides link sample files. HTDP's guide says all its transformations are built on ITRF94 and that some differ from EPSG's; do not mix them silently.
+**HTDP output, real** ([Ex6_NAmerica.out](https://github.com/noaa-ngs/htdp/tree/master/output), version 3.6.0, from the input line `39,98,370,Kansas`):
+```text
+ TRANSFORMING POSITIONS FROM NAD_83(2011/CORS96/2007) (EPOCH = 01-01-2010 (2010.0000))
+                          TO ITRF2020 or IGS20/IGb20  (EPOCH = 01-01-2020 (2020.0000))
+   39.0000060350   98.0000124108   368.974    Kansas
+```
+Latitude, longitude **west positive**, ellipsoid height in m, name. Frames and epochs stand only in the head: read them. The single-point form (`Ex5_trans.out`) gives the same point as `39 00  0.02173 N`, `98 00  0.04468 W`, 368.974, with X, Y, Z and velocities in **mm/yr**: 0.02173" = 0.0000060°, so the two agree. Displacements (`Ex1_disp1.out`): name, latitude, longitude, north, east, up in m.
+
+**Lost:** none of the text files names its own datum, unit or epoch; only the run settings do: save them with the result. **Mapping:** point; control coordinate; metadata (settings). **Open code:** HTDP Fortran source in [noaa-ngs/htdp](https://github.com/noaa-ngs/htdp) (work of the U.S. government, no copyright in the United States; rights reserved elsewhere);
+PROJ can use the same NOAA grids. **Samples, tested** (size, start of SHA-256): `Ex6_NAmerica.txt` (137, `e690b2fe8c69`), `Ex6_NAmerica.out` (834, `4749529dc7f2`), `Ex5_trans.out` (690, `d6e7e7417515`), `Ex7_vel_trans.out` (998, `ee4ace109935`), `Ex1_disp1.out` (365, `1a3b6383a591`) from the same repository; `Ex4_bfile` there is a Bluebook file with its updated output. HTDP's guide says all its transformations are built on ITRF94 and that some differ from EPSG's; do not mix them silently.
 
 # Geoid and transformation grids
 
@@ -1140,13 +1148,13 @@ Reliability codes: 1 = 1 ft or less, 2 = 3 ft, 3 = 10 ft, 4 = 40 ft, 5 = 100 ft,
 
 **Verdict:** partly specified
 
-[glorecords.blm.gov](https://glorecords.blm.gov/reference/default.aspx): land patents, survey plats, field notes, land status records, control document index. **What is known:** search by state, meridian, township, range, section; images are viewed page by page and saved as image or PDF files **[unverified]**. The site is a script application and its text could not be read by a plain fetch: image formats, resolution, bulk access and terms are **unknown** here. Not every state's records are there.
+[glorecords.blm.gov](https://glorecords.blm.gov/reference/default.aspx): land patents, survey plats, field notes, land status records, control document index. **What is known:** search by state, meridian, township, range, section; images are viewed page by page; several pages can be saved as one PDF ([BLM Oregon instructions](https://blm.gov/or/landrecords/files/glo-website-instructions.pdf), search extract). BLM's rule for its own offices ([PIM 2022-012, attachment 3](https://www.blm.gov/sites/default/files/docs/2022-10/PIM2022-012_att3.pdf), read) says: field note pages are archived as **TIFF** and published on the site as **JPEG 2000**, odd sequence numbers for `.tif`, even for `.jp2`. The site itself is a script application and gave no text to a plain fetch, so resolution, bulk access and terms are **unknown** here (searched again 2026-12-24). Not every state's records are there.
 **Container:** scanned images, no georeference. **Classes:** content is record of **raw** chains and bearings, but only as a picture. **Lost:** everything until someone reads the image. **Mapping:** image / scan with metadata (state, meridian, township, range, survey type, approval date, accession number); calls typed in from it become direction and distance observations "of record" (1 chain = 66 ft, 1 link = 0.66 ft).
-**Open readers:** any image library. **Samples:** none linked. Read 2026-12-24.
+**Open readers:** any image library; JPEG 2000 see family 4. **Samples:** none could be had by a plain fetch, so not tested. Read 2026-12-24.
 
 ## County parcel and assessor data
 
-**Verdict:** partly specified (no common format exists)
+**Verdict:** partly specified (no common format exists); one county service tested
 
 Written by thousands of counties. **Containers:** shapefile, file geodatabase, ArcGIS REST service, GeoJSON for geometry; CSV, fixed-width or database dumps for the assessor roll. **CRS:** `.prj` or service `spatialReference`; often state plane in U.S. feet, realization seldom given. **Fields differ in every county;** plan a mapping screen with these targets:
 
@@ -1159,7 +1167,11 @@ Written by thousands of counties. **Containers:** shapefile, file geodatabase, A
 | assessed area, computed area | acres or ft² | meta / reduced |
 | polygon | digitised, not surveyed | parcel |
 
-**Lost:** accuracy, source of the lines, curves (often broken into chords), easements. **Rule:** use it to find records and neighbours, never as boundary evidence. **Mapping:** parcel, metadata. **Open readers:** GDAL (MIT). **Samples:** any county portal; none opened. **Terms:** per county, some forbid resale. This entry is general practice, **[unverified]** by a single source; no national standard was opened (the FGDC cadastral standard and `nationalcad.org` did not answer).
+**Lost:** accuracy, source of the lines, curves (often broken into chords), easements. **Rule:** use it to find records and neighbours, never as boundary evidence. **Mapping:** parcel, metadata. **Open readers:** GDAL (MIT). **Terms:** per county, some forbid resale.
+
+**Real, tested** ([King County, WA](https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_Parcels/MapServer/0), one record, 2026-12-24): fields `MAJOR` = `990610` (text 6), `MINOR` = `0000` (text 4), `PIN` = `9906100000` (text 10), `Shape.STArea()` = 20220.829, `Shape.STLength()` = 820.636. **Trap found:** the layer is kept in EPSG:2926 (Washington North, U.S. feet) and the area is **square feet** of that system, but the geometry arrives in **Web Mercator** (`wkid` 102100). Its area computed from the points is 4 140 m², 2.2 times too large; divided by the scale squared it is 20 209 ft² and agrees. Always ask with `outSR` = the layer's `sourceSpatialReference`, and never compute from Web Mercator. The unit of `STArea` is not stated anywhere in the record.
+
+This field list is general practice, seen in part in that one service; no national standard was opened (the FGDC cadastral standard and `nationalcad.org` did not answer).
 
 # Elevation and flood data
 
@@ -1167,37 +1179,44 @@ Written by thousands of counties. **Containers:** shapefile, file geodatabase, A
 
 **Verdict:** partly specified (the containers are specified in other families)
 
-usgs.gov refuses automated reading (403), so this entry rests on the open data registry, the USGS publications page and search results.
+usgs.gov refuses automated reading (403). This entry rests on the open data registry, on the Lidar Base Specification **1.2** (2014) read at pubs.usgs.gov, and on two services tested 2026-12-24.
 
 | Product | Form | Class |
 |---|---|---|
 | Lidar point cloud | LAZ, LAS 1.4, by project and tile; see the point cloud family | **raw**-like measured points (adjusted, classified) |
-| Same, streamed | Entwine Point Tiles in the public bucket `usgs-lidar-public` (us-west-2), Web Mercator **[unverified]**; the LAZ bucket `usgs-lidar` is requester-pays, and some of its data lacks CRS information ([registry](https://registry.opendata.aws/usgs-lidar/)) | same |
+| Same, streamed | Entwine Point Tiles in the public bucket `usgs-lidar-public` (us-west-2), **Web Mercator** (tested, below); the LAZ bucket `usgs-lidar` is requester-pays, and some of its data lacks CRS information ([registry](https://registry.opendata.aws/usgs-lidar/)) | same |
 | DEM (1 m, 1/3", 1", ...) | GeoTIFF; no-data −999999 by specification version 2.1; metres | reduced (surface) |
 | Breaklines, metadata | geodatabase or shapefile; XML | linework, meta |
 
-Requirements: [Lidar Base Specification](https://pubs.usgs.gov/publication/tm11B4); the newest is 2025 rev. A, June 2025, according to [usgs.gov](https://www.usgs.gov/3DEP/lidarspec) (not opened). Each project is delivered in **one** CRS agreed beforehand: read horizontal and vertical datum, unit and geoid from the file and its metadata, per project; do not assume.
-Finding data: The National Map download API `https://tnmaccess.nationalmap.gov/api/v1/products` ([documentation](https://tnmaccess.nationalmap.gov/api/v1/docs), a script page; parameters not read).
+Requirements: [Lidar Base Specification](https://pubs.usgs.gov/publication/tm11B4); the newest is 2025 rev. A, June 2025, according to [usgs.gov](https://www.usgs.gov/3DEP/lidarspec) (not opened). Version 1.2 ([PDF](https://pubs.usgs.gov/tm/11b4/Version1.2/tm11-B4.pdf), 2 162 251 bytes) asks for LAS 1.4, point formats 6 to 10, Adjusted GPS time, CRS as WKT, NAVD 88 through the newest hybrid geoid in the conterminous states, and **one** CRS per project (a large area is split into subprojects with one each): read horizontal and vertical datum, unit and geoid from the file and its metadata, per project; do not assume.
+Finding data: The National Map download API `https://tnmaccess.nationalmap.gov/api/v1/products` ([documentation](https://tnmaccess.nationalmap.gov/api/v1/docs), a script page). **Tested:** `products?datasets=Lidar Point Cloud (LPC)&bbox=<W,S,E,N>&max=1&outputFormat=JSON` answers `total` (163) and `items[]` with `title`, `publicationDate`, `sizeInBytes`, `format` = `LAZ`, `downloadURL`, `metaUrl`. The names of the data sets come from `/api/v1/datasets`.
+**Streamed form, real** ([`IA_FullState/ept.json`](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/IA_FullState/ept.json), 2 507, `c33bff450876`): `"dataType":"laszip"`, `"points":167692896718`, `"reprojection":{"in":"EPSG:26915","out":"EPSG:3857"}`, `srs.horizontal` = `3857`, X, Y, Z as int32 with `scale` 0.01 and `offset`. So the original CRS is named in `reprojection.in`, positions are rounded to 0.01 of a Mercator metre, and **no vertical datum is given**: use the LAZ tiles for survey work.
 **Lost:** geoid model often only in the metadata report; Web Mercator tiles stretch horizontal distances. **Mapping:** surface, scan, metadata. **Open readers:** GDAL (MIT), PDAL (BSD), LASzip (see that family). **Samples:** the registry page's bucket listing; terms: U.S. public domain (registry page). Read 2026-12-24.
 
 ## FEMA flood data (NFHL) for ALTA surveys
 
-**Verdict:** partly specified
+**Verdict:** partly specified; the main table tested on a live service
 
-National Flood Hazard Layer: the digital flood insurance rate maps as file geodatabase, shapefile and map service. The specification is FEMA's "FIRM Database Technical Reference", newest found November 2024 ([PDF](https://www.fema.gov/sites/default/files/documents/fema_rm-firm-database-technical-reference-nov-2024.pdf) (not opened); fema.gov answers 403 to plain fetches). Field meanings below come from search extracts of it and of public mirrors:
+National Flood Hazard Layer: the digital flood insurance rate maps as file geodatabase, shapefile and map service. The specification is FEMA's "FIRM Database Technical Reference", newest found November 2024 ([PDF](https://www.fema.gov/sites/default/files/documents/fema_rm-firm-database-technical-reference-nov-2024.pdf) (2.1 MB, not opened: fema.gov answers 403, tried again 2026-12-24). Field meanings below come from the [metadata of the University of Florida's copy](https://www.geoplan.ufl.edu/agol/metadata/htm/dfirm_sfha_sv.htm), read in full, and field types from two services:
 
 | Layer / field | Meaning | Class |
 |---|---|---|
 | `S_FLD_HAZ_AR` | flood hazard polygons | linework / meta |
-| `FLD_ZONE` | zone: A, AE, AO, AH, VE, X, D, ... | meta |
+| `DFIRM_ID` (6) | state code (2 digits) + community number (4), or state + county (3 digits) + `C` for a countywide study | meta |
+| `FLD_ZONE` (17) | zone: A, AE, AO, AH, VE, X, D, ... | meta |
 | `ZONE_SUBTY` (72 characters) | subtype, e.g. floodway, 0.2 % chance | meta |
 | `SFHA_TF` (1) | `T` when the area is a Special Flood Hazard Area (any A or V zone) | meta |
-| `STATIC_BFE` | base flood elevation where it is constant; a no-value number otherwise **[unverified: −9999]** | reduced |
+| `STATIC_BFE` | base flood elevation where it is constant; filled only then. Its "no value" is not stated in the texts read; commonly −9999 **[unverified]**; treat every negative number below −1000 as none | reduced |
+| `LEN_UNIT` (16) | unit of `STATIC_BFE` and `DEPTH`, normally feet; filled only with them | meta |
+| `DEPTH`, `VELOCITY`, `VEL_UNIT` | depth of zone AO, velocity | reduced; meta |
+| `STUDY_TYP`, `SOURCE_CIT` | kind of study, key to the source | meta |
+| `S_XS`: `XS_LTR`, `STREAM_STN`, `WSEL_REG`, `STRMBED_EL`, `V_DATUM`, `LEN_UNIT` | cross sections with the regulatory water surface elevation | reduced |
 | `V_DATUM` (17) | vertical datum of the elevation | meta |
 | `S_FIRM_PAN`, `S_BFE` | map panels with effective date; BFE lines **[unverified]** | meta; linework |
 
-For an ALTA/NSPS survey (Table A item 3 asks for the flood zone **[unverified]**) the tool needs: community number, panel number and suffix, effective date, zone(s), and the text of the zone; letters of map change are separate. BFEs may be in NGVD 29 on old maps: compare datums before using them.
-**Lost:** scale and accuracy of the zone line. **Mapping:** linework, metadata. **Open readers:** GDAL (MIT). **Samples:** public service `hazards.fema.gov` did not answer today; the [mirror at NASA](https://maps.nccs.nasa.gov/mapping/rest/services/hifld_open/national_flood_hazard/MapServer/5) (not opened: no answer) lists the fields. Read 2026-12-24.
+For an ALTA/NSPS survey (Table A item 3 of the 2026 standards: flood zone classification from the Flood Insurance Rate Maps, "depicted by scaled map location and graphic plotting only", [NSPS form](https://cdn.ymaws.com/nsps.us.com/resource/resmgr/alta_standards/2026_ALTA-NSPS_Fillable_Tabl.pdf)) the tool needs: community number, panel number and suffix, effective date, zone(s), and the text of the zone; letters of map change are separate. BFEs may be in NGVD 29 on old maps: compare datums before using them.
+**Lost:** scale and accuracy of the zone line. **Mapping:** linework, metadata. **Open readers:** GDAL (MIT). **Real, tested** (Esri's public copy, [USA_Flood_Hazard_Reduced_Set](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USA_Flood_Hazard_Reduced_Set_gdb/FeatureServer/0)): `DFIRM_ID` `29189C`, `FLD_AR_ID` `29189C_4851`, `STUDY_TYP` `NP`, `FLD_ZONE` `AH`, `ZONE_SUBTY` null, `SFHA_TF` `T`, `STATIC_BFE` 464, `V_DATUM` `NAVD88`, `LEN_UNIT` `Feet`. This copy keeps `STATIC_BFE` as a **whole number** where FEMA's field is a double: a copy may have lost decimals. In a state's copy of the cross sections ([Idaho](https://gis.idwr.idaho.gov/hosting/rest/services/Regulatory/CrossSections/MapServer/0)) one record has `WSEL_REG` 1768.5, `V_DATUM` `NGVD29` and `LEN_UNIT` **null**: the old datum is still met, and the unit may be missing.
+**Samples:** FEMA's own service `hazards.fema.gov` did not answer (tried twice on 2026-12-24); the [mirror at NASA](https://maps.nccs.nasa.gov/mapping/rest/services/hifld_open/national_flood_hazard/MapServer/5) (not opened: no answer) lists the fields. Read 2026-12-24.
 
 ## Index rows
 
