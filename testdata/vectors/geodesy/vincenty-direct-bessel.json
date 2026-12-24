@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Vincenty's test line (a)",
+  "operation": "vincenty-direct",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.2",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[V75 Table II line a]",
+  "inputs": {
+    "semi_major_axis_m": 6377397.155,
+    "inverse_flattening": 299.1528128,
+    "latitude_packed": "55.4500",
+    "longitude_degrees": 0,
+    "azimuth_packed": "96.36087996",
+    "distance_m": 14110526.17
+  },
+  "expected": {
+    "to_latitude_degrees": -33.4333333333333,
+    "to_longitude_degrees": 108.2166666666667,
+    "azimuth_at_end_degrees": 137.8727818166667
+  },
+  "tolerance": {
+    "to_latitude_degrees": {
+      "absolute": 5.555555555555556e-09,
+      "why": "the source gives the distance to 1 mm; half of it is 0.00002 arc second at the end"
+    },
+    "to_longitude_degrees": {
+      "absolute": 5.555555555555556e-09,
+      "why": "the source gives the distance to 1 mm; half of it is 0.00002 arc second at the end"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 5.555555555555556e-09,
+      "why": "the source gives the distance to 1 mm; half of it is 0.00002 arc second at the end"
+    }
+  }
+}

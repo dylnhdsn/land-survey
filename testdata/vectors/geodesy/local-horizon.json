@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Vector and observables between two stations 1.4 km apart",
+  "operation": "local-horizon",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "from_latitude_degrees": 40,
+    "from_longitude_degrees": -105,
+    "from_height_m": 1650,
+    "to_latitude_degrees": 40.01,
+    "to_longitude_degrees": -104.99,
+    "to_height_m": 1700
+  },
+  "expected": {
+    "east_m": 854.04124,
+    "north_m": 1110.69189,
+    "up_m": 49.84599,
+    "slope_distance_m": 1401.9656,
+    "azimuth_degrees": 37.5576641833333,
+    "zenith_angle_degrees": 87.9624559722222
+  },
+  "tolerance": {
+    "east_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_distance_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 1.388888888888889e-09,
+      "why": "half a unit of the last printed digit, 0.00001 arc second"
+    },
+    "zenith_angle_degrees": {
+      "absolute": 1.388888888888889e-09,
+      "why": "half a unit of the last printed digit, 0.00001 arc second"
+    }
+  }
+}

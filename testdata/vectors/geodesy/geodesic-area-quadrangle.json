@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area of a quadrangle of 0.01 degree",
+  "operation": "geodesic-area-quadrangle",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.4",
+    "example": "Example 4, second part"
+  },
+  "kind": "derived",
+  "source": "second route in 50 digits: closed form of the area under a parallel, plus the bulge of the geodesic",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "south_degrees": 40,
+    "north_degrees": 40.01,
+    "west_degrees": 0,
+    "east_degrees": 0.01
+  },
+  "expected": {
+    "south_edge_m2": 4541690431.91198,
+    "north_edge_m2": 4542638531.12389,
+    "area_m2": 948099.2119
+  },
+  "tolerance": {
+    "south_edge_m2": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_edge_m2": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "area_m2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 4541690431.866, 4542638531.103 and 948099.2373, which carry the rounding of its script; see crates/geodesy/FINDINGS.md. Longitudes from 0 instead of -105, because at 105 degrees the last digit of a radian is 0.02 m2 of an edge."
+}

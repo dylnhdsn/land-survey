@@ -1,0 +1,33 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Deflection of the vertical: astronomic minus geodetic azimuth, and zenith angle",
+  "operation": "deflection-first-order",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "latitude_degrees": 40,
+    "north_arcsec": -5.2,
+    "east_arcsec": 8.7,
+    "azimuth_degrees": 60,
+    "zenith_angle_degrees": 85
+  },
+  "expected": {
+    "azimuth_difference_arcsec": 6.5256,
+    "zenith_correction_arcsec": 4.93442
+  },
+  "tolerance": {
+    "azimuth_difference_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_correction_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

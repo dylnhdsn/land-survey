@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A geodesic of 10000 km",
+  "operation": "geodesic-direct",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.4",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[K13 Table 2]",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 30,
+    "distance_m": 10000000
+  },
+  "expected": {
+    "to_latitude_degrees": 41.79331020506,
+    "to_longitude_degrees": 137.84490004377,
+    "azimuth_at_end_degrees": 149.09016931807
+  },
+  "tolerance": {
+    "to_latitude_degrees": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    },
+    "to_longitude_degrees": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

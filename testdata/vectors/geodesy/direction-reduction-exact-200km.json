@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Normal section against geodesic over 200 km at 45°",
+  "operation": "direction-reduction-exact",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.7",
+    "example": "Example, azimuth 45°"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 45,
+    "distance_m": 200000,
+    "target_height_m": 0
+  },
+  "expected": {
+    "section_to_geodesic_arcsec": -0.0662
+  },
+  "tolerance": {
+    "section_to_geodesic_arcsec": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

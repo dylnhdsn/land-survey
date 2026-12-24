@@ -1,0 +1,48 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Geodesic, great ellipse and rhumb line from 40°N to 52°N",
+  "operation": "three-curves",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "from_latitude_degrees": 40,
+    "from_longitude_degrees": 0,
+    "to_latitude_degrees": 52,
+    "to_longitude_degrees": 70
+  },
+  "expected": {
+    "geodesic_m": 5362610.2006,
+    "geodesic_azimuth_degrees": 51.046117267,
+    "great_ellipse_m": 5362611.8103,
+    "rhumb_m": 5553517.2036,
+    "rhumb_azimuth_degrees": 76.103146443
+  },
+  "tolerance": {
+    "geodesic_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "geodesic_azimuth_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "great_ellipse_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "rhumb_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "rhumb_azimuth_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

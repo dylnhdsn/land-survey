@@ -8,7 +8,7 @@ State: part 1 is here (groups A and B, and G.3). Projections (C), transformation
 
 **May depend on:** `core`. Tests may also use `testkit`. The order is in the root `README.md`.
 
-**Conventions:** `docs/dev/CONVENTIONS.md`. **Test vectors:** `testdata/vectors/geodesy/`, form in `docs/dev/TEST-VECTORS.md`. They are not made yet: the examples stand as plain Rust tests.
+**Conventions:** `docs/dev/CONVENTIONS.md`. **Test vectors:** `testdata/vectors/geodesy/`, form in `docs/dev/TEST-VECTORS.md`. `tests/vectors.rs` runs them.
 
 ## Entries
 
@@ -34,7 +34,7 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 
 ## The published test set
 
-`published_test_set` compares with 10000 lines of Karney's test set (doi 10.5281/zenodo.32156, CC0). The file is not in the repository and the test does not fetch it. Put `GeodTest-short.dat` into `research-samples/geodtest/` and run `cargo test -p landsurvey-geodesy -- --ignored`.
+`published_test_set` compares with 10000 lines of Karney's test set (doi 10.5281/zenodo.32156, CC0). The file is not in the repository and the test does not fetch it. It is looked for as `geodtest/GeodTest-short.dat` in the samples folder (`docs/dev/SAMPLES.md`); when it is absent the test prints `SKIPPED` and compares nothing.
 
 ## For the next parts
 

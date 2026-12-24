@@ -403,12 +403,17 @@ fn other_ellipsoids_backwards_and_around() {
 }
 
 /// The published test set of Karney (doi 10.5281/zenodo.32156, CC0), short version of 10000 lines. It
-/// is not in the repository. Put `GeodTest-short.dat` into `research-samples/geodtest/` and run
-/// `cargo test -p landsurvey-geodesy -- --ignored`.
+/// is not in the repository: `docs/dev/SAMPLES.md` says where it is looked for.
 #[test]
-#[ignore = "needs research-samples/geodtest/GeodTest-short.dat"]
 fn published_test_set() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../research-samples/geodtest/GeodTest-short.dat");
+    const FILE: &str = "geodtest/GeodTest-short.dat";
+    let folder = std::env::var("LANDSURVEY_SAMPLES")
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../land-survey-samples").to_owned());
+    let path = std::path::Path::new(&folder).join(FILE);
+    if !path.exists() {
+        println!("SKIPPED: {FILE} is not in the samples folder; set LANDSURVEY_SAMPLES to the folder");
+        return;
+    }
     let text = std::fs::read_to_string(path).unwrap();
     let geodesic = wgs();
     let e = geodesic.ellipsoid();
