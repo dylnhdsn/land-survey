@@ -1,0 +1,150 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Level net by observation equations",
+  "operation": "level-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "B.1",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "height_b": 448.1087,
+    "height_c": 453.4685,
+    "height_d": 444.9436,
+    "v_mm_1": 3.7117,
+    "v_mm_2": -8.5322,
+    "v_mm_3": -0.2439,
+    "v_mm_4": 1.8936,
+    "v_mm_5": -1.8625,
+    "v_mm_6": 0.3947,
+    "omega": 1.272123,
+    "redundancy": 3,
+    "q_bb_mm2": 12.424703,
+    "q_bc_mm2": 9.042851,
+    "q_bd_mm2": 5.328646,
+    "q_cc_mm2": 16.389823,
+    "q_cd_mm2": 5.714923,
+    "q_dd_mm2": 7.310656
+  },
+  "tolerance": {
+    "height_b": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_c": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_d": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "q_bb_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_bc_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_bd_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_cc_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_cd_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "q_dd_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The source prints heights, residuals to 0.01 mm and Omega 1.27212; the further digits and the cofactors are the document's recomputation."
+}
