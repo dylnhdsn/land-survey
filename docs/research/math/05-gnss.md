@@ -4,7 +4,7 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 
 ## Coverage
 
-*Published* examples have inputs and result printed in the cited source. Entries that give their example elsewhere show 0.
+*Published* examples have inputs and result printed in the cited source. One example is one marked block, even when it holds several cases (the first version of this file counted cases). An entry whose example stands in another entry shows 0.
 
 | Group | Topic | Entry | State | Examples | Published |
 |---|---|---|---|---|---|
@@ -12,38 +12,39 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 | A | Observation equations | A.2 | done | 0 | 0 |
 | A | RINEX observation files | A.3 | done | 1 | 1 |
 | A | RINEX navigation files | A.4 | done | 0 | 0 |
-| A | SP3, CLK, IONEX, ANTEX, SINEX, BIA, ERP, RTCM, SSR (outline) | A.5 | partial | 0 | 0 |
+| A | SP3, CLK, IONEX, ANTEX, SINEX, BIA, ERP, RTCM, SSR (outline) | A.5 | partial | 1 | 0 |
 | B | Keplerian broadcast orbit | B.1 | done | 1 | 1 |
 | B | BeiDou GEO | B.2 | done | 1 | 0 |
 | B | GLONASS integration | B.3 | done | 1 | 0 |
-| B | Clock, relativity, TGD, BGD, ISC | B.4 | partial | 1 | 1 |
+| B | Clock, relativity, TGD, BGD, ISC | B.4 | done | 2 | 1 |
 | B | SP3 interpolation | B.5 | done | 1 | 0 |
 | B | Transmission time, Earth rotation | B.6 | done | 1 | 1 |
 | B | Satellite antenna, yaw (outline) | B.7 | done | 1 | 0 |
 | B | Wind-up | B.8 | done | 1 | 0 |
 | B | Whole code model | B.9 | done | 1 | 1 |
 | C | Ionosphere, first and higher order | C.1 | done | 1 | 0 |
-| C | Klobuchar | C.2 | done | 4 | 4 |
+| C | Klobuchar | C.2 | done | 1 | 1 |
 | C | NeQuick G (outline) | C.3 | done | 1 | 0 |
 | C | IONEX interpolation | C.4 | done | 1 | 0 |
-| C | Zenith delays, standard atmosphere, Hopfield, GPT | C.6 | partial | 4 | 4 |
-| C | Mapping functions | C.7 | partial | 3 | 3 |
+| C | Ionosphere-free combination (points to E.1) | C.5 | done | 0 | 0 |
+| C | Zenith delays, standard atmosphere, GPT3; Hopfield | C.6 | partial (Hopfield only) | 4 | 3 |
+| C | Mapping functions Niell, GMF, VMF1, VMF3 | C.7 | done | 3 | 2 |
 | C | Wet delay and gradients | C.8 | done | 1 | 0 |
-| D | Solid tide step 1 | D.1 | partial | 1 | 1 |
-| D | Sun and Moon | D.2 | not confirmed | 1 | 1 |
+| D | Solid tide, steps 1 and 2 | D.1 | done | 2 | 2 |
+| D | Sun and Moon | D.2 | done, coefficients of the Moon from source code | 2 | 2 |
 | D | Pole tide, ocean loading (outline) | D.3 | partial | 1 | 0 |
 | D | Receiver antenna and heights | D.4 | done | 1 | 0 |
 | E | Two-frequency combinations | E.1 | done | 1 | 0 |
 | E | Three frequencies | E.2 | done | 1 | 0 |
 | E | Differences and covariance | E.3 | done | 1 | 0 |
 | F | Point positioning, DOP | F.1 | done | 1 | 0 |
-| F | Static float solution | F.2 | done | 0 | 0 |
-| F | LAMBDA decorrelation, MLAMBDA | F.3 | partial | 1 | 1 |
+| F | Static float solution | F.2 | done | 1 | 0 |
+| F | LAMBDA decorrelation, MLAMBDA | F.3 | done | 3 | 2 |
 | F | LAMBDA search | F.4 | done | 3 | 2 |
-| F | Validation, fixed solution | F.5 | done | 1 | 0 |
+| F | Validation, partial fixing, fixed solution | F.5 | partial (fixed failure rate tables) | 2 | 0 |
 | F | Kalman, information, SRIF, RTS | F.6 | partial | 1 | 0 |
 | F | Kinematic and RTK | F.7 | done | 1 | 0 |
-| F | Network RTK (outline) | F.8 | not confirmed | 0 | 0 |
+| F | Network RTK (outline) | F.8 | not confirmed | 1 | 0 |
 | F | PPP, PPP-AR, PPP-RTK | F.9 | partial | 1 | 0 |
 | G | Cycle slips | G.1 | done | 1 | 0 |
 | G | Multipath | G.2 | done | 1 | 0 |
@@ -53,23 +54,23 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 | H | NAD 83(2011) and 2022 frames | H.2 | done (points to M1) | 0 | 0 |
 | H | OPUS, OPUS-Projects | H.3 | partial | 1 | 0 |
 | H | Mission planning | H.4 | done | 1 | 0 |
-| I | Inputs | I.1 | done | 0 | 0 |
-| I | Signals, IFB, ISB | I.2 | partial | 1 | 0 |
-| I | Matching, positions | I.3 | done | 0 | 0 |
-| I | Corrections and sizes | I.4 | done | 0 | 0 |
-| I | Slips and outliers | I.5 | done | 0 | 0 |
-| I | Reference, design, weights | I.6 | done | 0 | 0 |
-| I | Float solution | I.7 | partial | 0 | 0 |
+| I | Inputs | I.1 | done | 1 | 0 |
+| I | Signals, IFB, ISB | I.2 | partial (bias values) | 2 | 0 |
+| I | Matching, positions | I.3 | done | 1 | 0 |
+| I | Corrections and sizes | I.4 | done | 1 | 0 |
+| I | Slips and outliers | I.5 | done | 1 | 0 |
+| I | Reference, design, weights | I.6 | done | 1 | 0 |
+| I | Float solution | I.7 | done | 0 | 0 |
 | I | Ambiguity resolution | I.8 | done | 1 | 0 |
 | I | Fixed solution, report | I.9 | done | 1 | 0 |
 | I | Sessions | I.10 | done | 1 | 0 |
 | I | Output, GVX, G-file | I.11 | done | 1 | 0 |
-| I | Proof and test data | I.12 | partial | 1 | 0 |
+| I | Proof and test data | I.12 | partial | 0 | 0 |
 | I | Scientific packages | I.13 | partial | 0 | 0 |
-| | **Total** | 58 entries | | **56** | **22** |
+| I | One line through steps I.3 to I.9 | I.14 | done | 2 | 1 |
+| | **Total** | 60 entries: 45 done, 14 partial, 1 not confirmed | | **69** | **21** |
 
-What *partial* and *not confirmed* mean for each entry is listed in the last section.
-
+What is missing in each *partial* and *not confirmed* entry, and what we tried, is in the last section.
 
 ## 0. Conventions used in the whole document
 
@@ -2671,29 +2672,33 @@ RMS 4.0 mm; $\hat\sigma_0^2$ = 14.34/27 = 0.53. Report: fixed, 5 of 5 ambiguitie
 
 # Not confirmed
 
-What we could not take from an open source on the read date, or have from one weak witness. Do not program these points without a check.
+What we could not take from an open source on the read date, or have from one weak witness. Do not program these points without a check. The last column says whether the point touches static or rapid static baselines.
 
-| # | Entry | What is missing |
-|---|---|---|
-| 1 | D.1 | IERS Conventions 2010 chapter 7 itself (the site did not answer). Step 1 is cited through the ESA book. The out-of-phase terms, the latitude dependence for diurnal and semidiurnal bands, and all of step 2 except K1 are **not given**; together up to about 1 cm in a station, much less in a baseline. The K1 term has only RTKLIB as witness |
-| 2 | D.2 | Series for Sun and Moon: only RTKLIB source code (BSD-2-Clause) |
-| 3 | D.3 | Pole tide: sign convention and the current mean (secular) pole of the IERS; nodal factors $f_j,u_j$ and arguments $\chi_j$ of ocean loading are not given |
-| 4 | A.5 | RTCM 3 message numbers and contents (paid standard); HAS, CLAS, MADOCA, B2b only named; the formats of A.5 were not read field by field, except ANTEX in part |
-| 5 | A.1 | NavIC values from the RINEX tables only. Newer BeiDou ICDs (B1C, B2a, B3I) could not be opened (expired certificate of the site); BeiDou clock reference and CNAV orbit from general knowledge |
-| 6 | B.1 | CNAV parameters: read only in part in [S1]; the ISC formulas for L2C and L5 are named, not written out |
-| 7 | B.7 | Yaw models for noon and midnight turns are not given |
-| 8 | C.6 | Hopfield constants; GPT, GPT2, GPT3 grids (data files, linked) |
-| 9 | C.7 | VMF1 constants from memory; GMF and VMF3 coefficients (data files, linked). Niell coefficients were tested against published values |
-| 10 | C.8, G.3, G.4 | Rule "1 mm relative zenith delay = 3 mm height"; constant of the SIGMA-ε model; factors 3 to 10 on formal sigmas |
-| 11 | C.1, I.7 | Size of the differential ionosphere per km; the length limits other than 10, 100 and 500 km |
-| 12 | F.3 | MLAMBDA: only its ideas are described; the paper was not read in full |
-| 13 | F.5 | ADOP rule of 0.12 cycle; tables for the fixed failure rate ratio test are not given |
-| 14 | F.6 | SRIF and RTS formulas: standard, but no open source read. The scalar example was computed with the same formulas |
-| 15 | F.8 | FKP formulas; network RTK as a whole is an outline |
-| 16 | F.9 | PPP-AR and PPP-RTK in outline; convergence times are common statements |
-| 17 | H.1 | Current realisations of PZ-90, GTRF and BDCS |
-| 18 | H.3 | The 90 %, 50 % and 3 cm rules of OPUS; the inside of OPUS-Projects |
-| 19 | I.2 | Sign and present values of the GLONASS biases; inter-system bias zero for equal receivers |
-| 20 | I.12 | A paper that compares TBC, Infinity, GAMIT, Bernese and RTKLIB on the same baselines |
-| 21 | I.13 | Descriptions of GAMIT/GLOBK, GipsyX, PRIDE PPP-AR and Ginan beyond the pages named |
-| 22 | whole | Derived examples come from one scratch script by the author of this document. No second person or program has checked them |
+| # | Entry | What is missing | What was tried, and why it stays open | Touches static lines |
+|---|---|---|---|---|
+| 1 | A.1 | NavIC values come from the RINEX tables only; the BeiDou documents were read in part | RINEX 4.02 read; BeiDou ICDs B1I, B3I, B1C, B2a read for clock, group delay and frequency. The NavIC ICD was not read. NavIC is not needed for a static line in North America | no |
+| 2 | A.5 | RTCM 3 message contents; HAS, CLAS, MADOCA, B2b only named; the formats were not read field by field, except ANTEX in part | RTCM is sold, so not read. The other formats are linked with their free documents; a programmer needs those documents to write a reader | yes: SP3, CLK and ANTEX readers |
+| 3 | B.4 | QZSS group delays from its own document | IS-QZSS-PNT-006 stands behind a page with terms to accept; not accepted | no |
+| 4 | B.7 | Yaw models for noon and midnight turns | outline by plan; cancels in lines under 100 km | no |
+| 5 | C.1 | Ionosphere of 1 to 2 mm per km (quiet) and over 10 mm per km (storm) | common statement; no source for these two numbers. The length limits in I.7 are sourced | yes: size only |
+| 6 | C.6 | Hopfield constants checked against an open source | not needed: Saastamoinen is the recommended model | no |
+| 7 | C.6, C.7 | GPT3, VMF3, VMF1 and GMF: formulas and coefficients read in the source code of TU Wien and IERS, not in a paper | code published by the authors of the models; GMF agrees with the IERS test value to 15 digits; the GPT3 and VMF3 examples are ours | yes: height on long lines |
+| 8 | D.1 | A paper on tides in short lines (DTU) seen only as an abstract | the page refused the request; our own table agrees with its number. Steps 1 and 2 agree with the IERS test cases | yes: size only |
+| 9 | D.2 | The book of Montenbruck and Gill, source of the Moon series; one digit pair read as swapped | book not open; read in the Orekit source, tested against DE405 on one date only | yes: under 0.01 mm in 100 km |
+| 10 | D.3 | Nodal factors and arguments of ocean loading are not given | IERS chapter 7 read; it points to the routines ARG2.F and HARDISP, which we did not restate | yes: under 5 mm below 100 km, coasts |
+| 11 | F.5 | Tables of critical values for the fixed failure rate ratio test | searched; the tables belong to the TU Delft software. The entry gives the bootstrapped success rate, which needs no table | yes: use ratio 3 and success rate |
+| 12 | F.5 | ADOP below 0.12 cycle means a rate above 99.9 % | usual statement; the formula beside it can be computed instead | yes: convenience only |
+| 13 | F.6 | SRIF and RTS formulas | standard (Bierman; Rauch, Tung, Striebel); no open source read. The batch solution of F.2 does not need them | no, when solved as a batch |
+| 14 | F.8 | FKP formulas; network RTK as a whole | outline by plan | no |
+| 15 | F.9 | PPP-AR and PPP-RTK in outline; convergence times are common statements | outline by plan | no |
+| 16 | G.3 | Constant of the SIGMA-ε model | receiver-dependent; the elevation model with sourced forms is recommended | no, when elevation weights are used |
+| 17 | G.4 | Factors of 3 to 10 on formal sigmas | common practice, no source; Eckl et al. give the external check. Repeats and loops give the factor without a source | yes: honest covariance |
+| 18 | H.1 | Current realisations of PZ-90, GTRF and BDCS | broadcast orbits only; IGS orbits have a sourced frame | no, with IGS orbits |
+| 19 | H.3 | How PAGES weights, fixes and models inside | NGS pages, OPUS-Projects guide and NGS-58 read; the program itself is not described there | yes: explains differences to OPUS |
+| 20 | I.2 | GLONASS code-phase bias: no official list; values change with receiver type **and firmware**; low-cost receivers missing; the reading of the Septentrio change 4.9 to 0.0 cm is ours | papers of Wanninger and others read; one page (Sleewaegen) refused; RTCM message 1230 is in the paid standard. The entry gives an estimation from the data instead | yes: only for GLONASS with mixed brands |
+| 21 | I.4, I.7 | NGS real-time guidelines (30 km limit) seen only in a search extract; the limits 50 km and 100 m of height are our choice | the other limits are read in NGS, Bernese and GAMIT pages | yes: rule of thumb only |
+| 22 | I.12 | A comparison of TBC, Infinity, GAMIT, Bernese and RTKLIB on the same lines; any result for Infinity and Emlid Studio by length and session; the NOAA study of 490 files | two searches; the NOAA page refused; two papers could not be opened in full. The tolerances are our proposal | yes: tolerances need a decision |
+| 23 | I.13 | PRIDE PPP-AR and Ginan beyond licence and project page | not read further: PPP packages | no |
+| 24 | I.14 | No published source prints observations, satellite positions, residuals and results of one real line together | the gAGE/UPC course prints results of real lines, not the steps between. The full chain is our simulation, recomputed from the printed text by a second script of ours | yes |
+| 25 | 0.1a | Working values in the data sheets that the entry does not source | ours; marked there as a rule | yes: sizes only, no formulas |
+| 26 | whole | Derived examples come from the author of this document | I.14 was recomputed with separate code from the printed text. No other person or program has checked them; the plan for RTKLIB-EX is in I.12 | yes |
