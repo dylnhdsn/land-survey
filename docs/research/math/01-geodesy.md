@@ -49,7 +49,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | **F** Time scales and dates (F.1, F.2) | done | 2 | 0 |
 | Celestial to terrestrial (F.3) | done (outline, as asked) | 1 | 0 |
 | Tides and loading (F.4), tide systems (F.5) | done (outline) | 2 | 0 |
-| **G** Length units (G.1) | partial: list of states and arpent not confirmed | 2 | 1 |
+| **G** Length units (G.1) | done, but the arpent rests on secondary pages; two BLM glossaries, the 1949 glossary and NIST SP 811 were tried | 2 | 1 |
 | Angles (G.2), directions (G.3) | done | 2 | 0 |
 | Magnetic declination (G.4) | partial: WMM report not read, no published test value | 1 | 0 |
 
@@ -2025,7 +2025,17 @@ $$N_{mean}=N_{zero}-0.1984P_2,\qquad N_{zero}=N_{free}-0.1984\,k\,P_2,\qquad N_{
 
 **Retirement** [NISTF]. The survey foot is deprecated: 31 December 2022 was its last day, except for historic and legacy use. From 1 January 2023 "foot" means 0.3048 m. SPCS 2022 has only the international foot; SPCS 83 and SPCS 27 keep the foot they had.
 
-**Legal foot for SPCS 83.** Set by each state; NGS publishes feet only where the state defined them, otherwise metres [NGSF]. One NGS presentation of 2023 counts 6 jurisdictions with a law for the international foot and 28 for the survey foot (seen in a search extract only). The state list was not read at an official source, see "Not confirmed". **A program must store the foot as a property of the coordinate system and never guess it.**
+**Purpose, in/out.** Turn a length, coordinate or area in a named unit into metres and back. In: value and unit (never a bare "foot"). Out: metres or square metres. Factors are positive and exact unless marked.
+
+**Legal foot for SPCS 83.** Set by state law, or by a notice in the Federal Register where the law is silent (12 notices, 2006 to 2009); NGS publishes feet only where one of the two exists, otherwise metres [NGSF]. List of NGS, links checked by it on 25 February 2018 [SP13 Table C1]:
+
+| Foot | Count | Jurisdictions |
+|---|---|---|
+| International | 6 | Arizona, Michigan, Montana, North Dakota, Oregon, South Carolina |
+| None set | 4 states | Alabama, Alaska, Hawaii, Missouri; also DC, Puerto Rico, US Virgin Islands, American Samoa, Guam, Northern Marianas |
+| US survey | 40 | all other states |
+
+Alaska and Missouri have a law on the system that names no foot; Alabama and Hawaii have no law on SPCS 83. Check: 6 + 40 + 4 = 50, and the text of [SP13] gives the same 40 and 6. Laws changed after 2018: section 7 of `docs/research/01-land-surveying.md` follows ten states with citations. Two cases there matter for software: Washington now defines the foot of its system as 0.3048 m while its survey advisory board still wants survey feet for NAD 83 values, and North Carolina repealed (2023) and reinstated (2025) its survey foot. **A program must store the foot as a property of the coordinate system and never guess it;** the table is only a default to be confirmed by the user.
 
 | Unit | Exact definition | Metres |
 |---|---|---|
@@ -2041,16 +2051,29 @@ $$N_{mean}=N_{zero}-0.1984P_2,\qquad N_{zero}=N_{free}-0.1984\,k\,P_2,\qquad N_{
 | Vara, Mexican standard as measured | 32.9682 in [USSC] | 0.837392 |
 | League (Texas) | 5000 varas; square league 4428.4 acres [USSC] | 4233.33 |
 | League (California) | 5000 varas; 4340.278 acres [USSC] | 4191.0 |
-| Arpent | area; side of the square arpent differs by state | see below |
+| Vara, public domain of the Southwest | 32.99312 in [BLM09] | 0.838025 |
+| Vara, Florida | 33.372 in [BLM09] | 0.847649 |
+| Perch as an **area** | 1 square rod = 1/160 acre = 272.25 ft² | 25.2929 m² |
+| Arpent, French | 180 French feet, about 191.835 ft (not confirmed) | 58.471 |
+| Arpent, Louisiana, Mississippi, Alabama, Florida | side 191.994 ft, area about 0.8462 acre (not confirmed) | 58.520 |
+| Arpent, Missouri, Arkansas | side 192.5 ft, area 0.8507 acre (not confirmed) | 58.674 |
 
-Arpent: values around 191.8 to 192.5 ft for the side and 0.846 to 0.851 acre for the area are in use in Louisiana and Missouri; only secondary sources were seen. Historic chains and varas varied from their definition: retrace by the ratio record/measured between found marks, not by the table.
+**Arpent.** The word means a length and an area; the area is the square of the length. The three rows come from secondary web pages only (Wikipedia, a surveyors' forum, a conversion page). Side and area agree with each other ($191.994^2/43560=0.84623$, $192.5^2/43560=0.85069$), which is no proof of either. Tried without result: the two BLM glossaries (no number), the 1949 glossary, NIST SP 811. The table 2-3 of the BLM Manual is the place to look; the file has 39 MB and was not opened here. **Do not ship these three rows as constants without a law or a manual behind them.**
+
+**Vara.** The two [BLM09] values were read in unit R1 and are taken from `docs/research/01-land-surveying.md`. A vara value is defined in inches, and Texas law gives both 39.37 in per metre and 0.3048 m per foot (same document, section 7): store the inch with it. The difference is 2 ppm.
+
+Historic chains and varas varied from their definition: retrace by the ratio record/measured between found marks, not by the table.
 
 Old deeds mean the survey foot; for a line of 1000 ft the difference is 0.6 mm, for a State Plane coordinate it is metres.
 
 **Example 1** (published [USSC], recomputed): $5000\times\frac{25}9$ ft $=13888.889$ ft; squared and divided by 43560: 4428.40 acres. $13750^2/43560=4340.278$ acres.
 **Example 2** (derived): $E=2963503.91$ survey ft $=903277.7984$ m $=2963509.837$ international ft, 5.927 ft more.
 
-**Care.** Convert with $m=ft\cdot1200/3937$ in one operation. Areas use the square of the factor.
+**Accuracy and limits.** The factors for foot, rod, chain, link and acre are exact. Confusing the two feet costs 2 ppm: 0.6 mm in 1000 ft, 1.8 m at a coordinate of 900 km. Historic units are only as good as the chain or cord of the day.
+
+**Care.** Convert with $m=ft\cdot1200/3937$ in one operation. Areas use the square of the factor. Never convert twice through rounded feet.
+
+**Sources.** [NISTF], [NISTB], [NGSF], [SP13], [USSC], [BLM09].
 
 ## G.2 Angles
 
@@ -2168,6 +2191,8 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [IERS] | *IERS Conventions (2010)*, TN 36, updated chapters 1, 5, 6, 7 | https://iers-conventions.obspm.fr/ (read through web.archive.org) | free to use with citation |
 | [BULC] | IERS Bulletin C, latest | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
 | [NISTF] | NIST, *U.S. Survey Foot* | https://www.nist.gov/pml/us-surveyfoot | PD |
+| [SP13] | M. L. Dennis, *The State Plane Coordinate System: History, Policy, and Future Directions*, NOAA SP NOS NGS 13 (6 March 2018), Table C1, pp. 56 to 58 | https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf | PD |
+| [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, table 2-3; read in unit R1, not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
 | [NISTB] | NIST SP 811, Appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | PD |
 | [NGSF] | NGS policy on NAD 83 plane coordinates in feet | https://www.ngs.noaa.gov/INFO/Policy/NAD83FEETPOLICY2.html | PD |
 | [USSC] | *United States v. Perot*, 98 U.S. 428 (1878) | https://www.law.cornell.edu/supremecourt/text/98/428 | PD |
@@ -2189,6 +2214,6 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline.
-- **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
+- **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** WMM2025 technical report; the example uses invented round coefficients.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
 - **Check status.** All examples marked *derived* were computed by the author of this document with small scripts and not checked by a second person or with the named public calculators.
