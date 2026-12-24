@@ -121,6 +121,9 @@ fn errors_have_a_name_and_a_next_step() {
         let answer = run(arguments);
         assert_eq!(error_of(&answer), name, "{arguments}: {answer}");
     }
+    let unit = run("convert --kind angle --value 1 --from gon --to degrees");
+    assert_eq!(error_of(&unit), "unknown-unit");
+    assert!(unit["error"]["next"].as_str().unwrap().contains("landsurvey help"), "{unit}");
     let packed_number = json!({"kind": "angle", "value": 45.30, "from": "packed-dms", "to": "degree"});
     assert_eq!(error_of(&convert(&packed_number)), "wrong-type");
 }
