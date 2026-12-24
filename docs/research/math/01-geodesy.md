@@ -228,6 +228,10 @@ The radius of the parallel is $p=N\cos\varphi$. Derivatives: $\dfrac{dN}{d\varph
 
 **Example** (derived). GRS 80, $\varphi=40°$, $\alpha=35°$: $M=6361815.82635$ m, $N=6386976.16575$ m, $R_G=6374383.58226$ m, $R_\alpha=6370071.41611$ m. Can be checked with any curvature table; $M$ and $N$ enter the geodesic of B.2, which was checked independently.
 
+**Second route.** Circle through three close points of the ellipse from A.4: $M=6361815.829$; axis intercept $X/\cos\varphi$: $N=6386976.16575$; offset of the surface from the tangent plane at 20 and 40 km: $R_\alpha=6370071.4162$. Agreement 9, 12 and 11 digits.
+
+**Constants.** $a,f$ of the ellipsoid, A.1.
+
 **Sources.** [LN39], [K23].
 
 ## A.3 Auxiliary latitudes
@@ -397,6 +401,10 @@ The inverse needs no matrix inversion: $J^{-1}=\operatorname{diag}\!\big(\tfrac1
 **Example** (derived; A.5 returns the input by four different methods). GRS 80, $\varphi=40°$, $\lambda=-105°$, $h=1650$ m:
 $X=-1266653.04940$, $Y=-4727213.53591$, $Z=4079046.17165$ m. Check with NGS "XYZ converter" or NCAT.
 
+**Second route.** The three coordinates satisfy the inverse A.5 by four methods, 11 digits.
+
+**Constants.** $a,f$ of the ellipsoid, A.1.
+
 **Sources.** [EPSG], [J16], [LN39].
 
 ## A.5 Earth-centred to geodetic coordinates
@@ -450,6 +458,8 @@ Recommendation: (b) with two passes or (d). Use (d) when heights are not limited
 **Example** (derived). The ECEF position of A.4, GRS 80. $R=4893971.573437$ m, Bowring $\beta_0=39.905326224138°$, one pass gives $\varphi=40.0000000000002°$.
 Vermeille: $x=0.76730424157$, $y=0.63739143610$, $r=0.16582980454$, $S=2.67983700400\cdot10^{-6}$, $T=0.16773561225$, $u=0.49751106735$, $v=0.49752936488$, $w=0.00396104003$, $\kappa=0.99356395819$; $\varphi=40.0000000000000°$, $h=1649.9999999987$ m.
 
+**Constants.** $a,f$ of the ellipsoid, A.1.
+
 **Sources.** (a), (b) [EPSG]; (c) known here only through the ERFA source code (BSD-3-Clause), see "Not confirmed"; (d) [K11g].
 
 ## A.6 Local horizon frame: ENU, NEU, and the three observables
@@ -483,6 +493,10 @@ Multiply each by $R$ (3×3) to get the row for the target's ECEF coordinates. Th
 
 **Example** (derived). GRS 80. Station of A.4 ($40°$N, $105°$W, 1650 m); target $40.01°$N, $104.99°$W, 1700 m: $X_2=-1265653.21071$, $Y_2=-4726781.84908$, $Z_2=4079929.05138$.
 $\Delta=(999.83869,\,431.68682,\,882.87973)$; $e_l=854.04124$, $n_l=1110.69189$, $u_l=49.84599$ m; $d=1401.96560$ m, $\alpha=37°33'27.59106''$, $z=87°57'44.84150''$. Note $u_l$ is 0.154 m less than the height difference: the curvature. Check with the NGS INVERS3D tool.
+
+**Second route.** Axes as normalised numerical derivatives of A.4 with respect to $\varphi$ and $\lambda$ instead of the matrix: 854.04124, 1110.69189, 49.84599 m; all printed digits.
+
+**Constants.** $a,f$ only through A.4.
 
 **Sources.** [J16], [EPSG]. The design rows are elementary derivatives of the formulas above.
 
@@ -518,6 +532,10 @@ $$\mathbf v_g=\begin{bmatrix}1&-\eta\tan\varphi&\eta\\ \eta\tan\varphi&1&\xi\\-\
 
 **Example** (derived). $\varphi=40°$, $\xi=-5.2''$, $\eta=+8.7''$, line azimuth $60°$, $z=85°$. $\eta\tan\varphi=7.30017''$; $(\xi\sin\alpha-\eta\cos\alpha)\cot z=-0.77457''$; $A-\alpha=6.52560''$. $\varepsilon_\alpha=4.93442''$, so $z_g=85°00'04.93442''$ for $z_a=85°$.
 
+**Second route.** The exact rotation given above, applied to the unit vector of the line: $A-\alpha=6.52539''$, $z_g-z_a=4.93464''$. The first-order formulas are within $0.0002''$.
+
+**Constants.** $\rho''=206264.806247$.
+
 **Sources.** [J16] (its $u,v,w$ axes and its symbols for the azimuths differ from those here). The first-order matrix is the product of the rotations, expanded for this document.
 
 ---
@@ -541,6 +559,8 @@ with $A_r$ of A.1 and $C_j$ from table "$\mu$ from $\varphi$" in A.3. Inverse: $
 **Numerical care.** For a short arc compute $\Delta m$ directly from the difference, not from two values of $10^7$ m, when more than 1 nm matters.
 
 **Example** (derived; numerical integration by Simpson's rule with 200000 steps agrees to $10^{-7}$ m). GRS 80: $m(40°)=4429529.030237$ m, $m(52°)=5763343.549887$ m, quadrant 10001965.729230 m (published in [M80]: 10001965.7293).
+
+**Constants.** $a,f$ of A.1; the series coefficients stand in the formulas.
 
 **Sources.** [K23], [S89], [M80].
 
@@ -577,6 +597,8 @@ Vincenty writes $\alpha$ for our $\alpha_0$ and $\lambda$ for our $\lambda_s$.
 
 **Example 2** (derived; the inverse of B.3 returns $s$ to $5\cdot10^{-9}$ m). GRS 80, $\varphi_1=40°$, $\alpha_1=35°$, $s=50000$ m: $\varphi_2=40.368370099707°=40°22'06.132359''$, $L=0.337661686280°$, $\alpha_2=35.217876633541°=35°13'04.355881''$. Check with NGS FORWARD or GeographicLib GeodSolve.
 
+**Constants.** $a,f$ of A.1; the series coefficients stand in the formulas.
+
 **Sources.** [V75].
 
 ## B.3 Vincenty, inverse problem
@@ -606,6 +628,10 @@ For long lines replace $1/s$ in the terms of point 2 by $1/m_{12}$ and in the te
 **Example 1** (derived, inverse of B.2 example 2). $s=50000.000000$ m, $\alpha_1=35.0000000000°$, $\alpha_2=35.2178766335°$; $U_2=40.2734382961°$, $\lambda_s=0.338325130467°$, $\sigma=0.00785468263290$, $\sin\alpha_0=0.439993965225$, $c_m=-0.0285506165186$, $u^2=0.00543476599029$, $A=1.00135731009$, $B=0.00135501097279$, $\Delta\sigma=-3.0746543\cdot10^{-7}$.
 
 **Example 2, failure** (derived). WGS 84, $\varphi_1=-30°$, $\varphi_2=29.9°$, $L=179.8°$: after 199 steps the iteration has not converged and would report 19911944.9 m. The right value is 19989832.8276 m (B.4 example 2): an error of 78 km with no warning unless the step count is tested.
+
+**In/out.** In: $\varphi_1,\lambda_1,\varphi_2,\lambda_2$ (rad). Out: $s$ (m), $\alpha_1,\alpha_2$ (rad, clockwise from north, $[0,2\pi)$).
+
+**Constants and numerical care.** $a,f$ of A.1. Stop at a change of $10^{-12}$ rad and count the steps; return an error, not a number, when the count runs out. Use `atan2` for $\sigma$ and the azimuths; handle equal points ($\sin\sigma=0$) and the equator ($\cos^2\alpha_0=0$, $c_m=0$) before dividing.
 
 **Sources.** [V75].
 
@@ -731,6 +757,8 @@ Vincenty's formulas of B.2, a different series, give $41.793310205043°$, $137.8
 **Example 4, area** (published, recomputed [K13 Table 7]). For the line of example 1: $I_4(\sigma_1)=0.47901814520$, $I_4(\sigma_2)=-0.46191711902$, $S_{12}=84275623.42235$ km². Recomputed: 84275623.42235 km².
 (derived) GRS 80 quadrangle with corners 40°N 105°W, 40°N 104.99°W, 40.01°N 104.99°W, 40.01°N 105°W, edges geodesics: the south edge has $|S_{12}|=4541690431.866$ m², the north edge 4542638531.103 m², area **948099.2373** m². The simple value $MN\cos\varphi\,\Delta\varphi\Delta\lambda$ for the area between *parallels* is 948099.2137 m². Check with GeographicLib's Planimeter.
 
+**Constants.** $a,f$ of A.1; series coefficients in the text.
+
 **Sources.** [K13]; [K11g] for the quartic.
 
 ## B.5 Bowring's short-line formulas
@@ -761,6 +789,12 @@ The abstract of a US defence report (DTIC ADA129121, seen only as a search extra
 **Numerical care.** The $\varphi_2$ formula fails at the poles. Beyond 100 km use B.4.
 
 **Example** (derived). Line of B.2 example 2: $A=1.00115974252$, $B=1.00197549823$, $C=1.00336408984$, $\sigma=0.00784389570454$, $w=0.00295007145261$, $D=0.00320839991934$, $\varphi_2=40.3683701°$; inverse $s=49999.99996$ m, $G=35.108938345°$, $H=0.108938329°$.
+
+**Second route.** The same line by B.2 and B.3: $\varphi_2$ agrees to the 7 decimals printed, $s$ to 0.04 mm.
+
+**In/out.** As B.2 and B.3; lines up to about 150 km. **Constants.** $a,e'^2$ of A.1.
+
+**Sources.** None was read for these formulas (Bowring 1981, not open). They rest on the tests above against B.2.
 
 ## B.6 Puissant and Gauss mid-latitude formulas
 
@@ -797,6 +831,12 @@ The direct problem iterates: assume $\alpha_m=\alpha_1$, compute $\varphi_2,\lam
 
 **Example** (derived). Line of B.2 example 2. Puissant: $B=1.571878261\cdot10^{-7}$, $C=1.032540623\cdot10^{-14}$, $D=0.004958222238$, $E=1.27155358833\cdot10^{-14}$, $g=0.006438036456$, $\delta=0.006429476739$, $\varphi_2=40.368370138°$, $\Delta\lambda=0.337661695643°$, $\alpha_2=35.217876635°$. Gauss with exact spherical part: $s=50000.000673$ m.
 
+**Second route.** The same line by B.2: $\varphi_2$ agrees to $4\cdot10^{-8}$ degree (4 mm), $\Delta\lambda$ to $1\cdot10^{-8}$, $\alpha_2$ to $2\cdot10^{-9}$; Gauss length to 0.7 mm.
+
+**In/out.** As B.2 and B.3; radians and metres. **Constants.** $a,e^2$ of A.1.
+
+**Numerical care.** The radii of A.2 belong at the point the formula names (start point for Puissant, mean latitude for Gauss).
+
 **Sources.** [LN39]. The derived refinement has no published source here.
 
 ## B.7 Normal section, geodesic, and the reduction of observed directions
@@ -831,6 +871,10 @@ Length difference, normal section minus geodesic [LN39 Eq. 49]: $\ \Delta s=\dfr
 
 For $\alpha=45°$: $\delta_g=-0.0166''$ at 100 km and $-0.0662''$ at 200 km (exact values).
 
+**Second route.** The column "exact" is the second route.
+
+**Constants.** $a,e^2$ of A.1.
+
 **Sources.** [LN39], which cites Zakatov and Bomford for the derivations.
 
 ## B.8 Great ellipse and rhumb line, in short
@@ -846,6 +890,12 @@ Its arc is a meridian arc of an ellipsoid with axes $a,\bar b$: use B.1 with $\b
 **Example** (derived). GRS 80, 40°N to 52°N, $\Delta\lambda=70°$: geodesic 5362610.2006 m with $\alpha_1=51.046117267°$; great ellipse 5362611.8103 m; rhumb line 5553517.2036 m at $\alpha=76.103146443°$.
 
 **Accuracy and limits.** The formulas are exact for their curves. Neither curve is a substitute for the geodesic in survey reductions.
+
+**Second route.** Rhumb line by Simpson integration of $M/(N\cos\varphi)$ and $M$: 5553517.2036 m, 76.103146443°; great ellipse as sum of chords with extrapolation: 5362611.8103 m; all printed digits.
+
+**Purpose, in/out.** Two other curves between two points, met in old boundary descriptions ("along the parallel", constant bearing) and in software that takes a great ellipse for a geodesic. In: two points (rad). Out: length (m), azimuth (rad).
+
+**Numerical care.** On a parallel $\psi_2-\psi_1=0$: use $s=N\cos\varphi\,\Delta\lambda$. Take $\Delta\lambda$ in $(-\pi,\pi]$.
 
 **Sources.** [K23] for $m$ and $\psi$; the plane-section formulas are elementary analytic geometry, written out for this document.
 
@@ -918,6 +968,8 @@ $\beta_j$:
 
 **Example 2** (derived). GRS 80, UTM zone 13 ($\lambda_0=-105°$), $\varphi=40°$, $\lambda=-103.5°$: $\tau'=0.833484957254$, $\xi'=0.694996320804$, $\eta'=0.020110900029$, $\xi=0.695821332866$, $\eta=0.020116903336$; $E=628042.12162$, $N=4428834.70879$ m, $\gamma=0.964312231444°$, $k=0.999801830577$. The inverse returns the input to $10^{-13}$ degree. GRS 80 values: $\alpha_1=8.377318247289\cdot10^{-4}$, $\alpha_2=7.608527848\cdot10^{-7}$, $\alpha_3=1.1976455\cdot10^{-9}$, $\alpha_4=2.42917\cdot10^{-12}$; $\beta_1=8.377321681624\cdot10^{-4}$, $\beta_2=5.90587021\cdot10^{-8}$, $\beta_3=1.6734827\cdot10^{-10}$, $\beta_4=2.164798\cdot10^{-13}$. Check with NCAT or GeographicLib's GeoConvert.
 
+**Second route.** Example 2 by the older series C.2: $E=628042.12162$, $N=4428834.70893$ m (0.1 mm); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
+
 **Sources.** [K11], [EPSG].
 
 ## C.2 Transverse Mercator: the older series, and zone conventions
@@ -945,6 +997,10 @@ $$\lambda=\lambda_0+\frac1{\cos\varphi_1}\Big[D-(1+2T_1+C_1)\frac{D^3}6+(5-2C_1+
 UTM is defined from 80°S to 84°N. The exceptions of the grid (zone 32V widened to 3°E–12°E; zones 31X, 33X, 35X, 37X over Svalbard) are in the NGA standard, see C.9 [G37]. UTM by itself names no datum.
 
 **Example** (published [EPSG]). Same point as C.1 example 1: $\mathcal A=0.02775415$, $T=1.47160434$, $C=0.00271699$, $\nu=6390266.03$, $m=5596050.46$, $m_0=5429228.60$; $E=577274.99$, $N=69740.50$. Inverse: $m_1=5599036.80$, $\varphi_1=0.88185987$, $\nu_1=6390275.88$, $\rho_1=6372980.21$, $T_1=1.47441726$, $C_1=0.00271391$, $D=0.02775243$. (The source prints the $\mathcal A,T,\nu,C$ labels shifted in the text layer; assigned here by magnitude.)
+
+**In/out.** As C.1. **Constants.** $a,f$ of the datum; $k_0,\varphi_0,\lambda_0,E_0,N_0$ of the zone.
+
+**Numerical care.** Take $m$ from B.1. With the usual series for $m$ cut at $e^6$ the whole form differs from C.1 by up to 0.96 mm (tested here, latitudes 0° to 80°, up to 3.5° from the central meridian), nearly all of it from the arc. Farther out use C.1. Do not chain it in both directions as a test of itself.
 
 **Sources.** [EPSG], [SN87].
 
@@ -1009,6 +1065,10 @@ $$\delta_{12}=\frac{(E_2-E_1)\big[2(N_1-N_c)+(N_2-N_c)\big]}{6r_0^2}$$
 
 **Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. $D/s=1.000003128374$, Simpson 1.000003128330.
 
+**Second route.** The values called exact come from projected end points and are the second route.
+
+**In/out.** In: grid coordinates or geodetic positions of the two ends (m, rad). Out: $t-T$ in arc seconds, scale factor of the line. **Constants.** $\rho''$, $k_0$ of the zone, $R$ from A.2.
+
 **Sources.** [S89]. The general rule is the usual first-order statement; its form here was written for this document.
 
 ## C.5 Hotine oblique Mercator, variants A and B
@@ -1045,6 +1105,8 @@ Lines: use Simpson's rule and the general $t-T$ rule of C.4.
 $$U=\cos P\cos L\cos\varphi_s+\sin P\sin\varphi_s,\ V=\cos P\cos L\sin\varphi_s-\sin P\cos\varphi_s,\ W=\cos P\sin L,$$
 $L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
 
+**Constants.** $a,f$ and the eight zone parameters.
+
 **Sources.** [EPSG], [S89].
 
 ## C.6 Oblique (double) stereographic and polar stereographic
@@ -1066,6 +1128,12 @@ South pole: replace $\psi$ by $-\psi$, $N=N_0+\varrho\cos(\lambda-\lambda_0)$, $
 
 Example (published, recomputed): UPS North, WGS 84, $k_0=0.994$, $E_0=N_0=2000000$; 73°N 44°E: $e^{-\psi}=0.150412808$, $\varrho=1900814.564$, $E=3320416.75$, $N=632668.43$ m. $k=1.01619505273$ (derived).
 
+**In/out.** In: $\varphi,\lambda$ (rad). Out: $E,N$ (m), $k$, $\gamma$. **Constants.** Those of the zone, as in the examples.
+
+**Accuracy and limits.** Closed forms, exact to rounding. The double projection (RD New) is not the same map as the direct ellipsoidal stereographic: use the one that the system names.
+
+**Numerical care.** At the origin the point angle is undefined: return $k_0$ and zero convergence. In the south aspect change the signs of $\varphi$ and $\lambda$ first.
+
 **Sources.** [EPSG].
 
 ## C.7 Equal-area projections in short
@@ -1078,6 +1146,16 @@ $q(\varphi)=(1-e^2)\Big[\dfrac{\tanh^{-1}(e\sin\varphi)}e+\dfrac{\sin\varphi}{1-
 $E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m.
 
 Neither may be used for angles or lengths of a survey. For parcel areas use B.4 or the ENU plane.
+
+**Purpose, in/out.** True areas for statistics and maps, never for boundary work: angles are distorted. In: $\varphi,\lambda$ (rad). Out: $E,N$ (m).
+
+**Constants.** $a,f$ and the zone parameters.
+
+**Accuracy and limits.** Areas are exact on the ellipsoid; lengths change with direction. **Numerical care.** $q$ loses digits near $e=0$: use the `atanh` form. In the azimuthal case the centre needs $\mathcal B D$ with $\cos=1$, and the antipode has no image.
+
+**Second route.** None beyond the published example of the azimuthal case; for Albers no published ellipsoidal example was recomputed.
+
+**Sources.** [EPSG 1.3.13], [SN87 secs. 14, 24].
 
 ## C.8 State Plane systems
 
@@ -1204,6 +1282,10 @@ The columns skip D, E, I, M, N, O, V, W. (Read from the figures B-1 and B-2 of t
 
 **Examples** (derived): 40° N, 103.5° W: **13TFE2804228834**. 60.4° N, 5.3° E (zone 32 by exception): $E=296191.55$, **32VKN9619101684**. 78.2° N, 15.6° E: **33XWG1369680760**. 85° S, 30° E: $E=2277728.70$, $N=2481040.21$, **BCS7772881040**. 33.85° S, 151.2° E: **56HLH3347153018**.
 
+**Second route.** The zone 32 and zone 56 examples by the series C.2: $E=296191.547$, $N=6701684.476$ and $E=333471.815$, $N$ (after 10000000) $=6253018.169$ m; same letters and digits.
+
+**Constants.** WGS 84 (or GRS 80 for NAD 83: 0.1 mm); $k_0=0.9996$, $E_0=500000$, $N_0=0$ or 10000000; UPS $k_0=0.994$, $E_0=N_0=2000000$.
+
 **Sources.** [G37], [USNG]; UTM and UPS formulas as in C.1, C.2 and C.6.
 
 ## C.10 Grid to ground: elevation factor, combined factor, low distortion projections
@@ -1254,6 +1336,10 @@ The moved axis lies 1.9 km east of the area and reaches the value $\pm0.00154\cd
 
 An LDP needs no combined factor in the field: grid distance equals ground distance within the design criterion, and every program can transform it exactly.
 
+**Second route.** Ratio of a short ECEF chord on the ellipsoid to the chord raised by $h$, north and east: 0.999740707, 0.999741729; geometric mean 0.999741218, 8 digits. The two values differ by 1 ppm: that is the error of one mean radius.
+
+**Numerical care.** Work with $\delta=CF-1$ in ppm, not with seven-digit factors. State whether distance ground to grid is multiplied or divided.
+
 **Sources.** [S89], [NGS22 sec. 6, Table 2], [D23]. The slope rule and the worked design are derived here from the formulas of [D23].
 
 ---
@@ -1297,6 +1383,10 @@ $$\mathbf X_{NATRF2022}(t)=\mathbf X_{ITRF2020}(t)-\Delta t\,\boldsymbol\omega\t
 The linear form is therefore enough for every survey; only for the Mariana frame does the term approach 0.1 mm in a century.
 
 **Third witness.** NGS software uses the right form: HTDP takes ITRF2020 to NAD 83 with the coordinate-frame matrix (D.2) and rates $(0.0667,\,-0.7574,\,-0.0513)$ mas/yr [HTDP Eq. 5.1, Table 5], the same signs as the NATRF2022 table. In EPSG terms: the NGS values are **coordinate frame** rates, the NRCan values **position vector** rates, of the transformation ITRF2020 → NATRF2022.
+
+**Second route.** The example is itself a comparison with GNSS velocities of JPL.
+
+**In/out.** In: $X,Y,Z$ (m) and epoch (decimal year). Out: the same in the plate frame, same epoch. **Numerical care.** Convert mas/yr to rad/yr once ($\pi/648000000$); test the sign with a velocity, never by a round trip, which hides a wrong sign.
 
 **Sources.** [NGSB], [NRC], [JPL], [HTDP]. The finding was first made by lane R1 of this project and was checked here independently from both pages and the equation images.
 
@@ -1353,6 +1443,8 @@ Scale the last four columns (angles in milliarcseconds, $s$ in ppb) to keep the 
 
 **Example 3, velocity** (published [HTDP Exercise 7], recomputed). The same point and velocity in ITRF2008: published north −3.17, east −14.23, up 0.00 mm/yr; recomputed −3.170, −14.230, −0.001.
 
+**Constants.** The parameter sets of D.5; mas to rad $\pi/648000000$, ppb $10^{-9}$.
+
 **Sources.** [EPSG 2.4.3], [HTDP sec. 5], [PROJ-H].
 
 ## D.3 Molodensky-Badekas (rotation about a local point)
@@ -1366,6 +1458,8 @@ Conversion to D.2 form: $\mathbf T_{D.2}=\mathbf T+\mathbf X_P-(1+s)(\mathbf I-[
 **Example** (published [EPSG], recomputed). La Canoa to REGVEN: $\mathbf T=(-270.933,\,115.599,\,-360.226)$ m, $\mathbf R=(-5.266'',\,-1.238'',\,2.381'')$, $s=-5.109$ ppm, $\mathbf X_P=(2464351.59,\,-5783466.61,\,974809.81)$. $(2550408.96,\,-5749912.26,\,1054891.11)\to(2550138.46,\,-5749799.87,\,1054530.82)$. Recomputed 2550138.4553, −5749799.8703, 1054530.8150: the third value differs by 5 mm from the print, which rounds the inputs to centimetres.
 
 **Accuracy, care.** As D.2. **Sources.** [EPSG].
+
+**In/out.** In: $X,Y,Z$ (m), ten parameters. Out: $X,Y,Z$ (m). **Constants.** Parameters as published, with their pivot. **Numerical care.** The inverse needs the pivot moved by $\mathbf T$; exchanging signs only is wrong by $\mathbf R\mathbf T$, millimetres.
 
 ## D.4 Molodensky, standard and abridged
 
@@ -1393,6 +1487,10 @@ $$\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta 
 | Exact, recomputed | 2.745416″ | 5.096915″ | 28.0248 |
 
 **Accuracy.** First order in the shift. For shifts of 100 to 200 m: abridged about 0.1 m, standard below 1 cm. Fails at the poles ($\Delta\lambda$). **Inverse:** signs reversed, with the other ellipsoid; not exact.
+
+**Constants.** $a,f$ of the source ellipsoid; differences $\Delta a,\Delta f$ target minus source. **Numerical care.** Give $\Delta f$ to 9 decimals. The abridged form ignores $h$: about $h/a$ of the shift, 16 mm for a shift of 100 m at 1000 m.
+
+**Sources.** [EPSG 2.4.4], [LN39].
 
 ## D.5 Published frame parameters for North America, and where the others are
 
@@ -1441,6 +1539,12 @@ Example (published [EUR App. B], recomputed): $(4027893.6719,\,307045.9064,\,491
 
 **Accuracy.** ITRF to ITRF: 1 mm level. ITRF to NAD 83: the relation is a definition; the realisation (which stations, which velocities) adds 1 to 2 cm.
 
+**Purpose, in/out.** The numbers for D.2. Units as printed: mm, mas, ppb and their rates per year; position vector signs unless said.
+
+**Numerical care.** Bring every parameter to the epoch first, $P(t)=P(t_0)+\dot P(t-t_0)$. The three units differ by 1000 between publications (m or mm, mas or ″, ppb or ppm).
+
+**Sources.** Named at each table; [EUR] for the example.
+
 ## D.6 Motion between epochs: Euler poles, velocity grids, HTDP, TRANS4D, IFDM2022
 
 **Purpose.** Bring coordinates from the survey epoch to the reference epoch before a frame change.
@@ -1486,6 +1590,12 @@ The formulas are those of this entry: velocity from the grid, turned by $\mathbf
 **Example** (derived, from the published parameters). GODE in D.1.
 
 **Accuracy.** Rigid plate: 1 mm/yr in stable interiors, useless in deforming zones (California: tens of mm/yr). Velocity error grows linearly with the interval.
+
+**Second route.** The spherical form is the second route: 0.05 mm/yr east, 0.001 mm/yr north.
+
+**In/out.** In: position, two epochs (decimal years), velocity or model. Out: position at the second epoch, same frame. **Numerical care.** Add small displacements to full coordinates once, at the end. Do not extrapolate through an earthquake.
+
+**Sources.** [HTDP], [B3 sec. 2.8], [TM90], [NAMC], [NCAT], [T4D], [JPL].
 
 ## D.7 Grid methods: interpolation and the common grid formats
 
@@ -1535,6 +1645,10 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 
 **Accuracy.** Interpolation error of the bilinear rule: at most $\frac18\delta^2(|g_{xx}|+|g_{yy}|)$. The published accuracy of the grid is much larger: about 0.15 m for NAD 27 to NAD 83(1986) in CONUS as commonly quoted; NADCON 5 gives an error grid for each step, use it.
 
+**Second route.** Example 1 with the order of the two directions exchanged: bilinear −19.888340, biquadratic −19.8697316, cubic convolution −19.8719105, Lagrange −19.8725048; all digits. This proves the arithmetic, not the choice of window.
+
+**In/out.** In: grid with corner, spacing, row order and units; point (degrees). Out: shift or height in the unit of the grid, or "no value". **Numerical care.** Row order, longitude $0..360$ or $\pm180$, single precision of the nodes, and points on the last row decide most errors.
+
 **Sources.** [TR63 sec. 3.4, 10.2], [TR68 sec. 3.1.4], [DOTB], [NAPD], [ESRI-N], [PROJ-G], [EPSG 2.4.4.4].
 
 ## D.8 The path NAD 83(2011) to NATRF2022
@@ -1546,6 +1660,14 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 **Example** (published numbers of [HTDP Exercise 5], read in this way). At 39°N 98°W, 370 m: $\varphi$ +0.02173″ (+0.670 m), $\lambda$ −0.04468″ (1.075 m west), $h$ −1.026 m. Compare with NCAT beta.
 
 **Limits.** All products are beta (testing "until at least March 2027" [NGSB-H]); not for authoritative work.
+
+**Purpose, in/out.** The order of steps for the change of system. In: NAD 83(2011) position at 2010.0. Out: NATRF2022 position at the wanted epoch.
+
+**Constants.** The set of D.5 and the pole of D.1. **Numerical care.** Keep the epoch with the coordinates at every step.
+
+**Second route.** None: the example is a published result read in a new way. No complete published example to NATRF2022 was found.
+
+**Sources.** [HTDP], [NCAT], [NGS22].
 
 ## D.9 Covariance propagation through transformations
 
@@ -1567,6 +1689,12 @@ The projection matrix follows from the azimuth rule $t=\alpha-\gamma$ of the fro
 **Relative covariance.** Errors of $\mathbf p$ are common to all points of a job. Two points transformed with the same parameters keep their relative accuracy: propagate the stacked vector of all points, not each point alone, when differences matter.
 
 **Example** (derived). 39°N 98°W; $\sigma_{e,n,h}=(5,4,12)$ mm; velocity $\sigma=(0.3,0.3,0.5)$ mm/yr; $\sigma_\omega=0.005$ mas/yr per axis; $\Delta t=10$ yr. Contribution of the pole: 1.544, 1.544, 0.005 mm. Total: $\sigma_e=6.032$, $\sigma_n=5.233$, $\sigma_h=13.000$ mm.
+
+**Second route.** 200000 random draws: 6.04, 5.23, 13.03 mm, agreement 0.3 %.
+
+**Purpose, in/out.** Sigmas after a change of frame or epoch. In: covariance (m²), sigmas of the parameters. Out: covariance in the target.
+
+**Numerical care.** Scale to millimetres before multiplying; keep the matrix symmetric. Published parameter sets often give no correlations: the result is then an upper guess, not a statistic.
 
 **Sources.** Error propagation law; matrices from D.2 and A.6.
 
@@ -1597,6 +1725,10 @@ Mean normal gravity between the ellipsoid and normal height $H^*$: $\ \bar\gamma
 **Accuracy and limits.** The height formula was tested here against differentiation of the exact ellipsoidal potential (derived): 0.01 mGal at 1650 m, 0.04 mGal at 8000 m. Use $h$ for gravity disturbances and $H^*$ for anomalies.
 
 **Example** (derived; the constants $k,m,U_0$ recompute to the published digits). $\varphi=40°$: $\gamma_0=9.8016982964$ (series 9.8016982965); at $h=1650$ m $\gamma=9.7966084919$ m/s². $\gamma_0(45°)=9.8061992025$.
+
+**Second route.** [M80] prints $\gamma_0(45°)=9.806199203$ m/s², so the last figure above is also a **published** value, met to all its digits. For $\bar\gamma$ see the 87 published lines of E.2.
+
+**Numerical care.** Use radians in $\sin^2\varphi$; $h$ up to 10 km only in the second-order form.
 
 **Sources.** [M80]; the second-order height term is the standard expansion (Heiskanen and Moritz), tested as stated.
 
@@ -1639,6 +1771,10 @@ Over all 87 lines of the table route A agrees to 0.6 mm, the rounding of the inp
 
 **Accuracy and limits.** Helmert heights are off the true orthometric height by the density and terrain error: centimetres in flat land, decimetres in high mountains. Dynamic heights are not lengths. Water does not flow between equal dynamic heights; it may flow between equal orthometric heights.
 
+**Second route.** For example 1 the two forms of $N-\zeta$ (difference of heights, and $(\bar g-\bar\gamma)H/\bar\gamma$) agree to 5 digits.
+
+**In/out.** In: $\delta n_i$ (m), $g_i$ (m/s²) or $C$ (m²/s²), $\varphi$. Out: heights in metres. **Numerical care.** gpu, gal and SI mix easily: $\bar g$ is near 9.8 in SI.
+
 **Sources.** [VER sec. 16.5], [NAVD] (0.0424 form), [M80].
 
 ## E.3 Corrections to levelled height differences
@@ -1656,6 +1792,12 @@ $$OC=-2\alpha H\sin2\varphi\Big[1+\Big(\alpha-\frac{2\beta}\alpha\Big)\cos2\varp
 
 **Care.** The sign: going north at constant levelled height, orthometric height decreases. Rod, temperature, refraction and collimation corrections belong to the levelling reference, not here.
 
+**Second route.** Example 1: the potential route $C_B$ agrees to 0.08 mm, explained there. Example 2: $-H\,\Delta\gamma_0/\gamma_0$ with E.1 at 39.95° and 40.05° gives −13.630 mm, 3 digits. No published numerical example of the correction was found; [HM3 sec. 5.5.2] gives the formula and refers to NOAA TM NOS NGS 34, not read.
+
+**Purpose, in/out.** Turn levelled differences into differences of a height system. In: $\delta n_i$ (m), surface gravity (m/s²) or latitude. Out: $OC$ (m), added to the levelled sum. **Constants.** $\gamma_{45}=9.806199$; $\alpha,\beta$ as given.
+
+**Accuracy and limits.** 1 mm needs gravity to about 1 mGal over 1000 m of height difference. The form without gravity reproduces NGVD 29 practice, not NAVD 88.
+
 **Sources.** [HM3], [VER].
 
 ## E.4 $H=h-N$: use, error budget and relative form
@@ -1667,6 +1809,16 @@ Conditions: $h$ and $N$ on the same ellipsoid, frame, epoch and tide system. GEO
 Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n_i+a_e\,e_i+v_i$; design row $(1,\,n_i,\,e_i)$ with $n,e$ from the centroid. Use three parameters only with at least four well-spread marks.
 
 **Example** (derived). $h=1623.456$, $\sigma_h=0.012$; $N=-16.789$, $\sigma_N=0.0127$ (the GEOID18 fit): $H=1640.245$ m, $\sigma_H=0.0175$ m.
+
+**Example 2** (**published**, [NAPT], recomputed). Mount Whitney, 36.57858641°, $h=4393.0582$ m, $N=-25.1303$ m, $N-\zeta=-0.7236$ m: $H=h-N=4418.1885$ m, $H^*=H+(N-\zeta)=4417.4649$ m, with $\bar\gamma$ of E.1 $H^{dyn}=4411.0141$ m. Published: 4411.0141.
+
+**Purpose, in/out.** Orthometric height from GNSS without a level. In: $h$, $N$ in metres with sigmas and epoch. Out: $H$ in metres with sigma. No constants.
+
+**Accuracy and limits.** The published accuracy of the model rules (E.5), with the height sigma of the GNSS solution. Differences over short lines are better than absolute values, since most of the error of $N$ is common.
+
+**Numerical care.** $N$ is negative in the conterminous US: a wrong sign gives an error of twice $N$, 33 m in the example. Never mix a hybrid model (GEOID18) with a gravimetric one.
+
+**Sources.** [G18], [NAPT], [NGS22]; the plumb line term is elementary geometry.
 
 ## E.5 Geoid models in use: format, spacing, interpolation, error
 
@@ -1792,6 +1944,10 @@ with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6
 
 **Interpolation error.** On 1′ grids the bilinear rule is off by 6 and 17 mm at the two mountain points above and by at most 25 mm for EGM2008 [GLIB]; its root mean square is below 1 mm. Use the rule of the maker, else the bicubic.
 
+**Purpose, in/out.** Geoid height at a point. In: $\varphi,\lambda$ in the frame of the model (degrees), for GEOID2022 the date. Out: $N$ (m).
+
+**Sources.** Named at each part: [INTG], [G18], [GGXF], [TM84], [XG20], [EGM8], [BYN], [GLIB], [NAPT].
+
 ## E.6 Vertical datums and their transformations
 
 | Datum | Kind | Relation |
@@ -1881,6 +2037,8 @@ $MWL$ is the mean dynamic height of the water over June to September of 1982 to 
 
 **Numerical care.** Keep station datum, tidal datum and NAVD 88 as three named types; the sign of $D-S_{88}$ is the usual error. $g$ in $C$ is needed to $10^{-6}g$ for 1 mm at 1000 m.
 
+**Purpose.** Know which zero a height has, and go from one zero to another.
+
 **Sources.** [CT2], [NTDE], [COOPS], [VDAT], [IGLD17], [IGLDT], [IGLDU], [LWD], [NAVD], [TR68].
 
 ## E.7 Geoid height from spherical harmonics
@@ -1902,6 +2060,10 @@ $\gamma(Q)$ is normal gravity at $h_P-\zeta$ (one iteration). Evaluating $T$ at 
 **Numerical care.** The recursion underflows in double arithmetic for degrees above about 1900 near the poles. Scale $\bar P_{mm}/u^m$ by $10^{-280}$, recurse without $u^m$, and sum over $m$ by Horner's rule in $u$ (Holmes and Featherstone 2002, seen in abstract). Sum from high degrees to low.
 
 **Example** (derived). $\sin\varphi'=\sin40°$: $\bar P_{20}=0.267800147301$ (closed form $\sqrt5(3t^2-1)/2$ agrees), $\bar P_{21}=1.907072013316$, $\bar P_{22}=1.136379961603$, $\bar P_{30}=-0.794308844275$, $\bar P_{33}=0.940266424407$, $\bar P_{40}=-1.282603372540$, $\bar P_{42}=1.862209074468$, $\bar P_{44}=0.763978534041$. Sums of squares 5, 7, 9 for $n=2,3,4$. Zero-degree term with $GM=3986004.415\cdot10^8$, $W_0=62636856.0$, $r=6371008$ m, $\gamma=9.7976$: $\zeta_0=-0.4422$ m.
+
+**Second route.** The eight functions from the derivative definition (Rodrigues) with factorials: all 12 decimals. The same recursion scheme with Schmidt scaling is proved by the **published** field values of G.4. A published value of a geoid height from coefficients was not reproduced: it needs the full coefficient file.
+
+**Accuracy and limits.** The published accuracy of EGM2008 as a geoid was not read; truncation at degree $n_{max}$ leaves out detail shorter than $20000/n_{max}$ km, 9 km for 2190.
 
 **Sources.** [BAR]; the recursion is the standard column recursion, tested by the sum rule.
 
@@ -1955,6 +2117,8 @@ Weeks in these formulas are truncated; bring the difference into its shortest fo
 **Example** (derived; second route: day count through MJD). 2026-12-24 12:00:00 UTC, a Thursday: TAI 12:00:37, TT 12:01:09.184, GPST 12:00:18 = week 2450, second 388818; the 10-bit week is 402; GST week 1426, same second; BDT 12:00:04 = week 1094, second 388804; GLONASS 15:00:00. Second route: MJD 61398 − 44244 = 17154 = 7·2450 + 4 days; 4·86400 + 43218 = 388818, all digits.
 Rollover: $w=402$, $W_0=2300$: $\lfloor1898/1024+0.5\rfloor=2$, $W=2450$.
 
+**Constants.** 32.184, 19 and 33 s, exact by definition; the table.
+
 **Sources.** [IS200], [GALICD], [BDSICD], [GLOICD], [RNX4], [IERSL], [BULC]. Of GLONASS only edition 4.0 of 1998 was read; edition 5.1 of 2008 and the CDMA documents of 2016 were not reachable. RINEX 4.02 (2025) states the same relation.
 
 ## F.2 Calendar, Julian date, GPS week, decimal year
@@ -1969,6 +2133,18 @@ Decimal year, calendar form: $t=Y+\dfrac{MJD-MJD(Y,1,1)}{365\text{ or }366}$. Ju
 
 **Example** (derived; MJD 58849 for 1 Jan 2020 is published [NAPD]). 24 Dec 2026: $JDN=2461399$, $MJD=61398$, week 2450, day 4 (Thursday), $w_{10}=402$, calendar decimal year 2026.978082, Julian 2026.978782.
 
+**Published tests** [ERFA] (test file of the library): `Cal2jd` 1 June 2003 → MJD 52791; `Jd2cal` MJD 50123 → 10 February 1996. The formulas above give both. Second route: Python's own calendar for every day of 200 years from 1900, there and back, no difference.
+
+**Purpose, in/out.** Between calendar date, Julian date, GPS week and decimal year. In: integers $Y,M,D$ (Gregorian) and seconds of day. Out: integer day numbers; $TOW$ in seconds, 0 to 604800.
+
+**Constants.** MJD 44244 = 6 Jan 1980; MJD 51544.5 = J2000.0; 604800 s per week.
+
+**Accuracy and limits.** Exact for Gregorian dates after 4800 BC. Dates of old deeds before 1752 in the British colonies are Julian.
+
+**Numerical care.** Integers only; floor, not truncation, for negative numbers. A Julian date in one double resolves 40 µs: keep day and seconds apart. The day of the GPS week is that of GPST, not UTC.
+
+**Sources.** [NAPD], [ERFA], [IS200].
+
 ## F.3 Celestial to terrestrial frame, in outline
 
 $$\mathbf X_{ITRS}=\mathbf W(t)\,\mathbf R_3(ERA)\,\mathbf Q^T(t)\,\mathbf X_{GCRS}$$
@@ -1981,6 +2157,14 @@ A surveying library needs this only for inertial orbit integration and for astro
 **Example** (derived). 24 Dec 2026 12h UT1, $MJD=61398.5$: $T_u=9854.0$, $ERA=272.684105191°$.
 
 **Care.** Split $T_u$ into day and fraction and drop whole turns before multiplying: double arithmetic otherwise loses 6 digits.
+
+**Published tests** [ERFA]. `Era00`, MJD 54388.0: $ERA=0.4022837240028158102$ rad; the formula with the day split gives 0.4022837240028158. `Pom00` with $x_p=2.55060238\cdot10^{-7}$, $y_p=1.860359247\cdot10^{-6}$, $s'=-1.367\cdot10^{-11}$ rad: elements (1,3) $=+0.255060238\cdot10^{-6}$, (2,3) $=-1.860359247\cdot10^{-6}$, (3,1) $=-0.255060238\cdot10^{-6}$, (3,2) $=+1.860359247\cdot10^{-6}$. That is $\mathbf W^T$ in the row form above: ERFA's matrix goes from terrestrial to celestial, the opposite way. Second route for the example: without splitting the day 272.6841051914° instead of 272.6841051904°, so splitting gains the last 3 digits.
+
+**Purpose, in/out.** Direction of a point fixed in space seen from the ground. In: UT1 as day and fraction, $x_p,y_p$ in radians. Out: rotation matrices, dimensionless.
+
+**Accuracy and limits.** The outline without $\mathbf Q$ is off by the full precession (50″ per year since 2000). UT1−UTC reaches 0.9 s, 13.5″: it must come from the bulletin.
+
+**Sources.** [IERS ch. 5], [ERFA].
 
 ## F.4 Site displacements: solid tide, ocean loading, pole tide
 
@@ -1996,6 +2180,16 @@ $$S_r=-33\sin2\theta\,(m_1\cos\lambda+m_2\sin\lambda),\ S_\theta=-9\cos2\theta\,
 (up, **south**, east.) Example (derived): 40°N 105°W, $t=2026.978$, $x_p=0.150''$, $y_p=0.350''$ assumed: $m_1=0.04976''$, $m_2=0.06384''$; $S_r=2.423$, $S_\theta=-0.117$, $S_\lambda=-0.182$ mm.
 
 **When needed.** Relative GNSS below 50 km cancels nearly all of it. PPP needs every term. Corrections are **subtracted** from the instantaneous position to give the regularised one.
+
+**Purpose, in/out.** Motion of the ground under a station. In: station and Moon/Sun vectors in the Earth-fixed frame, metres; date. Out: displacement in metres (tide), millimetres (pole tide).
+
+**Constants** [IERS]. $h_2,l_2$ as above; $R_e=6378136.6$ m; $GM_{Moon}/GM_\oplus=0.0123000371$; $GM_{Sun}/GM_\oplus=332946.0482$ [IERS Table 1.1; the Sun's ratio is the quotient of the two $GM$].
+
+**Numerical care.** Unit vectors first; $GM_j/R_j^3$ is the only small number. Moon and Sun to 0.1 % are enough for 1 mm.
+
+**Second route.** Check the size: for the Moon overhead at 384400 km, $\varphi=0$, the first term is $0.0123\cdot6378136.6^4/384400000^3\cdot0.6081\approx0.218$ m, the known lunar maximum of about 0.2 m. **Published test:** the test case of the IERS routine DEHANTTIDEINEL was wanted; the server of the IERS Conventions did not answer on 24 December 2026. Use it before trusting an implementation.
+
+**Sources.** [IERS ch. 7].
 
 ## F.5 Tide systems
 
@@ -2014,6 +2208,18 @@ $$N_{mean}=N_{zero}-0.1984P_2,\qquad N_{zero}=N_{free}-0.1984\,k\,P_2,\qquad N_{
 | 90° | −0.12050 | −0.19844 |
 
 (derived; [IERS] states about −12 cm at the poles and +6 cm at the equator for the first column.) The value of $k$ used by each geoid model is in its header; EGM2008 lists $C_{20}$ in both systems.
+
+**Published test** [IERS ch. 6]. The text gives for EGM2008 zero-tide minus tide-free $\Delta\bar C_{20}=-4.1736\cdot10^{-9}$. In geoid height, $R\sqrt5\,\Delta\bar C_{20}P_2=-0.05952P_2$ m; the formula above with $k=0.3$ gives $-0.1984\cdot0.3=-0.05953P_2$ m. The value of $k$ behind the published number is 0.29995. With $k=0.30190$ the general formula of the chapter, $4.4228\cdot10^{-8}\cdot(-0.31460)\,k$, gives $-4.2007\cdot10^{-9}$: 0.4 mm of geoid at the pole.
+
+**Purpose, in/out.** Bring $h$, $N$ and $H$ to one treatment of the permanent tide. In and out: metres; latitude in radians.
+
+**Constants.** $H_0=-0.31460$ m; $A_0=4.4228\cdot10^{-8}$ m$^{-1}$; $k_{20}=0.30190$ or 0.3 by the model's header [IERS ch. 6].
+
+**Accuracy and limits.** Below 1 mm. The effect between two points a few hundred kilometres apart is millimetres.
+
+**Numerical care.** The sign: at the equator the mean crust is higher, at the poles lower. Apply once; most frames are tide-free already.
+
+**Sources.** [IERS ch. 1, 6, 7].
 
 ---
 
@@ -2080,6 +2286,16 @@ Old deeds mean the survey foot; for a line of 1000 ft the difference is 0.6 mm, 
 $1°=60'=3600''$; circle $=400$ gon; $1$ gon $=0.9°$; 1 mil (NATO) $=360°/6400=0.05625°$ [NISTB]. $\rho''=648000/\pi=206264.806247$.
 DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign from the text, since $-0°30'$ has no signed degree. Decimal to DMS: work in integers of the last printed unit, $n=\operatorname{round}(|x|\cdot3600\cdot10^p)$, then divide; this never prints $60''$. Example (derived): $-0.508333333°\to n=183000$ ($p=2$) $\to-0°30'30.00''$.
 
+**Purpose, in/out.** Angles in text to radians and back. In: signed or lettered DMS, decimal degrees, gon, mil. Out: radians. South and west are negative.
+
+**Accuracy and limits.** Exact factors. $0.00001''$ is 0.3 mm on the Earth.
+
+**Numerical care.** Reject minutes and seconds of 60 or more in input. Reduce azimuths to $[0,360)$ after rounding, so that 360° never prints.
+
+**Second route.** $183000/360000=0.508333…$, all digits.
+
+**Sources.** [NISTB] for gon and degree. The mil of 1/6400 circle is a definition in use, not a unit of the SI guide.
+
 ## G.3 Bearings, azimuths and the norths
 
 **Bearing to north azimuth:** N β E: $\beta$; S β E: $180°-\beta$; S β W: $180°+\beta$; N β W: $360°-\beta$. **South azimuth** (old NGS practice, before NAD 83): $\alpha_S=\alpha_N\pm180°$. Back azimuth on the grid: $t\pm180°$ exactly; on the ellipsoid the forward azimuths differ from that by the convergence of meridians (B).
@@ -2096,6 +2312,18 @@ DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign fro
 **Historic bearings:** a magnetic bearing of year $t_1$ retraced at $t_2$: $\alpha_{M2}=\alpha_{M1}+D(t_1)-D(t_2)$; $D$ before 1900 from the historic model of NOAA, not from the current one.
 
 **Example** (derived). C.1 example 2: $\gamma=0.964312°$; $\alpha=35°$ over 20 km, $t-T=-5.546''$: $t=35-0.964312-0.001541=34.034147°$. With an assumed $D=+7.50°$: $\alpha_M=27.5°$.
+
+**Purpose, in/out.** One direction expressed against four norths. In and out: degrees clockwise from the named north, $[0,360)$; $\gamma$ and $D$ positive east.
+
+**Constants.** None; $\gamma$ from C, $D$ from G.4.
+
+**Accuracy and limits.** Grid and geodetic: exact to the accuracy of $t-T$. Magnetic: G.4, about 0.4° at one sigma.
+
+**Numerical care.** Add 360 before the modulo; the sign of $\gamma$ is the usual mistake: east of the central meridian on the northern half it is positive and grid bearing is smaller than geodetic.
+
+**Second route.** The projected end points of C.4 example 1: $\operatorname{atan2}(11191.72280,\,16571.09954)=34.034147°$, all digits.
+
+**Sources.** [J16] (astronomic), [EPSG] (convergence), [WMMR] (grid variation).
 
 ## G.4 Magnetic declination from the World Magnetic Model
 
@@ -2262,7 +2490,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [DECH] | NOAA, help page of the declination calculator | https://www.ngdc.noaa.gov/geomag/calculators/help/declinationHelp.html | PD |
 | [USHD] | NOAA, help page of *U.S. Historic Declination* | https://www.ngdc.noaa.gov/geomag/calculators/help/ushistoricHelp.html | PD |
 | [WMM] | NCEI/BGS, *World Magnetic Model* page | https://www.ncei.noaa.gov/products/world-magnetic-model | PD |
-| [ERFA] | ERFA `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006) | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c | BSD-3-Clause; witness for the formula only |
+| [ERFA] | ERFA, branch master: `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006); test values in `t_erfa_c.c` | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c, https://github.com/liberfa/erfa/blob/master/src/t_erfa_c.c | BSD-3-Clause; witness for formula and numbers only, no code copied |
 
 # Not confirmed
 
