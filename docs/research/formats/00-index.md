@@ -60,7 +60,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 
 | File | Written by | Checked by the lane |
 |---|---|---|
-| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
+| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic (the first scale of Topcon DL was ten times too large, corrected); GeoLab, Columbus, DNA, DiNi M5 and Rec 500 checked against the makers' documents, by F2a. F2a parsed real files of JobXML, GSI-8/16, RW5, SDR2x/SDR33, Nikon, GTS-6, Geodimeter, KOF, Gama, DNA, M5 and Rec 500, and proved the JobXML correction rules, by recomputing coordinates. Printed files only: GTS-7, STAR*NET, SMI, KOF observations, level formats. No real file: GeoLab, Columbus, FBK, SDMS, B-file. Hashes and results in 01 |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
 | 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and all other entries completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. DGN V7: one 2D file recomputed. IFC, PDF georegistration, File Geodatabase, CSV, Esri grid, GeoTIFF: 15 more files read, clothoid and map registration recomputed. **No sample file: Carlson GRD and TIN, 12da, GENIO, REB, SVG, InfraGML** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
@@ -75,14 +75,14 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 
 | Format | Family | Maker | Text/binary | Specification | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Trimble JobXML | [1](01-total-station-and-field-jobs.md) | Trimble | text (XML) | public schema | yes | yes | yes | none confirmed | 0 raw | specified here |
+| Trimble JobXML | [1](01-total-station-and-field-jobs.md) | Trimble | text (XML) | public schema | yes | yes | yes | none confirmed | 3 | specified here |
 | Trimble .job, DC v10 | [1](01-total-station-and-field-jobs.md) | Trimble | binary / text | unpublished | yes | yes | yes | none | 0 | closed: export JobXML from Trimble Access or TBC |
 | Leica GSI-8/16 | [1](01-total-station-and-field-jobs.md) | Leica | text | public manual | yes | partly | no | Total Open Station (GPL) | see entry | specified here |
 | Leica DBX | [1](01-total-station-and-field-jobs.md) | Leica | binary | unpublished | yes | yes | yes | none | 0 | closed: export HeXML or GSI-16 |
 | Leica HeXML | [1](01-total-station-and-field-jobs.md) | Leica | text (XML) | base public, extension not | yes | partly | partly | as LandXML | 0 | partly specified |
 | Leica format file output, IDEX | [1](01-total-station-and-field-jobs.md) | Leica | text | user defined / old manual | varies | varies | no | none | 0 | partly specified |
 | Topcon GTS-7 | [1](01-total-station-and-field-jobs.md) | Topcon | text | public manual | yes | no | no | none confirmed | 1 printed | specified here |
-| Topcon GTS-6, FC-5 | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
+| Topcon GTS-6, FC-5 | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 | partly specified |
 | Topcon TopSURV .tsj | [1](01-total-station-and-field-jobs.md) | Topcon | binary | unpublished | yes | unknown | unknown | none | 0 | closed: export GTS-7 or LandXML |
 | Topcon MAGNET .mjf | [1](01-total-station-and-field-jobs.md) | Topcon | binary (SQLite) | unpublished | yes | unknown | unknown | mjf2gsi8 (licence not checked) | 0 | partly specified; export GTS-7 or LandXML |
 | Topcon XML | [1](01-total-station-and-field-jobs.md) | Topcon | text (XML) | sample only | yes | no | no | none | 1 printed | partly specified |
@@ -92,27 +92,27 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | FieldGenius RAW | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public | yes | GNSS only | yes | none | printed | specified here |
 | Survey Pro .job/.survey | [1](01-total-station-and-field-jobs.md) | Trimble/Spectra | binary | unpublished | yes | yes | yes | none | 0 | closed: export RAW/RW5 |
 | Carlson .crd/.cgc, TDS .cr5 | [1](01-total-station-and-field-jobs.md) | Carlson, TDS | binary | unpublished | no | no | no | none | 0 | closed: export ASCII points |
-| SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 1 printed | partly specified |
-| Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 1 printed | specified here |
-| Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 0 | partly specified |
+| SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 2 printed | partly specified |
+| Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 4 | specified here |
+| Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 1 | partly specified |
 | Stonex, CHC, South, ComNav, GeoMax | [1](01-total-station-and-field-jobs.md) | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
 | Emlid Flow CSV | [1](01-total-station-and-field-jobs.md) | Emlid | text | header public | no | RMS | name | any CSV | 1 header | partly specified |
 | Leica level GSI | [1](01-total-station-and-field-jobs.md) | Leica | text | public | yes | repeats | no | Total Open Station (GPL) | 1 printed | specified here |
-| DiNi M5 | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | partly public | yes | no | no | none | 1 printed | specified here |
-| DiNi REC-500, Rec E | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | not read | yes | no | no | none | 1 printed | partly specified |
-| Topcon DL | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
+| DiNi M5 | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | JAG3D (GPL) | 1 tested (total station), 1 printed | specified here |
+| DiNi REC-500, Rec E | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | none confirmed | 1 tested (total station) | specified here |
+| Topcon DL | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | JAG3D (GPL) | 1 printed | partly specified |
 | Sokkia SDL | [1](01-total-station-and-field-jobs.md) | Sokkia | text | not found | yes | no | no | none | 0 | partly specified |
 | STAR*NET .dat, .gps | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public summary | yes | yes | project file | none confirmed | printed | specified here |
 | STAR*NET .lst | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | none | no | yes | yes | none | 0 | partly specified; use .dat |
-| GNU Gama XML | [1](01-total-station-and-field-jobs.md) | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | in its source | specified here |
+| GNU Gama XML | [1](01-total-station-and-field-jobs.md) | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | 3, more in its source | specified here |
 | DynAdjust DynaML | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
-| DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide, not read | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | partly specified |
+| DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
 | NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
-| GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | not found | yes | yes | yes | JAG3D (GPL) | 0 | partly specified (names only) |
+| GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
-| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | link dead | yes | GNSS only | no | kof-parser (licence not checked) | 0 | partly specified |
+| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | public (archive copy) | yes | yes | yes | kof-parser (MIT) | 3 | specified here |
 | AASHTO SDMS | [1](01-total-station-and-field-jobs.md) | AASHTO | text | sold | yes | no | partly | none | 0 | partly specified |
 | Plain ASCII points (PNEZD) | [1](01-total-station-and-field-jobs.md) | none | text | none exists | no | no | no | any | printed | specified here |
 | Field codes and linework | [1](01-total-station-and-field-jobs.md) | various | text | public help | - | - | - | none | printed | specified here |
