@@ -830,16 +830,24 @@ Standard error symbols: none or `&` = instrument default; `!` = fixed; `*` = fre
 | `.ORDER NE` / `EN`, `.ORDER ATFROMTO` / `FROMATTO` | coordinate order; station order in angles |
 | `.UNITS` | input units (named by the source, values not listed there) |
 | `.LONG NEG` / `.LONG` | west negative / west positive |
-| `.DELTA`, `.CURVE`, `.REF n` | form of distances; curvature and refraction; coefficient |
+| `.DELTA OFF` / `ON` | slope distance and zenith / horizontal distance and elevation difference |
+| `.CURVE ON` (default) / `OFF`, `.REF n` | curvature and refraction corrected by the program / already corrected by the user; coefficient |
+| `.ELEV ELLIP` / `ORTHO` | older way to say which height is meant |
+| `.BASE`, `.COPY`, `.ELLIPSE` | base point and antenna height of a raw vector file; listing; plot list |
 | `.PRISM a [b]`, `OFF`, `ON`, `CLEAR` | constant in mm added to distances (a, or a - b) |
 | `.GRID`, `.MEASURED` + BEA, DIST, ANG, DIR | whether values are grid or measured |
 | `.INST name` | weights from the instrument library (outside the file) |
-| `.ADDC`, `.EDM ADDITIVE` / `PROPOGATED` (so spelled) | centering; EDM error formula |
+| `.ADDC ON` / `OFF`, `.EDM ADDITIVE` (default) / `PROPOGATED` (so spelled) | σ inflated by centring or not; constant + ppm, or √(constant² + ppm²) |
 | `.LWEIGHT v [TURNS]` | level weight per length or per turn |
 | `.MAP ON [ANG]` / `OFF` | traverse angles are bearings |
 | `.DATA OFF` / `ON`, `.INCLUDE` | skip lines; insert a file |
-| `.ALIAS ...` | other names for the same station |
-| `.GPS CENTER, DEFAULT, FACTOR, USE, FREE, IGNORE, SS, NETWORK, ADDHIHT` | vector weighting and selection |
+| `.ALIAS NAME`, `PREFIX`, `SUFFIX`, `ADDITIVE`, each also with `ON`, `OFF`, `CLEAR` | other names for the same station: resolve before building the network |
+| `.GPS WEIGHT COVARIANCE` / `STDERRCORR` | meaning of `G2`, `G3` |
+| `.GPS FACTOR a [VERT b]`, `FREE`, `IGNORE` | factor on the **standard errors** of vectors with `G2`, `G3`; no weight; left out |
+| `.GPS DEFAULT s ppm [VERT s ppm]`, `FREE`, `IGNORE` | weight for vectors without `G2`, `G3`; no weight; left out |
+| `.GPS USE s ppm [VERT s ppm]`, `FREE`, `IGNORE`, `OFF` | weight in place of the supplied one; `OFF` returns to it |
+| `.GPS CENTER h [VERT v]`, `.GPS ADDHIHT a b` | centring; antenna offsets at base and rover |
+| `.GPS FREE`, `.GPS IGNORE` + list; `.GPS SS` / `NETWORK` | named vectors without weight or left out; following vectors solved after or inside the adjustment |
 
 This is not the full option list: report any unknown option as an error, because it may change what follows.
 
@@ -1219,7 +1227,7 @@ At 5010, backsight MACK, to BENTLY: angle right 7°29'13" ± 1.7", zenith 90°27
 
 | Format | What is known | Use instead |
 |---|---|---|
-| JAG3D | open source (GPL-3.0) Java program. It reads plain text files, **one file for each kind of observation** (levelling, direction, horizontal distance, slope distance, zenith angle, GNSS 1D, 2D, 3D) and for points; `#` starts a comment; lines that do not parse are dropped without a message. Columns: see the [reader source](https://github.com/applied-geodesy/jag3d/tree/master/JAG3D/src/org/applied_geodesy/jag3d/ui/io/reader) (read 2026-12-24). It also has readers for GSI, M5, GKA, Z, DL-100, HeXML and JobXML: useful witnesses | GNU Gama, STAR*NET `.dat` |
+| JAG3D | open source (GPL-3.0) Java program. It reads plain text files, **one file for each kind of observation** (levelling, direction, horizontal distance, slope distance, zenith angle, GNSS 1D, 2D, 3D) and for points; `#` starts a comment; lines that do not parse are dropped without a message. Fields split at blanks, decimal point; units are those set in the program. Terrestrial line: `from to value`, `from to value s`, `from to ih th value` or `from to ih th value s`; **`s` below 1 is the standard deviation, 1 or more is the distance used for weighting**. 3D GNSS vector: `from to dY dX dZ [σ…]`; 3D point: `name Y X Z [σ…]` (also split at `;`): **Y (east) before X (north)**. One σ serves all axes, two are plane and height, three are given one by one. No covariance. Sources: [readers](https://github.com/applied-geodesy/jag3d/tree/master/JAG3D/src/org/applied_geodesy/jag3d/ui/io/reader) and [rows](https://github.com/applied-geodesy/jag3d/tree/master/JAG3D/src/org/applied_geodesy/jag3d/ui/table/row) (read 2026-12-24; the 1D and 2D forms and the units were not followed further). It also has readers for GSI, M5, GKA, Z, DL-100, HeXML and JobXML: useful witnesses | GNU Gama, STAR*NET `.dat` |
 | ADJUST output, STAR*NET `.lst` | reports for people | the input files |
 
 ## Autodesk field book (FBK)
@@ -1440,6 +1448,7 @@ Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `ht
 | `leica_gsi/leica_gsi16_gurob.gsi` | 58311 | `d1975b21c02576b0a437a4cffe532d09b2d5b961de4fc033df754ff4474ac949` | GSI-16, sexagesimal: 2401 words, none left over |
 | `carlson_rw5/Trav_19leg.rw5` | 58920 | `b72b8009c1079d9a38e741d2cc4a428705258f266eedbc51fd1a26476833ecca` | 899 records; all angles valid as `DDD.MMSS`; SD × sin(ZE) equals the 42 horizontal distances that SurvCE wrote as comments, within 0.5 mm |
 | `carlson_rw5/Leica1200.rw5` | 1171 | `dbabb598bb8fc9ed5f5a39725237e0e298e30cbe0868b3ef5baba3c903f970b7` | 24 records read; its values are not a plausible survey (zenith 0.0001), layout test only |
+| `example.sdr` of [python-sdr33triangle](https://github.com/Geo-Linux-Calculations/python-sdr33triangle) (licence file in the repository) | 6509 | `cf4d4443330f5a150b86bece2d79bbcf4c1d441564cc233a9a7a5fc486c7acee` | SDR2x: 79 `09F1`, 5 `02`, 5 `07`, 5 `08`, read by the columns given. Slope distance × sin(zenith) differs from the distance between the coordinates by 0.012, 0.030, 0.039 and -0.021 m; the instrument's own `13TL` notes print 0.012, 0.030, 0.039, 0.020: this proves columns and decimal degrees. 74 readings have an empty distance (angles only) |
 | `sokkia_sdr33.tops` | 1425 | `e8c948a037396096e9a6133eebc66c93c5734f3c89ece02949a42cb190faf66b` | 18 records, coordinates only; lines have the lengths of the table; check sum differs |
 | `nikon_raw_v200/nikon_raw_v200.tops` | 4561 | `2dc0fc251f8749cc8f84e94354dd4a608dccce79e9549f06b659f0999c24e5d2` | 85 records, all explained |
 | `nikon_raw_v200/nikon_dtm.tops` | 1214 | `c9378ed9d2ec730f7f133788c9bc52e550830804de5c3bdaf627fd0104f99161` | 11 records, packed angles; `*SS` twice |
@@ -1447,7 +1456,7 @@ Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `ht
 | `trimble/051012-1.RAW` | 9711 | `d0ddc8c452559e5894a1f420b1251e8f8449e6d16bd22cc62fbef64429f45b1a` | Nikon V2.00 written by a Trimble M3: 177 `SS`, no `ST` at all: a file can lack its station |
 | `topcon_gts_229` | 3650 | `15139c37aca49b119e2d59c6a72fbe647f7335037ceca569c0663c010ccb43d2` | GTS-6 string: 53 of 53 readings; horizontal distance within 0.5 mm; block check 7 of 7 |
 
-GTS-6 has two groups whose meaning stays unknown. SDR33 `09` observation records were not met in a real file. No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
+GTS-6 has two groups whose meaning stays unknown. `09` observation records were tested in the SDR2x width only, not in SDR33. No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
 
 ## Weak spots
 
