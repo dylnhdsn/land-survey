@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reverse curve with the first radius given",
+  "operation": "reverse-radius",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.8",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "start": {
+      "east": 0,
+      "north": 0
+    },
+    "start_tangent": "0-00-00",
+    "end": {
+      "east": 200,
+      "north": 500
+    },
+    "end_tangent": "20-00-00",
+    "turn": "right",
+    "first_radius": 400
+  },
+  "expected": {
+    "second_radius": 1583.380674
+  },
+  "tolerance": {
+    "second_radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

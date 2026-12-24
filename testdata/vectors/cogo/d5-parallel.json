@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "5000 m² cut off by a line parallel to a side",
+  "operation": "cut-azimuth",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.5",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 7, example 2",
+  "inputs": {
+    "points": [
+      {
+        "east": 2016.27,
+        "north": 4040.38
+      },
+      {
+        "east": 2019.17,
+        "north": 4084.17
+      },
+      {
+        "east": 2086.28,
+        "north": 4107.36
+      },
+      {
+        "east": 2174.37,
+        "north": 4065.28
+      },
+      {
+        "east": 2125.38,
+        "north": 4011.26
+      }
+    ],
+    "side_from": 0,
+    "side_to": 1,
+    "turned": "0-00-00",
+    "area": 5000,
+    "area_holds": {
+      "east": 2020,
+      "north": 4060
+    }
+  },
+  "expected": {
+    "east_1": 2090.204194,
+    "north_1": 4020.647952,
+    "east_2": 2095.650282,
+    "north_2": 4102.88388
+  },
+  "tolerance": {
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The source prints (2090.203, 4020.648) and (2095.649, 4102.885), 1 mm off by rounding on the way."
+}

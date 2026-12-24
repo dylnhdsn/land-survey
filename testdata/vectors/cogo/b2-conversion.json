@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Degree by arc for a radius from the degree by chord",
+  "operation": "degree-from-radius",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.2",
+    "example": "Example, second route"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "radius": 1432.685417392191
+  },
+  "expected": {
+    "arc_degree": 3.999187736
+  },
+  "tolerance": {
+    "arc_degree": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The radius is 50/sin 2 degrees in full; the document prints it as 1432.685417."
+}

@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Elements of a curve of 86°28′",
+  "operation": "curve-elements",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.1",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[WSDOT] p. 11-3, more digits computed for the document",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "radius": 500,
+    "central_angle": "86-28-00",
+    "pi_station": 1278.23
+  },
+  "expected": {
+    "tangent": 470.078957,
+    "length": 754.564013,
+    "chord": 684.971087,
+    "external": 186.275619,
+    "middle_ordinate": 135.714875
+  },
+  "tolerance": {
+    "tangent": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "length": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "external": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "middle_ordinate": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

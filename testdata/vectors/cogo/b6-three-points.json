@@ -1,0 +1,51 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Curve through three points",
+  "operation": "curve-through",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "points": [
+      {
+        "east": 1000,
+        "north": 1000
+      },
+      {
+        "east": 1064.8314,
+        "north": 1070.7511
+      },
+      {
+        "east": 1235.5182,
+        "north": 1210.208
+      }
+    ]
+  },
+  "expected": {
+    "centre_east": 1842.646093,
+    "centre_north": 292.936624,
+    "radius": 1099.995934,
+    "turn": "right"
+  },
+  "tolerance": {
+    "centre_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "turn": {
+      "why": "text or whole number: exact"
+    }
+  }
+}

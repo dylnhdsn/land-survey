@@ -1,0 +1,64 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Best-fit circle, a hard case with strong noise",
+  "operation": "best-circle",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.10",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[CHE] sections 1 to 4",
+  "inputs": {
+    "points": [
+      {
+        "east": 1,
+        "north": 7
+      },
+      {
+        "east": 2,
+        "north": 6
+      },
+      {
+        "east": 5,
+        "north": 8
+      },
+      {
+        "east": 7,
+        "north": 7
+      },
+      {
+        "east": 9,
+        "north": 5
+      },
+      {
+        "east": 3,
+        "north": 7
+      }
+    ]
+  },
+  "expected": {
+    "centre_east": 4.73978241,
+    "centre_north": 2.9835327,
+    "radius": 4.71422604,
+    "sum_of_squares": 1.2275990782
+  },
+  "tolerance": {
+    "centre_east": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_north": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "sum_of_squares": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

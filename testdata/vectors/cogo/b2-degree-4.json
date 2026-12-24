@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Radius of a 4° curve by both definitions",
+  "operation": "degree-of-curve",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[FM5] p. 3-30",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "degree": "4-00-00"
+  },
+  "expected": {
+    "arc_radius": 1432.394488,
+    "chord_radius": 1432.685417
+  },
+  "tolerance": {
+    "arc_radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The source prints 1432.69 by the chord definition."
+}

@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Radius of a 1° curve by both definitions",
+  "operation": "degree-of-curve",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[WSDOT] p. 11-8, more digits computed for the document",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "degree": "1-00-00"
+  },
+  "expected": {
+    "arc_radius": 5729.57795131,
+    "chord_radius": 5729.65067401
+  },
+  "tolerance": {
+    "arc_radius": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_radius": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

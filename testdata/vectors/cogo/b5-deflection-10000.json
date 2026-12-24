@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Deflection angle for station 100+00",
+  "operation": "deflection-angle",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.5",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[WSDOT] p. 11-5",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "radius": 1100,
+    "central_angle": "16-30-00",
+    "pi_station": 10000,
+    "station": 10000
+  },
+  "expected": {
+    "deflection_degrees": 4.153611111111111
+  },
+  "tolerance": {
+    "deflection_degrees": {
+      "absolute": 0.0001388888888888889,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Elements of a curve of 16°30′",
+  "operation": "curve-elements",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.1",
+    "example": "Example 2"
+  },
+  "kind": "published",
+  "source": "[WSDOT] p. 11-4",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "radius": 1100,
+    "central_angle": "16-30-00"
+  },
+  "expected": {
+    "tangent": 159.49,
+    "length": 316.78
+  },
+  "tolerance": {
+    "tangent": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "length": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

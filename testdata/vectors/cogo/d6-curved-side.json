@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area cut off by a sliding line with a curved side",
+  "operation": "cut-curved",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary calculus",
+  "inputs": {
+    "centre": {
+      "east": 50,
+      "north": -200
+    },
+    "radius": 210,
+    "north": 60,
+    "east": 120,
+    "area": 3000
+  },
+  "expected": {
+    "east_of_line": 57.99054989
+  },
+  "tolerance": {
+    "east_of_line": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Bounded by E = 0, N = 60, the arc below and E = 120; the last bound was added for the figure to close and does not enter the result."
+}

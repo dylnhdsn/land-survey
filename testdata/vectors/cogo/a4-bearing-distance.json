@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Intersection by a bearing and a distance",
+  "operation": "intersect",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 2",
+  "inputs": {
+    "first": {
+      "kind": "line",
+      "through": {
+        "east": 100,
+        "north": 500
+      },
+      "azimuth": "27-09-47"
+    },
+    "second": {
+      "kind": "circle",
+      "centre": {
+        "east": 673.058,
+        "north": 1055.23
+      },
+      "radius": 438.03
+    }
+  },
+  "expected": {
+    "count": 2,
+    "along_1": 400.44775,
+    "east_1": 282.814143,
+    "north_1": 856.282739,
+    "along_2": 1110.770489,
+    "east_2": 607.093758,
+    "north_2": 1488.26464
+  },
+  "tolerance": {
+    "count": {
+      "why": "text or whole number: exact"
+    },
+    "along_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "along_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The source prints the first point as (282.814, 856.283) and 400.448 along the line."
+}

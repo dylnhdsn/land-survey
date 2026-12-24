@@ -72,7 +72,16 @@ fn version_and_help() {
             "rhumb direct",
             "rhumb inverse",
             "great-ellipse inverse",
-            "azimuth convert"
+            "azimuth convert",
+            "point inverse",
+            "point forward",
+            "point fit-line",
+            "point fit-circle",
+            "element intersect",
+            "curve solve",
+            "figure closure",
+            "figure cut",
+            "station resection",
         ]
     );
 }
