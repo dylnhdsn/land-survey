@@ -966,9 +966,9 @@ Vaisala             wxt536                        0.5    PR SENSOR MOD/TYPE/ACC
 |---|---|
 | 1 | 1-2 `#c` or `#d`; 3 `P` positions or `V` with velocities; 4-7 year; 9-10 month; 12-13 day; 15-16 hour; 18-19 minute; 21-31 second `F11.8`; 33-39 number of epochs; 41-45 data used; 47-51 frame; 53-55 orbit type; 57-60 agency |
 | 2 | 1-2 `##`; 4-7 GPS week; 9-23 seconds of week `F15.8`; 25-38 interval s `F14.8`; 40-44 MJD; 46-60 fraction of day `F15.13` |
-| `+ ` | 4-6 number of satellites (first line only); from column 10, 17 identifiers `A1,I2.2`; at least 5 lines; more in SP3-d (up to 999 satellites) |
-| `++` | from column 10, 17 accuracy exponents `I3`: sigma = 2^n mm, 0 = unknown |
-| `%c` (2) | first line 4-5 file type (`G`, `R`, `M `...); 10-12 time system (`GPS GLO GAL BDT TAI UTC IRN QZS`) |
+| `+ ` | 4-6 number of satellites (first line only); from column 10, 17 identifiers `A1,I2.2`, unused places `  0`; 5 lines in c (up to 85 satellites), 5 or more in d (up to 999). |
+| `++` | as many lines as `+ `; from column 10, 17 accuracy exponents `I3`: one sigma of the orbit over the whole file = 2^n mm, 0 = unknown |
+| `%c` (2) | first line 4-5 file type (`G`, `R`, `E`, `C`, `J`, `I`, `S`, `L` low orbiters, `M` mixed); 10-12 time system (`GPS GLO GAL BDT TAI UTC IRN QZS`); `cc`, `ccc` = placeholder (all of SP3-a: GPS time) |
 | `%f` (2) | 4-13 base for position exponents `F10.7`; 15-26 base for clock exponents `F12.9` |
 | `%i` (2) | reserved |
 | `/*` | comments; exactly 4 lines in c, 4 or more in d |
@@ -978,23 +978,45 @@ Vaisala             wxt536                        0.5    PR SENSOR MOD/TYPE/ACC
 | `V`, `EV` | same columns; velocity dm/s, clock rate 10⁻⁴ µs/s; `EV` 10⁻⁴ mm/s and 10⁻⁴ ps/s |
 | `EOF` | last line |
 
-Sigma of a P field = base^exponent (mm for position, ps for clock). Missing position = 0.000000 in all three; missing clock = 999999.999999 (any value from 999999 up). All values are class *reduced*.
+Sigma of a P field = base^exponent (mm for position, ps for clock); blank = unknown, 99 or 999 = too large to print (in `EP`: 9999 and 9999999). Missing position or velocity = 0.000000 in all three; missing clock or
+clock rate = 999999.999999 (the six nines before the point are the test). All values are class *reduced*. Lines may be cut after the last value: pad with blanks.
+Every epoch lists **all** satellites of the header in the same order; `EP`, `V`, `EV` carry their place only from the `P` line before them. A flag E or M covers the interval since the previous epoch: do not interpolate across it.
 
-Constructed example, columns as in the table:
+**Real**, from `IGS0OPSRAP_20262850000_01D_15M_ORB.SP3.gz` (lines left out):
 
 ```
-*  2020  5 15  0  0  0.00000000
-PG01  15602.123456 -21043.654321   1234.567890    -12.345678  7  8  6 102
+#cP2026 10 12  0  0  0.00000000      96 ORBIT IGc20 HLM  IGS
+## 2440  86400.00000000   900.00000000 61325 0.0000000000000
++   32   G01G02G03G04G05G06G07G08G09G10G11G12G13G14G15G16G17
+++         2  2  2  2  2  1  2  1  2  2  2  2  3  2  2  2  2
+%c G  cc GPS ccc cccc cccc cccc cccc ccccc ccccc ccccc ccccc
+%f  1.2500000  1.025000000  0.00000000000  0.000000000000000
+/* PCV:IGS20_2425 OL/AL:FES2014b NONE     YN ORB:CMB CLK:CMB
+*  2026 10 12  0  0  0.00000000
+PG01  15742.700984 -21267.455498  -1595.260180    151.778562  5  4  5 199
 ```
 
-G01: X = 15602.123456 km, clock -12.345678 µs, sigma X = 1.25⁷ = 4.8 mm if the base is 1.25.
+SP3-c, positions, 2026-10-12 00:00 GPS time, 96 epochs of 900 s, frame `IGc20`, orbit type `HLM` (Helmert-combined), agency IGS; week 2440, second 86 400 (Monday), MJD 61325. G01: file sigma 2² = 4 mm;
+X = 15742.700984 km, clock +151.778562 µs; sigmas 1.25⁵ = 3.1, 1.25⁴ = 2.4, 3.1 mm, clock 1.025¹⁹⁹ = 136 ps; no flags. The comment names the antenna model (`igs20_2425.atx`) and that the clocks and orbits are combined.
 
-5. **Traps.** Positions refer to the satellite **centre of mass** in IGS products; satellite phase centre offsets (ANTEX) must be applied. The broadcast orbit refers to the antenna phase centre: do not mix. Use the same ANTEX release as the frame name. The clock contains no relativistic periodic term **[unverified]**.
+5. **Traps.** Positions refer to the satellite **centre of mass** in IGS products; satellite phase centre offsets (ANTEX) must be applied. The broadcast orbit refers to the antenna phase centre: do not mix. Use the ANTEX release named in the `PCV:` comment. The periodic relativistic clock term is **not** in the value and must be added by the reader (-2 r·v/c²); the format text is silent, but RTKLIB (`preceph.c`) and [M5, B.4](../math/05-gnss.md) do so.
+   Frame names change: `IGS14`, `IGS20`, `IGb20`, and in October 2026 `IGc20`: keep the name as text and look it up; an unknown name must stop the frame transformation, not fall back.
    Writers get line 2 wrong (one test file, `minimal.sp3d`, says week 1): compute time from the epoch lines. QZSS number = PRN - 192. SP3-a identifiers have no letter (GPS).
 6. **Mapping.** Auxiliary product; metadata must keep frame, orbit type (final, rapid, ultra) and agency.
 7. **Open readers.** RTKLIB (`preceph.c`, BSD 2-clause), georinex (MIT), GNSSTk.
-8. **Samples.** georinex: `minimal.sp3d`, `minimal.sp3c`, `igs19362.sp3c`, `example1.sp3a` ([folder](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data)); RTKLIB: `sp3/igs15904.sp3`, `esa15253.sp3` ([folder](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data)).
-9. **Sources.** The two specifications above; read 2026-12-24.
+8. **Samples.** georinex: `minimal.sp3d`, `minimal.sp3c`, `igs19362.sp3c`, `example1.sp3a` ([folder](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data)); RTKLIB: `sp3/igs15904.sp3`, `esa15253.sp3` ([folder](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data)). IGS products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/).
+
+   **Tested on 2026-12-24** by script (columns as above, whole file):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `IGS0OPSRAP_20262850000_01D_15M_ORB.SP3.gz` (c) | 102 164 | `2320818829b22724f2b16425ceaf712c27b709146f0be558e942b4939014aa8c` | 96 epochs × 32 satellites, radius 26 004 to 27 118 km, sigmas in every line |
+   | `igs15904.sp3` (c) | 250 510 | `e071b4f7bbdb6c583f645fcfc781afbc6ee8cd0c5295e1a582d2484485a46d59` | 96 × 32; 137 clocks 999999, their sigma fields blank |
+   | `minimal.sp3d` (d) | 11 624 | `2410efb2dd367be5a78637d13bf19ba4034ae156997f7d1c07471f819d67b264` | 116 satellites on 7 `+` lines, 1 epoch although the header says 288 (cut file); radius 23 447 to 45 110 km |
+   | `example1.sp3a` (a) | 2 642 | `affa13e3393ee9a5f5702c54371999e1510baa8a380304fa644a87f6576f698b` | 25 satellites without letter; bases 0 |
+
+   No sample had `V`, `EP` or `EV` lines or flags; those columns were compared with the text only.
+9. **Sources.** The two specifications above, read in full; preceph.c; read 2026-12-24.
 
 ---
 
