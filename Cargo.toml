@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["land-survey"]
+publish = false
+
+[workspace.dependencies]
+landsurvey-adjust = { path = "crates/adjust" }
+landsurvey-cli = { path = "crates/cli" }
+landsurvey-cogo = { path = "crates/cogo" }
+landsurvey-core = { path = "crates/core" }
+landsurvey-data = { path = "crates/data" }
+landsurvey-formats = { path = "crates/formats" }
+landsurvey-geodesy = { path = "crates/geodesy" }
+landsurvey-gnss = { path = "crates/gnss" }
+landsurvey-imaging = { path = "crates/imaging" }
+landsurvey-observations = { path = "crates/observations" }
+landsurvey-testkit = { path = "crates/testkit" }
+
+# Every line below is explained in docs/dev/DEPENDENCIES.md.
+faer = { version = "0.24.4", default-features = false, features = ["std", "sparse-linalg"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+
+# Small builds: see docs/dev/BUILDING.md.
+[profile.dev]
+debug = false
+incremental = false
+
+[profile.test]
+debug = false
+incremental = false

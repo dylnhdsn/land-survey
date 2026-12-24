@@ -1,0 +1,5 @@
+# Tested with rustc 1.95.0 (59807616e 2026-04-14), MSVC linker of the Visual Studio Build Tools.
+# The channel names the installed toolchain. "1.95.0" would make rustup download a second copy.
+# The lowest compiler version is held by `rust-version` in Cargo.toml.
+[toolchain]
+channel = "stable-x86_64-pc-windows-msvc"

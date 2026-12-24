@@ -49,7 +49,7 @@ Group status on 2026-12-24, second pass. "Pub." counts the worked examples whose
 | **F** Time scales and dates (F.1, F.2) | done | 3 | 1 |
 | Celestial to terrestrial (F.3) | done as an outline, as asked; precession-nutation series only pointed to | 3 | 2 |
 | Tides and loading (F.4), tide systems (F.5) | done as an outline; test case of the IERS tide routine: server did not answer | 3 | 1 |
-| **G** Length units (G.1) | done, but the arpent rests on secondary pages; two BLM glossaries, the 1949 glossary and NIST SP 811 were tried | 2 | 1 |
+| **G** Length units (G.1) | done; the French arpent rests on secondary pages, the two American ones on the BLM Manual (`04-cogo.md` D.2) | 2 | 1 |
 | Angles (G.2), directions (G.3) | done | 2 | 0 |
 | Magnetic declination (G.4) | done | 4 | 2 |
 
@@ -204,7 +204,7 @@ Clarke 1866 derived: $1/f=294.978698213898$, $e^2=0.00676865799729$. Tables that
 
 **Example** (published, recomputed). WGS 84, $f=1/298.257223563$. Published in [K13 Table 1]: $b=6356752.314245$ m, authalic radius 6371007.180918 m, $n=0.00167922038638370$, $e^2=0.00669437999014132$, $e'^2=0.00673949674227643$. The formulas give $b=6356752.314245179$ m and the same digits for $n,e^2,e'^2$.
 
-**Sources.** [K23], [K11], [K13], [M80], [N97], [ICG17], [IGSM], [P-ELL].
+**Sources.** [K23], [K11], [K13], [M80], [N97], [ICG17], [IGSM], [P-ELL]. Not checked against the publisher's copy: [N97], [M80].
 
 ## A.2 Radii of curvature
 
@@ -371,7 +371,7 @@ $\beta$ and $\theta$ have simple exact series: $\beta-\varphi=\sum_j\frac{(-n)^j
 
 [K13 Table 2] publishes $\beta=39.90527714601°$ for $\varphi=40°$ on WGS 84, which the first formula reproduces.
 
-**Sources.** [K23], [K11].
+**Sources.** [K23], [K11]. Not checked against the publisher's copy: [EPSG].
 
 ## A.4 Geodetic to Earth-centred coordinates, with derivatives
 
@@ -405,7 +405,7 @@ $X=-1266653.04940$, $Y=-4727213.53591$, $Z=4079046.17165$ m. Check with NGS "XYZ
 
 **Constants.** $a,f$ of the ellipsoid, A.1.
 
-**Sources.** [EPSG], [J16], [LN39].
+**Sources.** [EPSG], [J16], [LN39]. Not checked against the publisher's copy: [EPSG].
 
 ## A.5 Earth-centred to geodetic coordinates
 
@@ -460,7 +460,7 @@ Vermeille: $x=0.76730424157$, $y=0.63739143610$, $r=0.16582980454$, $S=2.6798370
 
 **Constants.** $a,f$ of the ellipsoid, A.1.
 
-**Sources.** (a), (b) [EPSG]; (c) known here only through the ERFA source code (BSD-3-Clause), see "Not confirmed"; (d) [K11g].
+**Sources.** (a), (b) [EPSG]; (c) known here only through the ERFA source code (BSD-3-Clause), see "Not confirmed"; (d) [K11g]. Not checked against the publisher's copy: [EPSG].
 
 ## A.6 Local horizon frame: ENU, NEU, and the three observables
 
@@ -498,7 +498,7 @@ $\Delta=(999.83869,\,431.68682,\,882.87973)$; $e_l=854.04124$, $n_l=1110.69189$,
 
 **Constants.** $a,f$ only through A.4.
 
-**Sources.** [J16], [EPSG]. The design rows are elementary derivatives of the formulas above.
+**Sources.** [J16], [EPSG]. The design rows are elementary derivatives of the formulas above. Not checked against the publisher's copy: [EPSG].
 
 ## A.7 Astronomic and geodetic quantities: deflection of the vertical, Laplace equation
 
@@ -562,7 +562,7 @@ with $A_r$ of A.1 and $C_j$ from table "$\mu$ from $\varphi$" in A.3. Inverse: $
 
 **Constants.** $a,f$ of A.1; the series coefficients stand in the formulas.
 
-**Sources.** [K23], [S89], [M80].
+**Sources.** [K23], [S89], [M80]. Not checked against the publisher's copy: [M80].
 
 ## B.2 Vincenty, direct problem
 
@@ -599,7 +599,7 @@ Vincenty writes $\alpha$ for our $\alpha_0$ and $\lambda$ for our $\lambda_s$.
 
 **Constants.** $a,f$ of A.1; the series coefficients stand in the formulas.
 
-**Sources.** [V75].
+**Sources.** [V75]. Not checked against the publisher's copy: [V75].
 
 ## B.3 Vincenty, inverse problem
 
@@ -633,7 +633,7 @@ For long lines replace $1/s$ in the terms of point 2 by $1/m_{12}$ and in the te
 
 **Constants and numerical care.** $a,f$ of A.1. Stop at a change of $10^{-12}$ rad and count the steps; return an error, not a number, when the count runs out. Use `atan2` for $\sigma$ and the azimuths; handle equal points ($\sin\sigma=0$) and the equator ($\cos^2\alpha_0=0$, $c_m=0$) before dividing.
 
-**Sources.** [V75].
+**Sources.** [V75]. Not checked against the publisher's copy: [V75].
 
 ## B.4 Karney's geodesic algorithms: direct, inverse, area
 
@@ -970,7 +970,7 @@ $\beta_j$:
 
 **Second route.** Example 2 by the older series C.2: $E=628042.12162$, $N=4428834.70893$ m (0.1 mm); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
 
-**Sources.** [K11], [EPSG].
+**Sources.** [K11], [EPSG]. Not checked against the publisher's copy: [EPSG].
 
 ## C.2 Transverse Mercator: the older series, and zone conventions
 
@@ -1002,7 +1002,7 @@ UTM is defined from 80°S to 84°N. The exceptions of the grid (zone 32V widened
 
 **Numerical care.** Take $m$ from B.1. With the usual series for $m$ cut at $e^6$ the whole form differs from C.1 by up to 0.96 mm (tested here, latitudes 0° to 80°, up to 3.5° from the central meridian), nearly all of it from the arc. Farther out use C.1. Do not chain it in both directions as a test of itself.
 
-**Sources.** [EPSG], [SN87].
+**Sources.** [EPSG], [SN87]. Not checked against the publisher's copy: [EPSG].
 
 ## C.3 Lambert conformal conic
 
@@ -1035,7 +1035,7 @@ Inverse: $\gamma=\tan^{-1}\frac{E'}{R_0-N'}$, $\ u=N'-E'\tan\frac\gamma2$, $\ \D
 
 **Example 3, polynomial form** (coefficients published [S89 Appendix C], result derived). Same zone and point. $L=(111010.2938,\ 9.54770,\ 5.63848,\ 0.019957)$; $G=(9.008173565\cdot10^{-6},\ -6.97922\cdot10^{-15},\ -3.71064\cdot10^{-20},\ -1.0428\cdot10^{-27})$; $F=(0.999935909777,\ 1.23099\cdot10^{-14},\ 5.14\cdot10^{-22})$. $\Delta\varphi=0.6489849883°$, $u=72049.58030$ m, $R=7785928.35140$, $E=978679.44171$, $N=517837.32738$ m, $k=1.0000000045$: 0.02 mm from the closed form. Inverse: 39.7499999996°, longitude exact.
 
-**Sources.** [S89], [EPSG].
+**Sources.** [S89], [EPSG]. Not checked against the publisher's copy: [EPSG].
 
 ## C.4 Lines on the grid: arc-to-chord correction and scale factor of a line
 
@@ -1107,7 +1107,7 @@ $L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ 
 
 **Constants.** $a,f$ and the eight zone parameters.
 
-**Sources.** [EPSG], [S89].
+**Sources.** [EPSG], [S89]. Not checked against the publisher's copy: [EPSG].
 
 ## C.6 Oblique (double) stereographic and polar stereographic
 
@@ -1134,7 +1134,7 @@ Example (published, recomputed): UPS North, WGS 84, $k_0=0.994$, $E_0=N_0=200000
 
 **Numerical care.** At the origin the point angle is undefined: return $k_0$ and zero convergence. In the south aspect change the signs of $\varphi$ and $\lambda$ first.
 
-**Sources.** [EPSG].
+**Sources.** [EPSG]. Not checked against the publisher's copy: [EPSG].
 
 ## C.7 Equal-area projections in short
 
@@ -1153,7 +1153,7 @@ Neither may be used for angles or lengths of a survey. For parcel areas use B.4 
 
 **Accuracy and limits.** Areas are exact on the ellipsoid; lengths change with direction. **Numerical care.** $q$ loses digits near $e=0$: use the `atanh` form. In the azimuthal case the centre needs $\mathcal B D$ with $\cos=1$, and the antipode has no image.
 
-**Sources.** [EPSG 1.3.13], [SN87 secs. 14, 24].
+**Sources.** [EPSG 1.3.13], [SN87 secs. 14, 24]. Not checked against the publisher's copy: [EPSG].
 
 ## C.8 State Plane systems
 
@@ -1443,7 +1443,7 @@ Scale the last four columns (angles in milliarcseconds, $s$ in ppb) to keep the 
 
 **Constants.** The parameter sets of D.5; mas to rad $\pi/648000000$, ppb $10^{-9}$.
 
-**Sources.** [EPSG 2.4.3], [HTDP sec. 5], [PROJ-H].
+**Sources.** [EPSG 2.4.3], [HTDP sec. 5], [PROJ-H]. Not checked against the publisher's copy: [EPSG].
 
 ## D.3 Molodensky-Badekas (rotation about a local point)
 
@@ -1458,6 +1458,8 @@ Conversion to D.2 form: $\mathbf T_{D.2}=\mathbf T+\mathbf X_P-(1+s)(\mathbf I-[
 **Accuracy, care.** As D.2. **Sources.** [EPSG].
 
 **In/out.** In: $X,Y,Z$ (m), ten parameters. Out: $X,Y,Z$ (m). **Constants.** Parameters as published, with their pivot. **Numerical care.** The inverse needs the pivot moved by $\mathbf T$; exchanging signs only is wrong by $\mathbf R\mathbf T$, millimetres.
+
+Not checked against the publisher's copy: [EPSG].
 
 ## D.4 Molodensky, standard and abridged
 
@@ -1488,7 +1490,7 @@ $$\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta 
 
 **Constants.** $a,f$ of the source ellipsoid; differences $\Delta a,\Delta f$ target minus source. **Numerical care.** Give $\Delta f$ to 9 decimals. The abridged form ignores $h$: about $h/a$ of the shift, 16 mm for a shift of 100 m at 1000 m.
 
-**Sources.** [EPSG 2.4.4], [LN39].
+**Sources.** [EPSG 2.4.4], [LN39]. Not checked against the publisher's copy: [N97], [EPSG].
 
 ## D.5 Published frame parameters for North America, and where the others are
 
@@ -1621,12 +1623,14 @@ $$C=(2x^3-3x^2+1)f_0+(x^3-2x^2+x)\frac{f_1-f_{-1}}2+(3x^2-2x^3)f_1+(x^3-x^2)\fra
 
 | Format | Layout |
 |---|---|
-| **.b** (NGS: GEOID, NADCON 5/6, VERTCON 3/4) [DOTB] | FORTRAN unformatted: every record has 4 bytes before and after. Header record: `xlatsw, xlonsw, dlat, dlon` (8-byte real, degrees, longitude 0 to 360 **east**), `nlat, nlon, ikind` (4-byte integer). Then `nlat` records, south to north, each `nlon` values west to east. `ikind`: 1 = 4-byte real, 0 = 4-byte integer, 2 = 2-byte integer, −1 = special 2-byte. Byte order: NADCON 6 states it in the extension (`.be`, `.le`), VERTCON 4 is little endian [NCAT]; else detect it from a plausible header |
-| **NTv2 .gsb** [ESRI-N] | Overview record of 11 fields, 16 bytes each (8-byte name, 8-byte value): NUM_OREC, NUM_SREC, NUM_FILE, GS_TYPE, VERSION, SYSTEM_F, SYSTEM_T, MAJOR_F, MINOR_F, MAJOR_T, MINOR_T. For each sub-grid 11 fields: SUB_NAME, PARENT, CREATED, UPDATED, S_LAT, N_LAT, E_LONG, W_LONG, LAT_INC, LONG_INC, GS_COUNT; then GS_COUNT nodes of four 4-byte reals (latitude shift, longitude shift, two accuracies in m). Nodes run south to north and **east to west**. **Longitudes and longitude shifts are positive WEST.** Unit GS_TYPE, normally seconds. Use the finest sub-grid that contains the point. Bilinear |
+| **.b** (NGS: GEOID2022, NADCON 5/6, VERTCON 3/4; GEOID18 and older use another layout, see E.5) [DOTB] | FORTRAN unformatted: every record has 4 bytes before and after. Header record: `xlatsw, xlonsw, dlat, dlon` (8-byte real, degrees, longitude 0 to 360 **east**), `nlat, nlon, ikind` (4-byte integer). Then `nlat` records, south to north, each `nlon` values west to east. `ikind`: 1 = 4-byte real, 0 = 4-byte integer, 2 = 2-byte integer, −1 = special 2-byte. Byte order: NADCON 6 states it in the extension (`.be`, `.le`), VERTCON 4 is little endian [NCAT]; else detect it from a plausible header |
+| **NTv2 .gsb** [ESRI-N] | Overview record of 11 fields, 16 bytes each (8-byte name, 8-byte value): NUM_OREC, NUM_SREC, NUM_FILE, GS_TYPE, VERSION, SYSTEM_F, SYSTEM_T, MAJOR_F, MINOR_F, MAJOR_T, MINOR_T. For each sub-grid 11 fields: SUB_NAME, PARENT, CREATED, UPDATED, S_LAT, N_LAT, E_LONG, W_LONG, LAT_INC, LONG_INC, GS_COUNT; then GS_COUNT nodes of four 4-byte reals (latitude shift, longitude shift, two accuracies; metres according to Esri, the guide names no unit: see formats document 05). Nodes run south to north and **east to west**. **Longitudes and longitude shifts are positive WEST.** Unit GS_TYPE, normally seconds. Use the finest sub-grid that contains the point. Bilinear |
 | **GeoTIFF** (PROJ geodetic grids) [PROJ-G] | Sample 1 latitude offset, sample 2 longitude offset, default arc seconds; the metadata item `positive_value` gives the sign of the longitude; sub-grids are further images |
 | **GGXF** (NAPGD2022) [NAPD] | NetCDF-4 with groups; node coordinates from `affineCoeffs`: $\varphi_i=c_0+ic_1$, $\lambda_j=c_3+jc_5$; attribute `interpolationMethod` |
 
 **Conflict to note.** The GGXF sample printed in the NGS developer guide carries `interpolationMethod: biquadratic`, while the text of the same page prescribes bicubic 4×4, and bilinear for uncertainty grids and the DEM. The GGXF standard says that software shall apply the method named in the file, and bilinear if none is named [GGXF]. The published test values support the text: see E.5.
+
+**Sign of the longitude shift.** NADCON 5 `.b` files: **positive east**, new longitude (east +) = old + value/3600; settled in `docs/research/formats/05-gis-and-control.md`, entry NGS `.b` grids, by a test point against NCAT that agrees to $10^{-10}$ degree. The old NADCON `.los` files and NTv2 are the opposite, **positive west** (same document; the `.los` sign rests on report 63, not on a test point).
 
 **NADCON 5 chain** [TR63]: transformations exist between consecutive realisations, in CONUS: USSD → NAD 27 → NAD 83(1986) → HARN → FBN → NSRS2007 → 2011. A path is the sum of its steps, in this order, with the position updated at each step. Errors of the steps add in quadrature.
 
@@ -1653,7 +1657,7 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 
 **Constants.** None but the convolution weights in the formula; the data are the grid.
 
-**Sources.** [TR63 sec. 3.4, 10.2], [TR68 sec. 3.1.4], [DOTB], [NAPD], [ESRI-N], [PROJ-G], [EPSG 2.4.4.4].
+**Sources.** [TR63 sec. 3.4, 10.2], [TR68 sec. 3.1.4], [DOTB], [NAPD], [ESRI-N], [PROJ-G], [EPSG 2.4.4.4]. Not checked against the publisher's copy: [EPSG].
 
 ## D.8 The path NAD 83(2011) to NATRF2022
 
@@ -1736,7 +1740,7 @@ Mean normal gravity between the ellipsoid and normal height $H^*$: $\ \bar\gamma
 
 **Numerical care.** Use radians in $\sin^2\varphi$; $h$ up to 10 km only in the second-order form.
 
-**Sources.** [M80]; the second-order height term is the standard expansion (Heiskanen and Moritz), tested as stated.
+**Sources.** [M80]; the second-order height term is the standard expansion (Heiskanen and Moritz), tested as stated. Not checked against the publisher's copy: [M80].
 
 ## E.2 Geopotential numbers and the four kinds of height
 
@@ -1781,7 +1785,7 @@ Over all 87 lines of the table route A agrees to 0.6 mm, the rounding of the inp
 
 **In/out.** In: $\delta n_i$ (m), $g_i$ (m/s²) or $C$ (m²/s²), $\varphi$. Out: heights in metres. **Numerical care.** gpu, gal and SI mix easily: $\bar g$ is near 9.8 in SI.
 
-**Sources.** [VER sec. 16.5], [NAVD] (0.0424 form), [M80].
+**Sources.** [VER sec. 16.5], [NAVD] (0.0424 form), [M80]. Not checked against the publisher's copy: [M80].
 
 ## E.3 Corrections to levelled height differences
 
@@ -1830,8 +1834,8 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 
 | Model | Kind, surface | Grid | Prescribed interpolation | Stated error |
 |---|---|---|---|---|
-| GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.b` (D.7) and ASCII | natural cubic spline, 6×6 window (INTG, below) | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
-| xGEOID14 to xGEOID20 [XG20] | gravimetric, annual experiments; type A without, type B with airborne gravity. xGEOID19B is the basis of GEOID18; xGEOID20 was made with Canada | 1′; `.b` in both byte orders, ASCII, GeoTIFF; geographic IGS14, GRS 80, static epoch 2020.00 | the program XINTG (its rule not read) | not stated on the pages read |
+| GEOID18 [G18] | hybrid, to NAVD 88 / PRVD02 / VIVD09, from NAD 83(2011) | 1′, `.bin` (44-byte header, no record marks, below; not the `.b` of D.7) and ASCII | natural cubic spline, 6×6 window (INTG, below) | 1.27 cm standard deviation of the fit in CONUS; NGS tools print 95 % |
+| xGEOID14 to xGEOID20 [XG20] | gravimetric, annual experiments; type A without, type B with airborne gravity. xGEOID19B is the basis of GEOID18; xGEOID20 was made with Canada | 1′; `.b` in both byte orders (no xGEOID file was opened: decide between `.b` and the 44-byte layout by the file size, below), ASCII, GeoTIFF; geographic IGS14, GRS 80, static epoch 2020.00 | the program XINTG (its rule not read) | not stated on the pages read |
 | GEOID2022 [NAPD], beta | gravimetric, $W_0=62636856.00$ m²/s², ITRF2020, GRS 80, tide-free | static 1′ (regions NA, AS, GC), rate 15′ global; GGXF and `.b` | text: bicubic 4×4, confirmed below; uncertainty and DEM bilinear | grid `geoidHeightUncertainty` ($1\sigma$) |
 | CGG2013a / CGVD2013 [NRC] | gravimetric, same $W_0$ | `.byn`, below | "recommended method in the BYN header" of the beta CGVD2013v1; the header description of 2023 has no such field yet | per node in the companion `.err` file, itself BYN |
 | HTv2.0 [NRC] | hybrid to CGVD28, separate files for epochs 1997, 2002, 2010, 2020 | `.byn` | | |
@@ -1840,7 +1844,7 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 **GEOID18 and earlier NGS geoids: what INTG does** [INTG]. NGS's own program does **not** use the biquadratic rule of D.7. With $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$ (counted from 0 at the south-west node) and $n_\varphi,n_\lambda$ the numbers of rows and columns:
 
 1. If the point is within 0.0001° of node $(i,j)$ in both coordinates, the node value is returned.
-2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$.
+2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$. (These limits fit indices counted from 1. Counted from 0, the window lies inside the grid only for $2\le i\le n_\varphi-4$ and $2\le j\le n_\lambda-4$: use these. Which rule INTG applies in the row and column next to the edge was not read again: "Not confirmed".)
 3. Nearer to the edge: the same on a 4×4 window; at the edge itself: bilinear.
 
 *Spline on $f_0\ldots f_{n-1}$ with unit spacing.* Second derivatives $r_k$ with $r_0=r_{n-1}=0$ from $\ r_{k-1}+4r_k+r_{k+1}=6(f_{k+1}-2f_k+f_{k-1})$. Solved by one sweep up and one down:
@@ -1930,13 +1934,13 @@ The published numbers support the text of the page (bicubic), not the attribute 
 | 42 | SubType | 2-byte | for type 1: 0 geoid, 1 height anomaly, 2 hybrid, 3 and 4 datum conversion |
 | 44, 46 | Datum, Ellipsoid | 2-byte | frame of the grid, codes as at 36; 0 GRS 80, 1 WGS 84 |
 | 48 | ByteOrder | 2-byte | 0 big endian, 1 little endian |
-| 50 | Scale | 2-byte | 1: bounds and spacing are multiplied by 1000 |
+| 50 | Scale | 2-byte | 1: bounds and spacing are stored divided by 1000; **multiply them by 1000 when reading**. 0: take them as they are |
 | 52, 60 | $W_0$, $GM$ | 8-byte real | m²/s², m³/s² |
 | 68 | TideSystem | 2-byte | 0 tide-free, 1 mean, 2 zero |
 | 70, 72 | Realisation, Epoch | 2-byte, 4-byte real | of the frame at 44; decimal year |
 | 76, 78 | PtType, spare | 2-byte | 0 point, 1 mean value; zero |
 
-The byte positions are the running sums of the document minus the field length. No data: 32767 for 2-byte nodes; for 4-byte nodes the integer $9999.0\times$ Factor, which shows that Factor divides. Rows $=(North-South)/DLat+1$, columns $=(East-West)/DLon+1$; size $=80+rows\cdot columns\cdot SizeOf$. Node: $\varphi_i=North-i\,DLat$, $\lambda_j=West+j\,DLon$. *Byte order:* read byte 48 as a little-endian integer: 1 means little endian, 0 means big endian, anything else is an error.
+The byte positions are the running sums of the document minus the field length. No data: 32767 for 2-byte nodes; for 4-byte nodes the integer $9999.0\times$ Factor, which shows that Factor divides. Rows $=(North-South)/DLat+1$, columns $=(East-West)/DLon+1$; size $=80+rows\cdot columns\cdot SizeOf$. Node: $\varphi_i=North-i\,DLat$, $\lambda_j=West+j\,DLon$. *Byte order:* the header is always little endian; byte 48 gives the order of the **nodes** only: 1 means little endian, 0 means big endian, anything else is an error (tested on a real file with flag 0, formats document 05).
 
 *Example* (derived, invented header). South 50°, north 60°, west −100°, east −90°: 180000, 216000, −360000, −324000″; steps 120″; 4 bytes; Factor 1000. Rows 301, columns 301, size 362484 bytes. Point 52.51° N, 95.255° W: $i=(60-52.51)\cdot30=224.7$, $j=(100-95.255)\cdot30=142.35$; node $(224,142)$ starts at byte $80+4(224\cdot301+142)=270344$. An integer −23456 there is −23.456 m.
 
@@ -1952,7 +1956,7 @@ with the integer MJD of F.2. Example (derived): 24 Dec 2026, MJD 61398, factor 6
 
 **Purpose, in/out.** Geoid height at a point. In: $\varphi,\lambda$ in the frame of the model (degrees), for GEOID2022 the date. Out: $N$ (m).
 
-**Accuracy and limits.** The error of each model stands with it above. Interpolation adds 1 to 2 mm at most in the tested cases when the wrong rule is used; the model error is centimetres.
+**Accuracy and limits.** The error of each model stands with it above. In the two tested mountain cases a wrong rule adds up to 3 mm (biquadratic, spline, Lagrange) and 6 to 17 mm (bilinear); the model error is centimetres.
 
 **Numerical care.** Take origin, spacing and row order from the header, never from the file name. Grids for the US often count longitude from 0° to 360° east. Refuse a point whose window leaves the grid instead of repeating the edge.
 
@@ -2131,7 +2135,7 @@ Rollover: $w=402$, $W_0=2300$: $\lfloor1898/1024+0.5\rfloor=2$, $W=2450$.
 
 **Constants.** 32.184, 19 and 33 s, exact by definition; the table.
 
-**Sources.** [IS200], [GALICD], [BDSICD], [GLOICD], [RNX4], [IERSL], [BULC]. Of GLONASS only edition 4.0 of 1998 was read; edition 5.1 of 2008 and the CDMA documents of 2016 were not reachable. RINEX 4.02 (2025) states the same relation.
+**Sources.** [IS200], [GALICD], [BDSICD], [GLOICD], [RNX4], [IERSL], [BULC]. Of GLONASS only edition 4.0 of 1998 was read; edition 5.1 of 2008 and the CDMA documents of 2016 were not reachable. RINEX 4.02 (2025) states the same relation. Not checked against the publisher's copy: [GLOICD].
 
 ## F.2 Calendar, Julian date, GPS week, decimal year
 
@@ -2277,10 +2281,10 @@ Alaska and Missouri have a law on the system that names no foot; Alabama and Haw
 | Vara, Florida | 33.372 in [BLM09] | 0.847649 |
 | Perch as an **area** | 1 square rod = 1/160 acre = 272.25 ft² | 25.2929 m² |
 | Arpent, French | 180 French feet, about 191.835 ft (not confirmed) | 58.471 |
-| Arpent, Louisiana, Mississippi, Alabama, Florida | side 191.994 ft, area about 0.8462 acre (not confirmed) | 58.520 |
-| Arpent, Missouri, Arkansas | side 192.5 ft, area 0.8507 acre (not confirmed) | 58.674 |
+| Arpent, Louisiana, Mississippi, Alabama, north-west Florida | side 2.909 chains = 191.994 ft; area 0.84625 acre ([BLM09] table 2-2, p. 37) | 58.520 |
+| Arpent, Arkansas, Missouri | side 2.91667 chains = 192.500 ft; area 0.8507 acre ([BLM09] table 2-2, p. 37) | 58.674 |
 
-**Arpent.** The word means a length and an area; the area is the square of the length. The three rows come from secondary web pages only (Wikipedia, a surveyors' forum, a conversion page). Side and area agree with each other ($191.994^2/43560=0.84623$, $192.5^2/43560=0.85069$), which is no proof of either. Tried without result: the two BLM glossaries (no number), the 1949 glossary, NIST SP 811. The table 2-3 of the BLM Manual is the place to look; the file has 39 MB and was not opened here. **Do not ship these three rows as constants without a law or a manual behind them.**
+**Arpent.** The word means a length and an area. The two American rows are the values of the BLM Manual of 2009, table 2-2 on p. 37 (not table 2-3, which holds the varas), as read in `04-cogo.md` D.2, where the details stand. The Manual calls both areas "very nearly" and warns that some grants used slightly different values. Side and area of the first row agree to 0.003 % only ($191.994^2/43560=0.84623$): use the side for lines and the area for areas. The French value comes from secondary web pages only: **do not ship that row as a constant without a law or a manual behind it.**
 
 **Vara.** The two [BLM09] values were read in unit R1 and are taken from `docs/research/01-land-surveying.md`. A vara value is defined in inches, and Texas law gives both 39.37 in per metre and 0.3048 m per foot (same document, section 7): store the inch with it. The difference is 2 ppm.
 
@@ -2341,7 +2345,7 @@ DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign fro
 
 **Second route.** The projected end points of C.4 example 1: $\operatorname{atan2}(11191.72280,\,16571.09954)=34.034147°$, all digits.
 
-**Sources.** [J16] (astronomic), [EPSG] (convergence), [WMMR] (grid variation).
+**Sources.** [J16] (astronomic), [EPSG] (convergence), [WMMR] (grid variation). Not checked against the publisher's copy: [EPSG].
 
 ## G.4 Magnetic declination from the World Magnetic Model
 
@@ -2433,13 +2437,13 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [K11] | C. F. F. Karney, *Transverse Mercator with an accuracy of a few nanometers*, J. Geodesy 85, 475–485 (2011); read as arXiv:1002.1417 | https://arxiv.org/abs/1002.1417 | same |
 | [K11g] | C. F. F. Karney, *Geodesics on an ellipsoid of revolution* (2011), arXiv:1102.1215, App. B | https://arxiv.org/abs/1102.1215 | same |
 | [K23] | C. F. F. Karney, *On auxiliary latitudes* (2023), arXiv:2212.05818 | https://arxiv.org/abs/2212.05818 | same |
-| [V75] | T. Vincenty, *Direct and inverse solutions of geodesics on the ellipsoid with application of nested equations*, Survey Review XXIII(176), 88–93 (1975), copy at NGS | https://geodesy.noaa.gov/PUBS_LIB/inverse.pdf | free to read; copyright of the journal |
-| [M80] | H. Moritz, *Geodetic Reference System 1980*, corrected reprint, J. Geodesy 74, 128–133 (2000) | https://ciencias.ulisboa.pt/sites/default/files/fcul/dep/dqb/doc/GRS80_Moritz.pdf | free copy; copyright Springer/IAG. The 1992 Handbook printing has errors, stated in the corrigendum |
-| [N97] | NIMA TR8350.2, *Department of Defense World Geodetic System 1984*, 3rd ed. (1997, amended); superseded by NGA.STND.0036 (2014) | https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf | PD; read on a third-party copy because the NGA server did not answer |
+| [V75] | T. Vincenty, *Direct and inverse solutions of geodesics on the ellipsoid with application of nested equations*, Survey Review XXIII(176), 88–93 (1975), copy at NGS | https://geodesy.noaa.gov/PUBS_LIB/inverse.pdf | free to read; copyright of the journal; **read in a copy that is not the publisher's or issuer's** |
+| [M80] | H. Moritz, *Geodetic Reference System 1980*, corrected reprint, J. Geodesy 74, 128–133 (2000) | https://ciencias.ulisboa.pt/sites/default/files/fcul/dep/dqb/doc/GRS80_Moritz.pdf | free copy; copyright Springer/IAG. The 1992 Handbook printing has errors, stated in the corrigendum; **read in a copy that is not the publisher's or issuer's** |
+| [N97] | NIMA TR8350.2, *Department of Defense World Geodetic System 1984*, 3rd ed. (1997, amended); superseded by NGA.STND.0036 (2014) | https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf | PD; read on a third-party copy because the NGA server did not answer; **read in a copy that is not the publisher's or issuer's** |
 | [ICG17] | T. Kawakami et al., *Six Years of PPP in WGS 84*, ICG-17, Oct 2023, slide 2 | https://www.unoosa.org/documents/pdf/icg/2023/ICG-17/icg17_wgd_02_02.pdf | approved for public release, NGA-U-2023-02206 |
 | [IGSM] | IGSMAIL-8444, *WGS 84 (G2296) TRF*, 8 Mar 2024 | https://lists.igs.org/pipermail/igsmail/2024/008440.html | public mail archive |
 | [P-ELL] | PROJ, `src/ellps.cpp`, master branch | https://github.com/OSGeo/PROJ/blob/master/src/ellps.cpp | MIT; used for constants only |
-| [EPSG] | OGP Publication 373-7-2, Guidance Note 7 part 2, **July 2012** edition | https://ftp.lip6.fr/pub/minix/distfiles/backup/epsg-docs-200911/G7-2.pdf | free with attribution. The current version is 75; IOGP asks for a name and e-mail before download, so it was not used |
+| [EPSG] | OGP Publication 373-7-2, Guidance Note 7 part 2, **July 2012** edition | https://ftp.lip6.fr/pub/minix/distfiles/backup/epsg-docs-200911/G7-2.pdf | free with attribution. The current version is 75; IOGP asks for a name and e-mail before download, so it was not used; **read in a copy that is not the publisher's or issuer's** |
 | [LN39] | E. J. Krakiwsky, D. B. Thomson, *Geodetic Position Computations*, UNB Lecture Notes 39 (1974, reprinted) | http://www2.unb.ca/gge/Pubs/LN39.pdf | free to read; copyright UNB |
 | [J16] | C. Jekeli, *Geometric Reference Systems in Geodesy*, Ohio State University, Aug 2016 | https://kb.osu.edu/bitstream/handle/1811/77986/Geom_Ref_Sys_Geodesy_2016.pdf (read through web.archive.org; the direct link refuses scripts) | free to read; copyright of the author |
 | [S89] | J. E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5 (1989, reprinted) | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf | PD |
@@ -2484,7 +2488,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [IS200] | *IS-GPS-200N*, NAVSTAR GPS Space Segment/Navigation User Segment Interfaces, revision N (1 August 2022), sec. 3.3.4 | https://navcen.uscg.gov/sites/default/files/pdf/gps/IS-GPS-200N.pdf | public release |
 | [GALICD] | European Union, *Galileo OS SIS ICD*, Issue 2.2, November 2025, secs. 5.1.2, 5.1.7, 5.1.8 | https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.2.pdf | terms of use on p. i; facts only used |
 | [BDSICD] | China Satellite Navigation Office, *BDS-SIS-ICD-B1I-3.0*, February 2019, secs. 3.3, 5.2.4 | http://en.beidou.gov.cn/SYSTEMS/ICD/201902/P020190227702348791891.pdf | free to read |
-| [GLOICD] | *GLONASS Interface Control Document*, edition 4.0, 1998 | https://www.unavco.org/help/glossary/docs/ICD_GLONASS_4.0_(1998)_en.pdf | free to read |
+| [GLOICD] | *GLONASS Interface Control Document*, edition 4.0, 1998 | https://www.unavco.org/help/glossary/docs/ICD_GLONASS_4.0_(1998)_en.pdf | free to read; **read in a copy that is not the publisher's or issuer's** |
 | [RNX4] | IGS/RTCM, *RINEX 4.02*, 1 September 2025, sec. 4.1, Tables 1 and 2 | https://files.igs.org/pub/data/format/rinex_4.02.pdf | free to read |
 | [IERSL] | IERS, `Leap_Second.dat`, through Bulletin C 72 | https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat | free, IERS |
 | [TM84] | D. Smith, *Biquadratic Interpolation*, NOAA TM NOS NGS 84 (rev. 25 Jan 2022) | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0084.pdf | PD |
@@ -2501,7 +2505,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [BULC] | IERS Bulletin C, latest (number 72, July 2026) | https://datacenter.iers.org/data/latestVersion/bulletinC.txt | public |
 | [NISTF] | NIST, *U.S. Survey Foot* | https://www.nist.gov/pml/us-surveyfoot | PD |
 | [SP13] | M. L. Dennis, *The State Plane Coordinate System: History, Policy, and Future Directions*, NOAA SP NOS NGS 13 (6 March 2018), Table C1, pp. 56 to 58 | https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf | PD |
-| [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, table 2-3; read in unit R1, not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
+| [BLM09] | BLM, *Manual of Surveying Instructions*, 2009, tables 2-2 and 2-3; read in units R1 and M4 (`04-cogo.md`), not here | https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf | PD |
 | [NISTB] | NIST SP 811, Appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | PD |
 | [NGSF] | NGS policy on NAD 83 plane coordinates in feet | https://www.ngs.noaa.gov/INFO/Policy/NAD83FEETPOLICY2.html | PD |
 | [USSC] | *United States v. Perot*, 98 U.S. 428 (1878) | https://www.law.cornell.edu/supremecourt/text/98/428 | PD |
@@ -2526,10 +2530,10 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
-- **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
-- **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
+- **D.7** The size of the NADCON error for NAD 27 (commonly quoted value). The sign of the longitude shifts in NADCON 5 `.b` files is settled: positive east, see D.7.
+- **E.5** Whether the limits of INTG's 6×6 window count from 0 or from 1; the layout of the xGEOID binary files (`.b` or 44-byte header); the interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline. **F.4** No published test case was reached (wanted: DEHANTTIDEINEL of the IERS Conventions).
-- **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
+- **G.1** The French arpent of 180 French feet, and arpents outside the two regions of the BLM Manual (wanted: a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
 - **C.6** That the direct and the double stereographic differ is stated without a number. **B.8, C.7, E.7, F.2** Remarks on use and on size without a tag are the author's.
 - **Second pass, corrections to the first.** C.8: the limits printed for ±20 ppm were those for ±5 ppm. D.1: size of the second-order term. E.5: GEOID18 is interpolated with a natural cubic spline, not biquadratic. G.4: invented coefficients replaced by the published example.
