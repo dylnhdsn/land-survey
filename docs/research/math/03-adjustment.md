@@ -162,6 +162,12 @@ All were read on **2026-12-24** unless a line says otherwise. Entries cite the s
 | [DSD] | NGS, *DSDATA datasheet field reference*. [PDF](https://www.ngs.noaa.gov/DATASHEET/dsdata.pdf) | US government work |
 | [NGSC] | NGS, *Constrained adjustment guidelines*, March 2018. [PDF](https://geodesy.noaa.gov/PC_PROD/ADJUST/adjustment_guidelines.pdf) | US government work |
 | [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, public copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read |
+| [MVH] | I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87, 2007, 2283–2302. [Copy at Duke](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf) | copyright Elsevier, readable copy |
+| [DEA] | R.E. Deakin, *Notes on Least Squares*, chapter 6 (adjustment of observations only), RMIT University, 2005. [PDF](http://www.mygeodesy.id.au/documents/Chapter%206.pdf) | open to read, copyright kept |
+| [HORN] | B.K.P. Horn, *Closed-form solution of absolute orientation using unit quaternions*, J. Opt. Soc. Am. A 4(4), 1987, 629–642. [Author copy](https://people.csail.mit.edu/bkph/papers/Absolute_Orientation.pdf) | copyright OSA, author copy |
+| [EGG] | D.W. Eggert, A. Lorusso, R.B. Fisher, *Estimating 3-D rigid body transformations: a comparison of four major algorithms*, Machine Vision and Applications 9, 1997, 272–290. [Copy at Purdue](https://engineering.purdue.edu/~bethel/rigid_body_3d_ls.pdf) | copyright Springer, readable copy |
+| [ZMR] | A. Zammit-Mangion, J. Rougier, *A sparse linear algebra algorithm for fast computation of prediction variances with Gaussian Markov random fields*, arXiv 1707.00892v3, 6 February 2018. [PDF](https://arxiv.org/pdf/1707.00892) | open to read on arXiv |
+| [INCE] | H. İnce, N. Erdem and others, *An investigation of the large angles from 100g measured at the resection point in the Cassini method*, Int. J. of Environmental Trends 4(2), 2020, 58–65. [PDF](https://dergipark.org.tr/en/download/article-file/1353771) | free to read, no licence seen |
 
 **Companion documents**: `docs/research/math/02-observations.md` holds the observation reductions and the 3D observation
 equations; `docs/research/math/01-geodesy.md` holds ellipsoids, datums, projections and heights.
@@ -1759,9 +1765,32 @@ Least squares: $v_s=(7.09,\,-4.23,\,-7.49,\,3.58)$ mm, $v_\theta=(-18.9,\,-21.8,
 **Why only least squares is rigorous.** It uses the real precision of each observation, takes any mix and any redundancy (ties, several loops), gives a covariance, and lets blunders be tested. The compass rule is
 least squares only under its assumption, for one traverse without angular redundancy. It cannot tell where a blunder is.
 
+**Examples (published, [DEA] 6.4 and 6.5.3).** Reproduced here from the printed bearings and distances to every printed digit.
+
+*Compass and transit rule* (tables 6.1 and 6.2), polygon with $f_D=-3.173$, $f_L=-8.181$ m, $\sum s=196.41$ m, $\sum\lvert D\rvert=134.945$, $\sum\lvert L\rvert=138.137$ m:
+
+| Line | Bearing | $s$ | $D$, compass | $L$, compass | $D$, transit | $L$, transit |
+|---|---|---|---|---|---|---|
+| AB | 52°31′ | 51.53 | 41.723 | 33.504 | 41.852 | 33.215 |
+| BC | 152°21′ | 53.86 | 25.865 | −45.466 | 25.583 | −44.883 |
+| CD | 225°30′ | 36.31 | −25.311 | −23.938 | −25.289 | −23.943 |
+| DA | 307°55′ | 54.71 | −42.277 | 35.900 | −42.146 | 35.611 |
+
+*Crandall* (tables 6.3 to 6.5), $f_L=0.171224$, $f_D=0.159438$ m:
+
+| Line | Bearing | $s$ | $\delta s$ | Adjusted |
+|---|---|---|---|---|
+| 1 | 42°27′ | 127.470 | −0.119 | 127.351 |
+| 2 | 96°49′ | 86.430 | −0.032 | 86.398 |
+| 3 | 137°16′ | 162.370 | 0.048 | 162.418 |
+| 4 | 229°35′ | 98.420 | 0.089 | 98.509 |
+| 5 | 295°40′ | 229.600 | 0.014 | 229.614 |
+
+$\sum L^2/s=242.664876$, $\sum LD/s=-68.688048$, $\sum D^2/s=461.625124$; $k_1=-8.3868\times10^{-4}$ (north), $k_2=-4.7018\times10^{-4}$ (east). [DEA] numbers $k$ the other way round.
+
 **Published comparison.** J. Mahun, [Adjustment methods comparison](https://www.jerrymahun.com/index.php/home/open-access/17-trav-comps/277-5-adjustments-comparison-3?showall=1): one traverse by the three rules (seen in search extract only). [KR] 3.6.5 adjusts a traverse by least squares with three datums.
 
-**Sources.** The rules are derived above from their assumptions. The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both read. Neither gives the Crandall formula, so that is derived only.
+**Sources.** [DEA] equations 6.41 (compass), 6.42 (transit), 6.46–6.51 (Crandall) are the formulas above; it traces the last to C.L. Crandall, *Geodesy and Least Squares*, Wiley 1906 (not read). The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both read.
 
 ## I.4 Level loop
 
@@ -1802,7 +1831,17 @@ $\hat A=53.9726266°$, $\hat B=67.7509763°$, $\hat C=58.2763970°$; $K=(0.95753
 Cassini: $H_1=(666.666667,\,1166.666667)$, $H_2=(2453.658537,\,1421.951220)$, the same $P$.
 Collins: $Q=(1892.5,\,-747.5)$, $\phi=351.8698976°$, the same $P$. All three were also run for four other positions of $P$ outside the triangle and gave the point back.
 
-**Sources.** J.M. Porta, F. Thomas, [Concise proof of Tienstra's formula](http://www.iri.upc.edu/download/scidoc/1041), J. Surv. Eng. 135(4), 2009, equations (1)–(2) (open author copy). Cassini and Collins: derived here from the inscribed angle theorem; see also [Position resection and intersection](https://en.wikipedia.org/wiki/Position_resection_and_intersection) (CC BY-SA).
+**Examples (published, [INCE] tables 1 to 3), Cassini.** Angles in gon; $E$ is $Y$ and $N$ is $X$ of the paper.
+
+| | First point | Middle point | Last point | $\alpha'$ | $\beta'$ | $P$ printed (mean) | $P$ here |
+|---|---|---|---|---|---|---|---|
+| 1 | 22681.33, 19456.17 | 25712.24, 20711.75 | 28852.52, 18487.10 | 124.4985 | 123.8994 | 25652.631, 20242.083 | 25652.6311, 20242.0819 |
+| 2 | 406030.12, 4509529.88 | 400054.49, 4503729.22 | 396233.14, 4510980.99 | 119.4197 | 108.1175 | 401279.301, 4509137.797 | 401279.2998, 4509137.7959 |
+| 3 | 402322.02, 4514791.36 | 406707.28, 4512012.20 | 402920.16, 4508688.25 | 119.2603 | 108.1447 | 403273.315, 4511943.898 | 403273.3105, 4511943.9027 |
+
+The paper rounds each azimuth to 0.0001 gon, which is worth up to 5 mm at 3 km: that explains the differences. In 1 it rounds $124.5011-0.0027=124.4984$ to 124.4985; its value is used here. Tienstra gives the same $P$ as Cassini in all three to $10^{-9}$ m.
+
+**Sources.** J.M. Porta, F. Thomas, [Concise proof of Tienstra's formula](http://www.iri.upc.edu/download/scidoc/1041), J. Surv. Eng. 135(4), 2009, equations (1)–(2) (open author copy). Cassini: [INCE] equations 1–14 give the same construction with the auxiliary points in azimuth and distance form; the coordinate form above was derived here and agrees with its numbers. Collins: derived here from the inscribed angle theorem, no open source with formulas found; see also [Position resection and intersection](https://en.wikipedia.org/wiki/Position_resection_and_intersection) (CC BY-SA).
 
 ## I.6 Resection by least squares, free station
 
@@ -1886,7 +1925,13 @@ $$R=\begin{bmatrix}0.766032253&-0.642800145&0.001600217\\0.642780793&0.765984157
 
 $k=+19.682$ ppm, $t=(5000.002021,\,6000.000282,\,99.997171)$ m, $v^Tv=8.0488$ mm², $r=5$, $\hat\sigma_0=1.2688$ mm.
 
-**Sources.** The conventions are those of EPSG methods 1033 and 1032 (`docs/research/math/01-geodesy.md`). The closed form is the known singular value solution; derived here, no open source read.
+**Sources.** The conventions are those of EPSG methods 1033 and 1032 (`docs/research/math/01-geodesy.md`). Closed form: [EGG] equations 5–7 and section 3.1.4 ($H$, $R=VU^T$, translation, the sign rule for a reflection, credited to Umeyama 1991 and Kanatani 1994); scale: [HORN] section 2.D, $s=D/S_l$, the same as the formula above.
+
+**Compared with Horn's quaternion method (same data).** From $H$ build the symmetric matrix
+
+$$\begin{bmatrix}H_{xx}+H_{yy}+H_{zz}&H_{yz}-H_{zy}&H_{zx}-H_{xz}&H_{xy}-H_{yx}\\&H_{xx}-H_{yy}-H_{zz}&H_{xy}+H_{yx}&H_{zx}+H_{xz}\\&&-H_{xx}+H_{yy}-H_{zz}&H_{yz}+H_{zy}\\&&&-H_{xx}-H_{yy}+H_{zz}\end{bmatrix}$$
+
+The unit eigenvector of its largest eigenvalue is the rotation $q=(q_0,q_x,q_y,q_z)$. Here $\lambda=1750434.4509$, $q=(0.939676083,\,0.004998482,\,-0.000967898,\,0.342027684)$, and $R$, $k$, $t$ and $v^Tv$ agree with the values above in all printed digits.
 
 ## I.11 Site calibration (localisation)
 
@@ -2012,7 +2057,13 @@ ellipses along observed lines. For another pair solve $Nq=e_k$ for the needed co
 
 **Example (derived from J.1).** $D=(152777.778,\,83876.263,\,136786.634)$. $Q_{33}=1/136786.634=7.310656\times10^{-6}$, $Q_{23}=0.781726\times7.310656=5.714923\times10^{-6}$: the values of B.1.
 
-**Sources.** Derived from $\tilde L^TQ=D^{-1}\tilde L^{-1}$. Named after Takahashi and others 1973 (not read).
+In terms of the Cholesky factor itself, [ZMR] section 3 prints the same recursion, for $i=u,\dots,1$, $j>i$:
+
+$$Q_{ij}=-\frac1{L_{ii}}\sum_{k=i+1}^uL_{ki}Q_{kj},\qquad Q_{ii}=\frac1{L_{ii}^2}-\frac1{L_{ii}}\sum_{k=i+1}^uL_{ki}Q_{ki}$$
+
+With $\tilde L_{ki}=L_{ki}/L_{ii}$ and $D_{ii}=L_{ii}^2$ the two forms are identical.
+
+**Sources.** [ZMR] section 3, which credits Takahashi, Fagan and Chin 1973 and Erisman and Tinney, *On computing certain elements of the inverse of a sparse matrix*, Comm. ACM 18(3), 1975, 177–179 (both named, not read). Derivation: $\tilde L^TQ=D^{-1}\tilde L^{-1}$.
 
 ## J.5 Sequential updating and removal
 
