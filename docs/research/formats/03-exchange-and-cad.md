@@ -15,7 +15,7 @@ Two warnings apply to the whole family:
 
 LandXML, by the LandXML.org industry consortium; `.xml`. Versions on the [specification page](http://www.landxml.org/Spec.aspx): 0.88 (July 10, 2000), 1.0 (June 7, 2002), 1.1 (July 21, 2006), 1.2 (July 29, 2008), 2.0 "Working Draft" (June 20, 2014). The [home page](http://www.landxml.org/) says 1.2 was ratified on August 15, 2008. The 2.0 schema file itself carries "Date Posted: 8/15/2022", so the draft was still edited after 2014, but it is still labelled a draft: read 1.2 first, accept 2.0.
 
-Written by Autodesk Civil 3D, Carlson, Bentley, 12d, Leica instruments (the "LandXML Export" of FlexLine instruments, and HeXML, which is LandXML with a Leica extension namespace **[unverified]**), Topcon and Trimble software **[unverified]**, and by cadastral agencies in Australia, New Zealand, Singapore and Japan.
+Written by Autodesk Civil 3D and Land Desktop, Carlson, Bentley InRoads, Topocad, Vestra and others (all seen in the sample files of section 8), 12d, Leica instruments (the "LandXML Export" of FlexLine instruments; HeXML, see file 01), Trimble Business Center ([import help](https://help.fieldsystems.trimble.com/tbc/1009.htm)), and by cadastral agencies in Australia, New Zealand, Singapore and Japan. Topcon: only through file 01's evidence. That HeXML adds elements in a Leica namespace is **[unverified]**: a search for its namespace and schema (2026-12-24) found no public page; a reader that skips and keeps foreign namespaces handles it either way.
 
 ### 2. Status of the specification
 
@@ -30,7 +30,7 @@ Public XML schemas: [1.0](http://www.landxml.org/schema/LandXML-1.0/LandXML-1.0.
 - A point is given by text, by `pntRef` (the `name` of another point element), or by both. With both, the text is the position and the reference only supplies attributes. An element may be empty of both: the point is then unknown, not at 0,0.
 - Point names are strings and need not be unique across nested `CgPoints` groups. Civil 3D exports the point number as `name` when a point has no name (Autodesk page above).
 
-**Units.** `Units` holds exactly one of `Metric` or `Imperial`. All lengths use `linearUnit`. `foot` is not further defined in the schema; `USSurveyFoot` is separate. Many United States files say `foot` for survey feet **[unverified]**: warn when coordinates exceed about 100 000 and the coordinate system is a state plane zone.
+**Units.** `Units` holds exactly one of `Metric` or `Imperial`. All lengths use `linearUnit`. `foot` is not further defined in the schema; `USSurveyFoot` is separate. Many United States files say `foot` for survey feet. The cause is known: in Civil 3D the unit written comes from a separate export setting ("Imperial Units" in the LandXML settings), and users [report](https://forums.autodesk.com/t5/civil-3d-ideas/need-to-fix-a-serious-flaw/idi-p/9459790) files marked international from drawings in US survey feet, without a warning. Warn when coordinates exceed about 100 000 and the coordinate system is a state plane zone (2 ppm = 0.2 ft at 100 000 ft).
 
 **Angle units.** `angularUnit` governs attributes of type `angle` and `zenithAngle`; `directionUnit` governs type `direction`; `latLongAngularUnit` governs `latLongAngle` (default decimal degrees). Both of the first two **default to radians when absent**.
 
@@ -43,11 +43,28 @@ Public XML schemas: [1.0](http://www.landxml.org/schema/LandXML-1.0/LandXML-1.0.
 
 Read packed values as text, not as a floating point number: pad the decimals with zeros to four digits, then digits 1-2 are minutes, 3-4 whole seconds, the rest decimals of seconds. `12.233` is 12 deg 23 min 30 s. A minus sign applies to the whole angle.
 
-**Zero and sense of directions: the schema text and practice disagree.** The schema documentation of `Units` says angles run counter-clockwise from east and that directions are "measured counter-clockwise from 0 degrees = north". Real files do not do this. Check with the Leica file quoted in 4.12: from S1 (N 1000, E 1000) to S2 (N 1004.603425, E 982.042372) the clockwise azimuth from north is 315.9757 gon, and the file says `azimuth="315.975684"`. New Zealand's Landonline [states](https://www.linz.govt.nz/sites/default/files/lol_landxml-cadastral-survey-data-exchange-format_v3.0_20220301.pdf) that it expects 0 at north and positive clockwise, although the same document's table for `Curve` repeats "East = 0, counter clockwise". Rule for a reader:
+**Zero and sense of directions: three conventions are in use, and the file does not say which.** The schema documentation of `Units` says angles run counter-clockwise from east and that directions are "measured counter-clockwise from 0 degrees = north". Writers do as they like. Result of comparing `dir`, `dirStart` and `dirEnd` with the coordinates in the real files of section 8 (tolerance 0.0002 rad):
 
-1. Assume every `direction` value is a clockwise azimuth from north.
-2. Test it: for each `Line` with `dir`, `Start` and `End`, or each oriented observation with a `TargetPoint` position, compute the azimuth from the coordinates. Compare with (a) clockwise from north, (b) counter-clockwise from north, (c) counter-clockwise from east, each in each unit. Take the hypothesis that fits most lines and report it.
-3. `horizAngle` in a `RawObservation` is a circle reading or an angle from the backsight, clockwise positive (4.12), never an angle from east.
+| Convention found | Written by (file) | Fit |
+|---|---|---|
+| clockwise from north | Bentley InRoads 2005 (`jan96down.xml`) | 42 of 42 lines, all curves and spirals |
+| clockwise from north | Topocad 10.2 | 2 of 2 lines |
+| clockwise from north | Forum8 UC-win/Road 6 | 10 of 10 curve ends; only one end of each spiral |
+| **counter-clockwise from east** | Autodesk Civil 3D 2005 (`simple road.xml`) | 6 of 6 lines, all curves; values above 360 occur (`dirStart="382.14158354"`) |
+| **counter-clockwise from east** | GeoMath (`export_1`, `export_2`) | 9 of 9 lines, all curves |
+| **counter-clockwise from east** | CGS plus Plateia 2007 | 2 of 2 lines, all curves and spirals |
+| **counter-clockwise from east**, in decimal degrees although the file declares no unit (default radians) | Carlson Precision 3D 2016 (`Olympus_Subdivision-2.0.xml`) | 311 of 311 lines; its curve directions follow another rule: only one of the two ends fits, counter-clockwise from north |
+| counter-clockwise from north (the schema's words) | CECS (`Gracanica.xml`) | 26 of 26 lines |
+
+In the survey part the picture is uniform: `Backsight@azimuth` is clockwise from north in Civil 3D 2008 (`Loop1.xml`: `azimuth="289.344"` = 289 deg 34 min 40 s, computed from the coordinates 289 deg 34 min 40 s) and in the Leica file quoted in 4.12 (315.9757 gon computed, `azimuth="315.975684"`). New Zealand's Landonline [states](https://www.linz.govt.nz/sites/default/files/lol_landxml-cadastral-survey-data-exchange-format_v3.0_20220301.pdf) that it expects 0 at north and positive clockwise, although the same document's table for `Curve` repeats "East = 0, counter clockwise". Rule for a reader:
+
+1. **For geometry (`dir`, `dirStart`, `dirEnd`) assume nothing.** The coordinates are the geometry; the direction is only a check. For each `Line` with `dir`, `Start` and `End`, compute the azimuth from the coordinates and compare with (a) clockwise from north, (b) counter-clockwise from north, (c) counter-clockwise from east, each in radians, degrees, gon and packed degrees. Take the hypothesis that fits most lines, and report it. Reduce to one turn first.
+2. **For survey elements (`azimuth`, `chordAzimuth`, `circleAzimuth`) assume clockwise from north**, and run the same test on every observation or backsight whose two points have coordinates.
+3. If geometry has directions but no coordinates to test them, stop and ask the user.
+4. `horizAngle` in a `RawObservation` is a circle reading or an angle from the backsight, clockwise positive (4.12), never an angle from east.
+5. Do not expect one unit per file. Civil 3D 2008 (`omed1.xml`) declares `decimal dd.mm.ss` and writes `Curve@delta`, `dirStart`, `dirEnd` in **radians**; its two `dirStart` values are also half a circle away from the travel direction. Compare `delta` with `length / radius`.
+
+The north that an azimuth refers to (grid, true, magnetic) is not recorded. A comment in the schema at `ReducedObservation` takes azimuth as true north and bearing as projection north, but there is only the one attribute.
 
 **Coordinate system.** `CoordinateSystem` is optional and its attributes are free text; `epsgCode`, `ogcWktCode`, `horizontalDatum`, `verticalDatum` matter most. There is no field for epoch or geoid model at file level (only `gsModel` in `RedVerticalObservation`). Scale and sea level factors are in `SurveyHeader` (`scaleFactor`, `seaLevelCorrectionFactor`, `combinedFactor`, `applySeaLevelCorrection`, `applyAtmosphericCorrection`). When nothing is given, treat coordinates as an unknown local system.
 
@@ -159,14 +176,14 @@ Meaning of the observation fields:
 | `@purpose` | meta | See `purposeType` in 4.10. |
 | `@status`, `@unused` | meta | `deleted` or `unused="true"`: import but do not adjust. |
 | `InstrumentDetails@edmAccuracyConstant`, `edmAccuracyppm`, `horizAnglePrecision`, `zenithAnglePrecision` | meta | A priori instrument accuracy. Units not stated in the schema. |
-| `GPSVector@dX dY dZ` | reduced | Vector from the setup `setupID_A` to `setupID_B`. Frame not stated; earth centred earth fixed is the sensible reading because of the names, but there is no attribute that says so **[unverified]**. |
+| `GPSVector@dX dY dZ` | reduced | Vector from the setup `setupID_A` to `setupID_B`. Frame not stated; earth centred earth fixed is the sensible reading because of the names, but no attribute or comment in any of the four schema versions says so, and none of the 19 sample files contains a `GPSVector`. **[unverified]**: test it by rotating the vector between two points with known coordinates. |
 | `GPSQCInfoLevel2@covarianceXX` ... `ZZ` | reduced | Covariance of the vector, upper triangle, units not stated. Try linear unit squared and check that sqrt(covarianceXX) is millimetres to centimetres. `referenceVariance` may or may not be applied. |
 | `GPSPosition@wgsLatitude wgsLongitude wgsHeight` | coordinate | Plain doubles without a unit attribute type; expect decimal degrees, and test the range. |
 | `GPSSetup@startTime`, `stopTime`, `GPSQCInfoLevel2@startTime` | meta | GPS week x 604800 + seconds of week, one number. |
 | `ReducedObservation` | reduced | Bearing and distance as shown on a plan. `azimuthType`, `distanceType` = e.g. "Measured", "Adopted", jurisdiction lists. `azimuthAdoptionFactor`: rotation applied to an adopted plan. |
 | `ReducedArcObservation` | reduced | Arc: chord azimuth, radius, arc length, sense. |
 
-`InstrumentSetup` may contain its observations directly, or `ObservationGroup` elements may stand beside it in `Survey` and point back through `setupID`. A reader must accept both. All observations to the same point in one `ObservationGroup` share an orientation and are meant to be averaged.
+**Finding the setup of an observation.** `InstrumentSetup` may contain its observations directly, or `ObservationGroup` elements may stand beside it in `Survey`. Take the first that exists: (1) `RawObservation@setupID`, (2) `ObservationGroup@setupID`, (3) the enclosing `InstrumentSetup`, (4) **`Backsight@setupID` in the same group**. The fourth is not a rare case: in all five Civil 3D survey files tested (602 observations) it is the *only* link. The same `stationName` occurs in several setups, so never link by name. All observations to the same point in one `ObservationGroup` share an orientation and are meant to be averaged.
 
 #### 4.5 Coordinate geometry
 
@@ -187,7 +204,8 @@ Meaning of the observation fields:
 
 - `Line`: straight from `Start` to `End`. `dir` and `length` are derived; if they disagree with the coordinates by more than rounding, keep both (the plan figure and the coordinate figure).
 - `Curve`: radius = distance `Start` to `Center`. `rot` is the sense on the map seen from above: `cw` or `ccw`. If `Center` is missing, use `radius`, `rot` and `delta`: with chord c from Start to End, half angle asin(c / 2R), centre right of the chord for `cw`, left for `ccw`, and on the other side when the arc is longer than a half circle. `crvType` is `arc` or `chord` definition.
-- `Spiral`: `radiusStart` and `radiusEnd`; the text `INF` is a straight. For a clothoid the change of direction is L/(2 R1) signed + L/(2 R2). `constant` is not explained in the schema. `theta` total angle, `totalX`/`totalY` end coordinates along and across the entry tangent, `tanLong`/`tanShort` tangent lengths.
+- `Spiral`: `radiusStart` and `radiusEnd`; the text `INF` is a straight. Real files also write **`0`** (SDMS) and **`5.8979433558474924E+300`** (GeoMath) for a straight: treat `INF`, `-INF`, 0 and anything above about 1e7 as infinite. For a clothoid the change of direction is L/(2 R1) + L/(2 R2). `rot` gives its sense. `PI` is the intersection of the two end tangents.
+- `Spiral` derived values, not explained in the schema, but settled by the Bentley sample (R 332, L 17.455: `constant="76.125291"`, `theta="0.026287651"`, `totalX="17.453794"`, `totalY="0.152943"`, `tanLong="11.637088"`, `tanShort="5.818716"`): `constant` is the clothoid parameter A = sqrt(R L); `theta` = L/(2R) in radians; `totalX` and `totalY` = L²/(6R) (first term) are measured along and across the tangent **at the straight end**, also when the spiral runs from curve to straight; `tanLong` is the tangent at the straight end, `tanShort` at the curve end. Forum8 writes `constant` and `theta` in the same way. Plateia writes `theta` of a counter-clockwise spiral as 2 pi - theta.
 - `Chain`: text is a list of `CgPoint` names in order: linework by reference.
 - `IrregularLine`: intermediate points, also including the two ends, as a list of 2 or 3 numbers per point. For parcels this is a natural boundary.
 
@@ -247,7 +265,7 @@ Meaning of the observation fields:
 | `DesignCrossSectSurf` | (CrossSectPnt*, Feature*) | **coordinate:** `area` crossSectSurfaceArea<br>**meta:** `name` string, `desc` string, `state` stateType, `side` sideofRoadType, `material` string, `closedArea` boolean, `typicalThickness` double, `typicalWidth` double, `volume` crossSectSurfaceVolume |
 | `CrossSectPnt` | text: PointType | **meta:** `dataFormat` dataFormatType=Offset Elevation, `alignRef` alignmentNameRef, `alignRefStation` station, `planFeatureRef` planFeatureNameRef, `planFeatureRefStation` station, `parcelRef` parcelNameRef, `parcelRefStation` station |
 
-Station of a point = `staStart` + distance along `CoordGeom`; `StaEquation` then renames stations: from internal station `staInternal` on, the displayed station is `staAhead`, counting up or down by `staIncrement`. `ParaCurve length` is centred on its PVI; the elevation at distance x from the start of the curve is `z0 + g1 x + (g2 - g1) x^2 / (2 L)`. In `UnsymParaCurve` the two halves join at the PVI. Offsets are positive to the right.
+Station of a point = `staStart` + distance along `CoordGeom` (the internal station; all `station` attributes use it); `StaEquation` then renames stations: from internal station `staInternal` on, the displayed station is `staAhead`, counting up or down by `staIncrement`; `staBack` is the displayed station just before that point. Check for increasing stations: `staInternal` = previous `staInternal` + `staBack` - previous `staAhead`. Real, Topocad: 141001.764 + 141999.076 - 141000 = 142000.840, as written. Units by the schema's text: cant values in **millimetres or inches**, gauge in metres or feet, speeds in km/h or mph, `slope` (`FullSuperelev`) in percent. A gap in a surface profile or cross section is written as two or more `PntList2D` in one element: do not join them. `ParaCurve length` is centred on its PVI; the elevation at distance x from the start of the curve is `z0 + g1 x + (g2 - g1) x^2 / (2 L)`. In `UnsymParaCurve` the two halves join at the PVI. Offsets are positive to the right.
 
 #### 4.8 Surfaces
 
@@ -278,6 +296,7 @@ Station of a point = `staStart` + distance along `CoordGeom`; `StaEquation` then
 | `SurfVolumes` | (SurfVolume+, Feature*) | **meta:** `desc` string, `name` string, `surfVolCalcMethod`! surfVolCMethodType |
 | `SurfVolume` | (Feature*) | **meta:** `surfBase`! surfaceNameRef, `surfCompare`! surfaceNameRef, `volCut`! double, `volFill`! double, `volTotal`! double, `desc` string, `name` string |
 
+- Tested on five surfaces in files of four writers (all points and faces): every id resolves; the summed horizontal area of the faces equals `area2DSurf` (9742293.95 and 2768515.77 in `subdivision.xml`); all faces but one run counter-clockwise seen from above. None of these files uses `F@i`, `F@n` or `F@b`, so those three rest on the schema text and the J-LandXML excerpt E alone.
 - `P` is text north east elevation with a numeric `id`; `F` lists 3 ids (TIN) or 4 (grid). Ids need not be consecutive or start at 1.
 - `F@i="1"`: the face is part of the triangulation but **invisible**; leave it out of contours and volumes. Skipping this attribute is the commonest surface import error.
 - `F@n`: index (from 1, counting `F` elements) of the neighbour across each edge, 0 = none. `F@b`: bit mask 1, 2, 4 for breakline on side 1, 2, 3.
@@ -397,6 +416,19 @@ Checked: the line has length 94.906 and azimuth 71.488 deg; both radii are 150.0
 
 **E, faces**, same source: `<F i="1">9120 9146 9121</F>` is an invisible triangle, `<F>9418 9124 9123</F>` a visible one.
 
+**F, observations linked through the backsight.** Real, from `Loop1.xml` (Civil 3D 2008; see section 8), units foot and `decimal dd.mm.ss`:
+
+```xml
+<InstrumentSetup id="setup5" stationName="1" instrumentHeight="5.1"><InstrumentPoint pntRef="1"></InstrumentPoint></InstrumentSetup>
+<ObservationGroup id="o5">
+<Backsight azimuth="289.344" circle="0." setupID="setup5"><BacksightPoint name="999">5535.798175241175 3493.455156978541 1000.</BacksightPoint></Backsight>
+<RawObservation targetHeight="5." horizAngle="40.2815" slopeDistance="1600." zenithAngle="92.03" directFace="true"><TargetPoint desc="STA" pntRef="2">6385.431629753646 4201.687153160014 942.865413879441</TargetPoint></RawObservation>
+<RawObservation targetHeight="5." horizAngle="220.2814" slopeDistance="1600.01" zenithAngle="267.5701" directFace="false"><TargetPoint desc="STA" pntRef="2">6385.43665873882 4201.675308380769 942.872808266737</TargetPoint></RawObservation>
+</ObservationGroup>
+```
+
+The group has no `setupID`; only the `Backsight` names the setup. Trailing zeros are dropped: `289.344` is 289 deg 34 min 40 s and `92.03` is 92 deg 03 min 00 s. Face 1: azimuth = 289-34-40 + 40-28-15 - 0 = 330-02-55, horizontal distance 1600 sin(92-03) = 1598.976, so N = 5000 + 1385.43, E = 5000 - 798.31, H = 1000 + 5.1 + 1600 cos(92-03) - 5 = 942.865: as in the file. Face 2: horizontal and zenith reading both turned by the half circle. The text of a `TargetPoint` is the position from this one pointing; the `CgPoint` named by `pntRef` is the adjusted or adopted one. They differ, so do not overwrite one with the other. Later groups of the file omit `Backsight@azimuth`: then compute it from the two points.
+
 ### 5. Lost, ambiguous, dialects
 
 | Version step | Changes in the elements covered here (computed from the schema files) |
@@ -406,8 +438,8 @@ Checked: the line has length 94.906 and azimuth 71.488 deg; both radii are 150.0
 | 1.2 to 2.0 draft | Removes no element. Adds `MaterialTable`, `SymbolTable`, `TextureImageTable`, typed pipe networks, an `m` attribute (material index), `Pond`, templates. Survey elements are unchanged: a 1.2 reader reads them. |
 
 - Not representable or not flagged: whether ppm and prism constant are applied; covariance of coordinates; geoid model and epoch; antenna height type (slant, to the phase centre).
-- Dialects: New South Wales, Victoria, New Zealand and Singapore add mandatory lists and give attributes local meaning. The [Victorian protocol](https://www.spear.land.vic.gov.au/spear/documents/eplan/Victorian_ePlan_Protocol_ver1.10.pdf) says its `CgPoint` coordinates "are used for rendering purposes only": the legal content is in the `ReducedObservation` elements. A parcel tool must prefer them there.
-- Invalid files are common (`time="9:00"`, curly quotes, swapped N and E from GIS tools). Do not validate against the schema before reading; read tolerantly and report.
+- Dialects: New South Wales, Victoria, New Zealand and Singapore add mandatory lists and give attributes local meaning. The [Victorian protocol](https://www.spear.land.vic.gov.au/spear/documents/eplan/Victorian_ePlan_Protocol_ver1.10.pdf) says its `CgPoint` coordinates "are used for rendering purposes only": the legal content is in the `ReducedObservation` elements. A parcel tool must prefer them there. The Queensland plan `IS185989_0.xml` shows why: between the same points, plan azimuth and coordinate azimuth differ by a constant 7 deg 36 min (setup 7 to 70: `azimuth="302.504"` = 302-50-40, by coordinates 310-26; 71 to 72: 359-51-20 against 7-26), while the distances agree (10.81 against 10.811). A constant rotation is a different basis of bearings, not a different direction convention.
+- Invalid files are common (`time="9:00"`, curly quotes, swapped N and E from GIS tools). Do not validate against the schema before reading; read tolerantly and report. Seen in the sample files: decimal **commas** in point text (`3394639,42776972`, Vestra); `Definition@SurfType` with a capital S (Forum8); `Curve` with three empty `Start` elements and only `radius` and `rot` (SDMS); the root attribute `version="0"` (Australian plans); `version="1.0"` in the 1.1 namespace (SDMS): take the version from the namespace.
 
 ### 6. Mapping to the neutral model
 
@@ -429,17 +461,40 @@ Checked: the line has length 94.906 and azimuth 71.488 deg; both radii are 150.0
 
 ### 7. Open readers and writers
 
-- [Total Open Station](https://raw.githubusercontent.com/totalopenstation/totalopenstation/main/README.rst) (Python; licence GPL **[unverified]**): reads and writes part of `Survey`.
+- [Total Open Station](https://raw.githubusercontent.com/totalopenstation/totalopenstation/main/README.rst) (Python; GPL-3.0 by its repository): reads and writes part of `Survey`.
 - [PerfectTIN](https://github.com/phma/perfecttin) (C++, LGPL-3.0 or later): writes surfaces.
 - No complete open reader of the survey part was found.
 
 ### 8. Public sample files
 
-The [LandXML.org sample page](http://www.landxml.org/webapps/LandXMLSamples.aspx) lists more than 60 files; no licence stated. Useful ones, listed there with sizes (files not opened): `Loop1.xml` [8 KB], `sdr.xml` [12 KB], `omed1.xml` [46 KB] (Civil 3D 2008 survey data); `IS185989_0.xml` [22 KB] and nine more Australian plans with a TIF image of each plan; `Seaburg_Survey.xml` [51 KB]; `GSG_features_surfaces_with_volumes.xml` [1159 KB]; nine 2.0 files by Carlson.
+The [LandXML.org sample page](http://www.landxml.org/webapps/LandXMLSamples.aspx) offers more than 60 files for download; it states **no licence or terms**, so use them for tests but do not redistribute them. Nineteen files were fetched on 2026-12-24 and parsed with the tables of section 4. Base address: `http://landxml.org/schema/`. Every element and attribute of every file was looked up in the 1.2 tables; the last column names what was not in them.
+
+| File (under `LandXML-1.1/samples/` unless stated) | Writer | Bytes | SHA-256 | What the test showed |
+|---|---|---|---|---|
+| `AutoCAD Civil 3D 2008 Survey/Loop1.xml` | Civil 3D 2008 | 8559 | `c18e61d35da9882533cddfb9eafceee8a0f44c5970e3c5bbadc7c6a9ba0cb9e1` | 20 observations; targets recomputed, median difference 0.003 ft (up to 0.18 ft where the setup point was adjusted later); two faces |
+| `AutoCAD Civil 3D 2008 Survey/sdr.xml` | Civil 3D 2008 | 12594 | `acb2cf92b26a4834b8b7ee8c3a585d9847e2c61d98a8046ad67fe4e84c344b38` | 32 observations, two faces; as above, up to 0.33 ft |
+| `AutoCAD Civil 3D 2008 Survey/omed1.xml` | Civil 3D 2008 | 47485 | `332cb731d48b21d5e767d2fc532cc8d6b08722e3ef334c02f42af8246c1ff71b` | 92 of 96 observations complete, all recomputed to better than 1e-11 ft; curve angles in the wrong unit (section 3) |
+| `Autodesk/Seaburg_Survey.xml` | Civil 3D 2007 | 53190 | `05b86ca51ed189104d0a1ac86dd4e35b94e0eb86b0bdb92552f411e36dcffdae` | 121 observations, all recomputed to better than 1e-11 ft; `directFace` absent |
+| `Autodesk/PortsmouthHeights_Survey.xml` | Civil 3D 2007 | 106927 | `3a5e5f768c440ed39238dd565f35f0986e90e496672f72a440e71a1b4e9c43a2` | 332 of 333 complete, median below 1e-11 ft, largest 0.21 ft |
+| `Autodesk/simple road.xml` | Civil 3D 2005 | 93537 | `d6a262651e903fdb8955752c818e739dfdd8e98b9aff48cd3fa5490fe24bf0a7` | alignments, profiles, surface; 1.0-era `DesignCrossSectSurfs`, `closedVolume`, `connectionType`, `designLocation` |
+| `Autodesk Civil 3D 2007/subdivision.xml` | Land Desktop 2005 | 504597 | `950368801d784c12d21b37a8e7af0fdb54e5f13bbfedc906a53f505c715a867d` | 83 parcels, 73 parcel curves (`length` agrees to 0.007 ft), 2 surfaces |
+| `Bentley/jan96down.xml` | InRoads 2005 | 233879 | `2f02498045f0e0294c2628860233e445bbbe95bf9271a493ae531b6d0a9c87c8` | rail alignment: 42 lines, 69 curves, 126 spirals, cant |
+| `Australia ePlan/IS185989_0.xml` | Queensland | 22625 | `989bdfb6622637d96f8f792fdc6f4e6efcaa2c5b5373642e0aa21cb46d4daa34` | parcels by `pntRef`, reduced observations; 1.1 attribute `headOfPower` |
+| `AASHTO SDMS/MntnRoad.xml` | SDMS | 7429 | `20ca3cd7a34e479b8beecdd4562608ab8eed605d87bcc55531dfdf5c9b6fd6ae` | alignment by PIs, radius 0 for a straight |
+| `TopoCAD/Alignments and length table.xml` | Topocad 10.2 | 9368 | `1999ff82c29323770333e85a058d4492d6cd811424311816dcf9c4eeb2dd6f45` | 24 station equations; `CircCurve` profile |
+| `CGSPLus/Sample_Plateia2007LandXML11.XML` | Plateia 2007 | 89494 | `61c2d97b49edfd8810fbc9a79b6a8b7d634154c4126a2b7b0923541943362ab5` | spirals with `theta`, cross sections |
+| `GeoMath/export_1.xml`, `export_2.xml` | GeoMath | 6276, 9735 | `20e6fd234de7496442f3a2f8bfd8419bf193c0ab9190098e8d504a04ed3b642a`, `35486f85a29f9fbda5fbbd2ce893cc006a79398c8f868c448774c30fed7cdb63` | unsymmetrical vertical curves; 5.9e300 for a straight |
+| `Forum8/city.xml` | UC-win/Road 6 | 109324 | `bab36f19529eeb04ac6340c4e562d2b94b23ce1ca92436378ee86082586eec54` | surface, `SurfType` misspelt |
+| `Civil Engineering CAD Solution/Gracanica.xml` | CECS | 71956 | `7836cda8490845fbd6d3f675cd0b8d4c540cdaac45db3b4c77f05534a6a6562b` | directions counter-clockwise from north |
+| `Vestra/Cross_Section_Points.xml` | Vestra | 9112 | `16d8fe7e5b54f322350ea33240737fe9c004b32947c645c99b1c68aabe68ac9d` | decimal commas |
+| `LandXML-2.0/samples/Carlson Software/Olympus_Subdivision-2.0.xml` | Precision 3D 2016 | 941997 | `7ce1f25cbf37c0b5e2db1f68b8eed71acdb15dd627f3aea1ab9101286e167e9e` | 2.0 draft: 71 parcels, surface; `m`, `MaterialTable`, `SymbolTable`, `TextureImageTable` are the only additions met |
+| [Total Open Station `sample_data/landxml.xml`](https://raw.githubusercontent.com/totalopenstation/totalopenstation/main/sample_data/landxml.xml) (GPL-3.0) | Total Open Station | 2480 | `6f2c19b7ba78ba0bd5146c568168e36bd9a3bee65d6cb685de4b63ebd939605c` | 1.2; no backsight, `azimuth="0.0"` in every observation: the target coordinates cannot be recomputed, so its orientation is unknown |
+
+Not found in any sample: `GPSVector`, `GPSPosition`, level observations, standard errors on points. No Trimble or Topcon export with raw observations was found (searched the sample page, GitHub and the web).
 
 ### 9. Sources (read 2026-12-24)
 
-The four schema files, home, specification and sample pages linked above; [Cumulative LandXML-1.2 Changes](http://www.landxml.org/schema/LandXML-1.2/Cumulative%20LandXML-1.2%20Changes.doc); LINZ 3.0, Victorian protocol, APAS paper, J-LandXML v18, Autodesk help pages, forum post and textbook chapter linked above; [miniCAD LandXML notes](https://mapsoft.com.au/version_5/help/landxml.htm) (how one importer applies `azimuth - circle`).
+The four schema files, home, specification and sample pages linked above; [Cumulative LandXML-1.2 Changes](http://www.landxml.org/schema/LandXML-1.2/Cumulative%20LandXML-1.2%20Changes.doc); [Transition curves in Road Design](http://www.landxml.org/schema/Documentation/Transition%20curves%20in%20Road%20Design.doc) (definitions of the spiral types); LINZ 3.0, Victorian protocol, APAS paper, J-LandXML v18, Autodesk help pages, forum post and textbook chapter linked above; [miniCAD LandXML notes](https://mapsoft.com.au/version_5/help/landxml.htm) (how one importer applies `azimuth - circle`).
 
 ## DXF, text and binary (survey subset)
 
