@@ -1128,7 +1128,7 @@ $\sigma=(1.752,\ 2.003,\ 4.787)$ mm. The trace, 30.0, is kept; turning back give
 $$\Sigma'_e=\mathbf K\Sigma_e\mathbf K+\operatorname{diag}(\sigma_{cA}^2+\sigma_{cB}^2,\ \sigma_{cA}^2+\sigma_{cB}^2,\ \sigma_{hA}^2+\sigma_{hB}^2)$$
 and return by $\Sigma'_d=\mathbf R_L^T\Sigma'_e\mathbf R_L$.
 
-*Order matters.* Centring is a real error, not a scale problem: estimate $k$ with the centring term already included, by repeating steps 2 and 3 until $s_0^2$ of the GNSS group lies inside the χ² limits (`03-adjustment.md` G and E.4). Scale factors apply to **sigma**; variances take the square. Programs differ in which one they ask for.
+*Order matters.* Centring is a real error, not a scale problem: estimate $k$ with the centring term already included, by repeating steps 2 and 3 until $s_0^2$ of the GNSS group lies inside the χ² limits (`03-adjustment.md` F.1 and E.4). Scale factors apply to **sigma**; variances take the square. Programs differ in which one they ask for.
 
 **The NGS procedure** [NGSC 4, 5; BB4 record \*93\*]. Two factors on **sigma**, one horizontal and one vertical, are solved for in the minimally constrained adjustment (code VVHU of ADJUST) and then held (record VS) in every later adjustment of the project. ADJUST sums the weighted squares of the residuals and the redundancy numbers of the two kinds separately:
 $$f_h^2=\frac{\sum_{E,N}v\,(\mathbf P\mathbf v)}{\sum_{E,N}r},\qquad f_v^2=\frac{\sum_{U}v\,(\mathbf P\mathbf v)}{\sum_{U}r},\qquad\mathbf R_q=\mathbf I-\mathbf A\mathbf N^{-1}\mathbf A^T\mathbf P,\ r_i=(\mathbf R_q)_{ii}$$
@@ -1236,7 +1236,7 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 $$\hat\sigma_1=\frac{w}{1.6926},\qquad \hat\sigma_{mean}=\frac{\hat\sigma_1}{\sqrt3}$$
 This is optimistic, since all three share the data of the unknown station, and from three values it is itself uncertain by half its size. Guard it with a floor from the session length [TVD]:
 $$\sigma(T)=\frac{k_c}{\sqrt T},\qquad 4\le T\le24\ \text{h}$$
-Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to those of the network first: `01-geodesy.md` D and `05-gnss.md` H.1.
+Use the larger. PPP formal sigmas are first brought to one sigma (CSRS-PPP prints 95 %: divide by 1.96), then scaled as in E.2. Bring frame and epoch to those of the network first: `01-geodesy.md` D and `05-gnss.md` H.1.
 
 **Constants.** $k_c=9.5$ mm (north), 9.9 mm (east), 36.5 mm (up), $T$ in hours, with standard deviations 2.1, 3.1 and 9.1 mm·h$^{0.5}$ [ECKL eq. 4]. They are RMS values of **one** component of a vector to one reference station, static, double-difference, ionosphere-free, final orbits, ambiguities fixed, computed with PAGES from data of 1998.
 

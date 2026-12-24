@@ -139,7 +139,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
 | GNSS Vector Exchange | [2](02-gnss.md) | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges (OPUS-S) or standard deviations (OPUS-RS), no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges (OPUS-S) or standard deviations (OPUS-RS); formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
 | CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
 | CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
 | AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |

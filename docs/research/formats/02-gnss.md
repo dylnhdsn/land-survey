@@ -1704,7 +1704,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 
    X = 1 097 642.684 m in IGS08 at 2011.3553, the mean of three baselines (…2.6807, .6834, .6876), and 0.007 is their **range** (0.0069). C record: from station 9 (OBS1) to station 5 (USN3) dX = 14 519.3625 m, sigma 0.7 mm; dY = -12 122.1152 m, 2.0 mm; dZ = -18 667.9589 m, 1.5 mm: **CORS minus user mark**, at the epoch of observation. Variance of X = 7.133·10^-7 m², sigma 0.84 mm.
 5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations (About OPUS says both). The XML calls both `UNCERTAINTY`. The covariance matrix is of the opposite kind: formal and far too small (0.8 to 1.8 mm, where the ranges are 6 to 8.5 mm); STAR*NET offers a factor for it. `REF_FRAME` may hold the epoch too: `IGS08 (EPOCH:2011.3553)`. XML numbers are padded with blanks. The sample `PLANE_COORD_SPEC` gives metres; other units go by `@UNIT`.
-6. **Mapping.** GNSS position with frame, epoch and quality of kind "range"; orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
+6. **Mapping.** GNSS position with frame, epoch and quality of kind "range" (OPUS-S) or "standard deviation" (OPUS-RS); orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
 7. **Open readers.** [opusxml](https://github.com/mrahnis/opusxml) (Python, BSD 3-clause): standard XML. NGS's [web service](https://geodesy.noaa.gov/api/opus/meta) for shared solutions uses other names in JSON (`ellHt`, `ellHtP2p`, `orthoHt`, `refFrame`, `epoch`...).
 8. **Samples, tested 2026-12-24** (from opusxml, BSD 3-clause; they hold e-mail addresses: do not copy them on):
 
@@ -2134,8 +2134,8 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | RTKLIB .pos/.stat | GNSS | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
 | GNSS Vector Exchange | GNSS | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | NGS G-file | GNSS | NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here (in 01) |
-| OPUS report | GNSS | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | GNSS | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| OPUS report | GNSS | NGS | text | public page | no | ranges (OPUS-S) or standard deviations (OPUS-RS), no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
+| OPUS extended, XML | GNSS | NGS | text, XML | schema through opusxml | no | ranges (OPUS-S) or standard deviations (OPUS-RS); formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
 | CSRS-PPP .sum | GNSS | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
 | CSRS-PPP .pos, .csv | GNSS | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
 | AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
