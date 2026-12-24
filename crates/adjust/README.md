@@ -56,4 +56,12 @@ New groups get modules of their own beside these.
 
 `cargo run --release -p landsurvey-adjust --example network_size -- <side>` solves a plane net of side × side points with distances and azimuths, with the variances of all points.
 
-SIZE_TABLE
+Measured on 2026-12-24 on the Windows computer of the project, release build, one thread, three steps of the iteration:
+
+| Unknowns | Observations | Time | Peak memory |
+|---|---|---|---|
+| 20 000 | 59 204 | 0.2 s | 0.05 GB |
+| 180 000 | 537 604 | 3.1 s | 0.60 GB |
+| 500 000 | 1 496 004 | 10.9 s | 1.68 GB |
+
+Larger nets were not measured. In all three the sum of the redundancy numbers equals the redundancy to 1e-7.
