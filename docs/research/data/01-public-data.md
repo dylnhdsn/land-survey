@@ -40,7 +40,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | proj-data | PROJ-data grids and the PROJ CDN | none | yes | yes, with a notice file that lists each grid's owner and licence |
 | ngs-geoid18 | NGS GEOID18 | none | yes | yes |
 | ngs-geoid-old | NGS GEOID12B and earlier hybrid geoids | none | yes | yes |
-| ngs-napgd2022 | NAPGD2022: GEOID2022, DEFLEC2022, GRAV2022, DEM2022 (beta) | none | yes | do not ship a beta file as if final |
+| ngs-napgd2022 | NAPGD2022: GEOID2022, DEFLEC2022, GRAV2022, DEM2022 (beta) | none | yes | yes by our inference, if it is marked as beta and not used as final |
 | ngs-deflec | NGS deflections of the vertical (DEFLEC18, DEFLEC12B) | none | yes | yes |
 | ngs-nadcon5 | NADCON 5.0 | none | yes | yes |
 | ngs-vertcon3 | VERTCON 3.0 | none | yes | yes |
@@ -50,7 +50,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | nrcan-grids | NRCan: CGG2013a, HT2, NTv2, velocity grids | original | yes, with attribution | yes, with the attribution statement of the licence |
 | itrf | ITRF2020 and earlier: solutions, parameters, post-seismic models | none | not stated | not stated |
 | igs-frame | IGS20, IGb20, IGc20, IGd20 | none | not stated | not stated |
-| egm | EGM2008 and EGM96 | none | yes | yes |
+| egm | EGM2008 and EGM96 | none | yes | yes, public domain by the project's licence list |
 | isg | ISG geoid repository | none for public models by the page | not stated, per model | not without checking the model's own terms |
 | etrs89 | ETRS89 / EUREF parameters | none | not stated | numbers yes |
 | ausgeoid | GDA2020, AUSGeoid2020 | none | yes, with attribution | yes, with attribution |
@@ -58,7 +58,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | vdatum | VDatum | none seen | yes | yes |
 | ngs-datasheets | NGS datasheets and mark services | none | yes | yes |
 | cors-coord | NOAA CORS Network: coordinates and velocities | none | yes | yes, with attribution to NOAA |
-| cors-rinex | NOAA CORS Network: observation data | none | yes | yes, with attribution |
+| cors-rinex | NOAA CORS Network: observation data | none | yes | yes, with attribution to NOAA, no hint of endorsement, changed data not called original |
 | cors-logs | NOAA CORS Network: station logs and equipment list | none | yes | yes, without the contact persons |
 | opus-share | OPUS shared solutions, GPS on bench marks, MYCS | none to read | yes | yes |
 | ngs-cbl | NGS calibration base lines | none | yes | yes |
@@ -71,7 +71,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | igs-orbits | IGS combined orbits and clocks (GPS) | none on the mirrors | not stated | fetch at the user's computer |
 | ac-orbits | Orbits and clocks of single analysis centres, multi-GNSS | none | not stated | fetch at the user's computer |
 | realtime | Real-time orbit and clock streams (IGS RTS, HAS) | account needed | not stated | not applicable |
-| brdc | Broadcast ephemerides, merged daily | none | not stated | NOAA copy yes |
+| brdc | Broadcast ephemerides, merged daily | none | NOAA copy | NOAA copy |
 | antex | Antenna calibrations | none | not stated | NGS file yes |
 | sat-meta | IGS satellite metadata | none | not stated | fetch at the user's computer |
 | biases | Code and phase biases (DCB, OSB) | none | not stated | fetch at the user's computer |
@@ -82,7 +82,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | leap | Leap seconds (IERS Bulletin C) | none | not stated | yes as facts |
 | jpl-de | Planetary ephemerides (JPL DE440) | none | not stated | not stated |
 | spaceweather | Solar flux and geomagnetic activity | none | yes | yes |
-| constellation | Constellation status, NANU, almanacs | none | US part | fetch live |
+| constellation | Constellation status, NANU, almanacs | none | US files | US almanac |
 | wmm | World Magnetic Model 2025 | none | yes | yes, with the notice |
 | igrf | IGRF-14 | none | yes for the code | yes by inference |
 | gufm1 | Historic field model gufm1 | none seen | not stated | no, not before the author agrees |
@@ -214,8 +214,8 @@ Record `ngs-napgd2022`, checked 2026-12-24.
 - **Issuer:** NGS
 - **Original or mirror:** original, beta
 - **Address:** `https://beta.ngs.noaa.gov/NAPGD2022/data/<product>/<FILE>.beta_v0a.<ext>`
-- **File names:** product = geoid2022, deflec2022, grav2022, dem2022. FILE = <S or D><NAME>.<region>.<quantity>; region NA, AS, GC, GL; quantity N, Nsigma, Ndot, eta, xi. ext = b, bin or ggxf.
-- **Example:** `https://beta.ngs.noaa.gov/NAPGD2022/data/geoid2022/DGEOID2022.GL.Ndot.beta_v0a.b` : 200, 4 161 664 bytes, 2026-05-11
+- **File names:** product = geoid2022, deflec2022, grav2022, dem2022. FILE = SGEOID2022 (static part) or DGEOID2022 (change per year), SDEFLEC2022 and so on, then region, then quantity. Region: NA = North America, AS = American Samoa, GC = Guam and Mariana Islands, GL = global. Quantity: N geoid height, Nsigma its error, Ndot rate, eta and xi deflections. ext = b or bin. Whole products in one file: <PRODUCT>.beta_v0a.ggxf, for example GEOID2022.beta_v0a.ggxf.
+- **Example:** `https://beta.ngs.noaa.gov/NAPGD2022/data/geoid2022/SGEOID2022.NA.N.beta_v0a.b` : geoid of North America: 200, 233 388 064 bytes, 2026-05-11
 - **How to get it:** plain HTTPS, byte ranges work one at a time
 - **Login:** none
 - **Mirrors:** none found
@@ -226,7 +226,7 @@ Record `ngs-napgd2022`, checked 2026-12-24.
 - **Terms:** No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." PROJ-data labels the NOAA grids "Public Domain". The beta site calls its content preliminary and without authoritative data (formats 05).
 - **Terms at:** `https://beta.ngs.noaa.gov/` ; `https://github.com/noaa-ngs/htdp`
 - **Use for profit:** yes (our inference from US government authorship; no sentence on the data page itself); not for authoritative work
-- **May ship:** do not ship a beta file as if final; otherwise as GEOID18
+- **May ship:** yes by our inference, if it is marked as beta and not used as final; better wait for the final files
 - **Right file?:** Version is in the file name (beta_v0a). Test values: math 01 E.5.
 - **Changes:** Name of the deformation model changed from IFVM2022 to IFDM2022.
 - **Frame, epoch, units:** ITRF2020, GRS 80, tide-free, static epoch 2020.00; metres and metres per year.
@@ -299,7 +299,7 @@ Record `ngs-vertcon3`, checked 2026-12-24.
 - **Original or mirror:** original
 - **Address:** `https://geodesy.noaa.gov/pub/vertcon3/20190601release/Builds/<old>.<new>.<region>/vertcon_3.0_20190601.<old>.<new>.<region>.oht.<trn|err>.b`
 - **File names:** Pairs: ngvd29.navd88 (conus, alaska), lt.asvd02.as, lt.nmvd03.cnmi, lt.prvd02.pr, lt.vivd09.vi, guvd63.guvd04.guam.
-- **Example:** `https://geodesy.noaa.gov/pub/vertcon3/20190601release/Builds/ngvd29.navd88.conus/vertcon_3.0_20190601.ngvd29.navd88.conus.oht.trn.b` : listed in the directory; first bytes and one node read by unit F2c
+- **Example:** `https://geodesy.noaa.gov/pub/vertcon3/20190601release/Builds/ngvd29.navd88.conus/vertcon_3.0_20190601.ngvd29.navd88.conus.oht.trn.b` : 200, 2 465 424 bytes, 2019-06-06
 - **How to get it:** plain HTTPS
 - **Login:** none
 - **Mirrors:** PROJ CDN holds older VERTCON grids; whether version 3 is there was not established
@@ -411,7 +411,7 @@ Record `nrcan-grids`, checked 2026-12-24.
 - **Original or mirror:** original (login) and mirror
 - **Address:** `https://cdn.proj.org/ca_nrc_<name>.tif`
 - **File names:** name = CGG2013an83 (from NAD83(CSRS)), CGG2013ai08 (from ITRF2008), HT2_2010v70, HT2_1997, HT2_2002v70, ntv2_0, NAD83v6VG, NAD83v70VG, ON27CSv1 and other provincial files.
-- **Example:** `https://cdn.proj.org/ca_nrc_README.txt` : 200; the grids are on the index with 10.5 MB (CGG2013an83), 2.7 MB (HT2_2010v70), 7.4 MB (ntv2_0), 1.1 MB (NAD83v70VG)
+- **Example:** `https://cdn.proj.org/ca_nrc_CGG2013an83.tif` : 200, 11 031 336 bytes; on the index also 2.7 MB (HT2_2010v70), 7.4 MB (ntv2_0), 1.1 MB (NAD83v70VG)
 - **How to get it:** HTTPS from the mirror
 - **Login:** original: yes. `https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/data-donnees/geoid.php` shows "Sign in to access this page"; mirror: none
 - **Mirrors:** `https://cdn.proj.org/` (converted to GeoTIFF; original .byn and .gsb are not there)
@@ -495,7 +495,7 @@ Record `egm`, checked 2026-12-24.
 - **Original or mirror:** original unreachable; mirror used
 - **Address:** `https://cdn.proj.org/us_nga_<name>.tif`
 - **File names:** name = egm08_25 (EGM2008, 2.5 arc-minutes), egm96_15 (EGM96, 15 arc-minutes).
-- **Example:** `https://cdn.proj.org/us_nga_README.txt` : 200; index gives 76.9 MB and 2.6 MB
+- **Example:** `https://cdn.proj.org/us_nga_egm96_15.tif` : 200, 2 710 815 bytes; EGM2008 is on the index with 76.9 MB
 - **How to get it:** HTTPS from the mirror
 - **Login:** none; the original `https://earth-info.nga.mil/` failed in the TLS handshake (curl error 35) on the check date
 - **Mirrors:** `https://cdn.proj.org/` ; coefficients: `https://icgem.gfz.de/tom_longtime` ; interpolated tables: `https://geographiclib.sourceforge.io/C++/doc/geoid.html`
@@ -506,10 +506,10 @@ Record `egm`, checked 2026-12-24.
 - **Terms:** The PROJ-data README for this agency says "License: Public Domain".
 - **Terms at:** `https://cdn.proj.org/us_nga_README.txt`
 - **Use for profit:** yes
-- **May ship:** yes
+- **May ship:** yes, public domain by the project's licence list; name the source in the notice file
 - **Right file?:** Test values in math 01 E.5.
 - **Changes:** NGA moved its address several times.
-- **Frame, epoch, units:** WGS 84 ellipsoid, metres, tide-free, includes the -0.41 m zero-degree term
+- **Frame, epoch, units:** WGS 84 ellipsoid, metres, tide-free, EGM2008 grid includes the -0.41 m zero-degree term (math 01 E.5; for EGM96 not checked)
 - **Traps:** Not for NAVD 88 work. The 1-minute grid is not on the CDN.
 - **Opened, and not opened:** Mirror README and index; ICGEM and GeographicLib headers only.
 
@@ -720,7 +720,7 @@ Record `cors-rinex`, checked 2026-12-24.
 - **Issuer:** NGS and station owners
 - **Original or mirror:** original, public bucket
 - **Address:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/<ssss>/<ssss><DDD>0.<YY><d|o>.gz`
-- **File names:** DDD = day of year with 3 digits, YY = year. d = Hatanaka, o = plain. Hourly: letter a to x instead of the 0. S = quality summary.
+- **File names:** ssss = 4-character station in lower case. DDD = day of year with 3 digits, YY = year. d = Hatanaka, o = plain. Hourly: letter a to x instead of the 0. S = quality summary.
 - **Example:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/1lsu/1lsu3000.26d.gz` : 200, 1 290 340 bytes, 2026-10-28
 - **How to get it:** plain HTTPS, S3 without credentials
 - **Login:** none
@@ -732,7 +732,7 @@ Record `cors-rinex`, checked 2026-12-24.
 - **Terms:** "NOAA data disseminated through NODD are open to the public and can be used as desired." ... "NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data."
 - **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
 - **Use for profit:** yes
-- **May ship:** yes, with attribution
+- **May ship:** yes, with attribution to NOAA, no hint of endorsement, changed data not called original
 - **Right file?:** ETag; list per day: `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/2026.300.files.list`
 - **Changes:** Since 2026-11-01 only the bucket. High-rate originals: NCEI CLASS, 30 days late.
 - **Frame, epoch, units:** GPS time; approximate header position
@@ -1002,14 +1002,14 @@ Record `igs-orbits`, checked 2026-12-24.
 - **Issuer:** IGS Analysis Center Coordinator (NASA GSFC since 2026)
 - **Original or mirror:** original at CDDIS (login); full mirrors without
 - **Address:** `ftp://igs.gnsswhu.cn/pub/gps/products/<WWWW>/IGS0OPS<FIN|RAP|ULT>_<YYYYDDDHHMM>_<01D|02D>_<15M|05M|30S>_<ORB.SP3|CLK.CLK>.gz` ; orbits only: `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/IGS0OPS<FIN|RAP|ULT>_<YYYYDDDHHMM>_<01D|02D>_15M_ORB.SP3.gz`
-- **File names:** WWWW = GPS week = whole weeks since 1980-01-06. HHMM = 0000 for FIN and RAP, 0000, 0600, 1200, 1800 for ULT (02D: 24 h observed, 24 h predicted). Clocks 05M all, 30S final satellites. Before week 2238: igsWWWWD.sp3.Z, igrWWWWD, iguWWWWD_HH (D = day of week, 0 = Sunday).
+- **File names:** WWWW = GPS week = whole weeks since 1980-01-06. HHMM = 0000 for FIN and RAP, 0000, 0600, 1200, 1800 for ULT (02D: 24 h observed, 24 h predicted). Orbits are always 15M. Clocks 05M all, 30S final satellites. Before week 2238: igsWWWWD.sp3.Z, igrWWWWD, iguWWWWD_HH (D = day of week, 0 = Sunday).
 - **Example:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/IGS0OPSFIN_20263000000_01D_15M_ORB.SP3.gz` : in the listing: 97 375 bytes, stored 2026-12-02
-- **How to get it:** HTTPS (NOAA bucket, BKG), anonymous FTP (WHU, ESA GSSC, IGN)
+- **How to get it:** HTTPS: NOAA bucket (orbits, all three kinds), BKG (rapid and ultra-rapid only at present). Anonymous FTP: WHU and ESA GSSC (all). The IGN folder of week 2440 showed no combined final.
 - **Login:** none on the mirrors; `https://cddis.nasa.gov/archive/gnss/products/2447/` needs NASA Earthdata and did not answer us
 - **Mirrors:** see the table of mirrors
 - **Format:** SP3-c, RINEX clock, gzip
 - **Size:** orbit 0.1 MB per day (36 MB a year); clocks 1.6 MB (5 min), 3.3 MB (30 s)
-- **Renewal and delay:** IGS table: ultra-rapid at 03, 09, 15, 21 UTC (predicted half ~5 cm orbit, ~3 ns clock; observed half ~3 cm, ~150 ps, 3-9 h late); rapid at 17 UTC daily (~2.5 cm, ~75 ps, 17-41 h late); final every Friday (~2.5 cm, ~75 ps, 12-19 days late).
+- **Renewal and delay:** IGS table: ultra-rapid at 03, 09, 15, 21 UTC (predicted half ~5 cm orbit, ~3 ns clock; observed half ~3 cm, ~150 ps, 3-9 h late); rapid at 17 UTC daily (~2.5 cm, ~75 ps, 17-41 h late); final every Friday (~2.5 cm, ~75 ps, 12-19 days late). These are the times of the IGS; mirrors add to them: the final of 2026-12-01 was at WHU on 18 December and on the NOAA bucket on 24 December.
 - **Old files:** for ever; ultra-rapid too on the mirrors seen
 - **Terms:** "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors". No sentence on commercial use or redistribution was found.
 - **Terms at:** `https://igs.org/documents-posters/`
@@ -1018,7 +1018,7 @@ Record `igs-orbits`, checked 2026-12-24.
 - **Right file?:** Same size on two mirrors: week 2440 day 284 final orbit 97 459 bytes at WHU and at ESA. gzip carries a CRC.
 - **Changes:** Long names since week 2238 (2022-11-27). Frame of orbits changes: record igs-frame. GLONASS combined products ended with week 2418. The coordinator moved from GA/MIT to NASA in 2026.
 - **Frame, epoch, units:** km and microseconds, GPS time, satellite centre of mass; frame named in the header (IGc20 in October 2026)
-- **Traps:** **BKG has had no final products since about week 2432** (week 2431 complete; 2434, 2438, 2440 and 2447 none), while WHU had week 2447 on 2026-12-18. On the NOAA bucket the final of day 300 appeared 2026-12-02, five weeks after the day. Never wait on one mirror. Delays happen (IGSMAIL-8775).
+- **Traps:** **BKG has had no final products since about week 2432** (week 2431 complete; 2434, 2438, 2440 and 2447 none), while WHU had week 2447 on 2026-12-18. On the NOAA bucket the final of day 300 appeared 2026-12-02, five weeks after the day; that of day 335 on 2026-12-24, 23 days after. Never wait on one mirror. Delays happen (IGSMAIL-8775).
 - **Opened, and not opened:** Listings of BKG, WHU, ESA, NOAA; the contents of the mirrors were compared by name and size only.
 
 ## Orbits and clocks of single analysis centres, multi-GNSS
@@ -1086,7 +1086,7 @@ Record `brdc`, checked 2026-12-24.
 - **Issuer:** BKG (BRDC00WRD), DLR (BRDM00DLR, BRD400DLR), IGS (BRDC00IGS); NGS for GPS and GLONASS
 - **Original or mirror:** original (merged) products
 - **Address:** `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/<YYYY>/<DDD>/<NAME>_<R|S>_<YYYYDDD>0000_01D_MN.rnx.gz` ; `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/brdc<DDD>0.<YY><n|g>.gz`
-- **File names:** NAME = BRDC00WRD, BRDC00IGS or BRDM00DLR (RINEX 3) or BRD400DLR (RINEX 4). n = GPS, g = GLONASS (RINEX 2).
+- **File names:** NAME = BRDC00WRD, BRDC00IGS or BRDM00DLR (RINEX 3) or BRD400DLR (RINEX 4). R in the name = made from receiver files, S = from real-time streams. n = GPS, g = GLONASS (RINEX 2).
 - **Example:** `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/BRDC00WRD_S_20263000000_01D_MN.rnx.gz` : 200, 1 321 316 bytes; NOAA brdc3000.26n.gz 200, 71 635 bytes
 - **How to get it:** plain HTTPS
 - **Login:** none
@@ -1097,8 +1097,8 @@ Record `brdc`, checked 2026-12-24.
 - **Old files:** for ever; NOAA's GPS file of day 300 was rewritten four days later
 - **Terms:** No licence line in the files or the BKG listing. "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors". No sentence on commercial use or redistribution was found. NOAA copy: NOAA's sentence.
 - **Terms at:** `https://igs.org/documents-posters/` ; `https://registry.opendata.aws/noaa-ncn/`
-- **Use for profit:** not stated; citation required; NOAA copy: yes
-- **May ship:** NOAA copy yes; others as igs-orbits
+- **Use for profit:** NOAA copy: yes; the others: not stated, citation required
+- **May ship:** NOAA copy: yes, with attribution to NOAA, no hint of endorsement, changed data not called original; the others: fetch at the user's computer; do not bundle until IGS has confirmed (citation is required in any case)
 - **Right file?:** Check record counts and orbit size (formats 02).
 - **Changes:** BKG closed FTP in October 2026.
 - **Frame, epoch, units:** WGS 84(G2296) for GPS; own frames of the others; antenna phase centre
@@ -1393,8 +1393,8 @@ Record `constellation`, checked 2026-12-24.
 - **Needed for:** math 05 H.4; formats 02 YUMA, SEM
 - **Issuer:** US Coast Guard NAVCEN; EUSPA; Roscosmos IAC; Cabinet Office Japan
 - **Original or mirror:** original
-- **Address:** `https://www.navcen.uscg.gov/sites/default/files/gps/almanac/current_yuma.alm` ; `https://www.navcen.uscg.gov/gps-constellation` ; `https://www.gsc-europa.eu/system-service-status/constellation-information` ; `https://glonass-iac.ru/en/sostavOG/` ; `https://qzss.go.jp/en/`
-- **File names:** current file fixed name; NANU by year: `https://celestrak.org/GPS/NANU/2026/`
+- **Address:** `https://www.navcen.uscg.gov/sites/default/files/gps/almanac/current_yuma.alm` ; past almanacs `https://celestrak.org/GPS/almanac/Yuma/2026/` ; `https://www.navcen.uscg.gov/gps-constellation` ; `https://www.gsc-europa.eu/system-service-status/constellation-information` ; `https://glonass-iac.ru/en/sostavOG/` ; `https://qzss.go.jp/en/`
+- **File names:** The Coast Guard file is always the newest. Past days: the year page at CelesTrak links files named almanac.yuma.week<WWWW>.<SSSSSS>.txt (WWWW = GPS week modulo 1024, SSSSSS = time of applicability in seconds of the week); 2026-12-01 is in week 0399 (2447 - 2048), take the name from the page. Notices: `https://celestrak.org/GPS/NANU/2026/` , files nanu.<YYYYNNN>.txt with a running number NNN.
 - **Example:** `https://www.navcen.uscg.gov/sites/default/files/gps/almanac/current_yuma.alm` : 200, 19 008 bytes, 2026-12-24
 - **How to get it:** HTTPS
 - **Login:** none
@@ -1402,11 +1402,11 @@ Record `constellation`, checked 2026-12-24.
 - **Format:** YUMA text, HTML
 - **Size:** 19 KB
 - **Renewal and delay:** almanac daily; NANU on event
-- **Old files:** archives at both
+- **Old files:** CelesTrak has a page per year for almanacs and NANU; the Coast Guard page links its own archive (not opened)
 - **Terms:** none read
 - **Terms at:** `https://www.navcen.uscg.gov/gps-nanus-almanacs-opsadvisories-sof`
-- **Use for profit:** US part: yes (our inference from US government authorship; no sentence on the data page itself); others not stated
-- **May ship:** fetch live; no need to ship
+- **Use for profit:** US files: yes (our inference from US government authorship; no sentence on the data page itself); European, Russian and Japanese pages: not stated
+- **May ship:** US almanac: yes by our inference, but it is out of date in days, so fetch it live; other pages: not stated, do not ship
 - **Right file?:** none
 - **Changes:** Coast Guard pages answered 403 to an earlier unit, 200 to header requests in this one
 - **Frame, epoch, units:** almanac units: formats 02
@@ -1625,9 +1625,9 @@ Record `weather`, checked 2026-12-24.
 | IGRF-14 | igrf | 0.04 MB | until 2030 | five-year generations |
 | Leap seconds | leap | 1.4 KB | until the expiry line in the file (now 2027-06-28) | IERS |
 | CORS coordinate lists | cors-coord | 0.6 MB | one day when a job starts; fix the copy to the job | lists carry the date of the day; NGS revises stations as needed |
-| CORS observations | cors-rinex | 1.3 MB per station and day | does not age; fetch within 30 days for more than 30 s sampling | NGS decimation after 30 days |
-| Orbits | igs-orbits | 0.1 MB per day | ultra-rapid observed half: 3-9 h; rapid after 17-41 h; final after 12-19 days. Predicted half: only while no other exists, one day ahead | IGS product table |
-| Broadcast file | brdc | 0.07 to 1.3 MB per day | same day only | elements are valid for hours (math 05 B.1) |
+| CORS observations | cors-rinex | 1.3 MB per station and day | does not age; fetch within 30 days when an interval shorter than 30 s is needed (1, 5, 15 s); take the `d` file, the `o` file is gone after 6 months | NGS decimation after 30 days |
+| Orbits | igs-orbits | 0.1 MB per day | ultra-rapid observed half: 3-9 h; rapid after 17-41 h; final after 12-19 days, on the NOAA bucket after 3 to 5 weeks in two cases seen. Predicted half: only while no other exists, one day ahead | IGS product table. IGS terms open: fetch, do not bundle |
+| Broadcast file | brdc | 0.07 MB (GPS) to 1.8 MB (all systems) per day | use only the file of the survey day, fetched after that day has ended | elements are valid for hours (math 05 B.1); the file of a running day is incomplete |
 | Antenna file | antex | 7.4 MB packed | must be the release named in the orbit file, or newer without a changed satellite | SP3 `PCV:` comment (formats 02) |
 
 Without observations this is about 150 MB; with the NAD 27 step only, about 65 MB. A static baseline of one day with three CORS adds about 5 MB.
@@ -1640,7 +1640,7 @@ How wrong an old orbit is: the error in a baseline is about (orbit error / 20 00
 | IGS orbits, clocks | CDDIS `https://cddis.nasa.gov/archive/gnss/products/2447/` (did not answer us) | `ftp://igs.gnsswhu.cn/pub/gps/products/2447/` ; `ftp://gssc.esa.int/gnss/products/2447/` ; `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/` (orbits only) ; `https://igs.bkg.bund.de/root_ftp/IGS/products/2440/` (no finals from about week 2432 on) ; `ftp://igs.ign.fr/pub/igs/products/2440/` | names and sizes equal at WHU and ESA for week 2440; CDDIS could not be compared. ESA had no final yet for week 2447 when WHU had it. The IGN folder of week 2440 showed no IGS0OPSFIN file |
 | Same, older or partial | | `ftp://garner.ucsd.edu/pub/products/2447/` (SOPAC: centre products and own orbits; no IGS final seen) ; `ftp://nfs.kasi.re.kr/gps/products/2447/` (KASI) | not compared |
 | Daily RINEX of IGS stations | CDDIS | `https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/` ; WHU | not compared |
-| Broadcast, merged | CDDIS | `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/` ; NOAA bucket | different merges by different makers |
+| Broadcast, merged | CDDIS also has copies; the makers' own files at BKG are open | `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/` ; NOAA bucket ; WHU | different merges by different makers |
 | Ionosphere | CDDIS | `ftp://igs.gnsswhu.cn/pub/gps/products/ionex/2026/335/` ; CODE bucket | CODE file has the same size on both |
 | Biases | CDDIS | `ftp://igs.gnsswhu.cn/pub/gps/products/mgex/dcb/2026/` ; CODE bucket | not compared |
 | Station SINEX | CDDIS | WHU ; `ftp://igs-rf.ign.fr/pub/` | not compared |
@@ -1739,5 +1739,7 @@ Data kept under `research-samples/` (ignored by git), all under 1 MB each except
 | PROJ README | 5 326 | `https://cdn.proj.org/README.DATA` |
 | ITRF README | 4 084 | `https://itrf.ign.fr/pub/README` |
 | Euler poles 2022 | 181 | `https://beta.ngs.noaa.gov/NATRF2022/epp2022-beta-values.csv` |
+
+**Fresh reader.** A reader with this text only took five records drawn at random (igs-orbits, ngs-napgd2022, brdc, egm, constellation), and cors-rinex for station ab02, for 2026-12-01. First pass: login was clear for all six; the address was clear for four, a guess for ngs-napgd2022 and missing for constellation (past almanac); the right to ship was unclear for constellation, brdc and ngs-napgd2022. Several statements in the tables contradicted the entries. These places were corrected; the corrected text was not given to a second reader. Afterwards the orbit, the GPS broadcast file and the ab02 file of that day answered 200 at the addresses the reader had built.
 
 **Refusals and breaches, for the record.** Refused (403): VDatum's download page, the National Map search API, the ICSM site, MaCORS. These addresses are closed for our lanes. The VDatum page was requested a second time, by a script that had both requests in one chain; the rule allows one. The CACS server was visited (two listings, two headers, one FTP listing) before its robots.txt was read, which forbids it. The page of the IGS is over 1 MB and was cut or read whole as a web page, not as data.
