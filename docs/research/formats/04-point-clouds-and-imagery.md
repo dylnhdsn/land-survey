@@ -1020,7 +1020,7 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 
 ## JPEG and TIFF metadata from drones (EXIF and XMP)
 
-**Verdict:** specified here for the DJI XMP fields and how to reach them; partly specified for senseFly, Parrot and Autel
+**Verdict:** specified here and tested for the DJI XMP fields and how to reach them; partly specified for senseFly, Parrot and Autel
 
 ### 1. Name, maker, versions
 
@@ -1047,9 +1047,9 @@ Class **coordinate** unless said otherwise. Descriptions from the P1 manual; typ
 | RelativeAltitude | reduced | m above the take-off point |
 | AltitudeType | meta | kind of altitude; seen values unknown |
 | GpsStatus | meta | |
-| GimbalRollDegree, GimbalPitchDegree, GimbalYawDegree | raw | camera attitude, degrees; pitch -90 = straight down; yaw from north, clockwise **[conventions unverified]** |
+| GimbalRollDegree, GimbalPitchDegree, GimbalYawDegree | raw | camera attitude, degrees; pitch -90 = straight down; yaw from north, clockwise (checked: see section 8) |
 | FlightRollDegree, FlightPitchDegree, FlightYawDegree | raw | aircraft attitude, degrees |
-| FlightXSpeed, FlightYSpeed, FlightZSpeed | raw | m/s; Y is east and Z vertical per manual, so X is north |
+| FlightXSpeed, FlightYSpeed, FlightZSpeed | raw | m/s; Y is east and Z vertical per manual, so X is north (checked: a flight with yaw +92.80 has X -0.30, Y +7.00) |
 | CamReverse, GimbalReverse | meta | camera upside down |
 | RtkFlag | meta | 0 no position; 16 single point; 34 float; 50 fixed. [Sitemark](https://support.sitemark.com/en/articles/9610492-how-to-read-dji-rtk-ntrip-metadata) gives 34 to 49 as float |
 | RtkStdLon, RtkStdLat, RtkStdHgt | meta (quality) | standard deviations; metres, as in the MRK file |
@@ -1057,14 +1057,19 @@ Class **coordinate** unless said otherwise. Descriptions from the P1 manual; typ
 | SurveyingMode | meta | 1 suitable for mapping, 0 not |
 | DewarpFlag | meta | 1 = the image is already undistorted: **do not** apply DewarpData again |
 | DewarpData | reduced | `date;fx,fy,cx,cy,k1,k2,p1,p2,k3`; pixels; cx, cy counted from the **image centre** |
-| CalibratedFocalLength, CalibratedOpticalCenterX, ...Y | reduced | pixels; nominal, not per camera **[unverified]** |
+| CalibratedFocalLength, CalibratedOpticalCenterX, ...Y | reduced | pixels; nominal, not per camera: in both cameras tested the centre is exactly half the image size (800, 650; 2736, 1824), unlike DewarpData |
+| DewarpHMatrix, RelativeOpticalCenterX, ...Y | reduced | multispectral cameras: 3 x 3 matrix, nine numbers row by row, and a pixel shift between the bands |
+| BandName, BandFreq, SensorIndex, Irradiance, SensorGain, ExposureTime, VignettingData | raw / reduced | multispectral TIFF only |
+| CaptureUUID, DroneID, RtkSrcType, SelfData | meta | `CaptureUUID` is the same in all bands of one shot |
 | UTCAtExposure | raw | UTC of exposure |
 | ShutterType, ShutterCount, CameraSerialNumber, LensSerialNumber, DroneModel, DroneSerialNumber | meta | |
 | NTRIP host, port, mount point | meta | on Mavic 3 Enterprise; exact tag spelling **unknown** |
 
 DewarpData to an OpenCV camera: focal lengths fx, fy; principal point = (width/2 + cx, height/2 + cy); distortion in OpenCV order (k1, k2, p1, p2, k3).
 
-Real excerpt (DJI FAQ, truncated there): `drone-dji: DewarpData = "2023-03-13;3663.4800000000..."`: calibration date, then fx = 3663.48 pixels.
+**Real** (`DJI_0010.JPG`, Phantom 4 Multispectral): `drone-dji:AbsoluteAltitude="+717.48" drone-dji:RelativeAltitude="+120.60" drone-dji:GpsLatitude="42.65230866" drone-dji:GpsLongitude="23.53407314" drone-dji:GimbalYawDegree="+13.90" drone-dji:GimbalPitchDegree="-90.00" drone-dji:RtkFlag="16" drone-dji:RtkStdLon="0.98881" drone-dji:RtkStdLat="1.32879" drone-dji:RtkStdHgt="2.44044" drone-dji:DewarpData="2023-07-05;1956.7399902,1938.9699707,-27.1740112,-24.1829834,-0.3740220,0.1189400,0.0033845,0.0033845,0.0656977" drone-dji:DewarpFlag="0"`.
+Reading: camera straight down, looking up the image to 13.9° east of north; single-point position (16), sigma 1.33 m north, 0.99 m east, 2.44 m up; calibrated 2023-07-05, fx 1956.74, fy 1938.97, principal point 27.2 px left and 24.2 px above the image centre; not yet undistorted.
+**Real**, fixed (`100_0005_0018.tif`, Phantom 4 RTK): `drone-dji:GpsLatitude="24.68027804" drone-dji:GpsLongtitude="120.95170160"` (the misspelt name), `RtkFlag="50"`, `RtkStdLon="0.00970"`, `RtkStdLat="0.00935"`, `RtkStdHgt="0.02382"`, `DewarpData=" 2018-09-07;3657.02...`: note the **blank before the date**.
 
 Other makers:
 
@@ -1092,6 +1097,10 @@ Image; GNSS position with covariance (diagonal, from RtkStd fields; keep RtkFlag
 
 ### 8. Samples
 
+**Tested** 2026-12-24 (size, start of SHA-256): from the su-fmi set, folder `16.07.2024/aerial`, `DJI_0010.JPG` (953 874, `d7b6d8a9d4f7`) and the last 77 249 bytes of `DJI_0011.TIF` (the TIFF directory and the XMP stand at the **end** of that 4.2 MB file: do not search only its start); from orthority `100_0005_0018.tif` (347 509, `5df94a5736e4`).
+XMP position and sigmas equal the MRK line of photo 10. EXIF: 42° 39' 8.3111", 23° 32' 2.6633", altitude 717.484 with reference 0: EXIF calls that "above sea level", but it is the **ellipsoidal** height. EXIF carries no map datum here.
+Yaw: from photo 15 to the next shot the drone moved 19.6 m on a bearing of 12.2°; its yaw was 13.7°.
+
 - [su-fmi sunflower dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024): DJI Phantom 4 Multispectral images with MRK files, CC-BY-4.0.
 - [orthority tests/data](https://github.com/leftfield-geospatial/orthority/tree/main/tests/data): test images (page loads; single files not checked).
 
@@ -1103,7 +1112,7 @@ Linked above, read 2026-12-24.
 
 ## DJI MRK, PPK and flight log files
 
-**Verdict:** specified here (`.MRK`); partly specified (the files beside it); closed (flight logs from version 13 without a DJI key)
+**Verdict:** specified here and tested (`.MRK`, `PPKRAW.bin` as RTCM); partly specified (the other files beside it); closed (flight logs from version 13 without a DJI key)
 
 ### 1. Name, maker
 
@@ -1123,7 +1132,7 @@ ASCII, one line per photo, no header. **11 tab-separated fields** ([ph4rtk_ppk](
 | Token | Example | Class | Meaning |
 |---|---|---|---|
 | 1 | `10` | meta | photo number in the folder |
-| 2 | `208621.329853` | raw | exposure time, GPS seconds of week. The FAQ adds "UTC time"; the manual says GPS TOW. Treat as GPS time and check against the image's UTC (18 s apart **[unverified]**) |
+| 2 | `208621.329853` | raw | exposure time, GPS seconds of week. The FAQ adds "UTC time"; the manual says GPS TOW. **It is GPS time**: photo 10 gives 09:57:01.33, the image's own clock 12:56:42 at UTC+3, 09:56:42 UTC; the difference is the 18 leap seconds and about 1 s of camera clock |
 | 3 | `[2323]` | raw | GPS week |
 | 4 | `39,N` | reduced | offset antenna phase centre to camera, north, **mm** |
 | 5 | `12,E` | reduced | the same, east, mm |
@@ -1136,6 +1145,8 @@ ASCII, one line per photo, no header. **11 tab-separated fields** ([ph4rtk_ppk](
 
 Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024/blob/main/16.07.2024/aerial/100_Timestamp.MRK), CC-BY-4.0. It was flown without RTK (flag 16, sigmas over 1 m).
 
+**Real line** (white space shown as it is, tabs between the 11 fields): `10⇥208621.329853⇥[2323]⇥    39,N⇥    12,E⇥   159,V⇥42.65230866,Lat⇥23.53407314,Lon⇥717.485,Ellh⇥1.328788, 0.988809, 2.440440⇥16,Q`. All 216 lines of the file have 11 tab fields and 13 tokens. With the multispectral camera each band has its own line, milliseconds apart and **not always in order of time** (photo 14 is later than 15).
+
 **Documentation error:** the P1 manual names token 7 longitude and token 8 latitude. The labels in the real file and the FAQ show latitude first.
 
 **PPK use.** Interpolate the post-processed antenna trajectory at token 2, then: camera N = N + token4/1000, E = E + token5/1000, height = h - token6/1000. The coordinates in tokens 7 to 9 already include the offset: do not add it to them.
@@ -1144,9 +1155,10 @@ Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi datase
 
 | File | Content |
 |---|---|
-| `*_PPKRAW.bin` | satellite observations and ephemerides in **RTCM 3.2**, 5 Hz on the P1 (P1 manual, which names the `.bin` extension only) |
-| `*_Rinex.obs` | RINEX 3.03 rover observations (Phantom 4 RTK, search result) |
-| `.nav` | RINEX navigation **[unverified]** |
+| `*_PPKRAW.bin` | satellite observations and ephemerides in **RTCM 3.2**, 5 Hz on the P1 (P1 manual). Tested: starts with `D3`; the first 400 messages (68 328 bytes) follow each other without a gap, all CRCs right: 1075, 1085, 1095, 1125 (MSM5 of GPS, GLONASS, Galileo, BeiDou), 1006, ephemerides 1019, 1020, 1046, and 4011 (proprietary; skip) |
+| `*_Rinex.obs` | RINEX 3.03 rover observations. Tested on the head of a real one: dual frequency (`C1C L1C ... C2W L2W`), antenna type **empty**, `ANTENNA: DELTA H/E/N` 0 0 0 |
+| `*_EVENTLOG.bin` | begins with `AA 44 12 1C`, the sync bytes of a NovAtel binary log; content not decoded |
+| `.nav` | RINEX navigation by its extension; not in the tested folder **[unverified]** |
 | `.RTK`, `.RTB` | lidar payloads: main antenna data; base station RTCM (L2 manual) |
 
 These map to raw GNSS epoch data and are decoded as in family 2.
@@ -1164,7 +1176,7 @@ GNSS position with covariance (diagonal); time tag; offset as metadata of the im
 
 ### 7, 8. Readers and samples
 
-[ph4rtk_ppk](https://github.com/sbonaime/ph4rtk_ppk) (Python), [propeller-ppk-spec](https://github.com/PropellerAero/propeller-ppk-spec) (Python); licences not checked. Samples: the su-fmi dataset, folders `10.07.2024/aerial` and `16.07.2024/aerial`.
+[ph4rtk_ppk](https://github.com/sbonaime/ph4rtk_ppk) (Python), [propeller-ppk-spec](https://github.com/PropellerAero/propeller-ppk-spec) (Python); licences not checked. **Tested:** `100_Timestamp.MRK` (28 242, `2ecfc306e22d`), `100_PPKRAW.bin` (932 225, `3441ac6d9aa0`), first 6 001 bytes of `100_Rinex.obs`, all CC-BY-4.0. A flight with RTK fixed (`50,Q`) was not had as MRK. Samples: the su-fmi dataset, folders `10.07.2024/aerial` and `16.07.2024/aerial`.
 
 ### 9. Sources
 
