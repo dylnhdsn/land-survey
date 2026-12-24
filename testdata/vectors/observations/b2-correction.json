@@ -1,0 +1,46 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "First velocity correction of 1234.5678 m",
+  "operation": "first-velocity",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.2",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "wavelength_um": 0.658,
+    "temperature_celsius": 25,
+    "pressure_pa": 95000,
+    "humidity_percent": 50,
+    "co2_ppm": 420,
+    "reference_ppm": 286.3,
+    "distance_m": 1234.5678
+  },
+  "expected": {
+    "ppm": 29.84445,
+    "series_mm": 36.845,
+    "quotient_mm": 36.8355,
+    "corrected_m": 1234.6046
+  },
+  "tolerance": {
+    "ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "series_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "quotient_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "corrected_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The ppm come from the closed form (b)."
+}

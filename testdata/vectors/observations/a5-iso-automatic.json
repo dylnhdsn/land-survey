@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ISO 17123-3 on a Trimble S8, pointed automatically",
+  "operation": "iso-directions",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.5",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[SOK14] table 1",
+  "inputs": {
+    "series_cc": [
+      4,
+      4,
+      5.2,
+      4.4
+    ],
+    "stated_cc": 4.2
+  },
+  "expected": {
+    "sigma_cc": 4.4,
+    "limit_cc": 5.04,
+    "agrees": "yes"
+  },
+  "tolerance": {
+    "sigma_cc": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_cc": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "agrees": {
+      "why": "exact"
+    }
+  }
+}

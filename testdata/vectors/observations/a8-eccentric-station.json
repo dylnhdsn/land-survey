@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Instrument 2.345 m beside the mark",
+  "operation": "eccentric-station",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by coordinates",
+  "inputs": {
+    "east_m": 1000,
+    "north_m": 1000,
+    "offset_m": 2.345,
+    "offset_azimuth_degrees": 35,
+    "target_east_m": 1850,
+    "target_north_m": 1420
+  },
+  "expected": {
+    "azimuth_seconds_past_63_42": 18.75575,
+    "length_from_mark_m": 946.04724,
+    "length_from_instrument_m": 948.10337,
+    "reduction_arcsec": 245.56745,
+    "reduced_seconds_past_63_46": 24.32319
+  },
+  "tolerance": {
+    "azimuth_seconds_past_63_42": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_from_mark_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_from_instrument_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "reduction_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "reduced_seconds_past_63_46": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The reduction is computed from both lengths; they must agree to 1e-9″."
+}

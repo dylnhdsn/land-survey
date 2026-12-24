@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Calibration of rod 2 of NGS 34 from the printed lengths",
+  "operation": "rod-calibration",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.3",
+    "example": "Example (published), rod 2"
+  },
+  "kind": "derived",
+  "source": "lengths from [NGS34] p. 2; result computed for the document",
+  "inputs": {
+    "nominal_m": [
+      0.2,
+      1,
+      2,
+      3
+    ],
+    "actual_m": [
+      0.19994,
+      0.99998,
+      1.99994,
+      2.99994
+    ]
+  },
+  "expected": {
+    "scale_mm_per_m": -0.004966,
+    "index_mm": -0.042302
+  },
+  "tolerance": {
+    "scale_mm_per_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "index_mm": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The paper prints -0.0027 mm/m and -0.046 mm from lengths with more digits than it prints."
+}

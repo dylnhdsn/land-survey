@@ -1,0 +1,58 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Gyro azimuth from four turning points",
+  "operation": "gyro-azimuth",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by least squares with a linear decay",
+  "inputs": {
+    "turning_points_arcsec": [
+      4360,
+      -4100,
+      4300,
+      -4044
+    ],
+    "mark_dms": "48-20-10",
+    "constant_arcsec": 22,
+    "eta_arcsec": 8.7,
+    "latitude_degrees": 40
+  },
+  "expected": {
+    "north_1_arcsec": 115,
+    "north_2_arcsec": 114,
+    "north_arcsec": 114.5,
+    "astronomic_seconds_past_48_18": 37.5,
+    "laplace_arcsec": 7.30017,
+    "geodetic_seconds_past_48_18": 30.19983
+  },
+  "tolerance": {
+    "north_1_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "astronomic_seconds_past_48_18": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "laplace_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "geodetic_seconds_past_48_18": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

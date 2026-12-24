@@ -1,0 +1,120 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Cyclic error on a short bench",
+  "operation": "cyclic-fit",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.5",
+    "example": "Example 3"
+  },
+  "kind": "derived",
+  "source": "derived for the document, size after [LEIB]",
+  "inputs": {
+    "unit_length_m": 0.37,
+    "distances_m": [
+      20,
+      20.04625,
+      20.0925,
+      20.13875,
+      20.185,
+      20.23125,
+      20.2775,
+      20.32375,
+      60.023125,
+      60.069375,
+      60.115625,
+      60.161875,
+      60.208125,
+      60.254375,
+      60.300625,
+      60.346875
+    ],
+    "differences_mm": [
+      -2.82,
+      -2.43,
+      -3.14,
+      -3.72,
+      -4.48,
+      -4.27,
+      -3.86,
+      -3.38,
+      -2.63,
+      -3.38,
+      -3.96,
+      -4.57,
+      -4.07,
+      -3.82,
+      -2.94,
+      -2.63
+    ]
+  },
+  "expected": {
+    "additive_mm": -3.5063,
+    "sine_mm": 0.6874,
+    "cosine_mm": 0.6219,
+    "sigma_mm": 0.134,
+    "sigma_additive_mm": 0.034,
+    "sigma_sine_mm": 0.047,
+    "t_additive": 105,
+    "t_sine": 14.5,
+    "t_cosine": 13.1,
+    "amplitude_mm": 0.927,
+    "phase_degrees": 42.13,
+    "sigma_without_mm": 0.688,
+    "f": 191
+  },
+  "tolerance": {
+    "additive_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sine_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "cosine_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_additive_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_sine_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "t_additive": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    },
+    "t_sine": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "t_cosine": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "amplitude_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "phase_degrees": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_without_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

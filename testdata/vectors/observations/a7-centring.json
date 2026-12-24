@@ -1,0 +1,34 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Centring error of a direction by sight length",
+  "operation": "centring-direction",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "centring_m": 0.0015
+  },
+  "expected": {
+    "at_50_m_arcsec": 8.751,
+    "at_100_m_arcsec": 4.3755,
+    "at_500_m_arcsec": 0.8751
+  },
+  "tolerance": {
+    "at_50_m_arcsec": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_100_m_arcsec": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_500_m_arcsec": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

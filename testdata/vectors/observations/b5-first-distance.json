@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "First Beltsville distance from raw data",
+  "operation": "baseline-raw",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.5",
+    "example": "Example 1, first distance"
+  },
+  "kind": "derived",
+  "source": "[NGS10] pp. 18-21",
+  "inputs": {
+    "raw_m": 149.9892,
+    "temperature_celsius": 20,
+    "pressure_mmhg": 760.7,
+    "wavelength_um": 0.91,
+    "reference_ppm": 278.2,
+    "height_difference_m": 0.1
+  },
+  "expected": {
+    "correction_mm": 0.656,
+    "horizontal_m": 149.98982
+  },
+  "tolerance": {
+    "correction_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "horizontal_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Dry air. The paper prints 149.9899 for the horizontal length; the digits here are those of the document."
+}

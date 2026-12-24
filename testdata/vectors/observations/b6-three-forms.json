@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Slope distance to the horizontal by three forms",
+  "operation": "slope-to-horizontal",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.6",
+    "example": "Example and second route"
+  },
+  "kind": "derived",
+  "source": "derived for the document from Earth-centred coordinates",
+  "inputs": {
+    "zenith_degrees": 86.850794841,
+    "slope_m": 5424.456246,
+    "k": 0.13,
+    "radius_m": 6377433.365,
+    "instrument_height_m": 1650,
+    "target_height_m": 1950
+  },
+  "expected": {
+    "by_zenith_m": 5416.02694,
+    "by_zenith_rise_m": 300,
+    "by_heights_m": 5416.02678,
+    "instrument_m": 5416.02792,
+    "instrument_rise_m": 300.00069
+  },
+  "tolerance": {
+    "by_zenith_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_zenith_rise_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_heights_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "instrument_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "instrument_rise_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

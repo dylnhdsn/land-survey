@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Moon and Sun on a section of 2 km",
+  "operation": "tide",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by vectors, three to four digits",
+  "inputs": {
+    "radius_m": 6371000,
+    "moon_distance_m": 384400000,
+    "sun_distance_m": 149600000000,
+    "zenith_degrees": 45,
+    "moon_azimuth_degrees": 30,
+    "sun_azimuth_degrees": 80,
+    "section_m": 2000
+  },
+  "expected": {
+    "moon_tilt_1e8": 8.5652,
+    "sun_tilt_1e8": 3.8655,
+    "correction_mm": 0.1132
+  },
+  "tolerance": {
+    "moon_tilt_1e8": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sun_tilt_1e8": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "correction_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

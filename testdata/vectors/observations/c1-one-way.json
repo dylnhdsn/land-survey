@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Height difference over 5.4 km",
+  "operation": "height-one-way",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "zenith_degrees": 86.850794841,
+    "slope_m": 5424.456246,
+    "k": 0.13,
+    "radius_m": 6377433.365,
+    "instrument_height_m": 1650,
+    "target_height_m": 1950
+  },
+  "expected": {
+    "straight_m": 297.99971,
+    "curvature_and_refraction_m": 2.00099,
+    "rise_m": 300.0007,
+    "at_100_m_mm": 0.68,
+    "at_500_m_mm": 17.05,
+    "at_1000_m_mm": 68.21
+  },
+  "tolerance": {
+    "straight_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "curvature_and_refraction_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rise_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_100_m_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_500_m_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_1000_m_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

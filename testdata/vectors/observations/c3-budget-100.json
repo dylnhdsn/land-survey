@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Error budget of a one-way height at 100 m",
+  "operation": "height-budget",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.3",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by simulation",
+  "inputs": {
+    "slope_m": 100,
+    "zenith_degrees": 88,
+    "sigma_zenith_arcsec": 1.5,
+    "edm_constant_m": 0.001,
+    "edm_ppm": 1.5,
+    "sigma_k": 0.1,
+    "sigma_height_m": 0.001,
+    "radius_m": 6377433
+  },
+  "expected": {
+    "zenith_mm": 0.727,
+    "distance_mm": 0.04,
+    "refraction_mm": 0.078,
+    "total_mm": 1.592
+  },
+  "tolerance": {
+    "zenith_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "refraction_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "total_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document heads the first column D; its numbers belong to slope distances of 100, 500 and 1000 m. See FINDINGS.md."
+}

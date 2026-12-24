@@ -1,0 +1,84 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Group refractivity by four formulas",
+  "operation": "air-group",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.2",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "wavelength_um": 0.658,
+    "temperature_celsius": 25,
+    "pressure_pa": 95000,
+    "humidity_percent": 50,
+    "co2_ppm": 420
+  },
+  "expected": {
+    "saturation_pa": 3169.746855,
+    "water_fraction": 0.0167488256,
+    "compressibility": 0.9996692669,
+    "dry_density": 1.0917341443,
+    "vapour_density": 0.0115668846,
+    "group_ppm": 256.41109,
+    "phase_ppm": 249.69925,
+    "standard_ppm": 299.26464,
+    "saturation_hpa": 31.80252,
+    "vapour_hpa": 15.90126,
+    "closed_form_ppm": 256.45555,
+    "barrell_sears_ppm": 256.44528
+  },
+  "tolerance": {
+    "saturation_pa": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "water_fraction": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "compressibility": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "dry_density": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "vapour_density": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "phase_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "standard_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "saturation_hpa": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "vapour_hpa": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "closed_form_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "barrell_sears_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The wrong sign in Ciddor and Hill (1999) would give 242.98741."
+}

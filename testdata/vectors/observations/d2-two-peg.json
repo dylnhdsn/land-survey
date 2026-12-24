@@ -1,0 +1,52 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Collimation test, two-peg",
+  "operation": "collimation-test",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by a linear system",
+  "inputs": {
+    "first": [
+      1.4256,
+      1.3102,
+      20,
+      20
+    ],
+    "second": [
+      1.5371,
+      1.4239,
+      20,
+      40
+    ],
+    "k": 0.13,
+    "radius_m": 6371000
+  },
+  "expected": {
+    "collimation_mm_per_m": 0.1059,
+    "collimation_arcsec": 21.8,
+    "without_curvature_mm_per_m": 0.11,
+    "difference_m": 0.1154
+  },
+  "tolerance": {
+    "collimation_mm_per_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "collimation_arcsec": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "without_curvature_mm_per_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

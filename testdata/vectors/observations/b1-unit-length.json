@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Unit length, reading and frequency drift",
+  "operation": "distance-principle",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "modulation_hz": 99902213,
+    "reference_index": 1.0002863,
+    "whole_count": 82,
+    "phase_turns": 0.4321,
+    "drift_hz": 50,
+    "travel_time_ns": 825.1282
+  },
+  "expected": {
+    "unit_length_m": 1.5,
+    "phase_distance_m": 123.6482,
+    "pulse_distance_m": 123.6482,
+    "scale_ppm": -0.5005
+  },
+  "tolerance": {
+    "unit_length_m": {
+      "absolute": 5e-8,
+      "why": "half a unit of the last printed digit"
+    },
+    "phase_distance_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "pulse_distance_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_ppm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

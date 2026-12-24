@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Three-wire reading",
+  "operation": "three-wire",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "upper_m": 1.632,
+    "middle_m": 1.411,
+    "lower_m": 1.191,
+    "stadia_factor": 100
+  },
+  "expected": {
+    "mean_m": 1.411333,
+    "sight_m": 44.1,
+    "interval_difference_m": 0.001
+  },
+  "tolerance": {
+    "mean_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "sight_m": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "interval_difference_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
