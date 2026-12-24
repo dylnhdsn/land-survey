@@ -1071,7 +1071,7 @@ What a calibration consists of, and what the tool must be able to hold (general 
 
 ## BLM PLSS data: CadNSDI and GCDB
 
-**Verdict:** specified here (published layers and fields); GCDB's own working files: unknown
+**Verdict:** specified here, tested: published layers with the corner points, and the GCDB files `.LX`, `.RAW`, `.SID`. Not specified: `.SD`, `.LSA`, `.CON`, `.PGC` of the same system
 
 **1-2.** The Geographic Coordinate Data Base (GCDB) is the BLM's computation of the Public Land Survey System from plats, notes and control; CadNSDI is the standard form in which it is published. [Map service](https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer?f=pjson); state files at [data.gov](https://catalog.data.gov/dataset/blm-id-cadnsdi-plss-intersected) (not opened), Utah at [UGRC](https://gis.utah.gov/products/sgid/cadastre/cadnsdi/).
 **3.** File geodatabase and shapefile downloads (ZIP), and an ArcGIS REST service: `/<layer>/query?where=...&outFields=*&f=geojson`, at most 2000 records per call. The service is in Web Mercator (3857); ask with `outSR=4269` or 4326. Source datum NAD 83, realization not stated.
@@ -1080,13 +1080,44 @@ What a calibration consists of, and what the tool must be able to hold (general 
 
 | Layer | Fields |
 |---|---|
-| 1 Township | `STATEABBR` 2, `PRINMERCD` 2, `PRINMER` 40, `TWNSHPNO` 3, `TWNSHPFRAC` 1, `TWNSHPDIR` 1, `RANGENO` 3, `RANGEFRAC` 1, `RANGEDIR` 1, `TWNSHPDPCD` 1 (duplicate code), `PLSSID` 16, `TWNSHPLAB` 20, `SRVNAME` 60, `SURVTYP` 2, `SURVTYPTXT` 50, `SOURCEDATE` date, `SOURCEREF` 100, `STEWARD` 50 |
+| 1 Township | `STATEABBR` 2, `PRINMERCD` 2, `PRINMER` 40, `TWNSHPNO` 3, `TWNSHPFRAC` 1, `TWNSHPDIR` 1, `RANGENO` 3, `RANGEFRAC` 1, `RANGEDIR` 1, `TWNSHPDPCD` 1 (duplicate code), `PLSSID` 16, `TWNSHPLAB` 20, `SRVNAME` 60, `SURVTYP` 2, `SURVTYPTXT` 50, `SOURCEDATE` date, `SOURCEREF` 100, `STEWARD` 50, `SECSRVNAME` 60, `ORIGID` 50; editing fields |
 | 2 Section (first division) | `PLSSID` 50, `FRSTDIVID` 50, `FRSTDIVTYP` 2, `FRSTDIVTXT` 50, `FRSTDIVNO` 10, `FRSTDIVDUP` 1, `FRSTDIVLAB` 20, `SURVTYP`, `SURVTYPTXT`, `SOURCEDATE`, `SOURCEREF` |
-| 3 Intersected (smallest pieces) | fields of 1 and 2, plus `SECDIVID` 50, `SECDIVTYP` 1, `SECDIVNO` 50, `SECDIVSUF` 10, `SECDIVNOTE` 50, `SECDIVLAB` 255, `SURVNO` 50, `SURVSUF` 5, `SURVNOTE` 50, `SURVLAB` 255, `QSEC` 4, `QQSEC` 4, `GOVLOT` 255, `RECRDAREATX` 20, `RECRDAREANO` f64, `GISACRE` f64, `REVISEDDATE` |
+| 3 Intersected (smallest pieces) | fields of 1 and 2, plus `SECDIVID` 50, `SECDIVTYP` 1, `SECDIVNO` 50, `SECDIVSUF` 10, `SECDIVNOTE` 50, `SECDIVLAB` 255, `SURVNO` 50, `SURVSUF` 5, `SURVNOTE` 50, `SURVLAB` 255, `QSEC` 4, `QQSEC` 4, `GOVLOT` 255, `SECDIVTXT` 50, `SURVID` 50, `SURVTYPTXT` 50, `SRVNAME` 60, `SURVDIV` 255, `SOURCEREF` 255, `SOURCEDATE`, `RECRDAREATX` 20, `RECRDAREANO` f64, `GISACRE` f64, `REVISEDDATE` |
 
-`PLSSID` joins the layers. The point layer (corners, with coordinates and error estimates) is not in the national service: its fields are **unknown** here. Layout example of a real response: none stored; use `/2/query?where=1=1&resultRecordCount=1`.
-**5.** Not a legal survey; positions range from GNSS-measured corners to digitised maps, and the polygon layers do not say which; no bearings and distances of record. **6.** Parcel (section, aliquot part, lot); points to control only when their error estimate is good and never as found corners. **7.** GDAL (file geodatabase, shapefile, REST; MIT).
-**8.** The service itself; the state ZIPs. Terms: federal data, not stated in the service. **9.** Read 2026-12-24.
+`PLSSID` joins the layers. **Real** (township 1 South, 69 West, 6th Meridian, Colorado): `"PLSSID": "CO060010S0690W0"` = state `CO`, meridian `06`, township `001`, fraction `0`, `S`, range `069`, fraction `0`, `W`, duplicate `0`. Section 4 adds `SN040` (type `SN`, number `04`, duplicate `0`); the piece `CO060010S0690W0SN340ASWSE` is section 34, `A` = aliquot part, `SWSE` = SW¼ of the SE¼, `"RECRDAREATX": "40 Acres"`, `"GISACRE": 39.46875309`. `Shape.STArea()` is in Web Mercator square metres: **never use it as an area** (here 271 842 m² against 40 acres = 161 874 m²).
+
+**Corner points** are published by state offices, not in the national service: [Nevada](https://gis.blm.gov/nvarcgis/rest/services/BLM_Nevada_Public_Land_Survey_System/PLSS_Point/FeatureServer/0) (1 532 663 points), [Utah](https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/UtahPLSSGCDBPoints/FeatureServer/0). Definitions from Nevada's metadata:
+
+| Field | Meaning | Class |
+|---|---|---|
+| `PLSSID`, `POINTID`, `POINTLAB` | township; `PLSSID` + `_` + six-digit corner number (below); that number as label | meta |
+| `XCOORD`, `YCOORD` | longitude / east, latitude / north, in the system named by `COORDSYS` and `HDATUM` | coordinate |
+| `ZCOORD`; `ELEV` | observed height; **average height of the whole township, not of the corner** | coordinate; meta |
+| `ERRORX`, `ERRORY`, `ERRORZ` | error "typically computed from a least squares analysis" | quality |
+| `RELYNUMB`, `RELYTXT` (Nevada); `RELY` (Utah) | reliability as number and as text | quality |
+| `HDATUM`, `VDATUM`, `COORDSYS`, `COORDMETH`; Utah also `COORDPROC` | datums, system, method | meta |
+| `STEWARD1`, `STEWARD2`, `LOCAL1` to `LOCAL4`, `SURVEYYEAR` (Nevada), `REVISEDDATE` (ms since 1970) | keeper, local names, dates | meta |
+
+**Real**, Nevada: `"POINTID": "NV210220N0500E0_950104", "XCOORD": -116.34600161, "YCOORD": 39.79500244, "ELEV": 6000.0, "RELYTXT": "561", "ERRORX": 561.0, "ERRORY": 555.0, "HDATUM": "NAD83", "COORDMETH": "Least Square Adjustment"`. **Real**, Utah: `"ERRORX": 14, "ERRORY": 34, "RELY": "34 Feet"`. Reading them:
+- **Unit: feet.** Utah writes it in `RELY`; Nevada's metadata leaves the unit out. Check it for each state.
+- The reliability is the larger of the two errors: true for 1 474 664 of the 1 474 904 Nevada points with `ERRORX` > 0.
+- Only 142 796 Nevada points (9 %) have an `ERRORX` between 0 and 5 ft. `ERRORX` = 0 (35 856 points) and an empty reliability (21 904) do not mean "exact"; treat them as unknown.
+- The Utah record's `XCOORD` (−112.24683042) lies about 66 m from its own geometry (−112.24758398): take the geometry, and report a difference.
+- `COORDMETH` is free text (`Global Positioning System` and `Global Postioning System` both occur).
+
+**GCDB files** (ASCII, blank separated, one township per file), from the BLM Oregon State Office's *GCDB User's Guide*, read in the [copy of Ada County](https://gisprod.adacounty.id.gov/apps/acdscpf/cpfpdfs/BLMGCDBUserGuide.pdf). First line: `TWP 23S RNG 12E PM WILL OR DATE 92/08/11`.
+
+| File | Fields in order | Class |
+|---|---|---|
+| `.LX` (points and lines) | point id; latitude `DDMMSS.ssss`; longitude `DDDMMSS.ssss`, **west positive, NAD 27**; mean height of the township (ft); reliability code; largest misclosure of the traverse in ft (for control: circle of error); three drawing fields (line number, line type, pen 1 skip, 2 down, 3 draw, 4 up); state plane or UTM X; Y (state plane in feet). A line `ORIGIN` precedes the points; its fields are not explained | coordinate, computed |
+| `.RAW` (R-file) | from id; to id; distance in **chains**; quadrant 1 NE, 2 SE, 3 SW, 4 NW; bearing `DDMMSS.`, referred to the true meridian; source number | **reduced: record bearings and distances** |
+| `.SID` (Z-file) | source number; agency; acceptance date `DD-MMM-YYYY`; survey procedure code (01 original, 02 dependent resurvey, 03 independent resurvey, ...); surveyor | meta |
+
+Reliability codes: 1 = 1 ft or less, 2 = 3 ft, 3 = 10 ft, 4 = 40 ft, 5 = 100 ft, 6 = 200 ft, 7 = over 200 ft, 8 = possibly fraudulent. **Real**: `.LX` `100100 433151.2031 1211955.1123 5400.00 4 40 1 0 2 1779369.92 680496.86`; `.RAW` `240200 200200 39.975 4 894800. 2` = 39.975 chains (2 638.35 ft), N 89°48'00" W, source 2.
+
+**Corner numbers.** Six digits: the first three grow from the west (100) to the east boundary (700), the last three from the south (100) to the north boundary (700). Section corners are full hundreds, quarter corners end in 40, sixteenth corners in 20 or 60: `100140` is the quarter corner on the west line of section 31. Prefixes 703 to 999 are special surveys (meanders, mineral surveys, tracts). Two numbers may have the same position.
+**5.** Not a legal survey ("NO legal significance" in the guide); positions range from GNSS-measured corners to digitised maps, and the polygon layers do not say which: join to the points by `PLSSID`. The published layers have no bearings and distances of record; `.RAW` has. **6.** Parcel (section, aliquot part, lot); corner → search coordinate with its error, never as a found corner; `.RAW` → direction and distance of record. **7.** GDAL (file geodatabase, shapefile, REST; MIT). For the GCDB files none was found.
+**8. Tested** 2026-12-24: one record from each of layers 1 to 3 (query by `PLSSID`), two Nevada points (3 674 bytes, SHA-256 `281885d398c297d2`) and one Utah point. `.LX`: the 17 points printed in the guide, computed from NAD 27 to Oregon South state plane 1927, give the file's X within 0.005 ft and Y within 0.034 ft. `.RAW` and `.SID` only by the guide's own listings: no GCDB file for download was found. Not read: BLM's WinGMM guide (19 MB, over this study's size limit), which may explain the other files. Terms: federal data; the services state none beyond asking for acknowledgement (Nevada). **9.** Read 2026-12-24.
 
 ## BLM GLO records
 
