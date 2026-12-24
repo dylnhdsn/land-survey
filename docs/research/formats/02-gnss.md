@@ -295,7 +295,7 @@ This file writes the time system in columns 48-50 instead of 49-51: read columns
 [rtklibexplorer/RTKLIB](https://github.com/rtklibexplorer/RTKLIB) (fork, active in December 2026),
 [georinex](https://github.com/geospace-code/georinex) (Python, MIT, active in 2026; reads 2, 3, 4),
 [nav-solutions/rinex](https://github.com/nav-solutions/rinex) (Rust, MPL-2.0, active),
-[GNSSTk](https://github.com/SGL-UT/gnsstk) (C++, active; licence: see the repository, usually LGPL-3.0 **[unverified]**),
+[GNSSTk](https://github.com/SGL-UT/gnsstk) (C++, active; LGPL-3.0, licence file read 2026-12-24),
 [GFZRNX](https://gnss.gfz.de/services/gfzrnx) (GFZ; binary tool to check, edit and convert; licence terms not read).
 
 ### 8. Public sample files
@@ -566,7 +566,15 @@ Those of RINEX 2 (RTKLIB, its fork, georinex, nav-solutions/rinex, GNSSTk, GFZRN
 | `qzss_nav3.14n` (3.03; J) | 918 | `dc0c6b453fb55447254eb26fd52bb70adae2ac33ffd0106b9c497afc29c1724f` | 1 record, a = 42 158 km |
 | `spare_filled_nav3.rnx` (3.03; G R E) | 5 051 | `c773c63fa415fafab117d515d5a2bc400f7ddb2598b442d97c209c937d13452a` | 8, 4 and 8 lines per record; spare fields hold numbers, so ignore them |
 
-BeiDou, NavIC, SBAS navigation and the five-line GLONASS record were not met in a RINEX 3 sample; their tables were compared with A10, A14, A16 and A18 of 3.05.
+From [BKG's IGS archive](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (no login; no licence line seen):
+
+| File | Bytes | SHA-256 | Result |
+|---|---|---|---|
+| `ALBH00CAN_R_20263000000_01D_MN.rnx.gz` (3.03) | 187 544 | `b76d01b906fa51208e1bb9bccd9fc0bbdbd92354760aa5886cbb69f0824965bd` | 931 Galileo, 212 GPS (8 lines), 450 GLONASS (**4** lines); orbit sizes right |
+| `ASCG00SHN_R_20263000000_01D_CN.rnx.gz` (3.04) | 41 795 | `c2487262d2bb76478cee94a529e25e59c0b56586d1a37294f64e5f2afa440b6e` | 273 BeiDou, 8 lines, a = 27 906 km; week 1086 = GPS 2442 - 1356; spare fields blank |
+| `CIBG00IDN_R_20263000000_01D_IN.rnx.gz` (3.04) | 23 572 | `f3af6c4ad41c2e869e18e27efe7d62158d45cc4b4d3512b5bc71b10dfb1eb266` | 165 NavIC, 8 lines, a = 42 163 to 42 166 km |
+
+SBAS and the five-line GLONASS record were tested in the RINEX 4 file (next entry); their RINEX 3 tables A10 and A16 were compared with the text.
 
 ### 9. Sources
 The specification PDFs linked above (3.05 read in full; 3.00 to 3.04 searched for differences), the release notes of [3.03](https://files.igs.org/pub/data/format/rinex303-release-notes.pdf) and
@@ -589,6 +597,14 @@ Public, free: [4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf), [4.0
 As RINEX 3.
 
 ### 4. Records
+
+**4.0 Versions** (change lists of 4.01 and 4.02):
+
+| Version | What a reader notices |
+|---|---|
+| 4.00 | the `>` record headers in navigation files |
+| 4.01 | GPS attribute `R`, NavIC L1 codes; the message type field is `A4` (4.00 printed `A2` in places). BeiDou CNV records are repeated only for a new Toc, so t_op and SISAI may differ between two files |
+| 4.02 | subtype field; `L1NV`, `L1OC`, `L3OC`, `LXOC`; CNAV and CNV2 flags; picosecond digits in the observation epoch; `S` allowed in STO; `UTC(BIPM)` removed |
 
 **4.1 Observation files** are RINEX 3 observation files with these changes:
 
@@ -617,6 +633,9 @@ As RINEX 3.
 | `STO`, `EOP`, `ION` | `LNAV` (G, J, I), `FDMA`, `LXOC` (R), `IFNV` (E), `D1D2` (C), `CNVX` (G, J, C), `SBAS`, `L1NV` (I) |
 
 A reader that does not know a type skips to the next `>`.
+
+**No separate Toe:** for GPS and QZSS CNAV and CNV2 the file gives only the epoch of line 0, and Toe **is** that epoch (IS-GPS-200, IS-GPS-800); line 3 field 1 is t_op, the time of the prediction. Using t_op as Toe is an error of hours.
+For these messages A = (√A0)² + Ȧ·t_k and Δn = Δn0 + ½·Δṅ0·t_k. √A0 is already the full root, not a difference to a reference value.
 
 **4.4 EPH layouts.** Column positions as in RINEX 3: first line satellite, Toc, three values; then `4X,4E19.12`. "-" = spare or blank.
 Line 0 is `clock bias a0 s | drift a1 s/s | drift rate a2 s/s²` for every type except where stated. "Orbit block" is common to all Kepler messages:
@@ -708,7 +727,10 @@ Bit fields: round the number to an integer first.
 *Galileo data source:* bit 0 I/NAV E1-B, 1 F/NAV E5a-I, 2 I/NAV E5b-I, 8 clock for E5a/E1, 9 clock for E5b/E1.
 *Galileo health:* bit 0 E1B DVS, 1-2 E1B HS, 3 E5a DVS, 4-5 E5a HS, 6 E5b DVS, 7-8 E5b HS.
 *GLONASS status flags:* bits 7-8 M (type), 6 P4, 5 P3, 4 P2, 2-3 P1, 0-1 P.
-*GPS CNAV flags:* bit 0 integrity status, 1 L2C phasing (QZSS: ephemeris status), 2 alert.
+*CNAV flags:* bit 0 integrity status, 1 L2C phasing (QZSS: ephemeris status), 2 alert. *CNV2 flags:* GPS only bit 0; QZSS bits 0 and 1.
+*BeiDou integrity flags:* CNV1 and CNV3 bit 2 DIF, 1 SIF, 0 AIF; CNV2 bits 5-3 the same for B2a, bits 2-0 for B1C. Health 0 good, 1 bad or in test.
+*GLONASS L1OC, L3OC source flags:* bits 0-1 RT, 2-3 RE. Attitude flag 1 = rate-limited yaw turn.
+QZSS: a blank TGD or ISC means "do not use", not zero.
 SV accuracy in metres from index N: N ≤ 6 → 2^(1+N/2); N ≥ 7 → 2^(N-2); 8192 = own risk.
 Time: Toc is in the time of the system (GLONASS: UTC); t_tm refers to the week of Toc and may be negative.
 
@@ -738,7 +760,7 @@ All of these are class *reduced* (broadcast).
 **4.6 Meteorological file:** as RINEX 3, plus `DOI`, `LICENSE OF USE`, `STATION INFORMATION`.
 
 ### Annotated excerpt
-From tables A12, A22/A32 and A41 of [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf). Leading blanks, lost when text is extracted from the PDF, were restored to the stated formats.
+From tables A12, A22/A32 and A41 of [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf) (**printed in the specification**). Leading blanks, lost when text is extracted from the PDF, were restored to the stated formats.
 
 ```
 > EPH G04 CNAV
@@ -762,6 +784,19 @@ G04 2019 03 14 03 30 00 1.330042141490e-04 7.226219622680e-12 0.000000000000e+00
 CNAV record: Ȧ = 0.0020018 m/s, Crs = 0.691 m, √A0 = 5153.80 √m, top = 241200 s, health 7 (all three signals flagged), ISC values on line 7, t_tm = 355854 s of week 2044, no flags (written before 4.02).
 STO: NavIC time minus UTC, source I02 LNAV, A0 = -8.6 ns. The document itself contains one record headed `> STO E LEG`, a type that is in none of its tables: skip unknown types instead of failing.
 
+**Real** (from the merged file under 8; the header has `     4.02           NAVIGATION DATA     M`):
+
+```
+> STO C30 CNVX
+    2026 10 26 23 20 00 BDGA
+     1.728300000000e+05-1.117587089539e-08 6.705747068736e-14 2.134523027081e-19
+> STO C37 D1D2
+    2026 10 25 00 00 14 BDUT                                  UTC(NTSC)
+     2.406900000000e+05 0.000000000000e+00 9.769962616701e-15 0.000000000000e+00
+```
+
+BeiDou minus Galileo time, from C30: transmitted at second 172 830 of the week, A0 = -11.2 ns, A1 = 6.7e-14, A2 = 2.1e-19. Then BeiDou time minus UTC(NTSC): A0 = 0, A1 = 9.8e-15.
+
 ### 5. What is lost or ambiguous
 Antenna and height problems as before. Navigation: the same satellite and Toc legitimately appear under several message types; clocks differ by group delays (LNAV clock refers to the L1/L2 P combination, INAV to E1/E5b, FNAV to E1/E5a).
 Never combine the clock of one message with the group delay of another.
@@ -774,11 +809,15 @@ As RINEX 3. STO, EOP and ION have no neutral type; keep them as auxiliary broadc
 RTKLIB 2.4.3's original does not implement the 4.x record headers **[unverified]**; the rtklibexplorer fork is the one to check.
 
 ### 8. Public sample files
-The specification's own appendix holds examples of every navigation type (tables A12, A14, A18, A22, A27, A29, A32, A41). Whole files: IGS data centres publish daily merged version 4 broadcast files `BRD400DLR_S_*_MN.rnx`
-**[unverified]**; the NASA archive needs a free login, so prefer a centre without one. No open test suite with version 4 files was confirmed.
+The specification's own appendix holds examples of every navigation type (tables A12, A14, A18, A22, A27, A29, A32, A41). Whole files: DLR's daily merged version 4 file `BRD400DLR_S_YYYYDDD0000_01D_MN.rnx.gz` at [BKG](https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/), no login (DOI 10.57677/BRD400DLR; no licence line in its header).
+
+**Tested on 2026-12-24:** the first 1 000 000 bytes (one range request) of `BRD400DLR_S_20263000000_01D_MN.rnx.gz` of 2026 day 300, SHA-256 of that part `7a31ee78cfee0a7fe7947b8725c74c7907c8f063b2ee378e1256fcbadcb0c4ad`, unpack to 6.7 MB of version 4.02.
+Every number in every complete record parsed at the columns above. Lines per record without the `>` line, all constant within a type:
+EPH LNAV G 8 (428 records), CNAV G 9 (377), FDMA 5 (1 259), INAV 8 (1 851), FNAV 8 (1 716), SBAS 4 (9 496); STO 2; EOP 3; ION 3 (Galileo 2). Orbit sizes: GPS a = 26 553 to 26 561 km, Galileo 27 977 to 29 601 km, GLONASS |r| = 25 451 to 25 565 km, SBAS 42 131 to 42 241 km.
+What the file shows beyond the tables: QZSS **LNAV** ionosphere records also carry `WIDE` or `JAPN`, although a note under table A35 keeps the subtype for `CNVX`; the label `BDGA` occurs; header lines `DOI` and `MERGED FILE` are in use; the leap second line has a blank time system.
 
 ### 9. Sources
-RINEX 4.02 (sections 4-6, tables 9-41, A1-A44), revision history of 4.02, 3.05; read 2026-12-24.
+RINEX 4.02 (tables A9 to A41 compared field by field), its revision history, 3.05, and the BKG file above; read 2026-12-24.
 
 ---
 
@@ -819,6 +858,7 @@ A line that starts with the initial character resets everything: the epoch strin
 and the next epoch line must be initialised. In CRINEX 3, lines that begin with `&` are escape lines to be skipped.
 
 **Clock line.** Empty = no clock offset. `m&value` starts an arc of maximum order m; otherwise a difference. The integer is the clock offset without its decimal point (9 decimals in RINEX 2, 12 in RINEX 3/4).
+The clock line is there for every epoch with flag 0 or 1, also when it is empty: a reader that drops empty lines loses its place.
 
 **Satellite line.** For each observation type one integer followed by one blank; an empty field = missing observation. After the last field's blank comes the flag string, 2 characters per type (LLI, strength), to be repaired against the flag string of the same satellite in the
 previous epoch (a new satellite starts from blanks). Integers are observations × 1000. `m&value` starts an arc of order m (3 in practice).
@@ -836,7 +876,7 @@ Match satellites by identifier, not by position. Use 64-bit integers. When a fie
 In CRINEX 1 the two flags of an empty field are forced to blank; in CRINEX 3 they are kept.
 
 ### Annotated excerpt
-From `york0440.15d` ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/york0440.15d)): 11 types `L1 L2 L5 C1 P1 C2 P2 C5 S1 S2 S5`; first satellite (G07) of three epochs.
+**Real**, from `york0440.15d` ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/york0440.15d)): 11 types `L1 L2 L5 C1 P1 C2 P2 C5 S1 S2 S5`; first satellite (G07) of three epochs.
 
 ```
 &15  2 13  0  0  0.0000000  0 10G07G27G19G03G23G20G09G31G10G16
@@ -860,12 +900,19 @@ Nothing: the compression is loss-free for observations. A damaged line makes all
 Decode, then treat as RINEX.
 
 ### 7. Open implementations
-GSI RNXCMP (C); [valgur/hatanaka](https://github.com/valgur/hatanaka) (Python wrapper with the GSI C source, active in 2026; own code MIT **[unverified]**); georinex reads it; nav-solutions/rinex decodes natively in Rust **[unverified]**.
+GSI RNXCMP (C); [valgur/hatanaka](https://github.com/valgur/hatanaka) (Python wrapper with the GSI C source, active in 2026; its `LICENSE` file opens with the GSI terms: read it in full before use); georinex reads it; nav-solutions/rinex has its own Rust version of the algorithm (its readme, 2026-12-24).
 
 ### 8. Samples
 georinex test data: `york0440.15d` (CRINEX 1), `P43300USA_R_20190012056_17M_15S_MO.crx` (CRINEX 3), `CEBR00ESP_R_20182000000_01D_30S_MO.crx.gz`. NOAA CORS archive: `.d.gz` files.
 
-The rules above were checked by decoding three epochs of this file with a throwaway script; ranges stayed smooth.
+CRINEX 1: three epochs of `york0440.15d` were decoded with a throwaway script; ranges stayed smooth. **CRINEX 3, tested 2026-12-24** with a second script written from the text above, to the end of each file:
+
+| File | Bytes | SHA-256 | Result |
+|---|---|---|---|
+| `P43300USA_R_20190012056_17M_15S_MO.crx.bz2` (georinex) | 42 941 | `93ec1ece2109339931fc36b51a95502cc9e7991ec91d72addf389a249fd4f80e` | 70 epochs, 2 447 satellite lines, five systems; codes 19 227 to 39 968 km |
+| `BAIE00CAN_R_20263000000_01D_30S_MO.crx.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/)) | 438 686 | `b6e29c4583def7e75e85653c760a984934af1397fa3af6b6010f0df4da41e7d1` | 902 epochs, 14 189 satellite lines, one initialisation only; codes 19 077 to 25 647 km after 901 steps |
+
+Example: first satellite of the first file, C08: C2I = 39 967 809.791 m, L2I = 208 122 873.819 cycles; × 0.192 039 m (1561.098 MHz) = 39 967 809.778 m, 13 mm from the code. No file with a clock offset or an escape line was met.
 
 ### 9. Sources
 [crx2rnx.c](https://raw.githubusercontent.com/valgur/hatanaka/master/rnxcmp/source/crx2rnx.c), GSI page and licence above; read 2026-12-24.
@@ -890,7 +937,18 @@ PAROSCIENTIFIC      740-16B                       0.2    PR SENSOR MOD/TYPE/ACC
 ```
 
 1996-04-01 00:00:15 GPS time: 987.1 mbar, 10.6 °C, 89.5 %. The barometer (accuracy 0.2 mbar) is at ellipsoidal height 1234.5678 m.
+(**Printed in the specification.**) **Real**, `ACRG00GHA_R_20263000000_01D_05M_MM.rnx.gz` from [BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (4 511 bytes, SHA-256 `15bfd00ebf7ba7498ef321cfed79b727e168d59cd20389b25c0ad64ddd8eca75`, version 3):
+
+```
+     7    HI    HR    PR    RI    TD    WD    WS            # / TYPES OF OBSERV
+        0.0000        0.0000        0.0000       83.3910 PR SENSOR POS XYZ/H
+Vaisala             wxt536                        0.5    PR SENSOR MOD/TYPE/ACC
+ 2026 10 27 00 00 00    0.0   78.9 1007.2    0.0   27.9  237.5    0.3
+```
+
+   No hail, 78.9 %, 1007.2 mbar, no rain, 27.9 °C, wind from 237.5° at 0.3 m/s; barometer at 83.391 m, X, Y, Z not given.
 5. *Ambiguity:* pressure refers to the **sensor height**, not the antenna, and is station pressure, not sea-level pressure. Codes not in the table occur; skip by width.
+   The specification names no code for "missing"; this file writes **-999.9** and says so only in a comment. Header labels outside the table occur (`OBSERVER / AGENCY` here).
 6. *Mapping:* metadata (weather, time series). 7. *Open readers:* few; RTKLIB does not read them **[unverified]**. 8. *Samples:* [NOAA CORS on AWS](https://registry.opendata.aws/noaa-ncn/) holds meteorological files for some sites; the specification's own examples.
 
 ---
