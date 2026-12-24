@@ -69,7 +69,7 @@ Total station records:
 | `AngleOffset`, `DistanceOffset`, `DualPrismOffset`, `RemoteObject`, `CircularObject` | offset methods | the raw `circleType` readings and the entered offsets (LeftRightOffset, InOutOffset, DownUpOffset; PrismConstantA/B, DistanceAB, DistanceBC) | raw. `Circle` then holds the *computed* reading to the offset point |
 | `Grid` | the point has grid coordinates only (keyed in, cogo, resection, imported) | North, East, Elevation | coordinate |
 | `ComputedGrid` | a grid position could be computed | North, East, Elevation | reduced |
-| `WGS84`, `Local` | Latitude, Longitude, Height (ellipsoidal) | keyed-in, autonomous or copied points | coordinate |
+| `WGS84`, `Local` | keyed-in, autonomous or copied points | Latitude, Longitude, Height (ellipsoidal) | coordinate |
 | `ECEFDeltas` | RTK and other vectors | DeltaX, DeltaY, DeltaZ from `ReferenceRecordID` / `RTK_Base` | **raw** GNSS vector |
 | `ECEF`, `RTXECEF` | network RTK; RTX | X, Y, Z | coordinate |
 | `ITRFGround` | newer jobs | X, Y, Z, T (epoch), Realisation | coordinate |
@@ -125,7 +125,7 @@ A keyed-in coordinate in `Reductions`: point 1, code HUB, N 1000 m, E 1000 m, el
 
 Azimuth 90.0002394 + 0 = 90.0002394°. Distance 281.14719 × (1 - 3.9909·10⁻⁶) - 0.03 = 281.11607 m. From station 4 (N 4999.99610, E 500.00066, elevation 9.99148 in `Reductions`): N 4999.9949, E 781.1141, elevation 9.99148 + 281.11607 × cos 89.7529962° + 1.115 - 1.075 = 11.2434, as in `ComputedGrid`. The backsight has no face 2 reading here: the element is empty.
 
-**The correction rules above are proven by this file**: for all 197 shots with a distance they give Trimble's horizontal distance and elevation to 0.1 mm; without the prism constant they miss by 35 mm, without the ppm by up to 1.8 mm. For face 2 take 360° - zenith and circle + 180°. Azimuths agree to 0.4" for 90 % and 3" at worst (short sights; backsight orientation is stored per set-up). Tested only with `ApplyPPMToRawDistances` = `true`, curvature and refraction off and scale 1.
+**The correction rules above are proven by this file**: for all 197 shots with a distance they give Trimble's horizontal distance and elevation to 0.1 mm; without the prism constant (-0.030 or -0.035 m in this file) they miss by about that amount, without the ppm by up to 1.8 mm. For face 2 take 360° - zenith and circle + 180°. Azimuths agree to 0.4" for 90 % and 3" at worst (short sights; backsight orientation is stored per set-up). `SurveyMethod` is `Fix` on total station shots too: tell the kind of a point by its children (`Circle` or `ECEFDeltas`), never by `SurveyMethod`. How `ScaleFactor` other than 1 and the curvature and refraction flags enter Trimble's result was not tested; the formulas are in the stylesheets. Angle precisions are taken as decimal degrees like all angles, `EDMppm` as ppm. The time zone of `TimeStamp` is not stated. Tested only with `ApplyPPMToRawDistances` = `true`, curvature and refraction off and scale 1.
 
 **5. Lost or ambiguous.**
 - Records with `<Deleted>true</Deleted>` stay in the file: skip them, keep the count.
@@ -989,7 +989,7 @@ Measurement types (guide, table 3.2; the same letters in DNA text):
 | D | direction set, clockwise from the reference direction | **raw** |
 | S | slope distance, with instrument and target height | **raw** |
 | V / Z | **V = zenith distance, Z = vertical angle** (not the other way round), with heights | **raw** |
-| L | orthometric height difference | level observation |
+| L | orthometric height difference, height of Second minus height of First (three lines of `urban-network` agree with its station heights within 3 mm) | level observation |
 | H, R | orthometric, ellipsoid height | control with σ |
 | G | single GNSS baseline | **GNSS vector + covariance** |
 | X | GNSS baseline cluster, correlated | vectors + full covariance |
@@ -1007,7 +1007,7 @@ Real excerpt, `sa-gnss-msr.xml` of the project (cluster type X, first vector; sh
   <GPSCovariance><m11>1.9785693970757e-06</m11><m12>…</m12>…</GPSCovariance></GPSBaseline>
 ```
 
-Vector 5145/ 1020 → ALIC in metres; σX = √(3.169·10⁻⁶ × 26.334) = 9.1 mm after scaling. The one `GPSCovariance` block is the 3 × 3 covariance with the *second* vector of the cluster: vector *i* of *n* carries *n - i* blocks, the last carries none.
+Vector 5145/ 1020 → ALIC in metres; σX = √(3.169·10⁻⁶ × 26.334) = 9.1 mm after scaling. The one `GPSCovariance` block is the 3 × 3 covariance with the *second* vector of the cluster: vector *i* of *n* carries *n - i* blocks, the last carries none. Whether the rows m1., m2., m3. belong to this vector or to the later one is not said in the guide: **unknown**; m12 and m21 differ, so it matters. `Total` is the number of vectors in the cluster. `Pscale`, `Lscale`, `Hscale` scale the latitude, longitude and height parts, so the matrix must be turned to local axes first; the exact order with `Vscale` was not worked out. For angles the guide asks for packed degrees (`dd.mmssss`); the one real XML file read holds only vectors in metres.
 
 **DNA text** (`.stn`, `.msr`, `.geo`, `.ren`). ASCII, fixed columns; values may stand anywhere inside their field; `*` in column 1 starts a comment. Metres. Coordinates in degrees are packed `ddd.mmssssss`; angles in measurements are three separate fields.
 
@@ -1036,7 +1036,7 @@ Header line: 1-6 `!#=DNA`; 7-12 version; 13-15 `STN`, `MSR`, `GEO`, `REN`; 16-29
 | msr | measurement id, cluster id | 143-152, 153-162 | 119-128, 129-138 | 84-93, 94-103 |
 | geo | name; N value (m); deflection NS; EW (seconds) | 1-20; 41-50; 60-69; 70-79 | | |
 
-Version 3.02 adds one column for the epoch of observation (reader source; not in the guide read).
+Version 3.02 adds one field for the epoch of observation (reader source; not in the guide read; its position is **unknown**, no 3.02 file was met).
 
 - `D`: first line has station 1 = at, station 2 = reference target, 43-62 = **number of further directions**, then the reference direction and its σ. One line per direction follows with its target in 43-62.
 - `G`: header line with the scales, frame, epoch; then three lines: X with XX; Y with YX, YY; Z with ZX, ZY, ZZ (**lower triangle**).
@@ -1348,19 +1348,19 @@ Norkart, since 1988; fixed-column text, used across Norway. The [Norkart descrip
 
 | Block | Fields (width), one blank between |
 |---|---|
-| `01` | administration: job (5-16), date `DDMMYYYY` (18-25), version (27-29), coordinate system number (31-37), municipality (39-42), units (44-55, `$` + digits), observer (58-69). **Second character of the units: 1 = north first, 2 = east first** |
+| `01` | administration: job (5-16), date `DDMMYYYY` (18-25), version (27-29), coordinate system number (31-37), municipality (39-42), units (44-55, `$` + digits), observer (57-68). **The character after `$`: 1 = north first, 2 = east first** (kof-parser; the comment lines of the ArcGIS file say "pos 2", counting `$` as 1). The other digits (angle and distance units by the parser's template) and the version are **unknown** |
 | `02` station | point (10), code (8), instrument number (8), pressure (8), temperature (8), instrument height (6), station type (2), note (7); widths in the order of the stylesheet |
 | `05` coordinate | point (10), code (8), **north (12), east (11)**, height (8), calculation code (2), note (7) |
 | `41`, `42` GNSS vector | base point, code, antenna height; rover point, code, then the vector |
-| `44` | vector quality: three **standard deviations** x, y, z (9 each), then the correlations xx (1), xy, xz, yy (1), yz, zz (1) (8 each) |
+| `44` | vector quality: three **standard deviations** x, y, z (9 each), then six correlations in the order xx, xy, xz, yy, yz, zz (8 each; xx, yy and zz always have the value 1.0000) |
 | `43`, `45`, `47` | further GNSS lines (`47` = covariance); widths not worked out here |
 | `91`, `99` | line start and line end with coordinates |
 | `03` observation | point (10), code (8), horizontal (8), vertical (8), slope distance (8), target height (6), code (2), note (7) |
 | `09`, `11`, `12` | begin/end line and attribute codes |
 | `20` | distance corrections: ppm and constant (search extract) |
-| `46` | GNSS details: date `DDMMYYYY`, time, satellites (3), PDOP (6), antenna height (7), positions used (4), class (4: 96 fixed, 97 float, 94 network fixed) |
+| `46` | GNSS details: date `DDMMYYYY`, blank, time `HH:MM:SS`, satellites (3), PDOP (6), antenna height (7), positions used (4), class (4: 96 fixed, 97 float, 94 network fixed) |
 
-Observations raw; whether Trimble's distances already include the prism constant: **yes, the stylesheet adds it**. 
+Angles and distances are observations, but in Trimble's output the slope distance already **includes the prism constant**: do not add block `20` to such a file without asking. Trimble writes angles and distances in the units chosen at export, so the unit is only in the `01` line, if anywhere. The kind of vertical angle, station type, calculation and other codes are **unknown**. Blocks given without widths cannot be parsed from this entry: keep them as text. 
 
 **The order of north and east varies between files.** Without a `01` line nothing in the file states it: compare with control. Real excerpts:
 
@@ -1368,7 +1368,7 @@ Observations raw; whether Trimble's distances already include the prism constant
  05 ÆØÅ1                6569635.303   624579.208   73.838
 ```
 
-Columns 5-14 point, 16-23 code (empty), 25-36 first coordinate, 38-48 second, 50-57 height: here north 6569635.303, east 624579.208, height 73.838 (UTM), no `01` line.
+Columns 5-14 point, 16-23 code (empty), 25-36 first coordinate, 38-48 second, 50-57 height; count characters, not UTF-8 bytes. The file has no `01` line and does not state the order. North first follows here from the size: a UTM easting has six digits before the point, so 6569635.303 is north and 624579.208 east; height 73.838.
 
 ```text
  01 EXP          24042023   2     210 0000 $22100000000           NN
@@ -1559,6 +1559,9 @@ GTS-6 has two groups whose meaning stays unknown. `09` observation records were 
 ## Weak spots
 
 - Real files were parsed only for the formats listed under "Tests on real files". Elsewhere an excerpt is one printed in a manual, except the constructed ones, which say so. GTS-7 and STAR*NET `.dat` were tested on printed files only.
+- DynaML: rows and columns of `GPSCovariance`, the use of the three part scales and the `.ren` file are not worked out; angles in XML not seen in a real file.
+- KOF: only `01` and `05` tested on real files; units and several codes unknown.
+- A reader who saw only the entries checked JobXML, KOF and DynAdjust; what was missing is now written or marked unknown. The other entries had no such reader.
 - JobXML: tested without curvature and refraction, resections, rounds, offsets, levels.
 - Topcon GTS-7: text and sample of the maker's manual disagree about the coordinate order.
 - Topcon DL: field meanings were worked out from one printed file by arithmetic, not from a specification.
