@@ -60,7 +60,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 
 | File | Written by | Checked by the lane |
 |---|---|---|
-| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
+| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic; GeoLab, Columbus, DNA, DiNi M5 and Rec 500 checked against the makers' documents, DNA, M5 and Rec 500 parsed from real files by F2a. The other entries still wait for F2a |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
 | 03 | a subagent; InfraGML survey elements by the lane | direction rules of LandXML read through. **The rest is not checked by the lane** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
@@ -98,18 +98,18 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Stonex, CHC, South, ComNav, GeoMax | [1](01-total-station-and-field-jobs.md) | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
 | Emlid Flow CSV | [1](01-total-station-and-field-jobs.md) | Emlid | text | header public | no | RMS | name | any CSV | 1 header | partly specified |
 | Leica level GSI | [1](01-total-station-and-field-jobs.md) | Leica | text | public | yes | repeats | no | Total Open Station (GPL) | 1 printed | specified here |
-| DiNi M5 | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | partly public | yes | no | no | none | 1 printed | specified here |
-| DiNi REC-500, Rec E | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | not read | yes | no | no | none | 1 printed | partly specified |
+| DiNi M5 | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | JAG3D (GPL) | 1 tested (total station), 1 printed | specified here |
+| DiNi REC-500, Rec E | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | none confirmed | 1 tested (total station) | specified here |
 | Topcon DL | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
 | Sokkia SDL | [1](01-total-station-and-field-jobs.md) | Sokkia | text | not found | yes | no | no | none | 0 | partly specified |
 | STAR*NET .dat, .gps | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public summary | yes | yes | project file | none confirmed | printed | specified here |
 | STAR*NET .lst | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | none | no | yes | yes | none | 0 | partly specified; use .dat |
 | GNU Gama XML | [1](01-total-station-and-field-jobs.md) | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | in its source | specified here |
 | DynAdjust DynaML | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
-| DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide, not read | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | partly specified |
+| DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
 | NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
-| GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | not found | yes | yes | yes | JAG3D (GPL) | 0 | partly specified (names only) |
+| GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
 | KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | link dead | yes | GNSS only | no | kof-parser (licence not checked) | 0 | partly specified |

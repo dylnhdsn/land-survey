@@ -1391,18 +1391,18 @@ Sources (read 2026-12-24): [Carlson Field to Finish](https://files.carlsonsw.com
 | Stonex, CHC, South, ComNav, GeoMax | field | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
 | Emlid Flow CSV | field | Emlid | text | header public | no | RMS | name | any CSV | 1 header | partly specified |
 | Leica level GSI | levels | Leica | text | public | yes | repeats | no | Total Open Station (GPL) | 1 printed | specified here |
-| DiNi M5 | levels | Zeiss, Trimble | text | partly public | yes | no | no | none | 1 printed | specified here |
-| DiNi REC-500, Rec E | levels | Zeiss, Trimble | text | not read | yes | no | no | none | 1 printed | partly specified |
+| DiNi M5 | levels | Zeiss, Trimble | text | public guide | yes | sR | no | JAG3D (GPL) | 1 tested (total station), 1 printed | specified here |
+| DiNi REC-500, Rec E | levels | Zeiss, Trimble | text | public guide | yes | sR | no | none confirmed | 1 tested (total station) | specified here |
 | Topcon DL | levels | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
 | Sokkia SDL | levels | Sokkia | text | not found | yes | no | no | none | 0 | partly specified |
 | STAR*NET .dat, .gps | adjustment | MicroSurvey | text | public summary | yes | yes | project file | none confirmed | printed | specified here |
 | STAR*NET .lst | adjustment | MicroSurvey | text | none | no | yes | yes | none | 0 | partly specified; use .dat |
 | GNU Gama XML | adjustment | GNU | text (XML) | public | yes | yes | no | GNU Gama (GPL) | in its source | specified here |
 | DynAdjust DynaML | adjustment | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
-| DynAdjust DNA text | adjustment | Geoscience Australia | text | public guide, not read | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | partly specified |
+| DynAdjust DNA text | adjustment | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | adjustment | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
 | NGS B-file | adjustment | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
-| GeoLab .iob, Columbus, JAG3D | adjustment | various | text | not found | yes | yes | yes | JAG3D (GPL) | 0 | partly specified (names only) |
+| GeoLab .iob, Columbus, JAG3D | adjustment | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | adjustment | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | field | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
 | KOF | field | Norkart | text | link dead | yes | GNSS only | no | kof-parser (licence not checked) | 0 | partly specified |
@@ -1411,15 +1411,34 @@ Sources (read 2026-12-24): [Carlson Field to Finish](https://files.carlsonsw.com
 | Field codes and linework | codes | various | text | public help | - | - | - | none | printed | specified here |
 | Code tables .fld, .fcl, .fxl, .fdb_xdef, .f2f_xdef, AutoMAP | codes | Carlson, Trimble, Autodesk, MicroSurvey | mixed | unpublished | - | - | - | none | 0 | partly specified |
 
+## Tests on real files
+
+Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `https://raw.githubusercontent.com/GeoscienceAustralia/DynAdjust/master/sampleData/` (Apache 2.0). Total Open Station: `https://raw.githubusercontent.com/totalopenstation/totalopenstation/main/sample_data/` (GPL project).
+
+| File | Bytes | SHA-256 | Result with the tables above |
+|---|---|---|---|
+| `gnss-network.msr` | 80347 | `b858dc88fff586ad7ee899dd574085bdd30c4cfce77f7f7dec5f43a114b3c4ba` | 131 of 131 measurements (G 129, X 1, Y 1), cluster blocks complete |
+| `urban-network.msr` | 142792 | `22e7cfb12ac709184591703516784ea1fb2249f76f43526a8827d09b411db2b5` | 1112 of 1112 (A, B, G, H, K, L, M, S, V, Y, Z) |
+| `skye-tutorial.msr` | 4966 | `86950da805f5575ff1cb05ef5a7f982582c633b6825149ff60b20c41b9fdee43` | 9 of 9 |
+| `dsg.msr` | 38470 | `2f0eef043954ad4d1dc0ab301fb705be17fe09f1f1f447769b98ee3bf612d388` | 116 read (S, D, H, G) without error; the header says 43: **do not trust the count** |
+| `gnss-network.stn` | 4857 | `4ee69ade4b3aad99b0e0d968b0e88e43091e7fcaebca7f3545b3b295d850df86` | 43 of 43 |
+| `urban-network.stn` | 14699 | `e5c34533a3f2a79ffdae04efa1161f82aea54f1926439d062eae2146281e077f` | 149 of 149 |
+| `skye-tutorial.stn` | 984 | `891a8216c9e16528d61172b37acccd96888480cbb6d4778d8b5a92392dfd5fbb` | 6 of 6 |
+| `sa-gnss-msr.xml` | 8643 | `a0577a191b860e95b56752ceb53a9e76d920c50eefbeb457aaad8d3d237068ab` | read by eye, first cluster only |
+| `zeiss_elta_r55/zeiss_elta_r55-R_E.tops` | 18001 | `bc1069365c951bde73d3bcdc35c4bd66fbce2da3a42024c701c0e7070f5bf8ad` | M5: 149 lines, all blocks at the columns given; last line is `END` |
+| `zeiss_elta_r55/zeiss_elta_r55-REC_500.tops` | 10449 | `a550730ac85fcb7df2cfad1d86eb84f6af91023c34a4d1f8c5109ed80a176b18` | Rec 500: 128 lines, all values at the columns given; last line is `END`; lines have 79 characters before the line end |
+
+No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
+
 ## Weak spots
 
-- **No real raw file was opened.** The unit forbids downloading samples, so every excerpt is one printed in a manual, except the constructed ones, which say so. The JobXML observation excerpt is constructed.
+- Real files were parsed only for the formats listed under "Tests on real files". Elsewhere an excerpt is one printed in a manual, except the constructed ones, which say so. The JobXML observation excerpt is constructed.
 - Topcon GTS-7: text and sample of the maker's manual disagree about the coordinate order.
 - Topcon DL: field meanings were worked out from one printed file by arithmetic, not from a specification.
 - Nikon: the angles of the maker's printed job do not fit the unit it declares.
 - RW5: record layouts come from public help pages and an open project's copy of the TDS list; Carlson's own PDF could not be opened.
-- Values of most TDS/FieldGenius GNSS codes, DynaML measurement types and the DNA columns are unknown.
+- Values of most TDS/FieldGenius GNSS codes are unknown.
 - KOF, SDMS, Geodimeter and part of M5 are read from Trimble's export stylesheets: they show what Trimble writes, not everything another program may write.
-- Entries written shorter than the nine points: GTS-6, `.tsj`/`.mjf`, Sokkia SDL, KOF, SDMS, Geodimeter, GeoLab/Columbus/JAG3D, small makers, code tables, IDEX.
+- Entries written shorter than the nine points: GTS-6, `.tsj`/`.mjf`, Sokkia SDL, KOF, SDMS, Geodimeter, JAG3D, small makers, code tables, IDEX.
 - Not researched beyond a first look: MicroSurvey AutoMAP, GeoMax X-PAD, SMI record layout, `.cr5`.
 
