@@ -721,7 +721,7 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 
 ## PTX (Leica Cyclone)
 
-**Verdict:** specified here (from independent descriptions and reader code; no Leica specification was found)
+**Verdict:** specified here, tested (from independent descriptions and reader code; no Leica specification was found)
 
 1. **Name, maker, versions.** Leica Cyclone scan exchange, `.ptx`. No version number. Written by Cyclone, FARO SCENE, Trimble Business Center and others; read by nearly all scan software.
 2. **Status.** No published maker specification found. Described by [Paul Bourke](https://paulbourke.net/dataformats/ptx/) and implemented in
@@ -740,7 +740,7 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 | 10 | translation tx ty tz `1` | coordinate |
 | then | `x y z intensity` or `x y z intensity r g b`; intensity 0 to 1, colours 0 to 255 | coordinate (scanner frame), raw, raw |
 
-   World = [x y z 1] * M, that is X = x*m11 + y*m21 + z*m31 + tx, and so on down the columns. Points run column by column **[order unverified]**. A missing return is `0 0 0 ...`, usually with intensity 0.5, and must be kept
+   World = [x y z 1] * M, that is X = x*m11 + y*m21 + z*m31 + tx, and so on down the columns. Points run column by column, bottom to top (supported by one sample, see 8; **[not proven on a full scan]**). A missing return is `0 0 0 ...`, usually with intensity 0.5, and must be kept
    for the grid but dropped as a point. There is no flag for 4 or 7 columns: count them on each scan's first point.
 
    Real excerpt (Bourke):
@@ -764,8 +764,9 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 5. **Lost or ambiguous.** Range and angles (recomputable), time, instrument, serial number, CRS, unit, covariance. The transformation is a registration result.
    A scan cropped in the office may no longer be a true grid. A file with one missing line shifts every later scan: check that line 1 of each scan is an integer.
 6. **Mapping.** Header: station setup (position, orientation). Points: scan, and point with attributes.
-7. **Open readers.** PDAL (C++, BSD), CloudCompare (C++, GPL **[unverified]**).
-8. **Samples.** [PDAL test/data/ptx](https://github.com/PDAL/PDAL/tree/master/test/data/ptx): `complex-transform.ptx`, `multiple-and-transform.ptx`, `no-color.ptx` (under 1 kB each);
+7. **Open readers.** PDAL (C++, BSD), CloudCompare (C++, GPL).
+8. **Samples. Tested** 2026-12-24 (size, start of SHA-256): `1.2-with-color.ptx` (62 876, `0004b6280e08`; 15 x 71, 1 065 lines of 7 values), `complex-transform.ptx` (595, `d26c4867b871`; 8 of 12 lines are missing returns), `multiple-and-transform.ptx` (557, `b91cf50f80ff`; two scans, 2 x 2 and 4 x 1), `no-color.ptx` (780, `937c9e9609c2`; 4 values): in each the count columns x rows ends exactly at the next header or the end. Order: in `complex-transform.ptx` the four neighbouring returns keep their azimuth (90.50°, steps of 0.001 to 0.006°) while the elevation rises by 0.07° each, so points follow a vertical line upward: column by column. That is one short run in one file, not a proof; the full scans at libe57.org lead to a SourceForge web page instead of the file. Other sources name the first line "rows" ([Photoneo](https://wiki.photoneo.com/index.php/PTX_file_format)), so check the grid by the angles.
+   From [PDAL test/data/ptx](https://github.com/PDAL/PDAL/tree/master/test/data/ptx): `complex-transform.ptx`, `multiple-and-transform.ptx`, `no-color.ptx` (under 1 kB each);
    `PumpA.ptx`, `Pump.ptx` at [libe57.org](http://www.libe57.org/data.html), with matching E57.
 9. **Sources.** Linked above, read 2026-12-24.
 
@@ -773,7 +774,7 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 
 ## PTS (Leica Cyclone)
 
-**Verdict:** specified here (same basis as PTX)
+**Verdict:** specified here, tested (same basis as PTX)
 
 1. **Name, maker, versions.** Leica Cyclone, `.pts`. No version. Written by Cyclone, ReCap, SCENE, TBC.
 2. **Status.** No maker specification found; described by [Bourke](https://paulbourke.net/dataformats/pts/), Leica's export page and
@@ -794,14 +795,14 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 5. **Lost or ambiguous.** Pose, grid, unit, CRS. **Intensity range is not declared**: Cyclone uses -2048 to 2047 (PDAL adds 2048); others write 0 to 255. Scan the range before scaling.
 6. **Mapping.** Point with attributes; one block may be one scan, but do not rely on it.
 7. **Open readers.** PDAL, CloudCompare, LAStools `txt2las -ipts`.
-8. **Samples.** [PDAL test/data/pts](https://github.com/PDAL/PDAL/tree/master/test/data/pts): `autzen.pts`, `test.pts`, `bunny_8.pts`; `BunnyData.pts` at [libe57.org](http://www.libe57.org/data.html).
+8. **Samples. Tested:** `autzen.pts` (557, `49c28ced5b5f`, 7 values, intensity from -1998), `test.pts` (889, `0c9d3f5c6d59`, 7 values), `site_56_8.pts` (314, `8349d581085d`, 4 values), `bunny_8.pts` (248, `aea57c14b5de`, 3 values): **the last says 8 and holds 9 points**; count the lines. From [PDAL test/data/pts](https://github.com/PDAL/PDAL/tree/master/test/data/pts): `autzen.pts`, `test.pts`, `bunny_8.pts`; `BunnyData.pts` at [libe57.org](http://www.libe57.org/data.html).
 9. **Sources.** Linked above, read 2026-12-24.
 
 ---
 
 ## XYZ, TXT, CSV point clouds
 
-**Verdict:** specified here (as a detection procedure; there is no standard)
+**Verdict:** specified here as a detection procedure (there is no standard, so nothing to test against)
 
 1. **Name, maker.** Extensions `.xyz`, `.txt`, `.csv`, `.asc`. Everybody writes it.
 2. **Status.** A convention without owner.
@@ -821,7 +822,7 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 
 ## PLY (Polygon File Format)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
 1. **Name, maker, versions.** Stanford / Greg Turk, format 1.0. `.ply`. Written by Metashape, Pix4D, OpenDroneMap, CloudCompare, MeshLab.
 2. **Status.** Public: [specification text at Paul Bourke](https://paulbourke.net/dataformats/ply/). Free to implement.
@@ -832,7 +833,7 @@ Linked above, plus [Packet.cpp](https://raw.githubusercontent.com/asmaloney/libE
 |---|---|
 | `ply` | first line |
 | `format ascii 1.0` / `binary_little_endian` / `binary_big_endian` | encoding |
-| `comment ...` (also `obj_info ...` **[unverified]**) | ignore, but look for a CRS or an offset |
+| `comment ...` (also `obj_info ...`, from general knowledge **[unverified]**: not in the text read nor in a sample) | ignore, but look for a CRS or an offset |
 | `element NAME COUNT` | starts an element; elements' data follow in this order |
 | `property TYPE NAME` | scalar field of the last element |
 | `property list COUNTTYPE TYPE NAME` | count, then that many values |
@@ -864,18 +865,18 @@ end_header
 5. **Lost or ambiguous.** `float` coordinates in a projected CRS are damaged (0.5 m steps at 5,000,000). Writers therefore subtract an offset and may store it nowhere, or in a separate file. Ask for it.
 6. **Mapping.** Vertices: point with attributes, or scan. Faces: surface.
 7. **Open readers.** PDAL (BSD), [python-plyfile](https://github.com/dranjan/python-plyfile) (GPL-3.0), [trimesh](https://github.com/mikedh/trimesh) (MIT).
-8. **Samples.** [PDAL test/data/ply](https://github.com/PDAL/PDAL/tree/master/test/data/ply): `simple_text.ply`, `simple_binary.ply`, `mesh.ply`, `sized_dims.ply`, `text_extradim.ply`.
+8. **Samples. Tested** to the last byte: `simple_binary.ply` (244, `8e26146745eb`), `mesh.ply` (229, `2af8ce97dbef`, sized names), `sized_dims.ply` (176, `19e91b34b7d7`), `text_extradim.ply` (410, `3d0a1bfce640`, unknown property `omg`: keep it as an attribute), and PCL's `cube.ply` (640, `8a0eaf41f7ed`, binary with 12 faces). A big-endian file was not had. From [PDAL test/data/ply](https://github.com/PDAL/PDAL/tree/master/test/data/ply): `simple_text.ply`, `simple_binary.ply`, `mesh.ply`, `sized_dims.ply`, `text_extradim.ply`.
 9. **Sources.** Linked above, read 2026-12-24.
 
 ---
 
 ## PCD (Point Cloud Library)
 
-**Verdict:** specified here (ascii and binary in full; binary_compressed needs an LZF routine)
+**Verdict:** specified here, tested (ascii, binary and binary_compressed; the last needs a small LZF routine)
 
 1. **Name, maker, versions.** Point Cloud Library, `.pcd`, version 0.7 in use (header text `.7` or `0.7`). Robotics and SLAM scanners; rare in survey offices.
 2. **Status.** Public: [PCL documentation](https://pcl.readthedocs.io/projects/tutorials/en/latest/pcd_file_format.html). Library BSD.
-3. **Container.** ASCII header in fixed order, then data. Binary is a memory copy, so in practice little-endian **[unverified]**. No unit (metres by habit), no CRS.
+3. **Container.** ASCII header in fixed order, then data. Binary is a memory copy without a byte order mark; all five binary files tested are little-endian. No unit (metres by habit), no CRS.
 4. **Records.**
 
 | Header line | Meaning | Class |
@@ -891,7 +892,7 @@ end_header
 | `POINTS 213` | WIDTH x HEIGHT | meta |
 | `DATA ascii` | or `binary`, `binary_compressed`; data begin after this line | meta |
 
-   Record length = sum of SIZE x COUNT. Fields named `_` are padding **[unverified]**. Missing points are `nan`. `binary_compressed`: uint32 compressed size, uint32 uncompressed size, LZF data; after
+   Record length = sum of SIZE x COUNT. Fields named `_` are padding by custom **[unverified]**: none in the files tested. Missing points are `nan`. `binary_compressed`: uint32 compressed size, uint32 uncompressed size, LZF data (a control byte below 32 copies that many + 1 bytes; else length = top three bits + 2, with one more length byte when they are 7, and a 13-bit distance + 1); after
    decompression the fields stand one after the other (all x, then all y, ...), not point by point.
 
    Real data line from the PCL page: `0.93773 0.33763 0 4.2108e+06` = x, y, z, rgb.
@@ -900,8 +901,8 @@ end_header
    (0x4A808080) gives grey 128. Rounded ASCII cannot settle it. For TYPE U or I take the integer; for TYPE F take the bits, and warn on ASCII.
 5. **Lost or ambiguous.** Unit, CRS, time; VIEWPOINT is often left at the default, and the page does not say whether it has been applied to the points.
 6. **Mapping.** Scan (VIEWPOINT as pose) and point with attributes.
-7. **Open readers.** [PCL](https://github.com/PointCloudLibrary/pcl) (C++, BSD, active), PDAL plugin, Open3D **[unverified]**.
-8. **Samples.** [PCL test directory](https://github.com/PointCloudLibrary/pcl/tree/master/test) and [PointCloudLibrary/data](https://github.com/PointCloudLibrary/data) (pages load; single files not checked).
+7. **Open readers.** [PCL](https://github.com/PointCloudLibrary/pcl) (C++, BSD, active), PDAL.
+8. **Samples. Tested:** PDAL `autzen-utm.pcd` (55 748, `8e65b94db472`, 16 fields of 1 to 8 bytes, 52 bytes a record), `utm17_space.pcd` (416, `580ff7ef5314`, ASCII); PCL `bun0.pcd` (32 101, `d714de14c068`), `colored_cloud.pcd` (32 241, `30e3a4937388`, `rgb` as TYPE U), `office1_keypoints.pcd` (21 274, `31ce5d956983`), and compressed `car6.pcd` (65 638, `0abbde3ff8d0`; 61 534 to 120 372 bytes = 10 031 x 12) and `milk_color.pcd` (146 087, `78023d6dd8d6`). Compressed files end in some 3 900 bytes of padding: use the stored size, not the file's end. More in the [PCL test directory](https://github.com/PointCloudLibrary/pcl/tree/master/test) and [PointCloudLibrary/data](https://github.com/PointCloudLibrary/data) (pages load; single files not checked).
 9. **Sources.** Linked above, read 2026-12-24.
 
 ---
