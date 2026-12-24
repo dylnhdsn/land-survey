@@ -36,9 +36,9 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 - International foot or US survey foot: many files do not say which. Ask.
 - `DDD.MMSS` looks like a decimal degree.
 - North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
-- West longitude is positive in NTv2, NADCON and HTDP files.
+- West longitude is positive in NTv2, the old NADCON `.los` and HTDP files. In NADCON 5 `.b` files east is positive.
 - Distances may or may not already hold the prism constant and the ppm correction.
-- LandXML's schema and real LandXML files disagree about the direction of angles.
+- LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
 - OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
 
 **Proposed order for building importers**
@@ -67,7 +67,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 | 05 | a subagent; checked and completed by unit F2c | Grids of every kind read, NADCON 5 compared with NCAT; datasheet columns on 1 837 marks; CORS lists, site logs, GeodesyML; WKT and PROJJSON parsed; BLM layers and GCDB files recomputed; VDatum, HTDP, parcels, 3DEP and flood services answered. **No sample: a file with a site calibration, GLO images** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
 
-The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (KOF description, one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
+The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (the KOF description, of which [file 01](01-total-station-and-field-jobs.md) names an archive copy that works, and one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
 
 **Verdicts.** *Specified here*: an importer can be written from the entry. *Partly specified*: some layout is missing, or the entry is short; it says what. *Closed*: no public layout; use the export.
 
