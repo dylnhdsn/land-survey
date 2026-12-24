@@ -1,6 +1,6 @@
 # Family 6: Legal and record documents as data
 
-Deeds, plats, field notes, title commitments, the XML that carries them to a recorder, and the data standards for land records. All links were read on 2026-12-24 unless marked "(not opened)".
+Deeds, plats, field notes, title commitments, the XML that carries them to a recorder, and the data standards for land records. All links were read on 2026-12-24 unless marked "(not opened)". Unit F2d checked this file against its sources on that day; the section "Real files tested" lists the samples. Excerpts are marked **real** or **constructed**.
 
 These are not instrument files. A "record type" here is a part of a document, and a "field" is a value in that part. Two ideas run through the whole family:
 
@@ -11,7 +11,7 @@ These are not instrument files. A "record type" here is a part of a document, an
 
 | Task | State | Basis |
 |---|---|---|
-| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; my grammar was run on three BLM examples and read every course |
+| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; tested on 14 real Federal Register notices: 804 of 839 calls read, see "Real files tested" |
 | Compute closure and area and use them as an error check | Established | Worked results below |
 | Read a clean modern typed deed by OCR, then have a person check it | Established as a product: Esri ships it in ArcGIS Pro and tells the user to edit the text and look at the misclosure | [Esri help](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/extractcogofromdeeds.htm) |
 | Read a plat drawing (labels tied to lines, curve tables, rotated text) without a person | Research. No measured rate found that would allow it | [Circinus, ISPRS 2024](https://isprs-annals.copernicus.org/articles/X-5-2024/25/2024/isprs-annals-X-5-2024-25-2024.pdf) works on tabulated descriptions, not on free drawings |
@@ -26,12 +26,12 @@ No study was found that gives a machine error rate for **bearings and distances 
 
 | Study | Material and conditions | Result as stated |
 |---|---|---|
-| [Moulton, Smith, Santucci, Philadelphia Fed WP 26-54, 2026](https://www.philadelphiafed.org/-/media/FRBP/Assets/working-papers/2026/wp26-54.pdf) | Philadelphia deed books 1910-1965. Tested against 36,087 human transcriptions of deed portions, among them the metes-and-bounds descriptions, from deeds with a racial covenant. Length-weighted CER; 95th percentile in brackets | Amazon Textract: handwritten 28.1% (71.7), photostat 10.9% (71.4), typewritten 5.1% (27.8). Gemini 2.5 Flash, one page per image: 7.4% (37.6), 7.3% (54.7), 4.3% (34.9). Gemini, double page per image: 14.5% (78.5), 16.4% (93.4), 8.2% (77.5). olmOCR, single page: 11.2% (50.2), 7.8% (56.4), 3.4% (19.5) |
+| [Moulton, Smith, Santucci, Philadelphia Fed WP 26-54, 2026](https://www.philadelphiafed.org/-/media/FRBP/Assets/working-papers/2026/wp26-54.pdf) | Philadelphia deed books 1910-1965, **scanned from microfilm**, nearly all handwritten and typed images showing two pages; photostats are early camera copies. 36,087 human transcriptions of deed portions, from deeds with a racial covenant. Length-weighted CER, 95th percentile in brackets; Table 9, page 22. No separate figure for bearings or distances; plats are not in the sample, so the rates may not carry over to them | Amazon Textract: handwritten 28.1% (71.7), photostat 10.9% (71.4), typewritten 5.1% (27.8). Gemini 2.5 Flash, one page per image: 7.4% (37.6), 7.3% (54.7), 4.3% (34.9). Gemini, double page per image: 14.5% (78.5), 16.4% (93.4), 8.2% (77.5). olmOCR, single page: 11.2% (50.2), 7.8% (56.4), 3.4% (19.5) |
 | [Humphries et al., arXiv 2411.03340](https://arxiv.org/abs/2411.03340) | 50 pages, 9,911 words, English handwriting 1761-1827, 33 hands, letters and legal papers; no surveying numbers singled out | Abstract: LLMs CER 5.7 to 7%, WER 8.9 to 15.9%; after LLM correction as low as 1.8% CER and 3.5% WER. These low values depend on the scoring variant; the strict tables show higher values (best corrected 5.7% CER, 13.8% WER) |
 | [Bulacu et al., ICDAR 2009](https://www.ai.rug.nl/~mbulacu/icdar2009-bulacu-brink-vdzant-schomaker.pdf) | 6,740 handwritten number fields, **one** writer, 1903 | Whole field right: 90.9% overall; day 95.1%, decision number 91.5%, page reference 75.7%. Accuracy falls as the field gets longer |
-| [Munim et al., arXiv 2611.38024](https://arxiv.org/abs/2611.38024) | Bengali land registers, model fine-tuned on about 130,000 pages, tested on unseen villages | Field score 95.0% and 96.8%. With a confidence threshold, 52.8% of index pages pass at 99.3% fully correct. Most errors are misread digits |
+| [Munim et al., arXiv 2611.38024](https://arxiv.org/abs/2611.38024) | Land registers of Bangladesh, handwritten; model fine-tuned on about 130,000 pages, tested on unseen villages (version 2 of the paper, abstract) | Mean field score 95% (index pages) and 97% (full records). With a threshold on the token probabilities 53% of index pages go to a quick check, and 99.3% of those are fully correct. The best commercial model tested reached 79% and 81% |
 | [WIGLOSR documentation, Univ. of Wisconsin 2020](https://www.sco.wisc.edu/wp-content/uploads/2020/10/WIGLOSR_Database_Documentation_20.10.pdf) | **People**, not OCR, typed Wisconsin GLO notes (1832-1866); checked against the notes in randomly chosen townships | Witness-tree bearing (`Az1-4`) 208 errors in 18,052 values = 1.2%; witness-tree distance (`Dist1-4`) 177 in 18,052 = 1.0%. This is a floor to compare a machine with |
-| [Mioduski, arXiv 2508.08266](https://arxiv.org/abs/2508.08266) | Location of Virginia land-grant abstracts 1695-1732 from **text**, 43 verified cases | Mean error 23 km (median 14 km) for one model, 19.2 km for a five-call ensemble, 71 km for a GIS analyst baseline |
+| [Mioduski, arXiv 2508.08266](https://arxiv.org/abs/2508.08266) | Location of Virginia land-grant abstracts 1695-1732 from **text**, 43 verified cases | Mean error 23 km (median 14 km) for one model, 19.2 km (median 12.2 km) for a five-call ensemble; the abstract puts the best model 67% below the GIS analyst baseline, that is about 70 km |
 
 Circinus reports its results as confusion-matrix figures only; I quote no number. Esri's FIG 2025 material names the usual mistakes of manual entry (transposed numbers, skipped courses, wrong quadrant) but gives no rate.
 
@@ -49,7 +49,7 @@ Circinus reports its results as confusion-matrix figures only; I quote no number
 
 **1. Name, maker, versions.** Image files made by recorders, title plants and archives. TIFF 6.0 (`.tif`, `.tiff`) and PDF, PDF/A (`.pdf`). Written by county recording systems, scanners and eRecording vendors.
 
-**2. Specification and terms.** TIFF 6.0 and PDF 1.7 are published. [Florida Rule 1B-31.002](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-1B-31-002) names both as the storage formats for electronically recorded documents and equates TIFF 6.0 with ISO 12639:2004 (TIFF/IT). The *content* is a public record, but terms for bulk use are set by each office. Copyright of plats: unknown, ask counsel.
+**2. Specification and terms.** TIFF 6.0 and PDF 1.7 are published. [Florida Rule 1B-31.002](https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-1B-31-002) names both as the storage formats for electronically recorded documents and equates TIFF 6.0 with ISO 12639:2004 (TIFF/IT). The *content* is a public record, but terms for bulk use are set by each office. Copyright of plats: see "Points for counsel".
 
 **3. Container and what offices require.**
 
@@ -74,7 +74,7 @@ There is no coordinate system. The image has pixel rows and columns; the TIFF ta
 | Text regions: page, box, raw text, confidence | record | meta | Boxes in pixels, origin top left |
 | Course values | see next entries | raw (as record evidence) | Only after parsing |
 
-Real cases met during this work, all in public PDFs:
+Not tested on a TIFF: the layout belongs to a library. Real cases met, all in public PDFs:
 
 | Case | Where | Handling |
 |---|---|---|
@@ -83,11 +83,11 @@ Real cases met during this work, all in public PDFs:
 | The left column (chains) is separated from its narrative line | same | Extract by position on the page, not by reading order |
 | Missing minute mark or unit word: the course is misread or skipped | [Esri help](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/extractcogofromdeeds.htm) | Show the unread text; count "thence" against parsed courses |
 
-**5. Lost or ambiguous.** Ink colour, erasures and pencil notes are lost in bitonal scans. Digits 3/8, 1/7, 5/6 and the marks ' and " are weak points [unverified as a ranking; Esri names 8 read as 3]. Margin notes, later stamps and marginal releases mix with the text.
+**5. Lost or ambiguous.** Ink colour, erasures and pencil notes are lost in bitonal scans. Digits 3/8, 1/7, 5/6 and the marks ' and " are weak points (our judgement; no ranking was found). Margin notes, later stamps and marginal releases mix with the text.
 
 **6. Neutral model.** Image + metadata. Parsed values become parcel, linework and point with code and attributes. The model needs an extra object that it does not have: **evidence link** (value to page and box, status, person).
 
-**7. Open readers.** libtiff, Apache PDFBox, pdf.js, Tesseract, Kraken, docTR, olmOCR; licences and state not checked here **[unverified]**.
+**7. Open readers.** Tesseract, Kraken, docTR, olmOCR and pdf.js: Apache 2.0, licence files read. Apache PDFBox: Apache 2.0 (`02-market.md`, section 6). libtiff: own permissive licence, file not read **[unverified]**. The licence of a program does not cover its model weights: check those apart.
 
 **8. Public samples.** [BLM Turkeytown original survey plat page](https://www.blm.gov/eastern-states/public-room/map/turkeytown-original-survey-plat) and [E.O.C. Ord survey plat page](https://www.blm.gov/eastern-states/public-room/map/edward-otho-cresap-ord-survey-plat) (one PDF each, US government); [Becker County, Minnesota, plats online](https://www.beckercountymn.gov/dept/recorder/plats_online.aspx) (terms not stated there); [BLM Arizona township plats](https://www.az.blm.gov/surveys/Scanned_Survey_Plats/READ%20ME.pdf).
 
@@ -128,7 +128,7 @@ The meaning of the clauses (BLM specifications):
 | Except / excepting | Cuts land out of the area just described: subtract a parcel |
 | Reserving | The grantor keeps a right (for example minerals). The figure does not change |
 | Subject to | An existing burden continues. The figure does not change; link the document |
-| Augmenting clause, often "together with" [unverified wording] | Adds a right such as an access easement: a second figure of another kind |
+| Augmenting clause; real notices write "together with" (FR 2024-14863) | Adds a right such as an access easement: a second figure of another kind |
 | Meaning and intending | Clarifies the intent, usually by naming a source document |
 
 BLM warns that writers have used "excepting and reserving" loosely. The program must therefore show the clause and ask, not decide.
@@ -158,7 +158,7 @@ Document No. 652, filed February 01, 1906, in the official records of Sherburne 
 
 **1. Name, maker, versions.** A description of land by courses around its boundary. Written by surveyors and lawyers since colonial times; read by title staff, surveyors and GIS staff. Plain text inside a deed, plat, commitment or exhibit.
 
-**2. Specification and terms.** No binding national grammar. The main source here is [BLM Specifications for Descriptions of Land, revised 2017](https://www.az.blm.gov/surveys/Library/2017%20Specs%20for%20Desc%20of%20Land.pdf), a US government work. Definitions of call, course, bearing: [BLM Glossary](https://www.ntc.blm.gov/krc/uploads/538/BLM_Glossary.pdf). The grammar below is **my own formal version** of those rules and examples. Expired patent: see the scan entry.
+**2. Specification and terms.** No binding national grammar. The main source here is [BLM Specifications for Descriptions of Land, revised 2017](https://www.az.blm.gov/surveys/Library/2017%20Specs%20for%20Desc%20of%20Land.pdf), a US government work. Definitions of call, course, bearing: [BLM Glossary](https://www.ntc.blm.gov/krc/uploads/538/BLM_Glossary.pdf). The grammar below is **our own formal version** of those rules, widened by the forms met in real notices. It agrees with `docs/research/math/04-cogo.md` F.1, which gives the geometry of each call; this entry adds the wording. Expired patent: see the scan entry.
 
 **3. Container.** Text, any encoding. The signs vary: `°` or `deg`, `'` or `’` or `′`, `"` or `”` or `″` or two single quotes. Normalise a copy; keep the original. There is no coordinate order, because there are no coordinates. A bearing is always written north/south first, then east/west. The basis of bearings is a sentence, usually after the courses. The datum is mostly absent.
 
@@ -185,29 +185,34 @@ Notation: `[x]` optional, `{x}` repeated, `|` or, letters in any case, white spa
 
 ```text
 description  = [caption] , (commencing | beginning) , {tie} , {course} , closing , {area | basis | clause}
-commencing   = "COMMENCING at" , object
-beginning    = "BEGINNING at" , object
+commencing   = ("COMMENCING" | "COMMENCE") , ("at" | "on" | "from") , object
+beginning    = ("BEGINNING" | "BEGIN") , ("at" | "on") , object
 tie          = course , "to the POINT OF BEGINNING"          (* first arrival at the POB, after COMMENCING *)
 course       = ("THENCE" | listno) , [along] , (line | curve) , {along} , [to] , [";" | "," | "."]
-listno       = digits , ("." | ")")
-line         = direction , [","] , {along} , ["a distance of" | "for"] , distance
+listno       = digits , ("." | ")")                       (* also "thence run", "thence continuing", "thence bearing" *)
+line         = direction , [","] , {along} , ["a distance of" | "for a distance of" | "for"] , distance
+             | [","] , distance , {along} , direction         (* distance first: "Southeasterly, 42.36 feet along ..." *)
+             | direction , to                                (* no number: ends at the named line *)
 direction    = quadrant | cardinal | azimuth
-quadrant     = ns , degrees , "°" , [minutes , "'"] , [seconds , '"'] , ew
+quadrant     = ns , degrees , ("°" | "degrees") , [minutes , ("'" | "minutes")] , [seconds , ('"' | "seconds")] , ew
 ns           = "North" | "South" | "N" ["."] | "S" ["."]
 degrees      = digits | digits , fraction                    (* 24 1/2°, common for bearing trees *)
 ew           = "East" | "West" | "E" ["."] | "W" ["."]
 cardinal     = ["due"] , ("North" | "South" | "East" | "West" | "N." | "S." | "E." | "W.")
 azimuth      = ["azimuth"] , degrees , "°" , [minutes , "'"] , [seconds , '"']
-distance     = number , unit , {number , unit} , ["more or less"]
+distance     = number , [other] , unit , {number , unit} , ["more or less"]
+other        = "(" , number , ("meas." | "record" | "rec.") , ")"    (* the second value of the same line *)
 number       = digits , {"," , digits} , ["." , digits] | digits , fraction
+             | words , "(" , digits , ")"                     (* "Three Hundred and Twenty Two (322) feet" *)
 fraction     = digits , "/" , digits                          (* 24 1/2 *)
-unit         = "feet" | "foot" | "ft." | "chains" | "chs." | "ch." | "links" | "lks." | "lk."
+unit         = "feet" | "foot" | "ft." | "'" | "chains" | "chs." | "ch." | "links" | "lks." | "lk."
              | "rods" | "poles" | "perches" | "varas" | "miles" | "yards" | "meters"
-curve        = "curve" , ["to the" , side] , {curvepart}
+curve        = [kind] , "curve" , ["to the" , side] , {curvepart}   (* parts in any order, before or after "curve" *)
+kind         = "tangent" | "non-tangent" | "reverse" | "compound" | "tapered" | degrees , "°"
 side         = "right" | "left" | "concave" , compassword
-curvepart    = "radius of" , distance | "central angle of" , dms | "arc distance of" , distance
+curvepart    = "radius of" , distance | distance , "radius" | "central angle of" , dms | "arc distance of" , distance
              | "arc length of" , distance | "chord" ["bears"] , direction , [","] , distance
-             | "tangent" , distance | "non-tangent" | "tangent"
+             | "tangent" , distance | "initial tangent bearing of" , direction | "radial line bears" , direction
 along        = ("on" | "along" | "with" | "parallel with" | "crossing") , object
 to           = "to" , object
 object       = monument | lineobject | cornername | adjoiner | water | freetext
@@ -215,7 +220,7 @@ closing      = "to the" , ("POINT OF BEGINNING" | "place of beginning" | "true p
 area         = ("containing" | "contains" | "aggregate") , number , ("acres" | "square feet" | "hectares") , ["more or less"]
 ```
 
-`due`, `yards`, `true point of beginning`, `concave` + direction as the only side statement, and azimuth directions are common forms that I add **[unverified]** against BLM text.
+Met in the real notices: `true point of beginning`, `place of beginning`, `concave` + direction as the only side statement, words for the signs, distance before direction, numbers in words. Not met there and not in the BLM text: `due`, `yards` and a direction given as an azimuth; the grammar accepts them on general knowledge.
 
 Rules for the reader:
 
@@ -227,6 +232,13 @@ Rules for the reader:
 6. "Thence" without a parsed line or curve is a **reported failure**.
 7. A second `BEGINNING` or a new "Parcel" / "Tract" heading starts a new figure.
 8. Do not reverse, reorder or balance the courses.
+9. **The course ends where the next bearing starts.** `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
+10. **A number of feet followed by a compass word is an offset, not a distance:** `along a line 10.00 feet North of the South line ..., for a distance of 268.97 feet`. A number after "distance of" wins.
+11. "Commencing" may stand where "Beginning" is meant: no separate point of beginning is named before the last call. Then the figure starts at the first point. Report it.
+12. "the following fifteen (15) courses" gives a count: compare it.
+13. One "thence" may hold two courses: `N ..., 298.49 feet to the beginning of a curve ... southerly along said curve ...`, or a curve and its reverse curve.
+14. A distance may lack its unit (`136.02 to the southerly line`). Read the number, mark the unit "missing", ask.
+15. `°` may be typed as `[deg]`, `"` as two single quotes, a fraction as `\3/4\`, and a page mark may stand in the middle of a course (Federal Register text files).
 
 ### Curves
 
@@ -239,7 +251,9 @@ With radius R, central angle D (radians), arc L, chord C, tangent length T:
 | Two of R, D, L, C, T | The rest follow. R and C give two solutions (D below or above 180°): ask |
 | Three or more | Check each against the others; report the difference; never average |
 | Tangent curve | Entry azimuth = azimuth of the course before |
-| Non-tangent curve | The chord bearing, or the radial bearing, must be given; else not solvable |
+| Non-tangent curve | The chord bearing, the radial bearing **or the initial tangent bearing** must be given; else not solvable. The last form is common in real text; the entry azimuth is then that bearing, not the course before |
+| Tapered curve (railway) | Angle and length only: `on a tapered curve to the left through an angle of 3° 120 feet`. A spiral of an unstated kind: keep as text, ask; clothoid formulas in `04-cogo.md` group C |
+| Curve named by its degree | `on a 3° curve to the right 1,455.00 feet`: old railways used the chord definition mostly (general knowledge), ask |
 | "Curve to the right" missing | Side unknown unless "concave southwesterly" or both tangents decide it |
 | Degree of curve | FGDC allows the arc and the chord definition, each on 100 ft. Arc: R = 5729.58 / degrees. Chord: R = 50 / sin(degrees/2). Ask which one |
 
@@ -254,7 +268,7 @@ With radius R, central angle D (radians), arc L, chord C, tangent length T:
 | International foot | exact | 0.3048 | BLM specifications |
 | Mile | 80 chains | 1609.347 | computed |
 | Vara, Texas | 33 1/3 inches; the same section sets 1 m = 39.37 inches | 0.846668 | [Texas Nat. Res. Code 21.077](https://texas.public.law/statutes/tex._nat._resources_code_section_21.077) |
-| Vara, California and others | Differs by state; California 33 inches **[unverified]** | unknown | [FGDC v1.4](https://fgdc.gov/standards/projects/cadastral/cadastral-data-standard-v1-4.pdf/@@download/file) lists California, Texas and Louisiana varas as separate units, without values |
+| Vara, California and others | Differs by state; the [BLM Glossary](https://www.ntc.blm.gov/krc/uploads/538/BLM_Glossary.pdf) says only "of various lengths". Values by state: `docs/research/math/01-geodesy.md` G.1 | see there | [FGDC v1.4](https://fgdc.gov/standards/projects/cadastral/cadastral-data-standard-v1-4.pdf/@@download/file) lists California, Texas and Louisiana varas as separate units, without values |
 | Arpent | An area; the side of a square arpent was also used as a length. Differs by state | unknown | [BLM Manual 1973](https://www.ntc.blm.gov/krc/system/files/legacy/uploads/14408/Manual_of_instructions_1973.pdf) |
 | Acre | 10 square chains = 43,560 sq ft | 4046.8726 m2 | BLM specifications |
 
@@ -277,7 +291,7 @@ A call is stronger evidence than a number in many cases, but the order of contro
 
 ### Excerpts, checked
 
-**Excerpt A.** Real, shortened at `[...]`; BLM example 1.
+**Excerpt A.** Real text, an example invented by BLM for teaching (example 1, pages 21 and 22), shortened at `[...]`.
 
 ```text
 COMMENCING at the corner of sections 15, 16, 21, and 22, marked with a 3 inch diameter iron pipe with cap marked R.L.S. 910, [...]
@@ -308,7 +322,7 @@ Computed: misclosure under 0.01 ft in 4,150 ft. Area = 17.504 acres (polygon on 
 
 Trap in this text: an early regular expression also has to skip `3 inch`, `66 foot` and `1/2 inch`. A distance counts only if it follows a direction.
 
-**Excerpt B.** BLM example 2 (Seward Meridian, Alaska), courses only: S. 25°43' W. 1900 ft; S. 57°30' W. 3000; S. 32°30' E. 830; N. 57°30' E. 4000; N. 25°43' E. 1650; N. 34°17' W. 550; S. 85°38' W. 871.6 to the POB; 121.66 acres. The text also has "Corner No. 2 of U.S. Survey No. 999 bears N. 26°59' W., a distance of 327.6 feet": a **side tie**, not a course, because it has no THENCE.
+**Excerpt B.** BLM example 2, page 25 (Seward Meridian, Alaska), courses only: S. 25°43' W. 1900 ft; S. 57°30' W. 3000; S. 32°30' E. 830; N. 57°30' E. 4000; N. 25°43' E. 1650; N. 34°17' W. 550; S. 85°38' W. 871.6 to the POB; 121.66 acres. The text also has "Corner No. 2 of U.S. Survey No. 999 bears N. 26°59' W., a distance of 327.6 feet": a **side tie**, not a course, because it has no THENCE.
 
 Computed: misclosure 2.00 ft (1.99 east, 0.13 north) in 12,802 ft, 1 in 6,400; area 121.68 acres.
 
@@ -318,13 +332,34 @@ Quadrant test: I changed the quadrant of each course in turn. The smallest miscl
 
 **Excerpt D, mixed units.** Example text that the [MISMO viewer](https://modelviewers.pilotfishtechnology.com/modelviewers/MISMO/model/Format.MESSAGE.DEAL_SETS.DEAL_SET.DEALS.DEAL.ASSETS.ASSET.OWNED_PROPERTY.PROPERTY.LEGAL_DESCRIPTIONS.LEGAL_DESCRIPTION.PARSED_LEGAL_DESCRIPTION.UNPLATTED_LANDS.UNPLATTED_LAND.html) shows for metes and bounds: "... West 105.495 feet; thence South 98 feet; thence West 60 feet; thence South 34 feet; thence East 10.03 rods; thence North 8 rods to the point of beginning." 10.03 rods = 165.495 ft = 105.495 + 60; 8 rods = 132 ft = 98 + 34. It closes exactly, and only if units are read per course.
 
+**Excerpt E, real.** Federal Register 2020-15487 (Osage County, Oklahoma), shortened at `[...]`:
+
+```text
+Commencing at the Southwest corner of the S/2 NW/4; thence N 01[deg]06'02'' W along the Westerly line of said S/2 NW/4 for 611.20 feet;
+thence N 82[deg]51'58'' E for 182.05 feet to the point of beginning of said tract of land, thence continuing N 82[deg]51'58'' E for 47.95 feet; [...]
+thence Southwesterly, Southerly and Southeasterly along said centerline on a curve to the left having a central angle of 113[deg]05'30'',
+a radius of 130.00 feet, a chord bearing of S 16[deg]48'58'' E, and a chord distance of 216.93 feet for an arc length of 256.60 feet [...]
+thence N 00[deg]59'56'' W for 476.83 feet to the point of beginning of said tract of land, containing 63.100 acres, more or less.
+```
+
+| Piece | Reads as |
+|---|---|
+| `S/2 NW/4` | south half of the northwest quarter, older style without "1/" |
+| first two "thence" | tie of two courses; the figure starts after `the point of beginning` |
+| `thence continuing` | same direction as the tie, new course, 47.95 ft |
+| `Southwesterly, Southerly and Southeasterly` | general run of the curve, not a direction to compute with |
+| curve | left; R 130.00, D 113°05'30"; R x D = 256.60 and 2 R sin(D/2) = 216.93, as printed |
+| `for` | stands for "a distance of" |
+
+Computed over 14 courses: misclosure below 0.005 ft in 8,423 ft, area 63.100 acres, as printed.
+
 **5. Lost or ambiguous.** Reference meridian (true, grid, magnetic, assumed; year of a magnetic bearing); ground or grid; horizontal or slope in old surveys; US or international foot; precision ("1900 feet" may be +/- 1 or +/- 50); side and tangency of curves; "more or less"; which value wins when the call and the number differ. BLM states that a PLSS line has a constant bearing (it is not a geodesic) and that a grid bearing equals the true one only at the central meridian.
 
 **6. Neutral model.** Parcel, linework (line, arc), point with code and attributes (called monuments), metadata (basis, source). Record courses can feed "direction/angle set" and distance only as **record** observations with their own status. Does not fit: calls, tie role, clause, ambulatory boundary, record against measured value.
 
-**7. Open readers.** No maintained open parser confirmed. ArcGIS Pro has a closed one (English US deeds). Unknown: others.
+**7. Open readers.** [MetesParser](https://github.com/domfahey/metesParser) (AGPL-3.0, or a paid licence; licence file read), Python, reads text and checks closure, calls itself a proof of concept. [deedplot](https://github.com/mos-jef/deedplot): no licence, not usable. [GoSurvey](https://github.com/chetjones003/GoSurvey): GPL-3.0-or-later. GRASS `m.cogo` (GPL) reads bearings and distances only. State and licences from `02-market.md`, section 6. ArcGIS Pro has a closed reader, which its help limits to US deeds in English. No reader under a permissive licence was found (search of 2026-12-24).
 
-**8. Public samples.** The BLM specifications hold many worked descriptions (public). [Colonial Virginia land grants code and data](https://github.com/ryanmio/colonial-virginia-llm-geolocation) (licence not checked).
+**8. Public samples.** Federal Register notices of land taken into trust or released from airports: real descriptions, US government publication, plain text; see "Real files tested". The BLM specifications hold worked descriptions. [Colonial Virginia land grants code and data](https://github.com/ryanmio/colonial-virginia-llm-geolocation) (MIT).
 
 **9. Sources.** As linked, read 2026-12-24.
 
@@ -355,6 +390,8 @@ part      = [partial , "of"] , ("Lot" | "Lots" | "Parcel" | "Tract" | "Unit" | "
 partial   = "the" , (side , distance | fraction , ["interest"] | "part lying" , freetext)
 side      = "North" | "South" | "East" | "West" | (two sides, for example "Northeasterly")
 idlist    = id , {("," | "and" | "&") , id | ("thru" | "through" | "to" | "-") , id}
+id        = number | letter | words , "(" , number , ")"              (* "Lots Seven (7) through Ten (10)" *)
+less      = ("less" | "except" | "excepting") , partial , "of" , lots   (* may follow the block, plat name or recording *)
 block     = "Block" , id
 recording = ("Book" | "File" | "Volume" | "Cabinet") , id , "," , "page" , id | "Document No." , id | "recorded" , date
 ```
@@ -365,6 +402,8 @@ Real excerpts:
 |---|---|
 | `Lot 2, Block R, Bandy Subdivision in Book 99, page 10 of official records recorded May 9, 1998, Document No. 10225, El Dorado County, Missouri.` (BLM) | lot 2; block R; plat Bandy Subdivision; book 99; page 10; recorded 1998-05-09; document 10225; county; state |
 | `Lot 101, Tidelands Subdivision, recorded in File 73, page 23 of County Surveyor Records, dated August 1, 2001, Document No. 555555, Lincoln County, State of California.` (BLM) | lot 101; no block; file 73; page 23; office County Surveyor; dated 2001-08-01 (not "recorded"); document 555555 |
+| `Lots Thirteen (13) and Fourteen (14), Block Eleven (11), Eaton addition to the City of Bonners Ferry, according to the plat thereof, recorded in book 1 of plats, page 7, records of Boundary County, Idaho less the northwesterly one (1) foot of lots Thirteen (13) and Fourteen (14), Block Eleven (11)` (**real**, FR 2024-14863) | lots 13 and 14; block 11; plat Eaton addition; plat book 1, page 7; county, state; exception: a strip 1 ft wide. The same notice spells the plat once `Easton Addition`: compare plat names, do not trust one |
+| `The North 105 feet of the West Half of Lot 1, Block 4, [plat name], as shown on the plat recorded in Book 1 of plats, page 33` (**real**, same notice) | a partial inside a partial: half of the lot first, then 105 ft of that half |
 | `Lot 11 and the West 12 1/2 feet of Lot 12, Dougan Brothers Subdivision of Block 14, Potter Highlands, City and County of Denver, State of Colorado` ([Denver title commitment](https://www.denvergov.org/media/denverapps/planreview/2025-ENCROACHMENT-0000164%20-%20Tier%20III%20-%202535%20W%2035th%20Ave%20Garage/c_2025Encroach164_TitleCommitment-001.pdf)) | part 1: lot 11 whole; part 2: strip 12.5 ft on the west side of lot 12; plat "Dougan Brothers Subdivision of Block 14, Potter Highlands": **Block 14 belongs to the plat name**, it is not the block of the lots |
 
 **5. Lost or ambiguous.** Replats with the same name; vacated streets that later belong to the lot; plat amended after the deed; "West 12 1/2 feet" measured at right angles or along the lot line; `Lots 1-3` range or lot number.
@@ -373,7 +412,7 @@ Real excerpts:
 
 **7. Open readers.** None confirmed. PRIA and MISMO XML carry the parsed fields.
 
-**8. Public samples.** The three above.
+**8. Public samples.** The BLM and Denver examples and FR 2024-14863 above (parcels read by hand).
 
 **9. Sources.** As linked, read 2026-12-24.
 
@@ -381,7 +420,7 @@ Real excerpts:
 
 **Verdict:** specified here
 
-**1. Name, maker, versions.** Public Land Survey System descriptions; rules by BLM (before 1946 the General Land Office [unverified date]). Used in 30 states [unverified number].
+**1. Name, maker, versions.** Public Land Survey System descriptions; rules by BLM, before it the General Land Office. BLM was formed in 1946 and the system covers 30 states (general knowledge, not checked in a source here).
 
 **2. Specification and terms.** BLM specifications 2017, US government. Free.
 
@@ -397,21 +436,24 @@ Real excerpts:
 | Range | `R. 20 E.` / plural `Rs. 6 thru 9 E.` | number, half or quarter, E or W |
 | Section | `sec. 15` / `secs. 1, 2 and 3` | 1-36, numbered from the north-east corner, west along the first row, east along the second, and so on |
 | Aliquot part | `NE1/4SW1/4` | halves and quarters, no spaces inside |
-| Lot | `lots 4 thru 7` | government lots: irregular, area only from the plat |
-| Tract | `tract 37` | numbered from 37, so as not to clash with sections |
+| Lot | `lots 4 thru 7`, real also `lots 9-12` | government lots: irregular, area only from the plat |
+| Tract | `tract 37` | numbered from 37 or the next unused number, so as not to clash with sections; part of the township, listed after the sections |
+| Special survey | `M.S. No. 3202` | mineral survey, listed after the tracts |
 | Qualifier | unsurveyed, partly unsurveyed, excepting ..., that portion ... | free text |
 | Area | "contains" (one piece) / "aggregate" (separate pieces) | acres |
 
 ```text
-plss      = meridian , "," , state , township , "," , range , "," , sectionlist , {area}
+plss        = meridian , "," , state , {unit} , {area}            (* the meridian holds for all units that follow *)
+unit        = township , "," , range , ("," | ".") , [sectionlist | qualifier]   (* no sections: the whole township *)
+sectionlist = (section | "tract" , numlist | "M.S. No." , number) , {";" , (section | "tract" , numlist | "M.S. No." , number)}
 township  = ("T." | "Tps.") , numlist , ("N." | "S.")
 range     = ("R." | "Rs.") , numlist , ("E." | "W.")
 section   = ("sec." | "secs.") , numlist , ["," , partlist]
 partlist  = part , {("," | ", and" | "and") , part}
 part      = aliquot | ("lot" | "lots") , numlist | "tract" , number | qualifier
-aliquot   = piece , {piece}                    (* at most four; NO separator *)
+aliquot   = piece , {piece}                    (* BLM policy: at most four; NO separator; older deeds may have more *)
 piece     = ("NE" | "NW" | "SE" | "SW") , "1/4" | ("N" | "S" | "E" | "W") , "1/2"
-numlist   = num , {("," | "and") , num | "thru" , num}
+numlist   = num , {("," | "and") , num | ("thru" | "through" | "-") , num}
 num       = digits , [("1/4" | "1/2" | "3/4")]
 ```
 
@@ -431,7 +473,11 @@ for piece in reversed(pieces):          # NE = right half and upper half; N = up
 area = 640 * width * height
 ```
 
-Then map the unit square to the real four section corners. In law, quarter lines run between the actual quarter corners, so a real section is not a square: use the corner positions, and the plat's areas, where they exist.
+The box is only the nominal area. For positions follow `04-cogo.md` E.5 and F.7: midpoints and intersections from the real corners. In law, quarter lines run between the actual quarter corners, so a real section is not a square: use the corner positions, and the plat's areas, where they exist.
+
+Real test, Public Land Order in [FR 2026-25260](https://www.federalregister.gov/d/2026-25260): `T. 20 S., R. 20 E., sec. 33, S1/2SE1/4; sec. 34, S1/2NW1/4 and SE1/4. T. 21 S., R. 20 E., sec. 10, SE1/4; sec. 11, NE1/4; sec. 13, SE1/4; sec. 15, NE1/4; sec. 24, NE1/4. T. 20 S., R. 21 E., sec. 19, SE1/4; sec. 31, NE1/4, E1/2NW1/4, and S1/2. The areas described aggregate 1,840 acres.` The rule gives 80 + 240 + 5 x 160 + 160 + 560 = 1,840. Three more agree when added by the rule: 110 acres (FR 2024-07445), 60 acres (FR 2025-02874, first site) and 20 acres (below).
+
+**The printed area finds misprints.** [FR 2025-00776](https://www.federalregister.gov/d/2025-00776) prints `NE1/4SE11/4SE1/4` for `NE1/4SE1/4SE1/4`; the stated 20 acres = 10 + 5 + 5 confirm the reading, and FR 2024-07445 prints the same land correctly. Report such a repair, never make it silently.
 
 Excerpt (BLM), checked: `Mount Diablo Meridian, Nevada T. 4 N., R. 20 E., sec. 15, NW1/4, NE1/4SE1/4SW1/4, and NW1/4SE1/4. The areas described aggregate 210 acres.`
 
@@ -450,6 +496,8 @@ Traps:
 - `W1/2W1/2` : BLM calls a half of a half in the same direction ambiguous. It should be written as quarters. Parse and warn.
 - Older deeds write `the N 1/2 of the NE 1/4`, `NE/4`, `NENE`, `N2NE`. Accept them and rewrite. FGDC lists `NENE`, `N2NE`, `S2` as designators.
 - BLM Oregon codes write 35 1/2 South as `035-2S`, and ranges 32 1/2 and 32 3/4 East as `032-2E` and `032-3E` ([page](https://www.blm.gov/or/landrecords/landsurvey/gSrvy1.php)).
+- Line breaks split a symbol: `S1/ 2NE1/4`, `SW1/ 4NW1/4` (real). Join before parsing.
+- `T. 58 N., R. 95 W.` may be followed by a full stop, `Sec.` may be capitalised, and one notice may hold several lists, each with its own total: do not add across them.
 - Lots are not aliquot parts. `lot 4` never has an area by rule.
 
 **5. Lost or ambiguous.** Meridian missing; comma lost by OCR (10 against 480 acres above); fractional and resurveyed sections; duplicate townships.
@@ -458,9 +506,9 @@ Traps:
 
 **7. Open readers.** [pyTRS](https://github.com/JamesPImes/pyTRS): Python parser. Its "Modified Academic Public License" allows noncommercial use only; commercial use needs a separate licence. **Not usable in a sold product without that.** The grammar above is enough to write an own one.
 
-**8. Public samples.** BLM specifications (many); [Wisconsin SCO](https://www.sco.wisc.edu/glo/) for sections in use.
+**8. Public samples.** Public Land Orders in the Federal Register (US government, plain text); BLM specifications (many); [Wisconsin SCO](https://www.sco.wisc.edu/glo/) for sections in use.
 
-**9. Sources.** BLM specifications; BLM Oregon page; pyTRS and its [licence](https://raw.githubusercontent.com/JamesPImes/pyTRS/master/LICENSE.txt); read 2026-12-24.
+**9. Sources.** BLM specifications; BLM Oregon page; pyTRS its [licence](https://raw.githubusercontent.com/JamesPImes/pyTRS/master/LICENSE.txt); BLM Manual 2009; read 2026-12-24.
 
 ## Recorded plat (subdivision plat, record of survey)
 
@@ -498,7 +546,9 @@ Checks that the Oregon checklist itself makes, and that a program can repeat: pe
 
 Steps for a semi-automatic reader: (1) user sets sheet and scale; (2) read the curve and line tables first, since each curve row checks itself; (3) find labels `C12`, `L5` and direct bearing/distance labels, in any rotation; (4) the **user** connects each label to a line; (5) close each lot; (6) compare areas; (7) show every value that no check has covered.
 
-Excerpt: constructed example of a curve-table row, `C1 | 419.43 | 42°57'00" | 314.42 | S 57°19'30" E | 307.10`, built from BLM example 1. Radius 419.43; delta; arc (computed 314.41); chord bearing = S 78°48' E turned right by half the delta; chord = 2 x 419.43 x sin(21°28'30").
+Excerpt, **constructed**, of a curve-table row, `C1 | 419.43 | 42°57'00" | 314.42 | S 57°19'30" E | 307.10`, built from BLM example 1. Radius 419.43; delta; arc (computed 314.41); chord bearing = S 78°48' E turned right by half the delta; chord = 2 x 419.43 x sin(21°28'30").
+
+BLM Manual 2009, chapter IX: a plat shows at least three items of curve data, namely radius, arc distance, and long chord bearing and distance; the central angle **may** be shown (9-50). A distance in parentheses is one that the field notes do not give, used for the areas (9-49).
 
 BLM plat rules that change the reading (Alaska guidelines):
 
@@ -526,7 +576,7 @@ BLM plat rules that change the reading (Alaska guidelines):
 
 **Verdict:** partly specified (what the plat must contain; no file layout exists)
 
-**1. Name, maker, versions.** "Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys", by the American Land Title Association and the National Society of Professional Surveyors. In force: **2026 edition, effective 23 February 2026**; it replaces the 2021 edition. Surveys contracted earlier may follow the 2021 text (I could not open that text).
+**1. Name, maker, versions.** "Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys", by the American Land Title Association and the National Society of Professional Surveyors. In force: **2026 edition, effective 23 February 2026**; it replaces the 2021 edition. The 2026 text says that all earlier versions are superseded from that date (3.A); older plats follow the edition named in their certification. The 2021 text was not read.
 
 **2. Specification and terms.** Free PDF, for example [at the Oklahoma licensing board](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf). Copyright of the associations; the certification wording must be used as given.
 
@@ -540,7 +590,8 @@ BLM plat rules that change the reading (Alaska guidelines):
 | 4 | Records to be given to the surveyor: record description, title commitment, easements, adjoiner deeds | meta |
 | 5 | Fieldwork: monuments (place, size, character, type), access, lines of possession, buildings, utilities, cemeteries, water features | raw |
 | 6.B | Record description; a new one with a note why; POB/POC; all directions and distances of the record description; record against measured; curve data for closure; basis of bearings and its difference from the record; gaps and overlaps with adjoiners; title commitment source and date | raw, reduced, meta |
-| 6.C | Easements and other title matters: listed with record document and whether they lie on the land, touch it, can be placed, and so on | meta |
+| 6.B.vi, x, xi | Notes: water boundary (date, feature located, subject to change); reason when the RPP limit is exceeded; places without access | meta |
+| 6.C.ii | Summary of title matters: record data, whether each lies within or crosses the land, and one of: (a) shown, (b) location cannot be determined, (c) no evidence observed, (d) blanket easement, (e) not on, does not touch or does not affect, (f) limits access, (g) illegible, (h) perhaps released | meta |
 | 6.D | Scale, north arrow, legend, vicinity map, project number, surveyor's name, licence, seal, contacts, revisions, sheet numbers, caption | meta |
 | 7 | Certification: parties, Table A items used, date of fieldwork, date of plat, signature | meta |
 
@@ -562,7 +613,7 @@ Test for the tool: for a line of length S metres, limit = 0.02 + 0.00005 x S. Fo
 
 **Verdict:** partly specified (modern BLM field-note text can be parsed with the tables below; the old handwritten notes need people)
 
-**1. Name, maker, versions.** Official records of the US rectangular and special surveys: General Land Office, later the Bureau of Land Management. Rules: Manual of Surveying Instructions, editions of 1890, 1894, 1973 and others; the 2009 edition is the current one ([errata](https://muleapi.blm.gov/sites/default/files/Errata.pdf)). I read the [1973 Manual](https://www.ntc.blm.gov/krc/system/files/legacy/uploads/14408/Manual_of_instructions_1973.pdf); the 2009 file is too large for my limits and was not read.
+**1. Name, maker, versions.** Official records of the US rectangular and special surveys: General Land Office, later the Bureau of Land Management. Rules: Manual of Surveying Instructions, editions of 1890, 1894, 1973 and others; the 2009 edition is the current one ([errata](https://muleapi.blm.gov/sites/default/files/Errata.pdf)). Read: chapter IX of the [2009 Manual](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) in parts (9-19 to 9-22, 9-49, 9-50), and the [1973 Manual](https://www.ntc.blm.gov/krc/system/files/legacy/uploads/14408/Manual_of_instructions_1973.pdf). Limits of closure by edition: `docs/research/math/02-observations.md` G.4.
 
 **2. Specification and terms.** US government. The [BLM land records page](https://www.blm.gov/services/land-records/glo) says that a new system started on 13 July 2026, with more than five million title records, and with plats and field notes back to 1810; no account is needed. The [2026 privacy assessment](https://www.doi.gov/sites/default/files/documents/2026-08/gloras-piasanitized-publication.pdf) gives more than 12 million records. Download file format and any API of the new system: **unknown** (the site is a JavaScript application, and I could not read its help).
 
@@ -604,7 +655,9 @@ Real lines (BLM Alaska guidelines, sample notes of U.S. Survey No. 8689), read w
 
 Meander example (Lot 3): five courses, N80°05'W 5.30, S32°18'W 4.22, S75°20'E 4.85, N85°45'E 10.50, N68°01'W 8.29 chs., around an island. Computed misclosure: 0.001 chain in 33.16 chains, so the five courses close.
 
-Abbreviations needed (1973 Manual, section 8-11, and the Alaska guide): A. acres; bdy. boundary; ch., chs. chain(s); lk., lks. link(s); cor. corner; decl. declination; diam. diameter; dist. distance; ins. inches; lat. latitude; mer. meridian; mkd. marked; sec. section; T., Tps., R., Rs.; Bl. or Blk. block; L lot; MS mineral survey; USLM location monument; USMM mineral monument. On caps and trees: BT bearing tree, BO bearing object, WC witness corner, MC meander corner, AMC auxiliary meander corner, RM reference monument.
+Introductory statement (2009 Manual 9-21): surveys covered; history; special methods; the Manual edition; how directions and distances were found; latitude and longitude of two corners **with datum and method**; magnetic declination. So modern notes do carry two positions.
+
+Abbreviations needed (2009 Manual table 9-1, 1973 Manual 8-11, Alaska guide). The 2009 text warns that older ones are not all listed: A. acres; bdy. boundary; ch., chs. chain(s); lk., lks. link(s); cor. corner; decl. declination; diam. diameter; dist. distance; ins. inches; lat. latitude; mer. meridian; mkd. marked; sec. section; T., Tps., R., Rs.; Bl. or Blk. block; L lot; MS mineral survey; USLM location monument; USMM mineral monument. On caps and trees: BT bearing tree, BO bearing object, WC witness corner, MC meander corner, AMC auxiliary meander corner, RM reference monument.
 
 Terms that change the geometry ([glossary](https://www.ntc.blm.gov/krc/uploads/538/BLM_Glossary.pdf)): *random line* and *falling* (a trial line and its miss: the true line is then computed back); *witness corner* (monument **not** at the corner; use its bearing and distance); *closing corner*; *mean bearing*; *true line*.
 
@@ -653,7 +706,7 @@ Split of one Schedule B-II exception:
 | Recording reference | `Book 17 at Page 8B` ; `Reception No. 2020201273` ; `Document No.` ; `Instrument No.` |
 | Date | recorded date |
 | Text | keep in full |
-| Survey result (added by the surveyor) | on the land / not on the land / touches / blanket / cannot be placed |
+| Survey result (added by the surveyor) | the codes (a) to (h) of ALTA/NSPS 6.C.ii |
 
 Reader steps: (1) take out repeated headers and footers; (2) split at the lines `SCHEDULE A`, `SCHEDULE B, PART I`, `SCHEDULE B, PART II` (accept a colon, dash or "Section 1/2"; "(Continued)" does not start a new part); (3) split items at the start of a line with `number.`, and check that numbers rise; (4) read item 5 or the named exhibit with the three description grammars; (5) report numbers that are missing.
 
@@ -673,15 +726,15 @@ Excerpt (real, Denver, land description only; names left out): see entry "Lot an
 
 ## PRIA eRecording XML (request 2.4.2, document 2.4.1)
 
-**Verdict:** specified here (request and document; the *response* schema was not in the open package)
+**Verdict:** specified here (request and document, **tested on two printed fragments only**: no complete public file could be had; the *response* schema is not in the open package, its outline is below)
 
-**1. Name, maker, versions.** Property Records Industry Association. `PRIA_REQUEST_v2_4_2` (2007) wraps `PRIA_DOCUMENT_v2_4_1` (2006). A 3.0 is mentioned on [PRIA's pages](https://pria.us/?p=5288) (not read). Extension `.xml`. Written by eRecording vendors, read by county recorders.
+**1. Name, maker, versions.** Property Records Industry Association. `PRIA_REQUEST_v2_4_2` (2007) wraps `PRIA_DOCUMENT_v2_4_1` (2006). A 3.0 is mentioned on [PRIA's pages](https://pria.us/?p=5288); the site refused the check of 2026-12-24 (status 403), so its state is **[unverified]**. Request 2.4.2 corrects 2.4.1: `REQUESTING_PARTY`, `RECEIVING_PARTY` and `SUBMITTING_PARTY` changed from exactly one to any number (readme in the package). Extension `.xml`. Written by eRecording vendors, read by county recorders.
 
-**2. Specification and terms.** Open download, no login: [PRIA_REQUEST_v2_4_2.zip](https://pria.us/wp-content/uploads/PRIA_REQUEST_v2_4_2.zip) (DTD and XSD), from the [PRIA standards page](https://pria.us/?p=697). PRIA License 1.1 (2003): free of royalty, allows use and derived works; the PRIA notice must stand in the code and the user documentation of software based on the work; no patent warranty. A product that ships code made from the schema needs that notice.
+**2. Specification and terms.** Open download, no login: [PRIA_REQUEST_v2_4_2.zip](https://pria.us/wp-content/uploads/PRIA_REQUEST_v2_4_2.zip) (DTD and XSD), from the [PRIA standards page](https://pria.us/?p=697). PRIA License 1.1 (November 2003), text in the header of each schema file: free of royalty, allows copies and derived works; copies must carry the notice, the licence and the disclaimer in full; software based on the work must carry the PRIA notice in its code and its end user documentation. A product that ships code made from the schema needs that notice.
 
 **3. Container.** XML text, all values in **attributes**. No target namespace in the XSD. Two traps: element names start with `_`, and the same name (`_ALIAS`, `_TYPE`-like attributes) has a meaning only by its parent. Data types in the XSD: date values may be a year, year-month, date or date-time; money and numeric are decimals; most others are strings. `LatitudeNumber` / `LongitudeNumber`: the DTD says nothing on the datum, the XSD text for latitude names the North American Datum of 1983 (no realization, no epoch). Images: base64 text in `DOCUMENT` under `EMBEDDED_FILE`.
 
-**4. Elements.** Notation: `?` none or one, `*` any number, `+` one or more, no sign exactly one. Attributes are text and optional unless noted; a list in brackets gives the allowed values. Everything is class **meta**, with two exceptions: `_TextDescription` and `_MetesAndBoundsRemainingDescription` are **raw** record evidence, and latitude/longitude are **coordinate**. The tables were generated by a script from the two DTD files in the package above.
+**4. Elements.** Notation: `?` none or one, `*` any number, `+` one or more, no sign exactly one. Attributes are text and optional unless noted; a list in brackets gives the allowed values. Everything is class **meta**, with two exceptions: `_TextDescription` and `_MetesAndBoundsRemainingDescription` are **raw** record evidence, and latitude/longitude are **coordinate**. The tables were compared again by script with the two DTD files of the package: 54 elements, 405 attributes with their order and value lists, no difference.
 
 Elements of `PRIA_REQUEST_v2_4_2.dtd`:
 
@@ -747,11 +800,13 @@ Elements of `PRIA_DOCUMENT_v2_4_1.DTD`:
 | `_RECORDING_FEE` | empty | `_ID ID`; `RecordingEndorsementFeeAmount`; `RecordingEndorsementFeeDescription`; `RecordingEndorsementFeeSequenceIdentifier` |
 | `_EXEMPTIONS` | empty | `_ID ID`; `_Amount`; `_Description`; `_SequenceIdentifier` |
 
+**Response (outline).** From the [Georgia county guide](https://efile.gsccca.org/downloads/RE_CountyGuide.pdf), which describes it for PRIA 2.4.1: `RESPONSE_GROUP` / `RESPONSE` / (`KEY`, `STATUS`, `RESPONSE_DATA`); `RESPONSE_DATA` / `PRIA_RESPONSE` / `PACKAGE` / `PRIA_DOCUMENT`. A recorded document comes back with `RECORDING_ENDORSEMENT`: `_Volume` = book, `_VolumeType`, `_VOLUME_PAGE`, `_RecordedDateTime`, `_FEES/@_TotalAmount`. A rejection has an empty `PACKAGE` and one or more `RECORDING_ERROR` inside `STATUS`. Attribute lists of these elements: unknown (schema not public in the package; PRIA's site not readable).
+
 Differences between DTD and XSD to allow for: in the XSD, `DOCUMENT` inside `EMBEDDED_FILE` has the type of a whole PRIA document; `SIGNATORY` in `NOTARY` is optional; the recording endorsement carries `_SIGNATURE` in place of `SIGNATORY`. The DTD's list of recordable document types has no "Plat", but Georgia accepts one in its own dialect ([filer guide](https://efile.gsccca.org/downloads/RE_FilerGuide.pdf)). Treat all lists as open; for `Other`, read the `...OtherDescription` attribute.
 
 How to get the land description: for each `PROPERTY/_LEGAL_DESCRIPTION`: if `PLATTED_LAND` exists, use the Lot/Block fields; if `UNPLATTED_LAND` exists, read township, range, section, quarter section, meridian; always keep `_TextDescription` and run the description grammars on it. **Bearings and distances have no elements of their own.**
 
-Excerpt 1, real (Georgia guide, base64 replaced there by a note):
+Excerpt 1, **real** (Georgia filer guide of 5 May 2026, marked as a draft; base64 replaced there by a note):
 
 ```xml
 <EMBEDDED_FILE ID="d35db555-34d1-412e-ba63-b62c08c5d407" FileEncodingType="base64" MIMEType="image/tiff">
@@ -759,7 +814,7 @@ Excerpt 1, real (Georgia guide, base64 replaced there by a note):
 </EMBEDDED_FILE>
 ```
 
-`ID` groups the pages: in Georgia a multi-page document may be sent as several `EMBEDDED_FILE` with the same `ID`, one TIFF page each, ordered by `RecordableDocumentSequenceIdentifier`. The attributes on `DOCUMENT` fit the XSD, not the DTD.
+`ID` groups the pages: in Georgia a multi-page document may be sent as several `EMBEDDED_FILE` with the same `ID`, one TIFF page each, ordered by `RecordableDocumentSequenceIdentifier`, which starts at 1 in each image. The attributes on `DOCUMENT` fit the XSD, not the DTD.
 
 Excerpt 2, **constructed example** from the table and a BLM description:
 
@@ -792,7 +847,7 @@ Security: `SUBMITTING_PARTY` can hold a login password and `SERVICE_PAYMENT` acc
 
 **1. Name, maker, versions.** Mortgage Industry Standards Maintenance Organization. Version 3.6.3, published 2 June 2026, is current ([MISMO page](https://www.mismo.org/standards-resources/residential-specifications/reference-model/xml-schema)). `.xml`. Mortgage lenders, title and closing systems.
 
-**2. Specification and terms.** Non-members get the schema after accepting a licence; MISMO's 2018 intellectual property policy applies. **Owner or counsel should read that licence before use.**
+**2. Specification and terms.** Non-members can open most products only after they press "Accept" under MISMO's 2018 Intellectual Property Rights Policy. This was not done, so the schema was not read and no sample was tested. See "Points for counsel".
 
 **3. Container.** XML; values in elements (unlike PRIA). Repeated elements stand in plural containers with a `SequenceNumber`.
 
@@ -816,9 +871,9 @@ Excerpt: the mixed-unit description in the metes-and-bounds entry (Excerpt D) is
 
 **6. Neutral model.** Parcel identifiers, metadata.
 
-**7. Open readers.** None checked.
+**7. Open readers.** None found; any XML parser works once the schema is licensed.
 
-**8. Public samples.** None opened.
+**8. Public samples.** None that needs no licence.
 
 **9. Sources.** MISMO page above; public PilotFish viewer of the 3.4 model (not an official copy): [legal description](https://modelviewers.pilotfishtechnology.com/modelviewers/MISMO/model/Format.MESSAGE.DEAL_SETS.DEAL_SET.DEALS.DEAL.ASSETS.ASSET.OWNED_PROPERTY.PROPERTY.LEGAL_DESCRIPTIONS.LEGAL_DESCRIPTION.html), [platted land](https://modelviewers.pilotfishtechnology.com/modelviewers/MISMO/model/Format.MESSAGE.DEAL_SETS.DEAL_SET.DEALS.DEAL.ASSETS.ASSET.OWNED_PROPERTY.PROPERTY.LEGAL_DESCRIPTIONS.LEGAL_DESCRIPTION.PARSED_LEGAL_DESCRIPTION.PLATTED_LANDS.PLATTED_LAND.html), [unparsed description](https://modelviewers.pilotfishtechnology.com/modelviewers/MISMO/model/Format.MESSAGE.DEAL_SETS.DEAL_SET.DEALS.DEAL.ASSETS.ASSET.OWNED_PROPERTY.PROPERTY.LEGAL_DESCRIPTIONS.LEGAL_DESCRIPTION.UNPARSED_LEGAL_DESCRIPTIONS.UNPARSED_LEGAL_DESCRIPTION.html); read 2026-12-24.
 
@@ -853,7 +908,7 @@ Excerpt: the mixed-unit description in the metes-and-bounds entry (Excerpt D) is
 
 Excerpt: constructed example, curve 2 of BLM example 1 as attributes: `Radius=419.43; Central Angle=42-57-00; Direction of Curve=Right; Length of Curve=314.42; Distance Unit=U.S. Survey Feet` (the unit is an assumption: the text says only "feet").
 
-**5. Lost or ambiguous.** No field for tangent or non-tangent curve and none for chord bearing in version 1.4: a non-tangent curve cannot be stored fully. Add both in the tool.
+**5. Lost or ambiguous.** No field for a tangent or non-tangent curve and none for a chord bearing in version 1.4 (text searched again): a non-tangent curve cannot be stored fully. Add both in the tool.
 
 **6. Neutral model.** Parcel, linework, control coordinate with uncertainty, metadata. **Take from it for our model:** direction type, distance type, reliability, measurement method, legal status, controlling flag, coordinate status.
 
@@ -872,7 +927,7 @@ Excerpt: constructed example, curve 2 of BLM example 1 as attributes: `Radius=41
 | Part | Title | Published |
 |---|---|---|
 | 1 | Generic conceptual model | 2024-01-09 |
-| 2 | Land registration | 2025-05-29 |
+| 2 | Land registration (in force; first edition under this number, replaces the 2012 text together with part 1) | 2025-05-29 |
 | 3 | Marine georegulation | 2024-07-08 |
 | 4 | Valuation information | 2025-07-08 |
 | 5 | Spatial plan information | 2025-08-12 |
@@ -900,48 +955,88 @@ Attributes known from the 2013 paper (first edition):
 | LA_BoundaryFaceString | bfsID; geometry 0..1; locationByText 0..1: either two or more points, or text |
 | LA_SpatialSource | type; measurements 0..* (ISO 19156 observations); procedure 0..1 |
 
-Attributes of the Part 2 observation classes: **unknown** (paywalled). Excerpt: none, as no file form exists.
+What an open paper by the editors adds ([Kalogianni et al., Land Use Policy 141 (2024) 107125](https://vbn.aau.dk/ws/portalfiles/portal/717803941/1-s2.0-S0264837724000772-main.pdf), CC BY 4.0, written on the committee draft, so the published text may differ): `LA_SurveySource` and `LA_DesignSource` specialise `LA_SpatialSource`; the survey source follows `OM_Observation` of ISO 19156:2011, not of the 2023 edition; nine observation classes specialise it; `LA_SurveyRelation` ties source and spatial unit; `LA_GNSSCorrection` holds convergenceTime (may repeat), frequencyType, correctionServiceType, Ext_OSR_LumpSumCorrection_ID and SSR_Error_Components.
+
+Other attributes of the observation classes: **unknown** (shown there only in a figure; the standard is sold). Excerpt: none, as no file form exists.
 
 **5. Lost or ambiguous.** `estimatedAccuracy` is one length: no covariance in the first edition.
 
 **6. Neutral model.** Good match to raw observations and parcels. Two ideas worth copying: `originalLocation` with a list of later transformed locations, so an adjustment never overwrites the first result; and a boundary given **by text** when no geometry exists.
 
-**7. Open readers.** No official encoding; none checked.
+**7. Open readers.** None: there is no official encoding.
 
 **8. Public samples.** None found.
 
 **9. Sources.** As linked, read 2026-12-24.
 
+## Real files tested
+
+Federal Register notices, plain text, from `https://www.federalregister.gov/documents/full_text/text/<year>/<month>/<day>/<number>.txt`. Works of US agencies on a public site without login; the descriptions in them were written by others. Kept in `research-samples/deeds/`, not committed. Some notices name private persons: replace the names before any use as test data.
+
+| File | Bytes | SHA-256 | What the test showed |
+|---|---|---|---|
+| 2020/07/17/2020-15487 | 5,056 | `07c668c56b728dba00dfc2de3be042d9847fda628906475d7e36d4995676e5a0` | Excerpt E: misclosure 0.00 ft, area 63.100 acres as printed |
+| 2020/06/03/2020-11976 | 6,086 | `7e7c7360b6e339e86affaa4eced681b336f947efd1b9fc90a1552e6e414b7f14` | Record and measured value in one call: `250.00 (250.04 meas.) feet`. Record values miss by 0.15 ft; 10.240 acres, printed 10.24. A curve of 294°49'42" whose chord is 70.00 ft |
+| 2020/04/17/2020-08180 | 7,080 | `7c3a7f0345c931830bff8110a6863859f40a7da2bf5ef453227e36d73b2b42d7` | 38 calls, "fifteen (15) courses", radius as `57170.78 foot radius curve`; misclosure 0.36 ft in 14,272 ft |
+| 2019/04/25/2019-08364 | 18,016 | `fc4e7a1b91ea225f4510c764a2531619bfa94a8f6564deab26a18beb0edbae9d` | "initial tangent bearing"; signs in words. Four tracts close within 0.22 ft with areas as printed (43.626 acres for 43.62). Tract B misses by 4.20 ft and gives 29.92 acres for 29.97: not explained |
+| 2005/05/27/05-10597 | 8,406 | `d19eb1dc97c05c68b718c2a26819aa89218d94914b47f8abf7dc02c843975836` | Offsets ("10.00 feet North of"), a missing unit, a reverse curve inside one call. Both parcels close; 0.831 and 0.325 acres as printed |
+| 2018/12/06/2018-26476 | 6,932 | `eafa59447473d4a23469ef8a7d3188db974d18b13e211196744d84b8ba6ccabe` | Arc length before "along the arc"; one distance without a unit; closes, 0.381 acres for 0.38 |
+| 2024/07/08/2024-14863 | 36,864 | `bb0f5fe21d46ec1ecd542b52698e98606fc4ee8957d7dd81710a3b3baaef6077` | Lot and Block, number words, "Commencing" as the point of beginning, water boundary |
+| 2024/07/17/2024-15679 | 64,832 | `2e9f00bbd98ba11fdbf09f3c048ad296b2e8dbcf6a59acbfd785af3c197804b4` | Hard text: `28° 66' 19"` (minutes above 59), `North 24° 26' 18" Fast`, a bearing without its last letter |
+| 2023/09/29/2023-21300 | 19,705 | `222eda16dfea45db912423d2578d9a7ef5afdf3c9ec8a27ebd7c49e7023beac6` | Old railway text: tapered curves, degree curves, station numbers |
+| 2026-25260 (order) | 6,327 | `1ed21aaf45838cd4ea03e78e8f73afa6de390662bc0cdbd5657ac715034ac7aa` | Aliquot parts, 1,840 acres reproduced |
+| 2025-00776 (order) | 4,074 | `9809939ca55f782b75d3380820dd549d6fc36b7025bde4402ffd4d06f89f46f4` | Aliquot misprint `SE11/4`; 20 acres |
+| 2025-02874 (order) | 4,676 | `aa45a2e1449f24fba4fc96a4d0e5bd5b69ae3bc4bd0703ef3ea2159dd8821e56` | Aliquot parts, 60 acres; symbol split over a line |
+
+**Whole set.** A throw-away script of about 130 lines read the metes and bounds of 14 notices: 839 "thence", 804 of them read as a course; 89 figures, 35 closed within 1 ft. The other 54 were **not examined one by one**. Causes seen: strips and exceptions that never close, calls along water or "to the line" without a number, tapered curves, misprints, and limits of the script. So a parser for clean text is realistic, and a person must see everything that does not close.
+
+PRIA package tested: `PRIA_REQUEST_v2_4_2.zip`, 1,169,162 bytes, SHA-256 `70f219c21b01c9a2c175d369e637fd3f87ab3db37fce9705dcbf9490a4380bc1`.
+
+## Points for counsel
+
+Open questions, not legal advice. The facts were read on 2026-12-24.
+
+| No. | Subject | What the source says | Question |
+|---|---|---|---|
+| 1 | EPSG data in a product sold for profit | [Terms of 8 April 2016](https://epsg.org/terms-of-use.html), one text with both sentences: "Distribution for profit is forbidden", and the data "may be included in any commercial package provided that any commerciality is based on value added by the provider". Also: name IOGP as the owner, tell each receiver of the terms, call nothing EPSG that was changed beyond the permitted table. Use counts as acceptance | How do the two sentences fit together for a paid product? Is a copy inside PROJ covered? What notice is enough? |
+| 2 | MISMO schema | Download only after accepting a licence under the 2018 IPR Policy | May a non-member build and sell a reader? Do element names learned from a third-party viewer bind us? |
+| 3 | ALTA commitment form | Footer: use of the form "(or any derivative thereof) is restricted to ALTA licensees and ALTA members in good standing" | Is reading an issued commitment into data a "use"? May the tool show its item titles? |
+| 4 | ALTA/NSPS 2026 standards | "Copyright 2026. All rights reserved"; the certification must be used unaltered | May the tool print the certification and the Table A wording on a plat? |
+| 5 | PRIA notice | Licence 1.1: fixed notice in the code **and** in the end user documentation of software based on the work | Does a reader written from this table count as "based upon the Work"? Simplest answer: carry the notice |
+| 6 | Copyright in plats | No case was found. A University of Maine surveying guide (seen only as a search extract; the file could not be opened) says that filing at a registry does not remove protection. BLM plats are federal works | May users store, trace and share recorded plats? May we keep them as test data or for training? |
+| 7 | Bulk use of county records; personal data | Terms differ by office; deeds name private persons | Which duties follow from storing them? |
+| 8 | pyTRS, MetesParser | Noncommercial licence; AGPL-3.0 | Buy a licence or write our own without looking at their code |
+| 9 | US patent 5,761,328 (scanned survey text to vectors) | Google Patents: expired, "not a legal conclusion" | Are there later patents in force? Not searched |
+
 ## Index rows
 
 | Format | Family | Maker | Text/binary | Specification status | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples (count) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Scanned documents (TIFF, PDF) | 6 | county recorders, BLM | binary | published (TIFF 6.0, PDF 1.7) | as images only | OCR confidence only | none | libtiff, Tesseract and others (licences unverified) | 4 | partly specified |
-| Deed | 6 | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none confirmed | 0 linked (personal data) | partly specified |
-| Metes-and-bounds and strip description | 6 | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | none confirmed | 2 | specified here |
-| Lot and Block description | 6 | subdividers | text | BLM rules public | no | none | none (points to plat) | none confirmed | 3 | specified here |
-| PLSS aliquot description | 6 | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 2 | specified here |
+| Scanned documents (TIFF, PDF) | 6 | county recorders, BLM | binary | published (TIFF 6.0, PDF 1.7) | as images only | OCR confidence only | none | Tesseract, olmOCR (Apache 2.0) and others | 4 | partly specified |
+| Deed | 6 | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none found | 0 linked (personal data) | partly specified |
+| Metes-and-bounds and strip description | 6 | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | MetesParser (AGPL-3.0) | 14 tested | specified here |
+| Lot and Block description | 6 | subdividers | text | BLM rules public | no | none | none (points to plat) | none found | 1 tested, 3 quoted | specified here |
+| PLSS aliquot description | 6 | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 4 tested | specified here |
 | Recorded plat | 6 | surveyors, counties | scan or CAD | local rules | record courses, monuments | closure, five-part curves | basis of bearings, at times state plane | none found | 2 | partly specified |
 | ALTA/NSPS Land Title Survey 2026 | 6 | ALTA, NSPS | PDF | public, copyright | measured and record courses | RPP limit 2 cm + 50 ppm | ground distances | none found | 0 | partly specified |
 | BLM/GLO plats and field notes | 6 | GLO, BLM | scan or PDF text | public manuals | yes: bearings, chains, ties | none | true meridian | none found | 4 | partly specified |
 | Title commitment (ALTA 2021) | 6 | ALTA | PDF | form text public, use licensed | no | none | none | none found | 2 | partly specified |
-| PRIA eRecording XML 2.4.x | 6 | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 1 (fragment) | specified here |
-| MISMO 3.x (legal description) | 6 | MISMO | text (XML) | licence acceptance needed | no | none | not read | none checked | 0 | partly specified |
+| PRIA eRecording XML 2.4.x | 6 | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 2 fragments, no whole file | specified here, not tested on a whole file |
+| MISMO 3.x (legal description) | 6 | MISMO | text (XML) | licence acceptance needed | no | none | not read | none found | 0 | partly specified |
 | FGDC Cadastral Content Standard 1.4 | 6 | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
-| ISO 19152 LADM (parts 1-5) | 6 | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none checked | 0 | closed: use an implementing format |
+| ISO 19152 LADM (parts 1-5) | 6 | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none | 0 | closed: use an implementing format |
 
 ## Weak spots
 
 1. **No published machine error rate for bearings and distances** was found, nor one for GLO handwriting. The nearest figures are general character rates for deed books and number fields, and one human typing rate (about 1%). The tool needs its own test set.
-2. The WIGLOSR percentages for bearings and distances come from a table that the PDF text extraction pulls apart. I matched rows to field names by order and by equal counts, and the result agrees with the statement in the text (all fields under 2%, ecosystem under 3%). Look at the PDF page before quoting them elsewhere.
-3. The metes-and-bounds grammar was tested on three BLM examples, by a script that implements only bearings, distances and one curve form. The Lot/Block, PLSS and field-note excerpts and the PRIA examples were checked by short scripts; the commitment steps by reading only. Old or careless deeds will break all of them. A corpus of real, anonymised deeds is needed.
-4. The 2009 BLM Manual (the current one) was not read; field-note rules come from the 1973 edition and an Alaska guide. Pre-1909 note forms are thin.
-5. BLM's new land records system (July 2026): download formats, API and terms are unknown.
-6. Plat rules are shown from one county and from BLM. Each state differs.
-7. The 2021 ALTA/NSPS text could not be opened, so I give no full comparison of 2021 and 2026.
-8. PRIA: response schema, 3.0 and vendor dialects not read. DTD and XSD differ; real files may follow either.
-9. MISMO: element names come from a third-party viewer of 3.4, not from the current 3.6.3.
-10. ISO 19152 was not read; attributes come from papers, those of the first edition.
-11. Values for the arpent and the varas outside Texas are not given from a checked source.
-12. Copyright of recorded plats, use of the ALTA form text and the MISMO licence are questions for counsel.
-13. Licences of the OCR engines named were not checked.
+2. The WIGLOSR percentages stand in a table whose rows are named by order; the counts (208 and 177 of 18,052) were read again in the text layer, the row names not on the page picture.
+3. The description grammars were run on real notices by a crude script. 54 of 89 figures did not close, and their causes were not separated one by one. No description older than the railway text was tested, and none read by OCR.
+4. Lot and Block parcels were read by hand, not by a script.
+5. The BLM Manual 2009 was read only in the sections named; the 1973 Manual and the Alaska guide carry the rest. Old handwritten notes were not tested; their page forms are thin here.
+6. BLM's new land records system (July 2026): download formats, API and terms are unknown; its application needs a browser.
+7. Plat rules come from one county and from BLM. No plat image was read, so the steps for a semi-automatic reader are a proposal.
+8. PRIA: no whole file, no response schema, 3.0 unknown; its site refused the last check.
+9. MISMO: names come from a third-party viewer of 3.4, not from 3.6.3.
+10. ISO 19152 was not read; attributes come from papers, one on the first edition and one on a draft.
+11. The title commitment steps were checked by reading two issued documents. The Saint Paul file (6.7 MB) was over the size limit and was not opened again.
+12. Marks left **[unverified]**: the libtiff licence and the state of PRIA 3.0.

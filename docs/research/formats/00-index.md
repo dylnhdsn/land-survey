@@ -65,7 +65,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 | 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and all other entries completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. DGN V7: one 2D file recomputed. IFC, PDF georegistration, File Geodatabase, CSV, Esri grid, GeoTIFF: 15 more files read, clothoid and map registration recomputed. **No sample file: Carlson GRD and TIN, 12da, GENIO, REB, SVG, InfraGML** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
-| 06 | a subagent | **not checked by the lane**, apart from links |
+| 06 | a subagent; checked and completed by F2d | Every entry read against its sources, except paywalled ISO and licence-bound MISMO text. PRIA tables equal the DTDs (54 elements, by script). Metes and bounds grammar run on 14 real Federal Register notices: 804 of 839 calls read, 35 of 89 figures closed. Aliquot rule reproduces the printed acres of 4 real land orders. Lots read by hand on 1 notice. **Not tested: whole PRIA file, plat image, scan, field notes.** Points for counsel are listed in 06 |
 
 The subagents ran their own checks; each file lists them under "Weak spots". All 478 web links were requested on 2026-12-24: 467 answered, 8 refused or were down, 2 are dead (KOF description, one BLM data page) and 1 server did not answer. Statements marked **[unverified]** need a source before they are used in code.
 
@@ -234,18 +234,18 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | County parcels | [5](05-gis-and-control.md) | counties | mixed | none common | no | no | state plane mostly | GDAL (MIT) | 0 | partly specified |
 | 3DEP | [5](05-gis-and-control.md) | USGS | LAZ, GeoTIFF, EPT | public specification, not read | point clouds | in reports | per project | GDAL (MIT), PDAL (BSD) | 1 bucket | partly specified |
 | FEMA NFHL | [5](05-gis-and-control.md) | FEMA | geodatabase, SHP, REST | public PDF, not read | no | no | NAD 83 [unverified] | GDAL (MIT) | 0 opened | partly specified |
-| Scanned documents (TIFF, PDF) | [6](06-legal-and-records.md) | county recorders, BLM | binary | published (TIFF 6.0, PDF 1.7) | as images only | OCR confidence only | none | libtiff, Tesseract and others (licences unverified) | 4 | partly specified |
-| Deed | [6](06-legal-and-records.md) | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none confirmed | 0 linked (personal data) | partly specified |
-| Metes-and-bounds and strip description | [6](06-legal-and-records.md) | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | none confirmed | 2 | specified here |
-| Lot and Block description | [6](06-legal-and-records.md) | subdividers | text | BLM rules public | no | none | none (points to plat) | none confirmed | 3 | specified here |
-| PLSS aliquot description | [6](06-legal-and-records.md) | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 2 | specified here |
+| Scanned documents (TIFF, PDF) | [6](06-legal-and-records.md) | county recorders, BLM | binary | published (TIFF 6.0, PDF 1.7) | as images only | OCR confidence only | none | Tesseract, olmOCR (Apache 2.0) and others | 4 | partly specified |
+| Deed | [6](06-legal-and-records.md) | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none found | 0 linked (personal data) | partly specified |
+| Metes-and-bounds and strip description | [6](06-legal-and-records.md) | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | MetesParser (AGPL-3.0) | 14 tested | specified here |
+| Lot and Block description | [6](06-legal-and-records.md) | subdividers | text | BLM rules public | no | none | none (points to plat) | none found | 1 tested, 3 quoted | specified here |
+| PLSS aliquot description | [6](06-legal-and-records.md) | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 4 tested | specified here |
 | Recorded plat | [6](06-legal-and-records.md) | surveyors, counties | scan or CAD | local rules | record courses, monuments | closure, five-part curves | basis of bearings, at times state plane | none found | 2 | partly specified |
 | ALTA/NSPS Land Title Survey 2026 | [6](06-legal-and-records.md) | ALTA, NSPS | PDF | public, copyright | measured and record courses | RPP limit 2 cm + 50 ppm | ground distances | none found | 0 | partly specified |
 | BLM/GLO plats and field notes | [6](06-legal-and-records.md) | GLO, BLM | scan or PDF text | public manuals | yes: bearings, chains, ties | none | true meridian | none found | 4 | partly specified |
 | Title commitment (ALTA 2021) | [6](06-legal-and-records.md) | ALTA | PDF | form text public, use licensed | no | none | none | none found | 2 | partly specified |
-| PRIA eRecording XML 2.4.x | [6](06-legal-and-records.md) | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 1 (fragment) | specified here |
-| MISMO 3.x (legal description) | [6](06-legal-and-records.md) | MISMO | text (XML) | licence acceptance needed | no | none | not read | none checked | 0 | partly specified |
+| PRIA eRecording XML 2.4.x | [6](06-legal-and-records.md) | PRIA | text (XML) | open, royalty-free licence with notice | no | none | latitude/longitude, NAD 83 in XSD text | any XML parser | 2 fragments, no whole file | specified here, not tested on a whole file |
+| MISMO 3.x (legal description) | [6](06-legal-and-records.md) | MISMO | text (XML) | licence acceptance needed | no | none | not read | none found | 0 | partly specified |
 | FGDC Cadastral Content Standard 1.4 | [6](06-legal-and-records.md) | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
-| ISO 19152 LADM (parts 1-5) | [6](06-legal-and-records.md) | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none checked | 0 | closed: use an implementing format |
+| ISO 19152 LADM (parts 1-5) | [6](06-legal-and-records.md) | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none | 0 | closed: use an implementing format |
 
 172 rows: 74 specified here, 74 partly specified, 24 closed.
