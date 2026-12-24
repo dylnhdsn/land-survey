@@ -248,7 +248,7 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **Verdict:** DBX closed: use export HeXML or GSI-16 through a format file. HeXML partly specified. Format Manager output has no fixed layout. IDEX partly specified in Leica's older manuals, not read here.
 
-**1.** `DBX` is the job database of System 1200, Viva and Captivate (a folder of files with one job name; the extensions seen are `.X00` to `.X..` **[unverified]**). HeXML is Leica's extension of LandXML. **Format Manager** `*.FRT` files (`*.XSL` for newer HeXML-based exports) define a customer's own text output. IDEX is an older Leica text exchange format.
+**1.** `DBX` is the job database of System 1200, Viva and Captivate (a folder of files with one job name; extensions `.X00` and following are reported by users; no Leica page read names them: **unknown**). HeXML is Leica's extension of LandXML. **Format Manager** `*.FRT` files (`*.XSL` for newer HeXML-based exports) define a customer's own text output. IDEX is an older Leica text exchange format.
 
 **2.** DBX: no published layout found. HeXML: a [Leica instrument manual](https://www.manualslib.com/manual/1512949/Leica-Ts03.html?page=166) (search extract read 2026-12-24, page not opened) calls it LandXML with added information; no public schema was found. Format files: [GSI Format Manager manual](https://fenix.ciencias.ulisboa.pt/downloadFile/1688987299228279/GSIFormatManagerManual.pdf) (read 2026-12-24).
 
@@ -256,7 +256,7 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **5.** Ask for these settings of the export: whether raw observations are included, both faces or means, and GNSS covariance. Plain ASCII exports usually hold coordinates only.
 
-**6. Lawful way in, best first:** (a) from Captivate or Infinity, HeXML/LandXML with observations; (b) GSI-16 with words 21, 22, 31, 51, 87, 88 (raw circle readings, slope distance, ppm and prism constant, heights); (c) RINEX for raw GNSS. Exact menu names differ by version: **[unverified]**.
+**6. Lawful way in, best first:** (a) from Captivate or Infinity, HeXML/LandXML with observations; (b) GSI-16 with words 21, 22, 31, 51, 87, 88 (raw circle readings, slope distance, ppm and prism constant, heights); (c) RINEX for raw GNSS. Menu names differ by version and were not looked up.
 
 **7-8.** No open DBX reader found; no public DBX sample looked for. **9.** Links above.
 
@@ -1112,7 +1112,16 @@ Session 1989-06-22 21:04 to 1989-06-23 00:32 UTC, 1 vector, software OMNI21JUL89
 | `*82*`, `*85*`, `*86*` | reference marks, deflection, heights (orthometric, geoid, ellipsoid) | height |
 | `*90*`; `*91*`-`*93*` | fixed control; network and local accuracy, variance factor (newer edition) | accuracy |
 
-`*22*` layout, as the pattern for `*32*` and `*42*`: 11-14 station; 15-16 set; 46-49 local time, 50 zone; 51-54 target; 55-58 target height (MMmm); 59 visibility; 60-61 repeats; 62-63 rejection limit; 64-72 clockwise direction DDDMMSSss; 73-76 internal, 77-80 external σ (SSss). `*20*` adds 17-22 book, 23-24 objects, 25-29 weather, 30-32 observer, 33-35 instrument, 36-39 height of instrument, 40-45 date YYMMDD. In `*42*` the angle is 64-71 and the angle code 72. The other layouts are in the linked volume, pp. 2-43 to 2-86.
+`*22*` layout, as the pattern for `*32*` and `*42*`: 11-14 station; 15-16 set; 46-49 local time, 50 zone; 51-54 target; 55-58 target height (MMmm); 59 visibility; 60-61 repeats; 62-63 rejection limit; 64-72 clockwise direction DDDMMSSss; 73-76 internal, 77-80 external σ (SSss). `*20*` adds 17-22 book, 23-24 objects, 25-29 weather, 30-32 observer, 33-35 instrument, 36-39 height of instrument, 40-45 date YYMMDD. In `*42*` the angle is 64-71 and the angle code 72. 
+
+| Record | Columns |
+|---|---|
+| `*51*` slant range | 11-14 station; 15-19 weather; 20-22 observer; 23-25 instrument; 26-29 height of instrument (MMmm); 35-40 date; 41-44 time, 45 zone; 46-49 target; 50-53 height of reflector (MMmm); 59 visibility; 60-61 repeats; 62-63 rejection limit (mm); **64-72 distance (MMMMMmmmm), instrument, reflector and refraction corrections already applied**; 73 `S`; 74-76 internal σ (mm, XXx); 77-80 external σ (ppm, XXXx) |
+| `*52*` reduced distance | as `*51*`, but 26-29 geoid height (MMMm) and 30-34 elevation (MMMMm) of the station, 50-53 and 54-58 the same of the target; 73 = `G` to the geoid, `E` to the ellipsoid, `X` mark to mark |
+| `*80*` control point | 11-14 station; 15-44 name; 45-55 latitude (DDMMSSsssss), 56 `N`/`S`; 57-68 longitude (DDDMMSSsssss), 69 `E`/`W`; 70-75 elevation (MMMMmm), 76 its code; 77-78 state or country; 79-80 order and type |
+| `*86*` heights | 11-14 station; 17-23 orthometric height (MMMMmmm), 24 code, 25-26 order and class, 27 NGS indicator, 28-29 datum; 30-35 agency; 36-42 geoid height (MMMMmmm), 43 code; 46-52 ellipsoid height (MMMMmmm), 53 code, 54-55 order and class, 56 datum; 57-80 comment |
+
+The other layouts are in the linked volume, pp. 2-43 to 2-86. No real B-file was found or tested (one repository search 2026-12-24).
 
 **5.** Two-digit years in the B-file. Directions are means: faces are gone. Frame codes of old projects need the date to find the epoch. **6.** C/F + D/E → GNSS vector with full covariance; `*20*` → direction set; `*51*` → slope distance; `*80*`, `*86*` → control. **7.** NGS ADJUST (Fortran source public; not checked). **8.** Examples in Annex N. **9.** Links above.
 

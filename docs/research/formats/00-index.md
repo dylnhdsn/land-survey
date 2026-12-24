@@ -60,7 +60,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 
 | File | Written by | Checked by the lane |
 |---|---|---|
-| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic; GeoLab, Columbus, DNA, DiNi M5 and Rec 500 checked against the makers' documents, DNA, M5 and Rec 500 parsed from real files by F2a. The other entries still wait for F2a |
+| 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic; GeoLab, Columbus, DNA, DiNi M5 and Rec 500 checked against the makers' documents, by F2a. F2a parsed real files of JobXML, GSI-8/16, RW5, SDR2x/SDR33, Nikon, GTS-6, Geodimeter, KOF, Gama, DNA, M5 and Rec 500, and proved the JobXML correction rules, by recomputing coordinates. Printed files only: GTS-7, STAR*NET, level formats. No real file: GeoLab, Columbus, FBK, SDMS, B-file. Hashes and results in 01 |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
 | 03 | a subagent; InfraGML survey elements by the lane | direction rules of LandXML read through. **The rest is not checked by the lane** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
