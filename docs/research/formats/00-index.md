@@ -126,7 +126,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Trimble RT17/RT27 | [2](02-gnss.md) | Trimble | binary | not public | yes | unknown | unknown | RTKLIB, RT17 (BSD-2) | 0 | partly specified |
 | Leica MDB, LB2 | [2](02-gnss.md) | Leica | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | GREIS (JPS, TPS) | [2](02-gnss.md) | Javad, Topcon | binary | public manual | yes | C/N0, flags | not checked | RTKLIB (BSD-2) | 1 | partly specified |
-| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | partly specified |
+| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | specified here (5 blocks) |
 | UBX | [2](02-gnss.md) | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 2 | specified here (RXM-RAWX) |
 | NovAtel OEM | [2](02-gnss.md) | NovAtel | binary | public manual | yes | sigmas | not checked | RTKLIB (BSD-2) | 2 | partly specified |
 | CHC HCN | [2](02-gnss.md) | CHC | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |

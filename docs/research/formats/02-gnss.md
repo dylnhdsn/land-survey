@@ -1306,28 +1306,61 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 
 ### Septentrio SBF
 
-**Verdict:** partly specified (block header, `MeasEpoch`, position covariance)
+**Verdict:** specified here for `MeasEpoch`, `PVTGeodetic`, `PosCovGeodetic`, `BaseVectorCart`, `ReceiverSetup`; other blocks: the maker's reference guide
 
-`.sbf`, `.yy_`. Public reference guides per receiver (not opened; RTKLIB cites the mosaic-X5 guide 4.8.0). Little-endian blocks: `24 40`, CRC-16 `U2` (over everything after it), block id `U2` (bits 0-12 number, 13-15 revision), length `U2`, time of week ms `U4`, week `U2`, body.
+`.sbf`, `.yy_`. Public reference guides per receiver (not opened; RTKLIB cites the mosaic-X5 guide 4.8.0); the layouts are from the decoders named below. Little-endian. Every block:
 
-`MeasEpoch` (4027) body: N1, length of type 1 and type 2 sub-blocks, flags (bit 0 multipath mitigation, 1 code smoothing, 7 scrambled), clock jumps ms, reserved; then per satellite:
-
-| Offset | Type | Type 1 sub-block |
+| Offset | Type | Field |
 |---|---|---|
-| 0, 1, 2 | U1 | channel; signal number (bits 0-4) and antenna (5-7); satellite id |
-| 3, 4 | U1 (bits 0-3), U4 | range m = MSB·4294967.296 + LSB·0.001 |
-| 8 | I4 | Doppler, 0.0001 Hz |
-| 12, 14 | U2, I1 | phase cycles = range/λ + MSB·65.536 + LSB·0.001 |
-| 15 | U1 | C/N0 = v·0.25 + 10 dB-Hz (no +10 for signals 1 and 2) |
-| 16 | U2 | lock time, s |
-| 18, 19 | U1 | info (bit 2 half-cycle ambiguity; bits 3-7 GLONASS number + 8, or signal extension); number of type 2 sub-blocks |
+| 0 | 2 bytes | `24 40` (`$@`) |
+| 2 | U2 | CRC-16 (polynomial 1021 hexadecimal, start 0) over everything from offset 4 |
+| 4 | U2 | block id: bits 0-12 number, 13-15 revision |
+| 6 | U2 | length of the **whole** block, header included; a multiple of 4 |
+| 8, 12 | U4, U2 | time of week in ms, GPS week |
 
-Type 2 (other signals of the satellite): signal, lock, C/N0, MSBs (bits 0-2 range, 3-7 Doppler), phase MSB, info, then range, phase, Doppler LSB `U2` at 6, 8, 10; range = range1 + MSB·65.536 + LSB·0.001.
-Survey blocks: `PVTGeodetic` (radians, ellipsoidal height, undulation, datum code), `PosCovGeodetic` (latitude, longitude, height variances m² and covariances), `BaseVectorCart` (ΔX, ΔY, ΔZ), `ReceiverSetup` (marker, antenna type, ΔH/E/N).
-`Misc` bits in the position blocks say whether the base ARP and phase centre offsets were compensated. Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause). **Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), BSD 3-clause; mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 satellites, sub-blocks of 20 and 12 bytes; read as above it ends exactly at the block length 1572, ranges 22 451 367.994 m (GPS 17) and so on, second signals within 6 m of the first. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): `PVTGeodetic` mode 6, 53.3440525° N, 2.2466860° W, 131.186 m, undulation 48.478 m.
-"Do not use" values must be tested first: the phase -8388.608 (MSB -128, LSB 0), lock time 65535.
-`PVTGeodetic` (4007) body: mode `U1` (bits 0-3: 0 none, 1 stand-alone, 2 DGPS, 4 RTK fixed, 5 RTK float, 6 SBAS, 10 PPP), error `U1`, latitude, longitude `R8` (radians), ellipsoid height `R8` (m), undulation `R4`.
-Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py).
+**`MeasEpoch` (4027).** Offsets 14-19, `U1` each: number N1 of type 1 sub-blocks; length of a type 1 and of a type 2 sub-block (**step by these**, not by 20 and 12); flags (bit 0 multipath mitigation, 1 code smoothing, 7 scrambled); clock jumps in ms; reserved. Then N1 times: one type 1 sub-block and its N2 type 2 sub-blocks.
+
+| Offset | Type | Type 1 sub-block | "Do not use" |
+|---|---|---|---|
+| 0 | U1 | channel | |
+| 1 | U1 | bits 0-4 signal number, 5-7 antenna (0 main, 1 and 2 auxiliary) | |
+| 2 | U1 | satellite number | |
+| 3, 4 | U1, U4 | range1 (m) = (bits 0-3 of the first)·4294967.296 + second·0.001. Bits 4-7: not explained by the decoder | both 0 |
+| 8 | I4 | Doppler1, 0.0001 Hz; RTKLIB copies it to RINEX with the **same sign** | -2147483648 |
+| 12, 14 | U2 LSB, I1 MSB | phase1 (cycles) = range1/λ + MSB·65.536 + LSB·0.001 | MSB -128 and LSB 0 |
+| 15 | U1 | C/N0 = v·0.25 + 10 dB-Hz (signals 1 and 2: without the 10) | 255 |
+| 16 | U2 | lock time, s | 65535 |
+| 18 | U1 | info: bit 2 half-cycle ambiguity; bits 3-7 GLONASS frequency number + 8 (signals 8-11), or for signal 31: true signal = 31 + 32·value in RTKLIB. Bits 0-1: not explained by the decoder | |
+| 19 | U1 | N2 | |
+
+| Offset | Type | Type 2 sub-block (another signal of the satellite) | "Do not use" |
+|---|---|---|---|
+| 0 | U1 | signal and antenna, as above | |
+| 1 | U1 | lock time, s | 255 |
+| 2 | U1 | C/N0, as above | 255 |
+| 3 | U1 | bits 0-2: range MSB, **signed** (-4 to 3); bits 3-7: Doppler MSB, **signed** (-16 to 15) | |
+| 4 | I1 | phase MSB | |
+| 5 | U1 | info, as above | |
+| 6 | U2 | range2 = range1 + MSB·65.536 + LSB·0.001 | MSB -4 and LSB 0 |
+| 8 | U2 | phase2 = range2/λ2 + MSB·65.536 + LSB·0.001 | MSB -128 and LSB 0 |
+| 10 | U2 | Doppler2 = Doppler1·f2/f1 + MSB·6.5536 + LSB·0.0001 | MSB -16 and LSB 0 |
+
+λ = c/f of the signal. *Satellite number:* 1-37 GPS; 38-61 GLONASS + 37 (62 unknown slot, 63-68 GLONASS + 38); 71-106 Galileo + 70; 120-140 SBAS as it is; 141-180 BeiDou + 140; 181-187 QZSS + 180; 191-197 NavIC + 190; 198-215 SBAS + 57; 216-222 NavIC + 208; 223-245 BeiDou + 182.
+*Signal number* and RINEX code: 0 GPS 1C, 1 1W, 2 2W, 3 2L, 4 5Q, 5 1L; 6 QZSS 1C, 7 2L; 8 GLONASS 1C, 9 1P, 10 2P, 11 2C, 12 3Q; 13 BeiDou 1P, 14 5P; 15 NavIC 5A; 17 Galileo 1C, 19 6C, 20 5Q, 21 7Q, 22 8Q; 24 SBAS 1C, 25 5I; 26 QZSS 5Q, 27 6L; 28 BeiDou 2I, 29 7I, 30 6I; 32 QZSS 1L, 33 1Z, 34 BeiDou 7D, 36 NavIC 9A.
+
+**Position blocks**, offsets from the start of the block:
+
+| Block | Fields |
+|---|---|
+| `PVTGeodetic` (4007) | 14 mode `U1`: bits 0-3 0 none, 1 stand-alone, 2 DGPS, 4 RTK fixed, 5 RTK float, 6 SBAS, 10 PPP; bit 7 = 2D. 15 error `U1` (0 = none; **else take nothing**). 16, 24 latitude, longitude `R8` radians. 32 ellipsoid height `R8` m. 40 undulation `R4` m, geoid above ellipsoid: orthometric = height - undulation. 44, 48, 52 velocity N, E, up; 56 course; 60 clock bias `R8`; 68 drift; 72 time system; 73 datum code `U1` (0 in the sample; code list in the guide, not read); 74 satellites |
+| `PosCovGeodetic` (5906) | 14, 15 as above; from 16 ten `R4` in m²: latitude, longitude, height, clock variances; covariances lat-lon, lat-height, lat-clock, lon-height, lon-clock, height-clock |
+| `BaseVectorCart` (4043) | 14 number of vectors, 15 length of one; each: satellites, error, mode, misc `U1`; ΔX, ΔY, ΔZ `R8` m; three velocities `R4`; azimuth `U2`, elevation `I2` (0.01°); base id `U2`; age `U2`; signals `U4` |
+| `ReceiverSetup` (5902) | 14 reserved `U2`; marker name 60 characters, number 20, observer 20, agency 40, receiver serial 20, firmware 20, antenna serial 20, antenna type 20; ΔH, ΔE, ΔN `R4` m (marker to ARP); later revisions append fields. **Observer is a person's name** |
+
+`Misc` in `BaseVectorCart`: bit 0 = the base point is the ARP, bit 1 = phase centre offset compensated, bits 6-7 = kind of the rover's ARP to marker offset (values in the guide, not read). So whether a position is marker or ARP is not certain from these blocks: compare with `ReceiverSetup` and ask.
+Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause).
+**Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 type 1 sub-blocks; read as above it ends exactly at the block length 1572. **Real,** first satellite: GPS 17, L1 C/A, range 22 451 367.994 m, Doppler 2077.1658 Hz, phase = range/λ + 2.039 cycles, 46.0 dB-Hz, lock 513 s; its L2P range is 1.971 m shorter, its L2C range 2.105 m. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): mode 6, 53.3440525° N, 2.2466860° W, height 131.186 m, undulation 48.478 m; `PosCovGeodetic` gives sigmas 0.402, 0.313 and 0.691 m (latitude, longitude, height), positive definite.
+Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py); read 2026-12-24.
 
 ### NovAtel OEM4/6/7 logs (also ComNav, Unicore variants)
 
@@ -1433,7 +1466,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 | ns | `I3` | satellites |
 | three sigmas | `F8.4` | with latitude and longitude: **north, east, up**; X, Y, Z; or east, north, up |
 | three cross terms | `F8.4` | with latitude and longitude: ne, eu, un; X, Y, Z: xy, yz, zx; baseline: en, nu, ue. **Signed roots of the covariances**: covariance = sign(v)·v² |
-| age, ratio | `F6.2`, `F6.1` | age of the corrections in s; ratio of the ambiguity test |
+| age, ratio | `F6.2`, `F6.1` | age in s = rover time - base time (negative = base later); ratio of the ambiguity test |
 | optional | | velocity (three values, sigmas, cross terms) |
 
    Header: `% ref pos` = position of the base; `% antenna1`, `% antenna2` = type and delta (E, N, U); `% (lat/lon/height=WGS84/ellipsoidal,...)` = datum and kind of height.
@@ -1493,7 +1526,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 | `GNSS_VECTOR` (n) | `ID`, `INITIAL_POINT_ID`, `TERMINAL_POINT_ID`, `SURVEY_SETUP_ID`, `OBSERVATION_TIME` (`START`, `END`, o `UTC_OFFSET` = local - UTC in hours, o `LEAP_SECONDS`), `QUALITY_CONTROL` (o `EPOCHS_USED`, o `MASK`, o `RMS`, o `DILUTION_PRECISION`, o `SATELLITE_USED`, `ORBIT`: `TYPE` = `Final Rapid Broadcast`, `Ultra-rapid observed half`, `Ultra-rapid predicted half`; `SOURCE`; o `REFERENCE_SYSTEM_ID`; o `CORRECTOR_AGE` in s) |
 | `GNSS_VECTOR/ECEF_DELTAS` | `DX DY DZ`: **mark to mark**, terminal minus initial point, geocentric axes; antenna heights are already applied |
 | `GNSS_VECTOR/CORRELATION_MATRIX` | `SDX SDY SDZ` standard deviations (m), `PXY PXZ PYZ` **correlations** |
-| `SESSION` (o, n) | attributes `ID`, `TOTAL_VECTORS`; `SESSION_TIME`; `CROSS_CORRELATION_MATRIX` with attribute `ORDER` (`XYZ`) and n(n-1)/2 `CCM_BLOCK` (`VECTOR_ID_COL`, `VECTOR_ID_ROW`, `CORRELATIONS` = nine values, comma separated) |
+| `SESSION` (o, n) | attributes `ID`, `TOTAL_VECTORS`; `SESSION_TIME`; `CROSS_CORRELATION_MATRIX` with attribute `ORDER` (`XYZ`) and n(n-1)/2 `CCM_BLOCK` (`VECTOR_ID_COL`, `VECTOR_ID_ROW`, `CORRELATIONS` = nine values, comma separated; the description shows no order beyond `ORDER`: ask for a sample before reading them) |
 
    **Real**, from the NGS sample (lines left out):
 
@@ -1942,13 +1975,13 @@ G01                           0.956       0.003
 1. **Name and use.** Solution (Software/technique) INdependent EXchange format, IERS; 1.00 (1996), 2.00 (2002), 2.02 (1 December 2006). Written by IGS centres, ITRF, Bernese, GAMIT/GLOBK, AUSPOS, OPUS-Projects. **The best open carrier of a GNSS network solution**: geocentric coordinates, epoch, full covariance, antenna history.
 2. **Status.** Public: [SINEX 2.02 at the IVS/BKG server](https://ccivs.bkg.bund.de/data/sinex_v202.pdf) (69 564 bytes; found from there because the page at iers.org that the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) names answers 404). No terms printed.
 3. **Container.** ASCII, 80 columns, may be gzip. Column 1: `%` first and last line, `+NAME` and `-NAME` block limits, `*` comment, blank = data. Blocks in any order. Metres; milliseconds; milli-arc-seconds. Times `YY:DDD:SSSSS` UTC: year (00-50 = 20xx, 51-99 = 19xx), day of year, second; `00:000:00000` = open. A character field without content is filled with `-`.
-4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67, contents from 69 (`S` stations, `O`, `E`, `T`, `C`, `A`). Last line `%ENDSNX`.
+4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67 (0 fixed or tight, 1 significant, 2 free), contents from 69 (`S` stations, `O`, `E`, `T`, `C`, `A`). Last line `%ENDSNX`.
 
    *Common to most blocks:* site code 2-5, point code 7-8 (usually ` A`), solution number 10-13 (`----` = all), technique 15.
 
 | Block | Fields after the common ones |
 |---|---|
-| `SITE/ID` | (no solution number) DOMES 10-18, technique 20, description 22-43, longitude 45-55 (0 to 360° E: degrees, minutes, seconds), latitude 57-67 (sign on the degrees only), height 69-75. **Approximate** |
+| `SITE/ID` | (no solution number) DOMES 10-18, technique 20, description 22-43, longitude 45-55 (0 to 360° E: degrees, minutes, seconds), latitude 57-67 (sign on the degrees only), height 69-75 (metres; the document does not name the kind of height). **Approximate** |
 | `SITE/RECEIVER` | from 17-28, to 30-41, type 43-62, serial 64-68, firmware 70-80 |
 | `SITE/ANTENNA` | from, to, type with radome 43-62, serial 64-68 |
 | `SITE/GPS_PHASE_CENTER` | antenna type 2-21, serial 23-27; ARP to L1 up, north, east; to L2 up, north, east (`F6.4`, m); model 71-80 |
@@ -1993,7 +2026,7 @@ G01                           0.956       0.003
 
    | File | Bytes | SHA-256 | Result |
    |---|---|---|---|
-   | [`IGc20.snx.gz`](https://files.igs.org/pub/station/coord/IGc20/), first 900 000 bytes of 405 MB | 900 000 | `6fb875b10961a839aee308e4aae0d87a7201188ed59c6fb2ada96c4f80b4e846` | 9 402 parameters as the first line says, 1 567 stations, radius 6 357.2 to 6 381.1 km; 62 350 covariance values read; roots of the diagonal equal the printed sigmas to 0.004 % |
+   | [`IGc20.snx.gz`](https://files.igs.org/pub/station/coord/IGc20/), first 900 000 bytes of 405 MB | 900 000 | `6fb875b10961a839aee308e4aae0d87a7201188ed59c6fb2ada96c4f80b4e846` | 9 402 parameters as the first line says: 1 567 solutions (6 parameters each) of 346 stations, radius 6 357.2 to 6 381.1 km; 62 350 covariance values read; roots of the diagonal equal the printed sigmas to 0.004 % |
    | [`igs.snx.gz`](https://files.igs.org/pub/station/general/) (template with receivers, antennas, eccentricities; no solution) | 181 652 | `640c326cc29749c18161523a868e3e226798f439bbb882cd58dfb5e7d8cfdf1e` | blocks as in the table; reissued daily |
 
    No file with `CORR`, `INFO` or `U` was tested.
@@ -2070,7 +2103,7 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | Trimble RT17/RT27 | GNSS | Trimble | binary | not public | yes | unknown | unknown | RTKLIB, RT17 (BSD-2) | 0 | partly specified |
 | Leica MDB, LB2 | GNSS | Leica | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | GREIS (JPS, TPS) | GNSS | Javad, Topcon | binary | public manual | yes | C/N0, flags | not checked | RTKLIB (BSD-2) | 1 | partly specified |
-| SBF | GNSS | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | partly specified |
+| SBF | GNSS | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | specified here (5 blocks) |
 | UBX | GNSS | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 2 | specified here (RXM-RAWX) |
 | NovAtel OEM | GNSS | NovAtel | binary | public manual | yes | sigmas | not checked | RTKLIB (BSD-2) | 2 | partly specified |
 | CHC HCN | GNSS | CHC | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
