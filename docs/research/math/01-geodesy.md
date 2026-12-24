@@ -1465,10 +1465,10 @@ ITRF2020 plate motion model, mas/yr, right-hand rotation of the **plate** [PROJ-
 *Relation between the two* (from [TM90 Eqs. 13 to 20], written here for the motion of points). Displacement in local axes from $t_1$ to $t_2$, plate rotation $\boldsymbol\omega$ of D.1 in rad/yr, $\mathbf R$ of A.6 with rows east, north, up:
 $$\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{ITRF2020}=\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{plate\ frame}+(t_2-t_1)\,\mathbf R\,(\boldsymbol\omega\times\mathbf X)$$
 On a sphere of radius $r$ the last term is
-$$\dot E=r[\omega_Z\cos\varphi-\sin\varphi(\omega_X\cos\lambda+\omega_Y\sin\lambda)],\qquad\dot N=r[\omega_Y\cos\lambda-\omega_X\sin\lambda],\qquad\dot U=0$$
+$$\dot E=r[\omega_Z\cos\varphi-\sin\varphi(\omega_X\cos\lambda+\omega_Y\sin\lambda)],\qquad\dot N=r[\omega_X\sin\lambda-\omega_Y\cos\lambda],\qquad\dot U=0$$
 Then $\Delta\varphi=\Delta N/(M+h)$, $\Delta\lambda=\Delta E/((N+h)\cos\varphi)$, $\Delta h=\Delta U$. The matrix in Eq. 14 of the memorandum has the form of a rotation of the **frame**; with the published pole table it gives the opposite sign, the same trap as in D.1. Test the sign with GODE.
 
-*Example* (velocities published, comparison derived). GODE, $\boldsymbol\omega$ of NATRF2022: exact form $\dot E=−14.607$, $\dot N=+3.571$, $\dot U=+0.012$ mm/yr; sphere with $r=6371008.8$ m: $−14.662$, $−3.572$. NGS table: −14.607, +3.571. JPL's total velocity −14.655, +4.197 less the plate part leaves $−0.048$ east and $+0.626$ north mm/yr: this is what a residual model has to hold there. From 2020.00 to 2036.00 that is $−0.8$ and $+10.0$ mm.
+*Example* (velocities published, comparison derived). GODE, $\boldsymbol\omega$ of NATRF2022: exact form $\dot E=−14.607$, $\dot N=+3.571$, $\dot U=+0.012$ mm/yr; sphere with $r=6371008.8$ m: $−14.662$, $+3.572$. NGS table: −14.607, +3.571. JPL's total velocity −14.655, +4.197 less the plate part leaves $−0.048$ east and $+0.626$ north mm/yr: this is what a residual model has to hold there. From 2020.00 to 2036.00 that is $−0.8$ and $+10.0$ mm.
 
 **TRANS4D** [T4D]. Program by R. Snay and others (Transformations in Four Dimensions), developed after HTDP outside the NSRS tools. What its papers say in their abstracts:
 
