@@ -1682,3 +1682,309 @@ A weighted network adjustment on a published projection with a geoid model (B.5,
 **Sources.** The mathematics is I.8 and B.1. The description of vendor practice was not checked against a vendor manual: see "Not confirmed".
 
 ---
+
+# J. Numerical methods
+
+## J.1 Forming and solving the normal equations (Cholesky)
+
+**Forming.** Add each observation (or whitened block row $\bar a$ with $\bar l$) on its own: $N\mathrel{+}=\bar a^T\bar a$, $t\mathrel{+}=\bar a^T\bar l$. An observation touches only its own points, so $N$ is sparse: block $(i,j)$ is filled only if $i$ and $j$ are joined.
+
+**Factor** $N=LL^T$, $L$ lower triangular, for $j=1..u$:
+
+$$L_{jj}=\sqrt{N_{jj}-\sum_{k<j}L_{jk}^2},\qquad L_{ij}=\frac{1}{L_{jj}}\Big(N_{ij}-\sum_{k<j}L_{ik}L_{jk}\Big),\ i>j$$
+
+**Solve** $Ly=t$ forwards, $L^Tx=y$ backwards. Then $t^TN^{-1}t=y^Ty$, so $\Omega=l^TPl-y^Ty$ (a check only). Cost about $u^3/6$ multiplications when full.
+
+**Sparse forms.** *Profile (skyline)*: keep each row from its first non-zero; the factor fills only inside the profile. Order the points by reverse Cuthill-McKee: breadth-first from a point at the edge
+of the net, neighbours by rising degree, order reversed. *General sparse*: minimum degree or nested dissection order gives less fill in large nets. Treat the 2 or 3 coordinates of a point as one block. The order changes only speed and memory, not the result.
+
+**Example (derived from the published $N$ of B.1).**
+
+$$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.398532&369.846771\end{bmatrix}$$
+
+**Sources.** [OSU] A (Cholesky) and 3; J.A. Snay's profile ordering (Banker's algorithm, 1979) is named in [OSU]. The formulas are standard linear algebra.
+
+## J.2 QR and SVD for ill-conditioned cases
+
+With the whitened $\bar A=L_\ell^{-1}A$, $\bar l=L_\ell^{-1}l$ ($\Sigma_\ell=L_\ell L_\ell^T$):
+
+$$\bar A=Q_1R,\quad Rx=Q_1^T\bar l,\quad Q_x=R^{-1}R^{-T},\quad r_i=1-\|(Q_1)_{i\cdot}\|^2;\qquad
+\bar A=U\Sigma V^T,\quad x=\sum_{\sigma_k>\epsilon}\frac{u_k^T\bar l}{\sigma_k}v_k,\quad Q_x=\sum_{\sigma_k>\epsilon}\frac{v_kv_k^T}{\sigma_k^2}$$
+
+Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD gives the inner constraint solution (C.3), but only in the scaling of the unknowns that was used.
+
+**Why.** The normal equations square the condition number: $\mathrm{cond}(N)=\mathrm{cond}(\bar A)^2$. The error in $x$ is about $\mathrm{cond}\times10^{-16}$. Use Cholesky while $\mathrm{cond}(N)$ after scaling is below $10^{10}$, QR to $10^{14}$, and above that question the network.
+
+**Sources.** [OSU] 15.3 (SVD); standard linear algebra.
+
+## J.3 Scaling and conditioning
+
+$D=\mathrm{diag}(1/\sqrt{N_{ii}})$, $N'=DND$, solve $N'x'=Dt$, $x=Dx'$, $Q_x=DN'^{-1}D$. This is near the best diagonal scaling. It removes false ill-conditioning from mixed units (radians, metres, ppm).
+Reduce coordinates to the centroid. Solve for corrections, never for full coordinates. **Example (derived).** $N$ of B.1: condition 6.769, after scaling 5.649.
+
+## J.4 Only the covariances that are needed: the sparse inverse
+
+With $N=\tilde LD\tilde L^T$ ($\tilde L$ unit lower triangular, $\tilde L_{ij}=L_{ij}/L_{jj}$, $D_{jj}=L_{jj}^2$), for $i=u,\dots,1$ and $j\ge i$:
+
+$$Q_{ij}=\frac{\delta_{ij}}{D_{ii}}-\sum_{k>i,\ \tilde L_{ki}\ne0}\tilde L_{ki}\,Q_{kj}$$
+
+Only elements inside the pattern of $L$ are needed for the elements inside the pattern of $L$ (Takahashi's method). These are all point covariances and those between joined points, enough for G.1, $r_i$, $w_i$ and relative
+ellipses along observed lines. For another pair solve $Nq=e_k$ for the needed columns.
+
+**Example (derived from J.1).** $D=(152777.778,\,83876.263,\,136786.634)$. $Q_{33}=1/136786.634=7.310656\times10^{-6}$, $Q_{23}=0.781726\times7.310656=5.714923\times10^{-6}$: the values of B.1.
+
+**Sources.** Derived from $\tilde L^TQ=D^{-1}\tilde L^{-1}$. Named after Takahashi and others 1973 (not read).
+
+## J.5 Sequential updating and removal
+
+**Add** a set $(A_2,l_2,Q_2)$: B.5, update form, with $C=A_2$. **Remove** the same set:
+
+$$K=Q_xA_2^T(Q_2-A_2Q_xA_2^T)^{-1},\quad x'=x+K(A_2x-l_2),\quad Q'_x=(I+KA_2)Q_x,\quad \Omega'=\Omega-v_2^T(Q_2-A_2Q_xA_2^T)^{-1}v_2$$
+
+$Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For one observation $\Omega-\Omega'=w_i^2\sigma_0^2$: this is why the largest $w$ is the best candidate.
+
+**With time (Kalman form).** Prediction $x_k^-=\Phi x_{k-1}$, $Q_k^-=\Phi Q_{k-1}\Phi^T+Q_w$, then B.5. For static points $\Phi=I$, $Q_w=0$.
+
+**Numerical care.** Use $Q_x=(I-KC)Q(I-KC)^T+KQ_zK^T$ (Joseph form) to stay symmetric and positive. After many updates, or if $x$ has moved, solve again from the start.
+
+**Example (derived).** Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
+
+**Sources.** [OSU] chapter 7; [TA] 6; [TN] 2.6.1.
+
+## J.6 Helmert blocking, and finding a defect
+
+**Blocking.** Split the unknowns into inner ones $x_1$ of a block and junction ones $x_2$:
+
+$$\bar N_{22}=N_{22}-N_{21}N_{11}^{-1}N_{12},\quad \bar t_2=t_2-N_{21}N_{11}^{-1}t_1,\quad \bar\Omega=l^TPl-t_1^TN_{11}^{-1}t_1$$
+
+Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-1}(t_1-N_{12}x_2)$, $Q_{11}=N_{11}^{-1}+N_{11}^{-1}N_{12}Q_{22}N_{21}N_{11}^{-1}$. Equal to one large adjustment. DynAdjust's phased adjustment has the same aim.
+
+**Defect detection in Cholesky.** After scaling (J.3) the pivot $g_j=L'^2_{jj}$ lies in $(0,1]$ and equals $1-R_j^2$, the share of parameter $j$ not explained by the earlier ones. Flag $g_j<10^{-8}$ to $10^{-10}$ (limit to be tuned).
+
+1. Count the flagged pivots, $d'$. For each, set $x_j=0$, skip the column and go on; solve for the null vector: $n_j=1$, and back-substitution for the earlier unknowns.
+2. Compute the expected $G$ (C.1, C.3) and check $\|AG\|$ for each column: the ones that are zero are the **datum defect**.
+3. $d'>d$: the rest is a **configuration defect**. Project the null vectors off $G$; the points with non-zero elements are the ones not determined. Name them in the message.
+4. A pivot of $10^{-7}$ to $10^{-4}$ is a weak place, not a defect: report the point and its ellipse.
+
+**Example (derived).** Quadrilateral of C.1: eigenvalues of $N$ ($10^6$ m$^{-2}$): 0, 0, 0, 0.2222 (four times), 0.4444. Three zeros and $AG=0$ for the shifts and the rotation: datum defect 3, no configuration defect.
+
+**Sources.** Blocking: [OSU] 7.5–7.6, [TN] 2.6; [LN42]. The detection recipe is a synthesis made here; the limits are advice, not sourced.
+
+---
+
+# K. Test data with known answers
+
+## K.1 Public networks and problems
+
+| Source | Files or sections | Content | Terms |
+|---|---|---|---|
+| [KR] Krumm | sections 2.1–2.7 (1D), 3.1–3.7 (2D), 4.1–4.7 (3D), about 40 nets | Full input, design matrices, adjusted values, standard deviations, ellipses, $r_i$, $w$, $\tau$, MDB, external reliability. Free, partial, constrained and weighted datum versions of the same net. **The best single source** | open to read, no licence stated; data are from cited textbooks |
+| GNU Gama | [tests/gama-local/input](https://cgit.git.savannah.gnu.org/cgit/gama.git/tree/tests/gama-local/input): `gama-local.gkf`, `azimuth-angle.gkf`, `azimuth-azimuth.gkf`, `azimuth-distance.gkf`, `fixed-azimuth.gkf`, `geodet-pc-123.gkf`, `geodet-pc-218.gkf`, `jezerka-ang.gkf`, `jezerka-dir.gkf`, `local_3d.gkf`, `cube-1.gkf`, `minimal.gkf`, `mikhail-7.4.gkf`, `mikhail-7.4-cov.gkf`, `scale-cov-dms.gkf`, `skorepa-dusek.gkf`, folders `krumm`, `ctu`, `deformation`, `sim` | input with adjusted `.xml` beside most of them | GPL (program and tests) |
+| DynAdjust | [sampleData](https://github.com/icsm-au/DynAdjust/tree/master/sampleData): `gnss-network.stn/.msr`, `urban-network.stn/.msr`, `skye-tutorial.stn/.msr`, `dsg.stn/.msr`, with `.pdf`; expected results `gnss.simult.adj.expected`, `urban.phased.adj.expected`, `urban_mt.phased-mt.adj.expected` | GNSS, mixed urban net, phased adjustment, geoid files | Apache 2.0 |
+| JAG3D | [old SourceForge examples](https://sourceforge.net/projects/javagraticule3d/files/Example/JAG3D/): `Baumann`, `Hoepcke`, `Awange`, `Tutorial`; the [present repository](https://github.com/applied-geodesy/jag3d) lists no example networks | 1D, 2D, 3D, trilateration | GPL v3 |
+| NGS ADJUST | [program page](https://geodesy.noaa.gov/PC_PROD/ADJUST/) with `ADJUST_all.zip`, holding `samples.zip` (A-, B-, G-files); [TM NOS NGS 47](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0047.pdf), Milbert and Kass 1987 | GNSS and horizontal nets in NGS formats | US government work |
+| STAR\*NET manual | [SN6], examples chapter: 2D traverse nets, resection, 3D nets, level nets with input and listing | V6 without the GPS supplement | copyright, free to read |
+| UNSW | [Middle Harbour](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf); [Condition method examples](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/Condition_method_examples.pdf) | GNSS with terrestrial data on the ellipsoid; small height nets | open to read, copyright kept |
+| [TN], [STU], [OSU] | [TN] 3.5.4, 4.2.3, 4.2.4, 4.4.1; [STU] chapter 5; [OSU] practice problems | analytic GPS and levelling cases, fits, transformations | CC BY 4.0 ([TN]); open to read |
+| [POPE] | Appendices II–IV | critical values of $\tau$, $t$ and normal | US government work |
+
+Names were read from the repository listings on 2026-12-24. The files themselves were not downloaded, except the first part of `gnss-network.stn` and `.msr`.
+
+## K.2 Published example 1: level net
+
+Data in B (shared example), source [KR] 2.1 after Ghilani (2010) Ex. 12.6. **Published answers:**
+
+| Point | $\hat H$ (m) | $\hat\sigma$ (mm) |
+|---|---|---|
+| A | 437.5960 | 0 |
+| B | 448.1087 | 2.30 |
+| C | 453.4685 | 2.64 |
+| D | 444.9436 | 1.76 |
+
+| Line | adjusted (m) | $\hat e$ (mm) | $r_i$ (%) | $\lvert w\rvert$ | $\nabla_0$ (cm) | $\tau$ |
+|---|---|---|---|---|---|---|
+| A-B | 10.5127 | −3.71 | 65.49 | 0.76 | 3.06 | 1.17 |
+| A-C | 15.8725 | 8.53 | 88.62 | 0.76 | 5.27 | 1.16 |
+| B-C | 5.3598 | 0.24 | 32.94 | 0.11 | 2.88 | 0.16 |
+| B-D | −3.1651 | −1.89 | 43.26 | 0.72 | 2.51 | 1.11 |
+| C-D | −8.5249 | 1.86 | 50.92 | 0.52 | 2.90 | 0.80 |
+| D-A | −7.3476 | −0.39 | 18.77 | 0.30 | 2.86 | 0.47 |
+
+$\Omega=1.27212$, $\hat\sigma_0=0.6512$, $r=3$. All reproduced. (The text layer of the PDF mixes some rows of this table; the assignment to lines was settled by the recomputation.)
+
+## K.3 Published example 2: 2D net with distances, angles and an azimuth
+
+Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2. Q (1000.0000, 1000.0000) held. Approximate $E,N$: R (1003.0600, 2640.0100), S (2323.0700, 2638.4700), T (2661.7500, 1096.0700).
+
+| Distance | m | $\sigma$ mm | | Angle: at, from, to | gon | $\sigma$ mgon |
+|---|---|---|---|---|---|---|
+| Q-R | 1640.0160 | 26 | | Q, R, S | 43.1267593 | 1.2346 |
+| Q-S | 2105.9620 | 29 | | Q, S, T | 53.0779012 | 1.2346 |
+| R-S | 1320.0010 | 24 | | Q, T, R | 303.7952160 | 1.3580 |
+| R-T | 2266.0350 | 30 | | R, Q, S | 299.9547531 | 1.4506 |
+| S-T | 1579.1230 | 25 | | R, S, T | 47.6453704 | 1.3272 |
+| T-Q | 1664.5240 | 26 | | R, S, Q | 100.0452778 | 1.3889 |
+| **Azimuth** Q-R | 0.1186728 gon | 0.00031 mgon | | S, R, T | 286.1656790 | 1.4506 |
+| | | | | S, Q, R | 56.8287037 | 1.3272 |
+| | | | | S, T, Q | 57.0050000 | 1.2346 |
+| | | | | T, S, Q | 310.0837037 | 1.3889 |
+| | | | | T, R, S | 38.5202778 | 1.2346 |
+
+**Published answers** (standard deviations a posteriori):
+
+| Point | $E$ (m) | $\hat\sigma_E$ (cm) | $N$ (m) | $\hat\sigma_N$ (cm) | Ellipse $a$, $b$ (cm), azimuth (gon) |
+|---|---|---|---|---|---|
+| R | 1003.0572 | 0.001 | 2640.0051 | 0.597 | 0.60, 0.00, 0.119 |
+| S | 2323.0626 | 0.549 | 2638.4742 | 0.660 | 0.68, 0.52, 173.648 |
+| T | 2661.7386 | 0.590 | 1096.0867 | 0.727 | 0.77, 0.54, 29.094 |
+
+$n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distances $\Omega=0.462$, $r=3.72$; angles 1.030, 8.28; azimuth $r=0$.
+**Reproduced:** R (1003.057150, 2640.005076), S (2323.062648, 2638.474204), T (2661.738609, 1096.086709), $\Omega=1.492044$, $\hat\sigma_0=0.352615$, all six standard deviations.
+(Six angles of this net are dependent on others by the geometry of the data; the source treats all as independent.)
+
+## K.4 Published example 3: net with GNSS vectors
+
+Source [KR] 4.6 after Ghilani (2010) ch. 17.6. A and B held (m): A (402.3509, −4 652 995.3011, 4 349 760.7775), B (8086.0318, −4 642 712.8474, 4 360 439.0833). Covariances in cm².
+
+| Vector | $\Delta X$ | $\Delta Y$ | $\Delta Z$ | $\sigma_X^2$ | $\sigma_{XY}$ | $\sigma_{XZ}$ | $\sigma_Y^2$ | $\sigma_{YZ}$ | $\sigma_Z^2$ |
+|---|---|---|---|---|---|---|---|---|---|
+| A-C | 11644.2232 | 3601.2165 | 3399.2550 | 9.884 | −0.096 | 0.095 | 9.377 | −0.095 | 9.827 |
+| A-E | −5321.7164 | 3634.0754 | 3173.6652 | 2.158 | −0.021 | 0.022 | 1.919 | −0.021 | 2.005 |
+| A-F | 1116.4577 | 4596.1553 | 4355.9141 | 0.662 | −0.008 | 0.009 | 0.811 | −0.008 | 0.938 |
+| B-C | 3960.5442 | −6681.2467 | −7279.0148 | 2.305 | −0.022 | 0.021 | 2.546 | −0.022 | 2.252 |
+| B-D | −11167.6076 | −394.5204 | −907.9593 | 2.700 | −0.028 | 0.028 | 2.721 | −0.027 | 2.670 |
+| B-F | −6567.2310 | −5686.3033 | −6322.3807 | 0.551 | −0.006 | 0.006 | 0.747 | −0.006 | 0.663 |
+| D-C | 15128.1647 | −6286.7054 | −6371.0583 | 1.461 | −0.014 | 0.013 | 1.614 | −0.014 | 1.308 |
+| D-E | −1837.7459 | −6253.8534 | −6596.6697 | 1.231 | −0.012 | 0.012 | 1.277 | −0.012 | 1.283 |
+| F-A | −1116.4523 | −4596.1610 | −4355.9062 | 0.748 | −0.008 | 0.009 | 0.659 | −0.008 | 0.762 |
+| F-B | 6567.2311 | 5686.2926 | 6322.3917 | 0.664 | −0.007 | 0.007 | 0.746 | −0.006 | 0.605 |
+| F-C | 10527.7852 | −994.9377 | −956.6246 | 2.567 | −0.022 | 0.024 | 2.163 | −0.023 | 2.397 |
+| F-D | −4600.3787 | 5291.7785 | 5414.4311 | 0.933 | −0.010 | 0.009 | 0.988 | −0.010 | 1.204 |
+| F-E | −6438.1364 | −962.0694 | −1182.2305 | 0.944 | −0.009 | 0.010 | 0.996 | −0.009 | 0.883 |
+
+**Published answers** (m; standard deviations in cm, a posteriori):
+
+| Point | $X$ | $Y$ | $Z$ | $\hat\sigma_X$ | $\hat\sigma_Y$ | $\hat\sigma_Z$ |
+|---|---|---|---|---|---|---|
+| C | 12046.5808 | −4649394.0826 | 4353160.0644 | 0.608 | 0.612 | 0.597 |
+| D | −3081.5831 | −4643107.3692 | 4359531.1233 | 0.494 | 0.506 | 0.514 |
+| E | −4919.3391 | −4649361.2199 | 4352934.4548 | 0.523 | 0.526 | 0.517 |
+| F | 1518.8012 | −4648399.1453 | 4354116.6914 | 0.267 | 0.282 | 0.280 |
+
+$n=39$, $u=12$, $r=27$, $\Omega=13.5145$, $\hat\sigma_0=0.707486$, largest $|w|=2.08$, no outlier.
+**Reproduced:** C (12046.58079, −4649394.08257, 4353160.06445), D (−3081.58310, −4643107.36916, 4359531.12335), E (−4919.33905, −4649361.21988, 4352934.45480), F (1518.80121, −4648399.14534, 4354116.69142).
+$\Omega=13.54143$, $\hat\sigma_0=0.708191$: **0.2 % above the published value**. The probable cause is that the covariances are printed with 3 decimals. An engine should reproduce the coordinates to 0.1 mm and $\Omega$ to 0.3 %.
+
+---
+
+# L. Planning before the survey (network design)
+
+## L.1 The four design problems
+
+$Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can therefore be computed before any measurement.
+
+| Order | Fixed | Free | In practice |
+|---|---|---|---|
+| Zero (ZOD) | $A,P$ | datum | which points carry the datum; inner constraints give the least trace (C.3) |
+| First (FOD) | $P$, target $Q_x$ | $A$ | where to put points and which lines to observe |
+| Second (SOD) | $A$, target $Q_x$ | $P$ | which instrument, how many sets, how long an occupation |
+| Third (TOD) | part of $A,P$ | additions | what to add to an existing net |
+
+**Sources.** The scheme is due to Grafarend (1974), as given in the abstracts of E. Grafarend, F. Sansò (eds.), [*Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract only), and in a [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) (seen in search extract).
+
+## L.2 Simulation (pre-analysis)
+
+**Inputs.** Approximate coordinates (map, aerial image, record plat; 1 to 10 m is enough for lines over 100 m, better for short ones), control with its $\Sigma$, planned observations, a priori $\sigma$ from E.1 with centring, tolerances.
+
+**Steps.**
+1. Remove lines that cannot be seen (terrain and obstruction model) and GNSS points without open sky.
+2. Build $A$ from D at the approximate coordinates and $P$ from E. No $l$ is needed.
+3. $N=A^TPA$ plus the datum (weighted control for the final figures, minimal constraints for the inner quality). Check for defects (J.6).
+4. $Q_x$, or the sparse inverse. Take $\sigma_0^2=1$: there is no a posteriori factor, so use $\chi^2$ factors (2.4477).
+5. For each point the 95 % ellipse; for each pair of adjacent corners the relative ellipse and RPP (G.7); for each function wanted (area, height difference, stake-out point) $F Q_xF^T$.
+6. For each observation $r_i$, $\nabla_{0,i}$ (F.7), and the largest $|\nabla x|$ and $\sqrt{\bar\lambda_i}$ (F.8).
+7. Compare with the targets. Show which fail and by how much.
+
+**GNSS vectors in planning.** $\Sigma=R^T\mathrm{diag}(\sigma_h^2,\sigma_h^2,\sigma_v^2)R$ with $\sigma_h=c_h+p_hD$ from experience with the receiver and the occupation time (makers' figures are often too good: H.8), plus centring. Two occupations at separate times are two observations; a long one is not.
+
+**Full Monte Carlo** (optional): add random errors from $\Sigma_\ell$ to computed observations, adjust, repeat 1000 times or more. The scatter must equal $Q_x$, and the global test must reject in $\alpha$ of the runs. It is also the best test of an adjustment engine.
+
+**Example (derived): the smallest useful planning case.** Control K1 (0, 0), K2 (300, 0), free of error. New corners P (140, 220), Q (200, 260), $D_{PQ}=72.111$ m, $\mathrm{RPP}_{\max}=20+0.05\times72.111=23.61$ mm. Total station: angles 5″, distances 2 mm + 2 ppm (quadratic). $\alpha_0=0.001$, $\gamma=0.8$.
+
+- **Plan 1**: from K1 only, backsight K2: angle and distance to P and to Q. $r=0$.
+- **Plan 2**: plan 1 and the same from K2, backsight K1. $r=4$.
+- **Plan 3**: plan 2 and the distance P-Q. $r=5$.
+
+| | Plan 1 | Plan 2 | Plan 3 |
+|---|---|---|---|
+| P: $a$, $b$ (mm), azimuth | 6.321, 2.067, 122.5° | 2.353, 1.730, 88.1° | 2.042, 1.616, 109.3° |
+| Q: $a$, $b$ (mm), azimuth | 7.952, 2.105, 127.6° | 2.689, 1.673, 98.3° | 2.315, 1.540, 112.5° |
+| P-Q relative $a$, $b$ (mm) | 10.149, 2.980 | 3.565, 2.417 | 2.805, 1.641 |
+| **RPP** (mm), limit 23.61 | **24.84: fails** | 8.73 | 6.87 |
+| $r_i$ of angles | 0 | 0.87 to 0.90 | 0.90 to 0.93 |
+| $r_i$ of distances to P, Q | 0 | 0.11 to 0.13 | 0.12 to 0.42 |
+| $\nabla_0$ angles | none | 22″ | 22″ |
+| $\nabla_0$ distances (mm) | none | 24 to 27 | 13 to 25; P-Q 15.5 |
+| $\mathrm{tr}Q_x$ (mm²) | 111.89 | 18.56 | 14.51 |
+
+Reading: plan 1 looks good point by point (95 % semi-axes 15 and 19 mm) but fails the relative test, and a blunder of any size would pass unseen. A second station cures both. The distance P-Q then adds little precision, but makes the distances to P and Q better checked.
+Numbers were computed for error-free control; with real control use weighted points.
+
+## L.3 Criteria
+
+With $\lambda_k$ the eigenvalues of $Q_x$ (or of the part for the points that matter, with nuisance unknowns removed):
+
+| Criterion | Minimise | Meaning |
+|---|---|---|
+| A | $\mathrm{tr}\,Q_x=\sum\lambda_k$ | mean point error $\sqrt{\mathrm{tr}Q_x/m}$ |
+| D | $\det Q_x=\prod\lambda_k$ (use $\ln\det=-2\sum\ln L_{jj}$) | volume of the confidence region; does not depend on units |
+| E | $\lambda_{max}$ | worst direction |
+| I (or G) | $\mathrm{tr}(FQ_xF^T)$, or its largest diagonal | precision of the functions wanted |
+| Reliability | maximise $\min r_i$, or minimise $\max\sqrt{\bar\lambda_i}$ | blunders are seen |
+| Homogeneous, isotropic | $\lambda_{max}/\lambda_{min}\to1$, equal ellipses | |
+
+A, E depend on the datum: compare plans only in the same datum, or use relative figures.
+
+**Target covariance (criterion matrix) $C$.** The plan is good enough when no function is worse than in $C$: the largest $\mu$ of $Q_xf=\mu\,Cf$ must be $\le1$. Compute as the largest eigenvalue of $L_C^{-1}Q_xL_C^{-T}$. Bring both to the same datum by C.4 first.
+A simple $C$ from tolerances: relative variances $\sigma_{ij}^2=c_0^2+c_1^2D_{ij}^2$ for the adjacent pairs, tested pair by pair. This is all that an ALTA requirement needs: $a_{ij}\le(0.020+50\times10^{-6}D_{ij})/2.4477$ for each pair.
+
+**Second order design by weights.** For uncorrelated observations $Q_x^{-1}=\sum_ip_i\,a_i^Ta_i$ is linear in $p$. For a target $C$ solve
+$\sum p_ia_i^Ta_i\approx C^{-1}$ by least squares with $p_i\ge0$, on the elements of the upper triangle. Then round to real instruments and set counts: $m_i=\lceil p_i\sigma_{1\,\text{set}}^2\rceil$, as far as the noise falls with $\sqrt m$ (centring does not). As a convex problem: minimise the cost $\sum c_ip_i$ subject to $FQ_x(p)F^T\preceq$ limits.
+
+**Sources.** [TN] 2.7 (precision, criterion matrix) and 3.6; the Grafarend and Sansò volume (abstract). The tolerance form is derived here.
+
+## L.4 What to add when a tolerance is not met
+
+**Effect of one candidate observation without a new adjustment.** For a candidate with row $a$ and variance $q$, and a wanted scalar function $h=fx$ (from B.5):
+
+$$\Delta(\sigma_h^2)=-\frac{(fQ_xa^T)^2}{q+aQ_xa^T},\qquad
+\Delta\,\mathrm{tr}Q_x=-\frac{\|Q_xa^T\|^2}{q+aQ_xa^T},\qquad
+r_{new}=\frac{q}{q+aQ_xa^T}$$
+
+For a relative ellipse take $f$ along its major axis: $f=(-u,\,u)$ on the two points, $u=(\sin\phi,\cos\phi)$. For a vector or a station use the block form.
+
+**Greedy algorithm.**
+1. List the failing pairs, points and unchecked observations ($r_i<0.1$).
+2. Build the candidates: all visible lines not yet planned; more sets of planned ones; a second independent GNSS occupation; a new station.
+3. For each: gain $=\sum$ over the failures of the drop towards the limit, divided by the cost (minutes in the field).
+4. Add the best, update $Q_x$ (B.5), repeat until all pass. Then try to remove each observation (J.5) and keep it out if all targets still hold.
+5. Confirm by a full simulation (L.2).
+
+Greedy is not always optimal, but it is close for monotone targets, fast, and easy to explain to the user. Exchange of pairs (add one, drop one) improves it.
+
+**Rules of thumb for the first proposal.**
+
+| Failure | Shown by | Usually helps |
+|---|---|---|
+| RPP of a short line set by polar shots | major axis across the sight | a second station, or the direct distance or angle between the two corners |
+| Error grows along a traverse | ellipses turn across the line | GNSS vectors or an azimuth in the middle, a cross tie |
+| Error along the line | major axis along the sight | better EDM, a scale check, GNSS at the ends |
+| Short sights | centring part in E.3 dominates | longer backsight, forced centring; more sets do **not** help |
+| $r_i$ near 0 | $\nabla_0$ large | any independent second observation of the point |
+| GNSS point under trees | large $\sigma$ in practice | total station tie from two open points |
+
+**Example (derived).** Plan 1 of L.2: the relative major axis is 10.149 mm, limit $23.61/2.4477=9.644$ mm. Adding the station at K2 lowers it to 3.565 mm (factor 2.8) and all $r_i$ from 0 to at least 0.10. The distance P-Q lowers it only from 3.565 to 2.805 mm.
+
+**Sources.** The gain formulas are B.5 written for one observation. The algorithm and the table are a synthesis made here from C to G, not taken from a source; treat them as a design proposal.
+
+---
