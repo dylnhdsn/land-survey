@@ -39,7 +39,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 - West longitude is positive in NTv2, HTDP and GCDB `.LX` files. In the old NADCON `.los` files only the **shift** is positive west; the longitudes in the header are negative in America. In NADCON 5 `.b` files both are positive east.
 - Distances may or may not already hold the prism constant and the ppm correction.
 - LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
-- OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
+- The accuracies of OPUS-S (static) are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma. Those of OPUS-RS (rapid static) are standard deviations.
 
 **Proposed order for building importers**
 
@@ -138,7 +138,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | ANTEX 2.0 | [2](02-gnss.md) | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
 | RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
 | GNSS Vector Exchange | [2](02-gnss.md) | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
-| OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
+| OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges (OPUS-S) or standard deviations (OPUS-RS), no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
 | OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
 | CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
 | CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
