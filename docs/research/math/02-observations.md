@@ -350,7 +350,7 @@ $$S=S'+C_0+\Delta_{vel}+\kappa S'+\Delta_{cyc}(S'),\qquad \Delta_{cyc}=\sum_{j=1
 $C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale correction, $\Delta_{vel}$ from B.2.
 *Frequency drift:* if the true frequency is $f$ and the nominal $f_0$, the reading is too long by the factor $f/f_0$, so $\kappa=(f_0-f)/f$. 1 Hz in 1 MHz is 1 ppm.
 
-*A priori:* "$a$ mm + $b$ ppm" is read as $\sigma_S=\sqrt{a^2+(bS)^2}$ in STAR\*NET-like programs with that option, or linearly as $\sigma_S=a+bS$, which ISO-style data sheets print. The linear form is never smaller. Choose one, store which.
+*A priori:* "$a$ mm + $b$ ppm" is read either linearly, $\sigma_S=a+bS$ (the default of STAR\*NET, which says that most makers prefer it), or as $\sigma_S=\sqrt{a^2+(bS)^2}$ (its option `.EDM PROPAGATED`) [SN6 ch. 4, 5]. The linear form is never smaller. Choose one, store which.
 
 **Constants.** $c_0=299792458$ m/s, exact (SI).
 
@@ -572,6 +572,119 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 
 ---
 
+# C. Trigonometric heighting
+
+## C.1 Height difference from one zenith angle
+
+**Purpose.** Heights with a total station, one-way.
+
+**In/out.** In: $S$ (m, corrected by B.2, B.4), $z$ (rad, two faces), $h_i,h_t$ (m), $k$, $R$ (m). Out: $\Delta H$ between the marks (m), positive when the target mark is higher.
+
+**Formulas.**
+$$\Delta H=S\cos z+\frac{(1-k)(S\sin z)^2}{2R}+h_i-h_t$$
+With a horizontal distance $D$ at the station's level instead of $S$: $\Delta H=D\cot z+\dfrac{(1-k)D^2}{2R}+h_i-h_t$ (error $\approx\Delta H\,D/R\cdot\cot z$; prefer $S$). Exact on the sphere: B.6 form 2.
+The refraction angle is $\varepsilon=kD/(2R)$, always with $z_{true}=z+\varepsilon$.
+
+**Partials** (rows of the design matrix; see F.4 for 3D):
+$\partial\Delta H/\partial S=\cos z$; $\ \partial/\partial z=-S\sin z$; $\ \partial/\partial k=-D^2/2R$; $\ \partial/\partial h_i=1$; $\ \partial/\partial h_t=-1$.
+
+**Constants.** $R$: `01-geodesy.md` A.2, or 6371 km; $k=0.13$ by default (C.2). In feet with $D$ in thousands: use metres and convert.
+
+**Accuracy and limits.** The series errs by 0.7 mm at 5.4 km with 300 m of height; below 1 km by less than 0.01 mm. The refraction uncertainty dominates beyond 300 to 500 m.
+
+**Numerical care.** Do not apply curvature and refraction when the instrument has done it. A programme that takes "0.07" as coefficient means $k/2$ (notation table): the correction is then $D^2(1-2\cdot0.07)/2R$.
+
+**Example (derived, second route).** The pair of B.7 seen from 1: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$: $S\cos z=297.99971$, curvature and refraction $+2.00099$, $\Delta h=300.00070$ m against the true 300.00000 m of the Earth-centred coordinates. Curvature and refraction alone: 0.68 mm at 100 m, 17.05 mm at 500 m, 68.21 mm at 1 km.
+
+**Sources.** [LTS11] p. 207 (same formula with $k=0.13$); [SN6] C.2 for the angle form.
+
+## C.2 The coefficient of refraction
+
+**Purpose.** $k$ and its uncertainty decide how long a one-way sight may be.
+
+**In/out.** In: $p$ (hPa), $T$ (K), vertical temperature gradient $\tau=dT/dh$ (K/m, positive when warmer above), $z$. Out: $k$.
+
+**Formulas** [HIRT eq. 2; TR57 eq. 2-13]:
+$$k=503\,\frac p{T^2}\,(0.0343+\tau)\,\sin z,\qquad \sigma_\varepsilon=\frac{D}{2R}\sigma_k,\qquad \sigma_{\Delta H,k}=\frac{D^2}{2R}\sigma_k$$
+([TR57] has 0.0341; the factor $\sin z$ is 1 for near-level sights.) For a $k$ that varies along the line, the end nearest the instrument counts most: $\bar k=\dfrac{2}{D^2}\int_0^D(D-x)\,k(x)\,dx$.
+
+*From simultaneous reciprocal zenith angles* (reduced to the marks, C.3): $\quad k=1-\dfrac{R}{D}(z_{12}+z_{21}-\pi)$.
+
+**Constants.** 503 (K²/(hPa·m)-type factor), 0.0343 K/m the gradient of a homogeneous atmosphere.
+
+**Accuracy and limits.** The usual 0.13 (Gauss) holds for lines high above the ground around noon. At 1.8 m above grass on sunny summer days $k$ ran from −4 to +16 [HIRT]; Bomford, quoted in [SN6], gives extremes for $k/2$ of −0.10 to 0.81. For planning, $\sigma_k$: 0.05 to 0.1 for lines well above the ground, 0.3 to 1 or more for grazing lines (planning advice of this document, not sourced).
+
+**Numerical care.** $k$ from reciprocal angles is ill-determined on short lines: $\sigma_k=\sqrt2\,\sigma_z R/D$: with 1″ it is 0.44 at 100 m and 0.044 at 1 km.
+
+**Example (derived).** $p=1013.25$ hPa, $T=288.15$ K, $\tau=-0.0065$: $k=0.16942$ with 0.0341, $0.17064$ with 0.0343. $p=850$, $T=298.15$, $\tau=-0.3$ (hot ground): $k=-1.279$. $p=1013.25$, $T=283.15$, $\tau=+0.1$ (evening): $k=+0.852$ (both with 0.0341). $\sigma_k=0.05$ at 500 m: 0.98 mm; at 5.4 km: 115 mm.
+
+**Sources.** [HIRT]; [TR57] section 2.2.1; [SN6] C.2.
+
+## C.3 Reciprocal, leap-frog, and the error budget
+
+**Purpose.** Observing schemes that cancel curvature and most of the refraction, and their precision.
+
+**In/out.** As C.1, with $z_{12}$ and $z_{21}$; leap-frog: instrument between A (back) and B (fore).
+
+**Formulas.**
+
+*Reduction of $z$ to the marks* (needed when $h_i\ne h_t$): $z^{red}=z+\dfrac{(h_t-h_i)\sin z}{S}$, i.e. as if sighted at instrument height.
+
+*Reciprocal:*
+$$\Delta H_{12}=\frac{S}{2}(\cos z_{12}-\cos z_{21})+\frac{(h_i-h_t)_1-(h_i-h_t)_2}2$$
+where the brackets belong to the set-ups at 1 and at 2. Curvature cancels; refraction cancels as far as $k$ is equal in both directions, so observe at the same moment. Remaining: $\frac{D^2}{4R}(k_{21}-k_{12})$.
+
+*Leap-frog* (no instrument height):
+$$\Delta H_{AB}=S_B\cos z_B-S_A\cos z_A+\frac{(1-\bar k)(D_B^2-D_A^2)}{2R}-(h_{t,B}-h_{t,A})$$
+With equal sights the third term vanishes and the refraction error is $\frac{D^2}{2R}(k_A-k_B)$. With one rod or the same prism pole and an even number of set-ups the pole height cancels.
+
+*Error budget*, one-way:
+$$\sigma_{\Delta H}^2=(D\sigma_z)^2+(\cos z\,\sigma_S)^2+\Big(\frac{D^2}{2R}\sigma_k\Big)^2+\sigma_{hi}^2+\sigma_{ht}^2$$
+Reciprocal: $\sigma_z^2/2$, and $\sigma_k$ replaced by $\frac12\sigma_{k_{12}-k_{21}}$; $S$ from both ends. The heights enter as $\frac14(\sigma_{hi,1}^2+\sigma_{ht,1}^2+\sigma_{hi,2}^2+\sigma_{ht,2}^2)$.
+Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigma_S)^2+\big(\frac{D^2}{2R}\sigma_{\Delta k}\big)^2$ per set-up; over a line of length $L$: times $L/(2D)$. The first part grows with $\sqrt{LD}$, the refraction part with $D^{1.5}\sqrt L$: short sights win until pointing error dominates.
+
+**Constants.** None. **Accuracy and limits.** Not simultaneous: $k$ changes within minutes around sunrise and sunset. Lines over water or along a slope are not symmetric.
+
+**Numerical care.** $\cos z_{12}-\cos z_{21}=2\sin\frac{z_{12}+z_{21}}2\sin\frac{z_{21}-z_{12}}2$ keeps digits.
+
+**Example 1 (derived).** Same pair, $k=0.13$ at both ends: $z_{12}=86.850794841°$, $z_{21}=93.191525003°$. $\Delta h=\frac S2(\cos z_{12}-\cos z_{21})=299.99995$ m (true 300). $k$ recovered: 0.13031 with $D=S\sin z$, 0.13004 with the ellipsoid length in place of $D$.
+
+**Example 2, budget (derived).** $z=88°$, $\sigma_z=1.5''$, $\sigma_S=1$ mm + 1.5 ppm, $\sigma_k=0.1$, $\sigma_{hi}=\sigma_{ht}=1$ mm, $R=6377433$:
+
+| $D$ | $z$ | $S$ | $k$ | one-way total | 
+|---|---|---|---|---|
+| 100 m | 0.727 | 0.040 | 0.078 | 1.592 mm |
+| 500 m | 3.634 | 0.061 | 1.958 | 4.364 mm |
+| 1000 m | 7.268 | 0.087 | 7.831 | 10.777 mm |
+
+**Example 3, leap-frog (derived).** $S_A=182.4310$, $z_A=91.2345°$, $S_B=176.9020$, $z_B=88.4321°$, equal pole heights, $k=0.13$: $4.840322+3.930371-0.000136=8.770557$ m.
+
+**Sources.** [HIRT] and [TR57] eq. 2-14 for the reciprocal principle; the budget is the propagation law applied to C.1 here.
+
+## C.4 Deflection of the vertical in heighting
+
+**Purpose.** Says which height a zenith angle gives.
+
+**In/out.** In: $\xi,\eta$ at the station (rad), azimuth $\alpha$ of the line, $z_a$ free of refraction. Out: $z_g$; $\Delta h$ or $\Delta H$ (m).
+
+**Formulas.** $\varepsilon_\alpha=\xi\cos\alpha+\eta\sin\alpha$, $z_g=z_a+\varepsilon_\alpha$ (`01-geodesy.md` A.7).
+
+- C.1 with $z_g$ gives the **ellipsoidal** difference $\Delta h$.
+- C.1 with $z_a$ gives, one-way, $\Delta h+D\,\varepsilon_{\alpha,1}$. Since $\Delta N_g=-\int\varepsilon_\alpha\,ds$ and $\Delta H=\Delta h-\Delta N_g$, this is $\Delta H$ if the deflection is constant along the line. The error is $D\varepsilon_{\alpha,1}-\int\varepsilon_\alpha ds$.
+- Reciprocal observation with $z_a$ gives $\Delta h+\frac D2(\varepsilon_{\alpha,1}+\varepsilon_{\alpha,2})$: $\Delta H$ with the trapezium rule, exact for a deflection that changes linearly.
+
+Both $\varepsilon$ use the azimuth from 1 to 2.
+
+**Constants.** None. **Accuracy and limits.** Models such as DEFLEC18 state arc-second level accuracy; 1″ is 4.8 mm per km. In a 3D adjustment with ellipsoidal heights the deflection must be modelled, or the levelled frame estimated.
+
+**Numerical care.** Sign: test with one line towards a known mountain; the astronomic zenith leans away from the mass.
+
+**Example (derived).** $\xi=-5.2''$, $\eta=+8.7''$, $\alpha=60°$: $\varepsilon_\alpha=4.93442''$; over 1 km 23.923 mm between $\Delta h$ and the one-way result.
+
+**Sources.** `01-geodesy.md` A.7 and its source; the consequences are derived here.
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -594,3 +707,4 @@ All read on **2026-12-24**.
 | [LTS11] | Leica TS11/TS15 user manual, pp. 202 and 207. [Page](https://www.manualslib.com/manual/1770908/Leica-Ts11.html?page=207) | copyright, free to read |
 | [TOP] | Topcon GM-50 manual, p. 158 (constants read, layout of the fractions taken from [SOK]). [Page](https://manualslib.com/manual/1518013/Topcon-Synergy-Gm-50-Series.html?page=158) | copyright, free to read |
 | [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen |
+| [HIRT] | C. Hirt, S. Guillaume, A. Wisbar, B. Bürki, H. Sternberg, *Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements*, J. Geophys. Res. 115, 2010, D21102. [Author copy](https://ddfe.curtin.edu.au/models/ERTM2160/pdf/Hirt2010_JGR_D21102_refraction_av.pdf) | author copy, copyright AGU |
