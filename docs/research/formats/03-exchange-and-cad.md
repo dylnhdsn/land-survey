@@ -628,10 +628,10 @@ WCS or OCS says in which system the points are. "+" = repeated.
 | 3DFACE (WCS) | 10.., 11.., 12.., 13.. corners; triangle when the 4th equals the 3rd; 70 invisible edges (1, 2, 4, 8) |
 | SOLID, TRACE (OCS) | 10.. to 13.. corners; fill order is 1, 2, **4, 3** (tested on `solid-vertex-ordering.dxf`, see 8); equal 3rd and 4th corner = triangle |
 | HATCH (OCS) | 2 pattern; 70 solid; 91 number of paths; per path 92 type (bit 2 = polyline). Polyline path: 72 has bulge, 73 closed, 93 count, then 10, 20, 42. Edge path: 93 number of edges, per edge 72 type: 1 line (10,20 to 11,21), 2 arc (10,20 centre, 40 radius, 50, 51 angles, 73 counter-clockwise), 3 ellipse (10,20; 11,21; 40 ratio; 50, 51; 73), 4 spline (94 degree, 73, 74, 95 knots, 96 points, 40+, 10,20+, 42, 97 fit data). Then 97 number of source objects, 330+ |
-| DIMENSION | 2 name of the block that holds the drawn picture; 1 text override (empty or `<>` = the measurement); 42 measurement; 70 type (0 linear, 1 aligned, 2 angular, 3 diameter, 4 radius, 5 three-point angular, 6 ordinate, + 32, 64, 128 flags); 13.. and 14.. ends of the measured line (WCS); 10.. line position; 11.. text middle (OCS); 50 rotation |
+| DIMENSION | 2 name of the block that holds the drawn picture; 1 text override (empty or `<>` = the measurement; one blank = no text; anything else is printed instead, so a record distance may stand here while 42 holds the computed one); 42 measurement; 70 type (0 linear, 1 aligned, 2 angular, 3 diameter, 4 radius, 5 three-point angular, 6 ordinate, + 32, 64, 128 flags); 13.. and 14.. ends of the measured line (WCS); 10.. line position; 11.. text middle (OCS); 50 rotation |
 | LEADER | 76 count; 10,20,30 vertices+; 340 attached annotation |
 | IMAGE + IMAGEDEF | IMAGE: 10.. insertion (lower left); 11.. and 12.. vector of one pixel along width and height; 13, 23 size in pixels; 340 handle of IMAGEDEF, whose code 1 is the file name |
-| VIEWPORT | paper space window: 10.. centre, 40, 41 size on paper; 12, 22 view centre; 17.. target; 45 view height. Plot scale = 41 / 45 |
+| VIEWPORT | paper space window: 10.. centre, 40, 41 size on paper; 12, 22 view centre; 17.. target; 45 view height. 51 view twist angle; 16.. view direction; 68 status, 69 number (1 = the sheet itself, ignore). Plot scale = 41 / 45. North on the sheet is turned by the twist: read it before trusting the drawing's up direction |
 | ACAD_PROXY_ENTITY and unknown types | keep type, layer, handle; see 5 |
 
 #### 4.5 OCS to WCS
@@ -749,7 +749,7 @@ b = 0.262127 > 0: counter-clockwise from vertex 2 to 3; R = c (1 + b²)/(4b) = 3
 | GDAL `closed_polyline_with_bulge.dxf` | 566 | `5863e2b676c227be5f5dc00e831657c5ea1ff2d88f9d53443e7519cff0773d6e` | excerpt D; arc points that GDAL's own test expects lie on the circle of section 4.6 to 1e-8 |
 | GDAL `solid-vertex-ordering.dxf` | 299 | `ab65aa3823e385c52c1fde7f15e0deadc6f4c12f1cb26431111cd5ff977ec1da` | SOLID order 1, 2, 4, 3, as GDAL's test expects |
 | GDAL `attrib.dxf` | 2393 | `fe75d29270b849df8981e4d41fdf546e5e86f49ede81eacabf2fbe74f894f2fc` | INSERT with 66 = 1, ATTRIB, SEQEND |
-| GDAL `LWPOLYLINE-OCS.dxf` | 13323 | `b777275065c02e9afde9bbadc500f663095b72ed78f074c893a2f6ecf6b89201` | structure read; positions in the OCS not recomputed |
+| GDAL `LWPOLYLINE-OCS.dxf` | 13323 | `b777275065c02e9afde9bbadc500f663095b72ed78f074c893a2f6ecf6b89201` | arbitrary axis rule of section 4.5: two polylines with tilted extrusions, (0.0246, -0.0263, 0.9994) and (-0.9268, -0.3755, 0), one with 4 bulges, transform to the world coordinates that GDAL's test expects, difference 0.000000 |
 | ezdxf `text_oblique_rotate.dxf` | 127953 | `abbbb19a0bda300d1d56d9c845ca0dabb59eb737eb19f6dc6995e17e7f213862` | AC1027; 9716 pairs, all codes in the table |
 
 GDAL's `utf-8.dxf` is, despite its name, an AC1018 file in `ANSI_1252`: the encoding rule of section 1 holds. No real *survey* drawing with point blocks was found with stated terms.
@@ -1135,7 +1135,7 @@ Linked above.
 
 - Unit F2b checked LandXML, DXF and DWG against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
 - LandXML: `orientationAzimuth`, `circleAzimuth`, units of the covariance and the frame of `GPSVector` are not defined by the schema, and no sample holds a GPS vector. Real files with raw observations: five from Civil 3D and one from Leica; the Topcon, Trimble and Carlson dialects were not seen. Only a few of the writers' files are newer than 2008.
-- DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers, MTEXT rotation (rests on ezdxf's source) and the OCS rule. The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
+- DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers and MTEXT rotation (rests on ezdxf's source). The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
 - DGN V7: offsets of the display header and of the point data are unverified.
 - InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
 - The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.

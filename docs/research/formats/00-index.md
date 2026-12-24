@@ -62,7 +62,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
-| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF and DWG completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table checked in part against the 2014 reference. DWG: file start checked on 3 real files. **The other entries of file 03 are not checked** |
+| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF and DWG completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. **The other entries of file 03 are not checked** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
