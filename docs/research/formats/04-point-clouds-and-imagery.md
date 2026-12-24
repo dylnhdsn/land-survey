@@ -439,19 +439,19 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
 
 ## LAZ (LASzip)
 
-**Verdict:** partly specified (container and parameters here; use an open library for the arithmetic decoder)
+**Verdict:** container specified here and tested; the arithmetic decoder is published by the maker but not laid out here: use an open library
 
 1. **Name, maker, versions.** LASzip, by Martin Isenburg, now maintained by rapidlasso GmbH. Extension `.laz`. Library version 3.5.1 is in the
-   source read. It is the usual delivery form of LAS; USGS 3DEP and most agencies use it **[unverified]**.
-2. **Status.** Open source under Apache 2.0 ([LASzip README](https://raw.githubusercontent.com/LASzip/LASzip/master/README.md)). The README points
-   to a "LAZ Specification 1.4 R1" on rapidlasso.de; it was not opened. A third party may implement or link a reader.
+   source read. It is the usual delivery form of LAS; USGS 3DEP uses it (family 5).
+2. **Status.** Open source under Apache 2.0 ([LASzip README](https://raw.githubusercontent.com/LASzip/LASzip/master/README.md)). The maker's
+   [LAZ Specification 1.4 R1](https://downloads.rapidlasso.de/doc/LAZ_Specification_1.4_R1.pdf) (2 750 115 bytes) grants "unrestricted use and distribution" and describes the coder, all item codecs and the chunk table in full: a decoder can be written from it alone. A third party may implement or link a reader.
 3. **Container.** A LAS file whose point block is compressed. Header, VLRs and EVLRs are plain LAS. Compression is lossless.
    - Byte 104 (point format) has bit 7 and/or bit 6 set. Real format = value & 0x3F ([laszip_dll.cpp](https://raw.githubusercontent.com/LASzip/LASzip/master/src/laszip_dll.cpp)).
    - One VLR with User ID `laszip encoded`, Record ID 22204.
    - At `Offset to Point Data` stands an int64: the file offset of the chunk table. If it is -1, the offset is in the last 8 bytes of the file
-     (the writer could not seek back). Compressed chunks start 8 bytes later
+     (the writer could not seek back). **This field and the table exist only for compressors 2 and 3**; with compressor 1 the points follow at once. Compressed chunks start 8 bytes later
      ([laz-rs](https://raw.githubusercontent.com/laz-rs/laz-rs/master/src/laszip/chunk_table.rs)).
-   - The chunk table is itself arithmetic-coded. With fixed chunks it holds byte counts; with variable chunks, point and byte counts.
+   - Each chunk starts with its first point stored uncompressed, item by item (all compressors; with compressor 3 a table of layer sizes follows). The chunk table begins with uint32 version (0) and uint32 number of chunks; the rest is arithmetic-coded. With fixed chunks it holds byte counts; with variable chunks, point and byte counts.
 4. **Record: the LASzip VLR payload** ([laszip.cpp](https://raw.githubusercontent.com/LASzip/LASzip/master/src/laszip.cpp),
    [laszip.hpp](https://raw.githubusercontent.com/LASzip/LASzip/master/src/laszip.hpp)). All fields **meta**; the points are classed as in LAS.
 
@@ -462,7 +462,7 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
 | 4 | uint8, uint8 | version major, minor |
 | 6 | uint16 | version revision |
 | 8 | uint32 | options |
-| 12 | uint32 | chunk size in points; default 50000; 0xFFFFFFFF = variable **[unverified value]** |
+| 12 | uint32 | chunk size in points; default 50000; 0xFFFFFFFF = variable (seen in real COPC files; formats 6 to 10 only) |
 | 16 | int64 | number of special EVLRs, -1 if unused |
 | 24 | int64 | offset to special EVLRs, -1 if unused |
 | 32 | uint16 | number of items n |
@@ -475,7 +475,8 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
 6. **Mapping.** As LAS.
 7. **Open readers.** [LASzip](https://github.com/LASzip/LASzip) (C++, Apache 2.0), [laz-perf](https://github.com/hobuinc/laz-perf) (C++/JavaScript, Apache 2.0),
    [laz-rs](https://github.com/laz-rs/laz-rs) (Rust, Apache 2.0). All had commits in 2026. Use one of these; do not write a decoder.
-8. **Samples.** [PDAL test/data/laz](https://github.com/PDAL/PDAL/tree/master/test/data/laz) (`simple.laz`, `autzen_trim.laz`);
+8. **Samples. Tested** 2026-12-24 (container only, no decompression; size, start of SHA-256): laspy `simple.laz` (18 217, `87ac5d2e8edb`), whose first 34 point bytes equal those of `simple.las`; `plane.laz` (59 344, `2251306106cd`); `extra.laz` (29 084, `8aa6c3ff384d`): items `(6,20,2) (7,8,2) (8,6,2) (0,27,2)` = 61 bytes, the record length; `fullwave.laz` (200 894, `8d49c1c46bf8`): format byte 138 = 10, compressor 3, items `(10,30,3) (12,8,3) (13,29,3)` = 67; PDAL `simple-laszip-compressor-version-1.2r0.laz` (22 149, `91a7f42d5d9b`): compressor 1, chunk size 0, no chunk table.
+   Sources: [PDAL test/data/laz](https://github.com/PDAL/PDAL/tree/master/test/data/laz) (`simple.laz`, `autzen_trim.laz`);
    [laspy tests/data](https://github.com/laspy/laspy/tree/master/tests/data) (`simple.laz` beside `simple.las`: decompress and compare; `plane.laz`, `extra.laz`).
 9. **Sources.** Linked above, read 2026-12-24.
 
@@ -483,9 +484,9 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
 
 ## COPC (Cloud Optimized Point Cloud)
 
-**Verdict:** specified here for the index; the point chunks need a LAZ library
+**Verdict:** specified here for the index, tested; the point chunks need a LAZ library
 
-1. **Name, maker, versions.** COPC 1.0, Hobu Inc., 2021. Extension `.copc.laz`. Written by PDAL and Untwine **[unverified]**; read by any LAZ 1.4 reader.
+1. **Name, maker, versions.** COPC 1.0, Hobu Inc., 2021. Extension `.copc.laz`. Written by PDAL and others; read by any LAZ 1.4 reader.
 2. **Status.** Public: [copc.io](https://copc.io/), [PDF](https://copc.io/copc-specification-1.0.pdf). Repository licence MIT. Free to implement.
 3. **Container.** A LAZ 1.4 file, little-endian, point format 6, 7 or 8 only, points sorted into an octree. The info VLR must be the first VLR, at byte 375.
 4. **Records.** Info VLR: User ID `copc`, Record ID 1, payload 160 bytes from byte 429. All **meta** except the cube, which is **coordinate**.
@@ -511,8 +512,9 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
    375 + 54 + 160 is **589**: read 589.
 5. **Lost or ambiguous.** As LAS. Original point order is lost. Editing the file with a plain LAZ tool can leave a stale index.
 6. **Mapping.** As LAS; the hierarchy is an index, not data.
-7. **Open readers.** PDAL (C++, BSD), laspy (Python), copc.js and copc-lib **[unverified state]**.
-8. **Samples.** [autzen-classified.copc.laz](https://github.com/PDAL/data/blob/master/autzen/autzen-classified.copc.laz) (80 MB, repository CC-BY-4.0, link from the specification, not opened);
+7. **Open readers.** PDAL (C++, BSD), laspy (Python), [copc.js](https://github.com/connormanning/copc.js) (JavaScript, MIT), copc-lib (licence not checked). [Untwine](https://github.com/hobuinc/untwine) writes COPC (GPL-3.0).
+8. **Samples. Tested** 2026-12-24: PDAL `1.2-with-color.copc.laz` (33 684, `c94fa8dfe14c`) and laspy `simple_with_page.copc.laz` (33 716, `f99e0dc8dd57`, one child page). Both signatures stand where stated; walking the hierarchy gives 65 nodes with 1065 points, the header's count. **Real** info record: centre 637937.715, 851217.565, 2724.455; half side 2317.865; spacing 36.217; root page at 31604, 1952 bytes. First entry `(0, 0, 0, 0, 28853, 665, 24)` = root node, 665 bytes at 28853, 24 points.
+   Others: [autzen-classified.copc.laz](https://github.com/PDAL/data/blob/master/autzen/autzen-classified.copc.laz) (80 MB, repository CC-BY-4.0, link from the specification, not opened);
    [PDAL test/data/copc](https://github.com/PDAL/PDAL/tree/master/test/data/copc) (`1.2-with-color.copc.laz` 34 kB, `lone-star.copc.laz`);
    [laspy tests/data](https://github.com/laspy/laspy/tree/master/tests/data) (`simple_with_page.copc.laz` tests child pages).
 9. **Sources.** The PDF above, read 2026-12-24.
@@ -521,7 +523,7 @@ The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy
 
 ## E57 (ASTM E2807)
 
-**Verdict:** specified here (container, packets and the standard elements, from the open reference code, not from the paid standard)
+**Verdict:** specified here, tested (container, packets and the standard elements, from the open reference code, not from the paid standard)
 
 ### 1. Name, maker, versions
 
@@ -593,7 +595,7 @@ Stop after `recordCount` records; the last bits are padding.
 **Units and frames.** Metres, radians, right-handed. Spherical: x = r cos(el) cos(az), y = r cos(el) sin(az), z = r sin(el); azimuth is counter-clockwise from +X, elevation
 is up from the horizontal, so it is **not** a zenith angle and not a clockwise survey direction ([libE57 coordinate systems](http://www.libe57.org/bestCoordinates.html)).
 
-**CRS.** One string, `coordinateMetadata` in the root: WKT **[unverified dialect]**, often empty. No epoch, geoid or scale factor element.
+**CRS.** One string, `coordinateMetadata` in the root: WKT by the reference code; empty in all five sample files that have it. The dialect is not stated in the open sources. No epoch, geoid or scale factor element.
 
 ### 4. Elements
 
@@ -612,7 +614,7 @@ Date-times are Structures: dateTimeValue (Float, GPS seconds since 1980-01-06) a
 | temperature, relativeHumidity, atmosphericPressure | raw | degrees C, percent, pascal, at the sensor; not said whether applied to the ranges |
 | acquisitionStart, acquisitionEnd | raw | date-times |
 | pose / rotation (w, x, y, z), pose / translation (x, y, z) | coordinate | scanner frame to file frame: P = R(q) p + t. Missing = identity |
-| cartesianBounds, sphericalBounds, indexBounds | meta | xMinimum..., rangeMinimum..., azimuthStart, azimuthEnd, rowMinimum... |
+| cartesianBounds, sphericalBounds, indexBounds | meta | **`cartesianBounds` is in the file frame, after the pose**, the points are before it (real: `translationWithoutRotation.e57`, points 0 to 1, pose 4, 5, 6, bounds 4 to 5); xMinimum..., rangeMinimum..., azimuthStart, azimuthEnd, rowMinimum... |
 | intensityLimits, colorLimits | meta | needed to scale intensity and colour |
 | pointGroupingSchemes / groupingByLine | meta | idElementName (`rowIndex` or `columnIndex`); groups: idElementValue, startPointIndex, pointCount |
 | points | | CompressedVector; fields below |
@@ -623,7 +625,7 @@ Date-times are Structures: dateTimeValue (Float, GPS seconds since 1980-01-06) a
 |---|---|---|
 | cartesianX, cartesianY, cartesianZ | coordinate (scanner frame) | m |
 | sphericalRange, sphericalAzimuth, sphericalElevation | raw or near-raw | m, rad; instrument corrections already applied, no flag |
-| cartesianInvalidState, sphericalInvalidState | meta | 0 valid; 1 direction only, 2 invalid **[1 and 2 unverified]** |
+| cartesianInvalidState, sphericalInvalidState | meta | 0 valid, 1 not valid by the reference code's comment; the example below allows 2. That 1 means "direction only" and 2 "nothing valid" is **[unverified]**: the paid standard defines it. Use the coordinates only when the value is 0 |
 | intensity, isIntensityInvalid | raw | scale by intensityLimits |
 | colorRed, colorGreen, colorBlue, isColorInvalid | raw | scale by colorLimits |
 | rowIndex, columnIndex | raw | scan grid, zero-based |
@@ -681,7 +683,7 @@ its spherical bounds are plainly not radians. Accept such names as aliases.
 - "One unified cloud" exports drop pose and grid. Ask for separate structured setups.
 - Leica offers a "compatibility format" switch that alters what is written, for ReCap; leave it off.
 - libe57.org warns that a Leica sample has camera axes Z forward, Y down instead of the standard's.
-- Files over the page checksum: some writers leave bad CRCs; offer to read on with a warning **[unverified]**.
+- Files over the page checksum: some writers leave bad CRCs; offer to read on with a warning (`bad-crc.e57` is a test file for this).
 
 ### 6. Mapping
 
@@ -696,9 +698,15 @@ its spherical bounds are plainly not radians. Accept such names as aliases.
 ### 7. Open readers
 
 [libE57Format](https://github.com/asmaloney/libE57Format) (C++, BSL-1.0, active), [pye57](https://github.com/davidcaron/pye57) (Python, MIT, active), [e57 crate](https://github.com/cry-inc/e57) (Rust, MIT, active),
-PDAL readers.e57 (C++), CloudCompare (GPL **[unverified]**).
+PDAL readers.e57 (C++), CloudCompare (GPL).
 
 ### 8. Samples
+
+**Tested** 2026-12-24 with a decoder written only from this entry (size, start of SHA-256): PDAL `A4.e57` (4 096, `47b17e6a666d`) and `A_B.e57` (6 144, `59fbade75d9a`, two scans); from [libE57Format-test-data](https://github.com/asmaloney/libE57Format-test-data) `bunnyInt32.e57` (374 784, `6b3696c452a2`), `ColouredCubeFloat.e57` (118 784, `6dbf7972b358`, with an index packet), `PinholeImageWithDistortionParameters.e57` (6 144, `2bbc531965a8`), `bad-crc.e57` (1 024, `64d1b03f9459`); from [pye57](https://github.com/davidcaron/pye57/tree/master/tests/test_data) `testWithNormals.e57` (3 072, `7a4ae0baa7f9`) and `translationWithoutRotation.e57` (3 072, `72e1a6923f88`).
+All page checksums agree, except in the file made to fail. All points decode; for `bunnyInt32.e57` 30 571 points in 8 packets, 32-bit integers with scale 1e-6 and a one-bit invalid state (3 822 bytes), give exactly the stored bounds.
+**Not tested on a file:** spherical fields, row and column index, a rotated pose, the image projections. Files with these are over the 1 MB limit of this study (`testSpherical.e57` 5.2 MB, `test.e57` 13.7 MB, pye57).
+Seen besides the tables: a `distortion` Structure inside `pinholeRepresentation` with `CV_K1` to `CV_K6`, `CV_P1`, `CV_P2`, `CV_CX`, `CV_CY`, `CV_FX`, `CV_FY` (names of the OpenCV camera model); some writers leave out optional elements (`ColouredCubeFloat.e57` has no `name`, no bounds and no creation time).
+
 
 - [libe57.org test data](http://www.libe57.org/data.html), own permissive licence: BunnyDouble, BunnyInt19 (bit packing), PumpASpherical, PumpARowColumnIndex, Pump (5 scans with poses, with `Pump.ptx` for
   comparison), Station018 (panorama), a Trimble TX8 set. Best conformance set for this format.
