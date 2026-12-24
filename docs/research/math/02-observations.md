@@ -222,7 +222,7 @@ $\sigma_z=\sigma_\zeta/\sqrt2$ for the mean of both faces.
 
 Step 4 frees each set from its own orientation: it is the least squares solution of $x_{jk}+v_{jk}=\bar x_k+o_j$ with equal weights. For **incomplete sets** solve that model directly: unknowns $\bar x_k$ (hold $\bar x_1=0$) and $o_j$, rows with $+1$ and $+1$, $\nu=m-(t-1)-n$ for $m$ observations.
 
-*ISO test.* Full procedure: $t=5$ targets, $n=3$ sets, 4 series; per series $\nu=8$, together $\nu=32$, $s=\sqrt{\sum_{i=1}^4\sum v^2/32}$. Compare with a specified $\sigma$: accept if $s\le\sigma\sqrt{\chi^2_{0.95;32}/32}=1.20\,\sigma$. Two samples: accept equality if $1/F_{0.975;32,32}\le s^2/\tilde s^2\le F_{0.975;32,32}=2.02$. For zenith angles, set means need no orientation step: $\nu=(n-1)t$.
+*ISO test* [ISO3P sections 5.1 to 5.4, eqs. 1 to 32: the same five steps]. Simplified procedure: $t=4$, $n=3$, one series, $\nu=6$, no statistical test. Full procedure: $t=5$ targets at about one height, 100 to 250 m away, $n=3$ sets, 4 series; per series $\nu=8$, together $\nu=32$, $s=\sqrt{\sum_{i=1}^4\sum v^2/32}$. Compare with a specified $\sigma$: accept if $s\le\sigma\sqrt{\chi^2_{0.95;32}/32}=1.20\,\sigma$. Two samples: accept equality if $1/F_{0.975;32,32}\le s^2/\tilde s^2\le F_{0.975;32,32}=2.02$. For zenith angles, set means need no orientation step: $\nu=(n-1)t$.
 
 **Constants.** $\chi^2_{0.95;32}=46.194$.
 
@@ -235,7 +235,11 @@ $\bar x$: 0, 12.63333, 46.23333, 4.26667, 28.80000. $\bar d$: 0.04667, 0.00667, 
 $v$ set 1: −0.04667, 0.18667, −0.91333, 0.92000, −0.14667; set 2: −0.00667, −1.37333, 0.62667, −0.84000, 1.59333; set 3: 0.05333, 1.18667, 0.28667, −0.08000, −1.44667.
 $\sum v^2=10.854667$, $\nu=8$, $s=1.16483''$, $s_{\bar x}=0.67252''$.
 
-**Sources.** The least squares derivation is elementary (two-way layout). ISO 17123-3:2001, *Optics and optical instruments — Field procedures for testing geodetic and surveying instruments — Part 3: Theodolites*: [ISO page](https://www.iso.org/standard/30200.html), paywalled; only the public front matter was seen. The ISO test plan (5 targets, 3 sets, 4 series) and its formula numbers are **not confirmed** against the text.
+**Example (published, recomputed), the ISO test on a Trimble S8** [SOK14 table 1], in cc ($1\,\text{cc}=10^{-4}$ gon $=0.324''$). Four series of directions, pointed by hand: 5.9, 5.0, 4.6, 5.2; together $\sqrt{(5.9^2+5.0^2+4.6^2+5.2^2)/4}=5.20$, printed 5.2. By automatic pointing 4.0, 4.0, 5.2, 4.4: 4.43, printed 4.4. The sheet says 4.2 cc (1.4″), so the limit is $1.20\cdot4.2=5.04$: the hand-pointed test fails, the automatic one passes, as the paper finds.
+
+**Second route.** The derived example by the direct least squares model of step 4 (unknowns $\bar x_2..\bar x_5$, $o_1..o_3$; 15 rows, 7 unknowns, $\nu=8$).
+
+**Sources.** The least squares derivation is elementary (two-way layout). [ISO3P] confirms the test plan, the degrees of freedom, the limits 1.20, 0.49 and 2.02 and the meaning of $s$ (one direction, one set, both faces). The formula for vertical angles, $\nu=(n-1)t$ a series, is derived here: that page is not in the preview. The FIG papers [SOK14] and [ERI] apply the tests to real instruments.
 
 ## A.6 A priori standard deviation of a direction, an angle and a zenith angle
 
@@ -552,7 +556,7 @@ Compare $|t|$ with Student's $t_{0.995;\,n-2}$ (two-sided 1 %). Corrected distan
 
 *With cyclic error* the row for $\Delta_i$ becomes $[1,\ D,\ \sin\frac{2\pi D}U,\ \cos\frac{2\pi D}U,\ \sin\frac{4\pi D}U,\ \cos\frac{4\pi D}U]$ [WA eq. 3.2]; $D$ is here the slope distance as measured. Needs lengths spread over $U$. Keep only the terms that pass the $t$-test. Weights $1/\sigma_i^2$ and the covariance of the published lengths belong in a strict solution.
 
-**Unknown lengths, all combinations** (the full test of ISO 17123-4: 7 points in line, 21 distances). Unknown segments $x_1..x_{m-1}$ and reading offset $\delta$: $S_{pq}+v=\sum_{j=p}^{q-1}x_j+\delta$, solve by least squares, $\nu=\frac{m(m-1)}2-m$ (14 for 7 points), $C_0=-\delta$. The scale cannot be found this way. Shortest case, three points: $\delta=S_{12}+S_{23}-S_{13}$.
+**Unknown lengths, all combinations** (the full test of ISO 17123-4 as restated in [ERI]: 7 points in line over 300 to 600 m, all 21 distances different and spread over $U$, measured on one day, equal weights). Unknown segments $x_1..x_{m-1}$ and reading offset $\delta$: $S_{pq}+v=\sum_{j=p}^{q-1}x_j+\delta$, solve by least squares, $\nu=\frac{m(m-1)}2-m$ (14 for 7 points), $C_0=-\delta$. The scale cannot be found this way. *Tests at 5 %*, $\nu=14$ [ERI]: $s\le1.30\,\sigma$; two samples $0.34\le s_1^2/s_2^2\le2.98$; $|C_0|\le2.14\,s_{C_0}$. (A published pair: 0.64 mm in the most precise mode, 0.82 mm in the fast mode: ratio 0.61, no proven difference.) Shortest case, three points: $\delta=S_{12}+S_{23}-S_{13}$.
 
 **Constants.** NGS layout: marks at 0, 150, 430, 1400 m [NGS10].
 
@@ -581,7 +585,7 @@ $C_0=-3.5063$, $a_s=0.6874$, $a_c=0.6219$ mm; $s_0=0.134$ mm ($\nu=13$), standar
 
 **Second route.** *Example 3:* the distances fill $U$ evenly, so the columns are orthogonal and the Fourier sums $a_s=\frac2n\sum\Delta\sin$, $a_c=\frac2n\sum\Delta\cos$, $C_0=\bar\Delta$ give the same 0.6874, 0.6219, −3.5063. *Example 2:* the residuals sum to zero over all lines, as they must with $\delta$ as unknown.
 
-**Sources.** [NGS10]; [WA] section 3; [ACT] (procedure, tolerances); [VIC]; [LEIB]; [ESRF]. ISO 17123-4:2012 [page](https://www.iso.org/standard/54624.html), paywalled: only the abstract was read, so its layout is as reported by others.
+**Sources.** [NGS10]; [WA] section 3; [ACT] (procedure, tolerances); [VIC]; [LEIB]; [ESRF]. ISO 17123-4:2012 is paywalled; its plan, unknowns and tests are taken from [ERI], a review of the standard with a full test on an NGS test line.
 
 ## B.6 Slope distance to horizontal and to a chosen level
 
@@ -886,7 +890,9 @@ $$s_{1km}=\sqrt{\frac1{4n_s}\sum\frac{\rho_i^2}{E_i}},\qquad s_{single}=\sqrt2\,
 
 *Weights:* by length $\sigma_i^2=\sigma_{1km}^2L_i$; by set-ups $\sigma_i^2=\sigma_{setup}^2n_i$, with $\sigma_{setup}^2\approx2(\sigma_{read}^2+(S\sigma_{lev})^2)$. Lengths suit flat ground, set-ups steep ground; do not mix without variance components (`03-adjustment.md` E.4).
 
-*ISO 17123-2:* full test, two groups of 20 height differences over 60 m; $s$ of one difference from the residuals to each group mean, $\nu=2(20-1)=38$; for 1 km double-run $s_{ISO}=\dfrac{s}{\sqrt2}\sqrt{\dfrac{1000}{60}}=2.89\,s$.
+*ISO 17123-2, full test* [ISO2P section 6, eqs. 7 to 18]: points $A,B$ 60 m apart. Set 1: 20 pairs $d_j=x_{A,j}-x_{B,j}$, the instrument lifted and set again between pairs, order of reading reversed after ten. Set 2: the same with the two rods exchanged. Residuals $r_j$ to the mean of each set, $s=\sqrt{\sum_1^{40}r_j^2/38}$ for one height difference over 60 m, and for 1 km double-run
+$$s_{ISO}=\frac{s}{\sqrt2}\sqrt{\frac{1000}{60}}=2.89\,s$$
+ The difference of the two set means is twice the difference of the rod zeros. The simplified test (10 pairs with equal, 10 with unequal sights) shows the collimation error, not a valid $s$.
 
 **Constants.** The table. **Accuracy and limits.** Passing the limits does not prove accuracy: rod scale and refraction do not show in closures. The limits apply to **corrected** misclosures.
 
@@ -894,7 +900,7 @@ $$s_{1km}=\sqrt{\frac1{4n_s}\sum\frac{\rho_i^2}{E_i}},\qquad s_{single}=\sqrt2\,
 
 **Example (derived).** Section 1: $+12.34561$, $-12.34498$ m, 1.21 km; section 2: $-3.21045$, $+3.21083$ m, 0.86 km. Means $+12.345295$, $-3.210640$ m; $\rho=0.63$, $0.38$ mm; limits first order I: 3.30, 2.78 mm. $s_{1km}=0.249$ mm, single run 0.352 mm.
 
-**Sources.** FGCC, *Standards and specifications for geodetic control networks*, September 1984, section 3.5, [PDF](https://geodesy.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf) (US government work; the columns for second order II and third order are partly cut in the scan text). ISO 17123-2:2001, [page](https://www.iso.org/standard/27120.html), paywalled, not read: its test plan is stated from general knowledge.
+**Sources.** FGCC, *Standards and specifications for geodetic control networks*, September 1984, section 3.5, [PDF](https://geodesy.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf) (US government work; the columns for second order II and third order are partly cut in the scan text). ISO 17123-2:2001: public preview [ISO2P].
 
 ## D.7 Three-wire, double-scale and digital levelling
 
@@ -1631,10 +1637,10 @@ The choice of the a priori value moves the corner by 3.9 m. Begin with the limit
 
 - *Angle, "1″ (ISO 17123-3)":* standard deviation of **one direction** (or one zenith angle) observed **once in both faces**, for one pointing per face. So
 $$\sigma_{d,n\,sets}=\frac{\sigma_{ISO}}{\sqrt n},\qquad\sigma_{d,1\,face}=\sqrt2\,\sigma_{ISO},\qquad\sigma_\beta=\sqrt2\,\sigma_d$$
- One face also keeps collimation, trunnion and index errors: A.3 to A.5. DIN 18723 part 3 used the same quantity. The display resolution says nothing about $\sigma$.
+ One face also keeps collimation, trunnion and index errors: A.3 to A.5. ISO's own words are "observed once in both face positions of the telescope" [ISO3P 4.3]. DIN 18723-3 of 1990 is withdrawn and replaced by DIN ISO 17123-3 ([DIN Media](https://www.dinmedia.de/en/standard/din-18723-3/1571585)); that older data sheets with "DIN 18723" mean the same quantity is general knowledge. The display resolution says nothing about $\sigma$.
 - *Distance, "1 mm + 1.5 ppm (ISO 17123-4)":* one distance; $S$ in km times 1.5 mm. Linear or quadratic: B.1. The ppm part does not contain the error of the weather data:
 $$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\sigma_e)^2}\quad(°C,\ hPa)$$
-- *Level, "0.3 mm (ISO 17123-2)":* for 1 km of **double-run** levelling. Single run: $\times\sqrt2$. Length $L$ km: $\times\sqrt L$.
+- *Level, "0.3 mm (ISO 17123-2)":* for 1 km of **double-run** levelling, the mean of both runs [ISO2P 4.3, eq. 18]. Single run: $\times\sqrt2$. Length $L$ km: $\times\sqrt L$.
 - *GNSS, "8 mm + 1 ppm horizontal, 15 mm + 1 ppm vertical, RMS":* makers seldom say whether the horizontal figure is per axis or radial. Radial: $\sigma_{axis}=\sigma_{hz}/\sqrt2$. Taking it per axis is the safe choice. It excludes centring, pole, multipath and frame.
 - *Probability:* one $\sigma$ covers 68 % in 1D, 39 % in 2D, 20 % in 3D. 95 %: 1.960, 2.448, 2.795 times $\sigma$.
 
@@ -1648,7 +1654,7 @@ $$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\
 | Instrument or pole height | 1 to 2 mm |
 | Levelling, digital, double run | 0.3 to 0.7 mm$\sqrt{km}$ |
 
-(Table: planning values of this document, not sourced, except the first and third row, which repeat common data sheets.)
+(Table: planning values of this document. The first and third row repeat common data sheets. For centring [ISO3P 5.2] gives 0.5 mm with an optical or laser plummet and 1 mm with a centring rod, as standard deviations. The rows for the hand-held pole and the instrument height rest on general knowledge.)
 
 **Constants.** 1.960, 2.448, 2.795: square roots of the 95 % points of $\chi^2$ with 1, 2, 3 degrees of freedom.
 
@@ -1658,7 +1664,7 @@ $$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\
 
 **Example (derived).** 1″ instrument, one face: 1.414″; an angle from it: 2.0″. $\sigma_t=2$ °C, $\sigma_p=3$ hPa: 1.90 ppm, more than the 1.5 ppm of the sheet.
 
-**Sources.** ISO 17123 parts [2](https://www.iso.org/standard/27120.html), 3 and [4](https://www.iso.org/standard/54624.html) and DIN 18723 are paywalled and were not read: the meanings are from general knowledge and agree with the maker's sheets, "Not confirmed". Partials: B.2.
+**Sources.** [ISO2P], [ISO3P], [ERI]; a published check that instruments reach or miss their sheet value in this test: [SOK14]. Partials: B.2.
 
 ## H.2 Point by total station
 
@@ -1781,12 +1787,16 @@ All read on **2026-12-24**.
 | [ESRF] | D. Martin, G. Gatta, *Calibration of total stations instruments at the ESRF*, XXIII FIG Congress, Munich 2006, TS 24. [PDF](https://www.fig.net/pub/fig2006/papers/ts24/ts24_05_martin_gatta_0506.pdf) | copyright, free to read |
 | [IGRF] | NOAA/NCEI, program package geomag70 with `IGRF13.COF` and `sample_out_IGRF13.txt`. [Archive](https://www.ngdc.noaa.gov/IAGA/vmod/geomag70_linux.tar.gz) | US government work |
 | [GUFM] | A. Jackson, A. Jonkers, M. Walker, *Four centuries of geomagnetic secular variation from historical records*, Phil. Trans. R. Soc. A 358, 2000 (not read); coefficients at the University of Colorado with the owner's permission. [Page](https://geomag.colorado.edu/gufm1) | terms not stated: ask before shipping the file |
+| [ISO2P] | ISO 17123-2:2001, levels, public preview pages of the distributor. [PDF](https://cdn.standards.iteh.ai/samples/30199/2fd7dcc2975245d1bd33ea262ef0bd6a/ISO-17123-2-2001.pdf) | copyright ISO, preview free to read |
+| [ISO3P] | ISO 17123-3:2001, theodolites, public preview pages. [PDF](https://cdn.standards.iteh.ai/samples/30200/7d0e857e154a47f5a54535ea15f17c32/ISO-17123-3-2001.pdf) | as above |
+| [ERI] | B. Erickson, *Review of International Standard ISO 17123-4:2012 for electro-optical distance meters*, FIG Working Week 2023, TS05I. [PDF](https://www.fig.net/resources/proceedings/fig_proceedings/fig2023/papers/ts05i/TS05I_erickson_12001.pdf) | copyright, free to read |
+| [SOK14] | Š. Sokol and others, test of a Trimble S8 by ISO 17123, INGEO 2014, TS 8-05. [PDF](https://www.fig.net/resources/proceedings/2014/2014_ingeo/TS8-05_Sokol.pdf.pdf) | copyright, free to read |
 
 # Not confirmed
 
 | Entry | What is missing |
 |---|---|
-| A.5, A.6, B.5, D.6, H.1 | The texts of ISO 17123-2, -3, -4 and DIN 18723 are paywalled. Test plans, degrees of freedom and the meaning of the values are from general knowledge and secondary pages. Buy or borrow the standards before claiming conformity |
+| A.5, D.6, H.1 | Still general knowledge after the previews of ISO 17123-2 and -3 and the FIG papers were read: the vertical angle part of ISO 17123-3, the statement that DIN 18723 values mean the same quantity (the DIN text is withdrawn and not free), and the planning values for a hand-held pole and for instrument heights. For a claim of conformity use the full standards |
 | A.6 | One value in the scan of [TR57] (8.51″) is hard to read |
 | A.9 | Gyro torque, period and turning-point mean: textbook physics, no source read |
 | A.10 | Diurnal aberration: from general knowledge. C&GS Special Publication 247 did not load. Ghilani's textbook was not read |
