@@ -57,6 +57,15 @@ Errors of the command line itself, beside those of the libraries:
 | `version` | name and version of the program, source and expiry of its leap second table | nothing |
 | `help` | all commands with their fields and allowed values, as JSON | nothing |
 | `convert` | converts one angle, length or epoch | nothing |
+| `point inverse` | distance and direction from one point to another | nothing |
+| `point forward` | the point at a direction and distance from a point | nothing |
+| `point fit-line` | best line through coordinates, by perpendicular offsets; not for observations | nothing |
+| `point fit-circle` | best circle through coordinates, by radial residuals; not for observations | nothing |
+| `element intersect` | all intersections of two lines, segments, circles or curves | nothing |
+| `curve solve` | all elements of a circular curve from two of them, with every solution | nothing |
+| `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
+| `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
+| `station resection` | a station from directions to three known points | nothing |
 
 ### convert
 

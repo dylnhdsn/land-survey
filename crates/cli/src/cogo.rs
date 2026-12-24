@@ -4,7 +4,7 @@
 //! text: an azimuth clockwise from north such as `62-26-58`, or a bearing such as `N 62-26-58 E`.
 //!
 //! Names: `point inverse`, `point forward`, `element intersect`, `curve solve`, `figure closure`,
-//! `figure cut`, `station resection`, `fit line`, `fit circle`.
+//! `figure cut`, `station resection`, `point fit-line`, `point fit-circle`.
 
 use crate::Outcome;
 use crate::request::{Failure, Request};

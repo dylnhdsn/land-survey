@@ -1,6 +1,5 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
-#[allow(dead_code, reason = "registered when the program knows names of two words")]
 mod cogo;
 mod convert;
 mod request;
@@ -27,7 +26,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 3] = [
+const COMMANDS: [Command; 12] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -48,6 +47,69 @@ const COMMANDS: [Command; 3] = [
         changes: "nothing",
         fields: convert::fields,
         run: convert::run,
+    },
+    Command {
+        name: "point inverse",
+        does: "Computes distance and direction from one point to another.",
+        changes: "nothing",
+        fields: cogo::inverse_fields,
+        run: cogo::inverse,
+    },
+    Command {
+        name: "point forward",
+        does: "Computes the point at a direction and distance from a point.",
+        changes: "nothing",
+        fields: cogo::forward_fields,
+        run: cogo::forward,
+    },
+    Command {
+        name: "point fit-line",
+        does: "Fits a line to coordinates of points by least squares.",
+        changes: "nothing",
+        fields: cogo::fit_line_fields,
+        run: cogo::fit_line,
+    },
+    Command {
+        name: "point fit-circle",
+        does: "Fits a circle to coordinates of points by least squares.",
+        changes: "nothing",
+        fields: cogo::fit_circle_fields,
+        run: cogo::fit_circle,
+    },
+    Command {
+        name: "element intersect",
+        does: "Finds all intersections of two lines, segments, circles or curves.",
+        changes: "nothing",
+        fields: cogo::intersect_fields,
+        run: cogo::intersect_command,
+    },
+    Command {
+        name: "curve solve",
+        does: "Computes all elements of a circular curve from two of them.",
+        changes: "nothing",
+        fields: cogo::solve_curve_fields,
+        run: cogo::solve_curve,
+    },
+    Command {
+        name: "figure closure",
+        does: "Computes misclosure, corners and area of a figure from its courses.",
+        changes: "nothing",
+        fields: cogo::close_figure_fields,
+        run: cogo::close_figure,
+    },
+    Command {
+        name: "figure cut",
+        does: "Finds the lines that cut a given area from a figure.",
+        changes: "nothing",
+        fields: cogo::cut_area_fields,
+        run: cogo::cut_area,
+    },
+    Command {
+        name: "station resection",
+        does: "Computes a station from directions to three known points.",
+        changes: "nothing",
+        fields: cogo::resection_fields,
+        run: cogo::resection_command,
     },
 ];
 
