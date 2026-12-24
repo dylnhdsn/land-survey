@@ -2,15 +2,21 @@
 
 ## Rules for every lane
 
-1. **One build folder for all worktrees.** `.cargo/config.toml` sets `target-dir = "../land-survey-target"`, beside the repository and never inside it. Do not set another one. Compiled dependencies are shared.
+1. **Every lane builds in a subfolder of its own** below the one build folder beside the repository: set `CARGO_TARGET_DIR` to the full path of `../land-survey-target/<lane>`, for example `.../land-survey-target/b0`, in every cargo call. Never build inside the repository.
 2. **Small builds.** The dev and test profiles have `debug = false` and `incremental = false`. To debug one problem, set `CARGO_PROFILE_DEV_DEBUG=true` for that one command.
 3. **One heavy run at a time for the whole scope**, with the true measured peak as `--uses-gb`. Every build and test goes through the queue of this computer.
+4. A lane deletes only its own subfolder, and only after its unit is accepted.
 
-Because the folder is shared, `../land-survey-target/debug/landsurvey.exe` is the program of the worktree that built last. Run your own with `cargo run -p landsurvey-cli -- …`, which rebuilds it when needed.
+**Why a subfolder for each lane.** Cargo gives the same crate the same file name in every worktree and then only compares file times. In one shared folder it can link your tests against the crates of another lane, without a warning, and the finished `landsurvey.exe` is the one of the lane that built last. `testkit` built by another lane would even read the vectors of that lane.
+
+`.cargo/config.toml` names `../land-survey-target` itself as the folder. That is only the fallback for a call without `CARGO_TARGET_DIR`, so that nothing is ever built inside the repository. Results from the fallback do not count while several lanes work.
 
 ## Commands
 
+In Git Bash; the queue hands the variable on:
+
 ```
+export CARGO_TARGET_DIR=<parent of the repository>/land-survey-target/<lane>
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo fmt --check
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo clippy --workspace --all-targets -- -D warnings
 node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo test --workspace

@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Side of the arpent of Louisiana in feet",
+  "operation": "convert-length",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.2",
+    "example": "Constants, arpent as land area"
+  },
+  "kind": "published",
+  "source": "[BLM] 2-43 and table 2-2, p. 37",
+  "inputs": {
+    "value": 1,
+    "unit": "arpent-side-louisiana-mississippi-alabama-florida",
+    "to": "foot-us-survey"
+  },
+  "expected": {
+    "metres": 58.52,
+    "converted": 191.994
+  },
+  "tolerance": {
+    "metres": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit, metre, table of 01-geodesy.md G.1"
+    },
+    "converted": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit, foot"
+    }
+  },
+  "notes": "01-geodesy.md G.1 calls this value not confirmed; 04-cogo.md D.2 has it from the Manual."
+}

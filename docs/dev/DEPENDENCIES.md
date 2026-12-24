@@ -1,0 +1,50 @@
+# Dependencies
+
+Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, never GPL or LGPL. Before a crate is added, it gets a line here with the reason, and the tree is looked at with `cargo tree`. `core` and the program logic of the math crates stay free of everything that is not needed.
+
+## Direct
+
+| Crate | Version | Licence | Used by | Why |
+|---|---|---|---|---|
+| `faer` | 0.24.4 | MIT, see below | math crates; so far a test of `adjust` | linear algebra, dense and sparse |
+| `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit` | checks the fields of a test vector while reading it |
+| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit |
+
+`core` has none.
+
+## Linear algebra: faer
+
+The adjustment needs dense Cholesky, QR and SVD, and sparse Cholesky with a fill-reducing order whose factor can be read, because the sparse inverse is computed from it (`docs/research/math/03-adjustment.md` J.1 to J.4).
+
+| Crate | Dense | Sparse Cholesky | Order | Decision |
+|---|---|---|---|---|
+| **faer** | Cholesky, QR, SVD | yes, factor readable | AMD built in | **chosen**: the only one that has all of it |
+| nalgebra with nalgebra-sparse | Cholesky, QR, SVD | yes | none: we would write our own | second choice (Apache 2.0) |
+| ndarray-linalg | through LAPACK | no | – | needs a C or Fortran library |
+| bindings to SuiteSparse | – | CHOLMOD | yes | partly GPL, C code |
+
+The rows other than faer come from general knowledge of these crates; they were not built here.
+
+- Everything is Rust, so no C compiler is needed.
+- A matrix that is not positive definite gives an error and no panic (`crates/adjust/tests/linear_algebra.rs`). Wrong sizes do panic inside faer: check sizes before the call.
+- Features: `std` and `sparse-linalg` only. Threads (`rayon`) are off: results do not depend on the number of cores, and the tree stays smaller. A crate that needs threads asks for them here first.
+- How to read the sparse factor: the test `the_sparse_factor_can_be_read`.
+- **Rule for every crate:** all calls to faer stay in one module of the crate, behind a small interface of our own, so that faer can be replaced. No faer type appears in the public form of a crate. faer also changes its interface between 0.x versions.
+
+**Licence of faer, in full.** The crate declares MIT. Its package also carries the notices of works from which parts were taken:
+
+| Notice file | Licence | Part |
+|---|---|---|
+| `COPYING.EIGEN.MPL2` | Mozilla Public License 2.0 | taken from Eigen; the package does not say which files |
+| `COPYING.LAPACK.BSD` | BSD | taken from LAPACK |
+| `COPYING.SUITE_SPARSE.AMD.BSD` | BSD | taken from AMD of SuiteSparse |
+| `COPYING.SUITE_SPARSE.COLAMD.BSD` | BSD | taken from COLAMD of SuiteSparse |
+
+What this asks of a product:
+
+- Ship the MIT licence of faer and all four notice files with it.
+- MPL 2.0 is not GPL: it covers the files under it and does not reach into our code. Changes to those files must be published, and the user must be told where their source is. We make no changes: faer is used **unchanged from crates.io**, and a patched copy is not allowed.
+
+## The whole tree
+
+The lock file is counted with `grep -c '^name' Cargo.lock`: 85 entries, 11 of them our own, so 74 from others. 60 of them are used on Windows; the rest are for other systems. All 60 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. The program itself, without faer, uses 5.
