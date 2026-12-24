@@ -1,0 +1,55 @@
+# The command line program
+
+`landsurvey` is the first door for agents and scripts. JSON goes in, JSON comes out.
+
+## Rules for commands
+
+1. **One command per action.** A command does one thing and its name says which: `landsurvey <command>`, or `landsurvey <noun> <verb>` when several belong together. No command changes its nature by an option.
+2. **Reads change nothing.** A command that reads or computes writes no file. A command that writes says so in its line of `landsurvey help` (`"changes"`), names what it changed in its result, and never overwrites without `"overwrite": true`.
+3. **One JSON object on standard output, always**, also for errors, on one line, and nothing else. Nothing goes to standard error.
+4. **Exit code** 0 when `ok` is true, 1 when it is false.
+5. **Never guess.** A missing or ambiguous unit, foot, frame, epoch, scale or direction is an error that names the choices.
+6. **No questions.** The program never waits for a person and opens no window.
+7. **Text for what a float would change:** packed angles, dates, epochs. Numbers may be given as text everywhere.
+8. Names of fields and values are lower case with hyphens in values and underscores in fields. They are stable: add new ones, do not change old ones.
+
+## Input
+
+Every command takes one flat JSON object. There are three ways to give it, with the same result:
+
+```
+landsurvey convert --kind length --value 100 --from foot-us-survey --to metre
+landsurvey convert --json '{"kind": "length", "value": 100, "from": "foot-us-survey", "to": "metre"}'
+landsurvey convert --json -        (the object comes on standard input)
+```
+
+`--name value` stands for the field `name` as text; a hyphen in `name` is an underscore in the field. Unknown fields are errors.
+
+## Output
+
+```json
+{"ok":true,"command":"convert","result":{"metres":30.480060960121918,"unit":"metre","value":30.480060960121918},"warnings":[]}
+{"ok":false,"command":"convert","error":{"message":"\"foot\" has more than one meaning: foot-international, foot-us-survey","name":"ambiguous-unit","next":"Find out which unit the source means and name it in full."}}
+```
+
+`error.name` is stable and meant for programs, `message` says what happened, `next` what to do.
+
+## Commands
+
+| Command | Does | Changes |
+|---|---|---|
+| `version` | name and version of the program, source and expiry of its leap second table | nothing |
+| `help` | all commands with their fields and allowed values, as JSON | nothing |
+| `convert` | converts one angle, length or epoch | nothing |
+
+### convert
+
+| `kind` | Fields |
+|---|---|
+| `length` | `value`, `from`, `to`: names of units such as `metre`, `foot-us-survey`, `vara-texas-international` |
+| `angle` | `value`, `from`, `to`: `radian`, `degree`, `gon`, `mil-6400`, `arc-second`, `milliarc-second`, `dms`, `packed-dms`, `bearing`. `decimals`: digits after the second in `dms`, `packed-dms` and `bearing`, 0 to 9, default 4. `direction`: needed when one side is a bearing; zero and sense of the other side: `north-clockwise`, `south-clockwise`, `north-anticlockwise`, `east-anticlockwise` |
+| `epoch` | `value`, `from`, `to`: `UTC`, `TAI`, `TT`, `GPS`, `Galileo`, `BeiDou`, `QZSS`, `NavIC`, `GLONASS`. The value is `2026-12-24T12:00:00`, or `week:second` such as `2450:388818` for a scale that counts weeks |
+
+## Adding a command
+
+Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints, and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.

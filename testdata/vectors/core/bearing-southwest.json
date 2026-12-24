@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Quadrant bearing to azimuth and its reverse",
+  "operation": "bearing-to-azimuth",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.1",
+    "example": "Example, first part"
+  },
+  "kind": "derived",
+  "source": "Elementary geometry; bearings: [BLM] 2-5, p. 28",
+  "inputs": {
+    "bearing": "S 45°30'15\" W"
+  },
+  "expected": {
+    "azimuth_dms": "225°30'15\"",
+    "reverse_bearing": "N 45°30'15\" E",
+    "reverse_azimuth_dms": "45°30'15\""
+  },
+  "tolerance": {
+    "azimuth_dms": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "reverse_bearing": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "reverse_azimuth_dms": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}

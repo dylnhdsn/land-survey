@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Florida vara in links",
+  "operation": "convert-length",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "G.2",
+    "example": "Table of units, vara of Florida"
+  },
+  "kind": "published",
+  "source": "[BLM] sections 2-42, 2-43, tables 2-1 to 2-3",
+  "inputs": {
+    "value": 1,
+    "unit": "vara-florida-us-survey",
+    "to": "link-us-survey"
+  },
+  "expected": {
+    "metres": 0.84765,
+    "converted": 4.2136
+  },
+  "tolerance": {
+    "metres": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit, metre; 33.372 in x 100/3937"
+    },
+    "converted": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit, link"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Calendar date to Modified Julian Date",
+  "operation": "date-to-mjd",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.2",
+    "example": "Published tests, Cal2jd"
+  },
+  "kind": "published",
+  "source": "[ERFA] (test file of the library)",
+  "inputs": {
+    "year": 2003,
+    "month": 6,
+    "day": 1
+  },
+  "expected": {
+    "mjd": 52791
+  },
+  "tolerance": {
+    "mjd": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}

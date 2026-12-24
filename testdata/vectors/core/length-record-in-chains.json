@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A record of 79 chains 45 links",
+  "operation": "convert-length",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "G.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] sections 2-42, 2-43",
+  "inputs": {
+    "value": 79.45,
+    "unit": "chain-us-survey",
+    "to": "metre"
+  },
+  "expected": {
+    "metres": 1598.283,
+    "converted": 1598.28296
+  },
+  "tolerance": {
+    "metres": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit, metre"
+    },
+    "converted": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit, metre, from the second route of the entry"
+    }
+  }
+}

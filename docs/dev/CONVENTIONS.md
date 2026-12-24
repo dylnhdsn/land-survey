@@ -90,6 +90,7 @@ Every crate of this workspace follows this page. Files, programs and people use 
 - Library code does not panic and has no `unsafe`. The lints in `Cargo.toml` refuse `unsafe`, `unwrap`, `expect`, `panic!`, `todo!` and `unreachable!`; `core` also refuses `[index]`. Tests may use them.
 - What can fail returns a named error. Each crate has its own error type with `name()` for programs and `next_step()` for people, as `landsurvey_core::Error`.
 - No crate writes to the screen, reads the clock, or keeps global state; `cli` is the only one that prints. A function that needs the leap second table takes it as an argument.
+- All calls to the linear algebra crate `faer` stay in one module of each crate, behind our own small interface (`docs/dev/DEPENDENCIES.md`).
 - Values that come from a file or a person keep their source: `Traced<T>` with a `Provenance`.
 - Constants name their entry in the reference document. A constant that the documents list under "Not confirmed" is not used. That is why the French arpent is missing.
 - Tests use the examples of the documents as vectors: `docs/dev/TEST-VECTORS.md`.
