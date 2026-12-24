@@ -915,15 +915,15 @@ end_header
 Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https://rcdocs.leica-geosystems.com/cyclone-register-360/latest/third-party-file-export)).
 
 1. **Name, maker, versions.** Autodesk ReCap. `.rcp` is a small project file that points to scan files; `.rcs` holds one scan's points. An RCP without its RCS files is useless. Read by AutoCAD, Civil 3D, Revit. Versions: unknown.
-2. **Status.** Not published. No open reader was found. Autodesk has offered a ReCap SDK to developers; terms **[unverified]**.
-3. **Container.** Binary, layout **unknown**. Whether a CRS is stored: **unknown**.
+2. **Status.** Not published. Autodesk's [Reality Solutions SDK](https://help.autodesk.com/cloudhelp/ENU/Reality-Capture/files/Product_Overview/recap_sdk.html) reads and writes both; it needs a Standard or Professional membership of the Autodesk Developer Network and Windows.
+3. **Container.** Binary, layout **unknown**; an `.rcs` starts with `41 44 4F 43 54` (`ADOCT`) ([PRONOM fmt/2070](https://www.nationalarchives.gov.uk/PRONOM/fmt/2070), The National Archives). Whether a CRS is stored: **unknown**.
 4. **Record types.** Unknown.
 5. **Lost or ambiguous.** On structured E57 export, ReCap writes **all** data: deletions and clips made in the project are not applied ([Autodesk help](https://help.autodesk.com/cloudhelp/ENU/Reality-Capture/files/Getting_Started/supported_file_formats.html)).
    So the export may hold points the user thought removed. The same page lists the exports: E57, PTS, RCP/RCS.
 6. **Mapping.** Through E57.
-7. **Open readers.** None found.
-8. **Samples.** None with clear terms found.
-9. **Sources.** The two pages above, read 2026-12-24.
+7. **Open readers.** [PclIO](https://github.com/IOExtend/PclIO) (C#, MIT, preview 0.x) says it reads `.rcs` container version 3.2 and the `.rcp` beside it, "experimental", without Autodesk software; stored positions lie on a millimetre grid, rotation is not applied. Its repository does not say how the layout was found; not run here. [rcs-export-plugin](https://github.com/hallko1234/rcs-export-plugin) (MIT) needs AutoCAD's own library.
+8. **Samples.** None with clear terms found, so nothing tested.
+9. **Sources.** Linked above, and a GitHub and web search for readers, 2026-12-24.
 
 ---
 
@@ -932,13 +932,13 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 **Verdict:** closed: use export E57 (separate setups) from Cyclone REGISTER 360, or PTX
 
 1. **Name, maker, versions.** Leica Geosystems (Hexagon) single-file project with setups, images, control and assets. `.lgs`; newer `.lgsx`. Written by Cyclone REGISTER 360 and PUBLISHER, read by CloudWorx, TruView, Cyclone.
-2. **Status.** Not published; no open reader found. [Leica help on LGS](https://rcdocs.leica-geosystems.com/cyclone-register-360/latest/lgs-files).
+2. **Status.** Not published. [Leica help on LGS](https://rcdocs.leica-geosystems.com/cyclone-register-360/latest/lgs-files).
 3. **Container.** Binary, **unknown**. A file can carry a password (search result, [Hexagon GeoCloud](https://rcdocs.leica-geosystems.com/en/hexagon-geocloud/latest/supported-file-formats), not opened).
 4. **Record types.** Unknown in layout. Contents as Leica lists them include control files, images, views, slices and metadata.
 5. **Lost on export.** E57 "as separate files" or "Separate Setups" keeps grid and panoramas for tripod setups; the unified export and LAS do not. An LGS used as *input* is exported without its scan grid.
 6. **Mapping.** Through E57 or PTX.
-7. **Open readers.** None found.
-8. **Samples.** None with clear terms found.
+7. **Open readers.** [PclIO](https://github.com/IOExtend/PclIO) (C#, MIT, preview), "experimental": `.lgsx` with version 22 point blocks (points, intensity, colour, pose as **translation** only) and one `.lgs` layout (one cloud in project coordinates, no setups). Not run here.
+8. **Samples.** None with clear terms found, so nothing tested.
 9. **Sources.** Leica help pages above, read 2026-12-24. PTG, Leica's binary gridded format, is also unpublished as far as found: use PTX.
 
 ---
@@ -954,7 +954,7 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 4. **Record types.** Unknown. Raw content is known in kind only (ranges, angles, inclinometer, compass) **[unverified]**.
 5. **Lost on export.** SCENE's E57 carries scan points only, not objects ([FARO export formats](https://knowledge.faro.com/Software/FARO_SCENE/SCENE/Export_Formats_Supported_by_SCENE)). Spheres, checkerboards and the registration report must be exported separately.
 6. **Mapping.** Through E57 or PTX.
-7. **Open readers.** None independent of the SDK found.
+7. **Open readers.** [PclIO](https://github.com/IOExtend/PclIO) (C#, MIT, preview), "experimental": single-file `.fls` with distance mode 26 only, no registered pose. Not run here. All others found need the SDK.
 8. **Samples.** `gargage.e57` at [libe57.org](http://www.libe57.org/data.html) is FARO data already in E57 (548 MB).
 9. **Sources.** Pages above, read 2026-12-24.
 
@@ -970,7 +970,7 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 4. **Record types.** Unknown beyond that. Colour may sit in a raster file beside the scan.
 5. **Lost or ambiguous.** Files hold many points outside the valid reflectance range and masks that other readers ignore: export from LaserControl after filtering.
 6. **Mapping.** Through E57.
-7. **Open readers.** None found.
+7. **Open readers.** None found (web and GitHub searched again 2026-12-24).
 8. **Samples.** The [E57 example](http://www.libe57.org/example.html) shows Z+F metadata; no ZFS sample with terms found.
 9. **Sources.** Read 2026-12-24.
 
@@ -995,17 +995,23 @@ Leica's own help says "The RCP format is an Autodesk format" ([Leica help](https
 
 ## TZF, RWP, TDX, TCF, RWCX (Trimble)
 
-**Verdict:** closed: use export gridded E57 from RealWorks (Scan Explorer) or Perspective, or PTX from TBC
+**Verdict:** closed by the maker: use export gridded E57 from RealWorks (Scan Explorer) or Perspective, or PTX from TBC. For X9 `.tzf` files a **third-party** description exists (below); not tested here for want of a sample
 
 1. **Name, maker.** Trimble. `.tzf`: one scan, "in a zipped format". `.rwp`: RealWorks project. `.tdx`: exchange file between TBC and RealWorks. `.tcf`, `.toi`: images of X7/X9 and X12. `.tpf`: station panoramas ([Perspective help](https://help.fieldsystems.trimble.com/perspective/export-a-project.htm)).
    `.rwcx`: point cloud part of field jobs **[unverified]**.
-2. **Status.** Not published. No SDK page or open reader found.
-3. **Container.** **Unknown**; whether "zipped" means a ZIP archive is not stated.
-4. **Record types.** Unknown.
+2. **Status.** Not published by Trimble; no SDK page found. The `.tzf` layout below is the finding of the independent project [trimble-tzf](https://github.com/northidaholabs/trimble-tzf) ([format.md](https://github.com/northidaholabs/trimble-tzf/blob/HEAD/docs/format.md), Apache-2.0), made from scans of its own X9 in 2026. Its [PROVENANCE.md](https://github.com/northidaholabs/trimble-tzf/blob/HEAD/docs/PROVENANCE.md) says that its authors had also looked at the vendor's software: a question for the owner before code is built on it. X7 and X12 files: not tried by them.
+3. **Container.** `.tzf`: not a ZIP archive; little-endian blocks, each packed. Others: **unknown**.
+4. **Record types** (`.tzf`, after trimble-tzf; everything not named is unknown):
+   - File: 0 magic `5e de 73 9b db 7e 79 ab`; 0x10 uint64 = offset of the scan's metadata, which is also the end of the blocks; first block at 0x5c.
+   - Block, 60 bytes, then the packed data: 16 uint32 length L (data = L - 28 bytes); 20 uint32 component; 24, 28 uint32 tile row, tile column; 36, 40 uint32 width, height (512); 44 uint32 unpacked size; 48 float32 scale.
+   - Packing: raw DEFLATE after uint32 size and `78 01`; or a raw Snappy block; or a JPEG.
+   - Components: 1 range, uint32, **raw**, metres = value / scale / 1000, 0 and 0xFFFFFFFF = no return; 2 vertical angle from the zenith, **raw**, microradians; 3 horizontal angle, **raw**, microradians, stored **negated**; 4 intensity, **raw**, 8-bit JPEG, row by row. In 1 to 3 the cells run down the columns; in 2 and 3 the first cell of each column is the angle, the others signed int32 differences, to be summed also over empty cells.
+   - Metadata, from its start: 0x10, 0x18 float64 angle steps (rad); 0x20 first vertical angle; 0x28 first horizontal angle, negated; 0x30, 0x34 uint32 rows, columns; 0x38 tile size; 0x3c number of points; 0x44 nine float64: tilt rotation R (**reduced**), row by row.
+   - x = r sin v cos h, y = r sin v sin h, z = r cos v; level with p' = R^T p. The project reports 777 580 and 6 281 859 points decoded, as declared, and a wall flat to 1.2 mm.
 5. **Lost on export.** Perspective writes gridded E57 as one file per scan, or one non-gridded E57 for the project with a panorama per station. RealWorks' production-mode export contains only the points currently extracted. TBC's PTX is always at ground scale.
 6. **Mapping.** Through E57.
-7. **Open readers.** None found.
-8. **Samples.** `Trimble_StSulpice-Cloud-50mm.e57` at [libe57.org](http://www.libe57.org/data.html).
+7. **Open readers.** [trimble-tzf](https://github.com/northidaholabs/trimble-tzf) (Rust, Apache-2.0), X9 `.tzf` only. None for the others.
+8. **Samples.** No `.tzf` with terms found; the project keeps its scans private. `Trimble_StSulpice-Cloud-50mm.e57` at [libe57.org](http://www.libe57.org/data.html).
 9. **Sources.** Pages above and [TBC help](https://help.fieldsystems.trimble.com/tbc/11769_1.htm), read 2026-12-24.
 
 ### Other scan formats met in practice
@@ -1046,8 +1052,8 @@ Class **coordinate** unless said otherwise. Descriptions from the P1 manual; typ
 | GpsLatitude, GpsLongitude | coordinate | decimal degrees at exposure. Older firmware misspells `GpsLongtitude`; ExifTool also knows `Latitude`, `Longitude` |
 | AbsoluteAltitude | coordinate | m, with sign, e.g. `+156.50`. **P1: geodetic (ellipsoidal) height.** On non-RTK drones it is a barometric value ([Agisoft statement quoted here](https://photogrammetrycommunity.github.io/metashape-expert-manual/workflow/project-setup/dji-drone-metadata/)) |
 | RelativeAltitude | reduced | m above the take-off point |
-| AltitudeType | meta | kind of altitude; seen values unknown |
-| GpsStatus | meta | |
+| AltitudeType | meta | kind of altitude; seen: `GpsFusionAlt` (Mavic 3T) |
+| GpsStatus | meta | seen: `Invalid`, then with position `+0.000000000`: **drop such a position** |
 | GimbalRollDegree, GimbalPitchDegree, GimbalYawDegree | raw | camera attitude, degrees; pitch -90 = straight down; yaw from north, clockwise (checked: see section 8) |
 | FlightRollDegree, FlightPitchDegree, FlightYawDegree | raw | aircraft attitude, degrees |
 | FlightXSpeed, FlightYSpeed, FlightZSpeed | raw | m/s; Y is east and Z vertical per manual, so X is north (checked: a flight with yaw +92.80 has X -0.30, Y +7.00) |
@@ -1062,7 +1068,9 @@ Class **coordinate** unless said otherwise. Descriptions from the P1 manual; typ
 | DewarpHMatrix, RelativeOpticalCenterX, ...Y | reduced | multispectral cameras: 3 x 3 matrix, nine numbers row by row, and a pixel shift between the bands |
 | BandName, BandFreq, SensorIndex, Irradiance, SensorGain, ExposureTime, VignettingData | raw / reduced | multispectral TIFF only |
 | CaptureUUID, DroneID, RtkSrcType, SelfData | meta | `CaptureUUID` is the same in all bands of one shot |
-| UTCAtExposure | raw | UTC of exposure |
+| UTCAtExposure | raw | UTC of exposure, `YYYY-MM-DDThh:mm:ss.ffffff`; `0000-00-00T00:00:00.000000` = none |
+| LRFStatus, LRFTargetDistance, LRFTargetLon, ...Lat, ...Alt, ...AbsAlt | raw / reduced | laser range finder of the Mavic 3 Enterprise series; zeros = no measurement |
+| ImageSource | meta | e.g. `InfraredCamera`: not for mapping geometry |
 | ShutterType, ShutterCount, CameraSerialNumber, LensSerialNumber, DroneModel, DroneSerialNumber | meta | |
 | NTRIP host, port, mount point | meta | on Mavic 3 Enterprise; exact tag spelling **unknown** |
 
@@ -1101,6 +1109,9 @@ Image; GNSS position with covariance (diagonal, from RtkStd fields; keep RtkFlag
 **Tested** 2026-12-24 (size, start of SHA-256): from the su-fmi set, folder `16.07.2024/aerial`, `DJI_0010.JPG` (953 874, `d7b6d8a9d4f7`) and the last 77 249 bytes of `DJI_0011.TIF` (the TIFF directory and the XMP stand at the **end** of that 4.2 MB file: do not search only its start); from orthority `100_0005_0018.tif` (347 509, `5df94a5736e4`).
 XMP position and sigmas equal the MRK line of photo 10. EXIF: 42° 39' 8.3111", 23° 32' 2.6633", altitude 717.484 with reference 0: EXIF calls that "above sea level", but it is the **ellipsoidal** height. EXIF carries no map datum here.
 Yaw: from photo 15 to the next shot the drone moved 19.6 m on a bearing of 12.2°; its yaw was 13.7°.
+
+Also GDAL's [`DJI_M3T.JPG`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/jpeg/dji) (1 245 184 bytes, first 65 536 read): Mavic 3T, taken without satellite reception.
+**Pix4D CRS in XMP.** Two GDAL samples (`pix4d_xmp_crs_vertcs_ellipsoidal.jpg`, `..._orthometric.jpg`) hold, in `http://pix4d.com/camera/1.0/`, `Camera:HorizCS` = `EPSG:6318` and `Camera:VertCS` = `ellipsoidal` or `EPSG:6360`: the one place where an image states its datum and height type. DJI declares this namespace **without** the last slash; accept both.
 
 - [su-fmi sunflower dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024): DJI Phantom 4 Multispectral images with MRK files, CC-BY-4.0.
 - [orthority tests/data](https://github.com/leftfield-geospatial/orthority/tree/main/tests/data): test images (page loads; single files not checked).
@@ -1187,7 +1198,7 @@ Linked above, read 2026-12-24.
 
 ## World files
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
 1. **Name, maker.** Esri. Beside the image: `.tfw` (TIFF), `.jgw` (JPEG), `.pgw` (PNG), `.gfw` (GIF), `.j2w` (JPEG 2000); or full extension + `w` (`.jpgw`); or `.wld`.
 2. **Status.** Public convention ([Wikipedia](https://en.wikipedia.org/wiki/World_file), [GDAL](https://gdal.org/en/stable/drivers/raster/wld.html)).
@@ -1204,17 +1215,18 @@ Linked above, read 2026-12-24.
 | 6 | F | Y of the centre of the top left pixel | 4576000.0 |
 
    X = A x + B y + C; Y = D x + E y + F. Note the order A, D, B, E. In the example, pixel (100, 50) has its centre at X 694400, Y 4574400.
+   **Decimal commas and stray characters occur.** **Constructed** (test files of GDAL): `byte_nogeoref.tfw` holds `1,` `0,` `0,` `-1,` `100,` `200` (a comma after the number); `test.wld` holds `0.38` `-0,01` `0.01` `-0,38` `700000.50` `4287500,50` (decimal comma and point in one file). Reader rule: strip a trailing comma, take a comma inside a number as the decimal point.
 5. **Lost or ambiguous.** CRS, unit. Some writers give the corner instead of the centre: half a pixel off.
 6. **Mapping.** Image with affine georeference.
 7. **Open readers.** GDAL (C++, MIT-style).
-8. **Samples.** The example above; the GDAL test suite **[files not checked]**.
+8. **Samples. Tested** (GDAL test suite, MIT): `byte_nogeoref.tfw` (21, `9474efff2bc1`), `test.wld` (144, `17704af32bac`), `byte_nogeoref.j2w` (21, `9474efff2bc1`).
 9. **Sources.** Linked above, read 2026-12-24.
 
 ---
 
 ## GeoTIFF tags and keys
 
-**Verdict:** partly specified here; full entry in family 3 ([OGC GeoTIFF 1.1](https://docs.ogc.org/is/19-008r4/19-008r4.html))
+**Verdict:** the georeference is specified here and tested; pixel coding is not; full entry in family 3 ([OGC GeoTIFF 1.1](https://docs.ogc.org/is/19-008r4/19-008r4.html))
 
 1. **Maker, versions.** OGC 19-008r4 (1.1); older GeoTIFF 1.0. `.tif`. Orthophotos and elevation models. 2. **Status.** Public, free to implement. 3. **Container.** TIFF: `II` little-endian or `MM` big-endian.
 4. **Tags** (all **coordinate**):
@@ -1226,24 +1238,26 @@ Linked above, read 2026-12-24.
 | 34264 | ModelTransformation | 16 doubles, row by row |
 | 34735, 34736, 34737 | GeoKey directory, doubles, ASCII | as in LAS, 4.8 |
 
-   With one tie point: X = Xt + (col - i) sx; Y = Yt - (row - j) sy.
-5. **Ambiguous.** Key 1025: 1 = pixel is area (tie point at the corner), 2 = pixel is point (at the centre). Wrong handling shifts by half a pixel, and against a world file as well. 6. **Mapping.** Image or surface.
-7. **Readers.** GDAL, libgeotiff. 8. **Samples.** See family 3. 9. **Sources.** Above; formulas and key 1025 values **[unverified]** here.
+   With one tie point: X = Xt + (col - i) sx; Y = Yt - (row - j) sy. With tag 34264 (numbers a b c d / e f g h / ...): X = a col + b row + d; Y = e col + f row + h.
+   **Real:** `byte.tif` and `byte_point.tif` both hold scale (60, 60, 0) and tie point (0, 0, 0, 440720, 3751320, 0). Key 1025 is 1 in the first and 2 in the second, so the corner of the image is (440720, 3751320) in the first and (440690, 3751350) in the second: 30 m apart. `geomatrix.tif` (rotated, key 1025 = 2): 1.5, -5, 0, 1841000 / -5, -1.5, 0, 1144000: corner (1841001.75, 1144003.25). GDAL's own tests expect exactly these corners.
+5. **Ambiguous.** Key 1025 (OGC 19-008r4, 7.2.1): 1 = pixel is area (tie point at the corner), 2 = pixel is point (at the centre), 0 = undefined, 32767 = user-defined. Wrong handling shifts by half a pixel, and against a world file as well. 6. **Mapping.** Image or surface.
+7. **Readers.** GDAL, libgeotiff. 8. **Samples. Tested** (GDAL test suite, MIT): `byte.tif` (736, `59ed6e9dd192`), `byte_point.tif` (686, `45d0f68b312e`), `geomatrix.tif` (730, `f5272110b8c9`). 9. **Sources.** Above, and [GDAL tiff_read.py](https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/tiff_read.py), read 2026-12-24.
 
 ---
 
 ## DNG (Digital Negative)
 
-**Verdict:** partly specified: read metadata as TIFF, decode pixels with a library
+**Verdict:** partly specified: metadata as TIFF, tested; decode pixels with a library
 
-Adobe's raw image format, `.dng`, based on TIFF; DJI and others write it, Metashape reads it. Adobe publishes the specification, but its page refused access (403), so version and patent licence are not stated here. EXIF and XMP are read as in the drone entry; pixel data are **raw**, without lens correction applied; correction is
-at most recorded as opcodes **[unverified]**. Lost: often no DewarpData; match with the JPEG of the same name. Mapping: image, metadata. Readers: ExifTool, LibRaw **[unverified]**. Samples: none with checked terms.
+Adobe's raw image format, `.dng`, based on TIFF; DJI and others write it, Metashape reads it. Adobe publishes the specification; its page refused access (403), so its text was not read. The [Library of Congress](https://www.loc.gov/preservation/digital/formats/fdd/fdd000628.shtml) describes version 1.6 and quotes Adobe: the page is "a patent license granted by Adobe" to those who read or write compliant files. EXIF and XMP are read as in the drone entry; pixel data are **raw**, without lens correction applied; correction is
+at most recorded as opcodes (tag 51022, big-endian whatever the file's byte order: count, then per item id, version, flags, size, data; id 1 WarpRectilinear, 3 FixVignetteRadial, from Adobe's [SDK header](https://android.googlesource.com/platform/external/dng_sdk/+/nougat-dev/source/dng_opcodes.h)).
+**Tested:** `DJI_0220.DNG` of a Phantom 4 Pro ([raw.pixls.us](https://raw.pixls.us/data/DJI/FC6310/), public domain, 40 196 555 bytes, first 131 072 read): `II`; main directory = 160 x 120 preview, tag 50706 = 1.4.0.0, XMP in tag 700, EXIF 34665, GPS 34853; tag 330 points to the full image, 5472 x 3648, uncompressed, colour filter array (32803). **The first directory is the thumbnail: take the size from the sub-directory.** The XMP has the DJI pose fields but no DewarpData. The full image's directory carries tag 51022 with two items: id 3 (vignetting: 5 coefficients, centre 0.5, 0.5) and id 1 (warp for 3 colour planes, each 4 radial and 2 tangential coefficients, first 0.9986669, -0.2055052, 0.0556778, -0.0088053, 0, 0; centre 0.5, 0.5, relative to the image). So the stored pixels are **not** corrected. Lost: often no DewarpData; match with the JPEG of the same name. Mapping: image, metadata. Readers: ExifTool, LibRaw (not checked here).
 
 ---
 
 ## ECW and JPEG 2000
 
-**Verdict:** ECW closed: use export GeoTIFF; JPEG 2000 partly specified (use a library)
+**Verdict:** ECW: pixels closed, use export GeoTIFF, but the georeference of version 2 files is laid out here from two files; JPEG 2000: georeference specified and tested, pixels through a library
 
 | Point | ECW | JPEG 2000 |
 |---|---|---|
@@ -1254,7 +1268,14 @@ at most recorded as opcodes **[unverified]**. Lost: often no DewarpData; match w
 | Lost | lossy compression | lossy or lossless; axis order in GMLJP2 |
 | Mapping | image | image |
 | Readers | GDAL with the SDK | GDAL with [OpenJPEG](https://github.com/uclouvain/openjpeg) (BSD) |
-| Samples | none with checked terms | GDAL test suite, not checked |
+| Samples (GDAL test suite) | `jrc.ecw` (71 937, `a7b88097ca5d`), `spif83.ecw` (21 879, `33ec3ad23a74`) | `byte.jp2` (10 247, `ef330c025133`), `gmljp2_epsg3035_easting_northing.jp2` (2 431, `37abaf357a9d`), `gmljp2_dtedsm_epsg_4326_axes.jp2` (7 485, `ab6ee040a673`) |
+
+**ECW version 2 header, own observation** (no document; both files agree). Byte 0 `65`, byte 1 `02` = version; 6-9 width and 10-13 height, uint32 **big-endian**; 14-15 number of bands, uint16 big-endian; 24 unit code; from 25 four doubles **little-endian**: pixel size X, pixel size Y (negative), X and Y of the top left corner; from 57 text ended by 0: datum. The projection name stands further on, after bytes of unknown meaning.
+**Real** (`spif83.ecw`): 519 x 512, 1 band, 195.5116973254697, -198.3241496491837, 6138559.557641864, 2274798.783667921, `NAD83`, `L2CAL6M`: equal to the numbers GDAL's test expects from Hexagon's library. `jrc.ecw`: 400 x 400, 3 bands, 16.5475, -16.5475, 467498.5, 5077883.2825, `RAW` (= no CRS).
+**Trap:** the unit byte is 1 in both. `L2CAL6M` names a metric zone (California 6, false easting 2 000 000 m), but the easting 6 138 559 only fits US survey feet. Do not trust the unit; ask. Version 3 files are different: boxes as in JPEG 2000, brand `ecw `, `ECW3` (`stefan_full_rgba_ecwv3_meta.ecw`, size and position not laid out).
+
+**JPEG 2000 georeference.** Boxes: uint32 big-endian length, 4 letters; length 1 = 64-bit length follows, 0 = to the end. (a) `uuid` box with `b14bf8bd-083d-4b43-a5ae-8cd7d5a6ce03`: a small GeoTIFF; read as above. Its image size is **1 x 1**: take the size from `ihdr` (height first, then width). **Real** (`byte.jp2`): scale 60, tie point 440720, 3751320, key 3072 = 26711. (b) `asoc` with `lbl ` = `gml.data`, in it `asoc` with `gml.root-instance` and an `xml ` box: `gml:RectifiedGrid` with `gml:pos` (origin, **centre** of the first pixel) and two `gml:offsetVector`, first per column, then per row, in the axis order of the CRS. **Real**, EPSG:3035: `<gml:pos>4895767.000000000000000 2296945.000000000000000</gml:pos>`, vectors `2 0` and `0 -2`: **easting first, although EPSG:3035 is defined northing first**; the file says so only in `gml:axisName`. **Real**, EPSG:4326: `<gml:pos>33.9962809917355 43.0037190082645</gml:pos>`, vectors `0 0.00827...` and `-0.00827... 0`: latitude first. So compare with `axisName` and the project area.
+
 
 ---
 
