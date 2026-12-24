@@ -2,79 +2,93 @@
 
 ## Coverage
 
-| Group | Item | State | Worked examples | Of these published |
-|---|---|---|---|---|
-| A | Errors, normal distribution (A.1) | done | 1 | 0 |
-| A | Variance, covariance, weight, cofactor (A.2) | done | 1 | 1 |
-| A | Reference variance (A.3) | done | 1 | 1 |
-| A | Propagation law, Jacobian (A.4) | done | 1 | 0 |
-| A | Limits of the first order form (A.5) | done | 1 | 0 |
-| B | Parametric model (B.1) | done | 1 | 1 |
-| B | Conditional model (B.2) | done | 1 | 0 |
-| B | Gauss-Helmert model (B.3, example in B.6) | done | 1 | 0 |
-| B | Constraints between unknowns (B.4) | done | 1 | 0 |
-| B | Weighted constraints, observed parameters (B.5) | done | 1 | 0 |
-| B | Iteration, stop rule, Pope's trap (B.6) | done; Pope's paper itself not read | as B.3 | 0 |
-| B | Total least squares (B.7) | partial: SVD form not confirmed | 1 | 0 |
-| C | Rank defect by type (C.1) | done | 1 | 0 |
-| C | Minimal constraints (C.2) | done | in C.4 | 0 |
-| C | Free network, G, pseudo-inverse, partial trace (C.3) | done; no numbers for the partial trace | 1 | 0 |
-| C | S-transformation (C.4) | done | 1 | 0 |
-| C | Minimal first, comparison with control (C.5) | done | 1 | 0 |
-| C | Fixed or weighted control, NGS uncertainties (C.6) | done | 1 | 1 |
-| D | Distance, angle (D.1, D.4) | done | 1 | 1 |
-| D | Azimuth, direction with orientation (D.2, D.3) | done | K.3, I.6 | 1 (azimuth, K.3) |
-| D | Coordinate and height differences (D.5, D.6) | done | K.4, K.2 | 2 (K.2, K.4) |
-| D | 3D, GNSS with terrestrial, geoid, auxiliary parameters (D.7) | partial: no full numeric combined net; one cited | 1 | 0 |
-| E | Weights from standard deviations (E.1) | done | 1 | 0 |
-| E | Correlated GNSS observations (E.2) | done | 1 | as K.4 |
-| E | Centring (E.3) | done, derived; no open formula source | 1 | 0 |
-| E | Variance components: Helmert, Förstner, MINQUE (E.4) | done; MINQUE in short | 2 | 1 |
-| F | Global test (F.1) | done | 1 | 1 |
-| F | Redundancy numbers, standardised residuals (F.2) | done | 1 | 1 |
-| F | w-test (F.3) | done | 2 | 1 |
-| F | Tau test and its critical values (F.4) | done | 2 | 1 |
-| F | Multiple testing (F.5) | done | in F.4 | 0 |
-| F | Non-centrality, B-method (F.6) | done | 1 | 1 |
-| F | Internal reliability (F.7) | done | 1 | 1 |
-| F | External reliability (F.8) | done | 1 | 0 |
-| F | Robust estimation (F.9) | partial: IGG III sources differ | 1 | 0 |
-| F | One blunder at a time (F.10) | done; run-through cited | cited | 0 |
-| G | Ellipse, confidence scaling 1D/2D/3D (G.1, G.2) | done | 2 | 2 |
-| G | Ellipsoid (G.3) | done | 2 | 1 |
-| G | Relative ellipse (G.4) | done | 1 | 0 |
-| G | CEP, DRMS, NSSDA (G.5) | done | 1 | 0 |
-| G | NGS network and local accuracy (G.6) | partial: polynomial without open source | 1 | 1 |
-| G | ALTA/NSPS relative positional precision, 2026 (G.7) | done | 2 | 0 |
-| G | ASPRS 2024 (G.8) | done | 1 | 1 |
-| G | State standards: 11 states and the NSPS model (G.9) | done; Arizona's new rule not readable | 1 | 0 |
-| H | Distance, azimuth, angle (H.1) | done; angle without numbers | 2 | 1 |
-| H | Parcel area (H.2) | done | 1 | 0 |
-| H | Height difference (H.3) | done | 1 | 1 |
-| H | Set-out point, intersected point (H.4, H.5) | done | 2 | 0 |
-| H | Transformed point: Helmert, projection (H.6, H.7) | done | 2 | 0 |
-| H | RTK mean with time correlation (H.8) | done | 1 | 0 |
-| I | Angular and linear misclosure (I.1, I.2) | done | 2 | 0 |
-| I | Compass, transit, Crandall, least squares (I.3) | done; Crandall formula derived | 1 | 0 |
-| I | Level loop (I.4) | done | 1 | 0 |
-| I | Tienstra, Collins, Cassini (I.5) | done | 1 | 0 |
-| I | Resection by least squares, free station, intersection (I.6, I.7) | done | 2 | 0 |
-| I | 2D Helmert, affine, projective (I.8, I.9) | done | 3 | 0 |
-| I | 3D Helmert (I.10) | done; closed form derived | 2 | 0 |
-| I | Site calibration (I.11) | partial: vendor practice not confirmed | 1 | 0 |
-| J | Cholesky, profile, reordering (J.1) | done | 1 | 0 |
-| J | QR, SVD, scaling (J.2, J.3) | done | 2 | 0 |
-| J | Sparse inverse (J.4) | done | 1 | 0 |
-| J | Sequential update and removal (J.5) | done | 1 | 0 |
-| J | Helmert blocking, defect detection (J.6) | done; detection limits are advice | 2 | 0 |
-| K | Table of public test data (K.1) | done | – | – |
-| K | Three full networks (K.2–K.4) | done | 3 | 3 |
-| L | Orders of design (L.1) | partial: Grafarend 1974 not read | – | – |
-| L | Simulation (L.2) | done | 1 | 0 |
-| L | Criteria, target covariance (L.3) | partial: no numbers for a target matrix | 1 | 0 |
-| L | What to add (L.4) | done; own synthesis | 2 | 0 |
+Every entry has the same nine parts: purpose; inputs and outputs; symbols; formulas; constants; accuracy and limits; numerical care; example; sources.
 
-Total: 80 worked examples, 22 of them published (a network that serves several entries is counted once in each entry where its numbers are printed). "Derived" numbers were computed for this document by scratch scripts from the formulas and have no outside check unless the entry names one. "Partial" items are explained under "Not confirmed" at the end.
+| Entry | Title | State | Worked examples | Of these published |
+|---|---|---|---|---|
+| A.1 | Errors and the normal distribution | done | 1 | – |
+| A.2 | Variance, covariance, correlation, cofactor, weight | done | 1 | 1 |
+| A.3 | Reference variance, a priori and a posteriori | done | 1 | 1 |
+| A.4 | General law of propagation of variances and covariances | done | 1 | – |
+| A.5 | When the first order form is not enough | done | 1 | – |
+| B.1 | Parametric model (observation equations, Gauss-Markov) | done | 1 | 1 |
+| B.2 | Conditional model (condition equations) | done | 1 | – |
+| B.3 | General (mixed, Gauss-Helmert) model | done | 1 | – |
+| B.4 | Observation equations with constraints between the unknowns | done | 1 | – |
+| B.5 | Weighted constraints and observed parameters (Bayesian, sequential form) | done | 1 | – |
+| B.6 | Linearisation, iteration, the stop rule, and Pope's trap | done; Pope's paper itself not read | 1 | – |
+| B.7 | Total least squares, in short | done | 1 | – |
+| C.1 | Rank defect by dimension and observation type | done | 1 | – |
+| C.2 | Minimal constraints | done | 1 | – |
+| C.3 | Free network: inner constraints, pseudo-inverse, Helmert conditions | done | 2 | – |
+| C.4 | S-transformation between datums | done | 1 | – |
+| C.5 | Minimally constrained first, constrained after, and what is compared | done | 1 | – |
+| C.6 | Fixed or weighted control; published control uncertainties | done | 1 | 1 |
+| D.1 | Distance | done | 1 | – |
+| D.2 | Azimuth | done | 1 | – |
+| D.3 | Direction with orientation unknown | done | 1 | – |
+| D.4 | Horizontal angle | done | 1 | 1 |
+| D.5 | Coordinates and coordinate differences | done | 1 | – |
+| D.6 | Height difference (level net) | done | 1 | – |
+| D.7 | Three dimensions and the combined adjustment of GNSS with terrestrial data | done; example derived, no published whole net found | 2 | – |
+| E.1 | From standard deviations to the weight matrix | done | 1 | – |
+| E.2 | Correlated observations | done | 1 | – |
+| E.3 | Centring errors in an angle | done | 2 | 1 |
+| E.4 | Variance component estimation | done; MINQUE in short | 2 | 1 |
+| F.1 | Global test of the variance factor | done | 1 | 1 |
+| F.2 | Redundancy numbers, standardised and studentised residuals | done | 1 | 1 |
+| F.3 | Baarda's data snooping (w-test), variance factor known | done | 2 | 1 |
+| F.4 | Pope's tau test, variance factor estimated | done | 2 | 1 |
+| F.5 | The multiple-testing level | done | 1 | – |
+| F.6 | Non-centrality parameter and the B-method | done | 1 | 1 |
+| F.7 | Internal reliability: minimal detectable bias | done | 1 | 1 |
+| F.8 | External reliability | done | 1 | – |
+| F.9 | Robust estimation by reweighting | done; original of IGG III not read | 1 | – |
+| F.10 | Removing one blunder at a time | done; a published run-through is cited | 1 | – |
+| G.1 | Standard error ellipse | done | 1 | 1 |
+| G.2 | Confidence regions in 1D, 2D and 3D | done | 1 | 1 |
+| G.3 | Error ellipsoid | done | 2 | 1 |
+| G.4 | Relative ellipse between two points | done | 1 | – |
+| G.5 | Circular measures: DRMS, CEP, NSSDA | done | 1 | – |
+| G.6 | NGS circular 95 % radius (network accuracy) | done | 1 | 1 |
+| G.7 | Relative Positional Precision (ALTA/NSPS, in force since 23 February 2026) | done | 2 | – |
+| G.8 | ASPRS accuracy classes (Edition 2, Version 2, 2024) | done | 1 | 1 |
+| G.9 | Positional tolerances of state minimum standards | done; Arizona's new rule not readable | 1 | – |
+| H.1 | Inversed distance, azimuth and angle | done; one derived value checked against [KR] | 1 | – |
+| H.2 | Area of a parcel | done | 1 | – |
+| H.3 | Height difference | done; one derived value checked against [KR] | 2 | – |
+| H.4 | A point set out from adjusted control | done | 1 | – |
+| H.5 | Intersected point | done | 1 | – |
+| H.6 | A point transformed by an estimated Helmert transformation | done | 1 | – |
+| H.7 | Through a map projection | done | 1 | – |
+| H.8 | Mean of repeated RTK shots with time correlation | done | 1 | – |
+| I.1 | Angular misclosure and its tolerance | done | 1 | – |
+| I.2 | Latitudes, departures, linear misclosure | done | 1 | – |
+| I.3 | The adjustment rules | done | 4 | 3 |
+| I.4 | Level loop | done | 1 | – |
+| I.5 | Resection from three directions: Tienstra, Cassini, Collins | done; Collins without a published source | 4 | 3 |
+| I.6 | Resection by least squares, free station | done | 1 | – |
+| I.7 | Intersection by two azimuths | done | 1 | – |
+| I.8 | Two-dimensional Helmert (conformal) transformation | done | 1 | – |
+| I.9 | Affine and projective transformations | done | 2 | – |
+| I.10 | Three-dimensional Helmert transformation (7 parameters) | done | 2 | – |
+| I.11 | Site calibration (localisation) | **partial**: Leica and Topcon known from extracts only | 1 | – |
+| J.1 | Forming and solving the normal equations (Cholesky) | done | 1 | – |
+| J.2 | QR and SVD for ill-conditioned cases | done | 1 | – |
+| J.3 | Scaling and conditioning | done | 1 | – |
+| J.4 | Only the covariances that are needed: the sparse inverse | done | 1 | – |
+| J.5 | Sequential updating and removal | done | 1 | – |
+| J.6 | Helmert blocking, and finding a defect | done; detection limits are advice | 2 | – |
+| K.1 | Public networks and problems | done (a list) | – | – |
+| K.2 | Published example 1: level net | done | 1 | 1 |
+| K.3 | Published example 2: 2D net with distances, angles and an azimuth | done | 1 | 1 |
+| K.4 | Published example 3: net with GNSS vectors | done | 1 | 1 |
+| L.1 | The four design problems | done; Grafarend 1974 not read | 1 | – |
+| L.2 | Simulation (pre-analysis) | done | 1 | – |
+| L.3 | Criteria | done; design criteria without an open geodetic source | 2 | – |
+| L.4 | What to add when a tolerance is not met | done; own synthesis | 2 | – |
+
+Total: 81 entries, 100 worked examples, 27 of them published (a network that serves several entries is counted in each entry where its numbers are printed). "Derived" numbers were computed for this document by scratch scripts from the formulas as written; most were computed again by a second route (section 0).
 
 
 ## 0. How to read this document
@@ -448,7 +462,7 @@ Reproduced: 2.295, 2.636, 1.761 mm. Published $\hat e=-v$: −3.71, 8.53, 0.24, 
 ## B.2 Conditional model (condition equations)
 
 **Purpose.** One equation for each redundant observation and no unknowns. Useful for loop
-closures, for level nets by hand and as an independent check of B.1.
+closures, for level nets by hand and as a second route beside B.1.
 
 **Outputs.** $v$, $\hat\ell$ (unit of $\ell$), $Q_v$, $Q_{\hat\ell}$, $\Omega$.
 
@@ -669,7 +683,7 @@ start $a=b=0$, $R=10$. Points: (10.2, 0.1), (7.0, 7.3), (−0.2, 9.7), (−7.2, 
 | Wrong 1, 60 steps, no true minimum | 0.169573 | −0.153831 | 10.033837 | 0.000358 |
 | Wrong 2, converged | 0.169940 | −0.155366 | 10.034022 | 0.067850 |
 
-Independent check of the correct line: the sum of squared radial distances
+Second check of the correct line: the sum of squared radial distances
 $\sum(\sqrt{(x_i-a)^2+(y_i-b)^2}-R)^2$ is 0.06779518, equal to $\Omega$. For the Wrong 2
 centre it is 0.06782216, larger, so that is not the minimum.
 
@@ -3534,25 +3548,26 @@ Formulas or statements whose source is missing, indirect or in conflict. No entr
 
 | Entry | What is missing | What supports it now |
 |---|---|---|
-| B.6 | Pope 1972, *Some pitfalls to be avoided in the iterative adjustment of nonlinear problems*: not found open | the loop is in [OSU] 8.3; checked by an independent minimum (B.6) |
-| B.7 | Golub and Van Loan 1980 (SVD form of total least squares): original not read | derived line form; standard algebra |
-| D.7 | The auxiliary-parameter table is a synthesis. No published numbers for a combined net are reproduced; the Middle Harbour paper is only cited | [KR] for scale and additive constant |
-| E.3 | No open source gives the centring formulas as written | derived from D.4 |
+| B.6 | Pope 1972, *Some pitfalls to be avoided in the iterative adjustment of nonlinear problems*: not found open | the loop is in [OSU] 8.3; checked by direct minimisation (B.6) |
+| B.7 | The weighted function $\Omega(\hat x)$ is derived here from B.3; [MVH] was read for the statement that no closed form exists, and has its own form of it. Schaffrin and Wieser 2008 was not found open | the SVD form is published ([MVH]) |
+| D.7 | No published numbers for a whole net of GNSS, total station, levelling, geoid and deflection were found. Tried: STAR\*NET V6 manual (no GPS part), DynAdjust samples (too large to print), [KR] (parts only), Middle Harbour (cited). The auxiliary-parameter table is a synthesis | the derived net, by two routes |
+| D.3 | The name Schreiber's rule and a source for the elimination with a negative weight: not found open, none read | the algebra and the example, two forms |
+| E.1, E.2 | Typical centring errors of 1 to 1.5 mm and 0.3 to 0.5 mm: experience values without a source | – |
+| E.3 | The article prints its equations as pictures; they were read through six printed numbers | derived from D.4; all six numbers come back |
 | E.4 | Förstner 1979 and Rao's MINQUE papers: read only through [KIT], [OSU] and an abstract. The statement that iterated MINQUE is REML is from general knowledge | [KIT] equations (3.5), (3.31), (3.32); the two methods agree numerically |
 | F.2 | The classes of $r_i$ (0.1, 0.3, 0.7) are practice; no standard was found that sets them | – |
 | F.3 | Baarda 1968: original not read | [TN], [TT], [KR] numbers |
-| F.9 | **IGG III**: two open papers print different middle branches. Yang and others 2002 not found open. The constants 1.345 and 1.5 for Huber are usual values without a primary source read | continuity of the weight function favours the form with the square |
+| F.9 | Yang, Song and Xu 2002 (IGG III): only the abstract, in an index. Two open papers print different middle branches; the choice rests on the continuity that the abstract states. Constants 1.345 and 1.5 for Huber: usual values without a primary source | the reasons and the comparison in the entry |
 | G.5 | $0.5887(a+b)$ for CEP: common approximation, no primary source read | compared with the exact integral, 0.3 % at $b/a=0.75$, 1.5 % at 0.5 |
-| G.6 | The $K$ polynomial (Leenhouts 1985): no open primary source found | the exact integral (0.003) and one NGS datasheet value |
+| G.6 | Leenhouts 1985: only the abstract. NOAA's own document on the subject (repository no. 23141) refuses automated reads | the polynomial is printed by the BLM; it agrees with the exact integral to 0.003 and with one datasheet |
 | G.7 | The standard does not state the multiplier (2.4477 or F) nor the use of $\hat\sigma_0$ | the choice is left open in the entry |
 | G.9 | Arizona: the new R4-30-305 could not be read, only the 2001 text and the 2025 proposal. Oklahoma, Oregon and Tennessee were read in public copies, not on the state's own site. Whether rules without a confidence level are meant at 95 % is not stated in them | the pages linked, read 2026-12-24 |
-| H.2, I.3 | J. Mahun's pages refuse automated reads and were seen in search extracts only | the formulas are derived here |
+| H.2, I.3 | J. Mahun's pages refuse automated reads and were seen in search extracts only | H.2 derived; I.3 published in [DEA] |
 | H.8 | El-Rabbany 1994 (263 s): read only as quoted by Miller. A first order Gauss-Markov process is a model, not a proven law for RTK | Miller's report |
-| I.3 | A primary source for the Crandall formula | derived from its assumption, which the ArcGIS page confirms (directions fixed) |
-| I.5 | Collins and Cassini: no primary source read | derived; both return the known point |
-| I.10 | The closed form for three dimensions (known from Arun, Horn and others): originals not read | returns the known rotation in the example within the added noise |
-| I.11 | What each vendor's calibration does in detail: no vendor manual was read | the mathematics only |
-| J.4 | Takahashi and others 1973: not read | derived; reproduces $Q_x$ of B.1 |
+| I.5 | Collins: no open source with formulas found (tried: Wikipedia, a Ferris State handout in extract, [INCE], which only names it) | derived; returns the known point |
+| I.11 | **Leica Captivate**: the manual's public copies (ManualsLib, ManualZZ, dealers' help desks) refuse automated reads (402, 403); only extracts and the table of contents were seen, so what "one step" and "two step" estimate is the usual meaning, not Leica's text. **Topcon MAGNET**: the help page did not answer; extract only. **Carlson**: the vertical part is not described in the handout, and the manual refuses automated reads. To close: a person opens these three pages in a browser | the Trimble Access and Business Center help pages were read; the matrices in the Trimble guide are pictures, so its text was used. The formulas do not depend on the maker |
+| J.4 | Takahashi and others 1973, Erisman and Tinney 1975: originals not read | [ZMR] prints the recursion; it reproduces $Q_x$ of B.1 |
 | J.6 | The pivot limits $10^{-8}$ to $10^{-10}$ and the recipe that separates the two defects: own proposal, to be tuned | – |
-| L.1 | Grafarend 1974: not read | secondary mentions; Schmitt's abstract for the third order |
+| L.1 | Grafarend 1974: not read | the four orders are stated in an open 2021 article that credits it |
 | L.3, L.4 | Optimality criteria without a geodetic source read; the greedy algorithm and the rules of thumb are a design proposal | gain formulas checked against a full recomputation |
+| Practice values | Limits marked "practice", "experience" or "advice" in the entries (0.1 for $r_i$, 6 for $\sqrt{\bar\lambda}$, stop limits, pivot limits, one tenth in A.5) come from no source | – |
