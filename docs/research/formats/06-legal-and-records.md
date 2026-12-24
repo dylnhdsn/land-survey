@@ -1037,7 +1037,7 @@ A script took both grammars **from the text of this file**, compiled them, follo
 
 **Metes and bounds, final run.** 916 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel. The other 24 closed figures have no area printed after them.
 
-The 38 segments not read: 15 without a number, 10 with a damaged direction, 5 with a value out of range, 4 tapered curves, 2 degree curves, 1 curve without a bearing, 1 curve without a side.
+The 38 segments not read: 16 without a number, 11 with a damaged direction, 4 tapered curves, 3 with a value out of range, 2 degree curves, 1 curve without a bearing, 1 curve without a side.
 
 The 37 open figures by cause (each counted once, by its main cause):
 
