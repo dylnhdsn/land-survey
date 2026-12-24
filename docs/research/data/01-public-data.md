@@ -102,14 +102,14 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | epn | Europe: EUREF Permanent Network (EPN) | No for the files named here. The policy: "Access is provided without user registration whenever possible." | Yes, with conditions |
 | ga-gnss | Australia: GNSS archive of Geoscience Australia | No | Yes, with conditions |
 | state-rtn | Real-time networks of the US states | Yes, in every network looked at | Does not apply |
-| plss | PLSS corners and county control | No | Yes, by inference |
+| plss | PLSS corners and county control | No. That is for the national service; state and county servers were not looked at, except one page of Utah | Depends on the file |
 | igs-orbits | IGS combined orbits and clocks (GPS) | No at the mirrors given here; yes at the original (CDDIS, NASA Earthdata) | Not stated by the issuer |
 | ac-orbits | Orbits and clocks of single analysis centres, multi-GNSS | No | Not stated by the issuer |
 | realtime | Real-time orbit and clock streams (IGS RTS, HAS) | Yes, a free registration | Does not apply |
 | brdc | Broadcast ephemerides, merged daily | No | Depends on the file |
 | antex | Antenna calibrations | No | Depends on the file |
 | sat-meta | IGS satellite metadata | No | Not stated by the issuer |
-| biases | Code and phase biases (DCB, OSB) | No | Not stated by the issuer |
+| biases | Code and phase biases (DCB, OSB) | No at the servers given here; yes at CDDIS | Not stated by the issuer |
 | ionex | Ionosphere maps | No at the servers given here; yes at CDDIS | Not stated by the issuer |
 | vmf | Troposphere: VMF3, VMF1, GPT3 | No for operational products; yes for current forecasts | Depends on the file |
 | otl | Ocean tide loading | No; the form sends its result to an e-mail address | Not stated by the issuer |
@@ -123,7 +123,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | gufm1 | Historic field model gufm1 | Not known: the page shows no login, but the file was not fetched | No |
 | 3dep | USGS 3DEP elevation and lidar | No | Yes |
 | naip | NAIP imagery | Yes for the AWS buckets (an account that is billed); not known for images at Planetary Computer | Yes, with conditions |
-| land-records | BLM land records, parcels, flood zones | No | Depends on the file |
+| land-records | BLM land records, parcels, flood zones | No. That is for BLM and FEMA; county servers were not looked at | Depends on the file |
 | weather | Weather for reductions | No | Yes, by inference |
 
 # A. Datums, frames and grids
@@ -150,7 +150,7 @@ Record `epsg`, checked 2026-12-24.
 - **Old files:** Old releases: archive behind the site's login; not checked.
 - **Terms:** "The EPSG Facilities are published by IOGP at no charge. Distribution for profit is forbidden." and "The data may be included in any commercial package provided that any commerciality is based on value added by the provider and not on a value ascribed to the EPSG Dataset which is made available at no charge." Ownership by IOGP must be acknowledged and the terms passed on to every recipient.
 - **Terms at:** `https://epsg.org/terms-of-use.html`
-- **Use for profit:** yes, on conditions
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** Store the dataset version (v13.112) with every definition. No checksum seen.
 - **Changes:** Codes are deprecated, not deleted; a code keeps its meaning.
 - **Frame, epoch, units:** Each record names its unit and rotation convention.
@@ -179,7 +179,7 @@ Record `proj-data`, checked 2026-12-24.
 - **Old files:** Files stay under the same name; replaced grids get a new name or a new date.
 - **Terms:** Per file, in copyright_and_licenses.csv. "All grids in the package are released under permissive licenses." By count: CC BY 4.0 for most countries, public domain (us), Open Government Licence Canada (ca_nrc), Licence Ouverte (fr, nc), BSD 2-clause (uk), CC0 (ch, se), dl-de/by-2-0 (3 German files), and **CC BY-SA 4.0 for Brazil (4) and Hungary (2)**.
 - **Terms at:** `https://raw.githubusercontent.com/OSGeo/PROJ-data/master/copyright_and_licenses.csv` ; `https://cdn.proj.org/README.DATA`
-- **Use for profit:** yes
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** files.geojson lists every file; No checksum file seen; compare the byte size with the server and keep your own SHA-256.
 - **Changes:** PROJ before 7 used .gsb/.gtx names; since PROJ 7 .tif.
 - **Frame, epoch, units:** In the TIFF metadata: source and target CRS, unit, type.
@@ -411,7 +411,7 @@ Record `ngs-htdp`, checked 2026-12-24.
 - **Old files:** git history
 - **Terms:** "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." For other countries the department reserves its rights and "grants to Recipient a royalty-free, nonexclusive license to use, copy, and create derivative works of the Software outside of the United States."
 - **Terms at:** `https://github.com/noaa-ngs/htdp`
-- **Use for profit:** yes; outside the United States by the licence quoted under Terms
+- **Use for profit:** yes in the United States; outside the United States by the licence quoted under Terms
 - **Right file?:** Git commit hash.
 - **Changes:** Parameters change with each ITRF; keep the version printed by the program.
 - **Frame, epoch, units:** metres, decimal years; NAD 83(2011) epoch 2010.0
@@ -459,7 +459,7 @@ Record `nrcan-grids`, checked 2026-12-24.
 - **Issuer:** Natural Resources Canada, Canadian Geodetic Survey
 - **Original or mirror:** mirror (address given); the original needs a login: `https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/data-donnees/geoid.php` shows "Sign in to access this page"
 - **Address:** `https://cdn.proj.org/ca_nrc_<name>.tif`
-- **File names:** name = CGG2013an83 (from NAD83(CSRS)), CGG2013ai08 (from ITRF2008), HT2_2010v70, HT2_1997, HT2_2002v70, ntv2_0, NAD83v6VG, NAD83v70VG, ON27CSv1 and other provincial files.
+- **File names:** name = CGG2013an83 (from NAD83(CSRS)), CGG2013ai08 (from ITRF2008), HT2_2010v70, HT2_1997, HT2_2002v70, ntv2_0, NAD83v6VG, NAD83v70VG, ON27CSv1 and other provincial files. All names: `https://cdn.proj.org/files.geojson` , those beginning with ca_nrc.
 - **Example:** `https://cdn.proj.org/ca_nrc_CGG2013an83.tif` : 200, 11 031 336 bytes; on the index also 2.7 MB (HT2_2010v70), 7.4 MB (ntv2_0), 1.1 MB (NAD83v70VG)
 - **How to get it:** HTTPS from the mirror
 - **Mirrors:** `https://cdn.proj.org/` (converted to GeoTIFF; original .byn and .gsb are not there)
@@ -745,7 +745,7 @@ Record `cors-coord`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day (the lists hold the present values). Station 1LSU: `https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/1lsu_20.coord.txt`
 - **Login needed:** No.
-- **May a product ship it:** **Yes, with conditions.** Name NOAA as source, no hint of endorsement, do not call changed data original.
+- **May a product ship it:** **Yes, with conditions.** Name NOAA as source (requested), and as conditions: no hint of endorsement, do not call changed data original.
 - **What:** Official positions of the reference stations, ITRF2020 and NAD 83.
 - **Needed for:** math 05 I.1, H.2; formats 05 CORS files
 - **Issuer:** NGS
@@ -761,7 +761,7 @@ Record `cors-coord`, checked 2026-12-24.
 - **Old files:** older generations kept
 - **Terms:** "NOAA data disseminated through NODD are open to the public and can be used as desired." ... "NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data."
 - **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
-- **Use for profit:** yes
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** Date on line 1; S3 ETag (MD5 for simple uploads); No checksum file seen; compare the byte size with the server and keep your own SHA-256.
 - **Changes:** MYCS2 (2019, ITRF2014) was replaced by MYCS3 on 2025-06-10 (ITRF2020).
 - **Frame, epoch, units:** metres, mm per year; ITRF2020 epoch 2020.00, NAD 83 epoch 2010.00; antenna reference point
@@ -774,7 +774,7 @@ Record `cors-rinex`, checked 2026-12-24.
 
 - **File for 2026-12-01:** Station AB02: `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/335/ab02/ab023350.26d.gz`
 - **Login needed:** No.
-- **May a product ship it:** **Yes, with conditions.** Name NOAA as source, no hint of endorsement, do not call changed data original.
+- **May a product ship it:** **Yes, with conditions.** Name NOAA as source (requested), and as conditions: no hint of endorsement, do not call changed data original.
 - **What:** Daily and hourly receiver files of about 3 000 stations.
 - **Needed for:** math 05 I; formats 02 RINEX 2, CRINEX
 - **Issuer:** NGS and station owners
@@ -790,7 +790,7 @@ Record `cors-rinex`, checked 2026-12-24.
 - **Old files:** Hourly 2 days. Daily for ever; after 30 days reduced to 30 s; after 6 months only the d file.
 - **Terms:** "NOAA data disseminated through NODD are open to the public and can be used as desired." ... "NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data."
 - **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
-- **Use for profit:** yes
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** ETag; list per day: `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/2026.300.files.list`
 - **Changes:** Since 2026-11-01 only the bucket. High-rate originals: NCEI CLASS, 30 days late.
 - **Frame, epoch, units:** GPS time; approximate header position
@@ -803,7 +803,7 @@ Record `cors-logs`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day (the log holds the history). Station 1LSU: `https://noaa-cors-pds.s3.amazonaws.com/station_log/1lsu.log.txt`
 - **Login needed:** No.
-- **May a product ship it:** **Yes, with conditions.** Name NOAA as source, no hint of endorsement, do not call changed data original. Take out the names and addresses of contact persons.
+- **May a product ship it:** **Yes, with conditions.** Name NOAA as source (requested), and as conditions: no hint of endorsement, do not call changed data original. Take out the names and addresses of contact persons.
 - **What:** Receiver, antenna and firmware history.
 - **Needed for:** math 05 D.4; formats 05 IGS site log
 - **Issuer:** NGS
@@ -819,7 +819,7 @@ Record `cors-logs`, checked 2026-12-24.
 - **Old files:** current version
 - **Terms:** "NOAA data disseminated through NODD are open to the public and can be used as desired." ... "NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data."
 - **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
-- **Use for profit:** yes
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** modification date
 - **Changes:** IGS stations are not in the table: take their logs from the IGS.
 - **Frame, epoch, units:** metres; antenna height to ARP
@@ -927,7 +927,7 @@ Record `cacs`, checked 2026-12-24.
 - **Address:** `https://cacsa.nrcan.gc.ca/gps/data/gpsdata/<YYDDD>/`
 - **File names:** YYDDD = year and day of year; file names below not read.
 - **Example:** `https://cacsa.nrcan.gc.ca/gps/data/gpsdata/26300/` : 200 (header)
-- **How to get it:** HTTPS and anonymous FTP. **The site's robots.txt says "User-Agent: * Disallow: /"** **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
+- **How to get it:** HTTPS and anonymous FTP. **The site's robots.txt says "User-Agent: * Disallow: /"**. **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Mirrors:** IGS stations of Canada at WHU, seen in the listing of day 335: `ftp://igs.gnsswhu.cn/pub/gps/data/daily/2026/335/26d/ALBH00CAN_R_20263350000_01D_30S_MO.crx.gz` ; also `https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/ALBH00CAN_R_20263000000_01D_30S_MO.crx.gz` (200, 2.9 MB)
 - **Format:** RINEX
 - **Size:** about 3 MB per station and day
@@ -1034,8 +1034,8 @@ Record `state-rtn`, checked 2026-12-24.
 Record `plss`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day and no file: a query service. `https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer?f=pjson` lists the layers; query one as in formats 05
-- **Login needed:** No.
-- **May a product ship it:** **Yes, by inference.** For the national set. Work of a US agency; its terms were not read. State and county data: not known, the terms were not read; do not ship them.
+- **Login needed:** No. That is for the national service; state and county servers were not looked at, except one page of Utah.
+- **May a product ship it:** **Depends on the file.** National set: yes, by inference (US agency); its terms were not read. State and county data: not known, the terms were not read; do not ship them.
 - **What:** Township, section and corner points of the public land survey.
 - **Needed for:** formats 05 CadNSDI and GCDB; math 04
 - **Issuer:** US Bureau of Land Management (BLM); states; counties
@@ -1161,7 +1161,7 @@ Record `brdc`, checked 2026-12-24.
 - **Address:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/brdc<DDD>0.<YY><n|g>.gz` (GPS, GLONASS) ; `ftp://igs.gnsswhu.cn/pub/gps/data/daily/<YYYY>/<DDD>/<YY>p/<NAME>_<R|S>_<YYYYDDD>0000_01D_MN.rnx.gz` ; `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/<YYYY>/<DDD>/<NAME>_<R|S>_<YYYYDDD>0000_01D_MN.rnx.gz` (robots.txt forbids programs)
 - **File names:** NAME = BRDC00WRD, BRDC00IGS or BRDM00DLR (RINEX 3) or BRD400DLR (RINEX 4). R in the name = made from receiver files, S = from real-time streams. n = GPS, g = GLONASS (RINEX 2). Date, week, station and centre parts: see "Parts of a file name".
 - **Example:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/335/brdc3350.26n.gz` : 200, 70 600 bytes. At WHU the listing of day 335 shows BRDM00DLR_S with 1 314 345 bytes; at BKG BRDC00WRD_S of day 300 answered 200, 1 321 316 bytes
-- **How to get it:** plain HTTPS **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
+- **How to get it:** plain HTTPS. **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Mirrors:** Each file has its own maker; copies: WHU, listing of day 335 opened: `ftp://igs.gnsswhu.cn/pub/gps/data/daily/<YYYY>/<DDD>/<YY>p/` holds BRDC00IGS_R, BRDM00DLR_S and BRD400DLR_S (BRDC00WRD not seen there); NOAA bucket for GPS and GLONASS
 - **Format:** RINEX 2, 3, 4, gzip
 - **Size:** 1.3 to 1.8 MB per day all systems; 0.07 MB GPS only
@@ -1239,16 +1239,16 @@ Record `sat-meta`, checked 2026-12-24.
 Record `biases`, checked 2026-12-24.
 
 - **File for 2026-12-01:** CODE: `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/2026/COD0OPSFIN_20263350000_01D_01D_OSB.BIA.gz`
-- **Login needed:** No.
-- **May a product ship it:** **Not stated by the issuer.** Cite CODE (DOI in its readme) and the IGS; fetch at the user's computer, do not bundle until the centre has answered.
+- **Login needed:** No at the servers given here; yes at CDDIS.
+- **May a product ship it:** **Not stated by the issuer.** Cite CODE (DOI in `https://www.aiub.unibe.ch/download/CODE/IAR_README.TXT` ) and the IGS; fetch at the user's computer, do not bundle until the centre has answered.
 - **What:** Differential and observable-specific signal biases.
 - **Needed for:** math 05 B.4, F.9; formats 02 Bias-SINEX
 - **Issuer:** CODE, GFZ, CAS and others
 - **Original or mirror:** CODE: original of its own files; WHU: mirror of the others
 - **Address:** `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/<YYYY>/COD0OPSFIN_<YYYYDDD>0000_01D_01D_OSB.BIA.gz` ; `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/CODE.BIA` ; `ftp://igs.gnsswhu.cn/pub/gps/products/mgex/dcb/<YYYY>/<AAA>0<OPS|MGX>RAP_<YYYYDDD>0000_01D_01D_DCB.BIA.gz`
-- **File names:** AAA = GFZ, CAS; which of OPS and MGX exists, the folder list shows. Monthly P1P2 of CODE at BKG: p1p2YYMM.dcb.Z. Date, week, station and centre parts: see "Parts of a file name".
+- **File names:** AAA = GFZ, CAS; which of OPS and MGX exists, the folder list shows. Monthly P1P2 of CODE at BKG: p1p2<YY><MM>.dcb.Z (MM = month). Date, week, station and centre parts: see "Parts of a file name".
 - **Example:** `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/2026/COD0OPSFIN_20263350000_01D_01D_OSB.BIA.gz` : 200, 135 221 bytes; CODE.BIA 200, 42 363 bytes, updated the same day
-- **How to get it:** HTTPS; FTP at WHU **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
+- **How to get it:** HTTPS; FTP at WHU. **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Mirrors:** WHU (daily files); `https://igs.bkg.bund.de/root_ftp/IGS/products/dcb/` (monthly files of CODE)
 - **Format:** Bias-SINEX, Bernese DCB; gzip or .Z
 - **Size:** 0.01 to 0.14 MB per day
@@ -1635,7 +1635,7 @@ Record `naip`, checked 2026-12-24.
 - **Old files:** archive
 - **Terms:** "Public Domain with Attribution"
 - **Terms at:** `https://registry.opendata.aws/naip/`
-- **Use for profit:** yes
+- **Use for profit:** yes, with the conditions given above
 - **Right file?:** none seen
 - **Changes:** nothing known
 - **Frame, epoch, units:** NAD 83 UTM
@@ -1647,8 +1647,8 @@ Record `naip`, checked 2026-12-24.
 Record `land-records`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day. **No file address is known to us.** There is no rule; a person searches by township or accession number at `https://glorecords.blm.gov/default.aspx`
-- **Login needed:** No.
-- **May a product ship it:** **Depends on the file.** BLM and FEMA documents: yes, by inference (US agency), but fetch them per job. County parcels: not known, each county has its own terms and none were read; do not ship them.
+- **Login needed:** No. That is for BLM and FEMA; county servers were not looked at.
+- **May a product ship it:** **Depends on the file.** BLM and FEMA documents: yes, by inference (US agency); no condition, but we advise to fetch them per job. County parcels: not known, each county has its own terms and none were read; do not ship them.
 - **What:** Patents, survey plats, field notes; parcels of counties; FEMA flood layer.
 - **Needed for:** formats 05, 06
 - **Issuer:** BLM General Land Office records; counties; FEMA
@@ -1656,7 +1656,7 @@ Record `land-records`, checked 2026-12-24.
 - **Address:** `https://glorecords.blm.gov/default.aspx` ; `https://www.fema.gov/flood-maps/national-flood-hazard-layer`
 - **File names:** web search by state, township, range; documents by accession number
 - **Example:** `https://glorecords.blm.gov/default.aspx` : 200, now redirected to `https://glorecords.blm.gov/s/`
-- **How to get it:** web pages; FEMA also map service
+- **How to get it:** web pages; FEMA also names a map service, which gave us no answer
 - **Mirrors:** none
 - **Format:** PDF, images; ArcGIS REST
 - **Size:** 0.1 to some MB per plat
@@ -1685,7 +1685,7 @@ Record `weather`, checked 2026-12-24.
 - **Address:** `https://aviationweather.gov/api/data/metar?ids=<ICAO>` ; `https://api.weather.gov/stations/<ICAO>/observations/latest` (robots.txt forbids programs)
 - **File names:** ICAO = 4 letters, for example KBTR. History: NCEI bucket `https://noaa-global-hourly-pds.s3.amazonaws.com/index.html` ; also CORS met files.
 - **Example:** `https://aviationweather.gov/api/data/metar?ids=KBTR` : 200, header only, 2026-12-24
-- **How to get it:** HTTPS API The robots.txt of api.weather.gov forbids all programs, although it is an API made for programs; for a user's own request this is probably not meant, but ask. It asks for a User-Agent that names the program.
+- **How to get it:** HTTPS API. The robots.txt of api.weather.gov forbids all programs, although it is an API made for programs; for a user's own request this is probably not meant, but ask. It asks for a User-Agent that names the program.
 - **Mirrors:** CO-OPS air pressure: `https://api.tidesandcurrents.noaa.gov/api/prod/`
 - **Format:** GeoJSON, METAR text
 - **Size:** some KB
@@ -2031,7 +2031,7 @@ Data kept under `research-samples/` (ignored by git), data files all under 1 MB 
 | 3 | sat-meta, igrf, ga-gnss, otl, antex, vdatum | 16 of 18 answers clear. Not clear: address of another station in ga-gnss, right to ship igrf. Led to the table "Parts of a file name", and to a plain statement wherever terms had not been read |
 | 4 | etrs89, ngs-datasheets, state-rtn, ngs-vertcon3, naip, igs-stations | 17 of 18 answers clear. Not clear: naip said "not opened" where it meant that no file address is known. The same wording was made plain in all entries |
 | 5 | ngs-nsrs2022, ngs-cbl, spaceweather, ngs-deflec, epn, cacs | 17 of 18 answers clear. Not clear: which licence an EPN station has. The source showed that the entry was wrong there; corrected, and all quoted terms were compared with the saved pages |
-| 6 | running | |
+| 6 | ngs-htdp, cors-logs, nrcan-grids, plss, biases, land-records | 18 of 18 answers clear. Weak wording it named was improved afterwards; no reader has seen those last changes |
 
 A separate reader compared all rows of the tables with the entries and found 13 larger and 8 small differences; all were corrected.
 
