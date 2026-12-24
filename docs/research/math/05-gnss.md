@@ -1840,10 +1840,20 @@ Row and column count the components through the session: vector $j$ has the rows
 $$S_N=\frac{9.5\pm2.1}{\sqrt T},\qquad S_E=\frac{9.9\pm3.1}{\sqrt T},\qquad S_U=\frac{36.5\pm9.1}{\sqrt T}\ \ \text{mm}$$
 with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 5.0, 18.3 mm; $T$ = 24 h gives 1.9, 2.0, 7.5 mm.
 
-**Comparisons in open papers:**
-- Height difference and length, Topcon software, CORS in the western US: about 2.59 mm of vertical error per 10 km and 1.24 mm per 100 m of height difference ([Erol and Sanli, EGU2020-2089](https://meetingorganizer.copernicus.org/EGU2020/EGU2020-2089.html)). This is what a missing $ZWD$ estimate costs.
-- Commercial packages compared ([Younes and Handousa 2026](https://reference-global.com/article/10.2478/arsa-2026-0002), Artificial Satellites 61(2), open access): sub-centimetre accuracy in static use, with the choice of software still visible.
-- No open paper was found that compares TBC, Infinity, GAMIT, Bernese and RTKLIB on the same lines: see "Not confirmed".
+**Comparisons in open papers.** Each line says what was compared; the numbers must not be mixed.
+
+| Programs | Data | Agreement | Source |
+|---|---|---|---|
+| Four agencies with scientific programs (Bernese, GAMIT/GLOBK, GIPSY as named in the report) | Nordic-Baltic network, 7 days of 24 h, lines of hundreds of km | RMS about the mean solution 1.4 (N), 1.5 (E), 4.7 mm (U); after a common frame alignment 0.9, 1.2, 2.5 mm | [Lantmäteriet report 2005:7](https://www.lantmateriet.se/globalassets/geodata/gps-och-geodetisk-matning/rapporter/lmv-rapport_2005_07.pdf) |
+| GAMIT against Bernese | 8 IGS stations in East Asia, one day, lines over 1000 km | lengths within 1 cm; coordinates 1 to 2 cm | [Coordinates magazine, May 2014](https://mycoordinates.org/precision-analysis-of-igs-long-baseline-processing-based-on-gamitglobk/) |
+| Trimble Business Center (TBC), RTKLIB static and services against known CORS coordinates | 5 CORS in Iraq, 24 h files on 15 days; line lengths not given | mean 2D / height error: TBC 30 / 35 mm; RTKLIB static 61 / 58 mm; OPUS 10 / 6 mm; AUSPOS 9 / 6 mm; CSRS-PPP 8 / 6 mm | [Geomatics and Env. Engineering 15(4), 2021](https://bibliotekanauki.pl/articles/1837998.pdf), Table 2 |
+| Topcon MAGNET | CORS, western USA | 2.59 mm of height per 10 km, 1.24 mm per 100 m of height difference | [Erol and Sanli 2020](https://meetingorganizer.copernicus.org/EGU2020/EGU2020-2089.html) |
+| Static (commercial) against network RTK and PPP | 1 h, 15 to 20 km, Sicily | scatter of about 20, 40, 70 mm (N, E, h) against network RTK; RTKLIB was used there for **PPP**, with over 100 mm | [Remote Sensing 13:1406, 2021](https://www.mdpi.com/2072-4292/13/7/1406), CC BY |
+| Course programs (LAMBDA) against PPP | 15.2 km, 25 to 33 min | 3 to 17 mm horizontal, about 40 to 60 mm in height without $ZWD$ and antenna correction | I.14, Part 1 |
+
+**Reading of the table.** Two scientific programs with the same data and models agree to 1 to 2 mm horizontally and 3 to 5 mm in height for a week of data. In the Iraqi study the frames are not clean (it treats WGS 84 as equal to ITRF2014), so its errors of TBC and RTKLIB cannot be blamed on the mathematics alone. They are **not** a target for us.
+
+**Not found** (searched twice, 2026-12-24): any open paper with TBC, Infinity, GAMIT, Bernese and RTKLIB on the same lines; any result for Leica Infinity or Emlid Studio by line and session length. The NOAA study of 490 files with five services ([DS1](https://repository.library.noaa.gov/view/noaa/51701)) refused our request; from its search extract: sessions of 2 to 10 h on six marks. The paper on [commercial packages up to 30 km](https://www.researchgate.net/publication/290495843_Comparison_of_GPS_commercial_software_packages_to_processing_static_baselines_up_to_30_km) and [Younes and Handousa 2026](https://reference-global.com/article/10.2478/arsa-2026-0002) could not be opened in full. So agreement *by line and session length* rests on Eckl et al. only.
 
 **Data (link only, nothing downloaded):**
 
@@ -1851,12 +1861,13 @@ with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 
 |---|---|---|
 | [NOAA CORS Network](https://geodesy.noaa.gov/CORS/) | lines of 1 to 500 km, published coordinates and velocities | free of charge, US government |
 | [IGS stations and products](https://igs.org/data-access/) | long lines, multi-constellation, orbits, ANTEX | open access; IGS terms of use, citation asked |
+| [gAGE/UPC tutorials](https://gage.upc.edu/en/learning-materials/software-tools/glab-tool-suite-links/glab-tutorials/gnss-tutorials), Tutorial 9: files PLAN, GARR, IND1, IND2, IND3 of 2013-02-23 | the lines of I.14 with published answers: 7 m, 18 m, 15 km | free to read; no licence line, so ask gAGE before files go into our repository |
 | Two IGS or CORS receivers on one antenna or one site | zero and very short baselines, known by local tie | as above |
 | [RTKLIB test data](https://github.com/tomojitakasu/RTKLIB/tree/master/test/data), [RTKLIB-EX](https://github.com/rtklibexplorer/RTKLIB) | small files with known results | BSD-2-Clause for the first; read the licence file of the second |
 | [ESA book, Vol. II](https://gssc.esa.int/navipedia/GNSS_Book/ESA_GNSS-Book_TM-23_Vol_II.pdf) and gLAB data | model values term by term | ESA copyright, open access |
 | [OPUS](https://geodesy.noaa.gov/OPUS/about.jsp), OPUS-Projects | independent processor. **Uploading data sends it to an outside service: the owner decides** | free |
 
-**Proposed test ladder and tolerances** (ours, from the numbers above):
+**Proposed test ladder and tolerances. This is a proposal, not a published standard**; the numbers are ours, chosen from the tables above:
 
 | # | Test | Tolerance |
 |---|---|---|
@@ -1870,6 +1881,14 @@ with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 
 | 8 | Covariance: errors of test 6 divided by scaled sigmas | RMS between 0.8 and 1.2 |
 | 9 | Sessions cut to 5, 10, 20, 30 min | share of wrong fixes that pass the tests under 0.1 % |
 | 10 | Loops of different sessions | closure within 3 sigma of the propagated covariance |
+
+**Second witness: what a later unit would do with RTKLIB-EX.** Nothing was downloaded for this plan.
+- *Program:* `rnx2rtkp` (command line) of [RTKLIB-EX](https://github.com/rtklibexplorer/RTKLIB/releases), version 2.5.1 of 22 June 2026. The source files carry the BSD 2-clause text; GitHub shows the licence as "other": read it first.
+- *Input:* the two RINEX files, navigation file or SP3 and CLK, ANTEX file.
+- *Options* (names from its `options.c`): `pos1-posmode` = static; `pos1-frequency` = L1, then L1+L2; `pos1-soltype` = combined; `pos1-elmask` = ours; `pos1-ionoopt` = off, then dual-freq (ionosphere-free) and est-stec; `pos1-tropopt` = saas, then est-ztd; `pos1-sateph` = precise; `pos1-tidecorr` = off, then on; `pos2-armode` = continuous, then fix-and-hold off; `pos2-gloarmode` = off; `pos2-arthres` = 3; `stats-errphase`, `stats-errphaseel` and `stats-eratio1` set to our weights; `ant2-pos1..3` = the held base; `ant1-anttype`, `ant2-anttype` and heights as in the field notes; `out-outstat` = residual.
+- *Compare:* X, Y, Z of the last epoch; the six covariance numbers; the ratio; the integers (from the state file, after change to our reference satellite); residual series per satellite; troposphere estimates.
+- *Order:* I.14 Part 2 written as RINEX (exact answer known); then the UPC lines; then two CORS lines of 5 and 50 km.
+- *Expected differences:* RTKLIB is a filter with its own troposphere and weight model. With equal settings expect 1 to 2 mm; more needs an explanation.
 
 Test 9 matters most: a wrong fix that looks good is the worst fault a baseline processor can have.
 
