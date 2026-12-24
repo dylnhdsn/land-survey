@@ -129,7 +129,9 @@ impl RobustSolution {
 /// block gets one factor from its group test, u = sqrt(T/q). Observed parameters keep their weights.
 ///
 /// Good for less than half of the redundancy in blunders. It cannot see a blunder in an observation
-/// that the others hardly check. The Danish function and IGG III can end at a wrong local solution.
+/// that the others hardly check. The Danish function and IGG III can end at a wrong local
+/// solution: a blunder of some tens of sigma spreads over its neighbours in the first run, and they lose
+/// their weight too. Remove such blunders first ([`crate::snooping`]).
 ///
 /// # Errors
 /// [`Error::OutOfRange`] for the options, [`Error::NotConverged`], and those of

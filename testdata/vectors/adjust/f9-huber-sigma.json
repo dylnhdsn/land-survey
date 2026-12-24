@@ -59,7 +59,8 @@
       "huber",
       1.5
     ],
-    "scale": "observation"
+    "scale": "observation",
+    "limit": 1e-06
   },
   "expected": {
     "x_mm_1": -4.38,

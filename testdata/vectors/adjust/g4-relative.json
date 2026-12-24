@@ -49,8 +49,8 @@
       "why": "half a unit of the last printed digit"
     },
     "d22_mm2": {
-      "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "absolute": 2e-06,
+      "why": "the sum of four inputs that are rounded to 1e-6"
     },
     "major_mm": {
       "absolute": 5e-05,

@@ -16,7 +16,7 @@ use landsurvey_adjust::{
     Coordinate, Equations, FreeNetwork, LevelNet, Matrix, Motions, ObservationCovariance, Options, PlaneNet,
     Reference, Result as Computed, Solution, Unknown, solve_free_network,
 };
-use landsurvey_core::{Angle, Azimuth};
+use landsurvey_core::{Angle, AngleUnit, Azimuth};
 use serde_json::{Value, json};
 
 use crate::Outcome;
@@ -29,12 +29,16 @@ const POWER: f64 = 0.80;
 const ANGLE_UNITS: [(&str, fn(f64) -> Angle); 3] =
     [("degree", Angle::from_degrees), ("gon", Angle::from_gons), ("radian", Angle::from_radians)];
 
+fn arc_second(value: f64) -> Angle {
+    Angle::new(value, AngleUnit::ArcSecond)
+}
+
 fn milligon(value: f64) -> Angle {
     Angle::from_gons(value / 1000.0)
 }
 
 const SIGMA_UNITS: [(&str, fn(f64) -> Angle); 3] =
-    [("arc-second", Angle::from_arc_seconds), ("milligon", milligon), ("radian", Angle::from_radians)];
+    [("arc-second", arc_second), ("milligon", milligon), ("radian", Angle::from_radians)];
 
 #[derive(Clone, Copy, PartialEq)]
 enum Distribution {
@@ -203,7 +207,8 @@ fn report(adjusted: &Adjusted, observations: &[Value], points: &[Value]) -> Outc
             "bias_to_noise": quality.external,
         }));
     }
-    let mut warnings = vec!["Sigmas and ellipses are a priori: not scaled with the variance factor.".to_owned()];
+    let mut warnings =
+        vec!["Sigmas and ellipses are a priori: not scaled with the variance factor.".to_owned()];
     let global = if redundancy > 0 {
         let test = global_test(solution.omega(), redundancy, 0.05, true)?;
         if !test.accepted {

@@ -59,13 +59,14 @@
       "huber",
       1.5
     ],
-    "scale": "residual"
+    "scale": "residual",
+    "limit": 1e-06
   },
   "expected": {
     "x_mm_1": -2.275,
     "x_mm_2": 0.66,
     "x_mm_3": 3.278,
-    "f_4": 0.256
+    "f_4": 0.255
   },
   "tolerance": {
     "x_mm_1": {
@@ -84,5 +85,6 @@
       "absolute": 0.0005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 0.256 for f_4; the limit is 0.255479, also in a separate calculation."
 }

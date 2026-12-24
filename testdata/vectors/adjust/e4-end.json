@@ -62,24 +62,24 @@
         "R",
         "Q",
         "U",
-        266.6666666666667,
-        9.25925925925926
+        266.6666667,
+        9.2593
       ],
       [
         "angle",
         "S",
         "U",
         "T",
-        266.6851851851852,
-        9.25925925925926
+        266.6851852,
+        9.2593
       ],
       [
         "angle",
         "U",
         "R",
         "S",
-        166.66666666666666,
-        9.25925925925926
+        166.6666667,
+        9.2593
       ]
     ],
     "angle_unit": "gon",
@@ -92,19 +92,19 @@
     "first_omega_2": 2.996735,
     "first_r_2": 1.652264,
     "first_factor_2": 1.813714,
-    "second_factor_1": 5.427715,
-    "second_factor_2": 1.394416,
-    "third_factor_1": 5.596901,
-    "third_factor_2": 1.316103,
-    "factor_1": 5.661759,
-    "factor_2": 1.294703,
+    "second_factor_1": 5.427689,
+    "second_factor_2": 1.39443,
+    "third_factor_1": 5.596871,
+    "third_factor_2": 1.316118,
+    "factor_1": 5.66173,
+    "factor_2": 1.294718,
     "h11": 1.118326,
     "h12": 0.22941,
     "h22": 1.422855,
     "helmert_first_1": 5.958586,
     "helmert_first_2": 1.145428,
-    "helmert_factor_1": 5.661759,
-    "helmert_factor_2": 1.294703
+    "helmert_factor_1": 5.66173,
+    "helmert_factor_2": 1.294718
   },
   "tolerance": {
     "first_omega_1": {
@@ -183,5 +183,6 @@
       "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document computed with the angles and their sigma as rounded in gon: 9.2593 mgon for 30 seconds. It prints 5.427715, 1.394416; 5.596901, 1.316103; 5.661759, 1.294703 for the later steps: they follow when the design matrix stays that of the first adjusted point. The values here follow when every step is iterated to its own point; both were computed separately."
 }

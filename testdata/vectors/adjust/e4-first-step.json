@@ -95,8 +95,8 @@
   },
   "tolerance": {
     "first_omega_1": {
-      "absolute": 0.0006,
-      "why": "the source gives 6.926, the document reproduces 6.926414 with the observations as printed"
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
     },
     "first_omega_2": {
       "absolute": 0.0005,

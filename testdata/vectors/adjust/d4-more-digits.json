@@ -62,24 +62,24 @@
         "R",
         "Q",
         "U",
-        266.6666666666667,
-        9.25925925925926
+        266.6666667,
+        9.2593
       ],
       [
         "angle",
         "S",
         "U",
         "T",
-        266.6851851851852,
-        9.25925925925926
+        266.6851852,
+        9.2593
       ],
       [
         "angle",
         "U",
         "R",
         "S",
-        166.66666666666666,
-        9.25925925925926
+        166.6666667,
+        9.2593
       ]
     ],
     "angle_unit": "gon",
@@ -143,5 +143,6 @@
       "absolute": 5e-05,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document computed with the angles and their sigma as rounded in gon: 9.2593 mgon for 30 seconds."
 }

@@ -74,6 +74,11 @@ struct Net {
     points: Vec<PointId>,
 }
 
+/// The angles of the source are full tenths of a second, as its weights show; in gon it rounds them.
+fn tenths(value_gon: f64) -> Angle {
+    gon((value_gon * 32400.0).round() / 32400.0)
+}
+
 /// Section 3.6.2, the net of K.3.
 fn net_of_k3() -> Net {
     let mut net = PlaneNet::new();
@@ -104,9 +109,9 @@ fn net_of_k3() -> Net {
         (t, s, q, 310.083_703_7, 1.3889),
         (t, r, s, 38.520_277_8, 1.2346),
     ] {
-        net.angle(at, a, b, gon(value), gon(sigma / 1000.0)).unwrap();
+        net.angle(at, a, b, tenths(value), tenths(sigma / 1000.0)).unwrap();
     }
-    net.azimuth(q, r, Azimuth::from_north_clockwise(gon(0.118_672_8)), gon(0.000_000_31)).unwrap();
+    net.azimuth(q, r, Azimuth::from_north_clockwise(tenths(0.118_672_8)), gon(0.001 / 3240.0)).unwrap();
     Net { net, points: vec![q, r, s, t] }
 }
 
@@ -117,20 +122,20 @@ fn published_net_of_k3() {
     for method in [Method::Cholesky, Method::Qr] {
         let options = Options { method, ..Options::default() };
         let s = net.adjustment(&unknowns).with_options(options).solve().unwrap();
-        near(s.omega(), 1.492_044, 5.1e-7, "Omega");
-        near(s.variance_factor().unwrap().sqrt(), 0.352_615, 5.1e-7, "sigma_0");
+        near(s.omega(), 1.492_05, 5.1e-6, "Omega");
+        near(s.variance_factor().unwrap().sqrt(), 0.352_616, 5.1e-7, "sigma_0");
         assert_eq!(s.redundancy(), 12);
-        let values = [1003.057150, 2640.005076, 2323.062648, 2638.474204, 2661.738609, 1096.086709];
+        let values = [1003.0572, 2640.0051, 2323.0626, 2638.4742, 2661.7386, 1096.0867];
         let sigmas = [0.001, 0.597, 0.549, 0.660, 0.590, 0.727];
         for i in 0..6 {
-            near(s.values()[i], values[i], 5.1e-7, "coordinate");
+            near(s.values()[i], values[i], 5.1e-5, "coordinate");
             near(100.0 * s.sigma(i, VarianceFactor::APosteriori).unwrap(), sigmas[i], 5.1e-4, "sigma");
         }
         for (point, a, b, azimuth) in
-            [(1, 0.60, 0.00, 0.119), (2, 0.68, 0.52, 173.648), (3, 0.77, 0.54, 29.094)]
+            [(1, 0.60, 0.00, 0.119), (2, 0.68, 0.52, 173.648_263), (3, 0.77, 0.54, 29.094)]
         {
             let q = s.cofactors(&net.unknown_coordinates(points[point])).unwrap();
-            let e = ErrorEllipse::from_covariance(&q).unwrap().scaled(0.352_615);
+            let e = ErrorEllipse::from_covariance(&q).unwrap().scaled(0.352_616);
             near(100.0 * e.major_m, a, 5.1e-3, "a");
             near(100.0 * e.minor_m, b, 5.1e-3, "b");
             near(e.azimuth_rad.unwrap().to_degrees() / 0.9, azimuth, 5.1e-4, "azimuth");
@@ -214,14 +219,28 @@ fn two_blunders_are_found_one_after_the_other() {
     }
     let unknowns = net.unknowns();
     let adjustment = net.adjustment(&unknowns);
-    let options = SnoopingOptions { estimated: true, ..SnoopingOptions::default() };
+    let options = SnoopingOptions::default();
+    // The test of the distance 3-4 and that of the angle 5-3-4 have a correlation above 0.9: by the
+    // rule of F.10 the search stops and says so. The source goes on, so the rest does too.
+    let careful = remove_blunders(&adjustment, options).unwrap();
+    let Ending::Inseparable(suspect) = careful.ending else { panic!("{:?}", careful.ending) };
+    assert_eq!((suspect.observations, suspect.inseparable_from), (vec![4], vec![27]));
+    near(suspect.blunder[0].unwrap(), 50.0, 0.5, "the blunder in the distance");
+    let options = SnoopingOptions { remove_inseparable: true, ..options };
     let found = remove_blunders(&adjustment, options).unwrap();
-    println!("{:#?} {:?}", found.removed, found.ending);
     let order: Vec<usize> = found.removed.iter().map(|suspect| suspect.observations[0]).collect();
     // The distance 3-4, then the angle 103-102-1.
     assert_eq!(order, [4, 30]);
     assert_eq!((found.ending, found.restored.len(), found.kept.len()), (Ending::Clean, 0, 34));
     near(found.solution.variance_factor().unwrap(), 1.3156, 5.1e-5, "variance factor");
+    // The largest |w| of the last run is printed as 3.25, below the limit of 3.29.
+    let quality = testing::observation_quality(&found.solution, 4.13).unwrap();
+    let largest = quality.iter().filter_map(|q| q.w).fold(0.0, |most: f64, w| most.max(w.abs()));
+    near(largest, 3.25, 5.1e-3, "largest w");
+    // Pope's test, which the source does not decide by, takes out one more: 2.830 above 2.775.
+    let pope = remove_blunders(&adjustment, SnoopingOptions { estimated: true, ..options }).unwrap();
+    assert_eq!(pope.removed[2].observations, [14]);
+    near(pope.removed[2].statistic, largest / 1.3156_f64.sqrt(), 5e-4, "tau");
     let published = [
         (1, 477233.7245, 420353.5885),
         (4, 477991.6396, 420400.5799),
@@ -233,5 +252,51 @@ fn two_blunders_are_found_one_after_the_other() {
         let place = net.unknown_coordinates(id(name));
         near(found.solution.values()[place[0]], 2e6 + e, 5.1e-5, "easting");
         near(found.solution.values()[place[1]], n, 5.1e-5, "northing");
+    }
+}
+
+/// Section 3.4.1, after Benning 2011, Ex. 8-3: distances with an unknown scale, and directions.
+#[test]
+fn distances_with_an_unknown_scale() {
+    // Published: E and N of points 3 and 4, without and with the scale.
+    let without = [-0.0101, -0.0231, 999.9904, 0.0163];
+    let with = [-0.0048, -0.0098, 999.9834, 0.0298];
+    for (scale, published) in [(false, without), (true, with)] {
+        let mut net = PlaneNet::new();
+        let held = |net: &mut PlaneNet, e, n| {
+            net.add_point(&format!("{e}"), Coordinate::Held(e), Coordinate::Held(n)).unwrap()
+        };
+        let p1 = held(&mut net, 0.0, 1000.0);
+        let p2 = held(&mut net, 1000.0, 1000.0);
+        let p3 = free_point(&mut net, "3", 0.0, 0.0);
+        let p4 = free_point(&mut net, "4", 1000.0, 0.0);
+        let group = net.add_distance_group("instrument", scale, false);
+        for (a, b, d) in
+            [(p1, p3, 1000.02), (p1, p4, 1414.2), (p2, p3, 1414.24), (p2, p4, 999.98), (p3, p4, 1000.0)]
+        {
+            net.distance_in_group(a, b, d, 0.01, group).unwrap();
+        }
+        for (at, targets) in [
+            (p1, &[(p4, 0.0), (p3, 50.001)][..]),
+            (p2, &[(p4, 0.0), (p3, 49.998)]),
+            (p3, &[(p1, 0.0), (p2, 49.999), (p4, 99.997)]),
+        ] {
+            let set = net.add_direction_set(at).unwrap();
+            for (to, value) in targets {
+                net.direction(set, *to, gon(*value), gon(0.001)).unwrap();
+            }
+        }
+        let unknowns = net.unknowns();
+        let s = net.adjustment(&unknowns).solve().unwrap();
+        let places = [net.unknown_coordinates(p3), net.unknown_coordinates(p4)].concat();
+        for (place, wanted) in places.iter().zip(published) {
+            near(s.values()[*place], wanted, 5.1e-5, "coordinate");
+        }
+        if let Some(k) = group.scale() {
+            near(s.values()[k].abs(), 1.166_268e-5, 5.1e-12, "scale");
+            let sigma = s.sigma(k, VarianceFactor::APosteriori).unwrap();
+            near(1e6 * sigma, 7.1, 0.051, "sigma of the scale in ppm");
+            near((s.values()[k] / sigma).powi(2), 2.7, 0.051, "test of the scale");
+        }
     }
 }

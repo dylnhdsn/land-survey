@@ -84,64 +84,64 @@
         "Q",
         "R",
         "S",
-        43.1267593,
-        1.2346
+        43.126759259259266,
+        1.2345679012345678
       ],
       [
         "angle",
         "Q",
         "S",
         "T",
-        53.0779012,
-        1.2346
+        53.077901234567896,
+        1.2345679012345678
       ],
       [
         "angle",
         "Q",
         "T",
         "R",
-        303.795216,
-        1.358
+        303.7952160493827,
+        1.3580246913580247
       ],
       [
         "angle",
         "R",
         "Q",
         "S",
-        299.9547531,
-        1.4506
+        299.95475308641977,
+        1.4506172839506173
       ],
       [
         "angle",
         "R",
         "S",
         "T",
-        47.6453704,
-        1.3272
+        47.64537037037037,
+        1.3271604938271604
       ],
       [
         "angle",
         "R",
         "S",
         "Q",
-        100.0452778,
-        1.3889
+        100.04527777777778,
+        1.3888888888888888
       ],
       [
         "angle",
         "S",
         "R",
         "T",
-        286.165679,
-        1.4506
+        286.1656790123457,
+        1.4506172839506173
       ],
       [
         "angle",
         "S",
         "Q",
         "R",
-        56.8287037,
-        1.3272
+        56.8287037037037,
+        1.3271604938271604
       ],
       [
         "angle",
@@ -149,30 +149,30 @@
         "T",
         "Q",
         57.005,
-        1.2346
+        1.2345679012345678
       ],
       [
         "angle",
         "T",
         "S",
         "Q",
-        310.0837037,
-        1.3889
+        310.0837037037037,
+        1.3888888888888888
       ],
       [
         "angle",
         "T",
         "R",
         "S",
-        38.5202778,
-        1.2346
+        38.52027777777778,
+        1.2345679012345678
       ],
       [
         "azimuth",
         "Q",
         "R",
-        0.1186728,
-        0.00031
+        0.11867283950617284,
+        0.00030864197530864197
       ]
     ],
     "angle_unit": "gon",
@@ -196,7 +196,7 @@
     "azimuth_gon_R": 0.119,
     "major_cm_S": 0.68,
     "minor_cm_S": 0.52,
-    "azimuth_gon_S": 173.648,
+    "azimuth_gon_S": 173.648263,
     "major_cm_T": 0.77,
     "minor_cm_T": 0.54,
     "azimuth_gon_T": 29.094,
@@ -279,7 +279,7 @@
       "why": "half a unit of the last printed digit"
     },
     "azimuth_gon_S": {
-      "absolute": 0.0005,
+      "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     },
     "major_cm_T": {
@@ -298,12 +298,12 @@
       "why": "must agree exactly"
     },
     "omega": {
-      "absolute": 1e-05,
-      "why": "the source gives 1.49205, the document reproduces 1.492044 with the observations as printed"
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
     },
     "sigma_0": {
-      "absolute": 1.5e-06,
-      "why": "follows from Omega"
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
     },
     "group_omega_distance": {
       "absolute": 0.0005,
@@ -325,5 +325,6 @@
       "absolute": 0.005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "Angles and sigmas in full tenths of a second, as the weights printed by the source show (2.65907e9 for 4.0 seconds). With the rounded values of the document Omega is 1.492044 and the azimuth at S 173.6475."
 }

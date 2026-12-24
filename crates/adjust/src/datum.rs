@@ -549,6 +549,20 @@ mod tests {
         }
     }
 
+    /// The constraint of B.4 raises Omega by 0.087962; the net without it has 1.272123 and r = 3.
+    #[test]
+    fn constraint_of_b4() {
+        let known = test_conditions(0.087_962, 1, Reference::Known, 0.05).unwrap();
+        assert!(known.accepted && (known.limit - 3.8415).abs() < 5e-5);
+        let reference = Reference::Estimated { factor: 1.272_123 / 3.0, redundancy: 3 };
+        let estimated = test_conditions(0.087_962, 1, reference, 0.05).unwrap();
+        // With one condition F is the square of t, 3.1824 for r = 3 (G.2).
+        assert!((estimated.limit.sqrt() - 3.1824).abs() < 5e-5);
+        assert!((estimated.statistic - 0.087_962 * 3.0 / 1.272_123).abs() < 1e-12);
+        assert!(!test_conditions(4.0, 1, Reference::Known, 0.05).unwrap().accepted);
+        assert_eq!(test_conditions(1.0, 0, Reference::Known, 0.05).unwrap_err().name(), "out-of-range");
+    }
+
     #[test]
     fn covariances_turn_and_come_back() {
         let local = datasheet_covariance(0.0025, 0.0020, 0.0056, -0.056_873_89).unwrap();

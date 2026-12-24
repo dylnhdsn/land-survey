@@ -61,7 +61,7 @@
     "removed_1": 4,
     "statistic": 3.391,
     "limit": 3.2905,
-    "rho_1": 0.556,
+    "rho_1": 0.555,
     "rho_2": 0.112,
     "rho_3": -0.624,
     "rho_4": 1.0,
@@ -150,5 +150,6 @@
     "ending": {
       "why": "must agree exactly"
     }
-  }
+  },
+  "notes": "The document prints 0.556 for rho_1; it is 0.555488, also in a separate calculation."
 }

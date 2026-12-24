@@ -10,7 +10,7 @@ use landsurvey_adjust::variance_components::*;
 use landsurvey_adjust::weighting::*;
 use landsurvey_adjust::*;
 use landsurvey_core::SiUnit::{Metre, One};
-use landsurvey_core::{Angle, Azimuth, Component, Covariance};
+use landsurvey_core::{Angle, AngleUnit, Azimuth, Component, Covariance};
 use landsurvey_testkit::Vector;
 use serde_json::Value as Json;
 
@@ -23,7 +23,11 @@ fn yes(value: bool) -> &'static str {
 }
 
 fn seconds(angle_rad: f64) -> f64 {
-    Angle::from_radians(angle_rad).arc_seconds()
+    Angle::from_radians(angle_rad).in_unit(AngleUnit::ArcSecond)
+}
+
+fn arc_seconds(value: f64) -> Angle {
+    Angle::new(value, AngleUnit::ArcSecond)
 }
 
 fn square(size: usize, values: &[f64]) -> Matrix {
@@ -129,10 +133,7 @@ fn robust(vector: &Vector) -> Result<Found> {
     if vector.inputs["scale"] == "observation" {
         options.scale = ResidualScale::OfObservation;
     }
-    // The table of the document is that of the limit, except where it names the steps.
-    if !vector.expected.contains_key("steps") {
-        options.limit = 1e-8;
-    }
+    options.limit = vector.inputs["limit"].as_f64().unwrap();
     let adjustment = net.adjustment(&unknowns);
     let s = adjust_robust(&adjustment, options)?;
     let first = adjustment.solve()?;
@@ -205,12 +206,13 @@ impl Plane {
             plane.points.push((name.to_owned(), id));
         }
         let angle = |v: f64| if gon { Angle::from_gons(v) } else { Angle::from_degrees(v) };
-        let small = |v: f64| if gon { Angle::from_gons(v / 1e3) } else { Angle::from_arc_seconds(v) };
+        let small = |v: f64| if gon { Angle::from_gons(v / 1e3) } else { arc_seconds(v) };
         for o in vector.inputs["observations"].as_array().unwrap() {
             let p = |i: usize| plane.point(o[i].as_str().unwrap());
             let v = |i: usize| o[i].as_f64().unwrap();
             let (a, b) = (p(1), p(2));
-            plane.kinds.push(match o[0].as_str().unwrap() {
+            let mut second = false;
+            let kind = match o[0].as_str().unwrap() {
                 "distance" => {
                     plane.net.distance(a, b, v(3), v(4) / 1e3).unwrap();
                     "distance"
@@ -230,10 +232,14 @@ impl Plane {
                         o[5].as_array().unwrap().iter().map(|s| s.as_f64().unwrap() / 1e6).collect();
                     let sigma = Covariance::from_one_sigma(&Component::GRID, &sigma).unwrap();
                     plane.net.coordinate_differences(a, b, v(3), v(4), &sigma).unwrap();
-                    plane.kinds.push("difference");
+                    second = true;
                     "difference"
                 }
-            });
+            };
+            plane.kinds.push(kind);
+            if second {
+                plane.kinds.push(kind);
+            }
         }
         plane
     }
@@ -385,8 +391,7 @@ fn directions(vector: &Vector) -> Answer {
         let (te, tn) = pair(target);
         first.get_or_insert((te - e).atan2(tn - n));
         let to = net.add_point(&i.to_string(), Coordinate::Held(te), Coordinate::Held(tn)).map_err(text)?;
-        net.direction(set, to, Angle::from_degrees(read[i]), Angle::from_arc_seconds(sigmas[i]))
-            .map_err(text)?;
+        net.direction(set, to, Angle::from_degrees(read[i]), arc_seconds(sigmas[i])).map_err(text)?;
     }
     let place = net.orientation(set).unwrap();
     let mut x: Vec<f64> = net.unknowns().iter().map(|u| u.approximate).collect();
@@ -632,7 +637,7 @@ pub fn compute(vector: &Vector) -> Answer {
             let instrument = instrument_centring_effect(sights, instrument_m).map_err(text)?;
             let targets = target_centring_effect(sights, target_m, target_m).map_err(text)?;
             // The reading error is that of the angle; `angle_sigma` takes that of a direction.
-            let iso = Angle::from_arc_seconds(number("reading_arc_seconds")?).radians() / 2_f64.sqrt();
+            let iso = arc_seconds(number("reading_arc_seconds")?).radians() / 2_f64.sqrt();
             let total = angle_sigma(sights, iso, 1, Centring { instrument_m, target_m }).map_err(text)?;
             Ok(none
                 .number("instrument_arc_seconds", seconds(instrument))

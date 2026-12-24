@@ -190,12 +190,13 @@
       "why": "must agree exactly"
     },
     "omega": {
-      "absolute": 1.5e-05,
-      "why": "the source gives 9.92316, the document reproduces 9.923148 with the observations as printed"
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
     },
     "sigma_0": {
       "absolute": 5e-06,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "With the exact angles (30 seconds, not 9.2593 mgon) all digits of the source come out."
 }

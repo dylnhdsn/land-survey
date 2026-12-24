@@ -205,7 +205,7 @@
     "statistic": 1.6645,
     "limit": 3.0088,
     "accepted": "yes",
-    "form": 2.332225
+    "form": 2.332226
   },
   "tolerance": {
     "free_omega": {
@@ -249,5 +249,6 @@
       "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 2.332225 for the form; it must equal the increase of Omega, and it does: 2.33222602."
 }
