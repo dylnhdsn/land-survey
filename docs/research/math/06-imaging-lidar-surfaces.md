@@ -32,7 +32,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.11 | Control and check points as observations | done | 1 | – |
 | B.12 | GNSS-assisted and direct georeferencing | done | 1 | – |
 | B.13 | Covariance of tie points | done | 1 | – |
-| B.14 | Number and place of control points | partial: study thresholds not readable | 2 | 1 |
+| B.14 | Number and place of control points | partial: no confirmed number per area | 2 | 1 |
 | B.15 | Accuracy assessment with check points | done | 2 | 1 |
 | C.1 | Semi-global matching, in outline | done | 1 | – |
 | C.2 | Epipolar rectification, disparity to depth | done | 1 | – |
@@ -61,11 +61,11 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.9 | Surface accuracy, Koppe and modern forms | done | 1 | – |
 | F.1 | Edges and lines, segment detector | done (outline) | 1 | – |
 | F.2 | RANSAC | done | 2 | 1 |
-| F.3 | Building footprints | partial: practice and pointers | 1 | – |
-| F.4 | Kerb lines | partial: practice and pointers | 1 | – |
+| F.3 | Building footprints | done; accuracy from 3 studies, steps from practice | 1 | – |
+| F.4 | Kerb lines | done; accuracy from 2 studies, heights not tested | 1 | – |
 
 
-Total: 57 entries, 54 done, 3 partial; 69 worked examples, 10 of them published, the others derived with a second route. What rests on weak evidence is in "Not confirmed" at the end.
+Total: 57 entries, 56 done, 1 partial; 69 worked examples, 10 of them published, the others derived with a second route. What rests on weak evidence is in "Not confirmed" at the end.
 
 ## 0. How to read this document
 
@@ -156,13 +156,18 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [RAN] | M. Fischler, R. Bolles, *Random sample consensus*, Comm. ACM 24(6), 1981. [Institute copy](https://www.sri.com/wp-content/uploads/2021/12/ransac-publication.pdf) | copy of SRI, copyright kept |
 | [ZOR] | S. Zorzi and others, *Machine-learned regularization and polygonization of building segmentation masks*, arXiv 2007.12587. [Abstract](https://arxiv.org/abs/2007.12587) | only the abstract read |
 | [P3D] | R. Sulzer and others, *The P³ dataset: pixels, points and polygons for multimodal building vectorization*, ISPRS Annals XI-2-2026, 349. [Abstract](https://isprs-annals.copernicus.org/articles/XI-2-2026/349/2026/) | open access; only the abstract read |
-| [IBR] | S. Ibrahim, D. Lichti, *Curb-based street floor extraction from mobile terrestrial lidar point cloud*, ISPRS Archives XXXIX-B5, 2012, 193. [Abstract](https://isprs-archives.copernicus.org/articles/XXXIX-B5/193/2012/) | open access; only the abstract read |
+| [IBR] | S. Ibrahim, D. Lichti, *Curb-based street floor extraction from mobile terrestrial lidar point cloud*, ISPRS Archives XXXIX-B5, 2012, 193–198. [Abstract](https://isprs-archives.copernicus.org/articles/XXXIX-B5/193/2012/), [PDF](https://isprs-archives.copernicus.org/articles/XXXIX-B5/193/2012/isprsarchives-XXXIX-B5-193-2012.pdf) | publisher's copy, free to read |
 | [HH8] | H. Hirschmüller, *Stereo processing by semi-global matching and mutual information*, accepted 2007 for IEEE PAMI (30(2), 2008, 328–341). [Author's institute](https://elib.dlr.de/55367/1/Stereo_Processing-Hirschm%C3%BCller.pdf) | accepted version, copyright IEEE |
 | [JR] | M. James, S. Robson, *Mitigating systematic error in topographic models derived from UAV and ground-based image networks*, Earth Surface Processes and Landforms 39, 2014, 1413–1420. [UCL repository](https://discovery.ucl.ac.uk/id/eprint/1443475/1/esp3609.pdf) | open access, copyright the authors |
 | [SKA] | J. Skaloud, P. Schaer, *Towards automated lidar boresight self-calibration*, ISPRS Mobile Mapping Technology, Padua 2007. [PDF](https://www.isprs.org/proceedings/XXXVI/5-C55/papers/skaloud_jan.pdf) | ISPRS archives, free to read |
 | [BMK] | P. Besl, N. McKay, *A method for registration of 3-D shapes*, IEEE PAMI 14(2), 1992, 239–256. [Course copy at Stanford](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_icp.pdf), not from the issuer | copyright IEEE; no free copy from authors or publisher found |
 | [GRI] | G. Grisetti and others, *A tutorial on graph-based SLAM*, IEEE Intelligent Transportation Systems Magazine 2(4), 2010. [Authors' institute](https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/grisetti10titsmag.pdf) | author copy, copyright IEEE |
 | [SHB] | J.R. Shewchuk, B. Brown, *Fast segment insertion and incremental construction of constrained Delaunay triangulations*. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/inccdtj.pdf) | author copy, copyright kept |
+| [RSB] | F. Rottensteiner and others, *The ISPRS benchmark on urban object classification and 3D building reconstruction*, ISPRS Annals I-3, 2012, 293–298. [PDF](https://isprs-annals.copernicus.org/articles/I-3/293/2012/isprsannals-I-3-293-2012.pdf) | publisher's copy, free to read |
+| [KER] | T. Kersten and others, *UAV/UAS photogrammetry for use in cadastral surveying*, ISPRS Archives XLVIII-M-6-2025, 169. [PDF](https://isprs-archives.copernicus.org/articles/XLVIII-M-6-2025/169/2025/isprs-archives-XLVIII-M-6-2025-169-2025.pdf) | CC BY 4.0 |
+| [MIR] | S. Mirzapour and others, *High-accuracy UAV photogrammetry and GIS integration for 3D cadastral data generation*, Scientific Reports 16, 2026, 36183. [Page](https://www.nature.com/articles/s41598-026-66279-6) | open access, Creative Commons licence, terms on the page |
+| [VZ] | G. Vosselman, L. Zhou, *Detection of curbstones in airborne laser scanning data*, ISPRS Archives XXXVIII-3/W8, 2009. [PDF](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/p42.pdf) | publisher's copy, free to read |
+| [VIL] | J. Villanueva, A. Blanco, *Optimization of ground control point configuration for UAV survey using structure from motion*, ISPRS Archives XLII-4/W12, 2019, 167–174. [Abstract](https://isprs-archives.copernicus.org/articles/XLII-4-W12/167/2019/) | CC BY 4.0; only the abstract read |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -1033,7 +1038,7 @@ Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
 
 **Constants.** Factor $\frac12$ in Edition 2 (2024).
 
-**Accuracy and limits.** [SAN]: 1200 ha, more than 100 points, more than 2500 images, 3465 combinations: accuracy improves with the number of points and with even distribution, control residuals overstate it, and the GSD limits what can be reached. Its numerical thresholds were not readable (abstract only). Rule 4 is a derivation from the table in B.10.
+**Accuracy and limits.** [SAN]: 1200 ha, more than 100 points, more than 2500 images, 3465 combinations: accuracy improves with the number of points and with even distribution, control residuals overstate it, and the GSD limits what can be reached. Its numerical thresholds were not readable (abstract only). [VIL] (abstract), a quarry: even distribution is best; points only at the edge about double the error (2.53 and 3.11 m against 1.58 m), points only in the centre make it four times as large (6.23 m); with even distribution the RMSE falls from 4.11 m with 4 points to 0.86 m with 10. These errors are far above any survey accuracy, so take from it the order of the patterns, not the numbers. [KER] p. 172: with RTK positions but no control the heights at the check points are off; at least one control point is needed. Rule 4 is a derivation from the table in B.10.
 
 **Numerical care.** None.
 
@@ -1041,7 +1046,7 @@ Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
 **Example (derived).** Table in B.10: a fifth point in the centre lowers $\sigma_Z$ from 69 to 29 mm.
 **Second route.** The errors of the simulated heights fall from 158 to 25 mm.
 
-**Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN].
+**Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN] and [VIL] (abstracts); [KER].
 
 ## B.15 Accuracy assessment with check points
 
@@ -1842,14 +1847,28 @@ Precision of a side from $n$ edge points at spacing $L$: the last hit lies on av
 
 **Constants.** None that are not tuned.
 
-**Accuracy and limits.** The outline is the **roof edge**, not the wall: eaves of 0.3 to 1 m. It is no substitute for a survey of the wall. Research: outlines directly from networks, trained on images or clouds ([ZOR] polygons from image masks; [P3D] clouds and images together). Their results depend on the training area; use as a proposal that a person checks.
+**Accuracy and limits.** The outline is the **roof edge**, not the wall: eaves of 0.3 to 1 m. It is no substitute for a survey of the wall.
+
+| Study | Method | Reference | Position error |
+|---|---|---|---|
+| [RSB] table 1, p. 296 | automatic outline, airborne lidar 4 to 7 points/m² and images, Vaihingen, 3 areas | roof outlines by manual stereo plotting, corners good to 10 cm (p. 294) | RMS 0.52 to 1.18 m |
+| same | same, Toronto, 6 points/m² | same kind | RMS 1.42 and 1.55 m |
+| [RSB] p. 297 | roof planes, area 1: with manual measurement, and automatic | same | RMS 0.66 m, and 0.75 to 0.94 m |
+| [KER] p. 172 | corners picked **by hand** in a drone cloud, GSD 11 to 14 mm, nadir and oblique, 40 to 50 m high | 32 points by total station | mean 1.4 cm; 87.5 % within 5 cm |
+| [MIR] results | drone, GSD 1.3 cm, 15 check points | GNSS RTK | $\mathrm{RMSE}_H$ 1.94 cm, $\mathrm{RMSE}_V$ 1.52 cm; lengths between building corners against a total station 1.7 cm |
+
+The RMS of [RSB] is taken from outline points to the nearest reference line and leaves out distances over 3 m, so it flatters. Its authors put it at 1 to 2 times the point spacing (p. 296).
+
+**Good enough for a plat?** *Automatic outline: no.* An error of 0.5 to 1.5 m decides no setback and no encroachment. It serves as a first sketch and to find buildings that the crew missed. *Corners measured by a person in a dense drone cloud with oblique images: near it, with check points.* The 1.94 cm of [MIR] is about 3.4 cm at 95 % (factor 1.7308, B.15); the 2 cm + 50 ppm of ALTA/NSPS is a 95 % value for boundary corners, not for buildings, and would not be met. One corner in eight of [KER] missed 5 cm. So: usable to show where a building lies; where a setback, an encroachment or a dimension depends on it, measure the wall on the ground. ALTA/NSPS table A item 7 asks for the building **at ground level** (`docs/research/01-land-surveying.md`), which a roof outline is not. Mark each side in the drawing as measured or as taken from a cloud. The verdict is this document's own reading of the numbers, not a statement of the studies.
+
+Research: outlines directly from networks, trained on images or clouds ([ZOR] polygons from image masks; [P3D] clouds and images together). Their results depend on the training area; use as a proposal that a person checks.
 
 **Numerical care.** Force right angles only where the residuals allow it (test F.1 of `03-adjustment.md`).
 
 **Example (derived).** Points (0,0), (10.02,3.61), (6.79,12.93), (−3.20,9.40): smallest rectangle by its side (−3.20,9.40)–(6.79,12.93): direction 19.461° from the X axis, 10.710 × 9.929 m, 106.34 m². Spacing $L=0.2$ m, $n=50$: shift 0.10 m, scatter 8 mm.
 **Second route.** $\operatorname{atan2}(3.53,9.99)=19.461°$.
 
-**Sources.** Steps: common practice, written from the definitions, no text read for them, see "Not confirmed". Research: [ZOR], [P3D] (abstracts).
+**Sources.** Steps: common practice, written from the definitions, no text read for them, see "Not confirmed". Accuracy: [RSB], [KER], [MIR], pages in the table. Research: [ZOR], [P3D] (abstracts).
 
 ## F.4 Kerb lines and breaklines
 
@@ -1863,14 +1882,24 @@ Precision of a side from $n$ edge points at spacing $L$: the last hit lies on av
 
 **Constants.** Limits depend on the country's kerbs.
 
-**Accuracy and limits.** [IBR] use the chain ground, morphology, derivative of a Gaussian, closing of the line, and report detection rates of 95 % and 96.5 % for the street floor in two data sets; that is completeness, not accuracy of position. Images from above round the edge by one or two pixels (C.1). Lane marks, wires, trees, signs by learned classification: research and products, no confirmed accuracy found here.
+**Accuracy and limits.** [IBR] use the chain ground, morphology, derivative of a Gaussian, closing of the line, and report a precision of 95 % and 96.5 % for the street floor in two data sets (table 2, p. 198); that is detection, not accuracy of position. Images from above round the edge by one or two pixels (C.1). Lane marks, wires, trees, signs by learned classification: research and products, no confirmed accuracy found here.
+
+| Study | Data | Reference | Position error |
+|---|---|---|---|
+| [VZ] PDF p. 5 | airborne lidar, 20 points/m² | 200 points on the kerb by GNSS | RMS 0.18 m; **0.08 m** where the kerb is straight; largest 0.55 m; most below 0.10 m |
+| [VZ] table 2 | same, thinned to 10 and 5 points/m² | same | RMS 0.25 and 0.33 m |
+| [IBR] table 1, p. 197 | mobile lidar, point spacing 7 and 4 cm on the street | kerb drawn by hand **in the same cloud** | mean 5.3 and 6 cm, largest 13 and 21 cm |
+
+[VZ] found 50 to 86 % of the kerb length, the rest hidden by parked cars or lowered. Its larger errors come from the curve fit, which rounds off corners: fit straight parts and arcs separately. The reference of [IBR] shares every error of the trajectory with the result, so its numbers hold for the extraction only; add the accuracy of the cloud (D.2). Its standard deviations (8.9 and 10 cm) are not repeated in the table, because they cannot be right: values between 0 and $M$ with mean $m$ have at most $\sqrt{m(M-m)}=6.4$ and 9.5 cm.
+
+**Good enough for a plat?** *As a boundary or to fix a right of way: no.* The best value, 0.08 m on straight kerbs, is about 0.16 m at 95 % (one direction, factor 1.96). *To show the kerb as a feature of a topographic map:* yes for straight, visible kerbs, after a check against points measured on the ground; not at corners, lowered kerbs and behind parked cars. *For kerb heights in road design: not shown by these studies*, none of them tests the height. Where a dimension from the kerb is printed, measure the kerb. The verdict is this document's own reading.
 
 **Numerical care.** In a DTM keep upper and lower edge as two breaklines a few millimetres apart (E.1).
 
 **Example (derived).** Road $z=100.00-0.02q$, pavement $z=100.05+0.02q$ (points for $q>3.0$), face at $q_k=3.00$: lower edge 99.940, upper 100.110, $h_k=0.170$ m.
 **Second route.** $0.05+0.04\cdot3=0.170$.
 
-**Sources.** [IBR] (abstract); fit: derivation.
+**Sources.** [IBR] pages 193 to 198; [VZ] sections 2 and 3; fit: derivation.
 
 ---
 
@@ -1887,7 +1916,7 @@ Things that a reader must not take as sourced.
 7. **B.4**: the Sampson error is known from the literature; no source was opened.
 8. **B.5**: Nistér's paper of 2004 was not opened (the copy at the University of Minnesota did not answer, twice; IEEE sells it); the outline comes from [MAR] and derivation.
 9. **B.10**: "doming" and its cure by oblique images: shown by own simulation of one block. Confirmed in kind and size by [JR]; the exact numbers of the table are of that one block.
-10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing. The rule "at least five" is derived.
+10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing (publisher refuses scripts; the free copy at Loughborough is 7.1 MB, over the limit for this work). A further study (Bondar and Medvedskyi 2024, "at least eight points") is not used: only its abstract was read, and its list of references has entries with placeholder names ("Smith, J., & Doe, A."). The rule "at least five" is derived.
 11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone.
 12. **C.1**: the accuracy of 0.2 to 1 pixel is an experience value.
 13. **D.2**: apparent error of the printed table B.8 of [ASPRS]: at 5000 m it has 42.0 cm, its own formula gives 42.2 cm.
@@ -1898,5 +1927,5 @@ Things that a reader must not take as sourced.
 18. **D.10**: LAS and E57 are taken from the formats document of this project, not read again.
 19. **E.1**: the order of flips for a constraint is derived; the method by deleting and filling is from [SHB].
 20. **E.9**: the constants of the modern forms are of 2000 to 2006 and were not tested on newer instruments.
-21. **F.3, F.4**: the steps and limits are common practice; no accuracy of position from a source.
+21. **F.3, F.4**: the steps and limits are common practice. The accuracies come from few sites; the verdicts on plats are this document's own. No study was found that tests kerb heights, or kerbs from mobile lidar against ground points, except L. Zhou and G. Vosselman (2012, International Journal of Applied Earth Observation and Geoinformation): 0.11 m airborne and 0.06 m mobile against GPS points, seen only in a search result, paper and abstract page not opened.
 22. **Copies not from the issuer**: [TRI] (Johns Hopkins), [GLE] (OpenTopography), [ASPRS] (cnig.gouv.fr), [BMK] (Stanford). They were not compared with the originals.
