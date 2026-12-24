@@ -1199,7 +1199,12 @@ $$\begin{bmatrix}\mathbf y_L\\\mathbf y_P\end{bmatrix}_k=\begin{bmatrix}\mathbf 
 $$\mathbf N=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf H_k,\quad\mathbf u=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf y_k,\quad\hat{\mathbf x}=\mathbf N^{-1}\mathbf u,\quad\mathbf N^{-1}=\begin{bmatrix}Q_{\hat b}&Q_{\hat b\hat a}\\Q_{\hat a\hat b}&Q_{\hat a}\end{bmatrix}$$
 Iterate for the non-linear range: two rounds from metre-level coordinates. The base coordinates must be good to about 5 m for 1 mm in 5 km: an absolute error $\delta$ scales the line by about $\delta/r_E$ to $\delta/\rho$ (1 ppm for about 6 to 20 m).
 
-**Example.** See F.5.
+**Example (derived).** The line PLAN to GARR of I.14, Part 2: three epochs, 5 double differences of phase and code each, unknowns $dX,dY,dZ$ (m) and five ambiguities (cycles). With the start 1 to 2 m away the first solution moves the rover by (−1.509 957, 1.162 831, −1.621 692) m, the second by less than 1 µm. The normal matrix at the solution:
+$$\mathbf N=\begin{bmatrix}38615.816&2675.619&-18472.239&-7248.506&1613.291&4116.143&-97.242&5939.688\\2675.619&114835.469&-12468.895&-5144.537&-6936.075&5672.247&12516.361&-8251.673\\-18472.239&-12468.895&25410.496&6621.594&2503.779&-1081.497&-189.081&-5228.634\\-7248.506&-5144.537&6621.594&3670.817&-358.546&-314.820&-900.311&-807.374\\1613.291&-6936.075&2503.779&-358.546&1517.504&-111.397&-316.045&-280.551\\4116.143&5672.247&-1081.497&-314.820&-111.397&1331.138&-277.661&-237.038\\-97.242&12516.361&-189.081&-900.311&-316.045&-277.661&3341.525&-711.085\\5939.688&-8251.673&-5228.634&-807.374&-280.551&-237.038&-711.085&3078.329\end{bmatrix}$$
+$$Q_{\hat b}=\begin{bmatrix}1074.049&258.408&498.452\\258.408&4257.723&853.654\\498.452&853.654&705.039\end{bmatrix}\ \text{mm}^2,\qquad Q_{\hat b\hat a}=\begin{bmatrix}0.000327&-0.001638&-0.004658&-0.001647&-0.001336\\0.004778&0.017305&-0.016165&-0.011930&0.011194\\0.000332&0.001654&-0.004691&-0.002920&0.001726\end{bmatrix}\ \text{m·cycle}$$
+Check of the symmetry of roles: the ambiguity block of $\mathbf N$ is $\lambda^2\sum_kQ_{L,k}^{-1}$ and does not depend on the position.
+
+**Example (published).** Two epochs 15 s apart on an 18 m line, only phase: float result 1.3 m wrong and still good enough for LAMBDA. See I.14, Part 1. A second derived example is in F.5.
 
 ## F.3 LAMBDA: decorrelation
 
@@ -1889,6 +1894,150 @@ The lines of Bernese, GAMIT/GLOBK and GipsyX follow the linked pages. For PRIDE 
 6. Realistic noise models: the covariance only.
 
 **Does not matter under 100 km:** orbit and Earth rotation estimation, higher-order ionosphere in normal conditions, wind-up, satellite antenna variations, atmospheric loading.
+
+
+## I.14 One line through steps I.3 to I.9
+
+**Purpose.** To follow one baseline with numbers from the observations to the report. Part 1 is a real data set with published results. Part 2 is a simulated data set on the same line, small enough to be printed in full.
+
+### Part 1: real lines (published)
+
+Source: J. Sanz Subirana, J. M. Juan Zornoza, A. Rovira Garcia, *Tutorial 9, Differential positioning with carrier*, gAGE/UPC Barcelona ([slides](https://server.gage.upc.edu/TEACHING_MATERIAL/MASTER_UPC/LABORATORY_SLIDES/T9.%20Differential%20positioning%20with%20carrier.pdf), about 230 pages, open to read, no licence line; the data come with the course). GPS, 23 February 2013 (day 54). The stations were computed by PPP with IGS orbits (slide 14), phase centre of the ionosphere-free combination, m:
+
+| Station | X | Y | Z | h |
+|---|---|---|---|---|
+| IND2 | 4 787 678.9809 | 183 402.5915 | 4 196 171.6833 | 109.5751 |
+| IND3 | 4 787 689.5146 | 183 392.8859 | 4 196 160.1653 | 109.5743 |
+| PLAN | 4 787 328.7916 | 166 086.0719 | 4 197 602.8893 | 320.0721 |
+| GARR | 4 796 983.5170 | 160 309.1774 | 4 187 340.3887 | 634.5682 |
+
+**Short line IND2 to IND3, 18.380 m, L1, no atmosphere.** Published vector E, N, U: (−10.1017, −15.3551, −0.0008) m; we get the same from the coordinates. Session 14 500 to 16 500 s of day, mask 10°, reference satellite G06.
+
+| Step | Published result |
+|---|---|
+| I.6 design rows for C/A code, first epoch: $\nabla\Delta P$; row E, N, U | −3.3762; 0.3398, −0.1028, 0.0714. −7.1131; 0.1725, 0.5972, 0.0691. 4.3881; −0.6374, 0.0227, 0.2725 |
+| Code solution, whole session | (−10.2909, −15.3856, −0.6511) m; two epochs only: (−10.9525, −14.7363, −1.7780) m |
+| I.6 covariance | $\mathbf I+\mathbf 1\mathbf 1^T$ times 2 × 10⁻⁴ m² |
+| I.7 float, phase of two epochs 15 s apart, 7 double differences | (−8.9463, −15.9102, −0.7864) m: 1.3 m wrong |
+| I.8 float ambiguities, rounded | −10, 21, −4, −11, −4, 5, −3: all wrong |
+| I.8 LAMBDA | −8, 20, −9, −8, −10, 0, −8; ratio 3.319 69 |
+| I.9 fixed, whole session | (−10.1144, −15.3615, 0.0031) m; difference to the reference (−12.7, −6.4, +3.9) mm |
+
+This is the best short proof of F.3: rounding fails in all seven values, LAMBDA finds the right set from two epochs. The three code rows leave residuals of −1.52, +3.80 and −1.70 m with the known vector (ours): code multipath of metres.
+
+**Long line PLAN to GARR, 15.228 km, height difference 314 m.**
+
+| Session, model | Epochs, s | Float minus reference X, Y, Z, m | Ratio | Fixed minus reference X, Y, Z, mm |
+|---|---|---|---|---|
+| Night, L1, no troposphere | 14 500, 14 590 | 0.6879, −0.2712, −0.7924 | 1.193 | not fixed |
+| Night, L1, model troposphere | same | 0.2140, −0.1732, 0.1535 | 2.470 | −2.9, 3.5, 42.8 |
+| Day, L1, model troposphere | 39 000, 40 500 | −0.3262, 0.0268, 0.0901 | 3.542 | 2.2, 9.5, 40.7 |
+| Day, L2, model troposphere | same | −0.2949, 0.0163, 0.0567 | 15.36 | 3.1, 16.8, 63.0 |
+
+What it teaches: without the troposphere model of step I.4 the search gives wrong integers. The fixed answers are too high by some 3 to 4 cm; the tutorial explains 1.7 cm of it by the antennas: the reference is the LC phase centre, the solution L1. With up offsets of PLAN 66.73 and 57.69 mm (L1, L2) and GARR 55.91 and 58.00 mm, LC lies at 81 and 53 mm (E.1, D.4), so L1 of GARR against PLAN is +3 − (−14) = 17 mm. The rest is the wet troposphere, not estimated.
+
+**What the source does not print:** single observations, satellite positions and residuals. So the steps between are shown in Part 2.
+
+### Part 2: every step with all numbers (derived)
+
+Simulated by us, with our own orbits and noise; **not** a measurement. Base PLAN and true rover GARR from the table above. GPS L1 phase and code, three epochs $t$ = 0, 900, 1800 s, 6 satellites; ionosphere zero; antenna corrections zero; satellite clocks zero; troposphere as in C.6: standard atmosphere, 50 % humidity, $(ZHD+ZWD)/\sin El$, $\phi$ = 41.35°, heights as above. Local axes E, N, U at $\phi$ = 41.35°, $\lambda$ = 1.95°. $\sigma_L$ = 3 mm / sin El, $\sigma_P$ = 0.3 m / sin El.
+
+**Input 1.** Satellite position (m) and velocity (m/s) at the time tag $t$, Earth-fixed; within a second the motion is a straight line.
+
+| t | Sat | X | Y | Z | VX | VY | VZ |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 18 653 352.454 | −1 570 342.953 | 18 841 694.225 | 1 741.3929 | 1 647.3846 | −1 586.6862 |
+| 0 | 2 | 24 958 048.070 | 5 210 360.663 | 7 441 166.196 | −945.0311 | 268.0455 | 2 981.9946 |
+| 0 | 3 | 15 769 818.758 | 20 034 091.894 | 7 441 166.196 | −896.2321 | −402.1195 | 2 981.9946 |
+| 0 | 4 | 4 785 606.576 | −18 097 278.924 | 18 841 694.225 | 1 319.9674 | 2 001.0025 | 1 586.6862 |
+| 0 | 5 | 18 653 352.454 | −12 724 004.314 | 13 984 817.929 | −698.8012 | 1 647.3846 | 2 430.9443 |
+| 0 | 6 | 13 176 551.875 | 8 528 110.050 | 21 425 984.125 | −2 052.6510 | 1 787.0392 | 551.0503 |
+| 900 | 1 | 20 189 895.267 | −182 236.542 | 17 255 662.693 | 1 664.8317 | 1 435.6482 | −1 932.7655 |
+| 900 | 2 | 23 965 201.309 | 5 479 464.306 | 10 053 236.950 | −1 257.4263 | 336.1571 | 2 814.2690 |
+| 900 | 3 | 14 836 277.527 | 19 602 047.648 | 10 053 236.950 | −1 179.3221 | −550.7467 | 2 814.2690 |
+| 900 | 4 | 6 059 641.803 | −16 265 082.821 | 20 103 502.135 | 1 509.5065 | 2 062.0073 | 1 213.3035 |
+| 900 | 5 | 18 007 884.181 | −11 120 380.323 | 16 046 065.712 | −728.2115 | 1 913.0278 | 2 143.0266 |
+| 900 | 6 | 11 356 259.776 | 10 197 926.748 | 21 736 159.504 | −1 985.2122 | 1 918.1893 | 137.2382 |
+| 1800 | 1 | 21 635 120.155 | 1 012 254.202 | 15 372 699.612 | 1 538.5683 | 1 218.6793 | −2 245.5862 |
+| 1800 | 2 | 22 702 942.288 | 5 825 931.828 | 12 492 313.871 | −1 542.3156 | 439.1778 | 2 598.1161 |
+| 1800 | 3 | 13 646 625.988 | 19 056 092.709 | 12 492 313.871 | −1 463.7803 | −654.9516 | 2 598.1161 |
+| 1800 | 4 | 7 498 266.944 | −14 400 864.761 | 21 019 373.516 | 1 684.2208 | 2 072.4103 | 819.0426 |
+| 1800 | 5 | 17 355 422.176 | −9 287 665.553 | 17 831 196.418 | −714.8445 | 2 154.9901 | 1 818.2322 |
+| 1800 | 6 | 9 615 340.214 | 11 969 939.426 | 21 672 303.956 | −1 877.2530 | 2 013.0096 | −278.9356 |
+
+**Input 2.** Observations, m.
+
+| t | Sat | L1 base | P1 base | L1 rover | P1 rover |
+|---|---|---|---|---|---|
+| 0 | 1 | 20 241 899.3486 | 20 241 893.094 | 20 231 602.9146 | 20 231 597.580 |
+| 0 | 2 | 21 043 457.1153 | 21 043 454.989 | 21 026 551.8840 | 21 026 555.990 |
+| 0 | 3 | 22 932 005.6558 | 22 932 003.215 | 22 923 217.8634 | 22 923 224.891 |
+| 0 | 4 | 23 409 538.3749 | 23 409 531.765 | 23 400 831.9836 | 23 400 834.885 |
+| 0 | 5 | 21 312 324.0578 | 21 312 323.185 | 21 296 645.7719 | 21 296 648.996 |
+| 0 | 6 | 20 907 442.4335 | 20 907 438.090 | 20 903 725.3900 | 20 903 719.911 |
+| 900 | 1 | 20 195 940.8168 | 20 195 934.016 | 20 183 938.0740 | 20 183 933.152 |
+| 900 | 2 | 20 744 020.0375 | 20 744 017.863 | 20 728 290.2588 | 20 728 293.919 |
+| 900 | 3 | 22 650 148.6494 | 22 650 145.520 | 22 642 291.2096 | 22 642 298.125 |
+| 900 | 4 | 22 904 271.0825 | 22 904 265.734 | 22 895 533.8482 | 22 895 538.141 |
+| 900 | 5 | 21 037 049.0813 | 21 037 047.901 | 21 022 483.5036 | 21 022 486.493 |
+| 900 | 6 | 21 245 956.4712 | 21 245 952.309 | 21 242 996.4963 | 21 242 991.197 |
+| 1800 | 1 | 20 234 846.7720 | 20 234 840.319 | 20 220 978.3832 | 20 220 973.780 |
+| 1800 | 2 | 20 537 960.3684 | 20 537 958.681 | 20 523 531.3225 | 20 523 535.255 |
+| 1800 | 3 | 22 452 703.9791 | 22 452 700.949 | 22 445 797.8864 | 22 445 803.670 |
+| 1800 | 4 | 22 417 013.1009 | 22 417 006.957 | 22 408 045.6386 | 22 408 048.634 |
+| 1800 | 5 | 20 813 665.1215 | 20 813 663.572 | 20 800 191.5699 | 20 800 195.038 |
+| 1800 | 6 | 21 633 454.3438 | 21 633 450.077 | 21 631 002.9704 | 21 630 997.298 |
+
+**Step I.3, positions.** For each receiver: $\tau_P=P/c$, $\mathbf r=\mathbf r(t)-\mathbf v\tau_P$ (this needs no receiver clock), then rotation by $\omega_e\rho/c$. **Step I.4, corrections.** $T$ as above. Epoch 0, with the final float rover position:
+
+| Receiver | Sat | ρ, m | El, ° | Az, ° | T, m | L − ρ − T, m | P − ρ − T, m |
+|---|---|---|---|---|---|---|---|
+| base | 1 | 20 241 827.4104 | 81.7700 | 310.3741 | 2.3213 | 69.6169 | 63.362 |
+| base | 2 | 21 043 389.4795 | 55.8011 | 158.3961 | 2.7777 | 64.8581 | 62.732 |
+| base | 3 | 22 931 935.1953 | 28.3518 | 105.1182 | 4.8378 | 65.6227 | 63.182 |
+| base | 4 | 23 409 463.6773 | 23.1593 | 301.9982 | 5.8415 | 68.8561 | 62.246 |
+| base | 5 | 21 312 256.9993 | 50.9014 | 263.5127 | 2.9603 | 64.0981 | 63.225 |
+| base | 6 | 20 907 372.6090 | 58.8338 | 48.2432 | 2.6849 | 67.1395 | 62.796 |
+| rover | 1 | 20 242 148.4609 | 81.7575 | 310.6620 | 2.2293 | −10 547.7756 | −10 553.110 |
+| rover | 2 | 21 037 106.1338 | 55.8248 | 158.3437 | 2.6668 | −10 556.9166 | −10 552.811 |
+| rover | 3 | 22 933 772.7947 | 28.3485 | 105.0755 | 4.6464 | −10 559.5777 | −10 552.550 |
+| rover | 4 | 23 411 382.1067 | 23.1564 | 302.0383 | 5.6105 | −10 555.7336 | −10 552.832 |
+| rover | 5 | 21 307 199.0697 | 50.9168 | 263.5689 | 2.8423 | −10 556.1402 | −10 552.916 |
+| rover | 6 | 20 914 270.0120 | 58.8009 | 48.2097 | 2.5793 | −10 547.2013 | −10 552.680 |
+
+The last column is the receiver clock in metres: about 63 m (0.21 µs) and −10 553 m (−35.2 µs).
+
+**Step I.5, cycle slips.** Triple differences of the phase, observed minus computed with the start position (4 796 985, 160 308, 4 187 342) m, epochs 1−0 and 2−1, satellites 2 to 6: (0.2300, 0.2377, 0.2011, 0.1489, −0.1380) and (0.2030, 0.2393, 0.2236, 0.3197, −0.1259) m. Least squares for the position alone: RMS 57 mm, largest residual 119 mm at satellite 5, epoch 2−1. Without this value: RMS 6.5 mm, and its residual is 0.1912 m = 1.005 cycles. So satellite 5 has a slip of +1 cycle at the rover before $t$ = 1800 s: subtract 0.1903 m from its last rover phase. The triple-difference position is 33 mm from the truth.
+
+**Step I.6, reference satellite, design, weights.** Satellite 1 is the highest. Epoch 0:
+$$\mathbf A_0=\begin{bmatrix}-0.273837&-0.325555&0.569297\\0.206059&-0.952078&0.582089\\0.685019&0.694360&0.098013\\0.034211&0.519196&0.264146\\0.283853&-0.485598&-0.100293\end{bmatrix},\quad \mathbf D\mathbf S\mathbf D^T=\begin{bmatrix}4.965&2.042&2.042&2.042&2.042\\2.042&10.911&2.042&2.042&2.042\\2.042&2.042&14.974&2.042&2.042\\2.042&2.042&2.042&5.362&2.042\\2.042&2.042&2.042&2.042&4.774\end{bmatrix}$$
+$\mathbf S$ is the sum of $1/\sin^2El$ of both receivers; multiply by $\sigma^2$ = 9 × 10⁻⁶ m² for phase and 0.09 m² for code. Observed minus computed double differences at the float position, after the repair, m:
+
+| t |  | 2−1 | 3−1 | 4−1 | 5−1 | 6−1 |
+|---|---|---|---|---|---|---|
+| 0 | phase | −4.3822 | −7.8079 | −7.1971 | −2.8458 | 3.0517 |
+|  | code | 0.930 | 0.740 | 1.394 | 0.331 | 0.996 |
+| 900 | phase | −4.3764 | −7.8035 | −7.2057 | −2.8395 | 3.0472 |
+|  | code | −0.420 | 0.363 | 0.557 | −0.549 | 0.031 |
+| 1800 | phase | −4.3849 | −7.8053 | −7.2088 | −2.8418 | 3.0495 |
+|  | code | −0.615 | −0.841 | 0.081 | 0.516 | −0.206 |
+
+**Step I.7, float solution.** Normal equations: example in F.2. Two rounds; the second changes less than 1 µm. $\hat{\mathbf r}$ = (4 796 983.4900, 160 309.1628, 4 187 340.3783) m, errors (−27.0, −14.6, −10.4) mm, $\sigma$ = (32.8, 65.3, 26.6) mm. $\hat{\mathbf a}$ = (−23.0233, −41.0175, −37.8631, −14.9355, 16.0255) cycles. $\mathbf v^TQ^{-1}\mathbf v$ = 13.13 with 30 − 8 = 22 degrees of freedom. *Without* the slip repair it is 390.55: the global test fails.
+$$Q_{\hat a}=\begin{bmatrix}0.006936&0.020759&-0.018287&-0.012992&0.012041\\0.020759&0.079282&-0.056393&-0.045700&0.050127\\-0.018287&-0.056393&0.075054&0.048627&-0.035236\\-0.012992&-0.045700&0.048627&0.034695&-0.029574\\0.012041&0.050127&-0.035236&-0.029574&0.034022\end{bmatrix}\ \text{cycle}^2$$
+
+**Step I.8, ambiguities.** Reduced (F.3): $\mathbf D$ = (0.008232, 0.007077, 0.004692, 0.003282, 0.002551), $\hat{\mathbf z}$ = (−49.0508, −11.9313, 24.0175, 47.0408, −34.0196), $P_B$ = 0.999 999 96. Search: best $\check{\mathbf a}$ = (−23, −41, −38, −15, 16) at distance 1.208; second (−23, −40, −39, −16, 17) at 120.609; ratio 99.9. Right.
+
+**Step I.9, fixed solution.** $\check{\mathbf r}$ = (4 796 983.5131, 160 309.1768, 4 187 340.3826) m; vector (9 654.7215, −5 776.8951, −10 262.5067) m, length 15 228.4342 m (truth 15 228.4323 m). Errors E, N, U: (−0.4, −2.0, −6.9) mm; $\sigma$: (3.0, 4.9, 9.0) mm. Covariance, mm²: EE 9.21, NN 23.64, UU 81.38, EN 3.09, EU 4.46, NU 15.88. Phase residuals, mm:
+
+| t | 2−1 | 3−1 | 4−1 | 5−1 | 6−1 |
+|---|---|---|---|---|---|
+| 0 | 3.0 | 0.2 | 8.1 | −0.6 | 7.6 |
+| 900 | 6.4 | 1.8 | −0.5 | 4.2 | −0.3 |
+| 1800 | −4.6 | −3.0 | −2.8 | 0.9 | −1.2 |
+
+RMS 4.0 mm; $\hat\sigma_0^2$ = 14.34/27 = 0.53. Report: fixed, 5 of 5 ambiguities, ratio 99.9, one slip repaired.
+
+**Sources.** Part 1: named above, read 2026-12-24. Part 2: ours, computed with a scratch program; the second witness is still open (I.12).
 
 ---
 
