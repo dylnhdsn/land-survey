@@ -182,7 +182,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Carlson GRD | [3](03-exchange-and-cad.md) | Carlson | text | public | no | no | no | none found | 0 | specified here, not tested |
 | Esri ASCII grid | [3](03-exchange-and-cad.md) | Esri | text | public | no | no | .prj only | GDAL (MIT) | 2 tested | specified here |
 | GeoTIFF / COG grids | [3](03-exchange-and-cad.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
-| 12da, GENIO, REB | [3](03-exchange-and-cad.md) | 12d, Bentley, Germany | text | public (12da); by third parties (GENIO, REB) | no | no | no | 12da_to_agent (MIT) | 1 invented | 12da specified here (survey subset), not tested; GENIO, REB partly specified |
+| 12da, GENIO, REB | [3](03-exchange-and-cad.md) | 12d, Bentley, Germany | text | public (12da); by third parties (GENIO, REB) | no | no | no | 12da_to_agent (MIT) | 1 invented | partly specified (12da: survey subset from the maker's document, not tested on a real file) |
 | LAS 1.0-1.5 | [4](04-point-clouds-and-imagery.md) | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 10+ | specified here |
 | LAZ | [4](04-point-clouds-and-imagery.md) | rapidlasso | binary | open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | 5+ | partly specified |
 | COPC | [4](04-point-clouds-and-imagery.md) | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 4+ | specified here (points need LAZ library) |
