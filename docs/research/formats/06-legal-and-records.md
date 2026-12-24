@@ -74,7 +74,9 @@ There is no coordinate system. The image has pixel rows and columns; the TIFF ta
 | Text regions: page, box, raw text, confidence | record | meta | Boxes in pixels, origin top left |
 | Course values | see next entries | raw (as record evidence) | Only after parsing |
 
-Not tested on a TIFF: the layout belongs to a library. Real cases met, all in public PDFs:
+**Real file read:** the BLM [Turkeytown plat PDF](https://www.blm.gov/sites/default/files/docs/2025-06/Turkeytown_0.pdf), 37,915 bytes, SHA-256 `0d46d5b25f8460f5d540e782e86b21fcc46fdba4534dd6cc9f4f504306d06f93`, US government. One page of 294.52 x 239.51 points holds one image of 589 x 479 pixels, 8 bits, RGB, JPEG (`DCTDecode`); no text layer. 589 / (294.52 / 72) = 144 dpi, a number set by the conversion program: it says nothing about the paper sheet. The lesson: take pixel size and compression from the image object, not the dpi, and warn when a sheet is this small (far below the 300 dpi of the rules above). No TIFF was tested.
+
+Real cases met, all in public PDFs:
 
 | Case | Where | Handling |
 |---|---|---|
@@ -181,44 +183,54 @@ Document No. 652, filed February 01, 1906, in the official records of Sherburne 
 
 ### Grammar
 
-Notation: `[x]` optional, `{x}` repeated, `|` or, letters in any case, white space free. Line breaks and page numbers are removed first.
+Read in two steps. **Step 1** cuts the text into segments at each "thence" or list number. **Step 2** looks for the items below inside one segment; words between items are free text and are kept (`...` stands for them). Letters in any case; white space, commas and full stops between items are ignored. Line breaks and page marks are removed first.
 
 ```text
-description  = [caption] , (commencing | beginning) , {tie} , {course} , closing , {area | basis | clause}
-commencing   = ("COMMENCING" | "COMMENCE") , ("at" | "on" | "from") , object
-beginning    = ("BEGINNING" | "BEGIN") , ("at" | "on") , object
-tie          = course , "to the POINT OF BEGINNING"          (* first arrival at the POB, after COMMENCING *)
-course       = ("THENCE" | listno) , [along] , (line | curve) , {along} , [to] , [";" | "," | "."]
-listno       = digits , ("." | ")")                       (* also "thence run", "thence continuing", "thence bearing" *)
-line         = direction , [","] , {along} , ["a distance of" | "for a distance of" | "for"] , distance
-             | [","] , distance , {along} , direction         (* distance first: "Southeasterly, 42.36 feet along ..." *)
-             | direction , to                                (* no number: ends at the named line *)
+text         = [caption] , start , {segment} , {tail}
+caption      = free text before the start words
+start        = ("commencing" | "commence" | "beginning" | "begin") , ("at" | "on" | "from") , place
+segment      = ("thence" | listno) , ... , (line | curve | line , curve | curve , curve | lead | bare) , ... , [arrival]
+listno       = digits , ("." | ")")
+lead         = "the following" , count , "courses"          (* announces a numbered list; no course of its own *)
+bare         = [direction] , ("along" | "to") , place       (* no number: ends at the named line or point *)
+arrival      = ... , pob | ... , "point of termination"     (* "to the", "and the", "being the" may stand before it *)
+pob          = ["true"] , ("point of beginning" | "place of beginning")
+tail         = area | basis | clause
+
+line         = direction , ... , distance | distance , ... , direction
 direction    = quadrant | cardinal | azimuth
-quadrant     = ns , degrees , ("°" | "degrees") , [minutes , ("'" | "minutes")] , [seconds , ('"' | "seconds")] , ew
-ns           = "North" | "South" | "N" ["."] | "S" ["."]
-degrees      = digits | digits , fraction                    (* 24 1/2°, common for bearing trees *)
-ew           = "East" | "West" | "E" ["."] | "W" ["."]
-cardinal     = ["due"] , ("North" | "South" | "East" | "West" | "N." | "S." | "E." | "W.")
-azimuth      = ["azimuth"] , degrees , "°" , [minutes , "'"] , [seconds , '"']
-distance     = number , [other] , unit , {number , unit} , ["more or less"]
-other        = "(" , number , ("meas." | "record" | "rec.") , ")"    (* the second value of the same line *)
-number       = digits , {"," , digits} , ["." , digits] | digits , fraction
-             | words , "(" , digits , ")"                     (* "Three Hundred and Twenty Two (322) feet" *)
-fraction     = digits , "/" , digits                          (* 24 1/2 *)
-unit         = "feet" | "foot" | "ft." | "'" | "chains" | "chs." | "ch." | "links" | "lks." | "lk."
+quadrant     = ns , dms , ew
+ns           = "North" | "South" | "N" | "S"      ;  ew = "East" | "West" | "E" | "W"      (* with or without "." *)
+dms          = degrees , ("°" | "degrees") , [digits , ("'" | "minutes")] , [number , ('"' | "seconds")]
+degrees      = digits | digits , fraction                   (* 24 1/2°, common for bearing trees *)
+cardinal     = ["due"] , ("North" | "South" | "East" | "West" | "northerly" | "southerly" | "easterly" | "westerly")
+azimuth      = ["azimuth"] , dms
+distance     = number , [other] , unit , {number , unit} | "distance of" , number        (* second form: unit missing *)
+other        = "(" , number , ("meas." | "record") , ")"    (* second value of the same line *)
+number       = digits , {"," , digits} , ["." , digits] | digits , fraction | words , "(" , digits , ")"
+fraction     = digits , "/" , digits
+unit         = "feet" | "foot" | "ft" | "'" | "chains" | "chs" | "ch" | "links" | "lks" | "lk"
              | "rods" | "poles" | "perches" | "varas" | "miles" | "yards" | "meters"
-curve        = [kind] , "curve" , ["to the" , side] , {curvepart}   (* parts in any order, before or after "curve" *)
-kind         = "tangent" | "non-tangent" | "reverse" | "compound" | "tapered" | degrees , "°"
-side         = "right" | "left" | "concave" , compassword
-curvepart    = "radius of" , distance | distance , "radius" | "central angle of" , dms | "arc distance of" , distance
-             | "arc length of" , distance | "chord" ["bears"] , direction , [","] , distance
-             | "tangent" , distance | "initial tangent bearing of" , direction | "radial line bears" , direction
-along        = ("on" | "along" | "with" | "parallel with" | "crossing") , object
-to           = "to" , object
-object       = monument | lineobject | cornername | adjoiner | water | freetext
-closing      = "to the" , ("POINT OF BEGINNING" | "place of beginning" | "true point of beginning")
-area         = ("containing" | "contains" | "aggregate") , number , ("acres" | "square feet" | "hectares") , ["more or less"]
+
+curve        = {general} , "curve" and any of these parts, in any order, before or after the word:
+general      = "northeasterly" and the like                 (* general run of the curve: do not compute with it *)
+  kind       = "tangent" | "non-tangent" | "reverse" | "compound" | "tapered" | degrees , "° curve"
+  side       = ["to the"] , ("right" | "left") | "concave" , ["to the"] , compass
+  radius     = "radius of" , distance | distance , "radius"
+  angle      = ("central angle" | "angle" | "delta") , ["of"] , dms
+  arc        = ("arc length" | "arc distance" | "length") , ["of"] , distance | distance , "along the arc"
+             | distance                                     (* a distance with no other label is the arc *)
+  chord      = "chord" , ("bears" | "bearing" , ["of"]) , direction | "chord" , ["distance" , ["of"]] , distance
+  tangents   = "initial tangent bearing of" , direction | "radial line bears" , direction | "tangent" , distance
+compass      = "north" | "northeast" | ... , with or without "-ly" or "-erly"
+
+area         = ("containing" | "contains" | "contain" | "aggregate") , number , ("acres" | "square feet" | "hectares") , ["more or less"]
+basis        = "basis of bearings" , free text to the end of the sentence
+clause       = ("except" | "excepting" | "less" | "reserving" | "subject to" | "together with") , free text
+place        = free text naming a monument, line, corner, adjoiner or water (see "Calls")
 ```
+
+If a segment fits none of these, it is reported. The start of the figure: after "commencing", all segments up to and including the first one whose arrival is `pob` are the **tie**; the later ones are the figure, and the next `pob` closes it. After "beginning" there is no tie.
 
 Met in the real notices: `true point of beginning`, `place of beginning`, `concave` + direction as the only side statement, words for the signs, distance before direction, numbers in words. Not met there and not in the BLM text: `due`, `yards` and a direction given as an azimuth; the grammar accepts them on general knowledge.
 
@@ -229,15 +241,15 @@ Rules for the reader:
 3. Mixed units inside one distance add up: `4 chs. 20 lks.` = 420 links.
 4. The unit may change from course to course. Never carry the unit forward silently.
 5. Everything between two recognised items is kept as free text of that course.
-6. "Thence" without a parsed line or curve is a **reported failure**.
+6. A segment without a line, curve or `lead` is **reported**; a `bare` one is reported as "no number".
 7. A second `BEGINNING` or a new "Parcel" / "Tract" heading starts a new figure.
 8. Do not reverse, reorder or balance the courses.
-9. **The course ends where the next bearing starts.** `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
+9. **A straight course ends where a second bearing starts** (not so in a curve, whose chord or tangent bearing belongs to it), and at "said point being" or "from which". `... for 1264.28 feet to a point, said point being N 88°41'32" E a distance of 51.32 feet from the Southwest corner` holds one course and one side tie. Taking the last "distance of" moved the end of the figure by 1,593 ft.
 10. **A number of feet followed by a compass word is an offset, not a distance:** `along a line 10.00 feet North of the South line ..., for a distance of 268.97 feet`. A number after "distance of" wins.
 11. "Commencing" may stand where "Beginning" is meant: no separate point of beginning is named before the last call. Then the figure starts at the first point. Report it.
 12. "the following fifteen (15) courses" gives a count: compare it.
 13. One "thence" may hold two courses: `N ..., 298.49 feet to the beginning of a curve ... southerly along said curve ...`, or a curve and its reverse curve.
-14. A distance may lack its unit (`136.02 to the southerly line`). Read the number, mark the unit "missing", ask.
+14. A distance may lack its unit, also without "distance of" (`S13°12'02" W, 136.02 to the southerly line`). Read the number, mark the unit "missing", ask.
 15. `°` may be typed as `[deg]`, `"` as two single quotes, a fraction as `\3/4\`, and a page mark may stand in the middle of a course (Federal Register text files).
 
 ### Curves
@@ -319,6 +331,8 @@ BASIS OF BEARINGS: South 00° 16' 00" West, [...] by solar observation, referenc
 | 7 | 70.3339° | 447.26 | line to POB |
 
 Computed: misclosure under 0.01 ft in 4,150 ft. Area = 17.504 acres (polygon on chords) + 0.138 (segment outside the chord) = 17.642; the text says 17.64. A program that leaves out the curve segment gets 17.50 and would report a false error.
+
+Words: R.L.S. = registered land surveyor, with the licence number, on a cap; point of curvature = where the arc begins; solar observation = the bearing was found from the sun; 1/16 section corner = corner of a quarter-quarter section.
 
 Trap in this text: an early regular expression also has to skip `3 inch`, `66 foot` and `1/2 inch`. A distance counts only if it follows a direction.
 
@@ -443,18 +457,20 @@ Real excerpts:
 | Area | "contains" (one piece) / "aggregate" (separate pieces) | acres |
 
 ```text
-plss        = meridian , "," , state , {unit} , {area}            (* the meridian holds for all units that follow *)
-unit        = township , "," , range , ("," | ".") , [sectionlist | qualifier]   (* no sections: the whole township *)
-sectionlist = (section | "tract" , numlist | "M.S. No." , number) , {";" , (section | "tract" , numlist | "M.S. No." , number)}
-township  = ("T." | "Tps.") , numlist , ("N." | "S.")
-range     = ("R." | "Rs.") , numlist , ("E." | "W.")
-section   = ("sec." | "secs.") , numlist , ["," , partlist]
-partlist  = part , {("," | ", and" | "and") , part}
-part      = aliquot | ("lot" | "lots") , numlist | "tract" , number | qualifier
-aliquot   = piece , {piece}                    (* BLM policy: at most four; NO separator; older deeds may have more *)
-piece     = ("NE" | "NW" | "SE" | "SW") , "1/4" | ("N" | "S" | "E" | "W") , "1/2"
-numlist   = num , {("," | "and") , num | ("thru" | "through" | "-") , num}
-num       = digits , [("1/4" | "1/2" | "3/4")]
+plss        = meridian , "," , state , {unit} , ["."] , {area}     (* the meridian holds for all units that follow; an excerpt may leave it out *)
+unit        = township , "," , range , ("," | ".") , [sectionlist | qualifier] , ["."]    (* no sections: the whole township *)
+township    = ("T." | "Tps.") , numlist , ("N." | "S.")
+range       = ("R." | "Rs.") , numlist , ("E." | "W.")
+sectionlist = item , {";" , item}
+item        = ("sec." | "secs.") , numlist , ["," , partlist] | "tract" , numlist | "M.S. No." , number
+partlist    = part , {("," | ", and" | "and") , part}
+part        = aliquot | ("lot" | "lots") , numlist | qualifier
+aliquot     = piece , {piece}              (* BLM policy: at most four; NO separator; older deeds may have more *)
+piece       = ("NE" | "NW" | "SE" | "SW") , "1/4" | ("N" | "S" | "E" | "W") , "1/2"
+numlist     = num , {("," | "and" | ", and") , num | ("thru" | "through" | "-") , num}
+num         = digits , [("1/4" | "1/2" | "3/4")]
+qualifier   = "unsurveyed" | "partly unsurveyed" | "excepting" , text | "that portion" , text | other free text
+area        = ["The" , ("area" | "areas") , "described"] , ("contains" | "aggregate") , number , "acres"
 ```
 
 **The comma rule decides the area.** Without a comma, read "of the"; with a comma, read "and the".
@@ -475,7 +491,13 @@ area = 640 * width * height
 
 The box is only the nominal area. For positions follow `04-cogo.md` E.5 and F.7: midpoints and intersections from the real corners. In law, quarter lines run between the actual quarter corners, so a real section is not a square: use the corner positions, and the plat's areas, where they exist.
 
-Real test, Public Land Order in [FR 2026-25260](https://www.federalregister.gov/d/2026-25260): `T. 20 S., R. 20 E., sec. 33, S1/2SE1/4; sec. 34, S1/2NW1/4 and SE1/4. T. 21 S., R. 20 E., sec. 10, SE1/4; sec. 11, NE1/4; sec. 13, SE1/4; sec. 15, NE1/4; sec. 24, NE1/4. T. 20 S., R. 21 E., sec. 19, SE1/4; sec. 31, NE1/4, E1/2NW1/4, and S1/2. The areas described aggregate 1,840 acres.` The rule gives 80 + 240 + 5 x 160 + 160 + 560 = 1,840. Three more agree when added by the rule: 110 acres (FR 2024-07445), 60 acres (FR 2025-02874, first site) and 20 acres (below).
+Real test, Public Land Order in [FR 2026-25260](https://www.federalregister.gov/d/2026-25260): `T. 20 S., R. 20 E., sec. 33, S1/2SE1/4; sec. 34, S1/2NW1/4 and SE1/4. T. 21 S., R. 20 E., sec. 10, SE1/4; sec. 11, NE1/4; sec. 13, SE1/4; sec. 15, NE1/4; sec. 24, NE1/4. T. 20 S., R. 21 E., sec. 19, SE1/4; sec. 31, NE1/4, E1/2NW1/4, and S1/2. The areas described aggregate 1,840 acres.` The rule gives 80 + 240 + 5 x 160 + 160 + 560 = 1,840. Three more agree:
+
+| Notice | Real text (section parts only) | Sum |
+|---|---|---|
+| FR 2025-02874, first site | `Sec. 4, S1/2SW1/4NW1/4SE1/4, N1/2SW1/4SE1/4, S1/2NE1/4SE1/4SE1/4, and W1/2SE1/4SE1/4; Sec. 9, NW1/4NE1/4NE1/4` | 5 + 20 + 5 + 20 + 10 = 60 |
+| FR 2024-07445 | `Sec. 15, S1/2NE1/4NW1/4, NE1/4SE1/4NW1/4NW1/4, S1/2SE1/4NW1/4NW1/4, E1/2NW1/4SW1/4NW1/4, NE1/4SW1/4NW1/4, N1/2SE1/4SW1/4NW1/4, SE1/4SE1/4SW1/4NW1/4, SE1/4NW1/4, and N1/2NE1/4SW1/4` | 20 + 2.5 + 5 + 5 + 10 + 5 + 2.5 + 40 + 20 = 110 |
+| FR 2025-00776 | `Sec. 11, NE1/4SE11/4SE1/4, N1/2SW1/4SE1/4SE1/4; Sec. 12, W1/2NW1/4SW1/4SW1/4` | 10 + 5 + 5 = 20 |
 
 **The printed area finds misprints.** [FR 2025-00776](https://www.federalregister.gov/d/2025-00776) prints `NE1/4SE11/4SE1/4` for `NE1/4SE1/4SE1/4`; the stated 20 acres = 10 + 5 + 5 confirm the reading, and FR 2024-07445 prints the same land correctly. Report such a repair, never make it silently.
 
@@ -492,9 +514,9 @@ More forms from BLM: `Tps. 1 thru 4 S., Rs. 6 thru 9 E.` = 16 townships; `T. 160
 
 Traps:
 
-- `R. 101/2 W.` in extracted text is 10 1/2, not 101/2: a superscript or space was lost. A range above about 100 with a fraction is suspect.
+- `R. 101/2 W.` in extracted text is 10 1/2, not 101/2: a superscript or space was lost. Here white space matters: `num` needs a space before its fraction; `101/2` without one is reported, with 10 1/2 as the proposal. A range above about 100 is suspect.
 - `W1/2W1/2` : BLM calls a half of a half in the same direction ambiguous. It should be written as quarters. Parse and warn.
-- Older deeds write `the N 1/2 of the NE 1/4`, `NE/4`, `NENE`, `N2NE`. Accept them and rewrite. FGDC lists `NENE`, `N2NE`, `S2` as designators.
+- Older deeds write `the N 1/2 of the NE 1/4`, `NE/4`, `NENE`, `N2NE`. Accept them and rewrite before parsing: `X/4` to `X1/4`, `X/2` to `X1/2`; delete "of the" and "of" between two pieces; `NENE` to `NE1/4NE1/4`, `N2NE` to `N1/2NE1/4`, `S2` to `S1/2`. FGDC lists `NENE`, `N2NE`, `S2` as designators.
 - BLM Oregon codes write 35 1/2 South as `035-2S`, and ranges 32 1/2 and 32 3/4 East as `032-2E` and `032-3E` ([page](https://www.blm.gov/or/landrecords/landsurvey/gSrvy1.php)).
 - Line breaks split a symbol: `S1/ 2NE1/4`, `SW1/ 4NW1/4` (real). Join before parsing.
 - `T. 58 N., R. 95 W.` may be followed by a full stop, `Sec.` may be capitalised, and one notice may hold several lists, each with its own total: do not add across them.
@@ -732,9 +754,9 @@ Excerpt (real, Denver, land description only; names left out): see entry "Lot an
 
 **2. Specification and terms.** Open download, no login: [PRIA_REQUEST_v2_4_2.zip](https://pria.us/wp-content/uploads/PRIA_REQUEST_v2_4_2.zip) (DTD and XSD), from the [PRIA standards page](https://pria.us/?p=697). PRIA License 1.1 (November 2003), text in the header of each schema file: free of royalty, allows copies and derived works; copies must carry the notice, the licence and the disclaimer in full; software based on the work must carry the PRIA notice in its code and its end user documentation. A product that ships code made from the schema needs that notice.
 
-**3. Container.** XML text, all values in **attributes**. No target namespace in the XSD. Two traps: element names start with `_`, and the same name (`_ALIAS`, `_TYPE`-like attributes) has a meaning only by its parent. Data types in the XSD: date values may be a year, year-month, date or date-time; money and numeric are decimals; most others are strings. `LatitudeNumber` / `LongitudeNumber`: the DTD says nothing on the datum, the XSD text for latitude names the North American Datum of 1983 (no realization, no epoch). Images: base64 text in `DOCUMENT` under `EMBEDDED_FILE`.
+**3. Container.** XML text, all values in **attributes**, except the base64 image, which is the text content of `DOCUMENT`. No target namespace in the XSD. Two traps: element names start with `_`, and the same name (`_ALIAS`, `_TYPE`-like attributes) has a meaning only by its parent. Data types in the XSD: date values may be a year, year-month, date or date-time; money and numeric are decimals; most others are strings. `LatitudeNumber` / `LongitudeNumber`: the DTD says nothing on the datum, the XSD text for latitude names the North American Datum of 1983 (no realization, no epoch). Images: base64 text in `DOCUMENT` under `EMBEDDED_FILE`.
 
-**4. Elements.** Notation: `?` none or one, `*` any number, `+` one or more, no sign exactly one. Attributes are text and optional unless noted; a list in brackets gives the allowed values. Everything is class **meta**, with two exceptions: `_TextDescription` and `_MetesAndBoundsRemainingDescription` are **raw** record evidence, and latitude/longitude are **coordinate**. The tables were compared again by script with the two DTD files of the package: 54 elements, 405 attributes with their order and value lists, no difference.
+**4. Elements.** Notation: `?` none or one, `*` any number, `+` one or more, no sign exactly one. Attributes are text and optional unless noted; `_ID ID` means an attribute named `_ID` of the XML type ID (unique in the file); a list in brackets gives the allowed values. Everything is class **meta**, with two exceptions: `_TextDescription` and `_MetesAndBoundsRemainingDescription` are **raw** record evidence, and latitude/longitude are **coordinate**. The tables were compared again by script with the two DTD files of the package: 54 elements, 405 attributes with their order and value lists, no difference.
 
 Elements of `PRIA_REQUEST_v2_4_2.dtd`:
 
@@ -814,7 +836,7 @@ Excerpt 1, **real** (Georgia filer guide of 5 May 2026, marked as a draft; base6
 </EMBEDDED_FILE>
 ```
 
-`ID` groups the pages: in Georgia a multi-page document may be sent as several `EMBEDDED_FILE` with the same `ID`, one TIFF page each, ordered by `RecordableDocumentSequenceIdentifier`, which starts at 1 in each image. The attributes on `DOCUMENT` fit the XSD, not the DTD.
+`ID` groups the pages: in Georgia a multi-page document may be sent as several `EMBEDDED_FILE` with the same `ID`, one TIFF page each, ordered by `RecordableDocumentSequenceIdentifier` = page number 1, 2, 3 within that group. Where the `ID` values differ, as in the guide's example (another file with `1` stands before this one with `2`), the number seems to count the documents (our reading): group by `ID` first. The attributes on `DOCUMENT` fit the XSD, not the DTD. The XSD type would also demand `GRANTOR` and so on inside; the real file has only base64 text, so **do not reject a file that fails validation**.
 
 Excerpt 2, **constructed example** from the table and a BLM description:
 
@@ -828,6 +850,8 @@ Excerpt 2, **constructed example** from the table and a BLM description:
   </_LEGAL_DESCRIPTION>
 </PROPERTY>
 ```
+
+Values: 29 is the state code of Missouri; `000` and `unknown` are placeholders, because the BLM text gives neither; `ShortLegal` marks a short text, `LongLegal` the full one (meaning taken from the names).
 
 Security: `SUBMITTING_PARTY` can hold a login password and `SERVICE_PAYMENT` account data. On import, drop these attributes and never log them. Parse with external entities switched off.
 
@@ -1034,7 +1058,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 4. Lot and Block parcels were read by hand, not by a script.
 5. The BLM Manual 2009 was read only in the sections named; the 1973 Manual and the Alaska guide carry the rest. Old handwritten notes were not tested; their page forms are thin here.
 6. BLM's new land records system (July 2026): download formats, API and terms are unknown; its application needs a browser.
-7. Plat rules come from one county and from BLM. No plat image was read, so the steps for a semi-automatic reader are a proposal.
+7. Plat rules come from one county and from BLM. One small plat image was opened for its file data only, so the steps for a semi-automatic reader are a proposal.
 8. PRIA: no whole file, no response schema, 3.0 unknown; its site refused the last check.
 9. MISMO: names come from a third-party viewer of 3.4, not from 3.6.3.
 10. ISO 19152 was not read; attributes come from papers, one on the first edition and one on a draft.
