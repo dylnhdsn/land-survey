@@ -92,7 +92,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | FieldGenius RAW | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public | yes | GNSS only | yes | none | printed | specified here |
 | Survey Pro .job/.survey | [1](01-total-station-and-field-jobs.md) | Trimble/Spectra | binary | unpublished | yes | yes | yes | none | 0 | closed: export RAW/RW5 |
 | Carlson .crd/.cgc, TDS .cr5 | [1](01-total-station-and-field-jobs.md) | Carlson, TDS | binary | unpublished | no | no | no | none | 0 | closed: export ASCII points |
-| SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 1 printed | partly specified |
+| SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 2 printed | partly specified |
 | Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 4 | specified here |
 | Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 1 | partly specified |
 | Stonex, CHC, South, ComNav, GeoMax | [1](01-total-station-and-field-jobs.md) | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
@@ -100,7 +100,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Leica level GSI | [1](01-total-station-and-field-jobs.md) | Leica | text | public | yes | repeats | no | Total Open Station (GPL) | 1 printed | specified here |
 | DiNi M5 | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | JAG3D (GPL) | 1 tested (total station), 1 printed | specified here |
 | DiNi REC-500, Rec E | [1](01-total-station-and-field-jobs.md) | Zeiss, Trimble | text | public guide | yes | sR | no | none confirmed | 1 tested (total station) | specified here |
-| Topcon DL | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
+| Topcon DL | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | JAG3D (GPL) | 1 printed | partly specified |
 | Sokkia SDL | [1](01-total-station-and-field-jobs.md) | Sokkia | text | not found | yes | no | no | none | 0 | partly specified |
 | STAR*NET .dat, .gps | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | public summary | yes | yes | project file | none confirmed | printed | specified here |
 | STAR*NET .lst | [1](01-total-station-and-field-jobs.md) | MicroSurvey | text | none | no | yes | yes | none | 0 | partly specified; use .dat |
@@ -112,7 +112,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
-| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | link dead | yes | GNSS only | no | kof-parser (MIT) | 3 | partly specified |
+| KOF | [1](01-total-station-and-field-jobs.md) | Norkart | text | public (archive copy) | yes | yes | yes | kof-parser (MIT) | 3 | specified here |
 | AASHTO SDMS | [1](01-total-station-and-field-jobs.md) | AASHTO | text | sold | yes | no | partly | none | 0 | partly specified |
 | Plain ASCII points (PNEZD) | [1](01-total-station-and-field-jobs.md) | none | text | none exists | no | no | no | any | printed | specified here |
 | Field codes and linework | [1](01-total-station-and-field-jobs.md) | various | text | public help | - | - | - | none | printed | specified here |
