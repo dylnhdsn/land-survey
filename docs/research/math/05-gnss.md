@@ -1087,7 +1087,35 @@ Iterate for the non-linear range: two rounds from metre-level coordinates. The b
    - $l_{j+1,j}\leftarrow\lambda$; swap $l_{pj}$ and $l_{p,j+1}$ for $p>j+1$; swap columns $j,j+1$ of $\mathbf Z$; set $k=j$, $j=n-1$.
 4. Else $j\leftarrow j-1$.
 
-**MLAMBDA** ([S9]) changes three things: symmetric pivoting during step 1 (put the smallest conditional variance last), Gauss steps only when a swap will follow ("greedy" choice of the pair with the largest gain), and a search ellipsoid that shrinks (F.4). The result is the same; only the time differs.
+**MLAMBDA reduction in full** ([S9], Algorithms 2.1, 2.2, 3.1, 3.2). It gives a reduction as good as step 2 with fewer operations.
+
+*M1. Factorisation with symmetric pivoting.* $\mathbf Z=\mathbf I$. For $k=n,n-1,\dots,1$:
+1. $q=$ index of the smallest $Q_{jj}$, $1\le j\le k$. Swap rows $k,q$ and columns $k,q$ of $\mathbf Q$ (whole rows and columns, so that the parts of $\mathbf L$ already stored move along), columns $k,q$ of $\mathbf Z$, and $\hat a_k,\hat a_q$.
+2. $d_k=Q_{kk}$; $l_{kj}=Q_{kj}/d_k$ for $j<k$; $Q_{ij}\leftarrow Q_{ij}-l_{ki}l_{kj}d_k$ for $i,j<k$.
+
+*M2. Operations.*
+- GAUSS$(i,j)$, $i>j$: $\mu=\operatorname{nint}(l_{ij})$. If $\mu\ne0$: $l_{pj}\leftarrow l_{pj}-\mu l_{pi}$ for $p=i..n$; $\mathbf Z_{\cdot j}\leftarrow\mathbf Z_{\cdot j}-\mu\mathbf Z_{\cdot i}$; $\hat a_j\leftarrow\hat a_j-\mu\hat a_i$.
+- PERMUTE$(k)$ with $\delta$: the swap of step 2.3 above for the pair $(k,k+1)$, including columns of $\mathbf Z$ and $\hat a_k\leftrightarrow\hat a_{k+1}$.
+
+*M3. Loop.* Set flags $c_1..c_{n+1}=1$. Repeat:
+1. $best=1$, $i=$ none. For $k=1..n-1$: if $d_k<d_{k+1}$ (Criterion 1): if $c_{k+1}=1$ (Criterion 2) do GAUSS$(k+1,k)$, $\delta_{k+1}=d_k+l_{k+1,k}^2d_{k+1}$, $c_{k+1}=0$. Then if $\delta_{k+1}/d_{k+1}<best$: $best=\delta_{k+1}/d_{k+1}$, $i=k$.
+2. If $i=$ none, leave the loop.
+3. PERMUTE$(i)$ with $\delta_{i+1}$; set $c_i=c_{i+1}=c_{i+2}=1$.
+
+*M4.* For $k=1..n-1$ and $i=k+1..n$: GAUSS$(i,k)$.
+
+The loop ends because every swap lowers a $d_{k+1}$. The swap condition $\delta<d_{k+1}$ is the same as in LAMBDA; new are the choice of the pair with the largest gain, and Gauss steps only where a swap may follow. (The printed algorithm passes $\delta_{k+1}$ to PERMUTE after the loop over $k$; it must be $\delta_{i+1}$ of the chosen pair.)
+
+**Example (published, [S9] §3.1.2).** $\mathbf D$ = (1, 999, 1001), $l_{21}$ = 0, $l_{31}=l_{32}$ = 0.04, started without pivoting. The paper states 4 permutations for the sequential LAMBDA order and 2 for the greedy choice. Our run of both procedures as written here: 4 and 2, with the same result $\mathbf D$ = (999, 384.763 223, 2.6016).
+
+**Step by step on the matrix above (derived; the matrix is published).** $\hat{\mathbf a}$ = (5.45, 3.10, 2.97).
+
+| Step | $\mathbf D$ | $l_{21}$, $l_{31}$, $l_{32}$ | $\hat{\mathbf a}$ |
+|---|---|---|---|
+| M1, pivots $q=3,2,1$ (no swap) | 0.089 858, 5.421 198, 6.288 000 | 1.065 365, 0.086 514, 0.372 137 | 5.45, 3.10, 2.97 |
+| M3, pair 1: $\mu=1$, $\delta_2$ = 0.113 020, ratio 0.0208; pair 2: $\mu=0$, $\delta_3$ = 6.292, no gain. Swap 1 | 4.310 158, 0.113 020, 6.288 000 | 3.135 354, 0.372 137, −0.285 623 | 3.10, 2.35, 2.97 |
+| Pair 1: order is right; pair 2: $\mu=0$, $\delta_3$ = 0.626 000, ratio 0.0996. Swap 2 | 4.310 158, 1.135 259, 0.626 000 | 1.267 668, −0.501 597, −2.869 010 | 3.10, 2.97, 2.35 |
+| M4 | the same | 0.267 668, 0.367 412, 0.130 990 | −4.57, 10.02, 2.35 |
 
 **Example (matrices published, [S8] eq. 5.56 to 5.60).**
 $$Q_{\hat a}=\begin{bmatrix}6.290&5.978&0.544\\5.978&6.292&2.340\\0.544&2.340&6.288\end{bmatrix},\quad
@@ -1109,6 +1137,10 @@ $$\bar z_k=\hat z_k+\sum_{i>k}(z_i-\bar z_i)\,l_{ik},\qquad dist_k=\sum_{i\ge k}
    - $k=1$: store the candidate; when $p$ are stored, drop the worst and set $\chi^2$ to the largest stored distance. Then take the next integer at level 1.
 3. Else: if $k=n$ stop; otherwise $k\leftarrow k+1$ and take the next integer there.
 4. Next integer (zig-zag): $z_k\leftarrow z_k+step_k$; $step_k\leftarrow-step_k-\operatorname{sgn}(step_k)$.
+
+**Details of the MLAMBDA search** ([S9] Algorithm 3.3). The order at one level is $\operatorname{nint}(\bar z)$, then alternately to both sides by growing distance: $+1,-1,+2$ or $-1,+1,-2$, by the sign of $\bar z-\operatorname{nint}(\bar z)$; $\operatorname{sgn}(0)=-1$. The first $p$ candidates come from the first visit of level 1, so $\chi^2$ is finite after $p$ steps. The sums are kept in a triangular array so that nothing is added twice: when going down from $k+1$ to $k$, $S_{k,j}=S_{k+1,j}+(z_{k+1}-\bar z_{k+1})\,l_{k+1,j}$ for $j\le k$, and $\bar z_k=\hat z_k+S_{k,k}$.
+
+For the 3 × 3 case the candidates are found in the order $\mathbf z$ = (−5, 10, 2) with 0.218 331 and (−4, 10, 2) with 0.307 273; the search ends after 7 tests.
 
 **Back:** $\check{\mathbf a}=\mathbf Z^{-T}\check{\mathbf z}$; round the solution of the linear system to integers.
 
@@ -1133,7 +1165,20 @@ with $d_i$ **after** the reduction. $ADOP=\big(\prod d_i\big)^{1/(2n)}$ cycles; 
 
 **Ratio test.** $R=\dfrac{\|\hat{\mathbf a}-\check{\mathbf a}_2\|^2_{Q^{-1}}}{\|\hat{\mathbf a}-\check{\mathbf a}\|^2_{Q^{-1}}}\ge R_{min}$. The fixed threshold is usually 3 (RTKLIB default), from 1.5 to 3 in other programs. The test judges closeness, not correctness: with many satellites 3 is too strict, with few it is too loose. Accept only if **both** $P_B\ge0.99$ (0.999 for control work) and the ratio pass, and the fixed residuals pass G.3.
 
-**Partial fixing.** Take the decorrelated ambiguities in the order $n,n-1,\dots$ (smallest $d$ last computed first), keep the largest set with $P_B\ge P_0$, fix that set, and update the rest and $\mathbf b$ with the same formula written for the subset.
+**Difference test.** Accept if $\|\hat{\mathbf a}-\check{\mathbf a}_2\|^2_{Q^{-1}}-\|\hat{\mathbf a}-\check{\mathbf a}\|^2_{Q^{-1}}\ge\delta_{min}$. It compares the likelihoods of the two best vectors: with correct $Q$, the odds of the best against the second are $\exp(\text{difference}/2)$, so 13.8 stands for 1000 : 1 (derived from the normal density). It depends on the right scale of $Q$; the ratio does not.
+
+**Fixed failure rate.** The threshold of the ratio is chosen from $1-P_B$ and $n$, so that wrong fixes happen with a set rate, for example 0.1 %. The method is from Teunissen and Verhagen; the critical values are tables made by simulation and are part of the TU Delft software. We found no open table: not confirmed. The published criticism is clear: a constant threshold is "ad hoc", because it takes no account of the strength of the model ([Verhagen, Teunissen, van der Marel, Li 2011](https://gnss.curtin.edu.au/wp-content/uploads/sites/21/2016/04/Verhagen2011GNSS.pdf), section 2).
+
+**Partial ambiguity resolution, as steps** (success rate criterion, Teunissen et al. 1999, as described in the paper just named):
+1. Reduce: $\hat{\mathbf z},\mathbf L,\mathbf D$. Choose $P_0$, for example 0.999.
+2. $P=1$. For $k=n,n-1,\dots$: $P\leftarrow P\cdot\operatorname{erf}\big(1/\sqrt{8d_k}\big)$; stop at the first $k$ with $P<P_0$. The subset is $S=\{k+1..n\}$. The order from $n$ down is right because $d_k$ is the variance *given* $k+1..n$.
+3. If $S$ is empty, keep the float solution.
+4. Search (F.4) with the lower right block of $\mathbf L$, $\mathbf D$ and $\hat{\mathbf z}_S$. Apply the ratio or difference test to the subset.
+5. If it fails, take the smallest index out of $S$ and repeat step 4.
+6. Update the rest with $\check{\mathbf z}_S$: $\ \mathbf x\leftarrow\hat{\mathbf x}-Q_{xz_S}Q_{z_S}^{-1}(\hat{\mathbf z}_S-\check{\mathbf z}_S)$ and $Q_x\leftarrow Q_x-Q_{xz_S}Q_{z_S}^{-1}Q_{z_Sx}$, where $\mathbf x$ holds $\mathbf b$ and the other $\hat{\mathbf z}$, and $Q_{\hat b\hat z}=Q_{\hat b\hat a}\mathbf Z$.
+7. Report the number of fixed ambiguities. The solution is "partly fixed".
+
+**Example of partial fixing (derived).** $Q$ of F.3 divided by 40, $\hat{\mathbf a}$ = (5.12, 3.05, 3.96), $P_0$ = 0.99. $\mathbf D$ = (0.107754, 0.028381, 0.015650), $\hat{\mathbf z}$ = (−5.0500, 10.1700, 2.0700). Factors for $k$ = 3, 2, 1: 0.999936, 0.997002, 0.872288; products 0.999936, 0.996938, 0.869617. So $S$ = {2, 3}. $\check{\mathbf z}_S$ = (10, 2), distances 1.22449 and 25.12524, ratio 20.52. The free one moves from −5.0500 to −5.1188, and its variance falls from 0.111900 to 0.107754.
 
 **Example (derived): a complete small baseline.** L1 code and phase, two epochs 20 min apart, satellites in E, N, U geometry; base at the origin; reference satellite 1; $\sigma_L$ = 3 mm, $\sigma_P$ = 0.3 m per zero difference. True vector (1.234, −2.345, 0.567) m, true ambiguities (3, −7, 12, 5, −4). Satellites $(Az,El)$: epoch 1 as in F.1; epoch 2 (43,78), (118,41), (207,53), (287,29), (322,57), (80,22).
 
