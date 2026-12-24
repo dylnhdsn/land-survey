@@ -1046,26 +1046,43 @@ except the listed equivalent changes (units, 1SP/2SP, sign convention of rotatio
 
 ## Site calibration and maker coordinate files
 
-**Verdict:** closed: use the maker's text or XML export, or enter the parameters by hand
+**Verdict:** two layouts are specified here and carry the whole calibration: Trimble JobXML (schema) and the TDS / Survey Pro raw records. The makers' own calibration files are closed or unpublished: `.dc` partly known, `.cal`, `.cfg`, `TRFSET.DAT`, Carlson `.loc`/`.dat`, Topcon `.gc3` unknown
 
-No maker publishes a layout on the pages found. What is public:
+**1-3.** A site calibration (localization) fits GNSS positions to the coordinates of a job. Written by every field program. Both open layouts are text: JobXML is XML in **metres and decimal degrees** ([schema 6.30](https://ww2.trimble.com/schema/JobXML/6_2/JobXMLSchema-6.30.xsd), 527 098 bytes, public, no licence stated); the TDS records are comma separated lines in the units of the job (`MO` record; see family 1), read here from the [totalopenstation documentation](https://totalopenstation.readthedocs.io/en/stable/input_formats/tds.html), a third party.
 
-| File | Maker | Known from public pages | Layout |
+**4. The same calibration in both layouts.** Class **meta** unless marked.
+
+| Item | JobXML element | TDS record and field |
+|---|---|---|
+| System | `CoordinateSystemRecord`: `SystemName`, `ZoneName`, `DatumName`, `ZoneID`, `ProjectedCoordinateReferenceSystemEPSG`, `CompoundCoordinateReferenceSystemEPSG` | `CS`: `CO`, `ZG`, `ZN`, `DN` |
+| Projection | `ProjectionRecord/Projection`: `Type` (NoProjection, ScaleOnly, Plane, TransverseMercator, Lambert2Parallel, ...), `CentralLatitude`, `CentralLongitude`, `OriginHeight`, `FalseNorthing`, `FalseEasting`, `Scale`, `Parallel1`, `Parallel2`, `Azimuth`, ... | `PJ` / `PE`: `TP`, `LA`, `LN`, `HT`, `N `, `E `, `EL`, `SC`, `OO`, `OT`, ... |
+| Ground scale | `ProjectionRecord/LocalSite`: `Type` (Grid, KeyedInGroundScaleFactor, CalculatedGroundScaleFactor), `ProjectLocationLatitude`, `...Longitude`, `...Height`, `GroundScaleFactor`, `NorthingOffset`, `EastingOffset` | `ST`: `LA`, `LN`, `HT`, `SC`, `N `, `E ` |
+| Datum shift | `DatumRecord`: `Type` (NoDatum, ThreeParameter, SevenParameter, GridDatum, RTCMGrid), `RotationX/Y/Z`, `TranslationX/Y/Z`, `Scale`, `GridName`, frame and epoch | `DT`, `DG` |
+| **Horizontal fit** | `HorizontalAdjustmentRecord`: `Type` (NoAdjustment, PlaneAdjustment), `OriginNorth`, `OriginEast`, `TranslationNorth`, `TranslationEast`, `Rotation`, `ScaleFactor` | `HA`: `N `, `E `, `TH`, `TE`, `RT`, `SF` (the field list says `SF`, the sample line `SC`: accept both) |
+| **Vertical fit** | `VerticalAdjustmentRecord`: `Type` (NoAdjustment, InclinedPlane, GeoidModel, GeoidModelAndInclinedPlane), `OriginNorth`, `OriginEast`, `SlopeNorthPerUnit`, `SlopeEastPerUnit`, `ConstantAdjustment`, `GeoidName` (without the `.ggf` extension) | `VA`: `PV` (1 inclined plane, 2 geoid, 3 both), `N `, `E `, `LZ` constant, `SO` slope north, `SA` slope east, `GN` geoid |
+| **Point pairs** | `CalibrationPointRecord`: `GridPointName`, `WGS84PointName`, `Dimension` (0D, 1D, 2D, 3D), `HorizontalResidual`, `VerticalResidual`, `Residual3D`, `GridResidual` (`DeltaNorth`, `DeltaEast`, `DeltaElevation`): residuals **reduced** | `CT`: `PN`, `DM`, `RH`, `RV`; then `RP`: `N `, `E `, `EL`, `--` = local coordinates (**coordinate**) |
+
+Record forms of the TDS documentation (`%s` = a value): `HA,N %s,E %s,TH%s,TE%s,RT%s,SC%s` and `VA,PV%s,N %s,E %s,LZ%s,SO%s,SA%s,GN%s`. Fields are blank when there is no adjustment.
+
+**The arithmetic**, from Trimble's [Access Calculations Reference](https://help.trimblegeospatial.com/TrimbleAccess/latest/en/PDFs/Access-Calculations-Reference.pdf), unweighted least squares:
+- horizontal: N′ = aN + bE + ΔN, E′ = −bN + aE + ΔE, a = k cos φ, b = k sin φ; one point gives a shift only (k = 1, φ = 0);
+- vertical: H′ − H = ΔH + (E − E₁)·slope east + (N − N₁)·slope north, origin at one of the points; with a geoid model the plane is fitted to the heights above the geoid.
+- **Printing error in the guide:** it gives φ = tan⁻¹(a/b); its own definitions give φ = tan⁻¹(b/a). Checked with numbers: k = 1.00012, φ = 0.75°, shifts 150 and −80 turn (1000, 1000), (1000, 2000), (2000, 1500) into (1163.1255, 906.9432), (1176.2166, 1906.9775), (2169.7054, 1393.8691); a new fit returns 1.000120 and 0.75000° with b/a, 89.25° with a/b (constructed).
+
+**Maker files.**
+
+| File | Maker | What is known | Layout |
 |---|---|---|---|
-| `.dc` | Trimble | text; holds calibration and coordinate system for data collectors; imported by WorksOS and others ([help](https://help.fieldsystems.trimble.com/worksos/calibration-coordinate-system-files.htm)) | **unknown** here; no official document in search results. See the raw data family for the related SDR and DC record formats |
-| `.cal` | Trimble | calibration for machine control ([help](https://help.fieldsystems.trimble.com/worksos/calibration-coordinate-system-files.htm)); WorksManager converts `.dc` and `.cal` ([page](https://help.fieldsystems.trimble.com/worksmanager/project-setup-calibration-and-other-configurations.htm) (not opened)) | **unknown** |
-| `.cfg` | Trimble (GS900) | export from the office ([page](https://help.fieldsystems.trimble.com/sitevision-pro/en/data-prep-site-calibration-file.htm) (not opened)) | **unknown** |
-| `.jxl` JobXML | Trimble | XML with the coordinate system and calibration; accepted as a calibration file (same page) | public XML: see the raw data family. **Best export** |
-| `.csd` / CSD | Trimble | coordinate system database **[unverified]** | **unknown** |
-| `TRFSET.DAT`, CSCS files | Leica | transformation sets of the controllers and office, country grids **[unverified]** | **unknown**. Export HeXML or LandXML and check for the CRS |
-| `.dat` localization | Carlson SurvCE | saved from Equip, Localization ([tutorial](https://update.carlsonsw.com/manuals/SurvCE/online/source/Tutorial2.html) (not opened)); point pairs of local and geodetic coordinates **[unverified]**. The name `.loc` was not confirmed; `.loc` is also a geocaching file | **unknown**. RW5 records repeat the settings |
-| `.gc3`, MAGNET project | Topcon | localization **[unverified]** | **unknown** |
-| MicroSurvey FieldGenius | Hexagon | settings with the project **[unverified]** | **unknown** |
+| `.dc` | Trimble | text, one record per line: a two-character record type, a two-character source code, then fixed columns. The [STAR*TSC manual](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/StarTSC.pdf) prints a **real** file whose header has `65KI`, `64KI>`, `49KI1`, `C8NM2`, `50KI`, `81KI1` before the first point. They stand where the ellipsoid, projection, datum, horizontal and vertical adjustment belong, but are empty there and not explained: that meaning is an **inference** | **unknown** for these records. A user who [asked Trimble's forum](https://community.trimble.com/discussion/structure-of-a-dc-file) for the structure got no document |
+| `.cal`, `.cfg` | Trimble machine control | WorksOS takes `.dc`, `.cal` and `.jxl` as calibration files ([help](https://help.fieldsystems.trimble.com/worksos/calibration-coordinate-system-files.htm)) | **unknown** |
+| `TRFSET.DAT` | Leica | only the name, from general knowledge **[unverified]** | **unknown**; use HeXML or LandXML (family 3) |
+| `.dat`, also `.loc` | Carlson SurvCE / SurvPC | saved from the localization dialog; parameters from projected to local coordinates ([tutorial](https://update.carlsonsw.com/manuals/SurvCE/online/source/Tutorial2.html), from its search extract) | **unknown**; RW5 comments repeat the settings |
+| `.gc3` | Topcon MAGNET | only the name **[unverified]** | **unknown** |
 
-What a calibration consists of, and what the tool must be able to hold (general practice, **[unverified]** against a maker's text): (1) projection and datum used before the calibration; (2) horizontal similarity: two translations, a rotation, a scale, and the origin; (3) vertical: constant plus slopes north and east about an origin, or a geoid model plus a plane;
-(4) the point pairs with residuals and flags for horizontal/vertical use. **Classes:** (1-3) meta, (4) coordinate, residuals reduced.
-**Import rule:** ask for the point-pair list and the report, recompute the fit, and compare with the maker's numbers to 1 mm. A calibration cannot be replaced by an EPSG code. In WKT 2 it is a `DERIVEDPROJCRS` or an `ENGCRS` with a transformation.
-**Lost on export:** the residual list, in most cases the link to the geoid file. **Mapping:** metadata, control coordinates. **Open readers:** none found. **Samples:** none found. **Sources:** as linked, read 2026-12-24.
+Searched 2026-12-24: record names and numbers of `.dc`; the Carlson file with its residual names; `TRFSET.DAT`; GitHub for JobXML calibration elements. Carlson's own record PDF refused the fetch (403).
+**5. Lost or ambiguous.** The direction of the fit (projected to local, or back) and the sign of `Rotation` and `RT` are stated in neither layout, and the guide's equations have no origin while the records have one. **So never apply the numbers blindly:** compute the point pairs both ways, keep the one that reproduces the residuals to 1 mm, and refuse the file when neither does. In the `.jxl` the geoid is a name only.
+**6. Mapping.** Metadata (coordinate system of the job) and control coordinates (the pairs). An EPSG code cannot replace a calibration; in WKT 2 it is a `DERIVEDPROJCRS`, or an `ENGCRS` with a transformation.
+**7. Readers.** totalopenstation documents the TDS records (GPL-3.0 project; whether its code reads `HA` and `VA` was not checked). **8. Samples: none with a calibration was found** (searches above), so the two layouts are **not tested on a real file**; ask the owner's own jobs for one. **9.** Links above, read 2026-12-24.
 
 # Land records
 
