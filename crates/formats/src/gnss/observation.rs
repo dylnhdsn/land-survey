@@ -202,7 +202,8 @@ struct EpochLine {
     picoseconds: i64,
     flag: u8,
     count: usize,
-    clock: Option<Found<f64>>,
+    /// Kept as an error when it cannot be read: that costs the offset, not the epoch.
+    clock: std::result::Result<Option<Found<f64>>, BadField>,
 }
 
 const TWO: [(usize, usize); 5] = [(2, 3), (5, 6), (8, 9), (11, 12), (14, 15)];
@@ -267,7 +268,7 @@ impl<'a> Reader<'a, '_> {
             picoseconds,
             flag: flag_value,
             count,
-            clock: line.decimal(clock.0, clock.1)?,
+            clock: line.decimal(clock.0, clock.1),
         })
     }
 
@@ -326,7 +327,7 @@ impl<'a> Reader<'a, '_> {
             let epoch = ObservationEpoch {
                 time,
                 power_failure: first.flag == 1,
-                clock_offset_s: first.clock,
+                clock_offset_s: self.report.keep(first.clock),
                 satellites,
                 header: self.current,
             };

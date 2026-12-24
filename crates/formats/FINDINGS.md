@@ -57,3 +57,8 @@ What was wrong or unclear in `docs/research/` while the readers were written. Th
 
 - **Missing:** the entry lists the lines in which gLAB leaves the columns, for observation files. In `demo.10n` the line `DELTA-UTC: A0,A1,T,W` is shifted by one column. Read by columns, A1 loses the last digit of its exponent, D-12 becomes D-1, and still looks like a number.
 - **Code:** does not split at blanks, because the entry allows that for two labels only. It refuses the line, `unreadable-field`. In all formats a number that crosses the border of its field is refused.
+
+## 12. RINEX 3 of gLAB: two more lines beside their columns
+
+- **Missing:** in `obs3.01gage.10o` the clock offset of the second epoch stands one column too far left, so that the field holds the number without its minus sign. In both RINEX 3 files of gLAB the numbers of `ANTENNA: PHASECENTER` are too wide as well.
+- **Code:** refuses these values, `unreadable-field`, and reads the rest. The epoch and its observations are kept.

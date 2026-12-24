@@ -368,7 +368,9 @@ fn record(
     } else {
         [(4, 22), (25, 43), (46, 64), (67, 85)]
     };
-    let places = [(line, 41 + s, 59 + s), (line, 61 + s, 79 + s)]
+    // The gap before the sigma is one column wider in the wide layout.
+    let sigma = if s == 0 { (line, 61, 79) } else { (line, 67, 85) };
+    let places = [(line, 41 + s, 59 + s), sigma]
         .map(Some)
         .into_iter()
         .chain(second.map(|(first, last)| next.map(|next| (next, first, last))));

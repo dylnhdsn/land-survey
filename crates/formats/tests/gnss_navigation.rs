@@ -91,7 +91,6 @@ fn all_samples() {
     for name in [
         "rtklib/07590920.05n",
         "georinex/demo_nav3.17n",
-        "georinex/galileo3.15n",
         "georinex/brdc0320.16l.txt",
         "georinex/spare_filled_nav3.rnx",
         "georinex/CEDA00USA_R_20182100000_01D_MN.rnx.gz",
@@ -113,6 +112,16 @@ fn a_shifted_header_line() {
         file.report.problems.iter().all(|p| p.kind == ProblemKind::UnreadableField && p.place.line() == 9)
     );
     assert!(!file.records.iter().any(|record| matches!(record, NavigationRecord::TimeOffset(_))));
+}
+
+/// Line 29 of this file holds a number with a blank behind its point. The record is left out: a
+/// group delay that cannot be read must not pass for a blank one.
+#[test]
+fn a_damaged_number_costs_its_record() {
+    let Some(file) = read("georinex/galileo3.15n") else { return };
+    let [problem] = file.report.problems.as_slice() else { panic!("{:?}", file.report) };
+    assert_eq!((problem.kind, problem.place.line()), (ProblemKind::UnreadableField, 29));
+    assert_eq!(file.ephemerides().count(), 2);
 }
 
 #[test]

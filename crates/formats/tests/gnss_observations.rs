@@ -74,6 +74,18 @@ fn counts_of_the_document() {
     }
 }
 
+/// The clock offset of the second epoch stands one column too far left, so that its sign is outside
+/// the field. The offset is refused by name; the epoch is read.
+#[test]
+fn a_shifted_clock_offset() {
+    let Some(file) = read("gnss/georinex/obs3.01gage.10o") else { return };
+    let offsets: Vec<_> = file.epochs().map(|epoch| epoch.clock_offset_s.map(|found| found.value)).collect();
+    assert_eq!(offsets, [Some(-0.123_456_789_012), None]);
+    assert!(
+        file.report.problems.iter().any(|p| p.kind == ProblemKind::UnreadableField && p.place.line() == 82)
+    );
+}
+
 fn code(text: &str) -> ObservationCode {
     ObservationCode::parse(text).unwrap()
 }

@@ -73,7 +73,7 @@ fn counts_of_the_document() {
         // Exponents 7, 6, 8 and 122: 1.25^7 mm and 1.025^122 ps.
         let sigmas = g01.position.sigmas;
         assert!((sigmas.vector[0].unwrap() - 0.004_768_371_582).abs() < 1e-12);
-        assert!((sigmas.clock.unwrap() - 20.335e-12).abs() < 0.001e-12, "{sigmas:?}");
+        assert!((sigmas.clock.unwrap() - 20.338e-12).abs() < 0.001e-12, "{sigmas:?}");
         let frame = file.position(&file.epochs[0], g01).unwrap();
         println!("  {frame:?}");
     }
