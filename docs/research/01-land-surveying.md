@@ -23,13 +23,13 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 2. **Every coordinate needs its full identity.** That means frame, realisation, epoch, projection zone, unit (including which foot), geoid model, and grid or ground. The two feet differ by 2 parts per million, which is 4 ft at a coordinate of 2,000,000 ft. State law differs on which foot applies. In California and North Carolina it depends on the datum, and in Washington the statute and the state's survey board point to different feet (section 7).
 3. **Accuracy rules differ in kind, not only in number.** The national title survey standard uses [2 cm (0.07 ft) + 50 ppm at 95 percent][alta], taken from a least squares adjustment. Of the ten states read, some use closure ratios, some use limits at 95 percent, and five give no number at all (section 7). Boundary law differs in the same way: the order in which conflicting deed calls count is not the same in Texas as in California and Oregon (section 5.2). All of this must be data that can be swapped per state and per date, not code.
 4. **Most import formats lose the evidence.** Coordinates alone cannot be adjusted again or checked. The tool should take raw observations wherever they exist, keep the original file unchanged, and mark coordinate-only imports as such.
-5. **A licensed person must be able to check and redo every step.** NCEES says AI output must be [verifiable, with clear documentation of methods, data sources and assumptions][ncees-ps]. Texas says licensees are [ultimately responsible for what they seal][tx-ai]. The record of how a result came about is therefore a core product feature.
+5. **A licensed person must be able to check and redo every step.** NCEES says AI output must be [verifiable, with clear documentation of methods, data sources and assumptions][ncees-ps]. Texas says licensees are [ultimately responsible for what they seal][tx-ai]. North Carolina's board goes further: the licensee must be able to [reproduce the output without any AI program](https://www.ncbels.org/wp-content/uploads/2025/07/Guidelines-on-the-Use-of-Artificial-Intelligence-in-Engineering-and-Surveying-Services-FINAL.pdf). The record of how a result came about is therefore a core product feature.
 
 **What I could not confirm**
 
 - The September 2027 date at its origin. It rests on **one** outside report: the [Wisconsin State Cartographer's Office][sco] says that NGS is projecting it. [Lidar News][lidarnews] repeats it and lists that page as its source, so it is no second confirmation. I found no NGS announcement, and the NGS pages I read still give older or conflicting dates (section 4).
 - Whether NGS will correct the equation on its beta page for the new frames. As printed, it does not match the table beside it (section 4.4).
-- The text of the North Carolina board's AI guideline of July 2025. I have it only from a [secondary source][lunan].
+- What the boards of Florida, Ohio and Arizona say about AI. Their minutes and newsletters could not be read. Washington's board has guidance on its agenda but has adopted none (section 8.2).
 - The final text of Arizona's new boundary survey standards (R4-30-305), reported in force since 24 November 2026. The state's sites refuse automated reading.
 - The text of New York's state plane act (Laws of 1995, ch. 605). NGS lists it as US survey foot.
 - The later history of the court cases in section 5. No citator was used. For some states no case was found on senior rights, on sharing excess among lots, or on estoppel (tables in 5.2 and 5.5).
@@ -1468,7 +1468,13 @@ The county surveyor can allow another type or waive a monument. For lot and parc
 
 ### 8.1 The rule
 
-- **NCEES Model Law (January 2024):** responsible charge is ["direct control and personal supervision"][ncees-ml] of the work. Sealing work not prepared by the licensee or under their responsible charge is a [ground for discipline][ncees-ml]. A later edition may word it differently†.
+- **NCEES Model Law (August 2026 edition), section 110.20 E:** the old wording, "direct control and personal supervision", is gone. The NCEES member boards [replaced it in August 2025](https://ncees.org/wp-content/uploads/2025/12/2025-NCEES-annual-meeting-minutes_web.pdf) (motion 8 on Model Law 110.20 E, adopted on the consent agenda). Responsible charge now means to [exercise "full professional knowledge of and control over work"](https://ncees.org/wp-content/uploads/2016/01/Model-Law_2026_web.pdf). The licensee must do four things:
+  1. Have and use the authority to review, change, reject or approve the work, both in progress and final, throughout its development.
+  2. Be personally aware of the project's scope, needs, parameters, limits and special requirements.
+  3. Be able to answer questions about the surveying decisions, in enough detail to show knowledge of the work.
+  4. Accept full responsibility for the work.
+
+  The [Model Rules (August 2026), 240.20 D](https://ncees.org/wp-content/uploads/2016/01/Model-Rules_2026_web.pdf) add that the board has the final say on whether work was under responsible charge, and that the duties are the same for remote and local work. The Model Law and Rules are templates. They bind nobody until a state adopts them, and states may still use the older wording.
 - **California:** [independent control and direction, by the use of initiative, skill and independent judgment][ca-8703], of the observations, measurements and descriptions.
 - **Oregon:** [supervision and control][or-672] of the work, to ensure that it follows the law and sound practice.
 - **North Carolina:** no seal on a document without responsible charge through [direct control and personal supervision][nc-701].
@@ -1477,16 +1483,47 @@ None of these texts lets a program be in responsible charge.
 
 ### 8.2 What boards say about AI and automation
 
+All pages read 2026-12-24. "Force" says how binding the text is.
+
 | Body | Date | Content | Force |
 |---|---|---|---|
-| NCEES, [Position Statement 6.10][ncees-ps] | 2025 | AI assists and does not replace judgement. Independent checks before use. Results verifiable, with methods, sources and assumptions documented | Position, not law |
-| NCEES, [Position Statement 6.9][ncees-ps] | 2016, amended 2022 | Remote sensing used for surveying needs a licensed person in responsible charge (this covers drones and lidar) | Position, not law |
-| Texas, [advisory opinion on request 71][tx-ai] | 14 Nov 2024 | AI is allowed as a tool. The licensee reviews it, stays responsible, works only within their own competence, and protects client data | Board guidance on existing rules |
-| Idaho, [letter to licensees][id-ai] | 23 Jan 2026 | Shares PS 6.10; says it is not adopted into Idaho law or rule | Information |
-| North Carolina, [guideline][lunan] | 16 July 2025 | Reported to require responsible charge over all aspects, control of inputs, and the ability to reproduce the output without the AI program | Secondary source only |
-| New York | Sept 2025 | The board had PS 6.10 [on its agenda][ny-ai] | Information |
+| NCEES, [Position Statement 6.10](https://ncees.org/wp-content/uploads/2025/12/2025-NCEES-annual-meeting-minutes_web.pdf) | Adopted August 2025 | AI assists and does not replace judgement. Independent checks before use. Results should be verifiable, with methods, data sources and assumptions documented. Member boards should write their own guidelines or rules | Position, not law |
+| NCEES, [Position Statement 6.9](https://ncees.org/wp-content/uploads/2025/10/Policy-manual_August-2025_web.pdf) | 2016, amended 2022 | Remote sensing (it names aerial, ground based and hydrographic) used for surveying needs a licensed person in responsible charge. It does not name drones or lidar | Position, not law |
+| **North Carolina** (NCBELS), [guidelines on AI](https://www.ncbels.org/wp-content/uploads/2025/07/Guidelines-on-the-Use-of-Artificial-Intelligence-in-Engineering-and-Surveying-Services-FINAL.pdf) | Approved 16 July 2025, [posted 28 July](https://www.ncbels.org/?p=1734) | The most detailed text found. See the list below | Board guideline that explains existing rule 21 NCAC 56.0701. It mixes "shall" and "should" |
+| **Texas**, [response to request 71](https://www.pels.texas.gov/nm/2024/pao-71-response.pdf) | 14 Nov 2024 | Existing law and rules are enough, so no new advisory opinion. Do not use AI on a project where you lack competence. Know how the software uses and stores client data | Board guidance on existing rules |
+| **Idaho**, [letter to licensees](https://dopl.idaho.gov/wp-content/uploads/2026/01/IPELS-AI-Statement.pdf) | 23 Jan 2026 | Shares PS 6.10. Says it is not adopted into Idaho law or rule | Information |
+| **New York**, [board packet](https://www.op.nysed.gov/sites/op/files/2025-09/2025-09-04_PE-LS-PG_Open%20Session_Agenda_and_Packet.pdf) | 4 Sept 2025 | The NCEES AI policy was on the agenda | Information |
+| **Washington** (BRPELS), [Practice Committee report](https://brpels.wa.gov/sites/default/files/2026-02/02-11-26%20PC%20Report.pdf) | 11 Feb 2026 | The committee agreed that AI is a tool that should not be relied on without oversight and review by the licensed engineer or surveyor. It asked for more information from NCEES and Texas | Committee view. No guidance adopted |
+| **Washington**, [Practice Committee report](https://brpels.wa.gov/sites/default/files/2026-12/12-01-26%20PC%20Report.pdf) and [board packet](https://brpels.wa.gov/sites/default/files/2026-12/12-10-26%20SBM%20Packet_0.pdf) | 1 and 10 Dec 2026 | "Guidance for use of AI in engineering and land surveying" is a planning topic. "AI Use - Responsible Charge Issues" and public records issues with AI were on the December board agenda | Work in progress. **Watch this one** |
+| **California** (BPELSG), [minutes of 5 March](https://www.bpelsg.ca.gov/about_us/meetings/minutes/20260305_bdmn.pdf) and [14 May 2026](https://www.bpelsg.ca.gov/about_us/meetings/minutes/20260514_bdmn.pdf) | 2026 | No AI guidance to licensees. The board watched two bills: SB 1011 (AI at energy utilities) and SB 1248 (automated decisions in state agencies). In May, staff were concerned that SB 1011 no longer required oversight by a licensed engineer. Neither was moving at last report: SB 1011 went to the [inactive file on 28 May](https://www.bpelsg.ca.gov/about_us/meetings/materials/20260716_meeting_materials.pdf), SB 1248 was [held in committee on 4 May](https://www.bpelsg.ca.gov/about_us/meetings/materials/20261105_meeting_materials.pdf) | Board positions on bills, not rules for surveyors |
+| **Oregon** (OSBEELS), [Oregon Examiner, December 2025](https://www.oregon.gov/osbeels/Documents/OregonExaminer/2025Examiner-December.pdf) | Dec 2025 | Only a report of a talk on AI at the board's 2025 symposium | None |
+| **Colorado, Florida, Ohio, Arizona** | - | No statement found, but the search was incomplete. See the next table | - |
 
-I found no AI statement from the boards of California, Oregon, Washington, Florida, Colorado, Ohio or Arizona. My search for them was short.
+**What North Carolina asks for** ([full text](https://www.ncbels.org/wp-content/uploads/2025/07/Guidelines-on-the-Use-of-Artificial-Intelligence-in-Engineering-and-Surveying-Services-FINAL.pdf)):
+
+- **Control ("shall", part I):** keep responsible charge over all aspects of the work, use direct control, oversee all data inputs, and be able to reproduce the output independently of any AI program.
+- **Oversight ("should", part II):** take part in the review of work in progress and of the final product. Know the project well enough to answer questions about the decisions.
+- **Data ("shall ensure", part III):** use only data that a licensee has verified as accurate and complete. Data changes happen only with the licensee's knowledge. The licensee can understand and replicate the results.
+- **Competence (part IV):** do not use AI on a project where you are not already competent.
+- **Records (parts II and V):** keep records of data inputs and outputs, processing methods, assessments of the AI tool, and validation steps. They must support the claim of responsible charge.
+
+The text does not ban AI. It does not ask the licensee to tell the client that AI was used.
+
+**What this means for software:** log every input and output, the tool version and each check. Let the surveyor reject or change each result. Make each result reproducible by ordinary computation, without the AI step. The last point is the hardest one.
+
+**What I searched for the seven boards** (words: AI, artificial intelligence, ChatGPT, drone, UAS, UAV, unmanned, machine control, machine guidance, machine learning, remote sensing, lidar, automation):
+
+| Board | Searched | Result |
+|---|---|---|
+| California | [All posted minutes](https://www.bpelsg.ca.gov/about_us/meetings/2026_meetings.shtml) from January 2024 to July 2026, meeting materials from 2025 and 2026, and seven [bulletins](https://www.bpelsg.ca.gov/pubs/bulletins.shtml) from summer 2024 to fall 2026 | The bills above, and the NCEES texts copied into the materials. Drones appear only in [a 2025 bill analysis](https://www.bpelsg.ca.gov/about_us/meetings/materials/20250724_meeting_materials.pdf) (AB 1341): contractors feared that using drones or GPS could count as unlicensed surveying. No policy on drones or machine control |
+| Oregon | All seven [Oregon Examiner](https://oregon.gov/osbeels/news/Pages/Oregon-Examiner.aspx) issues listed from spring 2024 to September 2026 | Only the symposium talk. I found no board minutes on the pages I opened, so minutes were not searched |
+| Washington | Minutes, packets and Practice Committee papers on the [meetings page](https://brpels.wa.gov/board/board-meetings), and six [Journals](https://brpels.wa.gov/about-us/publications) from spring 2024 to fall 2026 | The items above. The [Spring 2026 Journal](https://brpels.wa.gov/sites/default/files/2026-07/Journal%20-%20Spring%20Summer%202026%20-%20FINAL.pdf) warns about AI-made fraudulent plans, and has a case about a drone company that wants a surveyor to seal its maps |
+| Colorado | The [board page](https://dpo.colorado.gov/AES), its policies, and the only minutes linked there (July, August and October 2026) | Nothing on AI use by licensees, drones or machine control. Older minutes are not linked |
+| Florida | The board pages on fdacs.gov | The pages came back without content, so agendas and minutes were **not read** |
+| Ohio | [peps.ohio.gov](https://peps.ohio.gov/home): news, board information, publications and archive pages | The page text gave no link to minutes or newsletters, so these were **not read** |
+| Arizona | btr.az.gov | The site refused automated reading (error 403). **Not read** |
+
+For Florida, Ohio and Arizona, "nothing found" does not mean "nothing exists". Ask these boards directly before launch there.
 
 ### 8.3 What this means when an agent prepares the work
 
@@ -1505,7 +1542,7 @@ Pressing "approve" on a finished plat is weak evidence of direct control. Respon
 9. **Reproduction.** The result can be computed again without an AI agent, and an independent check can be exported to other software.
 10. **Seal control.** Only the licensee applies the seal. Any later change breaks it visibly.
 
-**Sources, section 8:** [NCEES Model Law 2024][ncees-ml] · [NCEES policy manual, August 2025][ncees-ps] · [California B&P 8703][ca-8703] · [ORS 672][or-672] · [21 NCAC 56 .0701][nc-701] · [Texas opinion][tx-ai] · [Idaho letter][id-ai] · [NC guideline, secondary][lunan] · [New York board packet][ny-ai]
+**Sources, section 8:** [NCEES policy manual, August 2025][ncees-ps] · [California B&P 8703][ca-8703] · [ORS 672][or-672] · [21 NCAC 56 .0701][nc-701] · [Texas opinion][tx-ai] · [Idaho letter][id-ai] · [New York board packet][ny-ai] · [NCEES Model Law 2026](https://ncees.org/wp-content/uploads/2016/01/Model-Law_2026_web.pdf) · [NCEES Model Rules 2026](https://ncees.org/wp-content/uploads/2016/01/Model-Rules_2026_web.pdf) · [NCEES 2025 minutes](https://ncees.org/wp-content/uploads/2025/12/2025-NCEES-annual-meeting-minutes_web.pdf) · [NCEES policy manual 2025](https://ncees.org/wp-content/uploads/2025/10/Policy-manual_August-2025_web.pdf) · [NCBELS guidelines](https://www.ncbels.org/wp-content/uploads/2025/07/Guidelines-on-the-Use-of-Artificial-Intelligence-in-Engineering-and-Surveying-Services-FINAL.pdf) · [Texas](https://www.pels.texas.gov/nm/2024/pao-71-response.pdf) · [Idaho](https://dopl.idaho.gov/wp-content/uploads/2026/01/IPELS-AI-Statement.pdf) · [New York](https://www.op.nysed.gov/sites/op/files/2025-09/2025-09-04_PE-LS-PG_Open%20Session_Agenda_and_Packet.pdf) · [Washington, Feb 2026](https://brpels.wa.gov/sites/default/files/2026-02/02-11-26%20PC%20Report.pdf) · [Washington, Dec 2026](https://brpels.wa.gov/sites/default/files/2026-12/12-10-26%20SBM%20Packet_0.pdf) · [California meetings](https://www.bpelsg.ca.gov/about_us/meetings/2026_meetings.shtml) · [Oregon Examiner](https://oregon.gov/osbeels/news/Pages/Oregon-Examiner.aspx) · [Colorado](https://dpo.colorado.gov/AES) · [Ohio](https://peps.ohio.gov/home)
 
 ---
 
@@ -1571,9 +1608,7 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [lidarnews]: https://lidarnews.com/nsrs-modernization-day-september-2027-natrf2022/
 [alta]: https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf
 [ncees-ps]: https://ncees.org/wp-content/uploads/2025/10/Policy-manual_August-2025_web.pdf
-[ncees-ml]: https://ncees.org/wp-content/uploads/2024/01/Model_Law_January-2024_web.pdf
 [tx-ai]: https://www.pels.texas.gov/nm/2024/pao-71-response.pdf
-[lunan]: https://lunan.ai/ai-for-engineering-firms/pe-seal-ai-responsible-charge
 [id-ai]: https://dopl.idaho.gov/wp-content/uploads/2026/01/IPELS-AI-Statement.pdf
 [ny-ai]: https://www.op.nysed.gov/sites/op/files/2025-09/2025-09-04_PE-LS-PG_Open%20Session_Agenda_and_Packet.pdf
 [fgcs84]: https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf
