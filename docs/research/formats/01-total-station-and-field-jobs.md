@@ -1,6 +1,6 @@
 # 1. Total station and field job files
 
-**State: in progress.** Entries still to come: Nikon, other Leica formats, digital levels, STAR*NET and other adjustment formats, NGS Bluebook, field codes, PNEZD text, smaller makers.
+**State: in progress.** Entries still to come: Nikon, other Leica formats, digital levels, other adjustment formats, NGS Bluebook, field codes, smaller makers.
 
 ## Trimble JobXML (JXL)
 
@@ -575,4 +575,114 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 **8. Samples.** Total Open Station's `sample_data/carlson_rw5` (GPL project; not opened). Printed examples in the Carlson and FieldGenius pages.
 
 **9. Sources.** Links above, read 2026-12-24.
+
+## STAR*NET .dat input and .gps vectors
+
+**Verdict:** specified here (`.dat` and `.gps`); `.lst` partly specified
+
+**1.** MicroSurvey (earlier Starplus). `.dat` input, `.gps` imported vectors (same line language), `.lst` listing. Typed by hand or written by STAR*NET's converters; Trimble publishes a [STAR*NET stylesheet](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/Traverse%20Format%20StarNet.xsl).
+
+**2.** Public quick reference: [Summary of input data types and inline options](https://helpdesk.microsurvey.com/article/1120/35) (read 2026-12-24); it defers to the program's Help for full rules. No limit on readers stated.
+
+**3. Container.** ASCII, one observation per line, fields separated by blanks. First field is the code. `#` starts a comment, `'` starts the description, `-` joins station names (`At-From-To`; another separator can be set). Lines starting with `.` are options and act on all lines after them. Angles `DDD-MM-SS.s`; latitude and longitude also as packed `DD.MMSSsss`; bearings `N45-30-40W`.
+
+**The project file, not the `.dat`, holds the defaults**: linear unit, 2D/3D, coordinate system, coordinate order, angle station order, default standard errors, refraction. Ask for the project settings or the `.lst`, and never assume them.
+
+**4. Lines.** `[ ]` = optional; `HI/HT` = instrument/target height; standard errors come directly after the observations, one for each, in the same order.
+
+| Code | Fields | Class |
+|---|---|---|
+| `C`, `CH` | station N E [elevation] [std errs]; `CH` ellipsoid height | coordinate + uncertainty |
+| `P`, `PH` | station latitude longitude [elevation] [std errs]; `PH` ellipsoid height | coordinate + uncertainty |
+| `E`, `EH` | station elevation [std err] | coordinate + uncertainty |
+| `A` | At-From-To angle | raw |
+| `D` | From-To slope distance [HI/HT], or horizontal distance | raw / reduced |
+| `V` | From-To zenith [HI/HT], or elevation difference | raw / reduced |
+| `B` | From-To bearing or azimuth | reduced, or raw if observed |
+| `M` | At-From-To angle, distance, zenith [std errs] [HI/HT]; or angle, horizontal distance, elevation difference; 2D: angle, distance | raw / reduced |
+| `BM` | From-To bearing, then as `M` | mixed |
+| `DV` | From-To slope distance zenith; or horizontal distance, elevation difference | raw / reduced |
+| `SS` | as `M`, without standard errors: side shot, not adjusted | raw |
+| `DB`, `DN`, `DM`, `DE` | begin set at station; target direction; target direction + distance [+ zenith in 3D]; end | **raw direction set** |
+| `TB`, `T`, `TE` | backsight station or bearing; At angle distance [zenith]; end station [closing angle, station] | raw |
+| `L` | From-To elevation difference, then length or number of turns [std err] | level observation |
+| `G0` | `'` vector identification | meta |
+| `G1` | From-To DX DY DZ (ECEF) | **GNSS vector** |
+| `G2`, `G3` | XX YY ZZ ; XY XZ YZ | covariance, or sigmas and correlations |
+| `G4` | azimuth, slope distance, zenith: offset | raw |
+
+Slope or horizontal form is chosen by `.DELTA OFF` / `.DELTA ON` or the project, **not by the line**. **G1-G3 are always in metres**, whatever the project unit. `.GPS WEIGHT COVARIANCE` or `.GPS WEIGHT STDERRCORR` says what G2 and G3 mean.
+
+Standard error symbols: none or `&` = instrument default; `!` = fixed; `*` = free, no weight; number = one sigma. They may be written together (`!!*`, `&&*`).
+
+| Option | Effect |
+|---|---|
+| `.2D`, `.3D`, `.3R` | data shape; `.3R` reduces to horizontal |
+| `.ORDER NE` / `EN`, `.ORDER ATFROMTO` / `FROMATTO` | coordinate order; station order in angles |
+| `.UNITS` | input units (named by the source, values not listed there) |
+| `.LONG NEG` / `.LONG` | west negative / west positive |
+| `.DELTA`, `.CURVE`, `.REF n` | form of distances; curvature and refraction; coefficient |
+| `.PRISM a [b]`, `OFF`, `ON`, `CLEAR` | constant in mm added to distances (a, or a - b) |
+| `.GRID`, `.MEASURED` + BEA, DIST, ANG, DIR | whether values are grid or measured |
+| `.INST name` | weights from the instrument library (outside the file) |
+| `.ADDC`, `.EDM ADDITIVE` / `PROPOGATED` (so spelled) | centering; EDM error formula |
+| `.LWEIGHT v [TURNS]` | level weight per length or per turn |
+| `.MAP ON [ANG]` / `OFF` | traverse angles are bearings |
+| `.DATA OFF` / `ON`, `.INCLUDE` | skip lines; insert a file |
+| `.ALIAS ...` | other names for the same station |
+| `.GPS CENTER, DEFAULT, FACTOR, USE, FREE, IGNORE, SS, NETWORK, ADDHIHT` | vector weighting and selection |
+
+This is not the full option list: report any unknown option as an error, because it may change what follows.
+
+Excerpts (from the same page):
+
+```text
+M 1-2-104 80-00-00 123.456 90-00-00 &&* 1.23/1.45 'Description
+```
+
+At 1, from 2 to 104: angle 80°00'00", slope distance 123.456, zenith 90°00'00"; angle and distance with default weight, zenith free; HI 1.23, HT 1.45.
+
+```text
+.GPS WEIGHT COVARIANCE
+G0 'V532 Day134(3) 01:15 12346643.SSF
+G1 0036-0040 4861.328134 -348.097034 2463.249801
+G2 4.35804625082312E-008 2.00368296412947E-007 1.23348139662277E-007
+G3 1.29776877121456E-008 -4.73073036591065E-009 -7.87018453390485E-008
+```
+
+Vector 0036 to 0040, metres, ECEF; variances XX, YY, ZZ, then covariances XY, XZ, YZ in m².
+
+**5. Lost or ambiguous.** Everything held by the project file. Face, single repetitions, ppm, serial numbers and times are gone. A distance may already contain the prism constant. Negative angles occur in traverses (angle to the left). GNSS frame and epoch are not in the lines.
+
+**6. Mapping.** DB..DE → direction set; A, M → angle, distance, zenith; TB/T/TE → the same with backsight; L → level observation; G1-G3 → GNSS vector with covariance; C, P, E → control with uncertainty (`!` = fixed). Weights in the instrument library do not fit without the project.
+
+**7-8.** No open reader confirmed. The quick reference prints the examples; no licensed public sample confirmed. **9.** Links above. `.lst` is a report for people; its layout is not published in the sources read: use `.dat`.
+
+## Plain ASCII point files (PNEZD and permutations)
+
+**Verdict:** specified here (as a detection procedure)
+
+**1-2.** No maker and no standard. Written by every collector and CAD package; extensions `.txt`, `.csv`, `.pnt`, `.asc`, `.nez`. Free to read.
+
+**3. Container.** One point per line; comma, tab, semicolon or blanks. Encoding is not declared. Fields: P point, N northing, E easting, Z elevation, D description. Usual orders: PNEZD, PENZD, PNEZ, NEZD, ENZD, PNED (no elevation). **Nothing in the file states units, order, datum, zone, epoch, geoid, or grid or ground.** All values are coordinates; there are no observations.
+
+**4. Reading.**
+1. Decode as UTF-8 (drop a BOM), else Windows-1252. Skip blank lines; keep `#`, `;`, `//` lines as comments.
+2. Take the delimiter that gives the same field count on most lines. Split at most 4 times for PNEZD: the description may contain the delimiter. Honour double quotes. With `;` or tab, a decimal comma is possible.
+3. A first line with no numeric coordinate fields is a header: map its names.
+4. P is the first field if it is unique per line, often an integer or alphanumeric. Never convert it to a number: `007` and `7` differ.
+5. Z is the numeric column with the smaller range and size. Empty, `0.000`, `-9999` and similar may mean "no elevation": ask.
+6. **N or E first cannot be proved from the numbers alone.** Use evidence in this order: a header; two or more control points of the job; the valid range of the stated zone; the user. Always show the points on a map before accepting.
+7. Units: compare with control. International and US survey foot differ by 2 ppm: about 4 ft at a coordinate of 2,000,000 ft, and nothing visible at 5,000. Ask, never guess.
+
+Excerpt ([Topcon Link manual](https://infosys.ars.usda.gov/svn/code/spare_parts/linear_rail/RTK_GPS/Documentation/TpcnLnk_rm.pdf), p. C-4, "Name, N, E, Z, Code"; the code is empty here):
+
+```text
+MARK1,10.03300,9.97500,-0.95900
+ST1-1,13.85600,7.04700,-0.25800
+```
+
+Point `MARK1`: N 10.033, E 9.975, Z -0.959. The same manual (p. C-3) lists the same point as `MARK1,9.97500,10.03300,-0.95900` in E, N order: the two files look alike and only outside knowledge tells them apart.
+
+**5.** Lost: everything except position and description. Duplicate point numbers occur: keep both and warn. **6.** → point with code; control coordinate only if the user says so. Descriptions may hold linework codes. **7.** Any CSV library. **8.** Examples in the manual above. **9.** Link above, read 2026-12-24; the procedure itself is engineering judgement, not a published rule.
 
