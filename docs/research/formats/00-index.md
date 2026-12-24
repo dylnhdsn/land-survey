@@ -108,7 +108,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | DynAdjust DynaML | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
 | DynAdjust DNA text | [1](01-total-station-and-field-jobs.md) | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
-| NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
+| NGS B-file | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 1, not tested | partly specified |
 | GeoLab .iob, Columbus, JAG3D | [1](01-total-station-and-field-jobs.md) | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | [1](01-total-station-and-field-jobs.md) | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | [1](01-total-station-and-field-jobs.md) | Autodesk | text | public help | yes | no | no | none | 0 | specified here |

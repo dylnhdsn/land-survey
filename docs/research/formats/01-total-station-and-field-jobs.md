@@ -1169,7 +1169,7 @@ Session 1989-06-22 21:04 to 1989-06-23 00:32 UTC, 1 vector, software OMNI21JUL89
 | `*80*` control point | 11-14 station; 15-44 name; 45-55 latitude (DDMMSSsssss), 56 `N`/`S`; 57-68 longitude (DDDMMSSsssss), 69 `E`/`W`; 70-75 elevation (MMMMmm), 76 its code; 77-78 state or country; 79-80 order and type |
 | `*86*` heights | 11-14 station; 17-23 orthometric height (MMMMmmm), 24 code, 25-26 order and class, 27 NGS indicator, 28-29 datum; 30-35 agency; 36-42 geoid height (MMMMmmm), 43 code; 46-52 ellipsoid height (MMMMmmm), 53 code, 54-55 order and class, 56 datum; 57-80 comment |
 
-The other layouts are in the linked volume, pp. 2-43 to 2-86. No real B-file was found or tested (one repository search 2026-12-24).
+The other layouts are in the linked volume, pp. 2-43 to 2-86. No real B-file was tested. A sample exists, not opened here: `Ex4_bfile` in [noaa-ngs/htdp](https://github.com/noaa-ngs/htdp), which [file 05](05-gis-and-control.md) names.
 
 **5.** Two-digit years in the B-file. Directions are means: faces are gone. Frame codes of old projects need the date to find the epoch. **6.** C/F + D/E → GNSS vector with full covariance; `*20*` → direction set; `*51*` → slope distance; `*80*`, `*86*` → control. **7.** NGS ADJUST (Fortran source public; not checked). **8.** Examples in Annex N. **9.** Links above.
 
@@ -1628,7 +1628,7 @@ Missing of the nine points: this is a convention inside descriptions, not a file
 | DynAdjust DynaML | adjustment | Geoscience Australia | text (XML) | public schema | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | in its source | specified here |
 | DynAdjust DNA text | adjustment | Geoscience Australia | text | public guide | yes | yes | frame, epoch | DynAdjust (Apache 2.0) | 7 tested | specified here |
 | NGS G-file | adjustment | NOAA NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here |
-| NGS B-file | adjustment | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 0 | partly specified |
+| NGS B-file | adjustment | NOAA NGS | text | public | yes (means) | sigmas | yes | none confirmed | 1, not tested | partly specified |
 | GeoLab .iob, Columbus, JAG3D | adjustment | various | text | public (GeoLab, Columbus), source (JAG3D) | yes | yes | ellipsoid only | JAG3D (GPL) | printed (Columbus) | GeoLab, Columbus specified here; JAG3D partly specified |
 | ADJUST output | adjustment | NOAA NGS | text | not read | no | yes | yes | none | 0 | partly specified |
 | Autodesk FBK | field | Autodesk | text | public help | yes | no | no | none | 0 | specified here |
