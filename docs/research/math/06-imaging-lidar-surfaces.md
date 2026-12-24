@@ -39,8 +39,19 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | C.3 | Orthorectification | done | 1 | – |
 | C.4 | Surface model and terrain model | done | 1 | – |
 | C.5 | Error propagation to a 3D point | done | 1 | – |
+| D.1 | Georeferencing of a moving scanner | done | 1 | – |
+| D.2 | Error budget of lidar points | done | 2 | 1 |
+| D.3 | Boresight calibration, strip adjustment | done; example is a simulation | 1 | – |
+| D.4 | Terrestrial scanner: instrument errors | done | 1 | – |
+| D.5 | Registration by targets | done | 1 | – |
+| D.6 | ICP, point to point and point to plane | done; Besl-McKay not opened | 1 | – |
+| D.7 | Chain of scans, network of stations | done | 1 | – |
+| D.8 | Planes, spheres, cylinders | done | 3 | – |
+| D.9 | Ground filtering, in outline | done; cloth simulation from source code only | 1 | – |
+| D.10 | LAS 1.4 and E57 | done; layout in the formats document | 1 | – |
+| D.11 | Accuracy report for lidar | done | 1 | – |
 
-Groups D to F: not written yet.
+Groups E and F: not written yet.
 
 ## 0. How to read this document
 
@@ -110,6 +121,13 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
 | [SAN] | E. Sanz-Ablanedo and others, *Accuracy of UAV and SfM photogrammetry survey as a function of the number and location of ground control points used*, Remote Sensing 10(10), 2018, 1606. [Abstract](https://doaj.org/article/cd53e85a2e5c478784ad7a4489f44d0d) | open access; only the abstract was readable |
 | [SGM] | H. Hirschmüller, *Semi-Global Matching – Motivation, Developments and Applications*, Photogrammetric Week 2011, 173–184. [PDF](https://elib.dlr.de/73119/1/180Hirschmueller.pdf) | author's institute, copyright kept |
+| [GLE] | C. Glennie, *Rigorous 3D error analysis of kinematic scanning LIDAR systems*, J. Applied Geodesy 1, 2007, 147–157. [Copy at OpenTopography](https://cloud.sdsc.edu/v1/AUTH_opentopography/www/shortcourses/09SCEC_course/reprints/Glennie_JAG_1-3_147-157.pdf) | course reprint, copyright kept |
+| [LI6] | D. Lichti, M. Licht, *Experiences with terrestrial laser scanner modelling and accuracy assessment*, ISPRS Commission V Symposium, Dresden 2006. [PDF](https://www.isprs.org/proceedings/XXXVI/part5/paper/LICH_614.pdf) | ISPRS archives, free to read |
+| [LI9] | D. Lichti, *The impact of angle parameter correlation on terrestrial laser scanner self-calibration*, ISPRS Laser Scanning 2009, 171–176. [PDF](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/171_laserscanning09.pdf) | ISPRS archives, free to read |
+| [LOW] | K.-L. Low, *Linear least-squares optimization for point-to-plane ICP surface registration*, University of North Carolina TR04-004, 2004. [Author copy](https://comp.nus.edu.sg/~lowkl/publications/lowk_point-to-plane_icp_techrep.pdf) | author copy, copyright kept |
+| [SHK] | C. Shakarji, *Least-squares fitting algorithms of the NIST algorithm testing system*, J. Res. NIST 103(6), 1998, 633–641. [PDF](https://nvlpubs.nist.gov/nistpubs/jres/103/6/j36sha.pdf) | work of the United States government |
+| [AXE] | P. Axelsson, *DEM generation from laser scanner data using adaptive TIN models*, Int. Archives of Photogrammetry XXXIII B4, 2000, 110–117. [PDF](https://www.isprs.org/proceedings/XXXIII/congress/part4/111_XXXIII-part4.pdf) (scan) | ISPRS archives, free to read |
+| [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | see the licence in the repository; read, nothing copied |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -1146,5 +1164,339 @@ Splitting for later use: **random** part $\Sigma_n$ (averages out) and **common*
 **Second route.** $119.318^2\cdot0.3/(7954.5\cdot49.14)=10.93$ mm.
 
 **Sources.** Derivation (`03-adjustment.md` A.4).
+
+---
+
+# D. Lidar
+
+## D.1 Georeferencing equation of a moving scanner
+
+**Purpose.** Ground coordinates of a laser point from drone, aircraft or vehicle.
+
+**Inputs and outputs.** Trajectory (antenna or IMU position $\mathbf X_G$, attitude $\psi,\vartheta,\phi_r$) at the time of the pulse, range $\rho$ (m), scan angle $\theta$, lever arm, boresight. Out: $\mathbf X$ in the object frame.
+
+**Symbols.** Body frame b of A.4 (forward, right, down). Scanner frame s nominally parallel to b. $B=R_b^s$ boresight matrix; $\boldsymbol\beta=(\beta_x,\beta_y,\beta_z)$ its small angles; $\mathbf l^b$ lever arm from the trajectory point to the scanner origin.
+
+**Formulas.** Rotations from right to left, each named:
+1. scan mirror: $\mathbf r^s=\rho\,(0,\ \sin\theta,\ \cos\theta)^T$ ($\theta$ positive to the right, 0 = straight down; for a scanner with two angles use its own polar formula);
+2. boresight, scanner to body: $B=R_z(\beta_z)R_y(\beta_y)R_x(\beta_x)$;
+3. attitude, body to local level north-east-down: $C_b^n=R_z(\psi)R_y(\vartheta)R_x(\phi_r)$;
+4. local level to object frame: $T$ (NED to ENU), with the convergence of A.4 when the object frame is a map grid.
+$$\mathbf X=\mathbf X_G(t)+C_n^E\,C_b^n(t)\big(\mathbf l^b+B\,\mathbf r^s\big),\qquad C_n^E=T\text{ in a local frame}$$
+Partials, with $C=C_n^EC_b^n$, $\mathbf q=\mathbf l^b+B\mathbf r^s$:
+
+| By | Column(s) |
+|---|---|
+| $\mathbf X_G$ | $I$ |
+| $\phi_r$ | $C\,(\mathbf e_x\times\mathbf q)$ |
+| $\vartheta$ | $C_n^ER_z(\psi)R_y(\vartheta)\,(\mathbf e_y\times R_x(\phi_r)\mathbf q)$ |
+| $\psi$ | $C_n^E\,(\mathbf e_z\times C_b^n\mathbf q)$ |
+| small boresight turn $d\boldsymbol\beta$, $B\leftarrow R(d\boldsymbol\beta)B$ | $-C\,[B\mathbf r^s]_\times$ |
+| $\mathbf l^b$ | $C$ |
+| $\rho$ | $CB\mathbf r^s/\rho$ |
+| $\theta$ | $CB\,\rho(0,\cos\theta,-\sin\theta)^T$ |
+
+Inverse (for simulation): $\mathbf r^s=B^T\big(C^T(\mathbf X-\mathbf X_G)-\mathbf l^b\big)$, $\rho=|\mathbf r^s|$, $\theta=\operatorname{atan2}(r_y,r_z)$; $r_x$ must be 0.
+
+**Constants.** None.
+
+**Accuracy and limits.** The formula is exact. Makers differ in the sign of $\theta$, the direction of the lever arm (IMU to scanner or back) and the order in $B$: test with one flat field flown in two directions. Large mounting angles (scanner turned by 90°) go into a fixed matrix in front of $B$.
+
+**Numerical care.** Interpolate the attitude by quaternions (A.3), the position linearly, both to the time of the pulse. For map grids apply the scale factor (`04-cogo.md`) or compute in a local frame and convert the points.
+
+**Example (derived).** $\mathbf X_G=(500,700,150)$; roll 1.5°, pitch −2°, yaw 60°; $\boldsymbol\beta=(0.05°,-0.03°,0.1°)$; $\mathbf l^b=(0.10,0.02,0.25)$ m; $\rho=130$ m, $\theta=25°$: $\mathbf X=(522.211433,\,653.071973,\,30.561391)$.
+**Second route.** $\partial\mathbf X/\partial\phi_r=(-61.320690,\,102.598691,\,-51.715058)$ m/rad by the table and by central differences.
+
+**Sources.** [GLE] equation 1.1 (same structure; there the lever arm is described as running from the scanner to the navigation centre, but it is added; test the sign on real data); partials: derivation.
+
+## D.2 Error budget of lidar points
+
+**Purpose.** Predicts the accuracy before flight; tells which term decides.
+
+**Inputs and outputs.** Standard deviations of all terms, height $H$; out $\sigma_X,\sigma_Y,\sigma_Z$, share of each.
+
+**Symbols.** 0.1, D.1.
+
+**Formulas.** Rigorous: $\Sigma_{\mathbf X}=\sum_kG_k\Sigma_kG_k^T$ with the columns $G_k$ of D.1.
+Short form, level flight, along ($a$) and across ($c$) the line, $D=H\tan\theta$:
+
+| Term | $\sigma_a$ | $\sigma_c$ | $\sigma_Z$ |
+|---|---|---|---|
+| roll, boresight $x$, scan angle | 0 | $H\sigma$ | $D\sigma$ |
+| pitch, boresight $y$ | $H\sigma$ | 0 | 0 |
+| yaw, boresight $z$ | $D\sigma$ | 0 | 0 |
+| range | 0 | $\sin\theta\,\sigma_\rho$ | $\cos\theta\,\sigma_\rho$ |
+| GNSS, lever arm | $\sigma$ | $\sigma$ | $\sigma$ |
+
+On a slope the plan error becomes height error: $\sigma_{Z,\text{surface}}^2=\sigma_Z^2+\tan^2\alpha\,\sigma_{\text{plan}}^2$. Beam: footprint $\rho\gamma_b$ for divergence $\gamma_b$; the angular uncertainty inside it is taken as $\gamma_b/4$ in [GLE].
+Horizontal estimate of [ASPRS] 7.6, IMU errors as angles, $H$ flying height:
+$$\mathrm{RMSE}_H=\sqrt{\sigma_{GNSS}^2+\left(\frac{\tan\sigma_{\text{roll/pitch}}+\tan\sigma_{\text{yaw}}}{1.478}\,H\right)^2}$$
+
+**Constants.** 1.478 of [ASPRS] (explained there as part of one author's method).
+
+**Accuracy and limits.** GNSS, boresight and lever arm errors are common to a whole flight line: they do not average out over many points. Typical values in [GLE]: IMU of a good system 0.005° roll and pitch, 0.008° yaw; boresight by least squares 0.001° and 0.004°, by hand 0.005° and 0.008°; range 2 cm; lever arm 2 cm.
+
+**Numerical care.** Angles in rad.
+
+**Example (published) [ASPRS] table B.8.** GNSS 10 cm, roll/pitch 10″, yaw 15″. $H=1000$ m: 12.9 cm; 2000 m: 19.2; 4000 m: 34.3 cm. The formula gives the same. For 500, 1500, 3000 and 5000 m the table has 10.7, 15.8, 26.5, 42.0 and the formula 10.8, 15.9, 26.6, 42.2: the table was made with slightly different rounding or constants.
+**Example (derived).** Point of D.1, $H=119.44$ m. In mm:
+
+| Term | $\sigma$ | X | Y | Z |
+|---|---|---|---|---|
+| GNSS | 20, 20, 30 mm | 20.0 | 20.0 | 30.0 |
+| roll; pitch | 0.015° | 16.1; 27.1 | 26.9; 15.6 | 13.5; 1.1 |
+| yaw | 0.05° | 41.0 | 19.4 | 0 |
+| boresight $x,y$; $z$ | 0.01°; 0.02° | 20.8; 16.6 | 20.6; 9.5 | 9.1; 0.7 |
+| lever arm | 10 mm | 10.0 | 10.0 | 10.0 |
+| range | 20 mm | 3.4 | 7.2 | 18.3 |
+| scan angle | 0.01° | 10.7 | 17.9 | 9.0 |
+| **all** | | **63.2** | **52.2** | **41.0** |
+
+**Second route.** Short form for roll: $119.44\cdot0.015°=31.3$ mm across; table: $\sqrt{16.1^2+26.9^2}=31.3$ mm.
+
+**Sources.** [GLE] sections 2–3, tables 1–3; [ASPRS] 7.6, B.8; derivation.
+
+## D.3 Boresight calibration and strip adjustment
+
+**Purpose.** Finds $\boldsymbol\beta$ (and further system errors) from overlapping flight lines.
+
+**Inputs and outputs.** Raw data of D.1 for points on planar surfaces seen in several lines; out $\boldsymbol\beta$ with covariance, plane parameters, residuals.
+
+**Symbols.** Plane $j$: unit normal $\mathbf n_j$, distance $d_j$: $\mathbf n_j\cdot\mathbf X=d_j$.
+
+**Formulas.** Condition for each laser point $i$ on plane $j$: $\mathbf n_j\cdot\mathbf X_i(\boldsymbol\beta)-d_j=0$. Linearised, one row:
+$$v=-\mathbf n_j^TC\,[B\mathbf r^s]_\times\,d\boldsymbol\beta+\mathbf X_i^Td\mathbf n_j-dd_j-\big(d_j-\mathbf n_j\cdot\mathbf X_i\big)$$
+plus the constraint row $\mathbf n_j^Td\mathbf n_j=\frac12(1-\mathbf n_j\cdot\mathbf n_j)$ per plane. Weight $1/(\mathbf n^T\Sigma_{\mathbf X}\mathbf n)$ from D.2 without the common terms. Eliminate the planes by the Schur complement (B.8). Update $B\leftarrow R(d\boldsymbol\beta)B$. Further unknowns, same way: range offset (column $\mathbf n^TCB\mathbf r^s/\rho$), lever arm, shift per flight line (column $\mathbf n^T$).
+*Strip adjustment without raw data*: per strip $s$ a correction $\mathbf X'=\mathbf X+\mathbf t_s+\boldsymbol\omega_s\times(\mathbf X-\bar{\mathbf X}_s)$, perhaps with a drift in time; condition point of one strip on the local plane of the other (D.6), all pairs together, control planes hold the datum (D.7).
+By eye, flat ground, two opposite lines: a roll error $\beta_x$ shows as height difference $2D\beta_x$ at distance $D$ from the line; a pitch error moves objects along the line by $2H\beta_y$; a yaw error is seen in parallel lines at the side as $S\beta_z$ along the line, $S$ distance of the lines.
+
+**Constants.** None.
+
+**Accuracy and limits.** Needs planes of different slope and direction (roofs), lines in opposite and crossing directions and, for the lever arm or range offset, two heights. Flat ground alone gives only the roll. The height part of the lever arm is the same as a height error of GNSS: only control finds it.
+
+**Numerical care.** Reduce coordinates to the centre of each plane: otherwise $d\mathbf n$ and $dd$ are correlated to nearly 1.
+
+**Example (derived).** Simulation: 80 m height, two lines in each of four directions, scan angles −30° to 30°, four planes (one level, three sloping by about 28°), 672 points, range noise 20 mm, true $\boldsymbol\beta=(0.0800°,-0.0500°,0.1200°)$. Start 0, 4 iterations: $\boldsymbol\beta=(0.08058°,-0.05200°,0.12283°)$, $\sigma=(3.3'',5.9'',20.8'')$.
+**Second route.** Errors 2.1″, 7.2″, 10.2″ $=0.6,\,1.2,\,0.5\,\sigma$. RMS of residuals across the planes 17.1 mm: range noise times the cosine of the angle of incidence.
+By eye: $\beta_x=0.05°$, $D=40$ m: 69.8 mm; $\beta_y=0.05°$, $H=100$ m: 174.5 mm.
+
+**Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. J. Skaloud, D. Lichti, ISPRS J. 61, 2006, is the usual reference for the plane method; it was not readable.
+
+## D.4 Terrestrial laser scanner: observations and instrument errors
+
+**Purpose.** Cartesian coordinates from range and two angles; corrects the axis errors.
+
+**Inputs and outputs.** $\rho$ (m), horizontal direction $\theta$, elevation angle $\alpha$. Out: $\mathbf s$ in the scanner frame.
+
+**Symbols.** $a_0$ range offset; $b_1$ collimation axis error; $b_2$ trunnion axis error; $c_0$ vertical circle index error; $\Delta$ = systematic part of the observation, observed = geometric + $\Delta$.
+
+**Formulas.**
+$$\rho=\sqrt{x^2+y^2+z^2}+\Delta\rho,\quad\theta=\operatorname{atan2}(y,x)+\Delta\theta,\quad\alpha=\operatorname{atan2}(z,\sqrt{x^2+y^2})+\Delta\alpha$$
+$$\Delta\rho=a_0,\qquad\Delta\theta=b_1\sec\alpha+b_2\tan\alpha,\qquad\Delta\alpha=c_0$$
+Corrected values $\rho_c=\rho-\Delta\rho$ and so on; $\mathbf s=\rho_c(\cos\alpha_c\cos\theta_c,\ \cos\alpha_c\sin\theta_c,\ \sin\alpha_c)$.
+Further terms where the residuals show them: cyclic range error $a_3\sin\frac{4\pi}{\lambda}\rho+a_4\cos\frac{4\pi}\lambda\rho$ with $\lambda$ the shortest modulation wavelength (period $\lambda/2$); a sine and cosine of $2\theta$; scale of $\theta$; $c_2\sin\alpha$ for the eccentricity of the vertical circle.
+Covariance: $\Sigma_{\mathbf s}=J\operatorname{diag}(\sigma_\rho^2,\sigma_\theta^2,\sigma_\alpha^2)J^T$, that is $\sigma_\rho$ along the ray, $\rho\sigma_\alpha$ upwards, $\rho\cos\alpha\,\sigma_\theta$ sideways.
+*Panoramic scanners* turn by 180° only and scan "over the zenith": the second half has $\alpha>90°$, where $\sec\alpha<0$. This works like the second face of a total station (`02-observations.md` A) and makes $b_1$ visible.
+*Self-calibration*: targets seen from several stations, unknown station pose (D.5), target coordinates and $a_0,b_1,b_2,c_0$; normal equations as B.7, B.8.
+
+**Constants.** None.
+
+**Accuracy and limits.** $\Delta\theta$ grows without limit near the zenith. $b_1$ is strongly correlated with the rotation about the vertical unless both halves ($\alpha<90°$ and $>90°$) are observed; $c_0$ with the tilt unless the inclinometer is used as observation [LI9]. Beam hits at flat angles and edges give false ranges that no axis model covers.
+
+**Numerical care.** For a file with x, y, z only, $\theta$ and $\alpha$ must be rebuilt in the range of the instrument (second half $\alpha>90°$), or the sign of $b_1$ is wrong.
+
+**Example (derived).** $\rho=25$ m, $\theta=40°$, $\alpha=35°$; $a_0=3$ mm, $b_1=40''$, $b_2=-146''$, $c_0=30''$ ($b_1,b_2$ as found for one instrument in [LI6]). $\Delta\theta=-53.399''$. Without correction (15.687672, 13.163520, 14.339411), with correction (15.683978, 13.167341, 14.334712): differences −3.69, +3.82, −4.70 mm.
+**Second route.** Sideways $25\cos35°\cdot53.4''=5.30$ mm; upwards $25\cdot30''=3.64$ mm; ray 3 mm: $\sqrt{5.30^2+3.64^2+3^2}=7.10$ mm $=\sqrt{3.69^2+3.82^2+4.70^2}$.
+
+**Sources.** [LI9] equations 1–9 (basic model); [LI6] tables 1, 2 and section 3 (further terms, $b_1,b_2$ of a Faro 880).
+
+## D.5 Registration of scans by targets
+
+**Purpose.** Pose of a scan from targets (spheres, checkerboards) with known coordinates or in common with another scan.
+
+**Inputs and outputs.** $n\ge3$ targets $\mathbf s_i$ (scan) and $\mathbf X_i$. Out: $R,\mathbf t$, $\Sigma$.
+
+**Symbols.** $\bar{\ }$ reduced to the centroid.
+
+**Formulas.** $\mathbf X=R\mathbf s+\mathbf t$. Closed form: $H=\sum w_i\bar{\mathbf X}_i\bar{\mathbf s}_i^T=UDV^T$, $R=U\operatorname{diag}(1,1,\det(UV^T))V^T$, $\mathbf t=\bar{\mathbf X}-R\bar{\mathbf s}$. $\hat\sigma_0^2=\sum w|v|^2/(3n-6)$.
+Least squares with small $\boldsymbol\omega$: rows $\big[-[R\mathbf s_i]_\times\ \ I\big]$, $l=\mathbf X_i-R\mathbf s_i-\mathbf t$, weight $(\Sigma_{X_i}+R\Sigma_{s_i}R^T)^{-1}$; $R\leftarrow R(\boldsymbol\omega)R$.
+Scale: held at 1. A fitted scale different from 1 by more than its $\sigma$ (B.6) means $a_0$ of D.4, a scale of the EDM, or grid coordinates used as ground distances.
+Levelled scanner (compensator on): only $\kappa$ and $\mathbf t$ unknown, two targets are enough; keep the tilt as observation with its $\sigma$ rather than fixing it.
+
+**Constants.** None.
+
+**Accuracy and limits.** Error at a place at distance from the centroid: B.6. Targets must surround the area of interest. Small residuals with three targets prove little ($r=3$).
+
+**Numerical care.** Test all assignments of targets by comparing distances between targets first: they do not depend on the pose.
+
+**Example (derived).** $\mathbf s$: (5,0,1), (0,8,−1), (−6,−2,0.5), (2,−7,2); $\mathbf X$: (104.3313, 202.4987, 51.0000), (95.9998, 206.9305, 49.0018), (95.8029, 195.2678, 50.5003), (105.2334, 194.9362, 51.9986). $\mathbf t=(100.000229,\,199.999954,\,50.000259)$; $R$ has $\omega,\varphi,\kappa=0.009628°,\,0.011525°,\,29.992918°$; $\hat\sigma_0=1.133$ mm, $r=6$.
+**Second route.** Least squares form: same to $10^{-14}$. True values (100,200,50), 30°, errors of 1 to 2 mm were put in.
+
+**Sources.** `03-adjustment.md` I.10 with $k=0$; derivation.
+
+## D.6 Cloud to cloud: iterative closest point (ICP)
+
+**Purpose.** Fine registration without targets.
+
+**Inputs and outputs.** Source points $\mathbf s_i$, destination cloud with normals $\mathbf n$, start pose good to a fraction of the size of the features. Out: $R,\mathbf t$.
+
+**Symbols.** $\mathbf q_i$ nearest destination point, $\mathbf p_i=R\mathbf s_i+\mathbf t$.
+
+**Formulas.** Repeat:
+1. $\mathbf p_i$ for a sample of source points; nearest $\mathbf q_i$ by a k-d tree.
+2. Reject pairs: distance above a limit (three times the median of all), angle between normals above 20° to 45°, $\mathbf q_i$ on the border of the cloud.
+3. *Point to point*: closed form D.5 of $(\mathbf p_i,\mathbf q_i)$. *Point to plane*: minimise $\sum\big((\mathbf p_i+\boldsymbol\omega\times\mathbf p_i+\mathbf t'-\mathbf q_i)\cdot\mathbf n_i\big)^2$, linear:
+$$\big[(\mathbf p_i\times\mathbf n_i)^T\ \ \mathbf n_i^T\big]\begin{bmatrix}\boldsymbol\omega\\\mathbf t'\end{bmatrix}=(\mathbf q_i-\mathbf p_i)\cdot\mathbf n_i$$
+4. $R\leftarrow R(\boldsymbol\omega)R$, $\mathbf t\leftarrow R(\boldsymbol\omega)\mathbf t+\mathbf t'$ with the **exact** $R(\boldsymbol\omega)$ of A.3.
+5. Stop when the change of the RMS is below $10^{-6}$ of it or the step below 0.01 mm; at most 50 rounds.
+
+Normal of a point: D.8 plane through its 10 to 30 neighbours.
+Covariance: $\hat\sigma_0^2(A^TA)^{-1}$ is far too small, because pairs are not independent and share the roughness of the surface. Use $n_{\text{eff}}$: number of separate surface patches, not of points.
+
+**Constants.** Limits in step 2 are usual choices.
+
+**Accuracy and limits.** Point to point converges always, but to the nearest minimum, and slowly along planes; point to plane is much faster near the solution [LOW]. Undetermined: a plane (3 freedoms), two parallel walls, a corridor or a round tank. Look at the smallest eigenvalue of $A^TA$ and its vector: it names the movement that is free. Moved cars and leaves bias the result.
+
+**Numerical care.** Reduce to the centroid and scale so that the size is about 1, so that angles and shifts are comparable [LOW].
+
+**Example (derived).** Points (1,0,0), (0,1,0), (2,2,0), (0.5,0.5,0) with normal $z$; (0,1,1), (0,2,2) with $x$; (1,0,1), (2,0,2) with $y$. Moved by $\boldsymbol\omega=(0.002,-0.001,0.003)$, $\mathbf t=(0.010,-0.020,0.005)$; the $\mathbf q_i$ are other points of the moved planes. Step 1: (0.001998431, −0.001002933, 0.002995493; 0.010000653, −0.019999347, 0.005000113). Step 2 adds at most $4.5\cdot10^{-6}$, step 3 nothing.
+**Second route.** The sum is the given movement; the quaternion of the result is (0.99999825, 0.001, −0.0005, 0.0015), half of $\boldsymbol\omega$.
+
+**Sources.** [LOW] equations 1, 7–13 (its order of angles $R_zR_yR_x$; equal in first order). Point to point: P. Besl, N. McKay, IEEE PAMI 14(2), 1992, named by [LOW], not opened.
+
+## D.7 Error through a chain of scans; network of stations
+
+**Purpose.** How registration errors add up; how a closed network cures it.
+
+**Inputs and outputs.** Relative poses with covariances; out absolute poses with covariances.
+
+**Symbols.** Station $i$ pose $(R_i,\mathbf t_i)$; relative pose $k\to i$: $R_{ik}=R_i^TR_k$, $\mathbf t_{ik}=R_i^T(\mathbf t_k-\mathbf t_i)$.
+
+**Formulas.** *Chain.* $R_k=R_{k-1}R_{k-1,k}$, $\mathbf t_k=\mathbf t_{k-1}+R_{k-1}\mathbf t_{k-1,k}$. Straight chain of $k$ steps of length $L$, per joint $\sigma_t$ and $\sigma_\omega$, sideways error at the end:
+$$\sigma_{\perp}^2=k\,\sigma_t^2+\sigma_\omega^2L^2\,\frac{k(k+1)(2k+1)}6$$
+It grows like $k^{3/2}$ once the angles decide.
+*Network, best form*: all targets, planes and stations in one adjustment: unknown $(\boldsymbol\omega_i,\mathbf t_i)$ and target coordinates $\mathbf X_j$; rows of D.5 with $-I$ at $\mathbf X_j$; structure of B.7, solution B.8; control as observations B.11.
+*Network from pairwise results* ("pose graph"): observation $(\tilde R_{ik},\tilde{\mathbf t}_{ik})$ with $\Sigma_{ik}$; residuals
+$$\mathbf e_\omega=\boldsymbol\theta\big(\tilde R_{ik}^TR_i^TR_k\big),\qquad\mathbf e_t=R_i^T(\mathbf t_k-\mathbf t_i)-\tilde{\mathbf t}_{ik}$$
+Partials for $R_i\leftarrow R_iR(\boldsymbol\delta_i)$: $\partial\mathbf e_\omega/\partial\boldsymbol\delta_k=I$, $\partial\mathbf e_\omega/\partial\boldsymbol\delta_i=-R_k^TR_i$ (small $\mathbf e_\omega$), $\partial\mathbf e_t/\partial\mathbf t_k=R_i^T$, $\partial\mathbf e_t/\partial\mathbf t_i=-R_i^T$, $\partial\mathbf e_t/\partial\boldsymbol\delta_i=[R_i^T(\mathbf t_k-\mathbf t_i)]_\times$. One station or control removes the datum defect of 6.
+Loop of $n$ equal joints, shifts only: misclosure $w$ is shared equally, $\sigma$ of station $k$ is $\sigma_t\sqrt{k(n-k)/n}$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Test the closure of every loop before the adjustment: expected $\sigma_t\sqrt n$ and $\sigma_\omega\sqrt n$. Covariances from ICP are too small (D.6): scale them by the closures.
+
+**Numerical care.** Normalise quaternions or re-orthogonalise after long chains.
+
+**Example (derived).** $\sigma_t=2$ mm, $\sigma_\omega=5''$, $L=20$ m: after 1, 5, 10 joints 2.06, 5.74, 11.42 mm. Loop of 10 joints, shifts only: middle station $2\sqrt{2.5}=3.16$ mm against $2\sqrt5=4.47$ mm in the open chain. Loop of four shifts in X: 10.002, 5.001, −10.003, −4.994 m: closure +6 mm, correction −1.5 mm each: 10.0005, 4.9995, −10.0045, −4.9955.
+**Second route.** $k=10$: $\sqrt{10\cdot4+(0.4848)^2\cdot385}=\sqrt{40+90.5}=11.42$. Sum of the corrected loop: 0.
+
+**Sources.** Derivation.
+
+## D.8 Fitting planes, spheres, cylinders
+
+**Purpose.** Targets, walls, floors, pipes, tanks from points; normals for D.6.
+
+**Inputs and outputs.** $n$ points; out parameters, residuals at right angles to the surface, $\hat\sigma_0$.
+
+**Symbols.** $\bar{\mathbf X}$ centroid; $\mathbf n$ normal; $\mathbf x_0,r$ centre and radius; $\mathbf a$ axis.
+
+**Formulas.** *Plane*, closed form: $M$ = rows $(\mathbf X_i-\bar{\mathbf X})^T=USV^T$; $\mathbf n$ = last column of $V$; $d=\mathbf n\cdot\bar{\mathbf X}$; $\hat\sigma_0=s_3/\sqrt{n-3}$. Equal to the eigenvector of the smallest eigenvalue of $M^TM$.
+*Sphere*, start: linear system $2\mathbf x_0\cdot\mathbf X_i+g=|\mathbf X_i|^2$, $r=\sqrt{g+|\mathbf x_0|^2}$. Then iterate with $D_i=|\mathbf X_i-\mathbf x_0|$: rows $\big[-(\mathbf X_i-\mathbf x_0)^T/D_i\ \ -1\big]$, $l=-(D_i-r)$. $r_{red}=n-4$. Known radius: drop the last column.
+*Cylinder*: turn the points so that the axis is close to $z$ (start: axis = direction in which the normals of the points have the smallest eigenvalue, $\sum\mathbf n_i\mathbf n_i^T$; $x_0,y_0,r$ from a circle fit). Unknown $x_0,y_0,a,b,r$; axis point $(x_0,y_0,0)$, direction $\mathbf a=(a,b,1)/|\cdot|$, $\mathbf D_i=\mathbf X_i-\mathbf x_0$:
+$$D_i=|\mathbf D_i\times\mathbf a|,\quad\mathbf m_i=\frac{\mathbf D_i-(\mathbf D_i\cdot\mathbf a)\mathbf a}{D_i},\quad\text{row }\approx\big[-m_x\ \ -m_y\ \ -m_xz_i\ \ -m_yz_i\ \ -1\big],\quad l=-(D_i-r)$$
+The row is exact for $a=b=0$; for small tilts it converges to the same result, because $l$ is exact. $r_{red}=n-5$.
+
+**Constants.** None.
+
+**Accuracy and limits.** The linear sphere solution is biased when only a small cap is seen. A cap of less than a quarter of the sphere leaves radius and distance strongly correlated: fix the known radius. Scanned spheres are drawn away from the centre by edge hits: remove points near the outline.
+
+**Numerical care.** Reduce to the centroid first. Robust start by RANSAC (F.2). `z = a + bx + cy` is not the same as the plane fit above: it minimises vertical residuals and fails for walls.
+
+**Example (derived).** *Plane*: (0,0,1.002), (4,0,1.397), (0,3,0.849), (4,3,1.252), (2,1.5,1.126): $\mathbf n=(-0.099137,\,0.049361,\,0.993849)$, $d=0.994047$, residuals 1.79, −2.19, −2.19, 1.79, 0.80 mm, $\hat\sigma_0=2.880$ mm.
+*Sphere*, centre reduced by (10,20,2): (0.0729,0,0), (0,0.0722,0), (0,0,0.0730), (0.0433,0.0581,0), (0.0436,0.0002,0.0577), (0,−0.0433,0.0581): linear start (0.2255, −0.1526, 0.1178), $r=72.4547$ mm; final $(0.2161,\,-0.1608,\,0.1022)$, $r=72.4661$ mm, $\hat\sigma_0=0.451$ mm, $\sigma_r=0.60$ mm.
+*Cylinder*: (0.2510,0,0), (0.1345,0.1956,1), (−0.1050,0.1765,2), (−0.2510,0,0), (−0.1150,−0.2365,1), (0.1445,−0.2556,2), (0.2374,0.0855,2), (−0.2156,0.1245,0): start 0,0,0,0,0.25: $x_0=-0.000045$, $y_0=-0.002319$, $a=0.010331$, $b=-0.018374$, $r=0.249982$; $\hat\sigma_0=1.038$ mm, $r_{red}=3$.
+**Second route.** Plane by regression: $z=1.00020+0.09975x-0.049667y$, normal equal to $10^{-6}$. Sphere and cylinder were made with centre 0, $r=72.5$ mm and tilt (0.01, −0.02), $r=250$ mm with errors of 0.3 to 1 mm.
+
+**Sources.** [SHK] section 2 (plane), sections 3.3 and 3.6 (distance functions of sphere and cylinder); starts and short rows: derivation.
+
+## D.9 Ground filtering, in outline
+
+**Purpose.** Separates ground from plants and buildings; the base of a DTM.
+
+**Inputs and outputs.** Last (and only) returns; out class ground (2 in LAS) or not.
+
+**Symbols.** $d$ distance to the facet; $\alpha_k$ angle at corner $k$.
+
+**Formulas.** *Progressive densification of a triangulation* [AXE]:
+1. Remove points far below their neighbours (multipath).
+2. Seeds: lowest point in each cell of a grid whose size is that of the largest building, 50 to 100 m in the paper; triangulate (E.1).
+3. For each facet and each point over it: $d=|\mathbf n\cdot(\mathbf p-\mathbf A)|$ and $\alpha_k=\sin^{-1}\big(d/|\mathbf p-\mathbf V_k|\big)$ for the three corners. Accept at most one point per facet and round, if $d$ and the angles are below limits.
+4. The limits come from the data: medians of the facet angles and height differences of the current triangulation, new in each round.
+5. At edges ($d>d_{max}$) mirror the point at the nearest corner and test it there.
+6. Until no point is added.
+
+*Cloth simulation* [CSF]: turn the cloud upside down and let a grid of particles fall on it. Per step, only vertical, for movable particles:
+$$z_{t+1}=z_t+(1-\eta)(z_t-z_{t-1})+g\,\Delta t^2$$
+then pull neighbours together by a part of their height difference (more for stiffer cloth), stop particles that touch the surface. End when the largest movement is small or after 500 steps. Ground = points within a limit of the cloth.
+
+**Constants.** [CSF], as in the code: cell 1 m, limit 0.5 m, $\Delta t=0.65$, at most 500 steps, rigidness 3; damping and gravity as in the code.
+
+**Accuracy and limits.** Every filter cuts off sharp ridges or leaves low bushes. Large roofs need a larger seed grid. Bridges are kept or removed at random. The result must be looked at, and tested by check points under plants (D.11).
+
+**Numerical care.** The published code multiplies gravity by $\Delta t^2$ once when it is set and once in each step.
+
+**Example (derived).** Facet (0,0,10), (40,0,11), (0,40,12), point (15,10,11.6): $d=0.7239$ m, angles 2.292°, 1.540°, 1.237°. With limits 1.0 m and 6° it is ground. Cloth, gravity 0.2 and damping 0.01 as in the code, first steps from rest: 0.03570, 0.10675, 0.21278 m down.
+**Second route.** Vertical distance $11.6-(10+0.025\cdot15+0.05\cdot10)=0.725$; times the cosine of the slope $1/\sqrt{1+0.025^2+0.05^2}$: 0.7239.
+
+**Sources.** [AXE] sections 3.1–3.4. [CSF]: **library source code only** (the paper, W. Zhang and others, Remote Sensing 8(6), 2016, 501, was not readable), see "Not confirmed".
+
+## D.10 Point files: LAS 1.4 and E57
+
+**Purpose.** What a reader must do right before any mathematics.
+
+**Inputs and outputs.** File; out coordinates, attributes, coordinate system.
+
+**Symbols.** $I$ integer in the file, $s$ scale, $o$ offset.
+
+**Formulas.** The byte layout is in `docs/research/formats/04-point-clouds-and-imagery.md` (LAS section 4, E57 section 4). Computation:
+$$\text{LAS and E57 ScaledInteger: }X=I\,s+o;\qquad I=\operatorname{round}\Big(\frac{X-o}s\Big),\quad|I|<2^{31}\text{ in LAS}$$
+Rounding error $s/\sqrt{12}$ (standard deviation). Choose $s\le\sigma/3$, for survey work 0.001 m or 0.0001 m, and $o$ = rounded centre of the data.
+E57: a scan has its own pose, unit quaternion $(w,x,y,z)$ and translation: $\mathbf X=R(q)\mathbf s+\mathbf t$ with A.3. Spherical data: $\mathbf s=\rho(\cos\alpha\cos\theta,\cos\alpha\sin\theta,\sin\alpha)$.
+A reader must: use the legacy counts only when the 64-bit counts are absent; read WKT when the global encoding bit 4 is set; tell horizontal and vertical units apart; keep the flags "withheld", "synthetic", "overlap"; treat GPS time by its bit (week time or adjusted standard time $=\text{GPS time}-10^9$ s); never guess a missing coordinate system.
+
+**Constants.** $10^9$ s.
+
+**Accuracy and limits.** LAS with $s=0.001$ covers ±2147 km around $o$. Single-precision E57 with large coordinates loses millimetres to decimetres: at 500 000 m the step is 0.03125 m.
+
+**Numerical care.** Compute $I\,s+o$ in double precision; do not scale twice when writing back: keep $s$ and $o$ of the input.
+
+**Example (derived).** $o=(500000,\,4700000)$, $s=0.001$: $X=523456.789$ → $I=23456789$; $Y=4712345.678$ → 12345678. **Second route.** $12345678\cdot0.001+4700000=4712345.678$. In double precision $(4712345.678-4700000)/0.001=12345678.0000003$: hence round, not cut.
+
+**Sources.** The formats document, which read LAS 1.4 R16 (2025) and the E57 material; rounding: derivation.
+
+## D.11 Accuracy report for lidar
+
+**Purpose.** NVA, VVA and precision as [ASPRS] wants them.
+
+**Inputs and outputs.** Check points in open and in vegetated ground, surface from the ground points; out statement.
+
+**Symbols.** NVA, VVA: vertical accuracy without and with vegetation.
+
+**Formulas.** Height of the surface at the check point: E.2 in the triangulation of the ground points, not the nearest point. $d_i=Z_{\text{surface}}-Z_{\text{check}}$.
+$$\mathrm{NVA}:\ \mathrm{RMSE}_V=\sqrt{\mathrm{RMSE}_{V1}^2+\mathrm{RMSE}_{V2}^2}\ \text{(B.15), compared with the class}$$
+VVA: the same computation over the vegetated check points, reported "as found", without pass or fail.
+Precision for class $\#$ cm: within a swath, difference of the highest and lowest surface on flat hard ground $\le0.60\,\#$; swath to swath $\mathrm{RMSD}_Z\le0.80\,\#$, largest difference $\le1.60\,\#$ (cell size twice the point spacing).
+Mean difference: to be explained above 25 % of the wanted RMSE. Blunder: above 3 times. Number of points: B.15.
+
+**Constants.** 0.60, 0.80, 1.60 of table 7.2.
+
+**Accuracy and limits.** Edition 1 (2014) used 95 % values, NVA $=1.96\,\mathrm{RMSE}_z$ and VVA = 95th percentile: old contracts still ask for them. Edition 2 has dropped both. Control and check points for lidar must be twice as accurate as the product (7.11).
+
+**Numerical care.** None.
+
+**Example (published rule, derived numbers) [ASPRS] table 7.2.** Class 10 cm: within swath 6 cm, swath to swath 8 cm RMSD, largest 16 cm; check survey 5 cm or better. A fit of 6.0 cm with check points of 2.0 cm: $\sqrt{36+4}=6.32$ cm: passes.
+**Second route.** $6.32^2=40$.
+
+**Sources.** [ASPRS] 7.2, 7.4 with table 7.2, 7.8, 7.11, 7.15. The values of Edition 1 are quoted in the text of Edition 2.
 
 ---
