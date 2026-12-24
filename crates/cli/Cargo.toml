@@ -24,4 +24,5 @@ landsurvey-geodesy.workspace = true
 landsurvey-gnss.workspace = true
 landsurvey-imaging.workspace = true
 landsurvey-observations.workspace = true
+serde.workspace = true
 serde_json.workspace = true
