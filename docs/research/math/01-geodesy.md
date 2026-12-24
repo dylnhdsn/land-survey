@@ -36,7 +36,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Helmert 3/7/14 (D.2), Molodensky-Badekas (D.3) | done | 4 | 4 |
 | Molodensky, abridged Molodensky (D.4) | done | 1 | 1 |
 | Published parameters: ITRF, NAD 83, CSRS, ETRS89, GDA2020 (D.5) | done | 1 | 1 |
-| Motion between epochs: Euler pole, HTDP, IFVM (D.6) | partial: TRANS4D not read; IFDM2022 format not published where read | 1 | 0 |
+| Motion between epochs: Euler pole, HTDP, IFDM2022, TRANS4D (D.6) | done as far as published; file description of IFDM2022 searched on the beta site, in the NGS library and by web search: none | 2 | 0 |
 | Grid methods: NADCON, NTv2, PROJ (D.7) | done | 2 | 1 |
 | NAD 83(2011) to NATRF2022 (D.8) | done as published (beta) | 1 | 1 |
 | Covariance propagation (D.9) | done | 1 | 0 |
@@ -1441,7 +1441,7 @@ Example (published [EUR App. B], recomputed): $(4027893.6719,\,307045.9064,\,491
 
 **Accuracy.** ITRF to ITRF: 1 mm level. ITRF to NAD 83: the relation is a definition; the realisation (which stations, which velocities) adds 1 to 2 cm.
 
-## D.6 Motion between epochs: Euler poles, velocity grids, HTDP, TRANS4D, IFVM
+## D.6 Motion between epochs: Euler poles, velocity grids, HTDP, TRANS4D, IFDM2022
 
 **Purpose.** Bring coordinates from the survey epoch to the reference epoch before a frame change.
 
@@ -1456,9 +1456,32 @@ ITRF2020 plate motion model, mas/yr, right-hand rotation of the **plate** [PROJ-
 
 **Dislocations.** For an interval that contains earthquake $k$ at $t_k$: $\mathbf X(t_2)=\mathbf X(t_1)+\mathbf v(t_2-t_1)+\sum_k\mathbf d_k$. The $\mathbf d_k$ come from the maker's model; do not interpolate across a fault.
 
-**Intra-frame model of the 2022 system** [B3 sec. 2.8, NCAT]. Called IFVM2022 in the blueprint and **IFDM2022** in the beta NCAT of November 2026. It holds the horizontal motion left after the Euler rotation, and all vertical motion. It connects reference epochs 2020.00, 2025.00 and so on.
+**Intra-frame deformation model of the 2022 system (IFDM2022)** [B3 sec. 2.8], [NAMC], [TM90]. First called IFVM2022 (velocity model); renamed with the Canadian Geodetic Survey. Rule of NGS: **the IFDM changes the epoch and not the frame; the Euler pole parameters (D.1) change the frame and not the epoch.** It connects the reference epochs 2020.00, 2025.00 and so on, and any survey epoch.
 
-**TRANS4D** (Snay and others) extends HTDP to three-dimensional velocities; its papers were not read here.
+*What is published (24 December 2026).* The beta NCAT uses the model and offers "IFDM2022 Grids" for download in NetCDF format. No page or document that describes the fields, the spacing, the units, the interpolation or the split into steady and sudden motion was found: `IFDM2022` pages on the beta site answer 404. The grids were not opened. So the file form is **not known here**, only its container.
+
+*Two descriptions that differ.* The memorandum of 2021 [TM90] says that the model will hold the **total** motion in ITRF2020, the plate rotation included. The present NGS page [NAMC] says that it holds the **residual** motion, 3-D, that the Euler rotation leaves. A program must find out which one the grids hold; the test is a stable station such as GODE: about 15 mm/yr east in the first case, below 1 mm/yr in the second.
+
+*Relation between the two* (from [TM90 Eqs. 13 to 20], written here for the motion of points). Displacement in local axes from $t_1$ to $t_2$, plate rotation $\boldsymbol\omega$ of D.1 in rad/yr, $\mathbf R$ of A.6 with rows east, north, up:
+$$\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{ITRF2020}=\begin{bmatrix}\Delta E\\\Delta N\\\Delta U\end{bmatrix}_{plate\ frame}+(t_2-t_1)\,\mathbf R\,(\boldsymbol\omega\times\mathbf X)$$
+On a sphere of radius $r$ the last term is
+$$\dot E=r[\omega_Z\cos\varphi-\sin\varphi(\omega_X\cos\lambda+\omega_Y\sin\lambda)],\qquad\dot N=r[\omega_Y\cos\lambda-\omega_X\sin\lambda],\qquad\dot U=0$$
+Then $\Delta\varphi=\Delta N/(M+h)$, $\Delta\lambda=\Delta E/((N+h)\cos\varphi)$, $\Delta h=\Delta U$. The matrix in Eq. 14 of the memorandum has the form of a rotation of the **frame**; with the published pole table it gives the opposite sign, the same trap as in D.1. Test the sign with GODE.
+
+*Example* (velocities published, comparison derived). GODE, $\boldsymbol\omega$ of NATRF2022: exact form $\dot E=−14.607$, $\dot N=+3.571$, $\dot U=+0.012$ mm/yr; sphere with $r=6371008.8$ m: $−14.662$, $−3.572$. NGS table: −14.607, +3.571. JPL's total velocity −14.655, +4.197 less the plate part leaves $−0.048$ east and $+0.626$ north mm/yr: this is what a residual model has to hold there. From 2020.00 to 2036.00 that is $−0.8$ and $+10.0$ mm.
+
+**TRANS4D** [T4D]. Program by R. Snay and others (Transformations in Four Dimensions), developed after HTDP outside the NSRS tools. What its papers say in their abstracts:
+
+| | HTDP | TRANS4D |
+|---|---|---|
+| Motion | horizontal; vertical zero in nearly all grids | three components |
+| Area | US, with nested grids in the west and Alaska; rigid plates elsewhere | prototype 2016: most of the US and Canada; version 0.3 (2021): neighbourhood of the Caribbean plate; version 0.4 (2023): Alaska, Bering Sea |
+| Origin of vertical motion | | repeated geodetic data; the glacial uplift is clearly seen |
+| Frames | NAD 83, ITRF, WGS 84 realisations | the same kind, and own frames such as CATRF2014 |
+| Form of the model | grid of velocities, bilinear | grid in latitude and longitude of 3-D velocities |
+| Status | maintained by NGS, results used in the NSRS | version 0.x; no program page or source was found at NGS |
+
+The formulas are those of this entry: velocity from the grid, turned by $\mathbf R^T$, then $\mathbf X(t_2)=\mathbf X(t_1)+\mathbf v(t_2-t_1)$, then the 14-parameter change of D.2. The papers themselves were not opened (the NOAA repository refuses scripts), so its grid layout and test values are open.
 
 **Example** (derived, from the published parameters). GODE in D.1.
 
@@ -2006,6 +2029,9 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
 | [NAPT] | NGS beta, *NAPGD2022 test cases*, `NAPGD2022TestCases.beta_v0a.csv`, updated 2026-04-23 | https://beta.ngs.noaa.gov/NAPGD2022/files/NAPGD2022TestCases.beta_v0a.csv | PD; beta |
 | [GGXF] | OGC 22-051r7, *Gridded Geodetic data eXchange Format* v1.0 (2024-01-08), sec. 5.6.1, tables B.2, B.10 | https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format | OGC licence, free to implement |
+| [TM90] | D. Smith, D. Roman, P. McFarland, *The Mathematical Relation between IFVM2022 as Expressed in ITRF2020 with IFVM2022 as Expressed in the Four Terrestrial Reference Frames*, NOAA TM NOS NGS 90 (28 Oct 2021), Eqs. 5 to 20 | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0090.pdf | PD |
+| [NAMC] | NGS, *Naming convention* for the modernized NSRS | https://geodesy.noaa.gov/datums/newdatums/naming-convention.shtml | PD |
+| [T4D] | R. Snay et al., three papers on TRANS4D (2016, 2021, 2023), abstracts through OpenAlex | https://doi.org/10.1002/2016JB012884, https://doi.org/10.1061/(ASCE)SU.1943-5428.0000377, https://doi.org/10.1515/jag-2023-0004 | abstracts only |
 | [TM84] | D. Smith, *Biquadratic Interpolation*, NOAA TM NOS NGS 84 (rev. 25 Jan 2022) | https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0084.pdf | PD |
 | [EGM8] | NGA, *EGM2008, WGS 84 version*, page, README, `interp_1min.f`, OUTPUT1 to 3 | https://web.archive.org/web/2020id_/https://earth-info.nga.mil/GandG/wgs84/gravitymod/egm2008/egm08_wgs84.html | US government; read for the method, no code copied |
 | [GLIB] | C. Karney, *GeographicLib: Geoid height* | https://geographiclib.sourceforge.io/C++/doc/geoid.html | MIT |
@@ -2036,7 +2062,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **C.10** The longer manual of Gillins et al. (2022, ch. 3), which [D23] names for low distortion projections, was not read. No published step-by-step design was found.
 - **D.1** Whether NGS has corrected the printed equation since 2026-12-24.
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
-- **D.6** TRANS4D papers; the file form of IFDM2022.
+- **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** Hydraulic correctors, tidal datum computation.
 - **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
