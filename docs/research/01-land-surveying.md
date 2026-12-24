@@ -1050,6 +1050,8 @@ A description must identify the land without doubt and match the plat. Texas ask
 - **Label.** ["Tested"](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) when check points were used, "Compiled to meet" when another method was used (3.2.3).
 - **Limits of use.** Geodetic control points are reported under [part 2, not part 3](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (3.1.4).
 
+The ASPRS standard was read in a copy on a French government site (cnig.gouv.fr), not at ASPRS: all statements on it here are not checked against the publisher's copy.
+
 **ASPRS in detail** (section numbers of [Edition 2, version 2](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf)):
 
 - **RMSE only.** The authors say that two figures for the same accuracy [caused confusion](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) (summary of changes, item 1).
