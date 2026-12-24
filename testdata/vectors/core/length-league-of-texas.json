@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A league of 5000 Texas varas in feet",
+  "operation": "convert-length",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "G.1",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[USSC], recomputed in the document",
+  "inputs": {
+    "value": 5000,
+    "unit": "vara-texas-us-survey",
+    "to": "foot-us-survey"
+  },
+  "expected": {
+    "metres": 4233.342,
+    "converted": 13888.889
+  },
+  "tolerance": {
+    "metres": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit, metre; the document gives 4233.33 m for the international foot, this is 13888.889 ft x 1200/3937"
+    },
+    "converted": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit, foot"
+    }
+  }
+}

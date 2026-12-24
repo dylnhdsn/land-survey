@@ -1,0 +1,33 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Both forms of the decimal year",
+  "operation": "decimal-year",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[NAPD] (MJD 58849 is published there)",
+  "inputs": {
+    "date": "2026-12-24"
+  },
+  "expected": {
+    "mjd": 61398,
+    "calendar_years": 2026.978082,
+    "julian_years": 2026.978782
+  },
+  "tolerance": {
+    "mjd": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "calendar_years": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit, year"
+    },
+    "julian_years": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit, year"
+    }
+  }
+}

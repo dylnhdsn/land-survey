@@ -1,0 +1,24 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Negative angle below one degree to degrees, minutes, seconds",
+  "operation": "angle-to-dms",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "G.2",
+    "example": "Example, in the formula paragraph"
+  },
+  "kind": "derived",
+  "source": "[NISTB] for the units; the example is the document's own",
+  "inputs": {
+    "degrees": -0.508333333,
+    "decimals": 2
+  },
+  "expected": {
+    "dms": "-0°30'30.00\""
+  },
+  "tolerance": {
+    "dms": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}

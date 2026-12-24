@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Calendar date to GPS week",
+  "operation": "gps-to-week",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "A.1",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S2b] 5.2 ex. 5",
+  "inputs": {
+    "gps": "2005-05-29T00:00:18"
+  },
+  "expected": {
+    "week": 1325,
+    "second_of_week": "18"
+  },
+  "tolerance": {
+    "week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    },
+    "second_of_week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "State plane easting in US survey feet to metres and international feet",
+  "operation": "convert-length",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "G.1",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "[NISTF], [NISTB]",
+  "inputs": {
+    "value": 2963503.91,
+    "unit": "foot-us-survey",
+    "to": "foot-international"
+  },
+  "expected": {
+    "metres": 903277.7983,
+    "converted": 2963509.837
+  },
+  "tolerance": {
+    "metres": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit, metre"
+    },
+    "converted": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit, foot"
+    }
+  },
+  "notes": "The two feet differ by 5.927 ft here: the wrong foot cannot pass. The document prints 903277.7984 m; 2963503.91 x 1200/3937 in exact fractions is 903277.79832, so the last digit there is wrong and is corrected here."
+}
