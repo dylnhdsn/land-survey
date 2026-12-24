@@ -801,7 +801,7 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 
 ## DGN V7 and V8
 
-**Verdict:** V7 partly specified (enough to walk the file and read lines); V8 closed: use export X = in MicroStation save as DXF, or as V7 DGN for old workflows.
+**Verdict:** V7 partly specified (2D lines, strings, shapes, circles and text are enough for an importer; 3D, splines, tags and linkages are not); V8 closed: use export X = in MicroStation save as DXF, or as V7 DGN for old workflows.
 
 1. **Name.** Intergraph / Bentley MicroStation design files, `.dgn`; cell libraries `.cel`. V7 covers all versions up to 7; V8 dates from 2000 with a different internal structure ([Library of Congress](https://loc.gov/preservation/digital/formats/fdd/fdd000603.shtml)). Common at transport departments.
 2. **Specification.** V7: Intergraph's public ISFF document, with notes by Frank Warmerdam ([text](https://globec.whoi.edu/data/src/gdal-1.3.2/ogr/ogrsf_frmts/dgn/web/isff.txt), [annotated HTML](https://globec.whoi.edu/data/src/gdal-1.3.2/ogr/ogrsf_frmts/dgn/web/dgn.html)). V8: not public; read through Bentley or ODA libraries.
@@ -812,18 +812,35 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 | 0 | level in the low 6 bits; bit 0x80 = part of a complex element |
 | 1 | element type in the low 7 bits; bit 0x80 = deleted |
 | 2-3 | words to follow (element length = 4 + 2 x this) |
-| 4-27 | range: xlow, ylow, zlow, xhigh, yhigh, zhigh as 32-bit integers (stored with an offset of 2^31 **[unverified]**) |
-| 28-35 | graphic group, attribute index, properties, symbology **[unverified offsets]** |
-| 36- | element data: LINE (3) two points; LINE STRING (4), SHAPE (6), CURVE (11): 16-bit vertex count, then points; each point 2 or 3 32-bit integers **[unverified offsets]** |
+| 4-27 | range: xlow, ylow, zlow, xhigh, yhigh, zhigh as 32-bit integers with an offset: value - 2^31 = coordinate |
+| 28-29 | graphic group |
+| 30-31 | words from byte 32 to the attribute linkage: linkage starts at byte 32 + 2 x this |
+| 32-33 | properties |
+| 34, 35 | line style (low 3 bits) and weight (high 5 bits); colour index |
+| 36- | element data, below |
+
+   All offsets count from the start of the element. "pt" = 2 (2D) or 3 (3D) 32-bit integers; D = 8-byte VAX D-float, already in units of resolution; angles are 32-bit integers in 1/360000 degree, counter-clockwise from the x axis. In 3D files the single rotation angle is replaced by four 32-bit integers (a quaternion, scaled by 2^31).
+
+| Type | 2D layout | 3D layout |
+|---|---|---|
+| 3 line | 36 pt, 44 pt | 36 pt, 48 pt |
+| 4 line string, 6 shape, 11 curve, 21 poles | 36 count (16-bit), 38 pt+ | the same |
+| 15 ellipse | 36 D first axis, 44 D second axis (half lengths), 52 rotation, 56 D centre x, 64 D centre y | 36, 44 the same; 52 quaternion; 68, 76, 84 D centre |
+| 16 arc | 36 start angle, 40 sweep angle, 44, 52 D axes, 60 rotation, 64, 72 D centre | 36, 40, 44, 52 the same; 60 quaternion; 76, 84, 92 D centre |
+| 17 text | 36 font, 37 justification, 38 and 42 length and height multiplier (x 6 / 1000 = size in units of resolution), 46 rotation, 50 pt origin (lower left), 58 number of characters, 60 characters | 46 quaternion, then the same fields 12 bytes later, origin of 3 values **[unverified]** |
+| 2 cell header | 36 length in words, 38 name (RAD-50, 2 x 16 bits), 42 class, 44 levels, 52 range, 68 transformation (4 integers), 84 pt origin | origin at 112 |
+| 7 text node | 44 font, 45 justification, 50, 54 multipliers, 58 rotation, 62 pt origin | origin at 74 |
+
+   The sweep of an arc carries its sign in the top bit of its first word (sign and magnitude, not two's complement) **[unverified]**. The file ends with the two bytes `FF FF`; rubbish may follow. Offsets: Intergraph document and GDAL source, checked on the sample in 8.
 
    Element types ([GDAL dgnlib.h](https://raw.githubusercontent.com/OSGeo/gdal/master/ogr/ogrsf_frmts/dgn/dgnlib.h)): 1 cell library, 2 cell header, 3 line, 4 line string, 5 group data, 6 shape, 7 text node, 9 TCB (design file header), 10 level symbology, 11 curve, 12 complex chain, 14 complex shape, 15 ellipse, 16 arc, 17 text, 18/19 surface and solid, 21-28 B-spline parts and 23 cone, 22 point string, 34/35 shared cell definition and use, 37 tag, 66 application element.
 
-   Units: coordinates are integers in units of resolution. From the TCB (type 9): sub-units per master unit at byte 1112 and resolution per sub-unit at byte 1116 (32-bit), names of the master and sub-unit at bytes 1120 and 1122 (2 characters each), 3D flag = bit 0x40 of byte 1214. Master coordinate = integer / (sub-units x resolution) - global origin ([GDAL dgnread.cpp](https://raw.githubusercontent.com/OSGeo/gdal/master/ogr/ogrsf_frmts/dgn/dgnread.cpp)). Resolution limits the stored precision and extent. x = east, y = north by custom. No coordinate system in the file.
+   Units: coordinates are integers in units of resolution. From the TCB (type 9): sub-units per master unit at byte 1112 and resolution per sub-unit at byte 1116 (32-bit), names of the master and sub-unit at bytes 1120 and 1122 (2 characters each), 3D flag = bit 0x40 of byte 1214, global origin x, y, z as D at bytes 1240, 1248, 1256 (in units of resolution, divide as the coordinates). Use the **first** TCB; later type 9 elements may hold zeros. Master coordinate = integer / (sub-units x resolution) - global origin ([GDAL dgnread.cpp](https://raw.githubusercontent.com/OSGeo/gdal/master/ogr/ogrsf_frmts/dgn/dgnread.cpp)). Resolution limits the stored precision and extent. x = east, y = north by custom. No coordinate system in the file.
 4. **Classes.** All geometry **coordinate**; the rest **meta**. No observations.
 5. **Lost.** Meaning is carried by level number (0-63 in V7), colour and weight: the user must supply the level table. Database links (attribute linkage) point outside.
 6. **Mapping.** Lines, strings, arcs, shapes: linework; cells and text: points with code, annotation.
 7. **Open readers.** [GDAL DGN driver](https://gdal.org/en/stable/drivers/vector/dgn.html) (V7, C++, MIT); [DGNv8 driver](https://gdal.org/en/stable/drivers/vector/dgnv8.html) needs ODA.
-8. **Samples.** GDAL `autotest/ogr/data/dgn` **[unverified path]**; none opened.
+8. **Samples, tested.** GDAL [`smalltest.dgn`](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/dgn) (10 752 bytes, SHA-256 `9d9faddb67216f9d56fc9a1027adc1a927c8c13529dfd3416b771b4dc4e9a284`; GDAL is MIT), 2D, 10 sub-units (`su`) per master unit (`mu`), resolution 1000. **Real** elements, read by the tables: text "Demo Text", font 3, at (0.7365, 4.2198); circle, centre (5.0082, 4.5835), radius 4.6796; shape with 5 points from (4.5355, 3.3170); line (2.5562, 5.7218) to (2.5242, 6.0709). Text and shape equal the values that GDAL's own test expects, and each range field equals the extent of its element. Not tested: 3D files, arcs, cells.
 9. **Sources** (read 2026-12-24): linked above.
 
 ## IFC 4.3 (alignment and georeferencing)
@@ -842,11 +859,11 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 | 6, 7 | XAxisAbscissa, XAxisOrdinate (optional) | coordinate | east and north part of the direction of the local x axis; theta = atan2(ordinate, abscissa) |
 | 8 | Scale (optional, 1) | meta | **unit** conversion between project and map units |
 
-   E = Scale (x cos theta - y sin theta) + Eastings; N = Scale (x sin theta + y cos theta) + Northings; H = Scale z + OrthogonalHeight. A grid scale factor belongs in [`IfcMapConversionScaled`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversionScaled.htm) (separate factors for x, y, z), but writers put it in Scale: look at the value (0.3048 is a unit, 0.9998 a grid factor). [`IfcProjectedCRS`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcProjectedCRS.htm) names the system, best by EPSG code. In IFC 2x3 there is no map conversion; `IfcSite` latitude, longitude and elevation are only a hint.
+   E = Scale (x cos theta - y sin theta) + Eastings; N = Scale (x sin theta + y cos theta) + Northings; H = Scale z + OrthogonalHeight. A grid scale factor belongs in [`IfcMapConversionScaled`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversionScaled.htm) (three further attributes FactorX, FactorY, FactorZ), but writers put it in Scale: look at the value (0.3048 is a unit, 0.9998 a grid factor). [`IfcProjectedCRS`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcProjectedCRS.htm) names the system, best by EPSG code; its own attributes are VerticalDatum, MapProjection, MapZone, MapUnit (the unit of Eastings and Northings when it differs from the project unit). In 4.3 a map conversion may only point to a projected system. In IFC 2x3 there is no map conversion; `IfcSite` latitude, longitude and elevation are only a hint.
 4. **Alignment records** (all **coordinate**).
-   - [Horizontal segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentHorizontalSegment.htm): start point, start direction (from the x axis, counter-clockwise), signed start and end radius (positive = left; 0 = straight **[unverified]**), length, type. Types: LINE, CIRCULARARC, CLOTHOID, CUBIC, BLOSSCURVE, COSINECURVE, SINECURVE, HELMERTCURVE, VIENNESEBEND.
+   - [Horizontal segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentHorizontalSegment.htm): start point, start direction (from the x axis, counter-clockwise), signed start and end radius (positive = counter-clockwise, that is left; **0 = infinite**, a straight), length, optional gravity centre height (Viennese bend only), type. Types: LINE, CIRCULARARC, CLOTHOID, CUBIC, BLOSSCURVE, COSINECURVE, SINECURVE, HELMERTCURVE, VIENNESEBEND.
    - [Vertical segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentVerticalSegment.htm): StartDistAlong, HorizontalLength, StartHeight, start and end gradient as a ratio (uphill positive), optional radius, type CONSTANTGRADIENT, PARABOLICARC, CIRCULARARC, CLOTHOID.
-   - Cant segment: distance, length, cant left and right at start and end, type.
+   - [Cant segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentCantSegment.htm), in this order: StartDistAlong, HorizontalLength, StartCantLeft, EndCantLeft (optional), StartCantRight, EndCantRight (optional), type.
 5. **Lost.** Survey quality; many files have no map conversion at all.
 6. **Mapping.** Alignment and site geometry are design objects; `IfcMapConversion` is metadata. No raw observations.
 7. **Open readers.** [IfcOpenShell](https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/README.md) (C++/Python, LGPL, active).
@@ -1165,9 +1182,9 @@ Linked above.
 | DWG | 3 | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
 | Civil 3D objects in DWG | 3 | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
 | Carlson drawing conventions | 3 | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
-| DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |
+| DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | 3 | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
+| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 0 opened | partly specified |
 | InfraGML / LandInfra | 3 | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | 3 | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
 | GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
@@ -1190,10 +1207,9 @@ Linked above.
 
 ## Weak spots
 
-- Unit F2b checked LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML and GML against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
+- Unit F2b checked LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and DGN V7 against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
 - LandXML: `orientationAzimuth`, `circleAzimuth`, units of the covariance and the frame of `GPSVector` are not defined by the schema, and no sample holds a GPS vector. Real files with raw observations: five from Civil 3D and one from Leica; the Topcon, Trimble and Carlson dialects were not seen. Only a few of the writers' files are newer than 2008.
 - DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers and MTEXT rotation (rests on ezdxf's source). The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
-- DGN V7: offsets of the display header and of the point data are unverified.
 - InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
 - The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.
 - TTM, TN3, 12da, GENIO and REB: no layout found; a longer search might find one.

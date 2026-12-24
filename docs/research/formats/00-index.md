@@ -62,7 +62,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
-| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML and GML completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. **The other entries of file 03 are not checked** |
+| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML and GML completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. DGN V7: one 2D file recomputed. IFC: attribute lists compared, no file read. **The other entries of file 03 are not checked** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
@@ -161,9 +161,9 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
 | Civil 3D objects in DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
 | Carlson drawing conventions | [3](03-exchange-and-cad.md) | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
-| DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |
+| DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | [3](03-exchange-and-cad.md) | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
+| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 0 opened | partly specified |
 | InfraGML / LandInfra | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
 | GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
