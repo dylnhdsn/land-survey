@@ -50,8 +50,17 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | D.9 | Ground filtering, in outline | done; cloth simulation from source code only | 1 | – |
 | D.10 | LAS 1.4 and E57 | done; layout in the formats document | 1 | – |
 | D.11 | Accuracy report for lidar | done | 1 | – |
+| E.1 | Constrained Delaunay, safe predicates | done; constraint method derived | 2 | – |
+| E.2 | Height from a triangulation | done | 1 | – |
+| E.3 | Inverse distance, bilinear, natural neighbour | done | 1 | – |
+| E.4 | Kriging, in outline | done | 1 | – |
+| E.5 | Contours, saddle, smoothing | done | 2 | – |
+| E.6 | Slope and aspect | done | 2 | 2 |
+| E.7 | Volumes and their uncertainty | done | 2 | 1 |
+| E.8 | Profiles and cross sections | done | 1 | – |
+| E.9 | Surface accuracy, Koppe and modern forms | done; ‰ sign read by order of size | 1 | – |
 
-Groups E and F: not written yet.
+Group F: not written yet.
 
 ## 0. How to read this document
 
@@ -123,11 +132,21 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [SGM] | H. Hirschmüller, *Semi-Global Matching – Motivation, Developments and Applications*, Photogrammetric Week 2011, 173–184. [PDF](https://elib.dlr.de/73119/1/180Hirschmueller.pdf) | author's institute, copyright kept |
 | [GLE] | C. Glennie, *Rigorous 3D error analysis of kinematic scanning LIDAR systems*, J. Applied Geodesy 1, 2007, 147–157. [Copy at OpenTopography](https://cloud.sdsc.edu/v1/AUTH_opentopography/www/shortcourses/09SCEC_course/reprints/Glennie_JAG_1-3_147-157.pdf) | course reprint, copyright kept |
 | [LI6] | D. Lichti, M. Licht, *Experiences with terrestrial laser scanner modelling and accuracy assessment*, ISPRS Commission V Symposium, Dresden 2006. [PDF](https://www.isprs.org/proceedings/XXXVI/part5/paper/LICH_614.pdf) | ISPRS archives, free to read |
-| [LI9] | D. Lichti, *The impact of angle parameter correlation on terrestrial laser scanner self-calibration*, ISPRS Laser Scanning 2009, 171–176. [PDF](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/171_laserscanning09.pdf) | ISPRS archives, free to read |
+| [LI9] | D. Lichti, *The impact of angle parameterisation on terrestrial laser scanner self-calibration*, ISPRS Laser Scanning 2009, 171–176. [PDF](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/171_laserscanning09.pdf) | ISPRS archives, free to read |
 | [LOW] | K.-L. Low, *Linear least-squares optimization for point-to-plane ICP surface registration*, University of North Carolina TR04-004, 2004. [Author copy](https://comp.nus.edu.sg/~lowkl/publications/lowk_point-to-plane_icp_techrep.pdf) | author copy, copyright kept |
 | [SHK] | C. Shakarji, *Least-squares fitting algorithms of the NIST algorithm testing system*, J. Res. NIST 103(6), 1998, 633–641. [PDF](https://nvlpubs.nist.gov/nistpubs/jres/103/6/j36sha.pdf) | work of the United States government |
 | [AXE] | P. Axelsson, *DEM generation from laser scanner data using adaptive TIN models*, Int. Archives of Photogrammetry XXXIII B4, 2000, 110–117. [PDF](https://www.isprs.org/proceedings/XXXIII/congress/part4/111_XXXIII-part4.pdf) (scan) | ISPRS archives, free to read |
 | [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | see the licence in the repository; read, nothing copied |
+| [SHW] | J.R. Shewchuk, *Adaptive precision floating-point arithmetic and fast robust geometric predicates*, 1997. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) | author copy, copyright kept |
+| [ESN] | Esri, *How Natural Neighbor works*, ArcGIS Pro 2.8. [Page](https://pro.arcgis.com/en/pro-app/2.8/tool-reference/spatial-analyst/how-natural-neighbor-works.htm) | free to read, copyright Esri |
+| [ESS] | Esri, *How Slope works*, ArcMap. [Page](https://desktop.arcgis.com/en/arcmap/latest/tools/spatial-analyst-toolbox/how-slope-works.htm) | free to read, copyright Esri |
+| [ESA] | Esri, *How Aspect works*, ArcMap. [Page](https://desktop.arcgis.com/en/arcmap/latest/tools/spatial-analyst-toolbox/how-aspect-works.htm) | free to read, copyright Esri |
+| [KGS] | G. Bohling, *Introduction to geostatistics*, Kansas Geological Survey Open File Report 2007-26. [PDF](https://www.kgs.ku.edu/Publications/OFR/2007/KGSOFR2007-26.pdf) | state agency report, free to read |
+| [WSP] | L. Dunlap, J. Spinazola, *Interpolating water-table altitudes in west-central Kansas using kriging techniques*, USGS Water-Supply Paper 2238, 1984. [PDF](https://pubs.usgs.gov/wsp/2238/report.pdf) | work of the United States government |
+| [WIK] | *Fundamentals of Transportation/Earthwork*, Wikibooks. [Page](https://en.wikibooks.org/wiki/Fundamentals_of_Transportation/Earthwork) | CC BY-SA |
+| [KOP] | *Koppe Accuracy*, Cartography Playground. [Page](https://cartography-playground.gitlab.io/playgrounds/koppe-accuracy) | free to read |
+| [KAR] | W. Karel, K. Kraus, *Quality parameters of digital terrain models*, 2006. [PDF](https://www.isprs.org/proceedings/XXXVI/part2/pdf/karel.pdf) | ISPRS archives, free to read |
+| [KRA] | K. Kraus and others, *Quality measures for digital terrain models*, ISPRS Congress 2004. [PDF](https://www.isprs.org/proceedings/XXXV/congress/comm2/papers/107.pdf) | ISPRS archives, free to read |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -1498,5 +1517,239 @@ Mean difference: to be explained above 25 % of the wanted RMSE. Blunder: above 3
 **Second route.** $6.32^2=40$.
 
 **Sources.** [ASPRS] 7.2, 7.4 with table 7.2, 7.8, 7.11, 7.15. The values of Edition 1 are quoted in the text of Edition 2.
+
+---
+
+# E. Surfaces
+
+The elements (in-circle determinant, plane of a triangle, contour through a triangle, prism on a triangle, average end area) are in `04-cogo.md` G.6 to G.8. Here: what is needed beyond them.
+
+## E.1 Delaunay triangulation, constraints, safe predicates
+
+**Purpose.** Triangulated surface (TIN) from points, breaklines and a boundary, that never loops or crosses.
+
+**Inputs and outputs.** Points $(X,Y,Z)$, segments, boundary and holes as closed rings. Out: triangles with neighbours.
+
+**Symbols.** $o(\mathbf a,\mathbf b,\mathbf c)$ orientation; $\iota(\mathbf a,\mathbf b,\mathbf c,\mathbf d)$ in-circle, both in `04-cogo.md` G.6; $\epsilon=2^{-53}$.
+
+**Formulas.** *Delaunay by edge flips.* For the two triangles $(\mathbf a,\mathbf b,\mathbf c)$ and $(\mathbf c,\mathbf b,\mathbf d)$ at an edge $\mathbf b\mathbf c$: if $\iota(\mathbf a,\mathbf b,\mathbf c,\mathbf d)>0$ replace the edge by $\mathbf a\mathbf d$; test the four outer edges again. Ends for any order.
+*Insert a point*: find its triangle by walking (step over the edge for which $o<0$), split it into three (on an edge: four), flip.
+*Constraint* $\mathbf p\mathbf q$: (1) collect the edges that cross it: $o(\mathbf p,\mathbf q,\cdot)$ has different signs at their ends and $o$ of the edge has different signs for $\mathbf p,\mathbf q$; (2) take one, if its quadrilateral is convex flip it, else put it at the end of the list; if the new edge still crosses, put it back; (3) when none is left mark $\mathbf p\mathbf q$ as fixed; (4) flip the new, unfixed edges by the in-circle test. Fixed edges are never flipped: the result is the constrained Delaunay triangulation. A point that lies on $\mathbf p\mathbf q$ splits the constraint.
+*Boundary, holes*: after all constraints remove the triangles reached from outside (or from a point in the hole) without crossing a fixed edge.
+*Safe sign.* Compute
+$$D=(a_x-c_x)(b_y-c_y)-(a_y-c_y)(b_x-c_x),\qquad M=|(a_x-c_x)(b_y-c_y)|+|(a_y-c_y)(b_x-c_x)|$$
+If $|D|>4\epsilon M$ the sign is right; else compute again exactly (rational numbers, or integers when coordinates are first rounded to a grid of $10^{-4}$ m: 40-bit coordinates need 82 bits for $o$ and 164 for $\iota$). In-circle: the same with a bound $\approx16\epsilon$ times the sum of the absolute products.
+
+**Constants.** $\epsilon=1.1102230246\cdot10^{-16}$.
+
+**Accuracy and limits.** One wrong sign can break the whole triangulation, not only one triangle [SHW]. Constraints that cross need a computed intersection with **one** height: decide which line rules. Vertical walls are not possible in a TIN: offset the lower edge by a few millimetres.
+
+**Numerical care.** A tolerance ("zero if below $10^{-9}$") is not a remedy: it makes answers contradict each other. Remove duplicates, with a rule for different heights.
+
+**Example (derived).** $\mathbf a=(0.5+3\cdot2^{-53},\,0.5+5\cdot2^{-53})$, $\mathbf b=(12,12)$, $\mathbf c=(24,24)$. In double precision $D=0$: "on the line". Exact: $D=+2.6645\cdot10^{-15}$, to the left. $M\approx564$, $4\epsilon M=2.5\cdot10^{-13}$: the test sends it to the exact computation.
+Constraint: A (0,0), B (10,−1), C (20,0), D (10,1). Circle through A, B, D has centre (5.05, 0) and radius 5.05; C is 14.95 away: the Delaunay edge is BD. A breakline AC crosses it, the quadrilateral is convex: flip, triangles ABC and ACD.
+**Second route.** $D=12\,(a_y-a_x)=12\cdot2\cdot2^{-53}=2.6645\cdot10^{-15}$.
+
+**Sources.** [SHW] section 4 (predicates, adaptive sign, failure by one wrong in-circle test); factor 4 is a rounded-up bound derived for this document, [SHW] has sharper ones. Constraint by flips: derivation; no text was read for it.
+
+## E.2 Height from a triangulation
+
+**Purpose.** $Z$, slope and precision at any position.
+
+**Inputs and outputs.** Triangle, $\mathbf p$; out $Z$, $\sigma_Z$.
+
+**Symbols.** $\lambda_k$ barycentric coordinates.
+
+**Formulas.**
+$$\lambda_1=\frac{o(\mathbf p,\mathbf p_2,\mathbf p_3)}{o(\mathbf p_1,\mathbf p_2,\mathbf p_3)},\ \lambda_2=\frac{o(\mathbf p_1,\mathbf p,\mathbf p_3)}{o(\mathbf p_1,\mathbf p_2,\mathbf p_3)},\ \lambda_3=1-\lambda_1-\lambda_2,\qquad Z=\sum\lambda_kZ_k$$
+Inside when all $\lambda\ge0$. Precision, independent points: $\sigma_Z^2=\sigma_z^2\sum\lambda_k^2$ (+ $|\mathbf g|^2\sigma_{XY}^2\sum\lambda_k^2$ for errors in position); $\sum\lambda^2$ is 1 at a corner, $\frac13$ at the centroid, $\frac12$ on average. Common errors are added after, not reduced.
+
+**Constants.** None.
+
+**Accuracy and limits.** To $\sigma_Z$ comes the error of the plane against the real ground: E.9.
+
+**Numerical care.** Use $\lambda$ also to interpolate colour or intensity.
+
+**Example (derived).** Triangle of `04-cogo.md` G.6, $\mathbf p=(12,7)$: $\lambda=(0.366667,\,0.283333,\,0.350000)$, $Z=101.483333$; $\sigma_z=20$ mm: $\sigma_Z=11.61$ mm.
+**Second route.** Gradient form: $100+0.133333\cdot12-0.016667\cdot7=101.483333$.
+
+**Sources.** Derivation.
+
+## E.3 Gridding: inverse distance, bilinear, natural neighbour
+
+**Purpose.** Values on a raster from scattered points; value between raster cells.
+
+**Inputs and outputs.** Points $(\mathbf x_i,Z_i)$, target $\mathbf x$; out $Z$.
+
+**Symbols.** $d_i=|\mathbf x-\mathbf x_i|$; $w_i$ weights.
+
+**Formulas.**
+*Inverse distance*: $Z=\sum w_iZ_i/\sum w_i$, $w_i=d_i^{-p}$, usually $p=2$; $d_i=0$: $Z=Z_i$. Use the nearest 8 to 12 points, or two in each quadrant.
+*Bilinear in a cell* with fractions $u,v$: $Z=(1-u)(1-v)Z_{00}+u(1-v)Z_{10}+(1-u)vZ_{01}+uvZ_{11}$.
+*Natural neighbour (Sibson)*: insert $\mathbf x$ into the Voronoi diagram; $w_i$ = area that its new cell takes from the old cell of $\mathbf x_i$. Computation: cell of $\mathbf x$ = polygon cut by the half planes $(\mathbf x_i-\mathbf x)\cdot\mathbf q\le\frac12(|\mathbf x_i|^2-|\mathbf x|^2)$; this polygon cut by the half planes of the old cell $i$ against all other points; area by the coordinate formula. Property: $\sum w_i\mathbf x_i/\sum w_i=\mathbf x$, so planes are reproduced exactly.
+
+**Constants.** None.
+
+**Accuracy and limits.** Inverse distance makes flat spots at each point, never exceeds the data, does not reproduce a slope: not for ground models. Natural neighbour: no parameter, follows the density, stays within the range of its neighbours, no ridges that the data does not have; not defined outside the hull. None of them knows breaklines: triangulation (E.2) does.
+
+**Numerical care.** Reduce coordinates to the target before the areas.
+
+**Example (derived).** (0,0) 100; (10,0) 101; (0,10) 102; (10,10) 104; target (4,3).
+Inverse distance: $p=1$: 101.428891; $p=2$: 101.119487; $p=3$: 100.843858. Bilinear: 101.120. Natural neighbour: cell with corners (−0.625,5), (5,−2.5), (8.75,5), (5,8.214286), area 50.223214; taken areas 21.093750, 14.062500, 9.040179, 6.026786; weights 0.42, 0.28, 0.18, 0.12: 101.120000.
+**Second route.** The weights give back $\sum w\mathbf x_i=(4,3)$. On a square the natural neighbour weights equal the bilinear ones, 0.6·0.7 and so on.
+
+**Sources.** Natural neighbour, idea and properties: [ESN], which names Sibson 1981. Computation by half planes: derivation.
+
+## E.4 Kriging, in outline
+
+**Purpose.** Best linear unbiased interpolation with an error for each value, when the spatial correlation is known.
+
+**Inputs and outputs.** Points, variogram model; out $Z$, kriging variance.
+
+**Symbols.** $\gamma(h)$ semivariogram; $a$ range; $c$ sill; $c_0$ nugget; $\mu$ Lagrange multiplier.
+
+**Formulas.** *Empirical variogram*: for classes of distance $h$ with $n_h$ pairs $\hat\gamma(h)=\frac1{2n_h}\sum(Z_i-Z_j)^2$, up to half the size of the area, at least 30 pairs in a class.
+*Models*: spherical $c\,(1.5\frac ha-0.5\frac{h^3}{a^3})$ for $h\le a$, else $c$; exponential $c\,(1-e^{-3h/a})$; Gaussian $c\,(1-e^{-3h^2/a^2})$; power $c\,h^w$, $0<w<2$; plus nugget $c_0$ for $h>0$. Fit by least squares with weights $n_h/\gamma^2$.
+*Ordinary kriging*: solve
+$$\begin{bmatrix}\gamma(\mathbf x_i-\mathbf x_j)&\mathbf 1\\\mathbf 1^T&0\end{bmatrix}\begin{bmatrix}\mathbf w\\\mu\end{bmatrix}=\begin{bmatrix}\gamma(\mathbf x_i-\mathbf x)\\1\end{bmatrix},\qquad Z=\sum w_iZ_i,\quad\sigma_K^2=\sum w_i\gamma(\mathbf x_i-\mathbf x)+\mu$$
+
+**Constants.** 3 in the exponential and Gaussian models: 95 % of the sill at the "practical range" $a$.
+
+**Accuracy and limits.** $\sigma_K$ depends on the variogram and the positions only, not on the heights. Ground with a trend needs universal kriging (polynomial terms beside the 1). The Gaussian model without a nugget makes the system nearly singular [KGS].
+
+**Numerical care.** Use the nearest 12 to 30 points. $\gamma(0)=0$ on the diagonal even with a nugget.
+
+**Example (derived).** Points and target of E.3, spherical, $c_0=0.01$, $c=0.99$, $a=20$. Right side 0.373516, 0.489406, 0.576197, 0.646062; matrix $\gamma(10)=0.690625$, $\gamma(14.142)=0.885045$. $\mathbf w=(0.427162,\,0.275843,\,0.177779,\,0.119215)$, $\mu=-0.045278$; $Z=101.108263$, $\sigma_K^2=0.428729$.
+**Second route.** Covariance form $C=1-\gamma$ with the mean estimated by weighted least squares: 101.108263 and 0.428729.
+
+**Sources.** Models: [KGS] p. 17. Semivariogram and meaning of the error: [WSP]. System of equations: derivation (minimum variance under $\sum w=1$).
+
+## E.5 Contours from a triangulation and from a grid; smoothing
+
+**Purpose.** Contour lines that belong to the surface.
+
+**Inputs and outputs.** TIN or grid, levels; out polylines.
+
+**Symbols.** Cell corners $z_{00},z_{10},z_{01},z_{11}$, $D_z=z_{00}+z_{11}-z_{10}-z_{01}$.
+
+**Formulas.** *TIN*: `04-cogo.md` G.7.
+*Grid*: crossing on each edge by linear interpolation. Two crossings: join. Four crossings (corners alternate): saddle value of the bilinear surface
+$$z_S=\frac{z_{00}z_{11}-z_{10}z_{01}}{D_z}\quad\text{at }u=\frac{z_{00}-z_{01}}{D_z},\ v=\frac{z_{00}-z_{10}}{D_z}$$
+If the level is below $z_S$ the two high corners are connected, the lines cut off the two low corners; above $z_S$ the other way round.
+*Smoothing*. Safe: smooth the **surface** within its tolerance, then contour. Risky: a spline through contour points. Test after smoothing: no crossing between levels, no crossing of breaklines, distance to the original line at most $\sigma_Z/\text{slope}$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Smoothed lines look better than the data are. At kerbs, walls and ditches do not smooth at all.
+
+**Numerical care.** Level equal to a corner value: as in `04-cogo.md` G.7.
+
+**Example (derived).** $z_{00}=10$, $z_{10}=14$, $z_{01}=15$, $z_{11}=11$, level 12.4: crossings $(0.600,0)$, $(0,0.480)$, $(1,0.533333)$, $(0.650,1)$; $z_S=12.5$ at (0.625, 0.5): lines $(0.6,0)$–$(0,0.48)$ and $(1,0.5333)$–$(0.65,1)$.
+Smoothing: heights 100, 100, 100, 102 at equal steps; a Catmull-Rom spline between the second and third gives 99.852 at two thirds: 15 cm below ground that is flat.
+**Second route.** Bilinear value at (0.625,0.5): $0.5\,(0.375\cdot10+0.625\cdot14)+0.5\,(0.375\cdot15+0.625\cdot11)=12.5$.
+
+**Sources.** Derivation.
+
+## E.6 Slope and aspect
+
+**Purpose.** Steepness and downhill direction.
+
+**Inputs and outputs.** Triangle (`04-cogo.md` G.6) or a 3 × 3 window $a,b,c/d,e,f/g,h,i$ (top row north), cell $\Delta$. Out: slope, azimuth downhill.
+
+**Symbols.** $z_x$ to the east; $z_s$ to the south.
+
+**Formulas.** Window with weights 1, 2, 1 (as Esri):
+$$z_x=\frac{(c+2f+i)-(a+2d+g)}{8\Delta},\qquad z_s=\frac{(g+2h+i)-(a+2b+c)}{8\Delta}$$
+Slope $\tan^{-1}\sqrt{z_x^2+z_s^2}$; percent $100\sqrt{\cdot}$; aspect (azimuth of the fall) $\operatorname{atan2}(-z_x,\,z_s)$ in $[0°,360°)$, none when both are 0.
+Four neighbours only: $z_x=(f-d)/2\Delta$, $z_s=(h-b)/2\Delta$.
+Precision for independent $\sigma_z$: $\sigma_{z_x}=\sigma_z\sqrt{12}/(8\Delta)=0.433\,\sigma_z/\Delta$; four neighbours $0.707\,\sigma_z/\Delta$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Values depend on the cell size: state it. On nearly flat ground the aspect is noise: $\sigma_{\text{aspect}}\approx\sigma_{z_x}/\tan(\text{slope})$ rad.
+
+**Numerical care.** Same units for height and plan (feet and metres are often mixed).
+
+**Example 1 (published) [ESS].** Window 50, 45, 50 / 30, 30, 30 / 8, 10, 10, $\Delta=5$: $z_x=0.05$, $z_s=-3.8$, slope 75.25762°. Recomputed: 75.257658°.
+**Example 2 (published) [ESA].** Window 101, 92, 85 / 101, (92), 85 / 101, 91, 84, cell size not divided: $z_x=-8.125$, $z_s=-0.375$, aspect 92.64°. By the formula here: $\operatorname{atan2}(8.125,-0.375)=92.643°$.
+Four neighbours in example 1: 74.055°.
+
+**Sources.** [ESS], [ESA]; precision: derivation.
+
+## E.7 Volumes between surfaces and their uncertainty
+
+**Purpose.** Cut, fill, stockpiles with a statement of precision.
+
+**Inputs and outputs.** Two surfaces or sections; covariances; out $V$, $\sigma_V$.
+
+**Symbols.** $h$ height difference; $a_j$ share of area of point $j$; $A$ total area.
+
+**Formulas.** Prisms, grid, average end area, prismoidal formula: `04-cogo.md` G.8. Linear form of all of them:
+$$V=\sum_ja_jh_j,\qquad\text{TIN: }a_j=\tfrac13\sum_{\triangle\ni j}A_\triangle,\qquad\text{grid: }a_j=\Delta^2\cdot(\tfrac14,\tfrac12,1)\ \text{corner, edge, inside}$$
+$$\sigma_V^2=\underbrace{\sigma_z^2\sum a_j^2}_{\text{random}}+\underbrace{\sigma_z'^2\sum_{jk}a_ja_k\varrho(d_{jk})}_{\text{correlated}}+\underbrace{A^2\sigma_{b}^2}_{\text{common}}+\sigma_{\text{model}}^2$$
+Random part for $n$ equal shares $A\sigma_z/\sqrt n$. $\sigma_b$: common height error of one epoch against the other (control, GNSS, registration): $\sqrt{\sigma_{b1}^2+\sigma_{b2}^2}$. Model part: $\frac23A\cdot$(largest error of E.9) as a bound with one sign for a surface curved in one direction. Boundary: length $\ell$, mean height there $h_\ell$, position error $\sigma_\ell$ common: $\ell\,h_\ell\,\sigma_\ell$.
+Sections: $\sigma_V^2=\sum L_j^2\sigma_{A_j}^2$ with $L_j$ half the distance to both neighbours.
+
+**Constants.** None.
+
+**Accuracy and limits.** With dense clouds the random part vanishes; the common part stays. $\sigma_b=10$ mm on 1 ha is 100 m³. Report the base surface: for stockpiles the unknown floor is often the largest error.
+
+**Numerical care.** Sum cut and fill apart.
+
+**Example (published) [WIK].** Sections 40, 42, 19, 34 m² at 50 m: $2050+1525+1325=4900$ m³ by average end area.
+**Example (derived).** Grid $5\times5$ points, $\Delta=5$ m, $A=400$ m²; $\sigma_z=20$ mm: random $0.02\sqrt{\sum a^2}=1.75$ m³ ($A\sigma/\sqrt{25}=1.60$); with correlation $e^{-d/5\,\mathrm m}$ 3.49 m³; common $\sigma_b=10$ mm: 4.00 m³.
+**Second route.** $\sum a_j^2=25^2(9\cdot1+12\cdot\frac14+4\cdot\frac1{16})=7656.25$; root 87.5; times 0.02 $=1.75$.
+
+**Sources.** [WIK]; error terms: derivation from `03-adjustment.md` A.4.
+
+## E.8 Profiles and cross sections
+
+**Purpose.** Cuts through a surface along an alignment and across it.
+
+**Inputs and outputs.** Surface, polyline or alignment (`04-cogo.md` B, F), section stations, half width. Out: $(s,Z)$; $(q,Z)$ with offset $q$, right positive.
+
+**Symbols.** $t$ parameter on the cutting segment $\mathbf p+t(\mathbf q-\mathbf p)$.
+
+**Formulas.** Exact cut of a TIN: for each triangle edge $\mathbf a\mathbf b$ crossed by the segment
+$$t=\frac{o(\mathbf a,\mathbf b,\mathbf p)}{o(\mathbf a,\mathbf b,\mathbf p)-o(\mathbf a,\mathbf b,\mathbf q)},\qquad u=\frac{o(\mathbf p,\mathbf q,\mathbf a)}{o(\mathbf p,\mathbf q,\mathbf a)-o(\mathbf p,\mathbf q,\mathbf b)},\qquad Z=Z_a+u(Z_b-Z_a)$$
+Sort by $t$, add the end points by E.2: a broken line without loss. Grid: cut at all cell borders, not at fixed steps.
+Cross section at station $s$: direction at right angles to the alignment, points $\mathbf c(s)+q\,\mathbf r(\theta)$. Area between ground and design: coordinate formula on the closed polygon $(q,Z)$; where the lines cross, split into cut and fill.
+
+**Constants.** None.
+
+**Accuracy and limits.** On curves sections at the inside overlap: volume correction in `04-cogo.md` G.8. From a point cloud directly: take points within $\pm w$ of the plane; on ground with slope $\alpha$ along the alignment this adds up to $w\tan\alpha$.
+
+**Numerical care.** A segment along a triangle edge gives double points: keep one.
+
+**Example (derived).** Section polygon $(q,Z)$: ground (−8,0), (0,0.40), (9,0.67); design (−5,−2), (5,−2): area 32.075 m² (cut).
+**Second route.** Ground over the zero line $8\cdot0.2+9\cdot0.535=6.415$; design under it $3+20+2.66=25.66$; sum 32.075.
+
+**Sources.** Derivation.
+
+## E.9 Accuracy of a surface: density, slope, curvature
+
+**Purpose.** Expected height error of a terrain model, before and after the survey.
+
+**Inputs and outputs.** Point density $n$ (points/m²), $\sigma_z$, slope $\alpha$, radius of curvature $r$; out $\sigma_Z$ of the surface.
+
+**Symbols.** $L$ point spacing, $L\approx1/\sqrt n$; $d_s$ distance to the nearest point.
+
+**Formulas.** *Koppe*: $m_H=\pm(A+B\tan\alpha)$, $m_L=\pm(B+A\cot\alpha)$, $A,B$ found by tests for a class of maps.
+*Modern forms* [KAR]:
+$$\text{airborne lidar: }\sigma_Z[\mathrm{cm}]=\pm\Big(\frac6{\sqrt n}+30\tan\alpha\Big);\qquad\text{photogrammetry: }\sigma_Z=\pm\Big(0.15\,\text{‰}\,h+\frac{0.15}{c[\mathrm{mm}]}\,h\tan\alpha\Big)$$
+*From the data* [KRA]: points $k$ in a surrounding area $A_s$ that is flat within the tolerance: $\sigma_{Z}=\mathrm{RMS}/\sqrt{k}$, $k=nA_s$, RMS of the points against the surface. In gaps: $\delta Z\approx d_s^2/(2r)$; unusable when $d_s$ comes near $r$ (they suggest a limit of about $0.5\,r$).
+*Triangulated ground*, largest height between chord and surface: curved in one direction $L^2/(8r)$; curved equally in both, equilateral triangle $L^2/(6r)$. Needed spacing for a tolerance $\delta$: $L\le\sqrt{8r\delta}$.
+*All together*: $\sigma^2=\sigma_z^2\sum\lambda^2+\tan^2\alpha\,\sigma_{XY}^2+\delta Z^2+\sigma_{\text{common}}^2$.
+
+**Constants.** 6 cm, 30 cm, 0.15 ‰, 0.15 mm: empirical, of the instruments of 2000 to 2006.
+
+**Accuracy and limits.** The numbers do not hold for drone lidar or modern cameras; the form does: take the constants from own check points at two different slopes. Breaklines missing: the error at a kerb is up to its height whatever the density.
+
+**Numerical care.** In the text layer of [KAR] and [KRA] the root signs and the ‰ are lost. $\sqrt n$ is confirmed by equation B-4 of [KRA]; ‰ is a reading by order of size.
+
+**Example (derived).** $n=4$, $\alpha=0$: 3.0 cm; $\tan\alpha=0.5$: 18.0 cm; $n=1$, $\tan\alpha=0.2$: 12.0 cm. Koppe with $A=1$ m, $B=3$ m (1:10000, [KOP]): $\tan\alpha=0.1$: $m_H=1.3$ m, $m_L=13$ m. $L=5$ m, $r=200$ m: 15.6 mm and 20.8 mm.
+**Second route.** $m_L=m_H/\tan\alpha=1.3/0.1=13$. Circle: $200-\sqrt{200^2-2.5^2}=0.015626$ m.
+
+**Sources.** [KOP]; [KAR] equations 1, 2; [KRA] equations 1–3, appendix B; chords: derivation.
 
 ---
