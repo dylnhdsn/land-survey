@@ -1455,14 +1455,14 @@ Order traps: for latitude/longitude output the order is N, E, U; for the ENU bas
 | OPUS report, OPUS-Projects | below |
 | CSRS-PPP, AUSPOS | below |
 
-### OPUS solution report
+### OPUS solution report: text, extended text, XML
 
-**Verdict:** standard report specified here; extended report and XML partly specified
+**Verdict:** standard report and XML (standard and extended) specified here; the extended *text* was not seen, its content is the same as the extended XML
 
-1. **Name.** NGS Online Positioning User Service: OPUS-S (static, 2 h or more) and OPUS-RS (rapid static). Sent by e-mail as plain text; the user saves it. The upload page also offers an extended report and XML.
-2. **Status.** Public, US government; layout shown in [About OPUS](https://geodesy.noaa.gov/OPUS/about.jsp) (read 2026-12-24). No formal specification; the layout has changed over the years.
-3. **Container.** Text of `LABEL: value` pairs, often two pairs on one line, and two columns of coordinates: left NAD 83, right ITRF. Metres and degrees; no declared encoding.
-4. **Records.**
+1. **Name.** NGS Online Positioning User Service: OPUS-S (static, 2 h or more) and OPUS-RS (rapid static). Sent by e-mail; the upload page offers standard, extended and XML output. Read by STAR*NET (extended text), opusxml.
+2. **Status.** Public, US government; the text layout is shown in [About OPUS](https://geodesy.noaa.gov/OPUS/about.jsp). For the XML NGS wrote a schema, `opusXml.xsd`; no NGS address for it was found, a copy is in [opusxml](https://github.com/mrahnis/opusxml/tree/main/examples/opus) (not from the issuer). The text layout has changed over the years.
+3. **Container.** Text: `LABEL: value` pairs, often two on one line, and two columns of coordinates: left NAD 83, right ITRF or IGS. XML: UTF-8, root `OPUS_SOLUTION`, no namespace. Metres and degrees.
+4. **Records, text.**
 
 | Label | Content | Class |
 |---|---|---|
@@ -1474,12 +1474,12 @@ Order traps: for latitude/longitude output the order is N, E, U; for the ENU bas
 | X, Y, Z | value(m) and accuracy(m), twice | coordinate + quality |
 | LAT, E LON, W LON, EL HGT | degrees minutes seconds, or m; accuracy in m | coordinate + quality |
 | ORTHO HGT | value, accuracy, `[NAVD88 (Computed using GEOID18)]` | coordinate |
-| UTM and SPC block | zone; Northing (Y), Easting (X), Convergence [degrees], Point Scale, Combined Factor; optional US survey foot lines **[unverified]** | coordinate |
+| UTM and SPC block | zone; Northing (Y), Easting (X), Convergence [degrees], Point Scale, Combined Factor | coordinate |
 | US NATIONAL GRID DESIGNATOR | grid reference | coordinate |
 | BASE STATIONS USED | PID, designation, latitude, longitude, distance (m) | meta |
 | NEAREST NGS PUBLISHED CONTROL POINT | same columns | meta |
 
-Excerpt (About OPUS):
+   **Real** (About OPUS):
 
 ```text
  REF FRAME: NAD_83(2011)(EPOCH:2010.0000)          ITRF2014 (EPOCH:2022.1554)
@@ -1493,27 +1493,126 @@ Excerpt (About OPUS):
 ```
 
    NAD 83(2011) epoch 2010.00: X 1342663.281 m, accuracy 0.002; latitude 40°19'37.75141" N, longitude 73°59'37.31975" W, ellipsoid height -30.128 m. Right: the same point in ITRF2014 at epoch 2022.1554. Converting the left X, Y, Z with GRS 80 gives the left latitude, longitude and height (recomputed here).
-5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations of the solution **[unverified]**. No covariance in the standard report. Baselines are only in the extended report and in OPUS-Projects (G-file, SINEX).
-6. **Mapping.** GNSS position with frame, epoch and quality of kind "range"; orthometric height with geoid model. Not a vector.
-7.-8. No open reader confirmed; the page above prints one report. The XML and extended layouts were not reachable on 2026-12-24 (the pages answered with an error page).
+
+   **Records, XML** (o = optional; attributes after `@`)
+
+| Element | Content |
+|---|---|
+| root | `@SID`, o: solution number |
+| `SOLUTION_TIME`, `OBSERVATION_TIME @START @END`, `SOFTWARE_VERSION @PAGES @OPUS` | times end in `Z` |
+| `CONTRIBUTOR` | `EMAIL` (**personal: drop**), o `AGENCY @URL` |
+| `DATA_SOURCES` | `RINEX_FILE`, `EPHEMERIS_FILE @TYPE`, `NAV_FILE`, `ANTENNA` (`NAME`, `ARP_HEIGHT @UNIT`) |
+| `DATA_QUALITY` | `ACCURACY @UNIT` (`LAT LONG EL_HEIGHT`), `PERCENT_OBS_USED @TOTAL @USED`, `PERCENT_AMB_FIXED @TOTAL @FIXED`, `RMS @UNIT` |
+| `POSITION` (exactly 2) | `REF_FRAME`, `EPOCH` (decimal year), `COORD_SET`: `RECT_COORD` with three `COORDINATE @AXIS @UNIT @UNCERTAINTY`; `ELLIP_COORD`: `LAT`, `EAST_LONG`, o `WEST_LONG` (each `DEGREES MINUTES SECONDS`), `EL_HEIGHT @UNIT` |
+| `ORTHO_HGT @UNCERTAINTY @UNIT @SOURCE` | height; SOURCE names datum and geoid |
+| `PLANE_COORD_INFO` | 2 `PLANE_COORD_SPEC @TYPE @ZONE` (`UTM`, `SPC`): `NORTHING EASTING CONVERGENCE SCALE CF` (combined factor); `USNG` |
+| `BASE_STATION_USED` (3) | `PID STATION_ID DESIGNATION LATITUDE LONGITUDE` (`N395913.27663`, `W0764424.53717`) `DISTANCE` (m) |
+| `NGS_PUBLISHED_CONTROL_POINT`; `NOTE` | nearest mark; disclaimer |
+| extended: `BASE_STATION_INFORMATION`, `REMOTE_STATION_INFORMATION` | rows `XYZ`, `NEU`, `LLH`; the meaning is in `@ATTR`, the values are split by a vertical bar: mark, velocity, mark to ARP, ARP to L1 and L2 phase centre; per baseline (`BASELINE_NAME`, `BASELINE_STATS`) the new phase centre, ARP and `NEW MON @ epoch` |
+| extended: `G_FILES` | per baseline the G-file records A, B, I, C, D ([01](01-total-station-and-field-jobs.md)), fields split by a vertical bar |
+| extended: `OBSERVATIONS` | number of observations by satellite |
+| extended: `COVARIANCE_MATRIX @PARM @UNIT` | `XYZ` and `ENU`, `ROW1` to `ROW3`, meters^2 |
+| extended: `NETWORK_ACCURACY @DIR` | horizontal, vertical, m |
+| `MARK_METADATA`, `MARK_HISTORY` | only for solutions shared with NGS: PID, designation, stamping, monument, stability, description |
+
+   **Real**, from `JV4124_11132132452.xml` (indents and lines left out; vertical bars as in the file):
+
+```
+<COORDINATE AXIS="X" UNIT="m" UNCERTAINTY="0.007">1097642.684</COORDINATE>
+<XYZ ATTR="NEW MON @ 2011.3553">1097642.6807|-4830731.4144|4004163.9863</XYZ>
+<RECORD_TYPE_C>C00090005|145193625|7|-121221152|20|-186679589|15|X1301AOBS1X1301AUSN3</RECORD_TYPE_C>
+<COVARIANCE_MATRIX PARM="XYZ" UNIT="meters^2">
+<ROW1>0.0000007133|-0.0000001068|0.0000001158</ROW1>
+```
+
+   X = 1 097 642.684 m in IGS08 at 2011.3553, the mean of three baselines (…2.6807, .6834, .6876), and 0.007 is their **range** (0.0069). C record: from station 9 (OBS1) to station 5 (USN3) dX = 14 519.3625 m, sigma 0.7 mm; dY = -12 122.1152 m, 2.0 mm; dZ = -18 667.9589 m, 1.5 mm: **CORS minus user mark**, at the epoch of observation. Variance of X = 7.133·10^-7 m², sigma 0.84 mm.
+5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations (About OPUS says both). The XML calls both `UNCERTAINTY`. The covariance matrix is of the opposite kind: formal and far too small (0.8 to 1.8 mm, where the ranges are 6 to 8.5 mm); STAR*NET offers a factor for it. `REF_FRAME` may hold the epoch too: `IGS08 (EPOCH:2011.3553)`. XML numbers are padded with blanks. The sample `PLANE_COORD_SPEC` gives metres; other units go by `@UNIT`.
+6. **Mapping.** GNSS position with frame, epoch and quality of kind "range"; orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
+7. **Open readers.** [opusxml](https://github.com/mrahnis/opusxml) (Python, BSD 3-clause): standard XML. NGS's [web service](https://geodesy.noaa.gov/api/opus/meta) for shared solutions uses other names in JSON (`ellHt`, `ellHtP2p`, `orthoHt`, `refFrame`, `epoch`...).
+8. **Samples, tested 2026-12-24** (from opusxml, BSD 3-clause; they hold e-mail addresses: do not copy them on):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `2010096o.10o.xml` | 3 984 | `e48156eb227d472f714be907b90ffef3d7d7e54a46ac2b4f417e2a92acdbf6be` | standard; X, Y, Z and latitude, longitude, height agree to 0.3 mm in both frames (GRS 80) |
+   | `JV4124_11132132452.xml` | 18 939 | `ad60ac9feeb247e191ddfc1f731efc58a355ea60246f6a9c6ef6ccd8b909683f` | extended and shared; means and ranges as printed (Z: 8.5 mm, printed 0.008); C record = CORS - mark to 0.1 mm; matrix `ENU` = turned `XYZ` to 10^-9 m² |
+   | `opusXml.xsd` | 21 570 | `b61c8a5a9e0eff0d7c544320098c8d803b23fdca08b8db79df9e24049c279d21` | source of the element table |
+
+   No real e-mail in text form was tested, and none of OPUS-RS.
+9. **Sources.** About OPUS; [OPUS article by NGS authors](https://nweb.ngs.noaa.gov/TOOLS/Professional_Surveyor_Articles/OPUS.pdf) (mean and range); [MicroSurvey on OPUS stations](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/Opus.pdf); the schema and files above; read 2026-12-24.
+
+### OPUS-Projects
+
+**Verdict:** a set of known formats; its own XML report not specified
+
+NGS network adjustment on the web. [User guide, 12.5](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section12.5.html) (read 2026-12-24) lists the outputs: report `.txt` and `.xml`, B-file `.bfile`, G-file `.gfile`, processing log `.sum`, SINEX `.snx`, Serfil `.serfil`. The log is GPSCOM output, or ADJUST output for horizontal and vertical solutions. The SINEX comes only with a preliminary solution. **Import order:** SINEX (above), else G-file with the Serfil or B-file for the names ([01](01-total-station-and-field-jobs.md)); it imports GVX ([section 9](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section9.html)). The layout of the `.xml` report is not in the guide's page, and no sample was found: projects are behind a login. Do not assume that it equals `OPUS_SOLUTION`.
 
 ### CSRS-PPP
 
-**Verdict:** summary file specified here by record; position files partly specified
+**Verdict:** specified here (`.sum`, `.pos`, `.csv`, `.tro`, `.clk`)
 
-Natural Resources Canada. Output is a set of files: `.sum` (summary), `.pos` (position for each epoch), `.csv`, `.tro` (troposphere), `.clk` (clocks) and a PDF. Public [description of the `.sum` file](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/SUM_Description_en.txt) (read 2026-12-24). Text; each line starts with a 3-letter code:
+1. **Name and use.** Precise point positioning service of Natural Resources Canada, Canadian Geodetic Survey; software SPARK, here 5.11.0 (version 5 of the program, "version 3" of the service since 2020). The user gets a ZIP with `.sum` (summary), `.pos` (each epoch), `.csv`, `.tro` (troposphere), `.clk` (receiver clock) and a PDF.
+2. **Status.** Public: [service information](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/ppp-info.php) with a description of each file and full samples; no terms on the files.
+3. **Container.** Text. `.sum` and `.pos`: blank separated, code in the first column. Metres, degrees, GPS time. NAD83(CSRS) or ITRF, as ordered; **the file says only `NAD83`**. GRS 80 (`ELL`).
+4. **Records, `.sum`:**
 
 | Code | Content |
 |---|---|
-| HDR, VER, NOW, RNX, MKR, MOD, BEG, END, INT, EPO, EXE | header, version, time, file, marker, static or kinematic, period, interval, epochs, run time |
+| HDR, VER, NOW, RNX, MKR, MOD, BEG, END, INT, EPO, EXE | header, version, time, file, marker, `STATIC` or `KINEMATIC`, period, interval, epochs, run time |
 | OBS, PAR | observables; estimated parameters with TYPE, SYS, SIG, SAT, INIT, NOISE |
 | SP3, CLK, ERP, BIA, ATT, ADV, ATX, GIM, VMF, SNX | product files used |
-| ELV, TZD, REC, ANT, ARP, ARO, PCO, OTL, YAW | mask, troposphere, receiver, antenna, ARP offset (north, east, up), orientation, phase centre, ocean loading, eclipses |
-| IAR, AVF, APR, ELL | fixed ambiguities in percent, variance factor, source of the start position, ellipsoid |
-| **POS** | CRD type, SYST system, EPOCH, A_PRIORI, ESTIMATED, DIFF, **SIG_PPP(95%)**, **SIG_TOT(95%)** (with the epoch transformation), **CORRELATIONS** |
-| PRJ | UTM or MTM: zone, easting, northing, scales, hemisphere |
+| ELV, TZD, REC, ANT, ARP, ARO, PCO, OTL, YAW | mask, troposphere, receiver, antenna, ARP offset (**north, east, up**), orientation, phase centre, ocean loading, eclipses |
+| IAR, AVF, APR, ELL | fixed ambiguities in percent, a posteriori variance factor (already applied to the covariance), source of the start position, ellipsoid |
+| **POS** | CRD (`X Y Z LAT LON HGT`), SYST, EPOCH (`YY:DDD:SSSSS`), A_PRIORI, ESTIMATED, DIFF, SIG_PPP(95%), SIG_TOT(95%) (only after an epoch transformation: includes its error), CORRELATIONS (lower triangle) |
+| PRJ, OHT, GHT, VLM | UTM or MTM zone, easting, northing, scale, combined scale, hemisphere; orthometric height with datum and geoid model; geoid height; velocity model |
+| OFF, DRI, RES, FLG | receiver clock, residuals, counts by satellite |
 
-   **Sigmas are at 95 %**: divide by 1.96 before use as one sigma. Correlations make a full covariance of the point. The `.csv` starts with `latitude_decimal_degree` (search extract); the columns of `.pos` and `.csv` were not read: **unknown**; take them from the header line. Maps to a GNSS position with covariance.
+   **Real**, from `Sample_Static.sum`:
+
+```
+POS CRD  SYST        EPOCH          A_PRIORI         ESTIMATED       DIFF SIG_PPP(95%) SIG_TOT(95%) CORRELATIONS
+POS   X NAD83 02:001:00000       918130.0800       918130.0535    -0.0265       0.0062       0.0207   1.0000
+POS   Y NAD83 02:001:00000     -4346072.6600     -4346072.6321     0.0279       0.0136       0.0196  -0.4199  1.0000
+POS   Z NAD83 02:001:00000      4561977.9000      4561977.8980    -0.0020       0.0132       0.0174   0.3653 -0.7913  1.0000
+POS LAT NAD83 02:001:00000    45 57 20.84716    45 57 20.84788     0.0222       0.0062       0.0207   1.0000
+POS LON NAD83 02:001:00000   -78  4 16.90645   -78  4 16.90738    -0.0201       0.0055       0.0151  -0.0585  1.0000
+POS HGT NAD83 02:001:00000          201.9921          201.9679    -0.0242       0.0181       0.0214  -0.1196  0.0166  1.0000
+```
+
+   Position at epoch 2002.0, X 918 130.0535 m, sigma 6.2/1.96 = 3.2 mm; correlation Y with X -0.4199; ellipsoid height 201.9679 m. The minus sign of the longitude stands on the degrees and holds for all three parts.
+
+   **`.pos`:** three lines of text (one `NOTE:` with the epoch), then a title line that begins with `DIR`, then one line an epoch. **Read by the titles**: 26 fields in the static sample, 37 in the kinematic one.
+
+| Column | Content |
+|---|---|
+| `DIR` | `FWD` forward, `BWD` backward smoothed, `FIX` final static with ambiguities, `FIN` final kinematic, **`SCA` final static with scaled sigmas: the result to use** |
+| `FRAME STN DAYofYEAR YEAR-MM-DD HR:MN:SS.SS` | frame, station (4 characters), time |
+| `NSV GDOP RMSC(m) RMSP(m)` | satellites, GDOP, residuals of code and phase |
+| `DLAT(m) DLON(m) DHGT(m)`, `SDLAT(95%) SDLON(95%) SDHGT(95%)` | difference from the a priori position; sigmas at 95 % |
+| `LATDD LATMN LATSS LONDD LONMN LONSS HGT(m)` | position |
+| `UTMZONE UTM_EASTING UTM_NORTHING UTM_SCLPNT UTM_SCLCBN`, `MTM...` | kinematic only; MTM only inside Canada |
+| `H:CGVD2013(m)` | orthometric height; the datum is in the title; kinematic only |
+| `SIGLAT_TOT(95%) SIGLON_TOT(95%) SIGHGT_TOT(95%)` | only with an epoch transformation |
+
+```
+SCA NAD83 Samp   50.125000 2025-02-19 03:00:00.00   0  0.0   0.000  0.0000        0.0220       -0.0202       -0.0242     0.0062     0.0055     0.0181    45    57 20.84787   -78     4 16.90739   201.9679          0.0207          0.0151          0.0214
+```
+
+   (**Real.**) The same position as in `.sum`; 0 satellites and zero residuals here mean "summary line".
+
+   **`.csv`:** title line `latitude_decimal_degree,longitude_decimal_degree,ellipsoidal_height_m,decimal_hour,day_of_year,year,rcvr_clk_ns`; no sigma, no frame. **Real:** `45.955791075,-78.07136316388889,201.9679,3.00000,50,2025,0.000`.
+   **`.tro`:** `+TROP/SOLUTION` block: site, epoch, dry (a priori) and wet zenith delay, north and east gradients, all mm, sigmas at 95 %. **`.clk`:** RINEX clock 3.00 with `AR` lines (section above), but **sigma at 95 %**.
+5. **Traps.** All sigmas are at **95 %**: divide by 1.96. **The correlations belong to SIG_PPP**, not to SIG_TOT: turned into north, east, up they give the printed LAT, LON, HGT sigmas with SIG_PPP (6.2, 5.5, 18.1 mm) and not with SIG_TOT. So a full covariance exists for SIG_PPP only; for SIG_TOT take the three values of LAT, LON, HGT as independent. In a static `.csv` or `.pos` the lines before the last are only the filter converging. The position is that of the marker: `ARP` is already applied.
+6. **Mapping.** Static: one GNSS position with frame, epoch, covariance. Kinematic: trajectory. The realisation of NAD83(CSRS) must be asked.
+7. **Open reader.** None searched out; the layout is short.
+8. **Samples, tested 2026-12-24.** [`Sample_Stat_full_output.zip`](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/Sample_Stat_full_output.zip) (1 182 858 bytes) and `Sample_Kine_full_output.zip` (2 822 775 bytes), the first 1 000 000 bytes of each:
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `Sample_Static.sum` | 10 402 | `d441b0ec9bc7d777e0cedae28f349ac2f30a5611ff9a07dea84a96a8ac3c7408` | X, Y, Z and latitude, longitude, height agree to 0.1 mm |
+   | `Sample_Static.pos` | 91 585 | `8aca7732fe3b90cc004380bd7f1feefa7456dcb55264487c1f5d8d2761ad9fb9` | 361 `FWD`, 1 `FIX`, 1 `SCA` |
+   | `Sample_Static.csv` | 25 007 | `6fe00556c4dafec747d568bb4a91fa04b4d338e6877cd82b9ef4949c5a831503` | 363 lines of data |
+   | `Sample_Kinematic.pos` | cut | | 11 135 whole lines of 37 fields, all `FIN` |
+9. **Sources.** The service page, the descriptions `SUM_`, `POS_`, `TRO_`, `CLK_Description_en.txt` in the same folder, the samples; read 2026-12-24.
 
 ### AUSPOS
 
