@@ -75,14 +75,14 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 
 | Format | Family | Maker | Text/binary | Specification | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Trimble JobXML | [1](01-total-station-and-field-jobs.md) | Trimble | text (XML) | public schema | yes | yes | yes | none confirmed | 0 raw | specified here |
+| Trimble JobXML | [1](01-total-station-and-field-jobs.md) | Trimble | text (XML) | public schema | yes | yes | yes | none confirmed | 3 | specified here |
 | Trimble .job, DC v10 | [1](01-total-station-and-field-jobs.md) | Trimble | binary / text | unpublished | yes | yes | yes | none | 0 | closed: export JobXML from Trimble Access or TBC |
 | Leica GSI-8/16 | [1](01-total-station-and-field-jobs.md) | Leica | text | public manual | yes | partly | no | Total Open Station (GPL) | see entry | specified here |
 | Leica DBX | [1](01-total-station-and-field-jobs.md) | Leica | binary | unpublished | yes | yes | yes | none | 0 | closed: export HeXML or GSI-16 |
 | Leica HeXML | [1](01-total-station-and-field-jobs.md) | Leica | text (XML) | base public, extension not | yes | partly | partly | as LandXML | 0 | partly specified |
 | Leica format file output, IDEX | [1](01-total-station-and-field-jobs.md) | Leica | text | user defined / old manual | varies | varies | no | none | 0 | partly specified |
 | Topcon GTS-7 | [1](01-total-station-and-field-jobs.md) | Topcon | text | public manual | yes | no | no | none confirmed | 1 printed | specified here |
-| Topcon GTS-6, FC-5 | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 printed | partly specified |
+| Topcon GTS-6, FC-5 | [1](01-total-station-and-field-jobs.md) | Topcon | text | sample only | yes | no | no | none | 1 | partly specified |
 | Topcon TopSURV .tsj | [1](01-total-station-and-field-jobs.md) | Topcon | binary | unpublished | yes | unknown | unknown | none | 0 | closed: export GTS-7 or LandXML |
 | Topcon MAGNET .mjf | [1](01-total-station-and-field-jobs.md) | Topcon | binary (SQLite) | unpublished | yes | unknown | unknown | mjf2gsi8 (licence not checked) | 0 | partly specified; export GTS-7 or LandXML |
 | Topcon XML | [1](01-total-station-and-field-jobs.md) | Topcon | text (XML) | sample only | yes | no | no | none | 1 printed | partly specified |
@@ -93,7 +93,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Survey Pro .job/.survey | [1](01-total-station-and-field-jobs.md) | Trimble/Spectra | binary | unpublished | yes | yes | yes | none | 0 | closed: export RAW/RW5 |
 | Carlson .crd/.cgc, TDS .cr5 | [1](01-total-station-and-field-jobs.md) | Carlson, TDS | binary | unpublished | no | no | no | none | 0 | closed: export ASCII points |
 | SMI raw | [1](01-total-station-and-field-jobs.md) | SMI | text | not found | yes | no | no | none | 1 printed | partly specified |
-| Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 1 printed | specified here |
+| Nikon raw V2.00 | [1](01-total-station-and-field-jobs.md) | Nikon | text | public manual | yes | no | no | Total Open Station (GPL) | 4 | specified here |
 | Geodimeter .job/.are | [1](01-total-station-and-field-jobs.md) | Geodimeter, Trimble | text | public stylesheet | yes | no | no | none | 0 | partly specified |
 | Stonex, CHC, South, ComNav, GeoMax | [1](01-total-station-and-field-jobs.md) | various | varies | none found | varies | partly | partly | none | 0 | closed: export RW5 or CSV, and RINEX |
 | Emlid Flow CSV | [1](01-total-station-and-field-jobs.md) | Emlid | text | header public | no | RMS | name | any CSV | 1 header | partly specified |
