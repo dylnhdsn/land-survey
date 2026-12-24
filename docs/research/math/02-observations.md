@@ -685,6 +685,150 @@ Both $\varepsilon$ use the azimuth from 1 to 2.
 
 ---
 
+# D. Levelling
+
+**Order of the corrections** to an observed difference: rod scale and temperature (D.3), collimation (D.2), refraction and curvature (D.1), astronomic (D.4), then gravity (D.5). Height differences are "end minus start".
+
+## D.1 Reduction of a set-up, curvature and refraction for unequal sights
+
+**Purpose.** From rod readings to a height difference.
+
+**In/out.** In: back and fore readings $b,f$ (m), sight lengths $S_b,S_f$ (m), $k$, $R$, collimation $c$ (mm/m, D.2). Out: $\delta n$ (m), foot of the fore rod minus foot of the back rod.
+
+**Formulas.**
+$$\delta n=b-f-\frac{(1-k)(S_b^2-S_f^2)}{2R}-\frac{c}{1000}(S_b-S_f),\qquad \Delta n_{section}=\sum\delta n$$
+With balanced sights both corrections vanish, provided $k$ is the same on both sides. It is not on a slope, where the uphill ray grazes the ground. Kukkamäki's model as used by NGS [NGS34 eq. 4], with **predicted** temperatures:
+
+$$R_f=-10^{-5}\,\gamma_K\Big(\frac{s}{2n\cdot50}\Big)^2\,\delta_T\,d\,W\quad\text{(mm, added)}$$
+
+$\gamma_K=70$, $s$ section length (m), $n$ set-ups, $\delta_T$ temperature at 2.5 m minus at 0.5 m (°C), $d$ section height difference in **half-centimetres**, $W$ = 0.5 cloudy, 1 half sunny, 1.5 full sun. With **observed** temperatures (1.3 m minus 0.3 m) at each set-up of sight length $S$ [NGS34 eq. 5; the formula itself is lost in the scan and is restated from eq. 4 without $W$]: $R_f=-10^{-5}\gamma_K(S/50)^2\delta_Td$.
+
+**Constants.** $R=6371$ km, $k=0.13$.
+
+**Accuracy and limits.** The spherical term is sufficient to 0.01 mm. Limits for the sights: D.6.
+
+**Numerical care.** Half-centimetre units: 1 m = 200.
+
+**Example (derived).** $b=1.62340$, $f=0.98765$, $S_b=48$, $S_f=31$ m, $c=+0.04$ mm/m: raw 0.63575; collimation $-0.6800$ mm; curvature and refraction $-0.0917$ mm; $\delta n=0.634978$ m. Refraction: $s=1000$ m, $n=10$ (sights 50 m), $\delta_T=-0.6$ °C, $d=+20$ m $=4000$ half-cm, $W=1$: $R_f=+1.680$ mm.
+
+**Sources.** [NGS34]; curvature term as C.1 with $\cos z=0$.
+
+## D.2 Collimation test (two-peg) and correction
+
+**Purpose.** Finds the tilt of the line of sight.
+
+**In/out.** In: readings $a_1,b_1$ with sights $S_{a1},S_{b1}$, and $a_2,b_2$ with $S_{a2},S_{b2}$. Out: $c$ (mm/m), positive when the line of sight points **up**.
+
+**Formulas.** With $m_j=(a_j-b_j)-\dfrac{(1-k)(S_{aj}^2-S_{bj}^2)}{2R}$ and $\Delta S_j=S_{aj}-S_{bj}$:
+$$c=1000\,\frac{m_2-m_1}{\Delta S_2-\Delta S_1},\qquad c''=c\,\rho''/1000,\qquad \Delta n=m_1-\frac{c\,\Delta S_1}{1000}$$
+Any geometry works if $\Delta S_1\ne\Delta S_2$. Common layouts ($S_{a1},S_{b1};S_{a2},S_{b2}$): two-peg middle and end (20, 20; 20, 40 outside); Kukkamäki, rods 20 m apart, first in the middle, then 20 m beyond one rod: (10, 10; 20, 40).
+$\sigma_c=1000\sqrt2\,\sigma_{\Delta}/|\Delta S_2-\Delta S_1|$, $\sigma_\Delta$ of one height difference.
+Correction of a section: $C_c=-c\cdot SDS$ (mm), $SDS=\sum(S_b-S_f)$ (m) [NGS34 eq. 3].
+
+**Constants.** None. **Accuracy and limits.** Limits by order: D.6. Do not test when the air near the ground is colder than above it [NGS34]. Digital levels store $c$ and may apply it: record which.
+
+**Numerical care.** Without the curvature term the result is off by 4 % in the example.
+
+**Example (derived).** (20, 20): 1.4256, 1.3102; (20, 40): 1.5371, 1.4239 m. $m_1=0.115400$; $m_2=0.113200+0.000082=0.113282$; $c=1000(-0.002118)/(-20)=+0.1059$ mm/m $=21.8''$; without curvature 0.1100.
+
+**Sources.** [NGS34]; derived. Layouts: M.C. Schomaker, R.M. Berry, *Geodetic leveling*, NOAA Manual NOS NGS 3, 1981, [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf), section 3 (US government work; only searched, not read through).
+
+## D.3 Rod scale, index and temperature
+
+**Purpose.** Brings rod metres to true metres.
+
+**In/out.** In: observed difference $\Delta n$ (m), mean length excess of the rod pair $e_r$ (mm/m), expansion coefficient $\alpha_r$ (1/°C), strip temperature $t_m$, calibration temperature $t_s$ (°C). Out: corrections, added.
+
+**Formulas** [NGS34 eqs. 1, 2].
+$$C_r=e_r\,\Delta n\ \text{(mm)},\qquad C_t=(t_m-t_s)\,\alpha_r\,\Delta n\ \text{(m)}$$
+$e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line fit $L_{act}-L_{nom}=i_r+e_rL_{nom}$. Zero error of a pair: a set-up is wrong by $i_b-i_f$; with leap-frogged rods it cancels over an **even** number of set-ups, otherwise $C_0=i_b-i_f$ of the first set-up.
+
+**Constants.** Invar $\alpha_r\approx0.8\cdot10^{-6}$ [NGS34 example]. **Accuracy and limits.** Better: a table of every graduation. **Numerical care.** mm and m.
+
+**Example (published).** [NGS34 p. 2]: rod 1, nominal 0.2, 1, 2, 3 m, actual 0.19990, 0.99982, 1.99985, 2.99982 m: $e_r=-0.0213$ mm/m, $i_r=-0.119$ mm. Recomputed: $-0.02133$, $-0.1194$. For rod 2 the paper prints $-0.0027$ and $-0.046$; the actual lengths as readable in the scan (0.19994, 0.99998, 1.99994, 2.99994) give $-0.0050$ and $-0.0423$, so one digit of the scan is doubtful.
+**Example (derived).** $\Delta n=125.4321$ m, $e_r=-0.0120$: $C_r=-1.5052$ mm; $t_m-t_s=6.5$ °C: $C_t=+0.6522$ mm.
+
+**Sources.** [NGS34].
+
+## D.4 Astronomic (tidal) correction
+
+**Purpose.** The Moon and Sun tilt the level surface; matters on long north–south lines (at most 0.1 mm/km).
+
+**In/out.** In: time, position, section azimuth $\alpha$ and length $s$ (m); distances $d_M,d_S$, zenith angles $\theta_M,\theta_S$, azimuths $A_M,A_S$ of Moon and Sun (`05-gnss.md` D.2). Out: $C_a$ (m), added.
+
+**Formulas.** Horizontal acceleration [NGS34 eqs. 6, 7; the Moon's second term after Longman 1959]:
+$$h_M=\frac{3GM_Mr}{2d_M^3}\sin2\theta_M+\frac{3GM_Mr^2}{2d_M^4}(5\cos^2\theta_M-1)\sin\theta_M,\qquad h_S=\frac{3GM_Sr}{2d_S^3}\sin2\theta_S$$
+$$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan\varepsilon_S\cos(A_S-\alpha)\big]$$
+0.7 allows for the elastic Earth. Apply to forward and backward running separately, each at its time.
+
+**Constants.** $GM_M=4.9028\cdot10^{12}$, $GM_S=1.32712\cdot10^{20}$ m³/s², $g=9.80$ m/s².
+
+**Accuracy and limits.** 1 % accuracy is plenty. **Numerical care.** None.
+
+**Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.8655\cdot10^{-8}$ rad. $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
+
+**Sources.** [NGS34] eqs. 6–12. The Moon's equation is unreadable in the scan; its first term follows from the Sun's, the second is from general knowledge.
+
+## D.5 Orthometric, normal and dynamic corrections
+
+**Purpose.** Levelled sums depend on the path; gravity removes that.
+
+**In/out, Symbols, Formulas, Constants, Example.** Complete in `01-geodesy.md` E.2 (geopotential numbers, the four heights) and E.3 (orthometric correction with and without observed gravity). The rule for this library: form $\Delta C=\sum g_i\delta n_i$ per section, adjust $\Delta C$, convert at the end.
+
+*Gravity needed.* From $\Delta C=g\,\Delta n$: an error $\sigma_g$ gives $\sigma=\Delta n\,\sigma_g/g$, 0.1 mm per 100 m of height for $10^{-5}$ m/s² (1 mGal). For the conversion to Helmert height it is $H\sigma_g/g$, about 1 mm per 1000 m of height and mGal.
+
+**Accuracy and limits.** The NGVD 29 form with normal gravity [NGS34 eq. 13] is for old data only. **Numerical care.** Sign as in `01-geodesy.md` E.3. **Example (derived).** $\Delta n=150$ m, $\sigma_g=2$ mGal: $150\cdot2\cdot10^{-5}/9.80=0.31$ mm.
+
+**Sources.** [NGS34]; `01-geodesy.md`.
+
+## D.6 Misclosures, tolerances, weights
+
+**Purpose.** Accept or reject runs; weights for the adjustment.
+
+**In/out.** In: forward $\Delta_f$ and backward $\Delta_b$ (signed, m), one-way section length $E$, line length $D$, loop length $F$ (km). Out: mean, misclosure (mm), $s$ (mm per $\sqrt{km}$).
+
+**Formulas.** Mean $\frac12(\Delta_f-\Delta_b)$, section misclosure $\rho=\Delta_f+\Delta_b$, loop misclosure $w=\sum\Delta$ around the loop (after gravity).
+
+| FGCS 1984 limit, mm | 1st I | 1st II | 2nd I | 2nd II | 3rd |
+|---|---|---|---|---|---|
+| Section, $\times\sqrt E$ | 3 | 4 | 6 | 8 | 12 |
+| Line (sum of sections), $\times\sqrt D$ | 3 | 4 | 6 | 8 | 12 |
+| Loop, $\times\sqrt F$ | 4 | 5 | 6 | 8 | 12 |
+| Collimation, single line of sight, mm/m | 0.05 | 0.05 | 0.05 | 0.05 | 0.10 |
+
+Precision from $n_s$ double-run sections: standard deviation of the **mean** of both runs for 1 km, and of a single run:
+$$s_{1km}=\sqrt{\frac1{4n_s}\sum\frac{\rho_i^2}{E_i}},\qquad s_{single}=\sqrt2\,s_{1km}$$
+
+*Weights:* by length $\sigma_i^2=\sigma_{1km}^2L_i$; by set-ups $\sigma_i^2=\sigma_{setup}^2n_i$, with $\sigma_{setup}^2\approx2(\sigma_{read}^2+(S\sigma_{lev})^2)$. Lengths suit flat ground, set-ups steep ground; do not mix without variance components (`03-adjustment.md` E.4).
+
+*ISO 17123-2:* full test, two groups of 20 height differences over 60 m; $s$ of one difference from the residuals to each group mean, $\nu=2(20-1)=38$; for 1 km double-run $s_{ISO}=\dfrac{s}{\sqrt2}\sqrt{\dfrac{1000}{60}}=2.89\,s$.
+
+**Constants.** The table. **Accuracy and limits.** Passing the limits does not prove accuracy: rod scale and refraction do not show in closures. The limits apply to **corrected** misclosures.
+
+**Numerical care.** Signs: $\Delta_b$ is measured from end to start.
+
+**Example (derived).** Section 1: $+12.34561$, $-12.34498$ m, 1.21 km; section 2: $-3.21045$, $+3.21083$ m, 0.86 km. Means $+12.345295$, $-3.210640$ m; $\rho=0.63$, $0.38$ mm; limits first order I: 3.30, 2.78 mm. $s_{1km}=0.249$ mm, single run 0.352 mm.
+
+**Sources.** FGCC, *Standards and specifications for geodetic control networks*, September 1984, section 3.5, [PDF](https://geodesy.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf) (US government work; the columns for second order II and third order are partly cut in the scan text). ISO 17123-2:2001, [page](https://www.iso.org/standard/27120.html), paywalled, not read: its test plan is stated from general knowledge.
+
+## D.7 Three-wire, double-scale and digital levelling
+
+**Purpose.** Checks inside one set-up.
+
+**In/out.** In: upper, middle, lower wire $u,m,l$ (m), stadia factor $K_s$ (100). Or repeated electronic readings $x_i$. Out: reading, sight length, check.
+
+**Formulas.** $\bar r=\frac13(u+m+l)$; half intervals $u-m$ and $m-l$ must agree within 2 to 3 units of the last place; $S=K_s(u-l)+C_s$. If they differ systematically (wires not symmetric), the wire correction is $\bar r-m=\frac13[(u-m)-(m-l)]$, proportional to $S$.
+Double scale rods: the difference of the two scales minus the rod constant is the check; use the mean.
+Digital level: mean $\bar x$ and $s_{\bar x}=s/\sqrt{n}$ of $n$ readings; observe BFFB in odd, FBBF in even set-ups to cancel sinking of tripod and rods. Keep the sight away from lengths at which the code element equals a whole number of pixels (the maker names them), and the line of sight off the last code elements at the rod ends. The scale is a property of rod **and** instrument: calibrate them together.
+
+**Constants.** $K_s=100$ or 333, from the instrument. **Accuracy and limits.** Digital levels fail in uneven light and vibration. **Numerical care.** Average residuals, not whole readings, by hand.
+
+**Example (derived).** 1.632, 1.411, 1.191 m: half intervals 0.221, 0.220; mean 1.411333; $S=44.1$ m.
+
+**Sources.** [NOAA Manual 3](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf), sections 3.7 and 4 (headings and tables seen); remarks on digital levels from general knowledge: "Not confirmed".
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -708,3 +852,4 @@ All read on **2026-12-24**.
 | [TOP] | Topcon GM-50 manual, p. 158 (constants read, layout of the fractions taken from [SOK]). [Page](https://manualslib.com/manual/1518013/Topcon-Synergy-Gm-50-Series.html?page=158) | copyright, free to read |
 | [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen |
 | [HIRT] | C. Hirt, S. Guillaume, A. Wisbar, B. Bürki, H. Sternberg, *Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements*, J. Geophys. Res. 115, 2010, D21102. [Author copy](https://ddfe.curtin.edu.au/models/ERTM2160/pdf/Hirt2010_JGR_D21102_refraction_av.pdf) | author copy, copyright AGU |
+| [NGS34] | E.I. Balazs, G.M. Young, *Corrections applied by the National Geodetic Survey to precise leveling observations*, NOAA Technical Memorandum NOS NGS 34, 1982. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0034.pdf) | US government work |
