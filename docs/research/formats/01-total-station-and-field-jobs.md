@@ -47,18 +47,18 @@ Total station records:
 | Record | Elements | Class |
 |---|---|---|
 | `InstrumentRecord` | Type, RefractiveIndex, CarrierWavelength, EDMMeasurementMode, SetHorizontalCircleMode, Servo, AnglesOnlyRate, TurnToZero, AverageMeasurements, HorizontalAnglePrecision, VerticalAnglePrecision, EDMPrecision, EDMppm, InstrumentPrecisionsSource (UserEntered, FromInstrument), CenteringError, BacksightCenteringError, Model?, Serial?, FirmwareVersion?, UserDefinedName?, InstrumentAppliedHorizontalCollimation?, InstrumentAppliedVerticalCollimation?, the same two for Autolock?, TrunionAxisTiltCorrection? (so spelled), InstrumentAppliedEDMConstant?, AtmosphericCorrectionCoefficient?, LevelAdditiveConstant? | meta. The precisions are the a priori weights; the collimations are **already applied** by the instrument |
-| `AtmosphereRecord` | Pressure, Temperature, PPM, ApplyEarthCurvatureCorrection, ApplyRefractionCorrection, RefractionCoefficient, PressureInputMethod, ApplyPPMToRawDistances? | raw + flags |
-| `StationRecord` | StationName, TheodoliteHeight, RawTheodoliteHeight {MeasurementMethod (TrueHeight, BottomNotch, SXNotch), MeasuredHeight, HorizontalOffset, VerticalOffset}, InstrumentID, AtmosphereID, NumberOfBacksightMeasurements, NumberOfBacksightPoints, ScaleFactor, ScaleType (Fixed, Free), ScaleFactorStandardError, StationType (StationSetup, StationSetupPlus, StandardResection, HelmertResection, ReflineStationSetup, StationElevationSetup, ScanStation, ObjectOriented, Unknown), Method?, RotationX/Y/Z? | raw height; scale reduced |
+| `AtmosphereRecord` | Pressure, Temperature, PPM, ApplyEarthCurvatureCorrection, ApplyRefractionCorrection, RefractionCoefficient (a number without unit, used only when ApplyRefractionCorrection is `true`), PressureInputMethod (where the pressure came from; `KeyedIn` by its name = typed in; the schema gives no text), ApplyPPMToRawDistances? | raw + flags |
+| `StationRecord` | StationName, TheodoliteHeight, RawTheodoliteHeight {MeasurementMethod (TrueHeight, BottomNotch, SXNotch), MeasuredHeight, HorizontalOffset, VerticalOffset}, InstrumentID, AtmosphereID, NumberOfBacksightMeasurements, NumberOfBacksightPoints, ScaleFactor, ScaleType (Fixed, Free; by the names, scale given or solved for in the set-up; the schema only lists them), ScaleFactorStandardError, StationType (kind of set-up; the schema lists the names without text; the plain one is StationSetup, with one backsight in the excerpt: StationSetupPlus, StandardResection, HelmertResection, ReflineStationSetup, StationElevationSetup, ScanStation, ObjectOriented, Unknown), Method?, RotationX/Y/Z? | raw height; scale reduced |
 | `BackBearingRecord` | StationRecordID, Station, BackSight, Face1HorizontalCircle, Face2HorizontalCircle, OrientationCorrection, OrientationCorrectionStandardError | circles raw, correction reduced: azimuth = circle + OrientationCorrection |
-| `TargetRecord` | PrismType, PrismConstant (m), PrismOffset?, TargetHeight, RawTargetHeight (as above), RemoteTargetID? | raw. Written again after every change, also after an edit in the office of the crew |
+| `TargetRecord` | PrismType (name from Trimble's list; `CustomPrism` = not a Trimble model, by its name; the constant that counts is the next field), PrismConstant (m), PrismOffset?, TargetHeight, RawTargetHeight (as above), RemoteTargetID? | raw. Written again after every change, also after an edit in the office of the crew |
 | `StationResiduals` | `ResidualsRecord`*: ObservationID, PointName, ObservationUsedInSolutionFor, GridResidual, AngleResidual {HorizontalCircle, VerticalCircle, SlopeDistance} | reduced |
 | `StartRoundsRecord`, `StartRoundRecord`, `EndRoundRecord`, `EndRoundsRecord` | limits of rounds of angles | meta |
 | `CorrectionsRecord` | SouthAzimuth, GridOrientation (IncreasingNorthEast, ...SouthWest, ...NorthWest, ...SouthEast), MagneticDeclination, Distances, ApplySeaLevelCorrection, NeighbourhoodAdjustment, LevelInstrument?, ReferenceAzimuth | meta; read it before any azimuth or coordinate |
 
 `PointRecord` is the record for every point and observation:
 
-- Always: `Name`, `Code`, `Description1?`, `Description2?`, `Method` (how the position arose), `SurveyMethod`, `Classification`, `Deleted`.
-- `Classification`: None, Check, BackSight, Stakeout, Construction, Normal, MTA, Adjusted, Averaged, Control, ForeSight, SideShot, NetworkAdjusted.
+- `Name`, `Code`, `Description1?`, `Description2?`, `Method` (how the position arose), `SurveyMethod`, `Classification`, `Deleted`.
+- `Classification`: the role of the point or shot in the job. The schema lists names without text, so the exact meaning of each is **unknown**; `Normal` stands on ordinary shots and typed-in points. Values: None, Check, BackSight, Stakeout, Construction, Normal, MTA, Adjusted, Averaged, Control, ForeSight, SideShot, NetworkAdjusted.
 - `SurveyMethod`: KeyedIn, Autonomous, Float, Fix, Copied, Code, WAAS, Inertial, NetworkFloat, NetworkFix, SingleWireLeveling, ThreeWireLeveling, ElectronicLevel, TrigLeveling, OmniSTARHP, OmniSTARVBS, xFillFloat, xFillFix, RTK, NetworkRTK, RTKxFill, RTX, RTXFast, Leveling, xFillX.
 
 | Child of `PointRecord` | Present when | Content | Class |
@@ -123,9 +123,11 @@ A keyed-in coordinate in `Reductions`: point 1, code HUB, N 1000 m, E 1000 m, el
   <ComputedGrid><North>4999.9949230102</North><East>781.11411263579</East><Elevation>11.243376672169</Elevation></ComputedGrid></PointRecord>
 ```
 
+`AverageMeasurements` (method of the point): the shot is a mean of measurements taken by the instrument or the program; how many is not in the excerpt: **unknown**.
+
 Azimuth 90.0002394 + 0 = 90.0002394°. Distance 281.14719 × (1 - 3.9909·10⁻⁶) - 0.03 = 281.11607 m. From station 4 (N 4999.99610, E 500.00066, elevation 9.99148 in `Reductions`): N 4999.9949, E 781.1141, elevation 9.99148 + 281.11607 × cos 89.7529962° + 1.115 - 1.075 = 11.2434, as in `ComputedGrid`. The backsight has no face 2 reading here: the element is empty.
 
-**The correction rules above are proven by this file**: for all 197 shots with a distance they give Trimble's horizontal distance and elevation to 0.1 mm; without the prism constant (-0.030 or -0.035 m in this file) they miss by about that amount, without the ppm by up to 1.8 mm. For face 2 take 360° - zenith and circle + 180°. Azimuths agree to 0.4" for 90 % and 3" at worst (short sights; backsight orientation is stored per set-up). `SurveyMethod` is `Fix` on total station shots too: tell the kind of a point by its children (`Circle` or `ECEFDeltas`), never by `SurveyMethod`. How `ScaleFactor` other than 1 and the curvature and refraction flags enter Trimble's result was not tested; the formulas are in the stylesheets. Angle precisions are taken as decimal degrees like all angles, `EDMppm` as ppm. The time zone of `TimeStamp` is not stated. Tested only with `ApplyPPMToRawDistances` = `true`, curvature and refraction off and scale 1.
+**The rules above for ppm, prism constant and orientation are proven by this file** (curvature, refraction and scale are not: the flags are false and the scale is 1): for all 197 shots with a distance they give Trimble's horizontal distance and elevation to 0.1 mm; without the prism constant (-0.030 or -0.035 m in this file) they miss by about that amount, without the ppm by up to 1.8 mm. For face 2 take 360° - zenith and circle + 180°. Azimuths agree to 0.4" for 90 % and 3" at worst (short sights; backsight orientation is stored per set-up). `SurveyMethod` is `Fix` on total station shots too: tell the kind of a point by its children (`Circle` or `ECEFDeltas`), never by `SurveyMethod`. How `ScaleFactor` other than 1 and the curvature and refraction flags enter Trimble's result was not tested; the formulas are in the stylesheets. Angle precisions are taken as decimal degrees like all angles, `EDMppm` as ppm. The time zone of `TimeStamp` is not stated. Tested only with `ApplyPPMToRawDistances` = `true`, curvature and refraction off and scale 1.
 
 **5. Lost or ambiguous.**
 - Records with `<Deleted>true</Deleted>` stay in the file: skip them, keep the count.
@@ -1025,7 +1027,7 @@ At 418 one direction set: to 2, 0.0000 gon; to 416, 63.9347 gon, each ±0.0010 g
 
 **3.** XML, root `DnaXmlFormat` with `type` = Measurement File, Station File or Combined File; `referenceframe` (default GDA2020), `epoch` (default 01.01.2020). All values are strings in the schema.
 
-**4.** `DnaStation`: Name, Constraints, Type, `StationCoord` {Name, XAxis, YAxis, Height, HemisphereZone?}, Description?. `DnaMeasurement`: Type, Ignore?, ReferenceFrame?, Epoch?, EpochOfObservation?, First, Second, Third, Value, StdDev, InstHeight, TargHeight, Total, `Directions` {Ignore, Target, Value, StdDev}, Vscale, Hscale?, Lscale?, Pscale?, `GPSBaseline` {X, Y, Z, SigmaXX, SigmaXY, SigmaXZ, SigmaYY, SigmaYZ, SigmaZZ, `GPSCovariance`* {m11..m33}}, `Clusterpoint` (same, with `PointCovariance`), Coords, Source?, MeasurementID?, ClusterID?. The `Sigma..` values are **variances and covariances** in m² although named Sigma: real files hold negative `SigmaXY` (below), and the guide calls the same elements the variance matrix. They come *before* scaling by `Vscale` (whole matrix), `Pscale` (north-south), `Lscale` (east-west), `Hscale` (vertical).
+**4.** `DnaStation`: Name, Constraints, Type, `StationCoord` {Name, XAxis, YAxis, Height, HemisphereZone?}, Description?. `DnaMeasurement`: Type, Ignore?, ReferenceFrame?, Epoch?, EpochOfObservation?, First, Second, Third, Value, StdDev, InstHeight, TargHeight, Total, `Directions` {Ignore, Target, Value, StdDev}, Vscale, Hscale?, Lscale?, Pscale?, `GPSBaseline` {X, Y, Z, SigmaXX, SigmaXY, SigmaXZ, SigmaYY, SigmaYZ, SigmaZZ, `GPSCovariance`* {m11..m33}}, `Clusterpoint` (same, with `PointCovariance`), Coords, Source?, MeasurementID?, ClusterID?. The `Sigma..` and `m11`..`m33` values are **variances and covariances** in m² although named Sigma: real files hold negative `SigmaXY` (below), and the guide calls the same elements the variance matrix. They come *before* scaling by `Vscale` (whole matrix), `Pscale` (north-south), `Lscale` (east-west), `Hscale` (vertical).
 
 Measurement types (guide, table 3.2; the same letters in DNA text):
 
@@ -1082,7 +1084,7 @@ Header line: 1-6 `!#=DNA`; 7-12 version; 13-15 `STN`, `MSR`, `GEO`, `REN`; 16-29
 | msr | measurement id, cluster id | 143-152, 153-162 | 119-128, 129-138 | 84-93, 94-103 |
 | geo | name; N value (m); deflection NS; EW (seconds) | 1-20; 41-50; 60-69; 70-79 | | |
 
-Version 3.02 adds one field for the epoch of observation (reader source; not in the guide read; its position is **unknown**, no 3.02 file was met).
+Version 3.02 (measurement files only; the program still writes station files as 3.01) adds the epoch of observation in **163-182**, by the constants of the reader source; no 3.02 file was met. In 1.00 the ids (84-103) overlap frame and epoch (80-99) in the same constants: on a GNSS line of a 1.00 file take 80-99 as frame and epoch and leave the ids unread; which one real files hold is **unknown**.
 
 - `D`: first line has station 1 = at, station 2 = reference target, 43-62 = **number of further directions**, then the reference direction and its σ. One line per direction follows with its target in 43-62.
 - `G`: header line with the scales, frame, epoch; then three lines: X with XX; Y with YX, YY; Z with ZX, ZY, ZZ (**lower triangle**).
@@ -1103,7 +1105,7 @@ Vector 302508300 → 302513640: 616.4983, -228.0147, -822.3668 m; σ 1.9, 1.4, 1
 
 **5. Lost or ambiguous.** `LLH` and `LLh` differ by one letter and by the whole geoid height. A constrained station has no σ in the file (program default 0.001 mm; free 10 m). No faces, ppm, times, setups. The figures B.4 of the guide mix the letters V and Z; its tables and real files agree with the table above.
 
-**6. Mapping.** `D` → direction set; `A`, `V`/`Z`, `S` → angle, zenith angle, slope distance; `L` → level observation; `G`, `X` → GNSS vectors with full covariance, frame and epoch; `Y` → GNSS positions with covariance; `H`, `R`, `P`, `Q`, constrained stations → control. Fits without loss.
+**6. Mapping.** `D` → direction set; `A`, `V`/`Z`, `S` → angle, zenith angle, slope distance; `L` → level observation; `G`, `X` → GNSS vectors with full covariance, frame and epoch; `Y` → GNSS positions with covariance; `H`, `R`, `P`, `Q`, `I`, `J`, constrained stations → control or observed position with σ; `B`, `K` → azimuth; `C`, `E`, `M` → distance reduced to the surface that the table names. With these the format fits without loss.
 
 **7.** DynAdjust (C++, Apache 2.0). **8.** [`sampleData`](https://github.com/GeoscienceAustralia/DynAdjust/tree/master/sampleData) of the project (Apache 2.0); test record at the end of this file. **9.** Links above.
 
@@ -1403,7 +1405,7 @@ Missing of the nine points: 1, versions: the stylesheet names none. 2: no Geodim
 - Angles: the document's own examples are all in gon. Test: any horizontal value of 360 or more, or level sights near 100 and face-2 sights near 300, mean gon; level sights near 90 and 270 mean degrees. With a station and two known targets, the angle from coordinates must equal the difference of the readings in the right unit. Not conclusive: ask, with gon as the proposal.
 - Whether degrees are decimal or packed is **unknown** (the document does not say; no such file was met): check with two known targets, else ask.
 - Axis order: compare one point with control, or with the usual size of eastings in the zone (a UTM easting has six digits before the point). Not conclusive: ask. Angles inside the file cannot decide it.
-- Distances: metre as proposal, checked against one distance between known points.
+- Coordinates, heights and distances have the same unit (the document names one digit for all lengths, called distance); without `01`: metre as proposal, checked against one distance between known points.
 
 **4. Blocks** (columns; P = point 5-14, C = code 16-23, B = calculation code 59-60, N = note 62-68):
 
@@ -1426,7 +1428,7 @@ Missing of the nine points: 1, versions: the stylesheet names none. 2: no Geodim
 | `42` / `45` | base / point, earth-centred: P; C; X 25-36; Y 38-49; Z 51-62; antenna height 64-69; B 71-72; N 74-80 | position |
 | `43` | vector dX, dY, dZ in metres; columns as `42`; it runs from the last `41`/`42` to this point | **GNSS vector** |
 | `44` | for the `43` or `45` before it: **standard deviations** x 5-12, y 14-21, z 23-30; correlations xx 32-38, xy 40-46, xz 48-54, yy 56-62, yz 64-70, zz 72-78 (xx, yy, zz = 1.0000) | **covariance** |
-| `47` | for the `45` before it: variances xx 5-16, yy 18-29, zz 31-42; covariances xy 44-55, xz 57-68, yz 70-81 | **covariance** |
+| `47` | for the `45` before it: variances xx 5-16, yy 18-29, zz 31-42; covariances xy 44-55, xz 57-68, yz 70-81 (one column beyond the document's own limit of 80: read to the end of the line); in m² | **covariance** |
 | `46` | date `DDMMYYYY` 5-12; time UTC `HH:MM:SS` 14-21; satellites 23-24; PDOP 26-30; antenna height 32-37; positions averaged 39-41; method 43-45. Trimble writes other widths (satellites 3, PDOP 6, height 7, positions 4, method 4): split at blanks | meta |
 | `50` | as `05` with ellipsoid height | coordinate |
 | `51` | as `44`, for the `05` or `50` before it | **covariance** |
@@ -1444,27 +1446,31 @@ Real excerpts:
  05 ÆØÅ1                6569635.303   624579.208   73.838
 ```
 
-Columns 5-14 point, 16-23 code (empty), 25-36 first coordinate, 38-48 second, 50-57 height; count characters, not UTF-8 bytes. The file has no `01` line. North first follows here from the size: a UTM easting has six digits before the point, so 6569635.303 is north and 624579.208 east; height 73.838.
+Columns 5-14 point, 16-23 code (empty), 25-36 first coordinate, 38-48 second, 50-57 height; count characters, not UTF-8 bytes. The file has no `01` line. North first follows here from the size: a UTM easting has six digits before the point, so 6569635.303 is north and 624579.208 east; height 73.838. Unit not stated in the file; metre, since the numbers are UTM.
 
 ```text
  01 EXP          24042023   2     210 0000 $22100000000           NN
  05 001        2430        83711.914 1193605.427    5.000
 ```
 
-Job EXP, 24 April 2023, version 2, system number 210 (the file's comment says ETRS89 / NTM zone 10), units `$22100000000`: `2` east first, `2` = degrees, `1` = metre, rest free: point 001, code 2430, east 83711.914, north 1193605.427, height 5.000.
+Job EXP, 24 April 2023, version 2, system number 210 (the file's comment says ETRS89 / NTM zone 10), units `$22100000000`: `2` east first, `2` = degrees, `1` = metre, rest free: point 001, code 2430, east 83711.914 m, north 1193605.427 m, height 5.000 m; observer NN.
 
-Observations, printed in the document (section 4.1, its columns restored; units `$111`: north first, gon, metre; the document prints this `05` line with `-` in column 1, switched off; shown here as active):
+Observations, printed in the document (section 4.1). The conversion of the PDF to text lost the blanks, so these lines were set again by a script from the column table above; the values are the document's. Units `$111`: north first, gon, metre. The document prints its two `05` lines with `-` in column 1 (switched off); shown here as active:
 
 ```text
  05 TP1        1000       222357.900  -14987.600  147.800
- 02 TP1        1000                                1.500 32 KJENT O
- 03 TP3                  106.2396
- 03 HP2        HP.25     295.5929 100.0234   31.096  1.430 34
+ 05 TP3        1000       222410.100  -14820.600  123.300
+ 02 TP1        1000                                 1.500 32 KJENT O
+ 03 TP3                 106.2396
+ 03 HP2        HP.25    295.5929 100.0234   31.096  1.430 34
+ 02 HP2        HP.25                                1.430 32 KJENT O
+ 03 TP3                 104.6336
+ 03 TP1                  95.5930  99.9764   31.096  1.500
 ```
 
-Station TP1, code 1000, instrument height 1.500, known station (32), note `KJENT O`. TP3 is sighted at 106.2396 gon for orientation only. HP2, code HP.25: circle 295.5929 gon, zenith 100.0234 gon, slope distance 31.096 m, target height 1.430, auxiliary point (34).
+TP1: north 222357.900 m, east -14987.600 m, height 147.800 m, code 1000; TP3 likewise. Station TP1, instrument height 1.500 m, known station (32), note `KJENT O`. TP3 is sighted at 106.2396 gon for orientation only. HP2, code HP.25: circle 295.5929 gon, zenith 100.0234 gon, slope distance 31.096 m, target height 1.430 m, auxiliary point (34). Then station HP2, instrument height 1.430 m, with TP3 at 104.6336 gon and TP1 at 95.5930 gon, zenith 99.9764 gon, 31.096 m, target height 1.500 m.
 
-**Tests.** Three real files, 145 `05` lines, none left over. The printed job recomputed: at HP2 the angle between TP1 and TP3 follows from the coordinates and the readings at TP1 as 9.0445 gon; the printed readings give 9.0406 gon (0.6 mm on 10 m); with 360 degrees it would be 352. The printed levelling: 165.13700 + 1.49347 - 1.86922 = 164.76125, as printed. No real file with `02`, `03` or GNSS lines was found (searched 2026-12-24).
+**Tests.** Three real files, 145 `05` lines, none left over. The printed job recomputed (azimuth TP1 to TP3 from the coordinates, minus 106.2396, plus 295.5929 gives the azimuth to HP2, and with 31.096 m its position): at HP2 the angle between TP1 and TP3 follows from the coordinates and the readings at TP1 as 9.0445 gon; the printed readings give 9.0406 gon (0.6 mm on 10 m); with 360 degrees it would be 352. The printed levelling: 165.13700 + 1.49347 - 1.86922 = 164.76125, as printed. No real file with `02`, `03` or GNSS lines was found (searched 2026-12-24).
 
 **5. Lost or ambiguous.** Face only from the zenith angle; no standard deviations for total station readings; prism constant and ppm are applied, their values only in `20`; units and axis order missing in version 1. **6. Mapping.** `02` → station setup; `03` → direction, zenith angle, slope distance; `04` → reduced; `05`, `50` + `51` → coordinate with covariance; `42` + `43` + `44` → GNSS vector with covariance (σ and correlations multiplied out); `82`, `84` → level observations; `09`, code, `08` → linework, code, attributes; rest metadata. **7.** [kof-parser](https://github.com/norwegian-geotechnical-institute/kof-parser) (Python, MIT; read 2026-12-24; only `01` and `05`). **8.** Its test folder (MIT), see [tests](#tests-on-real-files). **9.** Links above.
 
