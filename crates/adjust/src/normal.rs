@@ -151,7 +151,12 @@ mod tests {
     #[test]
     fn table_of_the_entry() {
         for (k, p) in [
-            (1.0, 0.6827), (1.6449, 0.90), (1.96, 0.95), (2.0, 0.9545), (2.5758, 0.99), (3.0, 0.9973),
+            (1.0, 0.6827),
+            (1.6449, 0.90),
+            (1.96, 0.95),
+            (2.0, 0.9545),
+            (2.5758, 0.99),
+            (3.0, 0.9973),
             (3.2905, 0.999),
         ] {
             assert!((probability_within(k) - p).abs() < 5.1e-5, "{k}");
@@ -162,13 +167,13 @@ mod tests {
 
     #[test]
     fn erfc_keeps_its_digits_in_the_tail() {
-        // Both branches at their border, and the asymptotic series erfc(x) ~ exp(-x^2)/(x sqrt(pi)) (1 - 1/2x^2 + 3/4x^4 - 15/8x^6 + 105/16x^8).
+        // Both branches at their border, and the asymptotic series erfc(x) ~ exp(-x^2)/(x sqrt(pi)) (1 - 1/2x^2 + 3/4x^4 - 15/8x^6 + 105/16x^8 - 945/32x^10).
         let step = 1e-9;
         let slope = -2.0 / PI.sqrt() * (-2.25_f64).exp();
         assert!((erfc(1.5) - erfc(1.5 - step) - slope * step).abs() < 1e-15);
         for x in [15.0_f64, 20.0, 26.0] {
             let q = 1.0 / (2.0 * x * x);
-            let series = 1.0 - q + 3.0 * q * q - 15.0 * q.powi(3) + 105.0 * q.powi(4);
+            let series = 1.0 - q + 3.0 * q * q - 15.0 * q.powi(3) + 105.0 * q.powi(4) - 945.0 * q.powi(5);
             let value = (-x * x).exp() / (x * PI.sqrt()) * series;
             assert!((erfc(x) / value - 1.0).abs() < 1e-11, "{x}");
         }

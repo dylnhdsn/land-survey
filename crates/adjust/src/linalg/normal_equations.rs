@@ -297,7 +297,9 @@ mod tests {
         let normal = NormalEquations::new(&rows, &reduced).unwrap();
         let full = rows.to_matrix().unwrap();
         let expected = full.transposed().times(&full).unwrap();
-        assert!(normal.to_matrix().plus(-1.0, &expected).unwrap().values_by_row().iter().all(|d| d.abs() < 1e-13));
+        assert!(
+            normal.to_matrix().plus(-1.0, &expected).unwrap().values_by_row().iter().all(|d| d.abs() < 1e-13)
+        );
         let factor = normal.factor(1e-12).unwrap();
         assert!(factor.skipped().is_empty());
         let inverse = crate::linalg::Cholesky::new(&expected, "N").unwrap().inverse().unwrap();
@@ -334,6 +336,15 @@ mod tests {
         rows.push(&[(0, 0.5), (1, 1e9)]).unwrap();
         let factor = NormalEquations::new(&rows, &[0.0; 3]).unwrap().factor(1e-10).unwrap();
         assert!(factor.condition_estimate().unwrap() < 10.0);
+    }
+
+    #[test]
+    fn unknowns_that_share_nothing() {
+        let rows = SparseRows::from_matrix(&Matrix::diagonal(&[2.0, 4.0, 0.5])).unwrap();
+        let factor = NormalEquations::new(&rows, &[2.0; 3]).unwrap().factor(1e-10).unwrap();
+        assert_eq!(factor.solve(&[4.0, 8.0, 1.0]).unwrap(), [1.0, 0.5, 4.0]);
+        let inverse = factor.inverse_on_pattern().unwrap();
+        assert_eq!((inverse.get(1, 1), inverse.get(0, 1)), (Some(0.0625), None));
     }
 
     #[test]

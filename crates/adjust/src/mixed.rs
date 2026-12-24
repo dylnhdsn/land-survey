@@ -158,9 +158,14 @@ fn plus(a: &[f64], b: &[f64]) -> Vec<f64> {
 }
 
 /// v = Q B^T k.
-fn residuals_from(b: &SparseRows, multipliers: &[f64], covariance: &ObservationCovariance) -> Result<Vec<f64>> {
+fn residuals_from(
+    b: &SparseRows,
+    multipliers: &[f64],
+    covariance: &ObservationCovariance,
+) -> Result<Vec<f64>> {
     let forces = b.transposed_times_vector(multipliers)?;
-    let forces: Vec<(usize, f64)> = forces.into_iter().enumerate().filter(|(_, force)| *force != 0.0).collect();
+    let forces: Vec<(usize, f64)> =
+        forces.into_iter().enumerate().filter(|(_, force)| *force != 0.0).collect();
     let mut result = vec![0.0; b.columns()];
     for (row, value) in covariance.times_sparse(&forces) {
         result[row] = value;

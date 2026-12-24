@@ -192,7 +192,8 @@ pub fn solve_junctions(junctions: usize, parts: &[&ReducedBlock]) -> Result<Junc
         observations += part.observations;
         unknowns += part.inner_solution.len();
     }
-    let undetermined = |row: usize| Error::Undetermined { defect: 1, at: vec![format!("junction unknown {row}")] };
+    let undetermined =
+        |row: usize| Error::Undetermined { defect: 1, at: vec![format!("junction unknown {row}")] };
     let factor = Cholesky::new(&normal, "the junctions").map_err(|error| match error {
         Error::NotPositiveDefinite { row, .. } => undetermined(row),
         other => other,

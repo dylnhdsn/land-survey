@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Cumulative normal distribution and its quantile",
+  "operation": "normal",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "A.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 1.4, 1.5; [TT] Appendix A",
+  "inputs": {
+    "z": 1.959964,
+    "probability": 0.9995
+  },
+  "expected": {
+    "cumulative": 0.975,
+    "quantile": 3.2905267
+  },
+  "tolerance": {
+    "cumulative": {
+      "absolute": 5e-09,
+      "why": "the printed z has six decimals, which moves the probability by less than 3e-8 / 10"
+    },
+    "quantile": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

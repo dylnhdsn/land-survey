@@ -16,3 +16,4 @@ landsurvey-core.workspace = true
 
 [dev-dependencies]
 landsurvey-testkit.workspace = true
+serde_json.workspace = true

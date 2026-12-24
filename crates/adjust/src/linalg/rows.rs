@@ -62,7 +62,9 @@ impl SparseRows {
             if !value.is_finite() {
                 self.indices.truncate(begin);
                 self.values.truncate(begin);
-                return Err(Error::NotFinite { what: format!("a design element of row {}", self.rows() + 1) });
+                return Err(Error::NotFinite {
+                    what: format!("a design element of row {}", self.rows() + 1),
+                });
             }
             match self.values.last_mut() {
                 Some(last) if self.indices.len() > begin && self.indices.last() == Some(&index) => {

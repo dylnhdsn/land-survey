@@ -71,7 +71,14 @@ impl<'a> Adjustment<'a> {
         observations: &'a dyn Equations,
         covariance: &'a ObservationCovariance,
     ) -> Self {
-        Self { unknowns, observations, covariance, prior: None, constraints: None, options: Options::default() }
+        Self {
+            unknowns,
+            observations,
+            covariance,
+            prior: None,
+            constraints: None,
+            options: Options::default(),
+        }
     }
 
     /// Adds observed parameters or weighted constraints, such as published control with its
@@ -140,9 +147,9 @@ impl<'a> Adjustment<'a> {
         let omega = covariance.weighted_sum_of_squares(&residuals)?;
         let total = equations.count() + constraints.count();
         // One condition is missing for each unknown that nothing determines.
-        let redundancy = (total + run.step.defect).checked_sub(self.unknowns.len()).ok_or_else(|| {
-            Error::Undetermined { defect: self.unknowns.len() - total, at: Vec::new() }
-        })?;
+        let redundancy = (total + run.step.defect)
+            .checked_sub(self.unknowns.len())
+            .ok_or_else(|| Error::Undetermined { defect: self.unknowns.len() - total, at: Vec::new() })?;
         let mut cofactors = run.step.cofactors;
         cofactors.prepare()?;
         Ok(Solution {
@@ -229,8 +236,7 @@ impl<'a> Adjustment<'a> {
             let was_damped = damping > 0.0 || fraction < 1.0;
             // Omega from l^T P l - t^T x, as a check of the solution (B.1).
             let whitened = covariance.whiten(&state.reduced)?;
-            let linear_omega = dot(&whitened, &whitened)
-                - dot(&whitened, &covariance.whiten(&predicted)?);
+            let linear_omega = dot(&whitened, &whitened) - dot(&whitened, &covariance.whiten(&predicted)?);
             *state = next;
             if damping > 0.0 && last < 100.0 {
                 damping = 0.0;

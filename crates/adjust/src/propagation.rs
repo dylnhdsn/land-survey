@@ -157,8 +157,8 @@ pub fn propagate_second_order(
     let mut full = first_order.clone();
     for (i, a) in products.iter().enumerate() {
         for (j, b) in products.iter().enumerate() {
-            full[(i, j)] += 0.5
-                * (0..size).map(|k| (0..size).map(|m| a[(k, m)] * b[(m, k)]).sum::<f64>()).sum::<f64>();
+            full[(i, j)] +=
+                0.5 * (0..size).map(|k| (0..size).map(|m| a[(k, m)] * b[(m, k)]).sum::<f64>()).sum::<f64>();
         }
     }
     let first_order_is_enough =
@@ -274,7 +274,8 @@ mod tests {
         for (a, b) in jacobian.values_by_row().iter().zip([0.642_788, 114.906_667, 0.766_044, -96.418_141]) {
             assert!((a - b).abs() < 6e-7, "{a} {b}");
         }
-        let names = [Component::Other("s".into(), SiUnit::Metre), Component::Other("t".into(), SiUnit::Radian)];
+        let names =
+            [Component::Other("s".into(), SiUnit::Metre), Component::Other("t".into(), SiUnit::Radian)];
         let second = 1.0_f64 / 206_264.806_247_096;
         let input = Covariance::from_one_sigma(&names, &[9e-6, 0.0, 0.0, (5.0 * second).powi(2)]).unwrap();
         let result = propagate(&jacobian, &input, &Component::GRID).unwrap();
@@ -286,7 +287,8 @@ mod tests {
         let inverse = Matrix::from_rows(
             2,
             2,
-            &[jacobian[(1, 1)], -jacobian[(0, 1)], -jacobian[(1, 0)], jacobian[(0, 0)]].map(|v| v / determinant),
+            &[jacobian[(1, 1)], -jacobian[(0, 1)], -jacobian[(1, 0)], jacobian[(0, 0)]]
+                .map(|v| v / determinant),
         )
         .unwrap();
         let back = propagate_matrix(&inverse, &covariance_matrix(&result).unwrap()).unwrap();
@@ -311,7 +313,10 @@ mod tests {
         // The exact integral gives 1.0107 mm; 400 000 draws are good to 0.016 mm.
         let draws = propagate_monte_carlo(distance, &[0.05, 0.0], &covariance, 400_000, 7).unwrap();
         assert!((draws.mean[0] - 0.050_010_7 - 0.001).abs() < 5e-5, "{}", draws.mean[0]);
-        assert_eq!(propagate_monte_carlo(distance, &[0.05, 0.0], &covariance, 1, 7).unwrap_err().name(), "out-of-range");
+        assert_eq!(
+            propagate_monte_carlo(distance, &[0.05, 0.0], &covariance, 1, 7).unwrap_err().name(),
+            "out-of-range"
+        );
     }
 
     #[test]
@@ -319,11 +324,13 @@ mod tests {
         // y ~ N(mu, s^2): E(y^2) = mu^2 + s^2, var(y^2) = 4 mu^2 s^2 + 2 s^4.
         let (mu, s2) = (3.0, 0.25);
         let result =
-            propagate_second_order(|y| Ok(vec![y[0] * y[0]]), &[mu], &Matrix::diagonal(&[s2]), &[1e-3]).unwrap();
+            propagate_second_order(|y| Ok(vec![y[0] * y[0]]), &[mu], &Matrix::diagonal(&[s2]), &[1e-3])
+                .unwrap();
         assert!((result.bias[0] - s2).abs() < 1e-8);
         assert!((result.covariance[(0, 0)] - (4.0 * mu * mu * s2 + 2.0 * s2 * s2)).abs() < 1e-7);
         let draws =
-            propagate_monte_carlo(|y| Ok(vec![y[0] * y[0]]), &[mu], &Matrix::diagonal(&[s2]), 200_000, 1).unwrap();
+            propagate_monte_carlo(|y| Ok(vec![y[0] * y[0]]), &[mu], &Matrix::diagonal(&[s2]), 200_000, 1)
+                .unwrap();
         assert!((draws.covariance[(0, 0)] / 9.125 - 1.0).abs() < 0.02);
     }
 }

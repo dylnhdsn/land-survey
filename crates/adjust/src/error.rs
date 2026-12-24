@@ -155,7 +155,11 @@ impl fmt::Display for Error {
                 write!(f, "{what} is not positive definite, seen in row {row}")
             }
             Self::Undetermined { defect, at } => {
-                write!(f, "{defect} conditions are missing to determine the unknowns, seen at {}", at.join(", "))
+                write!(
+                    f,
+                    "{defect} conditions are missing to determine the unknowns, seen at {}",
+                    at.join(", ")
+                )
             }
             Self::DependentConditions { what } => write!(f, "the {what} depend on each other"),
             Self::NotConverged { steps, last_correction } => write!(

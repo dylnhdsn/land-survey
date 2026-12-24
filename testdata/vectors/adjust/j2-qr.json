@@ -1,0 +1,140 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "QR of the whitened design matrix",
+  "operation": "qr",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "J.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 15.3",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "r11": 0.390868,
+    "r12": -0.159901,
+    "r13": -0.159901,
+    "r22": 0.289614,
+    "r23": -0.226399,
+    "r33": 0.369847,
+    "turned_1": 0.639602,
+    "turned_2": 0.640874,
+    "turned_3": 0.593727,
+    "x_mm_1": 3.7117,
+    "x_mm_2": 3.4678,
+    "x_mm_3": 1.6053,
+    "singular_1": 0.502701,
+    "singular_2": 0.431035,
+    "singular_3": 0.193219
+  },
+  "tolerance": {
+    "r11": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r12": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r13": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r22": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r23": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "r33": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "turned_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "turned_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "turned_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "singular_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "singular_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "singular_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

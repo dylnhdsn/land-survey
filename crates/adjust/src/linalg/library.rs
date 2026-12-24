@@ -98,15 +98,16 @@ impl SparseFactor {
         let failed = |_| Error::LinearAlgebra { what: "sparse Cholesky factorisation" };
         let pattern = SymbolicSparseColMatRef::new_checked(size, size, starts, None, rows);
         let params = CholeskySymbolicParams {
-            supernodal_flop_ratio_threshold: SupernodalThreshold::FORCE_SUPERNODAL,
+            // Below zero, as FORCE_SUPERNODAL (0) leaves out a diagonal matrix, which needs no operations.
+            supernodal_flop_ratio_threshold: SupernodalThreshold(-1.0),
             ..Default::default()
         };
         let symbolic = factorize_symbolic_cholesky(pattern, Side::Lower, SymmetricOrdering::Amd, params)
             .map_err(failed)?;
         let mut factor = zeros(symbolic.len_val())?;
         let need = symbolic.factorize_numeric_ldlt_scratch::<f64>(Par::Seq, Default::default());
-        let mut memory =
-            MemBuffer::try_new(need).map_err(|_| Error::LinearAlgebra { what: "memory for the factorisation" })?;
+        let mut memory = MemBuffer::try_new(need)
+            .map_err(|_| Error::LinearAlgebra { what: "memory for the factorisation" })?;
         let signs = vec![1_i8; size];
         let regularization = LdltRegularization {
             dynamic_regularization_signs: Some(&signs),
@@ -154,6 +155,9 @@ impl SparseFactor {
 
     /// (unknown, pivot) in the order of elimination; a skipped pivot is `None`.
     pub(super) fn pivots(&self) -> Result<Vec<(usize, Option<f64>)>> {
+        if self.symbolic.nrows() == 0 {
+            return Ok(Vec::new());
+        }
         let pattern = self.supernodes()?;
         let factor = SupernodalLdltRef::new(pattern, &self.values);
         let (order, _) = self.order();
@@ -192,6 +196,9 @@ impl SparseFactor {
     /// block by block. With J the columns of a block, I its rows below and Y = L_IJ L_JJ^-1:
     /// Q_IJ = -Q_II Y and Q_JJ = (L_JJ D L_JJ^T)^-1 - Y^T Q_IJ. Q_II lies in blocks further right.
     pub(super) fn inverse(&self) -> Result<SparseInverse> {
+        if self.symbolic.nrows() == 0 {
+            return Ok(SparseInverse::default());
+        }
         let pattern = self.supernodes()?;
         let factor = SupernodalLdltRef::new(pattern, &self.values);
         let count = pattern.n_supernodes();
@@ -252,7 +259,7 @@ fn zeros(length: usize) -> Result<Vec<f64>> {
 }
 
 /// The inverse inside the pattern of the factor.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(super) struct SparseInverse {
     /// Place of each unknown in the elimination order.
     place: Vec<usize>,

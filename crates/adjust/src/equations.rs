@@ -159,15 +159,10 @@ impl Equations for Stacked<'_> {
     }
 
     fn reduced(&self, unknowns: &[f64], reduced: &mut [f64]) -> Result<()> {
+        same_size("reduced observations", self.count(), reduced.len())?;
         let mut rest = reduced;
         for set in &self.0 {
-            let Some((own, after)) = rest.split_at_mut_checked(set.count()) else {
-                return Err(Error::SizeMismatch {
-                    what: "reduced observations".into(),
-                    expected: set.count(),
-                    found: rest.len(),
-                });
-            };
+            let (own, after) = rest.split_at_mut(set.count());
             set.reduced(unknowns, own)?;
             rest = after;
         }

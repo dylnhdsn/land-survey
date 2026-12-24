@@ -1,0 +1,105 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Level net with an observed height",
+  "operation": "level-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "B.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU] 6, 7; [TN] 2.6.1",
+  "inputs": {
+    "held": {
+      "A": 437.596
+    },
+    "approximate": {
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "prior": [
+      "C",
+      453.46,
+      3.0
+    ]
+  },
+  "expected": {
+    "height_b": 448.105696,
+    "height_c": 453.463002,
+    "height_d": 444.941699,
+    "sigma_b_mm": 3.0338,
+    "sigma_c_mm": 2.4103,
+    "sigma_d_mm": 2.4544,
+    "omega_increase": 2.824098
+  },
+  "tolerance": {
+    "height_b": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_c": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_d": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_b_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_c_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_d_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega_increase": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

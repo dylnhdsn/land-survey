@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Datum defect of a quadrilateral with all distances",
+  "operation": "distance-defect",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "J.6",
+    "example": "Example, quadrilateral of C.1"
+  },
+  "kind": "derived",
+  "source": "synthesis of the document",
+  "inputs": {
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        80
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "sigma_mm": 3.0
+  },
+  "expected": {
+    "missing": 3,
+    "datum": 3,
+    "configuration": 0,
+    "redundancy": 1,
+    "eigenvalue_1": 0.4444,
+    "eigenvalue_2": 0.2222,
+    "eigenvalue_5": 0.2222
+  },
+  "tolerance": {
+    "missing": {
+      "why": "must agree exactly"
+    },
+    "datum": {
+      "why": "must agree exactly"
+    },
+    "configuration": {
+      "why": "must agree exactly"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "eigenvalue_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "eigenvalue_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "eigenvalue_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document does not print the sigma; 3 mm is the one that gives its eigenvalues."
+}

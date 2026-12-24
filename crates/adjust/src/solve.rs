@@ -162,7 +162,11 @@ struct Free {
     condition: Option<f64>,
 }
 
-pub(crate) fn solve(problem: &Problem<'_>, method: Method, pivot_limit: f64) -> std::result::Result<Step, Failure> {
+pub(crate) fn solve(
+    problem: &Problem<'_>,
+    method: Method,
+    pivot_limit: f64,
+) -> std::result::Result<Step, Failure> {
     let mut rows = problem.covariance.whiten_rows(problem.rows)?;
     let mut reduced = problem.covariance.whiten(problem.reduced)?;
     if problem.damping > 0.0 {

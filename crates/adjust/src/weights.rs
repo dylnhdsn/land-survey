@@ -149,7 +149,8 @@ impl ObservationCovariance {
     }
 
     fn correlated(rows: Vec<usize>, covariance: Matrix) -> Result<Correlated> {
-        let what = || format!("the covariance of observations {} to {}", rows[0] + 1, rows[rows.len() - 1] + 1);
+        let what =
+            || format!("the covariance of observations {} to {}", rows[0] + 1, rows[rows.len() - 1] + 1);
         if rows.is_empty() {
             return Err(Error::SizeMismatch { what: "rows of a covariance".into(), expected: 1, found: 0 });
         }
@@ -170,7 +171,8 @@ impl ObservationCovariance {
 
     /// From groups that name their rows. Every row up to the largest must occur once.
     pub(crate) fn from_groups(size: usize, groups: Vec<(Vec<usize>, Matrix)>) -> Result<Self> {
-        let mut result = Self { size, blocks: Vec::with_capacity(groups.len()), owner: vec![usize::MAX; size] };
+        let mut result =
+            Self { size, blocks: Vec::with_capacity(groups.len()), owner: vec![usize::MAX; size] };
         for (rows, covariance) in groups {
             for row in &rows {
                 result.owner[*row] = result.blocks.len();
@@ -327,7 +329,9 @@ impl ObservationCovariance {
                     // Every row gets all columns of the group, zeros too: their covariances are needed.
                     for i in 0..many.rows.len() {
                         line.clear();
-                        line.extend(columns.iter().enumerate().map(|(j, column)| (*column, by_column[(j, i)])));
+                        line.extend(
+                            columns.iter().enumerate().map(|(j, column)| (*column, by_column[(j, i)])),
+                        );
                         result.push(&line)?;
                     }
                 }

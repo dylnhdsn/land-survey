@@ -278,8 +278,15 @@ mod tests {
             3,
             3,
             &[
-                152_777.777_777_777_8, -62_500.0, -62_500.0, -62_500.0, 109_444.444_444_444_4, -40_000.0,
-                -62_500.0, -40_000.0, 213_611.111_111_111_1,
+                152_777.777_777_777_8,
+                -62_500.0,
+                -62_500.0,
+                -62_500.0,
+                109_444.444_444_444_4,
+                -40_000.0,
+                -62_500.0,
+                -40_000.0,
+                213_611.111_111_111_1,
             ],
         )
         .unwrap();
@@ -290,7 +297,9 @@ mod tests {
             assert!((a - b).abs() < 6e-7, "{a} {b}");
         }
         let unit = n.times(&factor.inverse().unwrap()).unwrap();
-        assert!(unit.plus(-1.0, &Matrix::identity(3)).unwrap().values_by_row().iter().all(|e| e.abs() < 1e-14));
+        assert!(
+            unit.plus(-1.0, &Matrix::identity(3)).unwrap().values_by_row().iter().all(|e| e.abs() < 1e-14)
+        );
         assert!((factor.ln_determinant() - (152_777.777_8_f64 * 83_876.263 * 136_786.634).ln()).abs() < 1e-8);
     }
 
