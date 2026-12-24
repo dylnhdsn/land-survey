@@ -11,7 +11,7 @@ These are not instrument files. A "record type" here is a part of a document, an
 
 | Task | State | Basis |
 |---|---|---|
-| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; a trial script on 14 real Federal Register notices read 804 of 839 calls, see "Real files tested" |
+| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; the printed grammar, run on 14 real Federal Register notices, read 878 of 917 calls, see "Real files tested" |
 | Compute closure and area and use them as an error check | Established | Worked results below |
 | Read a clean modern typed deed by OCR, then have a person check it | Established as a product: Esri ships it in ArcGIS Pro and tells the user to edit the text and look at the misclosure | [Esri help](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/extractcogofromdeeds.htm) |
 | Read a plat drawing (labels tied to lines, curve tables, rotated text) without a person | Research. No measured rate found that would allow it | [Circinus, ISPRS 2024](https://isprs-annals.copernicus.org/articles/X-5-2024/25/2024/isprs-annals-X-5-2024-25-2024.pdf) works on tabulated descriptions, not on free drawings |
@@ -509,7 +509,7 @@ area = 640 * width * height
 
 The box is only the nominal area. For positions follow `04-cogo.md` E.5 and F.7: midpoints and intersections from the real corners. In law, quarter lines run between the actual quarter corners, so a real section is not a square: use the corner positions, and the plat's areas, where they exist.
 
-Real test, Public Land Order in [FR 2026-25260](https://www.federalregister.gov/d/2026-25260): `T. 20 S., R. 20 E., sec. 33, S1/2SE1/4; sec. 34, S1/2NW1/4 and SE1/4. T. 21 S., R. 20 E., sec. 10, SE1/4; sec. 11, NE1/4; sec. 13, SE1/4; sec. 15, NE1/4; sec. 24, NE1/4. T. 20 S., R. 21 E., sec. 19, SE1/4; sec. 31, NE1/4, E1/2NW1/4, and S1/2. The areas described aggregate 1,840 acres.` The rule gives 80 + 240 + 5 x 160 + 160 + 560 = 1,840. Three more agree:
+Real test, Public Land Order in [FR 2026-25260](https://www.federalregister.gov/d/2026-25260): `T. 20 S., R. 20 E., sec. 33, S1/2SE1/4; sec. 34, S1/2NW1/4 and SE1/4. T. 21 S., R. 20 E., sec. 10, SE1/4; sec. 11, NE1/4; sec. 13, SE1/4; sec. 15, NE1/4; sec. 24, NE1/4. T. 20 S., R. 21 E., sec. 19, SE1/4; sec. 31, NE1/4, E1/2NW1/4, and S1/2. The areas described aggregate 1,840 acres.` The rule gives 80 + 240 + 5 x 160 + 160 + 560 = 1,840. Three more, added by hand:
 
 | Notice | Real text (section parts only) | Sum |
 |---|---|---|
@@ -1019,8 +1019,8 @@ Federal Register notices, plain text, from `https://www.federalregister.gov/docu
 |---|---|---|---|
 | 2020/07/17/2020-15487 | 5,056 | `07c668c56b728dba00dfc2de3be042d9847fda628906475d7e36d4995676e5a0` | Excerpt E: misclosure 0.00 ft, area 63.100 acres as printed |
 | 2020/06/03/2020-11976 | 6,086 | `7e7c7360b6e339e86affaa4eced681b336f947efd1b9fc90a1552e6e414b7f14` | Record and measured value in one call: `250.00 (250.04 meas.) feet`. Record values miss by 0.15 ft; 10.240 acres, printed 10.24. A curve of 294°49'42" whose chord is 70.00 ft |
-| 2020/04/17/2020-08180 | 7,080 | `7c3a7f0345c931830bff8110a6863859f40a7da2bf5ef453227e36d73b2b42d7` | 38 calls, "fifteen (15) courses", radius as `57170.78 foot radius curve`; misclosure 0.36 ft in 14,272 ft |
-| 2019/04/25/2019-08364 | 18,016 | `fc4e7a1b91ea225f4510c764a2531619bfa94a8f6564deab26a18beb0edbae9d` | "initial tangent bearing"; signs in words. Four tracts close within 0.22 ft with areas as printed (43.626 acres for 43.62). Tract B misses by 4.20 ft and gives 29.92 acres for 29.97: not explained |
+| 2020/04/17/2020-08180 | 7,080 | `7c3a7f0345c931830bff8110a6863859f40a7da2bf5ef453227e36d73b2b42d7` | 37 courses, "fifteen (15) courses", radius as `57170.78 foot radius curve`; misclosure 0.36 ft in 14,272 ft |
+| 2019/04/25/2019-08364 | 18,016 | `fc4e7a1b91ea225f4510c764a2531619bfa94a8f6564deab26a18beb0edbae9d` | "initial tangent bearing"; signs in words. Four tracts close within 0.22 ft with areas as printed (43.626 acres for 43.62). Tract B misses by 4.20 ft: a misprinted tangent bearing, see below |
 | 2005/05/27/05-10597 | 8,406 | `d19eb1dc97c05c68b718c2a26819aa89218d94914b47f8abf7dc02c843975836` | Offsets ("10.00 feet North of"), a missing unit, a reverse curve inside one call. Both parcels close; 0.831 and 0.325 acres as printed |
 | 2018/12/06/2018-26476 | 6,932 | `eafa59447473d4a23469ef8a7d3188db974d18b13e211196744d84b8ba6ccabe` | Arc length before "along the arc"; one distance without a unit; closes, 0.381 acres for 0.38 |
 | 2024/07/08/2024-14863 | 36,864 | `bb0f5fe21d46ec1ecd542b52698e98606fc4ee8957d7dd81710a3b3baaef6077` | Lot and Block, number words, "Commencing" as the point of beginning, water boundary |
@@ -1030,7 +1030,41 @@ Federal Register notices, plain text, from `https://www.federalregister.gov/docu
 | 2025-00776 (order) | 4,074 | `9809939ca55f782b75d3380820dd549d6fc36b7025bde4402ffd4d06f89f46f4` | Aliquot misprint `SE11/4`; 20 acres |
 | 2025-02874 (order) | 4,676 | `aa45a2e1449f24fba4fc96a4d0e5bd5b69ae3bc4bd0703ef3ea2159dd8821e56` | Aliquot parts, 60 acres; symbol split over a line |
 
-**Whole set.** A throw-away script of about 130 lines read the metes and bounds of 14 notices: 839 "thence", 804 of them read as a course; 89 figures, 35 closed within 1 ft. The other 54 were **not examined one by one**. Causes seen: strips and exceptions that never close, calls along water or "to the line" without a number, tapered curves, misprints, and limits of the script. So a parser for clean text is realistic, and a person must see everything that does not close.
+### Results of running the printed grammars
+
+A script took both grammars **from the text of this file**, compiled them, followed the numbered steps and ran on the 14 notices and on 30 public land orders. Text and script were corrected together until they said the same. The earlier printed version could not be run: 13 of its 30 metes and bounds productions and 4 of its 14 PLSS productions were prose. The first version that ran closed 32 figures; the faults it showed are now steps 4 to 9, 12 and 13.
+
+**Metes and bounds, final run.** 917 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel.
+
+The 39 segments not read: 16 without a number, 12 with a damaged direction, 5 with a value out of range, 4 tapered curves, 1 curve without a bearing, 1 curve without a side.
+
+The 37 open figures by cause (each counted once, by its main cause):
+
+| Cause | Figures | Example | What an importer should do |
+|---|---|---|---|
+| Misprint or damaged character in the notice | 12 | `South 24 degrees ... Fast`; `South 57 degrees 48 minutes 31 seconds, for` (east or west missing); `28 degrees, 66 minutes`; `713.81 feet` where 718.81 closes | Never repair silently. Offer the one change that closes the figure, show old and new misclosure and the printed area, let the user decide |
+| Call without a number, "to the line" | 6 | `South to the North right-of-way line of County Road` | Keep the text, leave the course open, ask for the line or a distance. If only one number is missing, propose the closing course and mark it computed |
+| Call along water | 3 | `along said ordinary high water mark in a southwesterly direction to the intersection with the South line` | Do not close with a straight line. Ask for a survey of the bank; show the gap as "water" |
+| A line, not an area: centre line of a strip, railway line, "terminus" | 6 | `to the North line of said subdivision and the terminus of said line` | Import as a line; no closure check; keep the width as an attribute |
+| Curve without a bearing, and step 12 or 17 cannot settle it | 2 | `along a non-tangent curve to the right, having a central angle of 19 degrees 02 minutes 52 seconds, a radius of 237.51 feet` | Report "direction missing"; with one such curve, propose the direction that closes, marked computed |
+| Wording of a small strip leaves out or doubles a side | 2 | `West ... 70 feet to the west line of Lot Three (3), 2 feet to the place of beginning` | Show the figure and the text side by side, ask |
+| Small gap spread over the courses | 2 | 2.09 ft in 13,261 ft; 1.97 ft in 4,014 ft | Accept with a warning; show gap and ratio; do not balance |
+| Not explained | 4 | gaps of 10.55, 12.78, 20.92 and 40.97 ft; no single change of a bearing or distance was found that closes them | Report the gap, import nothing as a boundary without a decision |
+
+No open figure is now known to be a fault of the grammar or the script; the four "not explained" could be.
+
+**The misprints were tested, not guessed.** Changing one print fault, or two where two stand in the text, closes 7 of the 12 figures (gap below 0.9 ft; six of them below 0.4 ft). Example: in 2019-08364, Tract B: `88 degrees 58 minutes 57 seconds` read as 87 takes the gap from 4.20 to 0.36 ft and the area to 29.976 acres, printed 29.978. In 2024-15679 two courses "parallel to the South line" print 88° where that line has 89°: the gap falls from 23.02 to 0.29 ft. In the other 5 the damage is plain in the text, but one repair does not close them.
+
+**PLSS, final run.** The 30 orders hold 54 lists with a printed area; 14 orders hold more than one list.
+
+| Result or cause | Lists | Example | What an importer should do |
+|---|---|---|---|
+| Sum equals the printed area | 9 | 1,840, 990, 110, 80, 60, 25 and 20 acres | Accept |
+| Misprint | 2 | `NE1/4SE11/4SE1/4`; `S1/2SW1/2 and S1/2SE1/2` (read as `SW1/4` and `SE1/4`: 640 + 80 + 80 = 800, as printed) | Report; propose the reading that gives the printed area |
+| Lots, whose area no rule gives | 18 | `Sec. 30, lot 2`: sum 360 without the lot, printed 400.27 | Fetch the lot areas from the plat or from BLM's data. The difference (40.27) is only a check for one lot |
+| Text that limits or adds land: "that portion lying ...", "excepting ...", tracts, mineral surveys, parcels, townships without sections, unsurveyed or fractional sections | 25 | `NE1/4SE1/4, excepting that portion granted to the railroad`: 40 against 36.60 | Keep the text with the part; mark the area "not computable"; use the printed area |
+
+Every list made only of aliquot parts agrees, except the two with misprints. One order prints `T. 5, lot 1` where `Sec. 5` must be meant. Several lists in one notice are no trouble once each printed area closes its own list (step 3).
 
 PRIA package tested: `PRIA_REQUEST_v2_4_2.zip`, 1,169,162 bytes, SHA-256 `70f219c21b01c9a2c175d369e637fd3f87ab3db37fce9705dcbf9490a4380bc1`.
 
@@ -1058,7 +1092,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 | Deed | 6 | lawyers, title companies | text or scan | none; state law | record courses | none | none, or in words | none found | 0 linked (personal data) | partly specified |
 | Metes-and-bounds and strip description | 6 | surveyors; rules by BLM | text | BLM rules public; no national grammar | record courses | closure and area | basis of bearings in words | MetesParser (AGPL-3.0) | 14 tested | specified here |
 | Lot and Block description | 6 | subdividers | text | BLM rules public | no | none | none (points to plat) | none found | 1 tested, 3 quoted | specified here |
-| PLSS aliquot description | 6 | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 4 tested | specified here |
+| PLSS aliquot description | 6 | BLM | text | public | no | none | principal meridian | pyTRS (noncommercial only) | 30 tested | specified here |
 | Recorded plat | 6 | surveyors, counties | scan or CAD | local rules | record courses, monuments | closure, five-part curves | basis of bearings, at times state plane | none found | 2 | partly specified |
 | ALTA/NSPS Land Title Survey 2026 | 6 | ALTA, NSPS | PDF | public, copyright | measured and record courses | RPP limit 2 cm + 50 ppm | ground distances | none found | 0 | partly specified |
 | BLM/GLO plats and field notes | 6 | GLO, BLM | scan or PDF text | public manuals | yes: bearings, chains, ties | none | true meridian | none found | 4 | partly specified |
@@ -1072,7 +1106,7 @@ Open questions, not legal advice. The facts were read on 2026-12-24.
 
 1. **No published machine error rate for bearings and distances** was found, nor one for GLO handwriting. The nearest figures are general character rates for deed books and number fields, and one human typing rate (about 1%). The tool needs its own test set.
 2. The WIGLOSR percentages stand in a table whose rows are named by order; the counts (208 and 177 of 18,052) were read again in the text layer, the row names not on the page picture.
-3. **The grammars as printed have not been run as code.** A crude script with the same kind of rules ran on the real notices; the grammars were rewritten afterwards and checked by three readers by hand. For aliquots, 30 BLM notices were fetched; the four quoted were added up and agree. In most others the script's sum differed from the printed area (lots without an area, several lists in one notice, script limits), and these were not followed up. In the metes and bounds run, 54 of 89 figures did not close, and their causes were not separated one by one. No description older than the railway text was tested, and none read by OCR.
+3. The grammars were run as printed, on 14 notices and 30 land orders, all of them typed text by federal agencies. The rules were corrected on the same files, so another set will show new forms. 37 of 87 figures do not close; 4 of them are not explained. No description older than the railway text was tested, and none read by OCR.
 4. Lot and Block parcels were read by hand, not by a script.
 5. The BLM Manual 2009 was read only in the sections named; the 1973 Manual and the Alaska guide carry the rest. Old handwritten notes were not tested; their page forms are thin here.
 6. BLM's new land records system (July 2026): download formats, API and terms are unknown; its application needs a browser.
