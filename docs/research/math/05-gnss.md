@@ -2093,7 +2093,7 @@ $$\nabla\Delta L^{s1}=\nabla\Delta\rho+\dots+\lambda^s\nabla\Delta N^{s1}+(\lamb
 
 | Program | Treatment |
 |---|---|
-| RTKLIB 2.4.2 ([manual](https://www.rtklib.com/prog/manual_2.4.2.pdf), GLONASS ambiguity options) | OFF: float. ON: fix, meant for equal receiver types. Auto-calibration: estimates a linear term |
+| RTKLIB 2.4.2 ([manual](https://github.com/tomojitakasu/RTKLIB/blob/master/doc/manual_2.4.2.pdf), GLONASS ambiguity options) | OFF: float. ON: fix, meant for equal receiver types. Auto-calibration: estimates a linear term |
 | RTKLIB-EX ([rtkpos.c](https://github.com/rtklibexplorer/RTKLIB/blob/main/src/rtkpos.c), BSD 2-clause) | Auto-calibration: one state per band, partial $(f^s-f^1)$ divided by the channel step. Fix-and-hold: after a held fix of the other systems, the *fraction* of each GLONASS ambiguity is moved, with a gain, to a bias per satellite |
 | Bernese 5.2 (DOCU52 §2.3.7) | Uses the single-difference bias term of our equation; says that it destroys the integer nature |
 | TU Dresden Wa1 | The procedure above |
