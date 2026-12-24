@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Full GPS week from the 10 bits of the message",
+  "operation": "full-week",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.1",
+    "example": "Example, rollover"
+  },
+  "kind": "derived",
+  "source": "[IS200]",
+  "inputs": {
+    "truncated": 402,
+    "modulus": 1024,
+    "near": 2300
+  },
+  "expected": {
+    "week": 2450
+  },
+  "tolerance": {
+    "week": {
+      "why": "exact by definition; text and whole numbers are compared exactly"
+    }
+  }
+}
