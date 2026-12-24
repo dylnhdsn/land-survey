@@ -508,12 +508,12 @@ PROJ can use the same NOAA grids. **Samples:** the example rows above; the guide
 
 # Geoid and transformation grids
 
-Compare before coding. Mistakes here give shifts that look plausible.
+Checked field by field on 2026-12-24 by unit F2c against the documents named in each entry, and tested on real files. Compare before coding. Mistakes here give shifts that look plausible.
 
 | Format | Byte order | Header | First node | Row direction | Longitude sign | Value and unit | No value |
 |---|---|---|---|---|---|---|---|
-| NGS `.bin` | LE or BE, by download | 44 bytes | SW | W→E, rows S→N | east, 0-360 | geoid height, m, f32 | none defined |
-| NGS `.b` | BE (NADCON 5), LE (VERTCON 3) | 52 bytes with record marks | SW | W→E, S→N | east, 0-360 | per product, see `ikind` | none defined |
+| NGS geoid `.bin` | LE or BE, by download | 44 bytes | SW | W→E, rows S→N | east, 0-360 | geoid height, m, f32 | none defined |
+| NGS `.b` | BE (NADCON 5), LE (VERTCON 3) | 52 bytes with record marks | SW | W→E, S→N | east, 0-360; **shift positive east** | NADCON 5 arc-seconds; VERTCON 3 metres | **−999 in VERTCON 3** (seen in a file); NADCON 5: none seen |
 | NADCON `.las/.los` | LE | one record | SW | W→E, S→N | origin east (−180..180); **shift positive west** | arc-seconds, f32 | none defined |
 | GTX | BE | 40 bytes | SW | W→E, S→N | east, may be 0-360 | per grid, f32 | −88.8888 |
 | NTv2 `.gsb` | LE or BE | 176 + 176 per sub-grid | **SE** | **E→W**, S→N | **positive west** (header and shift) | arc-seconds, f32 | none defined |
@@ -521,214 +521,282 @@ Compare before coding. Mistakes here give shifts that look plausible.
 | ISG | text | keywords | NW | W→E, N→S | east | m or ft | in header |
 | GTG | TIFF | TIFF tags | by GeoTIFF | by GeoTIFF | east, unless metadata says west | in metadata | tag |
 
-Common use, all formats: grids are nodes (not cells) unless noted; bilinear interpolation is the default, biquadratic is what NGS uses for its own products **[unverified]**, so results can differ by a few millimetres.
-Sign rule for geoids: H = h − N. All grid values are class **coordinate** (they change a coordinate); all headers **meta**. Common mapping: metadata of the project's coordinate system; as a raster they could be shown as a surface. None carry raw data.
+**True for all formats of this chapter** (so the entries do not repeat it):
+
+- Grids hold nodes, not cells, unless noted. H = h − N. Grid values are class **coordinate** (they change a coordinate), headers **meta**. Nothing is raw.
+- **Mapping** (point 6): metadata of the project's coordinate system; a grid can be shown as a surface. An error grid gives the uncertainty of a transformed coordinate.
+- **Interpolation is part of the result**, up to 17 mm in the mountains. Rules and formulas are in [math 01](../math/01-geodesy.md), D.7 and E.5: NADCON 5 and VERTCON 3 biquadratic; GEOID18 and older NGS geoids a natural cubic spline on 6×6 nodes (NGS's program INTG; VDatum's page says biquadratic for geoids, so NGS's own two tools differ); NTv2 bilinear (its guide prescribes it); GEOID2022 bicubic.
+- Terms: NGS and NOAA files are works of the U.S. government; no terms stand on the pages. PROJ and GDAL and their test files are MIT, unless a grid has its own licence.
+- Sample files: SHA-256 is given by its first 16 digits; the bytes are in `research-samples/grids/` of the unit, not in the repository.
 
 ## NGS geoid grids `.bin` and `.asc`
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
-**1-2.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B, xGEOID...), and deflection grids in the same layout. Specified in the [GEOID18 readme](https://geodesy.noaa.gov/GEOID/GEOID18/files/geoid18_readme.txt). U.S. government data; no terms on the page.
+**1. Name.** Hybrid and gravimetric geoid models of NGS (GEOID18, GEOID12B, xGEOID), and deflection grids in the same layout. Read by NGS `INTG` and `XNTG` and by most survey software. No version number in the file.
+**2. Status.** Public: [GEOID18 readme](https://geodesy.noaa.gov/GEOID/GEOID18/files/geoid18_readme.txt), 10 September 2019.
 
-**3-4.** Header (44 bytes, no Fortran record marks):
+**3-4. Layout.** Header of 44 bytes, without Fortran record marks:
 
-| Offset | Type | Name | Meaning |
+| Offset | Type | Name | Meaning | **Real**: `g2018p0.bin`, little-endian |
+|---|---|---|---|---|
+| 0 | f64 | SLAT | southernmost latitude, degrees | 15.0 |
+| 8 | f64 | WLON | westernmost longitude, degrees **east 0-360** | 291.0 (= 69° W) |
+| 16 | f64 | DLAT | latitude step | 0.01666666666667 (1′) |
+| 24 | f64 | DLON | longitude step | 0.01666666666665 |
+| 32 | i32 | NLAT | rows | 361 |
+| 36 | i32 | NLON | columns | 301 |
+| 40 | i32 | IKIND | always 1 = f32 data. Read it in both byte orders and take the one that gives 1 | 1 |
+
+Then NLAT × NLON f32 metres: node (row r, column c, from 0) at offset 44 + 4·(r·NLON + c), latitude SLAT + r·DLAT, longitude WLON + c·DLON. **Real:** the first three values are −29.2936, −29.3314, −29.3710 m: the geoid at 15° N and 69°, 68° 59′, 68° 58′ W.
+Compute positions from the rounded step (1/60), not from the 13 digits stored: over 300 columns the error is harmless (10⁻⁹ degree), but comparing limits with `=` fails.
+
+Text form `.asc`: the seven header numbers on the first line, then the values in the same order, **eight to a line**; split on blanks and ignore the lines.
+
+**5. Ambiguous.** The file names neither its model nor its datum: keep the file name (`g2018u0`: year, area). GEOID18 takes NAD 83(2011) heights to NAVD 88 (PRVD02, VIVD09 in the islands); with WGS 84 or ITRF heights the result is wrong by over a metre.
+GEOID18 little-endian and ASCII files fetched before 2019-11-26 held wrong cells (about 1 in 500; [download page](https://geodesy.noaa.gov/GEOID/GEOID18/downloads.shtml)): fetch again. No accuracy in this grid. This layout is **not** the `.b` layout: decide by the size (44 + 4·n against 52 + rows·(4·columns + 8)).
+**7. Readers.** NGS `INTG` ([source](https://github.com/noaa-ngs/intg)); PROJ and GDAL only after conversion to GTG.
+**8. Tested.** `g2018p0.bin` in three forms from the [download page](https://geodesy.noaa.gov/GEOID/GEOID18/downloads.shtml): `Format_pc` (434 688 bytes, `2c5237a442837890`), `Format_unix` (434 688, `e9c5b82348bedd1e`), `Format_ascii` ZIP (346 264, `e6739be3da0615d0`). The size equals 44 + 4·361·301. All 108 661 text values equal the little-endian file. **The two binary forms are not identical:** the little-endian one is rounded to 0.1 mm, the big-endian one is not. The unpacked text has 1 114 149 bytes, the readme says 1 100 430: do not check the text form by its size.
+**9. Sources.** Linked above, read 2026-12-24.
+
+## NGS `.b` grids (NADCON 5, GEOCON, VERTCON 3, GEOID2022 beta)
+
+**Verdict:** specified here, tested against NCAT
+
+**1. Name.** General grid format of NGS, from the 1990s. Read by NCAT, VDatum's makers, GDAL.
+**2. Status.** Public: [The ".b" format](https://www.ngs.noaa.gov/NCAT/dot-b_format.pdf); also [NOAA TR NOS NGS 63](https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0063.pdf), section 10.2 (14 MB, not opened again by this check).
+
+**3-4. Layout.** Fortran unformatted sequential: each record stands between two 4-byte marks that hold its length.
+
+| Offset | Type | Meaning | **Real**: NAD 27 → NAD 83(1986), CONUS, big-endian |
 |---|---|---|---|
-| 0 | f64 | SLAT | southernmost latitude, degrees |
-| 8 | f64 | WLON | westernmost longitude, degrees **east 0-360** |
-| 16 | f64 | DLAT | latitude step |
-| 24 | f64 | DLON | longitude step |
-| 32 | i32 | NLAT | rows |
-| 36 | i32 | NLON | columns |
-| 40 | i32 | IKIND | 1 = f32 data; also reveals the byte order: read it both ways and take the one that gives 1 |
+| 0 | i32 | mark | 44 |
+| 4 | f64 | latitude of the SW node, degrees | 24.0 |
+| 12 | f64 | longitude of the SW node, degrees east 0-360 | 235.0 (= 125° W) |
+| 20, 28 | f64 | latitude step, longitude step | 0.25, 0.25 |
+| 36, 40 | i32 | rows, columns | 105, 237 |
+| 44 | i32 | `ikind`: 1 = f32; 0 = i32; 2 = i16; −1 = i16 in a special code for heights | 1 |
+| 48 | i32 | mark | 44 |
+| 52 + r·(s·columns + 8) | | record of row r, from the south: mark, values from west to east, mark (s = bytes per value) | first mark 948 = 4·237 |
 
-Then NLAT × NLON f32 metres: node (row r, column c) at offset 44 + 4·(r·NLON + c), latitude SLAT + r·DLAT, longitude WLON + c·DLON.
-Check on published sizes: `g2018u0.bin` 2041 × 4201 → 34,297,008 bytes; sub-grid 1081 × 1141 → 4,933,728; Puerto Rico 361 × 301 → 434,688. All three agree with the readme.
-ASCII form: the same seven header values on the first line, then the values in the same order.
+File size = 52 + rows·(s·columns + 8). Byte order: try both and keep the one with a plausible header. Do not rely on the marks: a GDAL test file has zeros there.
+For `ikind` −1 the report gives height = I/10 + 3000 (GDAL refuses such files; none was found to test).
 
-**5.** The file does not name its model or datum: keep the file name (`g2018u0`: year, area). GEOID18 turns NAD 83(2011) heights into NAVD 88 (PRVD02 and VIVD09 in the islands); using it with WGS 84 or ITRF heights is wrong by over a metre.
-GEOID18 little-endian and ASCII files fetched before 2019-11-26 held wrong cells (about 1 in 500): fetch again. Accuracy is not in this grid. **6.** see above.
-**7.** NGS `intg` program; PROJ-data ships the model converted to GTG **[unverified]**. **8.** Links, not downloaded: [GEOID18 downloads](https://geodesy.noaa.gov/GEOID/GEOID18/downloads.shtml): `g2018p0.bin` (435 KB) and `g2018u1.bin` to `u8`. **9.** Read 2026-12-24.
+**Units and signs.** The file has no unit field; the names carry it.
 
-## NGS `.b` grids (NADCON 5, GEOCON, VERTCON 3)
+| Product | File name | Unit | Sign |
+|---|---|---|---|
+| NADCON 5 | `nadcon5.<old>.<new>.<region>.<lat, lon or eht>.<trn or err>.<date>.b` | arc-seconds for lat and lon | **positive north and positive east**: new = old + value/3600. This is the opposite of the old `.los` files |
+| VERTCON 3 | `vertcon_3.0_<date>.<old>.<new>.<region>.oht.<trn or err>.b` | **metres** | H(new) = H(old) + value |
 
-**Verdict:** specified here
+`trn` is the shift, `err` its estimated error. The unit of the `eht` files was not tested.
 
-**1-2.** Specified in [NOAA Technical Report NOS NGS 63](https://geodesy.noaa.gov/library/pdfs/NOAA_TR_NOS_NGS_0063.pdf), section 10.2. **3-4.** Fortran unformatted sequential: every record has its length as i32 before and after.
+**5. Ambiguous.** Datums only in the file name. **No-data trap:** VERTCON 3 fills nodes outside its area with **−999**; neither document says so. In the Virgin Islands file 7770 of 8107 nodes are −999. Refuse a point whose window touches one.
+**7. Readers.** GDAL [NOAA_B](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/raw/noaabdataset.cpp) (MIT, active); PROJ through GTG.
+**8. Tested.** From the [NADCON 5 archive](https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/) and the [VERTCON 3 archive](https://geodesy.noaa.gov/pub/vertcon3/20190601release/Builds/):
 
-| Record | Content |
-|---|---|
-| 1 (44 bytes + 2 × 4) | f64 south latitude, f64 west longitude (0-360 east), f64 latitude step, f64 longitude step, i32 rows, i32 columns, i32 `ikind` |
-| 2 ... rows + 1 | one row, west to east; rows from south to north |
+| File | Bytes | SHA-256 | What the test showed |
+|---|---|---|---|
+| `nadcon5.nad27.nad83_1986.conus.lat.trn.20160901.b` | 100 432 | `62246c39146ea4a4` | size agrees; 40.1° N, 105.2° W, biquadratic: −0.054512″ |
+| `nadcon5.nad27.nad83_1986.conus.lon.trn.20160901.b` | 100 432 | `d629ca34ee55062b` | the same point: −1.948632″, **so the new longitude is further west**. Result 40.0999848579, −105.2005412866; [NCAT](https://geodesy.noaa.gov/NCAT/) gives 40.0999848578, −105.2005412866 |
+| `nadcon5.sp1897.sp1952.stpaul.lat.trn.20160901.b` | 8 608 | `23e9c7c97c1d175a` | 31 × 67 nodes, size agrees |
+| `vertcon_3.0_20190601.lt.vivd09.vi.oht.trn.b` | 33 448 | `197e8d5fca140db4` | little-endian; 121 × 67; valid values 0.079 to 0.241 |
+| `vertcon_3.0_20190601.ngvd29.navd88.conus.oht.trn.b` | 2.4 MB, only bytes 0-51 and one node read | | 521 × 1181, step 0.05°; node 40.1° N, 105.2° W = 0.94588; NCAT turns 1500.000 m NGVD 29 into 1500.946 m NAVD 88 |
 
-`ikind`: −1 = i16 with height = I/10 + 3000; 0 = i32; 1 = f32; 2 = i16. Byte order: the first four bytes are 44 in the right order. NADCON 5 files are big-endian, VERTCON 3 little-endian ([NCAT page](https://geodesy.noaa.gov/NCAT/)).
-Shift grids come in separate files for latitude, longitude, ellipsoid height and for the error; the file name carries both datums, region, component and date (`nadcon5.<old>.<new>.<region>...`). Units of the NADCON 5 horizontal files: arc-seconds, per the report.
-**5.** Datums only in the file name. **7.** GDAL driver NOAA_B ([source](https://github.com/OSGeo/gdal) (not opened), MIT). **8.** [NADCON 5 archive](https://geodesy.noaa.gov/pub/nadcon5/20160901release/); VERTCON 3 from the NCAT page. **9.** Read 2026-12-24.
+**9. Sources.** Linked above, read 2026-12-24.
 
 ## NADCON `.las` / `.los` (and `.geo`)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
-**1-2.** Shift grids of NADCON 1 to 4.2, NAD 27 to NAD 83(1986) and to the state HARNs. Layout: report 63, section 10.1, and GDAL's `loslasdataset.cpp` (MIT). A pair: `.las` latitude shift, `.los` longitude shift.
-**3-4.** Direct-access file, little-endian, record length L = 4 × (NC + 1).
+**1. Name.** Shift grids of NADCON 1 to 4.2 (NGS), NAD 27 to NAD 83(1986) and on to the state HARNs. A pair: `.las` latitude, `.los` longitude; `.geo` is a geoid in the same layout. Not to be confused with lidar `.las`: that begins with `LASF`. Replaced by NADCON 5, but still in old software.
+**2. Status.** Layout from report 63, section 10.1 (see above) and GDAL's [loslasdataset.cpp](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/raw/loslasdataset.cpp).
 
-| Offset | Type | Meaning |
-|---|---|---|
-| 0 | 56 characters | `NADCON EXTRACTED REGION` (`GEOID EXTRACTED REGION` in `.geo`) |
-| 56 | 8 characters | `NADGRD` (`GEOGRD`) |
-| 64, 68, 72 | i32 | NC columns, NR rows, NZ = 1 |
-| 76, 80 | f32 | west longitude (−180..180), longitude step |
-| 84, 88 | f32 | south latitude, latitude step |
-| 92 | f32 | angle, 0 |
-| to L | blanks | |
-| L·(r+1) | 4 unused bytes, then NC × f32 | row r from the south, west to east |
+**3-4. Layout.** Direct-access file, little-endian, record length L = 4·(columns + 1).
 
-Units arc-seconds (`.geo`: metres). **Longitude shift is positive west:** λ(new, east +) = λ(old) − shift/3600. The header needs 96 bytes, so NC ≥ 23. The American Samoa grids of NADCON 4.2 and earlier were stored inverted.
-**5.** No datum names inside. **7.** GDAL LOSLAS (MIT), PROJ through converted GTG files. **8.** In the NADCON archive above and in PROJ-data (`us_noaa_conus.tif` as GTG **[unverified name]**). **9.** Read 2026-12-24.
+| Offset | Type | Meaning | **Real**: `wyhpgn.los` (Wyoming HARN) |
+|---|---|---|---|
+| 0 | 56 characters | `NADCON EXTRACTED REGION` (`GEOID EXTRACTED REGION` in `.geo`) | the first |
+| 56 | 8 characters | `NADGRD` (`GEOGRD`) | `NADGRD` |
+| 64, 68, 72 | i32 | columns, rows, 1 | 33, 21, 1 |
+| 76, 80 | f32 | west longitude (−180..180), longitude step | −111.5, 0.25 |
+| 84, 88 | f32 | south latitude, latitude step | 40.5, 0.25 |
+| 92 | f32 | angle | 0 |
+| 96 to L | | filler, zero | 40 zero bytes |
+| L·(r+1) | 4 bytes, then f32 × columns | row r from the south: unused word, values west to east | 0; 0.007869, 0.009296, 0.010902 |
+
+Arc-seconds (`.geo`: metres). **Longitude shift positive west:** λ(new, east +) = λ(old) − shift/3600. Note the order: longitude comes before latitude, columns before rows.
+**5. Ambiguous.** No datum names inside. The report says the American Samoa grids of NADCON 4.2 and earlier were stored inverted.
+**7. Readers.** GDAL LOSLAS (MIT); PROJ after conversion to GTG.
+**8. Tested.** [`wyhpgn.los`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/loslas) (2 992 bytes, `a05d41903e7ee0bf`): size = L·(rows + 1) = 136·22. The matching `.las` is not in the repository. The sign was not tested by a point.
+**9. Sources.** Linked above, read 2026-12-24.
 
 ## GTX
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
-**1-2.** Vertical (and some horizontal) shift grid of NOAA VDatum; read by PROJ, GDAL and many products. [Specification](https://vdatum.noaa.gov/docs/gtx_info.html). **3-4.** Always **big-endian**:
+**1. Name.** Shift grid of NOAA VDatum (version 3 and later binary, version 2 text). Read by PROJ, GDAL and many survey products.
+**2. Status.** Public: [NOAA page](https://vdatum.noaa.gov/docs/gtx_info.html).
 
-| Offset | Type | Meaning |
+**3-4. Layout.** Always **big-endian**, no record marks:
+
+| Offset | Type | Meaning | **Real**: `hydroc1.gtx` |
+|---|---|---|---|
+| 0 | f64 | latitude of the SW node, degrees | 42.25 |
+| 8 | f64 | longitude of the SW node, degrees east; −180..180 or 0-360 | 276.75 (= 83.25° W) |
+| 16, 24 | f64 | latitude step, longitude step | 0.05, 0.05 |
+| 32, 36 | i32 | rows, columns | 11, 21 |
+| 40 | f32 × rows × columns | south to north, west to east | 0.8888, then −88.8888 ... |
+
+No value: −88.8888, as f32 −88.88880157: compare with a tolerance. Files before October 2009 can hold f64: if the size is 40 + 8·rows·columns, read f64.
+Text form: the six header numbers on one line, then one value per line.
+
+Units and signs by content (NOAA's table):
+
+| Name | Content | Unit |
 |---|---|---|
-| 0 | f64 | latitude of the south-west node |
-| 8 | f64 | longitude of the south-west node, east; may run 0-360 |
-| 16 | f64 | latitude step |
-| 24 | f64 | longitude step |
-| 32 | i32 | rows |
-| 36 | i32 | columns |
-| 40 | f32 × rows × columns | south to north, west to east |
+| `ncla`, `hpgnla` | latitude shift, positive north | arc-seconds |
+| `nclo`, `hpgnlo` | longitude shift, **positive west** | arc-seconds |
+| `vcn` | NAVD 88 relative to NGVD 29 | **millimetres** |
+| `g18` and similar | geoid height: NAVD 88 relative to the ellipsoid | m |
+| `tss` | NAVD 88 relative to local mean sea level | m |
+| `mhhw`, `mhw`, `mtl`, `dtl`, `mlw`, `mllw` | the tidal surface relative to local mean sea level; MHHW and MHW positive, MLW and MLLW negative | m |
 
-No value: −88.8888 (compare with tolerance; PROJ also rejects |v| > 1000). Files before October 2009 can hold f64: if size = 40 + 8·rows·columns, read f64. The text form has the six header numbers on one line, then one value per line.
-Real header of the text form from the NOAA page: `42.25000000000000 276.75000000000000 .05000000000000 .02500000000000 11 12` → node 42.25° N, 83.25° W, 11 rows, 12 columns, 132 values; as binary 40 + 528 = 568 bytes.
-**5.** Neither unit nor datums are inside: metres in tidal and geoid grids, **millimetres** in the VERTCON grids, arc-seconds in NADCON ones; a longitude grid shifts positive west. The name tells it (`mllw.gtx`, `tss.gtx`, `ncla`, `nclo`). The direction in which a value is added is not in the file **[unverified per grid]**; test with a known point.
-**7.** PROJ and GDAL (MIT). **8.** Inside each [VDatum](https://vdatum.noaa.gov/) region package (the grids are bundled there, not single files). A public single file: `egm96_15.gtx` of PROJ **[unverified location]**. **9.** Read 2026-12-24.
+"A relative to B" is the height of surface A above B. So a height above MLLW = height above LMSL − value of `mllw`.
+**5. Ambiguous.** Neither unit nor datums are inside; the name tells it. PROJ guesses: it treats values over 1000 in size as missing.
+**7. Readers.** PROJ [grids.cpp](https://raw.githubusercontent.com/OSGeo/PROJ/master/src/grids.cpp), GDAL (both MIT, active).
+**8. Tested.** Each size equals 40 + 4·rows·columns: [`hydroc1.gtx`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/gtx) (964 bytes, `c296d58383a1dbfa`); from the [PROJ tests](https://github.com/OSGeo/PROJ/tree/master/data/tests) `egm96_15_downsampled.gtx` (259 240, `d04f9af2e817e1b4`; 180 × 360, −106.34 to 82.59 m: the known range of the world geoid), `test_nodata.gtx` (104, `0e4aafe35c425fa0`), `nkgrf03vel_realigned_z_extract.gtx` (140, `ab830eab6d81ed7a`; velocities, not heights). VDatum's own grids come only inside large packages and were not tested.
+**9. Sources.** Linked above, read 2026-12-24.
 
 ## NTv2 `.gsb` (binary) and `.gsa` (text)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested; now based on the maker's guide
 
-**1. Name.** National Transformation version 2, Natural Resources Canada; the usual horizontal shift grid in Canada, Australia, France, Germany, Spain and others. Read by nearly all survey and GIS software. Same layout with other content: `.gvb` velocity grids.
+**1. Name.** National Transformation version 2, Canada, 1995; the usual horizontal shift grid in Canada, Australia, France, Germany, Spain and others. Read by nearly all survey and GIS software.
+**2. Status.** Public: *NTv2 Developer's Guide*, 17 October 1995, printed as Appendix B of Ontario's standard GO-ITS 45.2. The Ontario address is dead; read in an [archive copy](https://web.archive.org/web/20140127204822/http://www.mgs.gov.on.ca/stdprodconsume/groups/content/@mgs/@iandit/documents/resourcelist/stel02_047447.pdf) (566 374 bytes; not from the issuer's own server). It speaks of "licensed" developers of the Canadian software; the format is read freely by open projects.
 
-**2. Status.** No specification document of the maker was found online. The layout below is confirmed by three independent open readers: [PROJ grids.cpp](https://raw.githubusercontent.com/OSGeo/PROJ/master/src/grids.cpp) (MIT), GDAL `ntv2dataset.cpp` (MIT, with a hex dump of a real file), and
-[Esri libntv2](https://raw.github.com/Esri/ntv2-file-routines/master/doc/html/libntv2_8h_source.html) (Apache 2.0 **[unverified]**).
+**3. Container.** A chain of **16-byte records**. A header record: 8 characters of keyword (blank-padded), 8 bytes of value (8 characters; f64; or i32 and 4 unused bytes). Byte order is not declared: the i32 at offset 8 must be 11; if not, swap. Both orders are in circulation. Angles are in the unit of `GS_TYPE`, in practice seconds of arc.
+**Longitudes are positive WEST**, in the header and in the shifts.
 
-**3. Container.** A chain of **16-byte records**: 8 characters of keyword (blank-padded) and 8 bytes of value (text of 8 characters; f64; or i32 followed by 4 unused bytes). Byte order is not declared: the i32 at offset 8 must be 11; if it is not, swap. Both orders are in circulation. All angles are in the unit of `GS_TYPE`, in practice seconds of arc.
-**Longitudes are positive WEST**, in the header and in the shifts: Paris has a negative header value.
+**4. Records.** Overview header, 11 records = 176 bytes (**meta**):
 
-**4. Records.**
-
-Overview header, 11 records = 176 bytes (**meta**):
-
-| Offset | Keyword | Type | Meaning |
-|---|---|---|---|
-| 0 | `NUM_OREC` | i32 | records in this header, 11 |
-| 16 | `NUM_SREC` | i32 | records in each sub-grid header, 11 |
-| 32 | `NUM_FILE` | i32 | number of sub-grids |
-| 48 | `GS_TYPE` | text | `SECONDS ` (`MINUTES`, `DEGREES` are possible names **[unverified]**; PROJ accepts only seconds) |
-| 64 | `VERSION` | text | free |
-| 80 | `SYSTEM_F` | text | source system |
-| 96 | `SYSTEM_T` | text | target system |
-| 112, 128 | `MAJOR_F`, `MINOR_F` | f64 | source ellipsoid axes, m |
-| 144, 160 | `MAJOR_T`, `MINOR_T` | f64 | target ellipsoid axes, m |
+| Offset | Keyword | Type | Meaning | **Real**: `ntf_r93.gsb` |
+|---|---|---|---|---|
+| 0 | `NUM_OREC` | i32 | records in this header | 11 |
+| 16 | `NUM_SREC` | i32 | records in each sub-grid header | 11 |
+| 32 | `NUM_FILE` | i32 | number of sub-grids | 1 |
+| 48 | `GS_TYPE` | text | unit of angles and shifts | `SECONDS` |
+| 64 | `VERSION` | text | version of the model, free | `IGN07_01` |
+| 80, 96 | `SYSTEM_F`, `SYSTEM_T` | text | source, target system; can be blank | `NTF`, `RGF93` |
+| 112, 128 | `MAJOR_F`, `MINOR_F` | f64 | source ellipsoid semi-axes, m | 6378249.2, 6356515.0 |
+| 144, 160 | `MAJOR_T`, `MINOR_T` | f64 | target ellipsoid semi-axes, m | 6378137.0, 6356752.314140 |
 
 Sub-grid header, 11 records = 176 bytes:
 
-| Offset in it | Keyword | Type | Meaning |
-|---|---|---|---|
-| 0 | `SUB_NAME` | text | name |
-| 16 | `PARENT` | text | `NONE`, or the `SUB_NAME` of the enclosing grid |
-| 32, 48 | `CREATED`, `UPDATED` | text | dates, free form |
-| 64, 80 | `S_LAT`, `N_LAT` | f64 | south, north limits |
-| 96, 112 | `E_LONG`, `W_LONG` | f64 | east, west limits, **west positive, so W_LONG > E_LONG** |
-| 128, 144 | `LAT_INC`, `LONG_INC` | f64 | steps, positive |
-| 160 | `GS_COUNT` | i32 | number of nodes |
+| Offset in it | Keyword | Type | Meaning | **Real** |
+|---|---|---|---|---|
+| 0 | `SUB_NAME` | text | name | `FRANCE` |
+| 16 | `PARENT` | text | `NONE`, or the `SUB_NAME` of the enclosing grid | `NONE` |
+| 32, 48 | `CREATED`, `UPDATED` | text | dates, no fixed form | `31/10/07`, blank |
+| 64, 80 | `S_LAT`, `N_LAT` | f64 | south, north limits | 147600″ = 41°, 187200″ = 52° N |
+| 96, 112 | `E_LONG`, `W_LONG` | f64 | east, west limits, **west positive, so W_LONG > E_LONG** | −36000″ = 10° **east**, 19800″ = 5.5° west |
+| 128, 144 | `LAT_INC`, `LONG_INC` | f64 | steps, positive | 360″, 360″ |
+| 160 | `GS_COUNT` | i32 | number of nodes | 17316 |
 
-Then `GS_COUNT` nodes of 16 bytes (**coordinate**): f32 latitude shift, f32 longitude shift (positive west), f32 latitude accuracy, f32 longitude accuracy. The next sub-grid follows. Last record: keyword `END` (its value is not defined; tolerate a file without it).
+Then `GS_COUNT` nodes of 16 bytes (**coordinate**): f32 latitude shift, longitude shift (positive west), latitude accuracy, longitude accuracy. **Real**, first node (41° N, 10° E): 0.378842″, 1.280714″, 0.0648, 0.0856.
+After the last sub-grid: keyword `END` and 8 bytes (zero in all files seen).
 
-Geometry: columns m = round((W_LONG − E_LONG)/LONG_INC) + 1; rows n = round((N_LAT − S_LAT)/LAT_INC) + 1; m·n must equal `GS_COUNT`.
-**Node order:** starts in the **south-east** corner, goes **west** along the row, rows from south to north. Node k: row = k div m, col = k mod m, φ = S_LAT + row·LAT_INC, λ(west +) = E_LONG + col·LONG_INC.
+Columns m = round((W_LONG − E_LONG)/LONG_INC) + 1 = 156; rows n = round((N_LAT − S_LAT)/LAT_INC) + 1 = 111; m·n must equal `GS_COUNT`.
+**Node order:** from the **south-east** corner **west** along the row, rows from south to north. Node k: row = k div m, col = k mod m, φ = S_LAT + row·LAT_INC, λ(west +) = E_LONG + col·LONG_INC.
 
-Use: φ' = φ + dφ/3600; λ'(east +) = λ − dλ/3600. In reverse, iterate (start with the shift at the target point, repeat until < 1e-9°). For nested grids take the finest sub-grid that contains the point; on its north and west edges the parent applies **[unverified]**; order in the file is not guaranteed, so link by `PARENT`.
+**Use** (guide, sections 3 to 5): bilinear, for shifts and accuracies alike. φ′ = φ + dφ/3600; λ′(east +) = λ − dλ/3600. In reverse, iterate.
+Choice of sub-grid: start with the grids whose parent is `NONE`; go down to a child as long as one contains the point. A point on the **south or east** limit is inside, one on the **north or west** limit is outside, so the neighbour or the parent applies; only if no other grid has it, the grid itself is used, with the edge nodes. Sub-grids may stand in any order: link by `PARENT`.
 
-Real example: header values of `ntf_r93.gsb` (NTF to RGF93, France), from the dump in the GDAL source, little-endian. `S_LAT` bytes `00 00 00 00 80 04 02 41` = 147600.0" = 41° N; `N_LAT` 187200" = 52° N; `E_LONG` −36000" = 10° **east**; `W_LONG` 19800" = 5.5° west; steps 360"; `GS_COUNT` 0x43A4 = 17316.
-Check: (187200 − 147600)/360 + 1 = 111 rows; (19800 + 36000)/360 + 1 = 156 columns; 111 × 156 = 17316. Correct (computed by script).
+`.gsa`, the text form, is Esri's own proposal, not Canada's ([README](https://github.com/Esri/ntv2-file-routines)): the same 11 + 11 lines `KEYWORD value`, then two or four numbers per line, `END`; tokens parted by blanks, `#` starts a comment, a value with blanks stands in quotes.
+**Real** (from that page): `S_LAT 150585.0` ... `GS_COUNT 1365`, `1.28485203 18.76392555 0.0 0.0`.
 
-`.gsa`: the same keywords and order as text lines, then four numbers per node (layout widths not verified: split on blanks). `.gvb`: nodes of 24 bytes, six f32: east, north, up velocity (mm/year) and their accuracies.
+**5. Ambiguous.** Datum names are 8 free characters: no code. Accuracy 0 or −1 everywhere means "not given" (0 in all of BETA2007). Esri states metres for the accuracies; the guide gives no unit. There is no no-data value.
+**7. Readers.** PROJ, GDAL (MIT, active); Esri ntv2-file-routines (C, Apache 2.0, quiet).
+**8. Tested**, every sub-grid read to its last node, `END` found in each. From the [PROJ tests](https://github.com/OSGeo/PROJ/tree/master/data/tests): `ntf_r93.gsb` (277 424 bytes, `08734dadf9158cee`); `BETA2007.gsb`, Germany (83 696, `6588e7b5fcca7dfa`; 52° N 10° E gives −4.93586″, +4.36902″ west: 51.99862893, 9.99878638); `ntv2_0_downsampled.gsb`, a thinned Canadian file with **7 sub-grids in two levels** (245 824, `adf5357f48a3cc83`; blank system names). From [GDAL](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/ntv2): `test_ntv2_be.gsb` (432, `576b2510cb488067`) and `test_ntv2_le.gsb` (432, `77e992d5c44c35b1`), the same content in both byte orders.
+**9. Sources.** Linked above, read 2026-12-24.
 
-**5. Ambiguous.** Datum names are free text of 8 characters: no code. Accuracy values may be 0 or −1 for "none" **[unverified]**. The unit of accuracy is metres in some products and seconds in others **[unverified]**.
-**6. Mapping.** Metadata (transformation). **7. Open readers.** PROJ, GDAL (MIT, both active); Esri ntv2-file-routines (C, quiet).
-**8. Samples.** France: `ntf_r93.gsb` and Australia: `GDA94_GDA2020_conformal.gsb` exist in GTG form in [PROJ-data](https://github.com/OSGeo/PROJ-data) (each directory has its licence text; (not opened)). Canadian `NTv2_0.gsb` needs an account at NRCan **[unverified]**.
-**9.** Read 2026-12-24.
-
-Relatives: **NTv1** `.dat` (Canada, 192-byte header, big-endian doubles, degrees) and **CTable2** (PROJ, 160-byte header, little-endian, radians) are read by the PROJ code above; both are historic.
+**Relatives.** *NTv1* (Appendix A of the guide; `.dat`): big-endian in the file seen; 12 header records of 16 bytes: `HEADER` (i32 12), `S LAT`, `N LAT`, `E LONG`, `W LONG`, `N GRID`, `W GRID` (f64, **degrees**, west positive), `TYPE`, `FROM`, `TO` (text), then two records of two f64 without keyword: source ellipsoid semi-major and semi-minor axis, then the target's (real: 6378206.4, 6356583.8; 6378137.0, 6356752.314). Nodes: two f64, latitude and longitude shift, seconds; same node order. Tested on the first 64 KB of `ntv1_can.dat` (PROJ).
+*CTable2* (PROJ; little-endian): 160-byte header: `CTABLE V2.0` in 16 characters, name in 80, at 96 f64 west longitude, south latitude, longitude step, latitude step in **radians**, at 128 i32 columns, rows; nodes of two f32, **longitude shift first**, radians, positive west. Tested on `conus` (264 424 bytes, `504d184f9a9f6e6c`): 273 × 121 nodes from 131° W, 20° N, step 0.25°.
 
 ## BYN (Natural Resources Canada)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested on a reduced file
 
-**1-2.** Geoid models CGG2013, CGG2010, HT2 and velocity grids; `.err` holds the errors. Layout: comment in GDAL [`byndataset.h`](https://github.com/OSGeo/gdal) (repository link (not opened); the raw file was read), MIT. **3-4.** Header of 80 bytes, little-endian as GDAL reads it:
+**1. Name.** Geoid models CGG2013, CGG2010, height transformations HT2 and velocity grids of the Canadian Geodetic Survey; `.err` holds the errors in the same layout. Read by GPS-H, GDAL and many survey products.
+**2. Status.** Public description, version of 26 June 2023 ([PDF](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/NRCan_Geoid_GridFormat_EN_2023.pdf); its server did not answer this check, unit M1 read it on the same day: [math 01](../math/01-geodesy.md), E.5). An older version stands in GDAL's [byndataset.h](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/raw/byndataset.h) and agrees except where noted.
 
-| Offset | Type | Field |
-|---|---|---|
-| 0, 4, 8, 12 | i32 | south, north, west, east limits, arc-seconds (east +) |
-| 16, 18 | i16 | north-south step, east-west step, arc-seconds |
-| 20 | i16 | 0 local, 1 global |
-| 22 | i16 | type: 0 undefined, 1 geoid, 2 and 3 deflections N-S and E-W, 4 gravity, 5 elevation |
-| 24 | f64 | factor |
-| 32 | i16 | bytes per value, 2 or 4 |
-| 34 | i16 | vertical datum: 0 unspecified, 1 CGVD28, 2 CGVD2013, 3 NAVD 88 |
-| 36 | 4 bytes | zero |
-| 40 | i16 | 0 data, 1 error, 2 velocity, 3 velocity error |
-| 42 | i16 | sub-type; for type 1: 0 geoid height, 1 height anomaly, 2 hybrid height transformation |
-| 44 | i16 | 0 ITRF/WGS 84, 1 NAD83(CSRS) |
-| 46 | i16 | ellipsoid: 0 GRS80, 1 WGS84, 2 ALT1, 3 GRS67, 4 ELLIP1, 5 ALT2, 6 ELLIP2, 7 Clarke 1866 |
-| 48 | i16 | byte order of the data: 0 big, 1 little |
-| 50 | i16 | 1 = limits and steps are stored multiplied by 1000 |
-| 52, 60 | f64 | W0, GM |
-| 68 | i16 | 0 tide free, 1 mean tide, 2 zero tide |
-| 70 | i16 | realization |
-| 72 | f32 | epoch |
-| 76 | i16 | 0 point values, 1 mean values |
-| 78 | 2 bytes | zero |
+**3-4. Layout.** Header of 80 bytes, little-endian:
 
-Data: rows from north to south, west to east, value = integer / factor. Rows = (N − S)/dφ + 1, columns = (E − W)/dλ + 1. No value: 32767 (i16) or 9999 × factor (i32).
-**5.** Rounding by the factor; the best self-description of all binary geoid formats. **7.** GDAL BYN (MIT). **8.** None opened: NRCan's download page asks for a login **[unverified]**; PROJ-data has CGG2013 as GTG. **9.** Read 2026-12-24.
+| Offset | Type | Field | **Real**: `cgg2013ai08_reduced.byn` |
+|---|---|---|---|
+| 0, 4, 8, 12 | i32 | south, north, west, east limits, arc-seconds (east +) | 42000, 318000, −606000, −42000 |
+| 16, 18 | i16 | north-south step, east-west step, arc-seconds | 12000, 12000 |
+| 20 | i16 | 0 regional, 1 global | 0 |
+| 22 | i16 | type: 0 undefined, 1 geoid or height conversion, 2 and 3 deflections N-S and E-W, 4 gravity, 5 elevation | 0 |
+| 24 | f64 | factor | 1000.0 |
+| 32 | i16 | bytes per value, 2 or 4 | 4 |
+| 34 | i16 | vertical datum: 0 unspecified, 1 CGVD28, 2 CGVD2013, 3 NAVD 88; new in 2023: 4 NAPGD2022 | 2 |
+| 36, 38 | i16 | 2023: frame in which the geoid does not move, and its realization; before: spare, 0 | 1, 0 |
+| 40 | i16 | 0 data, 1 error, 2 velocity, 3 velocity error | 0 |
+| 42 | i16 | sub-type; for type 1: 0 geoid height, 1 height anomaly, 2 hybrid; 2023 also 3 and 4, datum conversion | 0 |
+| 44 | i16 | 0 ITRF/WGS 84, 1 NAD83(CSRS); 2023 also 2 NATRF2022 | 0 |
+| 46 | i16 | ellipsoid: 0 GRS80, 1 WGS84, 2 ALT1, 3 GRS67, 4 ELLIP1, 5 ALT2, 6 ELLIP2, 7 Clarke 1866 | 0 |
+| 48 | i16 | byte order of the data: 0 big, 1 little | 0 |
+| 50 | i16 | 1 = limits and steps are stored **divided by 1000**: multiply them by 1000 | 0 |
+| 52, 60 | f64 | W0 (m²/s²), GM (m³/s²) | 0, 0 |
+| 68 | i16 | 0 tide free, 1 mean tide, 2 zero tide | 0 |
+| 70 | i16 | realization of the frame, e.g. 2005 | 0 |
+| 72 | f32 | epoch, decimal year | 0 |
+| 76, 78 | i16 | 0 point values, 1 mean values; spare, zero | 0, 0 |
+
+Data: rows from **north** to south, west to east; value = integer / factor. Rows = (N − S)/step + 1 = 24, columns = (E − W)/step + 1 = 48; size 80 + 24·48·4 = 4688. No value: 32767 (i16) or 9999 × factor (i32).
+**Real:** the first four data bytes are `00 00 2C BA`; the flag at 48 says big-endian: 11450, that is 11.450 m at 88° 20′ N, 168° 20′ W.
+On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; math 01 words it "multiplied by 1000", which describes the applying, not the storing.
+**5. Ambiguous.** Rounding by the factor; otherwise the best self-description of the binary geoid formats. The reduced sample shows that header codes may be left at 0.
+**7. Readers.** GDAL BYN (MIT, active).
+**8. Tested.** [`cgg2013ai08_reduced.byn`](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/byn) (4 688 bytes, `af28c9c433dd1fb6`), a CGG2013 grid thinned by GDAL's developers. A complete file from NRCan was not to be had: the server did not answer.
+**9. Sources.** Linked above, read 2026-12-24.
 
 ## ISG format (International Service for the Geoid)
 
-**Verdict:** specified here (2.0 and 1.01)
+**Verdict:** specified here (2.0 and 1.x), tested on headers of real models
 
-**1-2.** Text format of the [ISG](https://www.isgeoid.polimi.it/Geoid/format_specs.html) archive in Milan, versions 1.0 (2016), 1.01 (2018), [2.0 (2020)](https://www.isgeoid.polimi.it/Geoid/ISG_format_v20_20200625.pdf). Each file starts with its own licence text. **3-4.** Free comment, line `begin_of_head`, header, line `end_of_head`, data split on blanks.
-Header lines are `keyword : text` or `keyword = number`; `---` means not applicable.
+**1. Name.** Text format of the [ISG](https://www.isgeoid.polimi.it/Geoid/format_specs.html) archive in Milan, versions 1.0 (2016), 1.01 (2018), 2.0 (2020).
+**2. Status.** Public: [version 2.0](https://www.isgeoid.polimi.it/Geoid/ISG_format_v20_20200625.pdf), 25 June 2020. Each data file begins with its own licence text.
+
+**3-4. Layout.** Optional free comment; a line that begins with `begin_of_head`; header; a line that begins with `end_of_head`; data split on blanks. Header lines are `keyword : text` or `keyword = number`; `---` means not applicable or unknown. Order of keywords is recommended, not fixed.
 
 | Keywords of 2.0 in order | Values |
 |---|---|
 | `model name`, `model year`, `model type` | text; type `gravimetric`, `geometric`, `hybrid` |
 | `data type`, `data units`, `data format`, `data ordering` | `geoid`/`quasi-geoid`; `meters`/`feet`; `grid`/`sparse`; `N-to-S, W-to-E`, or `lat, lon, N`, `east, north, N` (`zeta` for height anomaly) |
 | `ref ellipsoid`, `ref frame`, `height datum`, `tide system` | `GRS80`; `ITRF2014`; name; `tide-free`, `mean-tide`, `zero-tide` |
-| `coord type`, `coord units`, `map projection`, `EPSG code` | `geodetic`/`projected`; `dms`/`deg`/`meters`/`feet`; text; code |
-| `lat min`, `lat max`, `lon min`, `lon max`, `delta lat`, `delta lon` | `39°50'00"` or decimal; for projected data `north min`, `north max`, `east min`, `east max`, `delta north`, `delta east` |
+| `coord type`, `coord units`, `map projection`, `EPSG code` | `geodetic`/`projected`; `dms`/`deg`/`meters`/`feet`; text; code of the frame |
+| `lat min`, `lat max`, `lon min`, `lon max`, `delta lat`, `delta lon` | `39°50'00"` or decimal; for projected data `north min`, `north max`, `east min`, `east max`, `delta north`, `delta east`; for sparse data the extent, deltas `---` |
 | `nrows`, `ncols`, `nodata` | integers (sparse: number of points, 3); e.g. `-9999.0000` |
 | `creation date`, `ISG format` | `dd/mm/yyyy`; `2.0` |
 
-Excerpt (example 1 of the 2.0 document, shortened): `lat min = 39°50'00"`, `lat max = 41°10'00"`, `delta lat = 0°20'00"`, `nrows = 4`, `ncols = 6`, first data row `30.1234 31.2222 32.3456 33.4444 34.5678 36.6666`.
+Sparse data: one point per line, latitude, longitude, value (or east, north, value). Longitudes run −180..180, or 0..360 where the area crosses 180°.
+Versions 1.x have fewer keywords (`model name`, `model type`, `units`, `reference`, limits, deltas, `nrows`, `ncols`, `nodata`, `ISG format`), always rows from the north, decimal degrees.
 
-Version 1.01 has fewer keywords: `model name`, `model type`, `units`, `reference`, limits, deltas, `nrows`, `ncols`, `nodata`, `ISG format`. There the limits are the **edges of cells**: rows = (max − min)/delta, and the first value lies half a step inside.
-**5. Trap:** version 2.0 says the limits are nodes, rows = (max − min)/delta + 1; but its own example 1 gives 4 rows over 1° 20' at 20', which follows the old edge rule. **Decide by arithmetic for each file**: if nrows·delta = range → edges; if (nrows − 1)·delta = range → nodes. GDAL's reader makes such tolerance checks. The degree sign may arrive in Latin-1 or UTF-8.
-**7.** GDAL (inside the AAIGrid driver, MIT). **8.** Models on the ISG site; many need a request, licence per file; none opened. **9.** Read 2026-12-24.
+**5. Trap.** 2.0 says the limits are **nodes**: rows = (max − min)/delta + 1. Files of 1.x give the **edges of cells**: rows = (max − min)/delta, and the first value lies half a step inside. The 2.0 document's own example 1 (4 rows over 1° 20′ at 20′) still follows the edge rule, its example 2 the node rule. **Decide by arithmetic for each file.** Rounded deltas are common (`0.0167` for 1′): derive the step from range and count. The degree sign comes as Latin-1 or UTF-8.
+**7. Readers.** GDAL, inside the [AAIGrid driver](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/aaigrid/aaigriddataset.cpp) (MIT, active).
+**8. Tested**, [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/isg). **Real** header of Japan's GSIGEO2024 (`header_dms.isg`, 805 bytes, `dfaf66395caddb30`, header only): `lat min = 15°00'00"`, `lat max = 50°00'00"`, `delta lat = 0°01'00"`, `nrows = 2101`; 35·60 + 1 = 2101: node rule. **Real** header of Argentina's GEOIDEAR16 (`approx_georeferencing_warning.isg`, 480 bytes, `f9f7740bf3f65d71`, version 1.0): −57.0091 to −20.0083 with `delta lat = 0.0167`, `nrows = 2220`; 37.0008·60 = 2220: edge rule, and the printed delta is rounded. `test.isg` (872, `988b2eb233168d16`, the example of version 1.0): 1.0/0.25 = 4 rows: edge rule. No complete model was read: they are larger and have a licence each.
+**9. Sources.** Linked above, read 2026-12-24.
 
 ## GTG: PROJ geodetic TIFF grids (`.tif`)
 
-**Verdict:** specified here (what lies on top of GeoTIFF)
+**Verdict:** specified here (what lies on top of GeoTIFF), tested
 
-**1-2.** [Specification](https://proj.org/en/stable/specifications/geodetictiffgrids.html), version 0.3, by the PROJ project; MIT software, each grid with its own licence. The form in which all PROJ-data grids are shipped (also from cdn.proj.org by range requests). **3.** A cloud-optimised GeoTIFF: 2-D raster per sub-grid, one sample per component, f32 or scaled integers; byte order from the TIFF header;
-GeoKeys give the source (interpolation) CRS; pixel-is-point is advised. `GDAL_NODATA` holds the no-value; `GDAL_METADATA` holds XML.
+**1. Name.** The form in which all grids of PROJ-data are shipped, also by range requests from cdn.proj.org. **2. Status.** Public: [specification](https://proj.org/en/stable/specifications/geodetictiffgrids.html), version 0.3; each grid has its own licence.
+**3. Container.** GeoTIFF (tags and keys: [family 4](04-point-clouds-and-imagery.md) and [family 3](03-exchange-and-cad.md)): one image (IFD) per sub-grid, one sample per component, f32 or scaled integers; byte order from the TIFF header. GeoKeys give the source (interpolation) CRS; pixel-is-point is advised. Tag 42113 `GDAL_NODATA` holds the no-value, tag 42112 `GDAL_METADATA` holds XML.
 
-**4.** Metadata items (all **meta**; samples **coordinate**):
+**4. Metadata items** (**meta**; samples **coordinate**):
 
 | Item | Meaning |
 |---|---|
@@ -736,14 +804,17 @@ GeoKeys give the source (interpolation) CRS; pixel-is-point is advised. `GDAL_NO
 | `DESCRIPTION` per sample | `latitude_offset`, `longitude_offset`, `geoid_undulation`, `vertical_offset`, accuracies, ... |
 | `UNITTYPE` per sample | default arc-second for angles, metre for lengths |
 | `positive_value` on the longitude sample | `east` (default) or `west` |
-| `OFFSET`, `SCALE` | value = raw·scale + offset |
+| `OFFSET`, `SCALE` per sample | value = raw·scale + offset |
 | `target_crs_epsg_code` or `target_crs_wkt`; `source_crs_epsg_code` or `_wkt` | target CRS; source CRS if it is not the interpolation CRS |
 | `grid_name`, `parent_grid_name` | nesting; each sub-grid is a further IFD, coarse before fine |
 | `interpolation_method`, `area_of_use`, `constant_offset` | optional |
 
-Excerpt from the specification: `<Item name="TYPE">HORIZONTAL_OFFSET</Item>`, `<Item name="DESCRIPTION" sample="0" role="description">latitude_offset</Item>`, `<Item name="UNITTYPE" sample="0" role="unittype">arc-second</Item>`.
-A geoid sample is **added to H to get h**. **5.** Very little; accuracy only if the producer gave it. **7.** PROJ, GDAL (MIT, active). **8.** Named in the specification, in [PROJ-data](https://github.com/OSGeo/PROJ-data) (not opened): `fr_ign_ntf_r93.tif`, `au_icsm_GDA94_GDA2020_conformal.tif`, `ca_nrc_ntv2_0.tif`. **9.** Read 2026-12-24.
-**Advice:** GTG is the best single internal form for all grids of this chapter.
+**Real**, NAD 83(1986) to HARN around San Francisco, 5 × 5 nodes, two samples: tag 33550 = 0.05, 0.05; tag 33922 = pixel (0, 0) at −122.55, 37.90; key 1025 = 2 (point): the first node is exactly there, rows go south. Key 2048 = 4269. XML: `<Item name="target_crs_epsg_code">4152</Item>`, `<Item name="interpolation_method">biquadratic</Item>`, `<Item name="positive_value" sample="1">east</Item>`, `<Item name="DESCRIPTION" sample="0" role="description">latitude_offset</Item>`. No `UNITTYPE`: arc-seconds. First node +0.005258″, −0.005713″.
+
+A geoid sample is **added to H to get h**. **5. Ambiguous.** Very little; accuracy only if the producer gave it.
+**7. Readers.** PROJ, GDAL (MIT, active).
+**8. Tested**, from the [PROJ tests](https://github.com/OSGeo/PROJ/tree/master/data/tests): `us_noaa_nadcon5_nad83_1986_nad83_harn_conus_extract_sanfrancisco.tif` (1 285 bytes, `76be03b6f9b5b600`, above); `test_hgrid_positive_west.tif` (764, `25584e7a2e31e241`): `positive_value` = `west`; `test_vgrid_uint16_with_scale_offset.tif` (556, `d90a40dfcfeef957`): u16, scale 0.5, offset −5, raw 12 = 1.0.
+**9. Sources.** Linked above, read 2026-12-24. **Advice:** GTG is the best single internal form for all grids of this chapter.
 
 # Coordinate system definitions
 
