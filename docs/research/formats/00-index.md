@@ -36,7 +36,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 - International foot or US survey foot: many files do not say which. Ask.
 - `DDD.MMSS` looks like a decimal degree.
 - North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
-- West longitude is positive in NTv2, the old NADCON `.los` and HTDP files. In NADCON 5 `.b` files east is positive.
+- West longitude is positive in NTv2, HTDP and GCDB `.LX` files. In the old NADCON `.los` files only the **shift** is positive west; the longitudes in the header are negative in America. In NADCON 5 `.b` files both are positive east.
 - Distances may or may not already hold the prism constant and the ppm correction.
 - LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
 - OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
