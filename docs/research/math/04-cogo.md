@@ -26,7 +26,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.8 | Compound and reverse curves | done | 3 | – |
 | B.9 | Intersection with a curve | done | 1 | – |
 | B.10 | Sector, segment, fillet areas | done | 1 | – |
-| C.1 | Clothoid: Fresnel form and series | done | 1 | – |
+| C.1 | Clothoid: Fresnel form and series | done | 2 | 1 |
 | C.2 | Elements of a spiralled curve | done | 3 | 1 |
 | C.3 | AREA/AREMA ten-chord, Talbot, Searles | done; AREMA's current text is not public | 3 | 3 |
 | C.4 | Spiral offsets and projection | done | 1 | – |
@@ -55,8 +55,16 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.8 | Meander lines | done; points to D.2, D.11 | 1 | 1 |
 | E.9 | Lost corner: which formula | done (table) | 0 | – |
 | E.10 | Solar, tangent and secant methods | done; historic rule not confirmed | 1 | – |
+| F.1 | Grammar of calls | done; completeness not confirmed | 1 | – |
+| F.2 | Basis of bearings, rotation | done | 1 | – |
+| F.3 | Fit of record to found monuments | done | 1 | – |
+| F.4 | Checks: closure, curves, tangency, area | done | 1 | – |
+| F.5 | Finding a blunder | done | 1 | – |
+| F.6 | Writing a description; rounding | done | 1 | – |
+| F.7 | Aliquot parts | done | 1 | – |
+| F.8 | Strip descriptions | done | 1 | – |
 
-49 entries, 71 worked examples, 29 of them published.
+57 entries, 80 worked examples, 30 of them published.
 
 ## 0. How to read this document
 
@@ -691,7 +699,8 @@ Spiral between two circles $R_1>R_2$ of the same sense: $\ell$ runs from $\ell_1
 
 **Numerical care.** Compute $\tau$ from $\ell$, not from rounded degrees. Libraries differ in the Fresnel definition ($\frac{\pi t^2}2$ here, or $t^2$).
 
-**Example (derived).** $R=300$ m, $L_s=80$ m: $A=154.919334$, $\theta_s=0.133333333=7.639437°$, $X_s=79.857894785$, $Y_s=3.551043118$ m.
+**Example 1 (published coordinates, J-LandXML schema description, quoted in `docs/research/formats/03-exchange-and-cad.md`).** Spiral $\infty\to150$ m, $L_s=37.5$ m, to the left; start N $-134462.476634$, E $-31153.264299$; PI N $-134454.532630$, E $-31129.538410$; printed end N $-134449.108977$, E $-31118.255675$. Tangent azimuth from the PI 71.488202°; $X_s=37.441449$, $Y_s=1.560757$; computed end minus printed end: $0.0000002$ and $0.0000005$ m. $LT=25.020492$, $ST=12.518631$ agree with the PI to $2\cdot10^{-7}$ m.
+**Example 2 (derived).** $R=300$ m, $L_s=80$ m: $A=154.919334$, $\theta_s=0.133333333=7.639437°$, $X_s=79.857894785$, $Y_s=3.551043118$ m.
 **Second route.** Gauss-Legendre quadrature of the integrals with 40 nodes: 79.857894785, 3.551043118.
 
 **Sources.** [UNSW] chapter 8 gives the clothoid series to three terms ($1/40$, $1/3456$; $1/6$, $1/336$, $1/42240$ in powers of $\ell^2/RL_s$), which agree with the above after $\tau=\ell^2/2RL_s$. Higher terms: from the integral.
@@ -1438,3 +1447,228 @@ Azimuth of the secant at the start: N 89°57′49.2″ W (130.8″ north of due 
 **Second route.** Tangent values by integration, E.2. Secant = tangent curve minus its chord line through miles 1 and 5: at mile 3: $7.611-(0.846+21.143)/2=-3.383$.
 
 **Sources.** Derived from E.2. The 2009 Manual names the parallel but does not print these methods; the choice of miles 1 and 5 is from older editions, which were not read: "Not confirmed".
+
+---
+
+# F. Legal descriptions as geometry
+
+What a description means in law (priority of calls, intent, senior rights) is in `docs/research/01-land-surveying.md`. This group turns the words into courses and back.
+
+## F.1 Grammar of calls and their geometry
+
+**Purpose.** Reads a metes and bounds description into the courses of D.1.
+
+**Inputs and outputs.** Text. Out: a list of courses with units, references and the calls to monuments kept as text.
+
+**Symbols.** EBNF: `|` or, `[ ]` optional, `{ }` repeated. $\theta$ current tangent azimuth (state of the parser).
+
+**Formulas.**
+```
+description = commencement , { tie } , "point of beginning" , { course } , closing ;
+course      = line | curve | along ;
+line        = "thence" , [ relation ] , direction , [","] , distance , [ to ] ;
+direction   = bearing | "at right angles" | "parallel with" ref | "deflecting" side angle ;
+bearing     = ("N"|"S") , dms , ("E"|"W") | "north" | "south" | "east" | "west" ;
+curve       = "along" , [ kind ] , "curve" , "to the" side , { element } , [ to ] ;
+kind        = "tangent" | "non-tangent" | "compound" | "reverse" ;
+element     = "radius" d | "central angle" dms | "arc length" d | "chord" bearing d
+            | "radial" ("to"|"from") bearing | "concave" compass ;
+to          = "to" , ( monument | line_ref | "point of beginning" ) ;
+along       = "along" ref , [ distance ] , [ to ] ;
+```
+
+| Call | Geometry |
+|---|---|
+| bearing and distance | $\mathbf p\leftarrow\mathbf p+s\,\mathbf u(\theta)$, $\theta$ from A.1 |
+| right angles / deflecting | $\theta\leftarrow\theta\pm\frac\pi2$; $\theta\leftarrow\theta\pm\delta$, right positive |
+| tangent curve | $\theta_0=$ azimuth of the course before; end by B.1, B.3; then $\theta\leftarrow\theta_0+\kappa\Delta$ |
+| reverse / compound curve | tangent, with the opposite / the same $\kappa$ as before |
+| non-tangent curve | needs a chord bearing or a radial bearing: B.3 |
+| "concave northerly" | the $\kappa$ whose centre lies on the named side: $\kappa=\operatorname{sign}[\mathbf r(\theta_C)\cdot\mathbf u(\theta_{conc})]$ |
+| "to" a line | intersection A.3, A.4, B.9; the printed distance is then a check value ("more or less") |
+| "along" a line or curve | direction from the reference, not from the numbers |
+| "to the point of beginning" | closes; the misclosure D.1 is reported, not hidden |
+
+**Constants.** Units: `01-geodesy.md` G.1 (chain, rod $=16.5$ ft, vara by state).
+
+**Accuracy and limits.** Without a reference to ground, "north" may be true, magnetic, grid or assumed. A text with two readings must give two results, not one guess.
+
+**Numerical care.** Keep the printed digits and their unit with every number: F.4 and F.6 need them.
+
+**Example (derived).** "… thence N 90°00′ E 80.00 feet to the beginning of a **non-tangent** curve concave westerly, radius 120.00 feet, chord bearing S 25°00′ W; thence southerly along said curve through a central angle of 50°00′ …": $\theta_C=205°$; concave west $\theta_{conc}=270°$: $\mathbf r(205°)=(-0.9063,0.4226)$, $\mathbf u(270°)=(-1,0)$, product $+0.906$, so $\kappa=+1$: the curve of D.1.
+**Second route.** Centre by B.3: $(-40,100)$, west of the PC (80,100).
+
+**Sources.** The grammar is this document's own summary of common wording; [BLM] chapter IX and [SNO] show the usual parts. "Not confirmed": completeness.
+
+## F.2 Basis of bearings and rotation between descriptions
+
+**Purpose.** Brings descriptions with different north to one direction system.
+
+**Inputs and outputs.** One line common to both, with azimuths $\theta^A$ and $\theta^B$. Out: rotation $\omega$.
+
+**Symbols.** $\omega$ clockwise positive.
+
+**Formulas.** $\omega=\mathrm{wrap}_\pi(\theta^B-\theta^A)$; all courses of A: $\theta\leftarrow\theta+\omega$. For $n$ common lines of length $s_i$:
+$$\omega=\operatorname{atan2}\Big(\sum s_i^2\sin\delta_i,\ \sum s_i^2\cos\delta_i\Big),\quad\delta_i=\theta_i^B-\theta_i^A,\qquad\text{residuals }\mathrm{wrap}_\pi(\delta_i-\omega)$$
+Known norths: grid $=$ true $-$ convergence, magnetic from declination of the date (`01-geodesy.md` G.3).
+
+**Constants.** None.
+
+**Accuracy and limits.** A single short line gives a bad $\omega$: error $\approx\sigma_{lateral}/s$. The weights $s^2$ hold for a constant lateral error.
+
+**Numerical care.** Average by sine and cosine, never raw angles.
+
+**Example (derived).** Record N 88°15′ E, measured grid N 89°02′30″ E: $\omega=+0°47'30''$; record S 01°45′ E ($178°15'$) becomes $179°02'30''$ = S 0°57′30″ E.
+**Second route.** The angle between both lines is 90°00′ before and after.
+
+**Sources.** Elementary; weights derived.
+
+## F.3 Fitting a record figure to found monuments
+
+**Purpose.** Best position of a deed on the ground from three or more found corners.
+
+**Inputs and outputs.** Record $(x_i,y_i)$, measured $(E_i,N_i)$. Out: $a,b,t_E,t_N$, scale, rotation, residuals.
+
+**Symbols.** As `03-adjustment.md` I.8.
+
+**Formulas.** The Helmert transformation of `03-adjustment.md` I.8 with its closed form; rotation clockwise is $\omega=-\varepsilon$. Three variants: scale free; scale fixed at 1 (record and measured in the same unit and ground); scale fixed at a known factor. Two points: D.10.
+
+**Constants.** None.
+
+**Accuracy and limits.** A fit is evidence, not a rule for restoring corners. One disturbed monument draws the fit: look at the largest residual, leave the point out, fit again, and compare. With 3 points and free scale there are only 2 redundancies.
+
+**Numerical care.** Centroids first.
+
+**Example (derived), ft.** Record (0,0), (0,100), (80,100), (37.13,8.07); measured (5000.02,2000.01), (5000.36,2100.05), (5080.42,2099.72), (5037.17,2007.93).
+Free scale: $a=1.000374111$, $b=-0.003802961$, $\omega=+0°13'04.12''$, scale 1.000381339; residuals (fit minus measured) $(-0.0188,-0.0081)$, $(0.0215,-0.0107)$, $(-0.0086,0.0151)$, $(0.0058,0.0037)$; $\hat\sigma_0=0.0183$, $r=4$.
+Scale 1: residuals $(-0.0075,0.0117)$, $(0.0326,-0.0290)$, $(-0.0280,-0.0031)$, $(0.0029,0.0205)$; $\hat\sigma_0=0.0258$, $r=5$.
+**Second route.** Design matrix of I.8 solved by an orthogonal least squares routine: the same $t,a,b$ in all printed digits.
+
+**Sources.** `03-adjustment.md` I.8.
+
+## F.4 Checks of a description: closure, curves, tangency, area
+
+**Purpose.** Finds contradictions inside a description before it is used.
+
+**Inputs and outputs.** Courses with units of last digit. Out: pass or fail per check.
+
+**Symbols.** $a_x$ half of the last printed unit of element $x$.
+
+**Formulas.**
+1. Closure: D.1 against its rounding expectation.
+2. Curve: compute from $R,\Delta$ by B.1 and compare every other printed element. Allowed difference:
+$$|L-R\Delta|\le a_L+\Delta\,a_R+R\,a_\Delta,\qquad|C-2R\sin\tfrac\Delta2|\le a_C+2\sin\tfrac\Delta2\,a_R+R\cos\tfrac\Delta2\,a_\Delta$$
+3. With three elements, find the odd one: solve $(R,\Delta)$ from each pair (B.4) and see which pairs agree.
+4. Tangency: B.3.
+5. Area: D.2 against the printed area; allowed: half unit plus $\frac12\sum$ of the rounding effects, roughly $a\,P/2$ with $a$ the coordinate rounding.
+6. No crossing: test every pair of non-adjacent sides by A.3 with $0\le t\le s$.
+
+**Constants.** None.
+
+**Accuracy and limits.** A description can close perfectly and still be wrong (two compensating errors, a wrong tie).
+
+**Numerical care.** $a_\Delta$ in radians: half a second is $2.4\cdot10^{-6}$.
+
+**Example (derived).** Printed $R=120.00$, $\Delta=50°00'00''$, $L=104.72$, $C=101.43$: $R\Delta=104.7198$, difference 0.0002, allowed 0.0097; chord 101.4284, difference 0.0016, allowed 0.0095. Pass. Printed $C=101.34$ (digits exchanged): 0.088, fail, while $R,\Delta,L$ agree: the chord is the odd one.
+**Second route.** B.4 with $L,C$ correct gives $\Delta\approx50°$ within its weak precision.
+
+**Sources.** Practice in [ADA], "Curve Table Data Checking": compares computed arc, tangent and chord with the table, difference over 0.02 ft needs a further check. The bounds are derived.
+
+## F.5 Finding a blunder in a description that does not close
+
+**Purpose.** Points to the one wrong call.
+
+**Inputs and outputs.** Courses, misclosure $\mathbf f$. Out: ranked candidates.
+
+**Symbols.** $\theta_f$ azimuth of $\mathbf f$.
+
+**Formulas.** Replace one item at a time and recompute $f$:
+- quadrant letters: N↔S changes $\Delta N\to-\Delta N$; E↔W changes $\Delta E\to-\Delta E$; so $\mathbf f$ is cardinal and $f_E=2\Delta E_i$ or $f_N=2\Delta N_i$;
+- distance of course $i$ wrong: $\theta_f=\theta_i$ or $\theta_i+\pi$, amount $f$; look for exchanged digits (a difference divisible by 9 in the last unit);
+- bearing of course $i$ wrong by $\epsilon$: $f=2s_i\sin\frac\epsilon2$ and $\mathbf f\perp$ the mean of both directions; typical $\epsilon$: 1°, 10°, 30′, or complement;
+- missing course: $\mathbf f$ itself equals a record course of the neighbour;
+- course reversed: $\mathbf f=2\Delta\mathbf p_i$;
+- curve with wrong side: $\kappa$ changed, chord rebuilt.
+
+Rank by $f$ after the change. Accept a candidate only when $f$ falls to rounding level and no other does so.
+
+**Constants.** None.
+
+**Accuracy and limits.** Finds one blunder, not two. Parallel sides cannot be told apart by a distance error. The correction is a proposal: only evidence corrects a deed.
+
+**Numerical care.** About 10 changes per course: no need for anything clever.
+
+**Example (derived), ft.** N 12°30′ E 310.25; S 78°15′ E 245.60; S 5°40′ W 288.40; N 83°02′ W 281.20: $f=0.0038$. With course 3 written "S 5°40′ **E**": $\mathbf f=(56.957,-0.002)$, cardinal; $f_E/2=28.478=288.40\sin5°40'$: course 3. Trying all 12 letter changes: 0.004 for course 3 SW; the next best is 77.3.
+Course 2 written 254.60 instead of 245.60: $f=9.004$ at 101.758°, against the course's 101.75°: distance of course 2; 9.00 is an exchange of digits.
+**Second route.** Both corrections restore $f=0.0038$.
+
+**Sources.** Elementary; `03-adjustment.md` part G for tests with measured data.
+
+## F.6 Writing a description; rounding and closure
+
+**Purpose.** Prints courses that close for the next reader.
+
+**Inputs and outputs.** Coordinates, units for distance $a$ and bearing $\beta$. Out: calls and their real closure.
+
+**Symbols.** $\sigma_f$ rms closure by rounding.
+
+**Formulas.**
+$$\sigma_f=\sqrt{\frac{\sum(a^2+s_i^2\beta^2)}{12}},\qquad\beta\le\frac a{s_{max}}\ \text{so that the bearing is as sharp as the distance}$$
+Steps: compute every course from unrounded coordinates; round **once**; recompute the closure **from the rounded calls**; print that. Curve: round $R$ and $\Delta$, then compute $L,C$ from the rounded values.
+Do not change the last course to make the figure close: it hides the rounding. If the closure is not good enough, print more digits.
+
+**Constants.** $\beta=1''$: $a/\beta=2063$ ft for 0.01 ft. $\beta=1'$: 34 ft.
+
+**Accuracy and limits.** For four sides of 250 to 300 ft with 0.01 ft: $\sigma_f=0.006$ ft with 1″, 0.047 ft with 1′. Bearings to the minute do not support 0.01 ft distances.
+
+**Numerical care.** Round DMS as in G.1.
+
+**Example (derived).** 20 000 random four-sided figures near 300 × 250 ft, rounded to 0.01 ft: rms closure 0.00585 ft (1″) and 0.0469 ft (1′).
+**Second route.** The formula: 0.00583 and 0.0467.
+
+**Sources.** Derived: rounding error is uniform with variance unit²/12.
+
+## F.7 Aliquot parts
+
+**Purpose.** Area and position of "the S½ NE¼ SW¼ of section 12".
+
+**Inputs and outputs.** The phrase. Out: nominal acres and corner points.
+
+**Symbols.** Read **from right to left**: section, SW¼, its NE¼, its S½.
+
+**Formulas.** Nominal: $640\cdot\prod f_i$ with $f=\frac14$ or $\frac12$; add parts joined by "and" or a comma. Real: start with the corners of E.5; each quarter by the midpoints of its sides and the intersection of the joining lines; each half by the line between the midpoints of opposite sides.
+Local coordinates in an ideal section, origin SW, in units of 1 mile: SW $(0,0)$, SE $(\frac12,0)$, NW $(0,\frac12)$, NE $(\frac12,\frac12)$ times the size at every step.
+
+**Constants.** 640 acres $=1$ square mile (survey).
+
+**Accuracy and limits.** The real area is never exactly nominal. Lots are not aliquot parts: use the plat's area. "North half" by area and by midpoints differ in an irregular figure; the official method uses midpoints ([BLM] 3-114 to 3-117). "The north 20 acres" is a different call: D.5, cut by a line parallel to the north side.
+
+**Numerical care.** Keep fractions exact as powers of two.
+
+**Example (derived).** S½ NE¼ SW¼: $640\cdot\frac12\cdot\frac14\cdot\frac14=20$ acres; SW corner $(0.25,0.25)$, extent $0.25\times0.125$ mile. In the section of E.5 the SE¼ SW¼ has 40.0926 acres, not 40.
+**Second route.** $0.25\cdot0.125\cdot640=20$.
+
+**Sources.** [BLM] 3-114 to 3-117.
+
+## F.8 Strip descriptions
+
+**Purpose.** An easement "30 feet wide, 15 feet on each side of the following centreline", ending at lot lines.
+
+**Inputs and outputs.** Centreline (lines, curves), widths left $w_l$ and right $w_r$, boundary lines at both ends. Out: closed polygon, area.
+
+**Symbols.** Offsets by A.9 and B.5; $q=+w_r$, $q=-w_l$.
+
+**Formulas.** Offset every element; at an angle point the mitre $\mathbf p\pm w\,(\mathbf r_1+\mathbf r_2)/(1+\cos\delta)$ (A.9). At the ends **lengthen or shorten each sideline** to the boundary: intersection A.3 or B.9 of the offset element with the boundary, not a cut square to the centreline. Area by D.2. For ends through the centreline's end points and equal widths $w$ in all:
+$$S=w\cdot L_{cl}$$
+This holds for straight lines with mitres, for curves, and also for oblique straight ends, because the triangles cancel.
+
+**Constants.** None.
+
+**Accuracy and limits.** With $w_l\ne w_r$ or a curved boundary at the end the formula fails: use the polygon. Offsets inside a sharp curve ($q\ge R$) do not exist.
+
+**Numerical care.** If a sideline misses the end boundary within the lot, the strip runs into the next side: intersect with all sides and take the first.
+
+**Example (derived), ft.** Centreline (0,0), (100,200), (300,250); 15 each side; ends on the lines $N=0$ and $E=300$. Right side: (16.770510,0), (110.331071,187.121122), (300,234.538354); left: ($-16.770510$,0), (89.668929,212.878878), (300,265.461646). Shoelace: 12892.862371.
+**Second route.** $30\,(223.606798+206.155281)=12892.862371$.
+
+**Sources.** Derived from A.9; the practice of extending sidelines: common wording, "Not confirmed" by a source read here.
