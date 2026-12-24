@@ -370,13 +370,282 @@ Adverse possession and acquiescence are for owners, lawyers and courts to settle
 
 ### 6.1 ALTA/NSPS Land Title Surveys
 
-The edition in force is **2026, effective [23 February 2026][alta]**. It replaces all earlier versions.
+The edition in force is **2026, effective [23 February 2026](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf)** (section 3.A). It replaces all earlier versions. ALTA adopted it on 8 October 2025 and NSPS on [17 October 2025](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf).
 
-- **Accuracy.** Relative positional precision is the [semi-major axis of the 95 percent error ellipse of the line connecting adjacent corners][alta]. The maximum is **[2 cm (0.07 ft) plus 50 ppm][alta]** of the direct distance. For a 200 ft line this is 0.08 ft.
-- The limit may be exceeded for good reason (size, relief, vegetation), but the [reason must be noted on the plat][alta].
-- The number is unchanged from 2021. The wording now says "most commonly" estimated by least squares, where the earlier text said ["can be"][benesch]†.
-- The surveyor must use trained personnel, remove systematic errors and use [proper error propagation and measurement design][alta]. This is a direct argument for the planner in section 1.
-- State rules [apply in addition][alta].
+**Which copy to use.** ALTA links the standard, a redline and an FAQ from its [public survey page](https://www.alta.org/topics/topic-land-survey-standards). The [ALTA copy](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) is stamped v. 11.25.2025. The [Oklahoma board copy](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf) is stamped v. 11.13.2025. A word-by-word comparison of the two found one difference: a stray semicolon in 3.E.iv, gone in the ALTA copy. The requirements are the same. This section follows the ALTA copy.
+
+**Which edition applies to a job.** The ALTA FAQ says a contract signed on or after 23 February 2026 must use the 2026 edition. A contract signed earlier may keep 2021 if the [contract says so](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). An "update" of an old survey counts as a [new survey](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). The tool should store the contract date and the edition per job.
+
+#### Accuracy
+
+- **Measure.** Relative positional precision (RPP) is the [semi-major axis of the 95 percent error ellipse of the line connecting adjacent corners](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) (3.E.i).
+- **Limit.** The maximum is [2 cm (0.07 ft) plus 50 ppm](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) of the direct distance between the two corners (3.E.v). For a 200 ft line this is 0.08 ft. The two units are not exactly equal: 2 cm is 0.0656 ft. The tool should fix one unit per job and say which.
+- **Over the limit.** This is allowed when size, shape, relief, vegetation or improvements cause it. The [reason must be noted on the plat](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) (3.E.v, 6.B.x).
+- **How to estimate it.** A correctly weighted least squares adjustment is the ["most commonly"](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) used way. The other way uses the full covariance matrix of the inverse between the two points. The 2021 text said ["can be"](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2275&type=pdf) here. The limit itself is unchanged.
+- **Good precision is not a correct boundary.** The standard says a corner can be measured precisely and still be [in the wrong place](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) (3.E.iii). The tool must not present a passed RPP test as a boundary decision.
+- **Method.** The surveyor must use trained people, remove systematic errors, and use [proper error propagation and measurement design](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) (3.E.iv). This is a direct argument for the planner in section 1.
+- **State rules** [apply in addition; the stricter rule wins](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) (3.B).
+
+#### Checklist: how to read it
+
+The numbers are those of the standard. Table A items have the prefix "A-". The requirements are in our own words, so the standard itself decides in any doubt. All rows in one table come from the section of the [ALTA copy](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) named in its heading.
+
+Kinds: **record** (record to obtain), **field** (fieldwork), **plat** (plat content), **note** (note on the plat), **cert** (certification), **deliv** (deliverable). Sections 1 to 3 also need two more: **contract** (agreement or order) and **rule** (a rule for the whole job).
+
+The last column says whether a person must judge. **Yes** means a professional decision. **Partly** means software can prepare or check it and a person confirms. **No** means software can check it alone once the data is there. *This column and the "kind" column are our reading; the standard does not contain them.*
+
+Many field rows say "observed". The duty covers what was observed while doing the fieldwork. The surveyor gives no legal opinion on encroachments.
+
+#### Sections 1 and 2: purpose and request ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 1 | Purpose: give the insurer, lender, client and insured enough to insure title without a general survey exception. A complete survey has the four parts A to D. | rule | No |
+| 1.A | The fieldwork of section 5 is done. | field | Partly |
+| 1.B | A plat or map under section 6 shows the field results and how they relate to the section 4 documents. | plat | Partly |
+| 1.C | The Table A items that the client asked for are included. | plat | Partly |
+| 1.D | The certification of section 7 is on the plat. | cert | No |
+| 2 | The client orders the survey, or has it ordered. | contract | No |
+| 2 | Whoever pays gives a written go-ahead. The insurer owes no survey costs unless it agreed in writing. | contract | No |
+| 2 | The order names a "2026 ALTA/NSPS LAND TITLE SURVEY" and lists the chosen Table A items. | contract | No |
+| 2 | For unusual property (marina, campground, mobile home park, easement, lease, minerals, other interests that are not fee simple), the scope is discussed with client, lender and insurer and agreed in writing before work starts. | contract | Yes |
+| 2 | Where needed, the client gets permission to enter the property, adjoining properties and offsite easements. | contract | No |
+
+#### Section 3: standards and care ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 3.A | Use the 2026 edition from 23 February 2026. Older editions are replaced. | rule | No |
+| 3.B | Also follow state and local survey rules. Where they conflict with this standard, the stricter one applies. | rule | Yes |
+| 3.C | Be aware of unwritten local standards of care (the "prudent surveyor"). | rule | Yes |
+| 3.D | Establish or retrace lines and corners by the boundary law that fits the evidence found. | rule | Yes |
+| 3.E | The measurement rules apply to the monuments or witnesses that mark the corners. | rule | No |
+| 3.E.i | RPP is the quality measure: 95 percent, semi-major axis, line between adjacent corners. Estimate it by least squares or from the full covariance matrix. | rule | Partly |
+| 3.E.ii | Know the four sources of doubt: (1) state and history of control monuments, (2) unclear descriptions or plats, (3) occupation that differs from title, (4) RPP. Only RPP can be controlled. | rule | Yes |
+| 3.E.iii | Weigh the first three as evidence when deciding where the boundary is. RPP does not replace boundary law. | rule | Yes |
+| 3.E.iv | (1) Use trained people. (2) Compensate for systematic errors, including instrument calibration. (3) Use error propagation and design theory so that RPP stays within the limit. | field | Partly |
+| 3.E.v | RPP is at most 2 cm (0.07 ft) + 50 ppm. If site conditions cause more, note the reason (6.B.x). | rule | Partly |
+
+#### Section 4: records ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+The standard says these "must be provided" to the surveyor. It does not name who provides them. The contract should.
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 4 | The data provided is suitable, reliable and, where possible, legible. | record | Partly |
+| 4.A | Complete copy of the latest title commitment. If there is none, other title evidence that satisfies the insurer. Without a recent commitment, the insurer may need more title research, or the surveyor may under state law. | record | Partly |
+| 4.B | Current record description of the property. For an original survey: that of the parent parcel. | record | No |
+| 4.C | From the public records: the documents in i and ii. | record | No |
+| 4.C.i | Recorded easements that benefit the property (appurtenant). | record | No |
+| 4.C.ii | Recorded easements, servitudes and covenants that burden the property. | record | No |
+| 4.D | If the client wishes: unrecorded documents that affect the property and that the survey will mention. | record | Partly |
+| 4, closing paragraph | If the B or C documents are not provided, or non-public or quasi-public documents are needed (such as highway or railroad plans), the surveyor does the research that state rules require, plus any research agreed in the contract. | record | Yes |
+
+#### Section 5: fieldwork ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 5 | Use practices the profession generally accepts for this type of survey. | field | Yes |
+| 5 | Locate features (other than the boundary) with precision that suits the planned use, if the client, lender or insurer reported it in writing. Otherwise the existing use. | field | Yes |
+| **5.A** | **Monuments** | | |
+| 5.A.i | Monuments found: location, size, character (including height relative to the ground) and type. | field | Partly |
+| 5.A.ii | Monuments set: the same data. Applies if A-1 is chosen or local rules require setting. | field | Partly |
+| 5.A.iii | Lines that control the boundary: location, description and character. | field | Yes |
+| **5.B** | **Rights of way and access** | | |
+| 5.B.i | If the property does not touch a right of way: distance from the proper corner(s) to the nearest right of way line. | field | Partly |
+| 5.B.ii | Name of each abutting street or way, width of the travelled way and location of each of its edges, also on divided roads. Width and location are not needed if the section 4 documents show no access to that street. | field | Partly |
+| 5.B.iii | Observed evidence of physical access to abutting ways, including vehicle access such as curb cuts and driveways. | field | Partly |
+| 5.B.iv | Observed access by others to or across the property (drives, alleys, private roads, railroads, sidings, sidewalks, footpaths): location and character. | field | Yes |
+| 5.B.v | Observed drives, alleys or other access from adjoining properties that may encroach: location and extent. No legal opinion. | field | Yes |
+| 5.B.vi | If no document or agency shows where an abutting, on-site or crossing right of way lies: evidence and location of parcel corners found on the same side of the street that may show the line. | field | Yes |
+| 5.B.vii | Observed evidence of access to and from adjoining waters (paths, slips, launches, piers, docks). | field | Partly |
+| **5.C** | **Possession and improvements along the boundary** | | |
+| 5.C.i | Observed evidence of possession or occupation along the perimeter, by the occupants and by the adjoining properties: character and location, however far from the line. | field | Yes |
+| 5.C.ii | Walls, buildings, fences and other improvements observed within 5 ft on each side of the boundary, unless access is restricted. Plants only if the contract says so or they are evidence of possession. | field | Partly |
+| 5.C.iii | Observed building parts that may encroach (fire escapes, bay windows, doors that open out, eaves, steps and so on) by or onto adjoining properties, or onto documented rights of way, easements or setback lines: evidence, location and extent. No legal opinion. | field | Yes |
+| **5.D** | **Buildings:** location of the buildings observed on the property. | field | No |
+| **5.E** | **Easements and servitudes** | | |
+| 5.E.i | Observed evidence of the easements and servitudes named in the section 4 documents. | field | Partly |
+| 5.E.ii | Observed evidence of undocumented use by others on or across the property (ways, utility lines, ditches, drains, pipelines, locate markings with their source or a note that it is unknown). | field | Yes |
+| 5.E.iii | Observed surface signs of underground easements (utility cuts, vent or filler pipes, locate markings with source or a note). | field | Yes |
+| 5.E.iv | Observed evidence of utilities on or above the surface: markers, locate markings with source or a note, manholes, valves, meters, transformers, pedestals, clean-outs, overhead lines and guy wires on and within 5 ft of the property. Utility poles on and within **10 ft**. Extent of all crossarms or overhangs that may encroach. No legal opinion. | field | Partly |
+| **5.F** | **Cemeteries:** perimeter of cemeteries and burial grounds, and location of single graves outside them, as exactly as the evidence allows, if (i) in the documents or (ii) observed. | field | Yes |
+| **5.G** | **Water features** | | |
+| 5.G.i | Observed springs, ponds, lakes, streams, rivers, canals, ditches, marshes and swamps on, running through, or within 5 ft outside the boundary: location. | field | Partly |
+| 5.G.ii | Any water feature that forms a boundary. The part located (top of bank, water's edge, high water mark) should match the record description, or the new one in an original survey. | field | Yes |
+
+#### Section 6: plat or map ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 6 | Prepare the plat by practices the profession generally accepts for this type of survey. | plat | Yes |
+| 6 | Give dimensions with precision that suits the planned use (if reported in writing), or else the existing use. | plat | Yes |
+| **6.A** | **Field locations:** show all evidence, locations, monuments and lines from section 5, with notes where needed or required. | plat | Partly |
+| **6.B** | **Boundary, descriptions, dimensions, closure** | | |
+| 6.B.i(a) | The current record description, or | plat | No |
+| 6.B.i(b) | for an original survey, the current record document number of the parent tract. | plat | No |
+| 6.B.ii | Any new description, with a statement why it was made. Avoid new descriptions unless surveyor and insurer find one needed, and generally for platted lots or blocks. An original survey is the exception. | plat, note | Yes |
+| 6.B.ii(a), (b) | With a new description (not in an original survey), note (a) that it describes the same land, or (b) how it differs. | note | Yes |
+| 6.B.iii | Point of beginning, and point of commencement or remote point of beginning if any. All distances and directions of the record description and of any new one. | plat | No |
+| 6.B.iii | Where a measured or computed value differs significantly from the record, show both and tell them apart. | plat | Yes |
+| 6.B.iii | All dimensions are horizontal **ground** distances unless noted otherwise. | plat | No |
+| 6.B.iv | Directions, distances and curve data needed to compute closure. | plat | No |
+| 6.B.iv | A note if the record description does not close. | note | Partly |
+| 6.B.iv | Basis of bearings, and the difference from the record basis if there is one. | plat | Partly |
+| 6.B.v | If the property is only part of a lot or parcel, draw the remainder. It need not be surveyed (except as needed to locate the lines and corners), fully dimensioned or at the same scale. | plat | Partly |
+| 6.B.vi | For a water boundary: a note with the date measured, the attribute located, and the warning that it can change by nature and may not be the limit of title. | note | Partly |
+| 6.B.vi | Show or explain known natural or artificial changes of that boundary. | plat, note | Yes |
+| 6.B.vii | Relation to adjoining properties (touching, gap, overlap) as far as documents or field evidence show it. Gaps or overlaps between the property's own parcels. | plat | Yes |
+| 6.B.vii | Tell the insurer and client about gaps or overlaps before or when the final plat is delivered. | deliv | Partly |
+| 6.B.viii | Explain on the plat any significant difference from the record, and any basic boundary decision that the drawing does not make clear. | note | Yes |
+| 6.B.ix | Building locations, dimensioned at right angles to the boundary lines the surveyor finds fitting (such as where a setback matters) or as client, lender or insurer ask. | plat | Yes |
+| 6.B.x | The site conditions that made RPP exceed the limit. | note | Yes |
+| 6.B.xi | Parts of the boundary where access within 5 ft was restricted. | note | Partly |
+| 6.B.xii | Source of the title commitment or other title evidence, its effective date and the insurer's name. | note | No |
+| **6.C** | **Easements, servitudes, rights of way, access, documents** | | |
+| 6.C.i | Location, width and recording data of every plottable right of way, easement and servitude that burdens or benefits the property, from the section 4 documents. | plat | Partly |
+| 6.C.ii | Summary of all survey-related matters in the title evidence that burden the property. For each: recording data, whether it lies in or crosses the property, and the notes (a) to (h) that apply. | note | Yes |
+| 6.C.ii(a) | Its location is shown. | note | No |
+| 6.C.ii(b) | Its location cannot be found from the record document. | note | Yes |
+| 6.C.ii(c) | No evidence of it was observed during fieldwork. | note | Partly |
+| 6.C.ii(d) | It is a blanket easement. | note | Partly |
+| 6.C.ii(e) | By its record description it is not on, does not touch, or does not affect the property. | note | Yes |
+| 6.C.ii(f) | It limits access to a right of way that otherwise abuts. | note | Yes |
+| 6.C.ii(g) | The documents are illegible. | note | Partly |
+| 6.C.ii(h) | The surveyor has information that it may be released or ended. | note | Yes |
+| 6.C.ii | If there are several parcels, say which parcel each matter crosses or touches. | note | Partly |
+| 6.C.iii | A note if no physical access to an abutting public or private way was observed. | note | Partly |
+| 6.C.iv | Location and width of rights of way that abut or cross, with the source: (a) the controlling agency, where available, or (b) the section 4 documents. | plat | Partly |
+| 6.C.v | Titles and recording data of all plats, filed maps and right of way maps that the survey represents in whole or part. | plat | No |
+| 6.C.vi | Adjoining properties. Not platted: recording data and tax parcel number, by current tax records where available. Platted: recording data of the plat. | plat | No |
+| 6.C.vii | Setback or building lines from recorded plats or from the documents provided or obtained. | plat | Partly |
+| 6.C.viii | If the surveyor learns of a recorded easement that is missing from the title evidence: tell the insurer before delivery. | deliv | Partly |
+| 6.C.viii | Then show or explain it, with a note that the insurer was told, unless the insurer proves the easement has ended. | plat, note | Partly |
+| **6.D** | **Presentation** | | |
+| 6.D.i | Sheet at least 8½ × 11 in. Legible standard engineering scale, stated in words or numbers, plus a graphic scale. | plat | No |
+| 6.D.ii(a) | The boundary is drawn so that it stands out from other lines. | plat | No |
+| 6.D.ii(b) | If no buildings were observed, the note "No buildings observed." | note | No |
+| 6.D.ii(c) | North arrow, with north up where practicable. | plat | No |
+| 6.D.ii(d) | Legend of symbols and abbreviations. | plat | No |
+| 6.D.ii(e) | Vicinity map with nearby highways or major intersections. | plat | No |
+| 6.D.ii(f) | Extra or detail diagrams where needed. | plat | Yes |
+| 6.D.ii(g) | Notes that explain changed Table A items and the extra items 21(a), 21(b) and so on. | note | Partly |
+| 6.D.ii(h) | Project number (if any). The surveyor's name, licence number, signature, seal, street address, phone, company website and email (if any). | plat | Partly: signing and sealing are personal acts |
+| 6.D.ii(i) | Dates of revisions by the surveyor. | plat | No |
+| 6.D.ii(j) | Sheet numbers if there is more than one sheet. | plat | No |
+| 6.D.ii(k) | The caption "ALTA/NSPS Land Title Survey." | plat | No |
+| 6.D.ii(l) | Mention of oral ("parol") statements by interested owners or occupants on title or boundary. | note | Yes |
+| 6.D.iii | If law requires recording or filing, make the plat in the required form and at a legible scale. | plat, deliv | Partly |
+
+#### Section 7: certification wording rule ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 7.A | The plat carries **only** the certification text printed in the standard, **unaltered**. The one exception is what state or local rules require (3.B). | cert | Partly |
+| 7.A | Fill in the addressees: insured, lender and insurer, each if known, and others agreed with the client. | cert | Partly |
+| 7.A | Fill in the Table A items that are included. | cert | Partly |
+| 7.A | Fill in the date the fieldwork was completed. | cert | No |
+| 7.A | Fill in the date of the plat or map. | cert | Partly |
+| 7.A | Signature, printed name and seal with licence number. | cert | Yes |
+| 7.B | On request, the certification may extend to the **lender's** successors and assigns. | cert | Yes |
+
+For the tool:
+
+- Keep the certification as a locked text, copied from the official file, with only the blanks open.
+- The text itself names the 2026 edition, so it is tied to the edition of the job.
+- The FAQ leaves the [plat date to the surveyor](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf): some use the signing date, others the fieldwork date, and a state may decide it.
+- The FAQ says the standard does not settle whether to certify a Table A item when the [client never supplied the data](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). If it is certified, a note should say what was done and why.
+
+#### Section 8: deliverables ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+| No. | Requirement | Kind | Judgement |
+|---|---|---|---|
+| 8 | Copies go to the insurer and the client, and to others as agreed with the client. | deliv | No |
+| 8 | Hard copies are on durable, stable material that the insurer accepts. | deliv | No |
+| 8 | A digital image may be added, or may replace hard copies, if the contract says so. | deliv | No |
+| 8 | If state or local law requires recording or filing, it must be done. | deliv | Partly |
+
+#### Table A: optional items ([source](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf))
+
+Rules from the note at the top of Table A:
+
+- An item is in the survey only if it is chosen.
+- For items 1 to 20, both the **exact wording and the fee can be negotiated**.
+- An item that state or local law requires must be included in any case (3.B).
+- Extra items are numbered 21(a), 21(b) and so on.
+- Extra items and changed wording must be explained on the plat (6.D.ii(g)).
+- Engineering design surveys go under item 21, not under items 5 or 11.
+
+"Choice" shows where the form has a check blank.
+
+| No. | Requirement if chosen | Choice | Kind | Judgement |
+|---|---|---|---|---|
+| A-1 | Set monuments, or a reference or witness, at all major corners that are not already marked or referenced nearby. | One blank | field | Yes |
+| A-2 | Address(es), if in the documents or observed. | One blank | plat | No |
+| A-3 | Flood zone from the federal flood map or a state or local equal, by scaled map location and plotting only. | One blank | plat | Partly |
+| A-4 | Gross land area. Other areas if the client names them. | One blank | plat | No |
+| A-5 | Vertical relief with source, contour interval, datum and originating benchmark, where fitting. | One blank | field, plat | Partly |
+| A-6(a) | List the zoning class, setbacks, height and floor area limits and parking rules from a zoning report or letter given by the client. Name its date and source. | Own blank | record, plat | Partly |
+| A-6(b) | Draw the setbacks from that report or letter, only if they need no interpretation by the surveyor. Name its date and source. | Own blank | record, plat | Yes |
+| A-7(a) | Outside dimensions of all buildings at ground level. | Own blank | field, plat | No |
+| A-7(b) | Square footage of (1) and/or (2): | No blank of its own | plat | No |
+| A-7(b)(1) | the outside footprint of all buildings at ground level; | Own blank | plat | No |
+| A-7(b)(2) | other areas that the client names. | Own blank | plat | Partly |
+| A-7(c) | Measured height of all buildings above grade, where the client says. If the client names no place, state the point measured. | Own blank | field, plat | Partly |
+| A-8 | Other substantial features observed (parking lots, billboards, signs, pools, landscaped areas, large areas of refuse). | One blank | field | Yes |
+| A-9 | Number and type of clearly identifiable parking spaces on surface areas, lots and in structures. Show the striping on surface areas and lots. | One blank | field, plat | Partly |
+| A-10 | Relation and location of the division or party walls that the client names, with respect to adjoining properties. | One blank | field | Yes |
+| A-11 | Underground utilities on or serving the property, in addition to 5.E.iv, by (a) and/or (b): | No blank of its own | field, plat | Yes |
+| A-11(a) | plans or reports from the client, with the sources named; | Own blank | record, plat | Partly |
+| A-11(b) | markings from a **private** locate request, arranged by the surveyor or the client. | Own blank | field | Partly |
+| A-11 (its note) | Without digging, exact positions cannot be shown reliably. If a locate request was ignored or incomplete, note on the plat how this affected the result. | Part of item 11 | note | Yes |
+| A-12 | Survey rules of a government agency that the client names (such as HUD or BLM leases). The client supplies the rules. | One blank | record, plat | Yes |
+| A-13 | Names of adjoining owners from current tax records. If several: the first name and "et al." | One blank | record, plat | No |
+| A-14 | Distance to the nearest intersecting street. | One blank | field, plat | No |
+| A-15 | Features may be shown from **imagery**. This excludes the boundary, and features close to a boundary, other title line or relevant setback line. Conditions (a) to (c): | One blank for the item | field, plat | Yes |
+| A-15(a) | written agreement with the client on the imagery: source, date or version, cost and licence; | None | contract | Partly |
+| A-15(b) | talk with insurer, lender and client before the survey about accuracy, precision and completeness; | None | contract | Yes |
+| A-15(c) | note on the plat with source, date, precision and other limits. | None | note | Partly |
+| A-16 | Observed evidence of recent earth moving, construction or additions. | One blank | field | Yes |
+| A-17 | Proposed changes of street lines, if the controlling agency makes them available. Observed evidence of recent street or sidewalk work. | One blank | record, field | Partly |
+| A-18 | Treat plottable offsite (appurtenant) easements in the documents as part of the survey: sections 5 and 6 and the chosen Table A items apply, but not A-1. | One blank | field, plat | Partly |
+| A-19 | Professional liability insurance for the contract term. Certificate on request. Do **not** mention it on the plat unless the jurisdiction requires it. | One blank, plus an **amount in dollars to fill in** | contract, deliv | No |
+| A-20 | A **table on the plat** of the conditions below, found in the field or while preparing the survey. A reader must be able to find each one on the drawing. No legal or ownership opinion. The table need not be a full list of concerns. | One blank | note, plat | Yes |
+| A-20, bullet 1 | Possible encroachments over the boundary, in either direction. | None | note | Yes |
+| A-20, bullet 2 | Possible encroachments into rights of way and easements that are documented under section 4. | None | note | Yes |
+| A-20, bullet 3 | Possible encroachments into front, side or rear setbacks, only if the setbacks came through A-6(a), A-6(b) or recorded documents. | None | note | Yes |
+| A-20, bullet 4 | Physical access between adjoining parcels without a documented easement. | None | note | Yes |
+| A-20, bullet 5 | Use of adjoining parcels by the apparent occupants without a documented easement. | None | note | Yes |
+| A-21 | **Blank line.** Free items agreed by surveyor and client, numbered 21(a), 21(b) and so on. | Blank to write in | as agreed | Yes |
+
+The five bullets of item 20 have no numbers in the standard. "Bullet 1" to "bullet 5" are our labels.
+
+#### What changed from 2021
+
+Sources: the [redline that ALTA links](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2275&type=pdf) (the same comparison is on a [law firm's site](https://assets.lewisrice.com/content/uploads/2026/02/Redline-2026-vs-2021-ALTA-Minimum-Standards-Simplified.pdf)) and the [ALTA/NSPS FAQ](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). We also compared the [2021 text](https://texasedc.org/assets/main/resources/library/alta-nsps-land-title-survey-requirements-2021-02-23.pdf) with the 2026 text word by word.
+
+| Section | Change |
+|---|---|
+| 1, 5 | "On-site" and "on the ground" are gone. Section 5 now asks for practices generally accepted by the profession. Section 6 has the same phrase. The FAQ gives [drones, AI and LiDAR](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf) as the reason for not listing tools. |
+| 2 | The order must name the "2026" survey. |
+| 3.E.i | RPP is now defined on the line between adjacent corners. Least squares is "most commonly" used, no longer "can be". The remark "approximately 2 standard deviations" is gone. The limit is the same. |
+| 4 | The title commitment is now item A. The 2021 duty to provide the record descriptions of adjoining properties is gone, so the surveyor [must get them](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). Highway and railroad plans are named as examples of other documents. |
+| 5.A | Character of a monument now includes its relation to the ground surface. |
+| 5.B.iii | "Visible evidence" became "evidence" observed during fieldwork. Vehicle access is named. |
+| 5.C.i | Possession evidence counts whatever its distance from the line. |
+| 5.E | Each sub-item has a heading. In 5.E.iv the 5 ft zone covers utility evidence in general, and the 10 ft zone [only poles](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf). |
+| 6.C.vi | Adjoining properties are identified by current tax records, no longer "public records". |
+| 6.C.viii | The insurer can clear a missing easement by showing that it was terminated or extinguished, not only released. |
+| 6.D.ii(l) | New: mention oral statements of owners or occupants. |
+| 6.D.iii, 8 | Administrative rules are named as a possible reason for recording. The recorded form must be at a legible scale. |
+| 7.B | New: the certification may extend to the lender's successors and assigns. |
+| Table A, note | New: items that the law requires must be included. |
+| A-11(b) | The client may also arrange the private locate. |
+| A-14 | "As specified by the client" is gone. |
+| A-15 | Rewritten. It named orthophotos, photogrammetry, laser scanning and similar tools. It now covers "imagery" only, with a written agreement on source, date, cost and licence. |
+| A-19 | New exception: insurance may be mentioned on the plat if the jurisdiction requires it. |
+| A-20 | New: table of conditions and possible encroachments. |
+| A-21 | The old free item 20 moved here. Software that stores "20(a)" for the 2021 edition must not map it to the new item 20. |
 
 ### 6.2 State minimum standards and recording
 
@@ -407,14 +676,42 @@ A description must identify the land without doubt and match the plat. Texas ask
 
 ### 6.5 Accuracy reporting standards
 
-| Standard | Status | Core |
-|---|---|---|
-| FGDC Geospatial Positioning Accuracy Standards, incl. part 3 (NSSDA) | Published in 1998 (cited so in [Oregon's statute][or-209]), [still listed by FGDC][nssda] | 95 percent confidence, tested against independent points [GK] |
-| ASPRS Positional Accuracy Standards | **Edition 2, version 2 (2024)** | [RMSE only, no 95 percent figure; at least 30 check points instead of 20][asprs] |
-| USGS Lidar Base Specification | [2025 rev. A][lbs] | Federal lidar purchases |
-| ALTA/NSPS | [2026][alta] | 95 percent, between corners |
+| Standard | Status | Measure | Check points |
+|---|---|---|---|
+| FGDC Geospatial Positioning Accuracy Standards, part 3 (NSSDA), FGDC-STD-007.3-1998 | [Endorsed in 1998](https://fgdc.gov/standards/projects/accuracy/part3). A revision was proposed in 2003, but FGDC still [lists the 1998 text](https://fgdc.gov/standards/standards_publications) | [95 percent confidence level, in ground distance](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) | [At least 20](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) |
+| ASPRS Positional Accuracy Standards for Digital Geospatial Data | [Edition 2, version 2 (2024)](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | [RMSE only; the 95 percent figure was removed](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | [At least 30, at most 120](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) |
+| USGS Lidar Base Specification | [2025 rev. A, June 2025](https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online) | Requirements for collections under the [3D Elevation Program](https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online) | Not studied here |
+| ALTA/NSPS | [2026](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) | [95 percent, between adjacent corners](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) | None: it is estimated from the adjustment, not from check points |
 
-FGDC and ASPRS now use different measures for the same data. The tool must state which one it reports.
+**NSSDA in detail** (section numbers of [part 3](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file)):
+
+- **Meaning.** 95 percent of positions have an error [equal to or smaller than the stated value](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (3.2.1).
+- **No pass mark.** It sets [no accuracy limits](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file). The agency or the contract does (3.1.2).
+- **Test.** Compare with an [independent source of higher accuracy](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file), the best that is feasible. It must be acquired separately from the data used in production (3.2.2, appendix 3-C).
+- **Number.** At least [20 check points](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file), spread to reflect the area of interest and the error in the data. With 20 points, one may fail the limit (3.2.2). With fewer than 20, use another method: deductive estimate, internal evidence or comparison to source.
+- **Distribution.** The appendix is advice, not a rule. For a rectangular area with even accuracy: points [at least 10 percent of the diagonal apart, and at least 20 percent of the points in each quadrant](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (appendix 3-C).
+- **Horizontal.** Accuracy = [1.7308 × RMSEr](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) if the x and y errors are equal. If the smaller is 0.6 to 1.0 of the larger, use about 2.4477 × 0.5 × (RMSEx + RMSEy) (appendix 3-A).
+- **Vertical.** Accuracy = [1.9600 × RMSEz](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (appendix 3-A).
+- These factors assume normal errors with systematic errors removed.
+- **Label.** ["Tested"](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) when check points were used, "Compiled to meet" when another method was used (3.2.3).
+- **Limits of use.** Geodetic control points are reported under [part 2, not part 3](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) (3.1.4).
+
+**ASPRS in detail** (section numbers of [Edition 2, version 2](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf)):
+
+- **RMSE only.** The authors say that two figures for the same accuracy [caused confusion](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) (summary of changes, item 1).
+- **Number.** The minimum rose [from 20 to 30](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) (summary, item 5; 7.14). The recommended number grows with the area: 30 up to 1,000 km², and [120 above 9,000 km²](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) (table C.1).
+- **Fewer than 30** is possible, but the report must use a [special statement](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) that says so (7.14, 7.16.1).
+- **Check point quality.** Check points must be [at least two times more accurate](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) than the required product accuracy (7.13). Edition 1 asked for three times.
+- **Survey error counts.** The error of the check points is [added to the result](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf): RMSE = √(fit to check points² + check point survey error²) (7.12). A fit of 2.0 cm with 2.0 cm check points gives 2.83 cm.
+- **Vegetation.** Vertical accuracy under vegetation is reported but is [no longer pass or fail](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) for lidar. If it is tested, it needs 30 more points (C.3).
+- **Label.** "Tested to meet" with independent check points, ["produced to meet"](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) without them (7.16).
+
+**What this means for the tool**
+
+- FGDC and ASPRS use different measures for the same data. The tool must state which one it reports.
+- ASPRS itself shows the [conversion](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) (B.7): horizontal 15 cm RMSE is 25.96 cm at 95 percent, and vertical 10 cm RMSE is 19.60 cm. The assumptions of the NSSDA factors still apply.
+- An ASPRS result includes the check point survey error as a separate term. The NSSDA formula has no such term. So a converted figure and a direct NSSDA test can differ.
+- Neither replaces the ALTA/NSPS test. They compare map or data points with better coordinates. ALTA/NSPS looks at the line between two corners.
 
 ### 6.6 Outside the US, in short [GK, not researched]
 
@@ -423,7 +720,7 @@ FGDC and ASPRS now use different measures for the same data. The tool must state
 - **Australia and New Zealand:** licensed or registered cadastral surveyors, survey-accurate cadastres, and digital lodgement (LandXML-based in several places).
 - **EU:** cadastral surveys are done by state offices or publicly appointed surveyors, with rules per country.
 
-**Sources, section 6:** [ALTA/NSPS 2026 full text][alta] · [Benesch on the changes][benesch]† · [OAC 4733-37-04][oh-04] · [OAC 4733-37-05][oh-05] · [B&P 8764][ca-8764] · [ARS 33-105][az-105] · [22 TAC 138.91][tx-91] · [CRS 38-51-106][co-106] · [NY RPL 334][ny-334] · [FGDC part 3][nssda] · [ASPRS Edition 2, version 2][asprs] · [USGS][lbs]
+**Sources, section 6:** [ALTA/NSPS 2026 full text][alta] · [OAC 4733-37-04][oh-04] · [OAC 4733-37-05][oh-05] · [B&P 8764][ca-8764] · [ARS 33-105][az-105] · [22 TAC 138.91][tx-91] · [CRS 38-51-106][co-106] · [NY RPL 334][ny-334] · [FGDC part 3][nssda] · [ASPRS Edition 2, version 2][asprs] · [USGS][lbs] · [ALTA copy of the 2026 standard](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf) · [Oklahoma board copy](https://oklahoma.gov/content/dam/ok/en/pes/documents/publications/2026_OFFICIAL_FINAL_PDF_ALTA.pdf) · [ALTA survey page](https://www.alta.org/topics/topic-land-survey-standards) · [redline 2026 vs 2021, ALTA](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2275&type=pdf) · [the same redline, Lewis Rice](https://assets.lewisrice.com/content/uploads/2026/02/Redline-2026-vs-2021-ALTA-Minimum-Standards-Simplified.pdf) · [ALTA/NSPS FAQ, 5 January 2026](https://www.alta.org/policies-and-standards/policy-forms/downloadSub.cfm?formSubID=2274&type=pdf) · [2021 standard](https://texasedc.org/assets/main/resources/library/alta-nsps-land-title-survey-requirements-2021-02-23.pdf) · [FGDC-STD-007.3-1998, PDF](https://fgdc.gov/standards/projects/accuracy/part3/chapter3/@@download/file) · [FGDC page for part 3](https://fgdc.gov/standards/projects/accuracy/part3) · [FGDC list of standards](https://fgdc.gov/standards/standards_publications) · [ASPRS Edition 2, version 2](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) · [USGS Lidar Base Specification](https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online) · [ALTA/NSPS 2026](https://www.alta.org/policies-and-standards/policy-forms/download.cfm?formID=721&type=pdf)
 
 ---
 
@@ -658,7 +955,6 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [riparian]: https://www.mckissock.com/?p=91008
 [cfeds]: https://cfeds.org/wp-content/uploads/2021/12/Course5.pdf
 [cooley]: https://amerisurv.com/2015/08/15/revisiting-cooley/
-[benesch]: https://www.beneschlaw.com/insight/alta-nsps-key-changes-and-updates-in-the-2026-standards/
 [nssda]: https://www.fgdc.gov/standards/projects/accuracy/part3/chapter3
 [asprs]: https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf
 [ca-8762]: https://california.public.law/codes/business_and_professions_code_section_8762
