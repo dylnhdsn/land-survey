@@ -11,7 +11,7 @@ These are not instrument files. A "record type" here is a part of a document, an
 
 | Task | State | Basis |
 |---|---|---|
-| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; the printed grammar, run on 14 real Federal Register notices, read 878 of 917 calls, see "Real files tested" |
+| Parse a typed metes-and-bounds, Lot/Block or PLSS description that is already clean text | Established for the regular forms (grammars below); irregular wording needs a person | BLM writing rules; the printed grammar, run on 14 real Federal Register notices, read 878 of 916 calls, see "Real files tested" |
 | Compute closure and area and use them as an error check | Established | Worked results below |
 | Read a clean modern typed deed by OCR, then have a person check it | Established as a product: Esri ships it in ArcGIS Pro and tells the user to edit the text and look at the misclosure | [Esri help](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/extractcogofromdeeds.htm) |
 | Read a plat drawing (labels tied to lines, curve tables, rotated text) without a person | Research. No measured rate found that would allow it | [Circinus, ISPRS 2024](https://isprs-annals.copernicus.org/articles/X-5-2024/25/2024/isprs-annals-X-5-2024-25-2024.pdf) works on tabulated descriptions, not on free drawings |
@@ -1035,9 +1035,9 @@ Federal Register notices, plain text, from `https://www.federalregister.gov/docu
 
 A script took both grammars **from the text of this file**, compiled them, followed the numbered steps and ran on the 14 notices and on 30 public land orders. The table above lists the files quoted in this document; the other notices are FR 2024-26534, 2024-26183, 2024-19926, 2024-01467 and 2025-06827 (the last has no metes and bounds), the other orders BLM notices and orders of 2024 to 2026. Text and script were corrected together until they said the same. The earlier printed version could not be run: 13 of its 30 metes and bounds productions and 4 of its 14 PLSS productions were prose. The first version that ran closed 32 figures; the faults it showed are now steps 4 to 9, 12 and 13.
 
-**Metes and bounds, final run.** 917 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel. The other 24 closed figures have no area printed after them.
+**Metes and bounds, final run.** 916 segments, 878 read as a course. 87 figures, **50 closed** within 1 ft (43 of them within 0.1 ft, the worst 0.36 ft). For 18 closed figures the printed area could be assigned, and all 18 agree within 0.5%. For 8 more the number printed after the figure was not compared: it seems to belong to the next parcel. The other 24 closed figures have no area printed after them.
 
-The 39 segments not read: 16 without a number, 10 with a damaged direction, 5 with a value out of range, 4 tapered curves, 2 degree curves, 1 curve without a bearing, 1 curve without a side.
+The 38 segments not read: 15 without a number, 10 with a damaged direction, 5 with a value out of range, 4 tapered curves, 2 degree curves, 1 curve without a bearing, 1 curve without a side.
 
 The 37 open figures by cause (each counted once, by its main cause):
 
