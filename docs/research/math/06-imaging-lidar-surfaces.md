@@ -58,7 +58,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | E.6 | Slope and aspect | done | 2 | 2 |
 | E.7 | Volumes and their uncertainty | done | 2 | 1 |
 | E.8 | Profiles and cross sections | done | 1 | – |
-| E.9 | Surface accuracy, Koppe and modern forms | done; ‰ sign read by order of size | 1 | – |
+| E.9 | Surface accuracy, Koppe and modern forms | done | 1 | – |
 | F.1 | Edges and lines, segment detector | done (outline) | 1 | – |
 | F.2 | RANSAC | done | 2 | 1 |
 | F.3 | Building footprints | partial: practice and pointers | 1 | – |
@@ -1269,7 +1269,7 @@ $$\mathrm{RMSE}_H=\sqrt{\sigma_{GNSS}^2+\left(\frac{\tan\sigma_{\text{roll/pitch
 
 **Numerical care.** Angles in rad.
 
-**Example (published) [ASPRS] table B.8.** GNSS 10 cm, roll/pitch 10″, yaw 15″. $H=1000$ m: 12.9 cm; 2000 m: 19.2; 4000 m: 34.3 cm. The formula gives the same. For 500, 1500, 3000 and 5000 m the table has 10.7, 15.8, 26.5, 42.0 and the formula 10.8, 15.9, 26.6, 42.2: the table was made with slightly different rounding or constants.
+**Example (published) [ASPRS] table B.8.** GNSS 10 cm, roll/pitch 10″, yaw 15″. $H=1000$ m: 12.9 cm; 2000 m: 19.2; 4000 m: 34.3 cm. The formula gives the same. The other values of the table: 500 m 10.7; 1500 m 15.8; 2500 m 22.8; 3000 m 26.5; 3500 m 30.4; 4500 m 38.2; 5000 m 42.0 cm. They need the unrounded GNSS error: the text above the table says 0.10 m \"based on 0.07 m in either X or Y\", that is $0.07\sqrt2=0.09899$ m. With it the formula gives nine of the ten values exactly; with 0.10 m it gives 10.8, 15.9 and 26.6 at 500, 1500 and 3000 m. Only at 5000 m does the formula give 42.2 against the printed 42.0: an error of the table, since no pair of constants meets all ten values.
 **Example (derived).** Point of D.1, $H=119.44$ m. In mm:
 
 | Term | $\sigma$ | X | Y | Z |
@@ -1285,7 +1285,7 @@ $$\mathrm{RMSE}_H=\sqrt{\sigma_{GNSS}^2+\left(\frac{\tan\sigma_{\text{roll/pitch
 
 **Second route.** Short form for roll: $119.44\cdot0.015°=31.3$ mm across; table: $\sqrt{16.1^2+26.9^2}=31.3$ mm.
 
-**Sources.** [GLE] sections 2–3, tables 1–3; [ASPRS] 7.6, B.8; derivation.
+**Sources.** [GLE] sections 2–3, tables 1–3; [ASPRS] 7.6 (p. 21), B.8 (pp. 49–50), formula and table read from the page image; derivation.
 
 ## D.3 Boresight calibration and strip adjustment
 
@@ -1757,7 +1757,7 @@ $$\text{airborne lidar: }\sigma_Z[\mathrm{cm}]=\pm\Big(\frac6{\sqrt n}+30\tan\al
 
 **Accuracy and limits.** The numbers do not hold for drone lidar or modern cameras; the form does: take the constants from own check points at two different slopes. Breaklines missing: the error at a kerb is up to its height whatever the density.
 
-**Numerical care.** In the text layer of [KAR] and [KRA] the root signs and the ‰ are lost. $\sqrt n$ is confirmed by equation B-4 of [KRA]; ‰ is a reading by order of size.
+**Numerical care.** Copying text from the PDF of [KAR] or [KRA] loses the root signs and the ‰. The formulas here were read from the page image of [KAR], p. 11 of the volume: it prints $0.15\,‰\,h$ and $6/\sqrt n$.
 
 **Example (derived).** $n=4$, $\alpha=0$: 3.0 cm; $\tan\alpha=0.5$: 18.0 cm; $n=1$, $\tan\alpha=0.2$: 12.0 cm. Koppe with $A=1$ m, $B=3$ m (1:10000, [KOP]): $\tan\alpha=0.1$: $m_H=1.3$ m, $m_L=13$ m. $L=5$ m, $r=200$ m: 15.6 mm and 20.8 mm.
 **Second route.** $m_L=m_H/\tan\alpha=1.3/0.1=13$. Circle: $200-\sqrt{200^2-2.5^2}=0.015626$ m.
@@ -1882,13 +1882,13 @@ Things that a reader must not take as sourced.
 10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing. The rule "at least five" is derived.
 11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone.
 12. **C.1**: the recursion of semi-global matching is derived from the energy; the paper of 2008 was not opened. The accuracy of 0.2 to 1 pixel is an experience value.
-13. **D.2**: four of ten values of table B.8 of [ASPRS] differ from its formula by 1 or 2 mm. Reason unknown.
+13. **D.2**: the value for 5000 m in table B.8 of [ASPRS] (42.0 cm) is 2 mm smaller than its formula gives; taken as an error of the table.
 14. **D.3**: the paper by Skaloud and Lichti (2006) was not readable; the method is derived.
 15. **D.4**: signs of the axis errors follow [LI9]; makers may use others.
 16. **D.6**: the paper by Besl and McKay (1992) was not opened; limits for rejecting pairs are usual choices.
 17. **D.9, cloth simulation**: witness is library source code only.
 18. **D.10**: LAS and E57 are taken from the formats document of this project, not read again.
 19. **E.1**: the insertion of constraints by flips is derived; no text was read.
-20. **E.9**: the ‰ in the photogrammetric formula and the root in the lidar formula are lost in the text layer of [KAR]; the constants are of 2000 to 2006.
+20. **E.9**: the constants of the modern forms are of 2000 to 2006 and were not tested on newer instruments.
 21. **F.3, F.4**: the steps and limits are common practice; no accuracy of position from a source.
 22. **Copies not from the issuer**: [TRI] (Johns Hopkins), [GLE] (OpenTopography), [ASPRS] (cnig.gouv.fr). They were not compared with the originals.
