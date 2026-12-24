@@ -1,0 +1,5 @@
+# At most 4 compiler processes, and one build folder for all worktrees, beside the repository.
+# The path is read relative to the folder that holds `.cargo`. See docs/dev/BUILDING.md.
+[build]
+jobs = 4
+target-dir = "../land-survey-target"
