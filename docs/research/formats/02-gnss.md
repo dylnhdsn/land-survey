@@ -1404,7 +1404,7 @@ Written from a Trimble job by [GNSS Vector Exchange.xsl](https://help.fieldsyste
 
 | Format | Verdict and what is known |
 |---|---|
-| SINEX 2.x (`.snx`) | partly specified; the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) sends to iers.org, not reached. Text blocks `+NAME`/`-NAME`; estimates and a covariance or correlation triangle in geocentric X, Y, Z. The best open carrier of a network solution with full covariance |
+| SINEX 2.02 (`.snx`) | specified in its own section below |
 | STAR*NET `.gps` | specified in [01](01-total-station-and-field-jobs.md#starnet-dat-input-and-gps-vectors): G0 name, G1 dX dY dZ, G2 and G3 covariance or sigmas and correlations, G4 offset; always metres |
 | Trimble `.asc` (Data Exchange Format), TDEF | see [01, Trimble other exports](01-total-station-and-field-jobs.md#trimble-job-dc-v10-other-access-exports-tdef) |
 | LandXML `GPSVector`, `GPSPosition`, `GPSQCInfoLevel1/2` | see the LandXML tables in [03](03-exchange-and-cad.md) |
@@ -1491,15 +1491,299 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 
 ---
 
+## IONEX 1.0: ionosphere maps
+
+**Verdict:** specified here
+
+1. **Name and use.** Ionosphere Map Exchange, S. Schaer, W. Gurtner, J. Feltens, 25 February 1998. Written by the IGS ionosphere centres; read by single-frequency and baseline software. Names: `cccedddh.yyI` (centre, `G` = global, day of year, sequence; `igrg3380.10i`), new `..._GIM.INX.gz`.
+2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/ionex1.pdf), no terms printed. Its text cannot be extracted (bitmap fonts): it was read as images.
+3. **Container.** ASCII, 80 columns, label in 61-80. Epochs in **UT**. Longitude positive east. Values are total electron content in units of 10^k TECU (1 TECU = 10^16 electrons/m²).
+4. **Records** (*auxiliary*)
+
+| Label | Format | Content |
+|---|---|---|
+| `IONEX VERSION / TYPE` | `F8.1,12X,A1,19X,A3` | 1.0, `I`, source: `GPS GLO GNS MIX GEO` (others: `BEN ENV ERS IRI NNS TOP`) |
+| `PGM / RUN BY / DATE`; `DESCRIPTION`; `COMMENT` | `3A20`; `A60` | |
+| `EPOCH OF FIRST MAP`, `EPOCH OF LAST MAP` | `6I6` | year ... second |
+| `INTERVAL` | `I6` | seconds; 0 = varies |
+| `# OF MAPS IN FILE` | `I6` | number of TEC maps |
+| `MAPPING FUNCTION` | `2X,A4` | `NONE`, `COSZ` = 1/cos z, `QFAC` |
+| `ELEVATION CUTOFF` | `F8.1` | degrees; 0 = unknown |
+| `OBSERVABLES USED`; `# OF STATIONS`; `# OF SATELLITES` | `A60`; `I6` | |
+| `BASE RADIUS` | `F8.1` | km |
+| `MAP DIMENSION` | `I6` | 2 or 3 |
+| `HGT1 / HGT2 / DHGT`, `LAT1 / LAT2 / DLAT`, `LON1 / LON2 / DLON` | `2X,3F6.1` | shell height in km; grid in degrees; DLAT is usually negative |
+| `EXPONENT` | `I6` | k; default -1. May return later and then holds from there on |
+| `START OF AUX DATA`, `END OF AUX DATA` | `A60` | block of another kind, e.g. `DIFFERENTIAL CODE BIASES` |
+| `START OF TEC MAP`, `END OF TEC MAP` | `I6` | map number |
+| `EPOCH OF CURRENT MAP` | `6I6` | |
+| `LAT/LON1/LON2/DLON/H` | `2X,5F6.1` | one row of the grid; then values `16I5` a line, as many lines as needed; 9999 = no value |
+| `START OF RMS MAP`, `START OF HEIGHT MAP` and their ends | `I6` | same layout: sigma of the TEC map with the same number; heights in 10^k km to be added to HGT1 |
+| `END OF FILE` | | |
+
+   In the bias block: `PRN / BIAS / RMS` = `3X,A1,I2.2,2F10.3` in ns, P1 - P2 (blank system = GPS). `STATION / BIAS / RMS`: in the sample system in 4, name 7-10, DOMES number 12-20, bias 27-36, rms 37-46.
+
+   **Real**, from `igrg3380.10i`:
+
+```
+  7200                                                      INTERVAL
+  6371.0                                                    BASE RADIUS
+   450.0 450.0   0.0                                        HGT1 / HGT2 / DHGT
+    87.5 -87.5  -2.5                                        LAT1 / LAT2 / DLAT
+  -180.0 180.0   5.0                                        LON1 / LON2 / DLON
+    -1                                                      EXPONENT
+   G01     2.005     0.231                                  PRN / BIAS / RMS
+     1                                                      START OF TEC MAP
+  2010    12     4     0     0     0                        EPOCH OF CURRENT MAP
+    87.5-180.0 180.0   5.0 450.0                            LAT/LON1/LON2/DLON/H
+   42   42   42   42   42   42   41   41   41   41   40   40   40   39   39   39
+```
+
+   A map every 2 h on a shell at 450 km; bias of G01 = 2.005 ns; row of latitude 87.5° N with 73 values from 180° W to 180° E; the first is 42 × 10^-1 = 4.2 TECU.
+
+   **Use.** TEC at the pierce point: four-point interpolation in latitude and longitude; in time, linear between two maps, each turned with the Sun by λ' = λ + (t - T_map)·15°/h (the method the document recommends). Slant TEC = vertical TEC × mapping function at the shell. Delay = 40.3·10^16·TEC/f² m: 0.162 m per TECU on L1; code late, phase early. See [M5, C.4](../math/05-gnss.md).
+5. **Traps.** Do not multiply 9999 by the exponent. Rows join without blanks (`87.5-180.0`): read by columns. Longitude rows may hold -180 and +180 (equal) or end one step short. The P1-P2 biases are relative: their sum is set to zero.
+6. **Mapping.** Auxiliary grid with epoch, shell height, radius, sigma. Never coordinates.
+7. **Open readers.** RTKLIB `ionex.c` (BSD 2-clause): takes TEC and RMS maps and satellite biases; ignores height maps.
+8. **Sample, tested 2026-12-24.** RTKLIB [`sp3/igrg3380.10i`](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data) (877 935 bytes, SHA-256 `dfba1f4144ad8594d0294a962547886b823d1eded85277e0f5f8d016f5282e7c`): 13 TEC and 13 RMS maps, 71 × 73 values each, none missing, maximum 48.1 TECU, values at -180° and +180° equal in every row. The file has **no** `END OF FILE` line: do not require one.
+9. **Sources.** The PDF, ionex.c; read 2026-12-24.
+
+---
+
+## ERP version 2: Earth rotation parameters
+
+**Verdict:** specified here
+
+1. **Name and use.** IGS ERP format; version 2 since 12 July 1998. `igswwwwd.erp`, `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz`. Goes with an SP3 file: needed to turn orbits between the Earth-fixed and an inertial frame, and for the pole tide.
+2. **Status.** Public [text](https://files.igs.org/pub/data/format/erp.txt) (IGS Mail 1943); no terms.
+3. **Container.** ASCII; the first line begins `version 2` in lower case. Then free text, column titles, unit line, data lines. The columns are **not fixed**: split at blanks and take the meaning from the title line that begins with `MJD`. Time: MJD, UTC day; 0.50 = noon.
+4. **Fields** (*auxiliary*)
+
+| No. | Title | Unit |
+|---|---|---|
+| 1 | MJD | day, 0.01 |
+| 2, 3 | Xpole, Ypole | 10^-6 arc second |
+| 4 | UT1-UTC (or UT1R-UTC, UT1-TAI, UT1R-TAI: read the title) | 10^-7 s |
+| 5 | LOD (or LODR) | 10^-7 s/day |
+| 6-9 | sigmas of 2, 3, 4, 5 | same units |
+| 10-12 | Nr, Nf, Nt | receivers, receivers held fixed, satellites; 0 = not given |
+| 13- | optional, any order: Xrt, Yrt (10^-6 arc second/day), Xrtsig, Yrtsig, correlations XYCorr (0.001), XUTCor, YUTCor (0.01); in practice also `dpsi`, `deps` (10^-6 arc second) | |
+
+   `R` in UT1R, LODR = short tides removed. **Version 1** had 10^-5 arc second and 10^-6 s and no `version 2` line: a file without that line is read with the units in its own unit line, or refused.
+
+   **Real**, `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz`:
+
+```
+version 2
+  MJD      Xpole   Ypole  UT1-UTC    LOD  Xsig  Ysig   UTsig  LODsig  Nr Nf Nt    Xrt    Yrt  Xrtsig  Yrtsig
+             (10**-6")       (0.1 usec)    (10**-6")     (0.1 usec)              (10**-6"/d)    (10**-6"/d)
+61325.50  162892  323359  -347664  10239    12     6     246      14   0  0  0  -1745   -688     32     71
+```
+
+   2026-10-12 12:00: pole x = 0.162892", y = 0.323359"; UT1 - UTC = -0.0347664 s; day longer by 1.0239 ms; sigmas 12 and 6 µas, 24.6 µs, 1.4 µs/day; pole rate -1.745 and -0.688 mas/day.
+5. **Traps.** Units (10^-6 and 10^-7, not milli). The sub-daily part is not in the file. The pole refers to the frame of the matching SP3 file.
+6. **Mapping.** Auxiliary time series.
+7. **Open reader.** RTKLIB `readerp` (`rtkcmn.c`, BSD 2-clause): takes columns 1-5, 13 and 14 as MJD, X, Y, UT1-UTC, LOD, Xrt, Yrt, always in version 2 units; it reads neither the version nor the titles.
+8. **Samples, tested 2026-12-24.**
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/)) | 343 | `050c78312a7c09f6a189988070957eafa98674fa0b9fbc60c688ec38d6a14e85` | shown above |
+   | `IGS0OPSULT_20262870600_02D_01D_ERP.ERP.gz` (same folder) | 376 | `52d2e20d6df077ac466d64208b95f32a5697ccfd5b5d0c447a9843ebc5c23ec7` | two lines, epochs at .75: the second is predicted, and nothing marks it but its sigma |
+   | RTKLIB `tle/igs17127.erp` | 1 173 | `4deced2b92ce5449bb37e71b89fc3f069d55147c15a8677364aba2fbd1f44bf6` | 7 days; two more columns `dpsi`, `deps` |
+9. **Sources.** erp.txt, the files; read 2026-12-24.
+
+---
+
+## Bias-SINEX 1.00 (`.BIA`) and Bernese DCB files
+
+**Verdict:** specified here (Bias-SINEX); DCB see point 4
+
+1. **Name and use.** Signal biases of satellites and receivers, S. Schaer, for the IGS bias committee; 1.00 of December 2016. Written by CODE, DLR, CAS, GFZ, WHU and others; read by PPP software. Name `AAAVPPPTTT_YYYYDDDHHMM_LEN_SMP_CNT.BIA[.gz]`, CNT = `OSB`, `DCB`, `REL`, `ABS`...
+2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf).
+3. **Container.** ASCII in SINEX style: column 1 is `%` (first and last line), `+` and `-` (start and end of a block), `*` (comment) or blank (data). Times `YYYY:DDD:SSSSS`: year, day of year, second of day; `0000:000:00000` = open end. Solution lines have up to 137 columns.
+4. **Records**
+
+   *First line:* `%=BIA`, version `1X,F4.2`, agency of the file `1X,A3`, creation time, agency of the data `1X,A3`, start, end, `1X,A1` = `R` relative or `A` absolute, number of biases `1X,I8.8`. *Last line:* `%=ENDBIA`.
+
+| Block | Content |
+|---|---|
+| `FILE/REFERENCE`, `FILE/COMMENT`, `INPUT/ACKNOWLEDGMENTS` | key `1X,A18`, text `1X,A60`; free text |
+| `BIAS/DESCRIPTION` | key `1X,A39`, value: `OBSERVATION_SAMPLING`, `PARAMETER_SPACING` (s), `DETERMINATION_METHOD`, `BIAS_MODE` (`RELATIVE`, `ABSOLUTE`), `TIME_SYSTEM` (`G`, `UTC`, `TAI`...), `RECEIVER_CLOCK_REFERENCE_GNSS`, `SATELLITE_CLOCK_REFERENCE_OBSERVABLES` (system, two codes) |
+| `BIAS/RECEIVER_INFORMATION` | optional: receivers of the stations |
+| `BIAS/SOLUTION` | the biases, below |
+
+   | Columns of `BIAS/SOLUTION` | Content |
+   |---|---|
+   | 2-5 | `OSB` one signal, `DSB` difference OBS1 - OBS2, `ISB` ionosphere-free combination of the two |
+   | 7-10 | SVN (`G063`), or the system letter alone |
+   | 12-14 | PRN (`G01`), or the system letter alone |
+   | 16-24 | station, or blank |
+   | 26-29, 31-34 | RINEX 3 codes: `C..` = code bias, `L..` = phase bias; the second is blank for OSB |
+   | 36-49, 51-64 | start, end |
+   | 66-69 | unit: `ns`, or `cyc` for phases |
+   | 71-91, 93-103 | value, sigma (0 = taken from elsewhere) |
+   | 105-125, 127-137 | optional slope and its sigma, per second |
+
+   Satellite filled and station blank = satellite bias; system letter and station = receiver bias; both filled = this pair; system letter only = whole system. With a slope the value holds for the middle of the interval.
+
+   **Real**, from `CODE.BIA`:
+
+```
+%=BIA 1.00 COD 2026:358:29303 IGS 2026:328:00000 2026:358:00000 A 00000357
+*BIAS SVN_ PRN STATION__ OBS1 OBS2 BIAS_START____ BIAS_END______ UNIT __ESTIMATED_VALUE____ _STD_DEV___
+ OSB  G080 G01           C1C       2026:328:00000 2026:358:00000 ns                 -6.3068      0.0047
+ OSB  G080 G01           C1W       2026:328:00000 2026:358:00000 ns                 -5.2558      0.0038
+```
+
+   Written by CODE, absolute mode, 357 biases. GPS satellite SVN 80, PRN 01, days 328 to 358 of 2026: C1C is measured 6.307 ns (1.891 m) too short; C1W 5.256 ns too short. C1W - C1C = +1.051 ns = 0.315 m.
+
+   **Sign:** bias = observed - true; so **corrected = observed - bias**. C1W = C1C + DSB(C1W, C1C).
+   With α1 = f1²/(f1² - f2²) = 2.546 and α2 = -1.546 (GPS L1, L2): ISB = α1·OSB1 + α2·OSB2 and DSB = OSB1 - OSB2; back: OSB1 = ISB + α2·DSB, OSB2 = ISB - α1·DSB. The document's own numbers fit: OSB 10.73 and 15.73 ns, DSB -5 ns, ISB 3 ns.
+
+   **Bernese DCB files** (`P1C1.DCB`, `P1P2.DCB`, `P2C2.DCB`): no specification was found; the files explain themselves. Title line with the end day, a line of dashes, a heading that names the pair, two column title lines with `***` masks; then satellite 1-3 (or station 7-22), value `F9.3` 27-35, rms 39-47, both in ns.
+
+```
+PRN / STATION NAME        VALUE (NS)  RMS (NS)
+***   ****************    *****.***   *****.***
+G01                           0.956       0.003
+```
+
+   P1 - C1 of G01 = +0.956 ns: P1 = C1 + 0.956 ns. (The real line above from `P1C1.DCB`, 30 days to day 354.)
+5. **Traps.** OSB values are only pseudo-absolute: use them with the clock file of the **same** centre, whose reference codes are in `SATELLITE_CLOCK_REFERENCE_OBSERVABLES`. The same bias from two files differs (0.956 and 1.051 ns above: other days, other method). The DCB heading "P1-C1" and the sign in some papers (C1-P1) are opposite. Dates with day 000 are open ends, not errors.
+6. **Mapping.** Auxiliary: system, satellite or receiver, signal, interval, value, sigma, kind.
+7. **Open readers.** RTKLIB reads Bernese DCB (`readdcb` in `preceph.c`, BSD 2-clause), not Bias-SINEX in version 2.4.3.
+8. **Samples, tested 2026-12-24,** from [CODE](https://www.aiub.unibe.ch/download/CODE/) (free, citation asked: DOI 10.7892/boris.75876):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `CODE.BIA` | 42 363 | `e492be9a874e8d00192218313fdbaaf46fd8784a7dab2d03833db79e57a0c033` | 357 `OSB` lines, as the first line says; all `ns`, `C..` codes |
+   | `P1C1.DCB` | 1 859 | `6d1ebd3cdd01a39c2d5290bed3a834b85cc0803b527859bc02d5542032b68154` | layout above |
+   | `P1P2.DCB` | 3 059 | `da6061f569294dd753d5cf623b74c7af8d50334ceac3e455e9c72db64017ccf9` | same |
+
+   These names are overwritten daily: the checksums hold for that day. No file with `DSB`, `ISB`, phase biases or slopes was tested.
+9. **Sources.** The PDF, the files, preceph.c; read 2026-12-24.
+
+---
+
+## SINEX 2.02 (`.snx`): coordinates with full covariance
+
+**Verdict:** specified here (station solutions); the VLBI and satellite blocks are only named
+
+1. **Name and use.** Solution (Software/technique) INdependent EXchange format, IERS; 1.00 (1996), 2.00 (2002), 2.02 (1 December 2006). Written by IGS centres, ITRF, Bernese, GAMIT/GLOBK, AUSPOS, OPUS-Projects. **The best open carrier of a GNSS network solution**: geocentric coordinates, epoch, full covariance, antenna history.
+2. **Status.** Public: [SINEX 2.02 at the IVS/BKG server](https://ccivs.bkg.bund.de/data/sinex_v202.pdf) (69 564 bytes; found from there because the page at iers.org that the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) names answers 404). No terms printed.
+3. **Container.** ASCII, 80 columns, may be gzip. Column 1: `%` first and last line, `+NAME` and `-NAME` block limits, `*` comment, blank = data. Blocks in any order. Metres; milliseconds; milli-arc-seconds. Times `YY:DDD:SSSSS` UTC: year (00-50 = 20xx, 51-99 = 19xx), day of year, second; `00:000:00000` = open. A character field without content is filled with `-`.
+4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67, contents from 69 (`S` stations, `O`, `E`, `T`, `C`, `A`). Last line `%ENDSNX`.
+
+   *Common to most blocks:* site code 2-5, point code 7-8 (usually ` A`), solution number 10-13 (`----` = all), technique 15.
+
+| Block | Fields after the common ones |
+|---|---|
+| `SITE/ID` | (no solution number) DOMES 10-18, technique 20, description 22-43, longitude 45-55 (0 to 360° E: degrees, minutes, seconds), latitude 57-67 (sign on the degrees only), height 69-75. **Approximate** |
+| `SITE/RECEIVER` | from 17-28, to 30-41, type 43-62, serial 64-68, firmware 70-80 |
+| `SITE/ANTENNA` | from, to, type with radome 43-62, serial 64-68 |
+| `SITE/GPS_PHASE_CENTER` | antenna type 2-21, serial 23-27; ARP to L1 up, north, east; to L2 up, north, east (`F6.4`, m); model 71-80 |
+| `SITE/ECCENTRICITY` | from, to, `UNE` or `XYZ` 43-45, then marker to ARP 47-54, 56-63, 65-72 in m: **up, north, east** |
+| `SOLUTION/EPOCHS` | first 17-28, last 30-41, mean epoch 43-54 of the data |
+| `SOLUTION/STATISTICS` | name 2-31, value 33-54: `VARIANCE FACTOR`, `NUMBER OF DEGREES OF FREEDOM`... |
+| `SOLUTION/ESTIMATE`, `SOLUTION/APRIORI` | index 2-6, type 8-13, site 15-18, point 20-21, solution 23-26, **reference epoch** 28-39, unit 41-44, constraint 46 (0 fixed or tight, 1 significant, 2 free), value 48-68, sigma 70-80 |
+| `SOLUTION/MATRIX_ESTIMATE p t`, `..._APRIORI p t` | p = `L` or `U` triangle; t = `COVA`, `CORR` (diagonal holds the **sigmas**), `INFO` (inverse). Row 2-6, column 8-12, then up to three values 14-34, 36-56, 58-78 for this and the next two columns. A missing element is zero |
+| `SOLUTION/NORMAL_EQUATION_VECTOR`, `..._MATRIX` | normal equations |
+| `FILE/REFERENCE`, `FILE/COMMENT`, `INPUT/...`, `SITE/DATA`, `SATELLITE/ID`, `SATELLITE/PHASE_CENTER`, `BIAS/EPOCHS`, `SOURCE/ID`, `NUTATION/DATA`, `PRECESSION/DATA` | text, history, satellites, other techniques |
+
+   Parameter types that matter here: `STAX STAY STAZ` (m), `VELX VELY VELZ` (m/y); also `XPO YPO UT LOD`, `TROTOT`, `XGC YGC ZGC`, `SBIAS`, `SATA_X SATA_Y SATA_Z`.
+
+   **Real**, from `IGc20.snx.gz`:
+
+```
+%=SNX 2.02 IGN 25:286:44586 IGN 94:002:00000 25:075:00000 P  9402 2 S
++SITE/ID
+ ABMF  A 97103M001 P Les Abymes - Raizet ai 298 28 20.8  16 15 44.3   -25.6
++SOLUTION/EPOCHS
+ ABMF  A    1 P 08:198:00000 09:288:86370 09:060:43185
++SOLUTION/ESTIMATE
+     1 STAX   ABMF  A    1 20:001:00000 m    2  2.91978579289374e+06 1.80790e-03
+     4 VELX   ABMF  A    1 20:001:00000 m/y  2  7.49280088793982e-03 1.04190e-04
++SOLUTION/MATRIX_ESTIMATE L COVA
+     1     1  3.26837600997566e-06
+     2     1 -4.24470361362175e-06  8.56116222593265e-06
+```
+
+   ABMF, first solution (data from 2008 day 198 to 2009 day 288): X = 2 919 785.792 89 m at the reference epoch **2020.0**, sigma 1.8 mm, free; velocity in X +7.5 mm/year. Variance of parameter 1 = 3.268·10^-6 m², root 1.808 mm; covariance of Y and X = -4.245·10^-6 m².
+5. **Traps.**
+   - **The reference frame has no field.** It stands, if at all, in `FILE/COMMENT` or the file name: ask.
+   - Coordinates hold for the epoch in the line; add velocity × time. One station has several solutions with different values: choose by date with `SOLUTION/EPOCHS`.
+   - A position may be the marker or the ARP: the format means the marker, reached by `SITE/ECCENTRICITY`.
+   - Sigmas and matrix share a scale factor; whether it has been applied is seen only in `SOLUTION/STATISTICS`.
+   - After earthquakes ITRF solutions need the separate `psd_*.snx` file.
+   - The 2.02 document prints 2.10 as version number in its table. The number of parameters is padded with blanks or zeros. Station codes may be in lower case.
+   - `L` with `COVA` in real files prints the row up to the diagonal, one to three values a line.
+6. **Mapping.** Control or solution points: name, X, Y, Z, epoch, velocity, 3 × 3 blocks or the full covariance; frame asked from the user. Antenna and receiver history to station metadata.
+7. **Open readers.** RTKLIB 2.4.3 has none. GNSSTk has classes for SINEX (LGPL-3.0; not read). A reader for the blocks above is short.
+8. **Samples, tested 2026-12-24** (IGS, no login; no licence line):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | [`IGc20.snx.gz`](https://files.igs.org/pub/station/coord/IGc20/), first 900 000 bytes of 405 MB | 900 000 | `6fb875b10961a839aee308e4aae0d87a7201188ed59c6fb2ada96c4f80b4e846` | 9 402 parameters as the first line says, 1 567 stations, radius 6 357.2 to 6 381.1 km; 62 350 covariance values read; roots of the diagonal equal the printed sigmas to 0.004 % |
+   | [`igs.snx.gz`](https://files.igs.org/pub/station/general/) (template with receivers, antennas, eccentricities; no solution) | 181 652 | `640c326cc29749c18161523a868e3e226798f439bbb882cd58dfb5e7d8cfdf1e` | blocks as in the table; reissued daily |
+
+   No file with `CORR`, `INFO` or `U` was tested.
+9. **Sources.** SINEX 2.02 (sections 2 to 4, 12, 14 to 17, 20, 23, 25 read against the files), the two files; read 2026-12-24.
+
+---
+
+## BLQ: ocean tide loading coefficients
+
+**Verdict:** specified here
+
+1. **Name and use.** The text format of the ocean tide loading provider of Onsala Space Observatory (H.-G. Scherneck, M. S. Bos). Read by RTKLIB, Bernese, GAMIT and PPP software. `.blq`.
+2. **Status.** No formal specification; the comment lines in each file and the [example page](http://holt.oso.chalmers.se/loading/example_blq.html) define it. Coefficients for a station come from the web form of the [provider](http://holt.oso.chalmers.se/loading/), which sends them by mail: not used here.
+3. **Container.** ASCII. `$$` in column 1-2 = comment.
+4. **Records.** Station name (from column 3), comments, then six rows of 11 numbers, split at blanks:
+
+| Row | Content |
+|---|---|
+| 1, 2, 3 | amplitude in m: radial, tangential east-west, tangential north-south |
+| 4, 5, 6 | phase lag in degrees, same order |
+
+   Columns: `M2 S2 N2 K2 K1 O1 P1 Q1 MF MM SSA`. **Positive up, south and west.** Lag relative to Greenwich, positive = late.
+
+   **Real**, from `FES2014b.BLQ`:
+
+```
+$$ CMC:  NO (corr.tide centre of mass)
+  0194
+$$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
+  .00540 .00320 .00060 .00090 .00767 .00591 .00250 .00119 .00059 .00019 .00017
+  .00174 .00106 .00013 .00031 .00221 .00190 .00073 .00040 .00009 .00003 .00001
+  .00114 .00037 .00023 .00011 .00136 .00103 .00044 .00020 .00003 .00002 .00003
+    36.0   60.8   46.1   57.6 -139.4 -156.4 -141.6 -163.6    2.9  -14.2   -4.8
+    -4.7   37.5  -14.3   33.6 -168.9  171.8 -170.7  161.1  -48.6  -34.3 -167.0
+   -69.0  -61.8  -74.4  -61.9   96.7   76.0   94.0   57.8   58.6   41.7   -0.4
+```
+
+   Station 0194 at 139.5477° E, 39.1856° N, height 45.271 m (from the comment only). M2: 5.40 mm up with lag 36.0°; 1.74 mm **west**, lag -4.7°; 1.14 mm **south**, lag -69.0°.
+   Displacement = Σ A·cos(ω t + χ - φ); for east and north change the sign ([M5, D.3](../math/05-gnss.md)).
+5. **Traps.** The line `CMC: NO` or `YES`: whether the motion of the centre of mass is included; it must fit the orbit product, whose SP3 comment `OL/AL:` names the model and carries flags for this. Order of components and signs. The position is only in a comment. The ocean model is only in a comment.
+6. **Mapping.** Auxiliary data per station and model.
+7. **Open reader.** RTKLIB `readblq` (`rtkcmn.c`, BSD 2-clause): finds the station by its whole name (first 16 characters, case ignored).
+8. **Samples, tested 2026-12-24.**
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | [`FES2014b.BLQ`](https://www.aiub.unibe.ch/download/BSWUSER54/REF/FES2014b.BLQ) (AIUB) | 827 424 | `b882e7c5e69ca60eddc280bd2b485e60e6307371ee15a530b4672d001d57563e` | 1 294 stations, all 6 × 11; largest M2 up 49 mm |
+   | example page | 4 228 | `e58f4c739260a16cf72fe7894baa44ad303ab57191bf79dd275b661850047305` | station Onsala, same layout |
+9. **Sources.** The two files, rtkcmn.c; read 2026-12-24.
+
+---
+
 ## Auxiliary products
 
 | Format | Verdict | Known and source |
 |---|---|---|
 | RINEX clock | specified here | own section after SP3 |
-| IONEX 1.0 | partly specified | public [PDF](https://files.igs.org/pub/data/format/ionex1.pdf); global TEC maps, RINEX-like header. Sample: RTKLIB `sp3/igrg3380.10i` |
-| Bias-SINEX 1.00 | partly specified | public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf) |
-| ERP | partly specified | public [text](https://files.igs.org/pub/data/format/erp.txt). Sample: RTKLIB `tle/igs17127.erp` |
-| BLQ ocean loading | specified here | [example](http://holt.oso.chalmers.se/loading/example_blq.html): `$$` comments; station name; then 6 rows × 11 columns. Columns M2 S2 N2 K2 K1 O1 P1 Q1 MF MM SSA; rows amplitude m (radial, tangential EW, tangential NS) then phase in degrees (same order). **Positive up, south and west**; phase lags positive, relative to Greenwich |
+| IONEX 1.0, ERP 2, Bias-SINEX 1.00 | specified here | own sections before this table |
+| BLQ ocean loading, SINEX 2.02 | specified here | own sections before this table |
 | YUMA, SEM almanacs | partly specified | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN, SVN, URA, eccentricity, inclination **offset**, rate, root of A, longitude of the plane, perigee, anomaly, clock terms, health, configuration. SEM angles are in semicircles **[unverified]**, YUMA in radians. Only for planning |
 
 ---
