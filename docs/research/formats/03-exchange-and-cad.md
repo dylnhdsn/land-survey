@@ -888,7 +888,7 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 
 1. `.geojson`, `.json`; IETF [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946.txt) (2016); written by every GIS and web service.
 2. Public, free.
-3. UTF-8 JSON. Positions are arrays **[longitude, latitude, optional height in metres above the WGS 84 ellipsoid]** in degrees. RFC 7946 has no coordinate system field; the older 2008 form had a `crs` member, which still occurs: honour it.
+3. UTF-8 JSON. Positions are arrays **[longitude, latitude, optional height in metres above the WGS 84 ellipsoid]** in degrees. RFC 7946 has no coordinate system field, but allows another system "where all involved parties have a prior arrangement". The older 2008 form had a `crs` member, which still occurs, also on a single geometry: honour it.
 4. Objects:
 
 | Object | Members | Class |
@@ -903,33 +903,63 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 5. The RFC itself calls WGS 84 "a relatively coarse" datum: NAD 83 or ITRF, and the epoch, are lost: an error of 1 to 2 m in the United States. RFC writers often round to 7 decimals (about 1 cm). Arcs become short lines. Files with projected coordinates and no `crs` exist: a value over 180 shows them.
 6. Points with code, linework, parcel (attributes only).
 7. [GDAL](https://gdal.org/en/stable/drivers/vector/geojson.html) (MIT); any JSON library.
-8. The RFC contains complete examples (IETF Trust terms); GDAL test data **[unverified path]**.
+A box or geometry across the 180th meridian should be cut in two; its `bbox` then has west > east.
+8. **Samples, tested:** the RFC's own examples (IETF Trust terms); from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/geojson): `grenada.geojson` (12 922 bytes, SHA-256 `e1e2f3a5392bfffa21d9ef6bc1501f9b280ce943881a7b7dbdd1f5fc0cf40d91`; ODbL, OpenStreetMap: outer ring closed and counter-clockwise; it adds a foreign member `geocoding`, so ignore unknown members) and `srs_name.geojson` (551 bytes, `3b98d2810f9f7f4ebda9a1e0abc2c6d6c0b477978ef5dafca320465bbfc8f235`). **Real** excerpt of the latter, an old-style system on one geometry: `{"type":"Point","coordinates":[100.0,0.0],"crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:EPSG::26916"}}}` = NAD 83 / UTM 16N, metres, although the numbers look like degrees.
 9. Sources (read 2026-12-24): linked above.
 
 ## KML and KMZ
 
-**Verdict:** partly specified (geometry and attributes are enough for survey input; styles, tours and network links are not described)
+**Verdict:** specified here for geometry and attributes (styles, tours, network links and models are not described)
 
-1. `.kml` (XML), `.kmz` (ZIP holding a `.kml`, usually `doc.kml`, and images); OGC, from Google.
-2. Public: [OGC KML 2.3, 12-007r2](https://docs.ogc.org/is/12-007r2/12-007r2.html), [Google reference](https://developers.google.com/kml/documentation/kmlreference).
-3. Coordinates in `<coordinates>` are tuples **longitude,latitude[,altitude]** separated by blanks, WGS 84 degrees; metres. No other coordinate system.
-4. `Document` / `Folder` / `Placemark` with `name`, `description`, `ExtendedData` (**meta**), and `Point`, `LineString`, `LinearRing`, `Polygon` (`outerBoundaryIs`, `innerBoundaryIs`), `MultiGeometry` (**coordinate**). `altitudeMode`: `clampToGround` (default: the altitude is ignored), `relativeToGround`, `absolute` (above the vertical datum of KML, EGM96 **[unverified]**, not the ellipsoid). `GroundOverlay` is an image with a box and a rotation.
-5. Datum shift as in GeoJSON; positions digitised on imagery look like surveyed ones. Use for planning only.
-6. Points with code, linework, image. No observations.
-7. [GDAL LIBKML](https://gdal.org/en/stable/drivers/vector/libkml.html) and [KML](https://gdal.org/en/stable/drivers/vector/kml.html) drivers (MIT).
-8. Examples in the Google reference; no other sample opened.
-9. Sources (read 2026-12-24): linked above.
+1. **Name.** `.kml` (XML), `.kmz` (ZIP; read the first `.kml` in it, usually `doc.kml`); OGC, from Google. Written by Google Earth, GIS, drone and phone apps.
+2. **Specification.** Public: [OGC KML 2.3, 12-007r2](https://docs.ogc.org/is/12-007r2/12-007r2.html), [Google reference](https://developers.google.com/kml/documentation/kmlreference). Namespaces `http://www.opengis.net/kml/2.2` or `/2.3`; old files `http://earth.google.com/kml/2.x`: match by local name. Google's additions are in the `gx:` namespace.
+3. **Container.** Horizontal system always WGS 84, decimal degrees; altitude in metres. Text of `coordinates`: tuples **longitude,latitude[,altitude]**, comma inside a tuple, white space between tuples, no blank after the comma. The specification measures altitude from the **EGM96 geoid** (EPSG 5773), not from the ellipsoid. No epoch.
+4. **Records.**
+
+| Element | Content | Class |
+|---|---|---|
+| `Document`, `Folder` | nested containers with `name`; keep the path as layer name | meta |
+| `Placemark` | `name`, `description` (often HTML with a table of attributes), `styleUrl`, `TimeStamp`, one geometry | meta |
+| `ExtendedData` | `Data name=` with `value`, or `SchemaData schemaUrl=` with `SimpleData name=`; types in `Schema/SimpleField` | meta |
+| `Point`, `LineString`, `LinearRing` | `coordinates`; a ring repeats its first tuple | coordinate |
+| `Polygon` | `outerBoundaryIs/LinearRing`, `innerBoundaryIs/LinearRing`+ | coordinate |
+| `MultiGeometry` | any of these; may be nested | coordinate |
+| `altitudeMode` | `clampToGround` (default: **ignore the altitude**), `relativeToGround` (needs a terrain model), `absolute` | meta |
+| `Track` (`gx:Track`) | parallel lists of `when` and `gx:coord` = "longitude latitude altitude", separated by **blanks** | coordinate |
+| `GroundOverlay` | `Icon/href`, `LatLonBox` with `north`, `south`, `east`, `west`, `rotation` (degrees, counter-clockwise, about the centre) | image |
+
+   Constructed example: `<Placemark><name>101</name><Point><altitudeMode>absolute</altitudeMode><coordinates>-104.99,39.74,1617.2</coordinates></Point></Placemark>` = point 101 at latitude 39.74, longitude -104.99, 1617.2 m above the geoid.
+5. **Lost.** Datum shift as in GeoJSON; positions digitised on imagery look like surveyed ones; arcs become chords. Many writers put ellipsoidal heights in `absolute` altitudes. Use for planning only.
+6. **Mapping.** Points with code, linework, image. No observations.
+7. **Readers.** [GDAL LIBKML](https://gdal.org/en/stable/drivers/vector/libkml.html) and [KML](https://gdal.org/en/stable/drivers/vector/kml.html) drivers (MIT).
+8. **Samples, tested.** [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/kml): `samples.kml` (36 766 bytes, SHA-256 `753ea5dc112286c364ea81190c7e6e4da471816c38473dc100222ddf711c9b2e`; Google's demonstration file, no terms in it): namespace 2.1, 20 placemarks, all 20 `coordinates` parse as tuples in range, 11 `relativeToGround`, 4 `absolute`. `geometries.kml` (3 226 bytes, `f5330126c1fd854307c7c447dbb4208038a0b1f4cbb35c6b3cbaa2ce0c525e1e`) has **empty** `coordinates` elements: allow them. Not tested: KMZ, `Track`, `ExtendedData`.
+9. **Sources** (read 2026-12-24): linked above.
 
 ## GML
 
-**Verdict:** partly specified (a grammar for application schemas; each needs its own reader)
+**Verdict:** partly specified (the geometry grammar is given; feature names belong to each application schema and need their own reader)
 
-1. OGC Geography Markup Language, `.gml` (with `.xsd`, `.gfs` beside it); cadastral and mapping agencies.
-2. Public; the standard's text was not opened in this session.
-3. XML; coordinates in `gml:pos`, `gml:posList`, old `gml:coordinates`. **Axis order depends on `srsName`**: [GDAL's page](https://gdal.org/en/stable/drivers/vector/gml.html) explains that `urn:ogc:def:crs:EPSG::xxxx` means the EPSG order (latitude first, or northing first for some projected systems), while `EPSG:xxxx` is ambiguous. Check against the known area.
-4. Features with properties; `Point`, `LineString`, `Curve` with `Arc` segments, `Surface`, `Polygon` (**coordinate**).
-5.-6. Schema dependent; parcels, points, linework.
-7. GDAL GML driver (MIT). 8. Samples: none opened. 9. Source as linked (read 2026-12-24).
+1. **Name.** OGC Geography Markup Language, also ISO 19136; `.gml` (with `.xsd`, `.gfs` beside it); versions 2.1.2, 3.1.1, 3.2.x. Written by cadastral and mapping agencies and by web feature services.
+2. **Specification.** The [3.2.1 schemas](http://schemas.opengis.net/gml/3.2.1/) are public and were read for the curve types; the document itself (OGC 07-036) answered with a redirect page in two attempts.
+3. **Container.** XML. Namespace `http://www.opengis.net/gml/3.2`, older `http://www.opengis.net/gml`. The system is `srsName` on the geometry, or on an enclosing geometry or `Envelope`: inherit it. `srsDimension` = numbers per point (default from the system; 2 when unknown). `uomLabels`, `axisLabels` are only repetition. **Axis order depends on how `srsName` is written** ([GDAL](https://gdal.org/en/stable/drivers/vector/gml.html)): `urn:ogc:def:crs:EPSG::4326` and `http://www.opengis.net/def/crs/EPSG/0/4326` mean the EPSG order (latitude first; northing first for some projected systems); `EPSG:4326` and `http://www.opengis.net/gml/srs/epsg.xml#4326` usually mean x first. Check against the known area.
+4. **Records**, all **coordinate**:
+
+| Element | Content |
+|---|---|
+| `Point` | `pos`, or old `coordinates` ("x,y x,y": comma inside, blank between; attributes `decimal`, `cs`, `ts` can change that), or `coord` with `X`, `Y`, `Z` |
+| `LineString`, `LinearRing` | `posList` (one list of numbers, `srsDimension` per point), or repeated `pos` |
+| `Polygon` | `exterior`, `interior`*; version 2: `outerBoundaryIs`, `innerBoundaryIs` |
+| `Curve` | `segments` in order: `LineStringSegment`; `Arc` (3 points: start, on the arc, end); `ArcString` (3, 5, 7 ... points); `Circle` (3 points); `ArcByBulge` (2 points, `bulge`, `normal`); `ArcByCenterPoint` (centre, `radius uom=`, `startAngle uom=`, `endAngle uom=`: called **bearings** by the schema, 2D only); `Clothoid` |
+| `OrientableCurve` | `baseCurve`, `orientation` `-` = reversed |
+| `CompositeCurve`, `Ring` | `curveMember`+, inline or by `xlink:href="#id"` |
+| `Surface`, `CompositeSurface`, `MultiSurface`, `MultiCurve`, `MultiPoint` | `patches/PolygonPatch`; members |
+
+   The schema does not say which zero and sense `startAngle` and `endAngle` have; writers use both the mathematical and the azimuth sense **[unverified]**: compare with the neighbouring segments. `bulge` in ISO 19107 is a mid-ordinate, **not** the DXF tangent value **[unverified]**.
+   **Real**, from the GDAL file below: `<gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>49 2</gml:pos></gml:Point>` = **latitude 49, longitude 2** (France): the URN form gives latitude first.
+5. **Lost.** Depends on the schema; quality and record dimensions only where the schema has them. 6. **Mapping.** Parcels, points, linework.
+7. **Readers.** GDAL GML driver (MIT), generic for simple features.
+8. **Samples, tested.** [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/gml): `expected_gml_gml3degree.gml` (1 565 bytes, SHA-256 `77d7ee0857d4fb31a26456c0ae649dfd1fdb5c7692c2f77f22b9d1701dbc038c`). Points only; no arc file was tested.
+9. **Sources** (read 2026-12-24): linked above.
 
 ## Shapefile and the .prj dialects
 
@@ -963,20 +993,20 @@ Then records: record number (int32 big, from 1), content length in 16-bit words 
 | 21, 23, 25, 28 | the M types: 2D type plus the M block |
 | 31 | MultiPatch: also a part type array |
 
-M below -10^38 means no data. Outer rings of a polygon are clockwise, holes counter-clockwise. The M block is present only if the content length allows it.
+M below -10^38 means no data. Outer rings of a polygon are clockwise, holes counter-clockwise; several outer rings may stand in one record, so assign holes by containment. The M block is optional in the Z types: it is present only if the content length allows it. Null shapes may stand between others. MultiPatch: box, NumParts, NumPoints, Parts, **PartTypes** (0 triangle strip, 1 fan, 2 outer ring, 3 inner ring, 4 first ring, 5 ring), points, Z block, optional M block. Do not trust the header ranges: in a real file of an M type the M range stood in the Zmin, Zmax fields, in another Mmax was NaN.
 
-`.dbf` ([layout](https://www.clicketyclick.dk/databases/xbase/format/dbf.html)), little-endian: byte 0 version; 4 number of records (int32); 8 header length (int16); 10 record length (int16); 29 language code. From byte 32, field descriptors of 32 bytes: name (0-10, ends with 0), type (11: C text, N number, F float, D date YYYYMMDD, L logical), length (16), decimals (17); the list ends with 0x0D. Each record: 1 byte deletion mark (blank or `*`), then the fields as fixed-width text in order. Record n belongs to shape n. All attributes **meta**.
+`.dbf` ([layout](https://www.clicketyclick.dk/databases/xbase/format/dbf.html)), little-endian: byte 0 version; 4 number of records (int32); 8 header length (int16); 10 record length (int16); 29 language code. From byte 32, field descriptors of 32 bytes: name (0-10, ends with 0), type (11: C text, N number, F float, D date YYYYMMDD, L logical), length (16), decimals (17); the list ends with 0x0D, but stop at the header length in any case. Each record: 1 byte deletion mark (blank or `*`), then the fields as fixed-width text in order. Record n belongs to shape n. All attributes **meta**.
 
-`.prj` is one line of WKT 1 in Esri's dialect: names such as `GCS_North_American_1983`, `D_North_American_1983`, `NAD_1983_StatePlane_Colorado_Central_FIPS_0502_Feet`, no EPSG code, `UNIT["Foot_US",0.3048006096012192]` **[unverified names]**. Match by parameters, not by name. Units of x and y come only from here. No vertical system, no epoch.
+`.prj` is one line of WKT 1 in Esri's dialect: names such as `GCS_North_American_1983`, `D_North_American_1983` (datum names begin with `D_`), `NAD_1983_StatePlane_Texas_South_Central_FIPS_4204_Feet`, no EPSG code, no `AXIS`. **Real** (`Stacks.prj`), end of the line: `PARAMETER["False_Easting",1968500.0], ... PARAMETER["Latitude_Of_Origin",27.83333333333333],UNIT["Foot_US",0.30480060960121924]]`. Projection parameters are in the unit of the file (here survey feet), angles in degrees; the last `UNIT` is the unit of x and y. Match by parameters, not by name. Units of x and y come only from here. No vertical system, no epoch.
 
 ### 5. Lost
 No arcs (parcel curves become chords); field names of 10 characters; no true null; COGO bearings and distances survive only as attributes. A missing `.prj` is the commonest fault.
 ### 6. Mapping
 Points with code, linework, parcel (polygon).
 ### 7. Open readers
-[GDAL](https://gdal.org/en/stable/drivers/vector/shapefile.html) (MIT); pyshp (Python, MIT **[unverified]**).
+[GDAL](https://gdal.org/en/stable/drivers/vector/shapefile.html) (MIT); [pyshp](https://github.com/GeospatialPython/pyshp) (Python, MIT).
 ### 8. Samples
-County and state GIS downloads in great number; none opened here.
+County and state GIS downloads in great number. Tested with a reader built from the tables above, from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/shp): `Stacks.shp` (648 bytes, SHA-256 `2825fcdc0dd340cdfeb3d28944af2b037a9424551997a6a59847da4c46ba77c3`; two outer rings clockwise, two holes counter-clockwise, DBF and `.prj`), `testpoly.shp` (2152, `f76ad1e6222a288e14bc12f861ea6202293b75cea3092e080618a1fe8915a853`; its outer rings run counter-clockwise against the rule), `pointzm_with_one_valid_m.shp` (188, `0d9b4b976eb90d49646ca6cafa210679ac80e622ad355a02651f29c713745412`), `arcm_with_m.shp` (392, `e513613e459a4cf89ff281c4e521d1802bc8e60a58d6085c140a8f9405dba78c`), `polygonm_with_m.shp` (536, `c5e972ada2596df52f9196ee470e1ae514d2bf0fac056e39b9f95cd25f271f68`), `multipatch.shp` (1000, `69f399bef45a113ae9da35fcf976f97c3d22745c45a065d8ed0556f80a862425`). Every record was consumed to its last byte, and every `.shx` agrees.
 ### 9. Sources (read 2026-12-24)
 Linked above.
 
@@ -995,12 +1025,39 @@ Linked above.
 
 ## GeoPackage
 
-**Verdict:** partly specified (container and geometry header; the WKB body is given from general knowledge)
+**Verdict:** specified here (vector layers with the standard geometry types; tiles, gridded elevation and other extensions are named only)
 
-1. `.gpkg`, OGC; the open successor of the shapefile. 2. Public: [1.3.1 read](https://www.geopackage.org/spec131/index.html).
-3. An SQLite 3 database, `application_id` = 0x47504B47 ("GPKG"). List the layers from `gpkg_contents`; the geometry column and system from `gpkg_geometry_columns`; systems from `gpkg_spatial_ref_sys` (`srs_id`, organisation, code, WKT). Axis order in geometries is x (east or longitude) first **[unverified in this session]**.
-4. Geometry blob: bytes `GP` (0x47 0x50), version, flags, `srs_id` int32, envelope, then ISO WKB. Flags: bit 0 byte order of the header (1 = little); bits 1-3 envelope (0 none, 1 = minx, maxx, miny, maxy, 32 bytes; 2 = plus z, 48; 3 = plus m, 48; 4 = both, 64); bit 4 empty geometry; bit 5 extended type. WKB **[unverified]**: byte order byte, uint32 type (1 point, 2 line, 3 polygon, 4-6 multi, 7 collection, 8 circular string, + 1000 for Z, 2000 for M), counts and doubles, all **coordinate**. Other columns **meta**.
-5. Curves are an extension. 6. Points, linework, parcels, grids. 7. [GDAL](https://gdal.org/en/stable/drivers/vector/gpkg.html) (MIT), any SQLite library. 8. [geopackage.org](https://www.geopackage.org/) links examples (not opened). 9. Sources (read 2026-12-24): linked above.
+1. **Name.** `.gpkg`, OGC; versions 1.0 to 1.4; the open successor of the shapefile. Written and read by QGIS, GDAL, ArcGIS and field apps.
+2. **Specification.** Public and free: [1.3.1](https://www.geopackage.org/spec131/index.html), the edition read here.
+3. **Container.** An SQLite 3 database file. Check three things: bytes 0-15 `SQLite format 3` + 0; `application_id` at byte 68 = 0x47504B47 ("GPKG"; `GP10` and `GP11` in versions 1.0 and 1.1 **[unverified]**); `user_version` at byte 60, big-endian int32 = major, two digits minor, two digits fix (10300 = 1.3.0). Copy `-wal` and `-journal` files together with it. Coordinates are in the unit of the layer's coordinate system. **Axis order in geometries is always x (easting or longitude), y, z, m**; the specification says that this overrides the order in the system's own definition.
+4. **Records.**
+
+| Table | Columns | Class |
+|---|---|---|
+| `gpkg_contents` | `table_name`, `data_type` (`features`, `attributes`, `tiles`, extensions), `identifier`, `description`, `last_change` (UTC), `min_x`, `min_y`, `max_x`, `max_y`, `srs_id` | meta |
+| `gpkg_geometry_columns` | `table_name`, `column_name`, `geometry_type_name`, `srs_id`, `z`, `m` (0 prohibited, 1 mandatory, 2 optional) | meta |
+| `gpkg_spatial_ref_sys` | `srs_name`, `srs_id`, `organization`, `organization_coordsys_id`, `definition` (WKT 1), `description`; with the WKT extension also a WKT 2 column. `srs_id` -1 = undefined Cartesian, 0 = undefined geographic: **no system**, ask | meta |
+| each feature table | integer primary key, one geometry blob, attribute columns | coordinate, meta |
+
+   Geometry blob:
+
+| Byte | Field |
+|---|---|
+| 0-1 | `GP` |
+| 2 | version, 0 = version 1 |
+| 3 | flags: bit 0 byte order of `srs_id` and envelope (1 = little-endian); bits 1-3 envelope code; bit 4 empty geometry; bit 5 extended type (then an extension code follows, not WKB); bits 6-7 zero |
+| 4-7 | `srs_id`, int32 |
+| 8- | envelope, doubles: code 0 none; 1 = minx, maxx, miny, maxy (32 bytes); 2 = these and minz, maxz (48); 3 = and minm, maxm (48); 4 = z and m (64) |
+| next | ISO WKB |
+
+   WKB: byte order (0 big, 1 little, may differ from the header), uint32 type, body. Type: 1 point, 2 line, 3 polygon, 4 multipoint, 5 multiline, 6 multipolygon, 7 collection; 8 circular string, 9 compound curve, 10 curve polygon, 11 multicurve, 12 multisurface (extension); + 1000 with Z, + 2000 with M, + 3000 with both. Body: point = its doubles; line = uint32 count and points; polygon = uint32 number of rings, each with uint32 count and points; the others = uint32 count and complete WKB geometries. A circular string is start, point on the arc, end, and so on.
+
+   **Real**, first feature of `poly_golden.gpkg`: `47 50` magic, `00` version, flags `03` (little-endian, envelope code 1), srs_id 27700, envelope 479647, 480389.6875, 4764856.5, 4765610.5, then WKB type 3. The envelope equals the extent of the ring points.
+5. **Lost or ambiguous.** No epoch, geoid model or accuracy; vertical system only if the WKT is compound. Arcs only through the extension; many writers turn them into chords. A `srs_id` in the blob that differs from the table: trust the table, warn.
+6. **Mapping.** Points with code, linework, parcels; gridded coverage: surface. No raw observations.
+7. **Readers.** [GDAL](https://gdal.org/en/stable/drivers/vector/gpkg.html) (MIT); any SQLite library (public domain) with the table above.
+8. **Samples, tested.** [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/gpkg) (GDAL is MIT): `poly_golden.gpkg` (106 496 bytes, SHA-256 `e56644c5198240f1dc8ccf7058cabb13e827bf3ed2c1c29f9e30825a9f996586`), `3d_envelope.gpkg` (98 304, `cb068428ea223cae4860077cc636f80ffeddc6a89cbad54ffff802d6060be98c`), `no_envelope.gpkg` (98 304, `59e812df7e34d35d36518b65e6f6293b92feb18c0820b897b35e5c7de50dbb20`), `first_geometry_null.gpkg` (98 304, `1e4541fec3d6f3e7ed45dca8357e25274843a30f47e3a9e65c1faa3f8aabe616`). Every polygon and line blob was consumed to its last byte; envelope codes 0, 1 and 2, Z values and a NULL geometry occur. Not tested: M values, big-endian blobs, curves; those type numbers above 7 are from general knowledge of ISO WKB **[unverified]**.
+9. **Sources** (read 2026-12-24): linked above.
 
 ## SVG and PDF as input, georegistered PDF
 
