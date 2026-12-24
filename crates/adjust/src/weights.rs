@@ -203,6 +203,52 @@ impl ObservationCovariance {
         self.size += other.size;
     }
 
+    /// The same covariance with each block times its own factor, for variance components and
+    /// reweighting (`math/03-adjustment.md`, E.4, F.9).
+    ///
+    /// # Errors
+    /// [`Error::SizeMismatch`] when there is not one factor for each block, [`Error::OutOfRange`] when
+    /// one is not above zero.
+    pub fn scaled(&self, factors: &[f64]) -> Result<Self> {
+        same_size("factors of the blocks", self.blocks.len(), factors.len())?;
+        let mut result = self.clone();
+        for (block, factor) in result.blocks.iter_mut().zip(factors) {
+            positive("the factor of a block", *factor)?;
+            match block {
+                Block::One(_, sigma) => *sigma *= factor.sqrt(),
+                Block::Many(many) => {
+                    let larger = many.covariance.plus(factor - 1.0, &many.covariance)?;
+                    **many = Self::correlated(many.rows.clone(), larger)?;
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    /// The covariance without some whole blocks, and the observations that stay.
+    pub(crate) fn without_blocks(&self, left_out: &[bool]) -> Result<(Self, Vec<usize>)> {
+        let (mut result, mut kept) = (Self::new(), Vec::new());
+        // In the order of the observations, not of the blocks.
+        let mut order: Vec<usize> = (0..self.blocks.len()).filter(|block| !left_out[*block]).collect();
+        order.sort_by_key(|block| match &self.blocks[*block] {
+            Block::One(row, _) => *row,
+            Block::Many(many) => many.rows.first().copied().unwrap_or(0),
+        });
+        for block in order {
+            match &self.blocks[block] {
+                Block::One(row, sigma) => {
+                    result.push_sigma(*sigma)?;
+                    kept.push(*row);
+                }
+                Block::Many(many) => {
+                    result.push_matrix(many.covariance.clone())?;
+                    kept.extend(&many.rows);
+                }
+            }
+        }
+        Ok((result, kept))
+    }
+
     /// Number of observations.
     #[must_use]
     pub const fn len(&self) -> usize {

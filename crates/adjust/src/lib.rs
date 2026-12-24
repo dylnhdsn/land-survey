@@ -38,10 +38,13 @@ pub mod parametric;
 pub mod plane;
 pub mod precision;
 pub mod propagation;
+pub mod robust;
 pub mod sequential;
+pub mod snooping;
 pub mod solve;
 pub mod testing;
 pub mod total;
+pub mod variance_components;
 pub mod weighting;
 pub mod weights;
 
