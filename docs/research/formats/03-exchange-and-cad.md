@@ -859,20 +859,25 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 | 6, 7 | XAxisAbscissa, XAxisOrdinate (optional) | coordinate | east and north part of the direction of the local x axis; theta = atan2(ordinate, abscissa) |
 | 8 | Scale (optional, 1) | meta | **unit** conversion between project and map units |
 
-   E = Scale (x cos theta - y sin theta) + Eastings; N = Scale (x sin theta + y cos theta) + Northings; H = Scale z + OrthogonalHeight. A grid scale factor belongs in [`IfcMapConversionScaled`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversionScaled.htm) (three further attributes FactorX, FactorY, FactorZ), but writers put it in Scale: look at the value (0.3048 is a unit, 0.9998 a grid factor). [`IfcProjectedCRS`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcProjectedCRS.htm) names the system, best by EPSG code; its own attributes are VerticalDatum, MapProjection, MapZone, MapUnit (the unit of Eastings and Northings when it differs from the project unit). In 4.3 a map conversion may only point to a projected system. In IFC 2x3 there is no map conversion; `IfcSite` latitude, longitude and elevation are only a hint.
+   If 6 and 7 are missing, the documentation states no default; take (1, 0), no rotation, and say so.
+
+   E = Scale (x cos theta - y sin theta) + Eastings; N = Scale (x sin theta + y cos theta) + Northings; H = Scale z + OrthogonalHeight. A grid scale factor belongs in [`IfcMapConversionScaled`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversionScaled.htm) (three further attributes FactorX, FactorY, FactorZ), but writers put it in Scale: look at the value (0.3048 is a unit, 0.9998 a grid factor, 0.30474 their product). A grid factor placed in Scale also shrinks the heights by the formula above: warn. The documentation gives no formula for FactorX, FactorY, FactorZ. [`IfcProjectedCRS`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcProjectedCRS.htm) names the system. Its seven values in order: Name (the EPSG code of the system), Description, GeodeticDatum, VerticalDatum, MapProjection, MapZone, MapUnit. The last four are its own: VerticalDatum, MapProjection, MapZone, MapUnit (the unit of Eastings and Northings when it differs from the project unit). In 4.3 a map conversion may only point to a projected system. In IFC 2x3 there is no map conversion; `IfcSite` latitude, longitude and elevation are only a hint.
 4. **Alignment records** (all **coordinate**).
-   - [Horizontal segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentHorizontalSegment.htm): start point, start direction (from the x axis, counter-clockwise), signed start and end radius (positive = counter-clockwise, that is left; **0 = infinite**, a straight), length, optional gravity centre height (Viennese bend only), type. Types: LINE, CIRCULARARC, CLOTHOID, CUBIC, BLOSSCURVE, COSINECURVE, SINECURVE, HELMERTCURVE, VIENNESEBEND.
-   - [Vertical segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentVerticalSegment.htm): StartDistAlong, HorizontalLength, StartHeight, start and end gradient as a ratio (uphill positive), optional radius, type CONSTANTGRADIENT, PARABOLICARC, CIRCULARARC, CLOTHOID.
+   - [Horizontal segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentHorizontalSegment.htm): start point, start direction (from the x axis, counter-clockwise), signed start and end radius (positive = counter-clockwise, that is left; **0 = infinite**, a straight), length, optional gravity centre height (Viennese bend only), type. Types: LINE, CIRCULARARC, CLOTHOID, CUBIC, BLOSSCURVE, COSINECURVE, SINECURVE, HELMERTCURVE, VIENNESEBEND. Angles are in the plane angle unit of the project (`IfcUnitAssignment`): `IFCSIUNIT(..., .RADIAN.)`, or degrees by `IFCCONVERSIONBASEDUNIT(#16, .PLANEANGLEUNIT., 'degree', #14)` with #14 = 0.017453292519943295 radian. Both occur in the samples.
+     Curvature k(t) = 1/R1 + (1/R2 - 1/R1) f(t), t = s / L, k positive to the left: CLOTHOID f = t; BLOSSCURVE f = 3t^2 - 2t^3; COSINECURVE f = (1 - cos(pi t)) / 2; SINECURVE f = t - sin(2 pi t) / (2 pi); HELMERTCURVE f = 2t^2 up to t = 0.5, then 1 - 2(1 - t)^2. Integrate the direction, then x and y. Each law reproduces the end point of the matching sample polyline (300 m to 1000 m, 100 m long) to 0.000001 m. CUBIC and VIENNESEBEND were not worked out.
+   - Every segment record begins with two optional texts, StartTag and EndTag; the lists here start after them.
+   - [Vertical segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentVerticalSegment.htm): StartDistAlong, HorizontalLength, StartHeight, start and end gradient as a ratio (uphill positive), optional radius (positive = counter-clockwise, a **sag**; negative = a **crest**), type CONSTANTGRADIENT, PARABOLICARC, CIRCULARARC, CLOTHOID.
    - [Cant segment](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcAlignmentCantSegment.htm), in this order: StartDistAlong, HorizontalLength, StartCantLeft, EndCantLeft (optional), StartCantRight, EndCantRight (optional), type.
 5. **Lost.** Survey quality; many files have no map conversion at all.
 6. **Mapping.** Alignment and site geometry are design objects; `IfcMapConversion` is metadata. No raw observations.
 7. **Open readers.** [IfcOpenShell](https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/README.md) (C++/Python, LGPL, active).
-   In 4.3 a system can also be placed by `IfcRigidOperation` (SourceCRS, TargetCRS, FirstCoordinate, SecondCoordinate, Height: a shift without rotation or scale), the target may be an `IfcGeographicCRS`, and `IfcWellKnownText` can carry the WKT, with an epoch.
+   Beside the map conversion, a system can in 4.3 also be placed by `IfcRigidOperation` (SourceCRS, TargetCRS, FirstCoordinate, SecondCoordinate, Height: a shift without rotation or scale), the target of this one may be an `IfcGeographicCRS`, and `IfcWellKnownText` can carry the WKT, with an epoch.
 8. **Samples, tested.** [buildingSMART IFC4.x-IF](https://github.com/buildingSMART/IFC4.x-IF) (public repository; its README states **no licence**):
-   - `GENERATED__INDEXEDPOLYCURVE__HorizontalAlignment_Clothoid_100.0_300_1000_1_Meter.ifc` (12 675 bytes, SHA-256 `e17054c69ed9dbc2d1d80fca046dc23d114a973dbe03a0045e28d17df78c0f98`). **Real** record: `IFCALIGNMENTHORIZONTALSEGMENT($, $, #28, 0., 300., 1000., 100., $, .CLOTHOID.)` = no tags, start point #28 = (0, 0), direction 0, start radius 300 m, end radius 1000 m, length 100 m, no gravity centre height, clothoid. Integrating the curvature, linear from 1/300 to 1/1000, gives the end point (98.986926, 12.719159); the file's own polyline ends at (98.986926, 12.719159). y > 0 confirms **positive = left**; the twin file with -300, -1000 gives y = -12.719159. The constant is A = sqrt(L / |1/R1 - 1/R2|) = 207.0197 and stands in the geometry as `IFCCLOTHOID(#46, -207.019667802706)`, negative because the curvature decreases.
-   - `CircularArc_100.0_10.0_-0.5_-1.0_1_Meter.ifc` (2 534 bytes, `4ae495eed1cf87fc73f90e9e67cf333ab5bd5608f6dbcab80a307bb5e265eede`): `IFCALIGNMENTVERTICALSEGMENT($, $, 0., 100., 10., -5.E-1, -1., $, .CIRCULARARC.)` = from 0, horizontal length 100, height 10, gradients -0.5 and -1.0. The optional radius is empty: compute it, R = 100 / (sin(atan 0.5) - sin(atan 1)), here 384.77 without sign.
+   - `GENERATED__INDEXEDPOLYCURVE__HorizontalAlignment_Clothoid_100.0_300_1000_1_Meter.ifc` (12 675 bytes, SHA-256 `e17054c69ed9dbc2d1d80fca046dc23d114a973dbe03a0045e28d17df78c0f98`). **Real** record: `IFCALIGNMENTHORIZONTALSEGMENT($, $, #28, 0., 300., 1000., 100., $, .CLOTHOID.)` = no tags, start point #28 = (0, 0), direction 0, start radius 300 m, end radius 1000 m, length 100 m, no gravity centre height, clothoid. Integrating the curvature, linear from 1/300 to 1/1000, gives the end point (98.986926, 12.719159); the file's own polyline ends at (98.986926, 12.719159). y > 0 confirms **positive = left**; the twin file with -300, -1000 gives y = -12.719159. The constant is A = sqrt(L / |1/R1 - 1/R2|) = 207.0197 and stands in the geometry as `IFCCLOTHOID(#46, -207.019667802706)`, with the axis placement #46: signed curvature at length s from the inflection is s / (A |A|), and the segment runs from s = -142.857 (1/300) to -42.857 (1/1000).
+   - `CircularArc_100.0_10.0_-0.5_-1.0_1_Meter.ifc` (2 534 bytes, `4ae495eed1cf87fc73f90e9e67cf333ab5bd5608f6dbcab80a307bb5e265eede`): `IFCALIGNMENTVERTICALSEGMENT($, $, 0., 100., 10., -5.E-1, -1., $, .CIRCULARARC.)` = from 0, horizontal length 100, height 10, gradients -0.5 and -1.0. The optional radius is empty: compute it, R = L / (sin(atan g2) - sin(atan g1)) = 100 / (-0.70711 + 0.44721) = -384.77, a crest.
    - `BlossCurve_100.0_300_inf_1_Meter.ifc` (2 843 bytes, `d7614ad5196ab3ac1fa502c60df90d546088aadf7c23dbd98d75ea7e947a1633`): a radius "inf" of the file name is written as `0.`; `IFCALIGNMENTCANT(..., 1.5)` ends with the rail head distance.
-   - Georeferencing: `Georeferencing_PROJCS,VERTCS(EPSG)-MC.ifc` (4 266 bytes, `d6a90f19dbfe07e52a98a77eba1fe71282b93b7802744f17adf238a2bdda0a8a`): `IFCMAPCONVERSION(#21, #101, 4468005.,5334600., 515., 1., 0., 1.)` = origin at E 4468005, N 5334600, H 515, x axis due east, scale 1; `IFCPROJECTEDCRS('EPSG:5834', ..., 'EPSG:5684', 'EPSG:5783', 'Gauss-Kruger', '4', #12)`. `Georeferencing_GEOGCS(EPSG)-RO.ifc` (4 242 bytes, `6cfe93a05c629f84b14a7b777e9f93652ebc0f76a0c594a196071909c40d9eba`): `IFCRIGIDOPERATION(#21, #301, IFCPLANEANGLEMEASURE(14.0902217), IFCPLANEANGLEMEASURE(46.3623297), 475.)` with EPSG:4258: here **longitude stands first**, against the order of the system. Test the range.
+   - Georeferencing: `Georeferencing_PROJCS,VERTCS(EPSG)-MC.ifc` (4 266 bytes, `d6a90f19dbfe07e52a98a77eba1fe71282b93b7802744f17adf238a2bdda0a8a`): `IFCMAPCONVERSION(#21, #101, 4468005.,5334600., 515., 1., 0., 1.)` = origin at E 4468005, N 5334600, H 515, x axis due east, scale 1; `IFCPROJECTEDCRS('EPSG:5834', 'DB_REF [...] + DHHN92 height', 'EPSG:5684', 'EPSG:5783', 'Gauss-Kruger', '4', #12)` = name, description, geodetic datum, vertical datum, projection, zone, unit (#12, metre). #21 is the local engineering system, #101 this record. `Georeferencing_GEOGCS(EPSG)-RO.ifc` (4 242 bytes, `6cfe93a05c629f84b14a7b777e9f93652ebc0f76a0c594a196071909c40d9eba`): `IFCRIGIDOPERATION(#21, #301, IFCPLANEANGLEMEASURE(14.0902217), IFCPLANEANGLEMEASURE(46.3623297), 475.)` with EPSG:4258: here **longitude stands first**, against the order of the system. The file defines the degree as a conversion-based unit, and the numbers are degrees. With no other evidence follow the order of the system and warn.
+   - Curve laws: the matching files `..._BlossCurve_...` (12 701 bytes, SHA-256 `86981fa880481e056deaee9587a7f35590942a74bfb313f3123c51875422d62e`), `..._CosineCurve_...` (12 490, `2a7df4b0e82445657790afd6c88ad25c6cf210dd8662dd3ddede7a97ab59bca8`), `..._SineCurve_...` (12 524, `d03cee0089b250c52ea28af7de37cfbbb37e6e71a341b14577b91f45cdd3696b`), `..._HelmertCurve_...` (20 891, `6989a2387861c5fc7958236dbad0aad0413f24c0e795704990c213fa2e61e81c`), all `100.0_300_1000_1_Meter`.
    No file with a rotated map conversion or `IfcMapConversionScaled` was tested.
 9. **Sources** (read 2026-12-24): linked above.
 
@@ -1079,13 +1084,13 @@ Linked above.
 | 2 | version, 0 = version 1 |
 | 3 | flags: bit 0 byte order of `srs_id` and envelope (1 = little-endian); bits 1-3 envelope code; bit 4 empty geometry; bit 5 extended type (then an extension code follows, not WKB); bits 6-7 zero |
 | 4-7 | `srs_id`, int32 |
-| 8- | envelope, doubles: code 0 none; 1 = minx, maxx, miny, maxy (32 bytes); 2 = these and minz, maxz (48); 3 = and minm, maxm (48); 4 = z and m (64) |
+| 8- | envelope, doubles: code 0 none; 1 = minx, maxx, miny, maxy (32 bytes); 2 = these and minz, maxz (48); 3 = x, y and minm, maxm, without z (48); 4 = z and m (64) |
 | next | ISO WKB |
 
-   WKB: byte order (0 big, 1 little, may differ from the header), uint32 type, body. Type: 1 point, 2 line, 3 polygon, 4 multipoint, 5 multiline, 6 multipolygon, 7 collection; 8 circular string, 9 compound curve, 10 curve polygon, 11 multicurve, 12 multisurface (extension); + 1000 with Z, + 2000 with M, + 3000 with both. Body: point = its doubles; line = uint32 count and points; polygon = uint32 number of rings, each with uint32 count and points; the others = uint32 count and complete WKB geometries. A circular string is start, point on the arc, end, and so on.
+   WKB: byte order (0 big, 1 little, may differ from the header), uint32 type, body. Type: 1 point, 2 line, 3 polygon, 4 multipoint, 5 multiline, 6 multipolygon, 7 collection; 8 circular string, 9 compound curve, 10 curve polygon, 11 multicurve, 12 multisurface (extension); + 1000 with Z, + 2000 with M, + 3000 with both. Body: point = its doubles; line = uint32 count and points; polygon = uint32 number of rings, each with uint32 count and points; types 4 to 7 = uint32 count and that many complete WKB geometries, each with its own byte order and type. A circular string (8) has the body of a line: count and points, in the order start, point on the arc, end, point on the arc, end ...; types 9 to 12 = count and complete geometries.
 
-   **Real**, first feature of `poly_golden.gpkg`: `47 50` magic, `00` version, flags `03` (little-endian, envelope code 1), srs_id 27700, envelope 479647, 480389.6875, 4764856.5, 4765610.5, then WKB type 3. The envelope equals the extent of the ring points.
-5. **Lost or ambiguous.** No epoch, geoid model or accuracy; vertical system only if the WKT is compound. Arcs only through the extension; many writers turn them into chords. A `srs_id` in the blob that differs from the table: trust the table, warn.
+   **Real**, first feature of `poly_golden.gpkg`: `47 50` magic, `00` version, flags `03` (little-endian, envelope code 1), srs_id 27700, envelope 479647, 480389.6875, 4764856.5, 4765610.5, then at byte 40 (8 + 32) the WKB, type 3. Values are shown decoded. Note that the envelope runs minx, maxx, miny, maxy, but the columns of `gpkg_contents` min_x, min_y, max_x, max_y. The envelope equals the extent of the ring points.
+5. **Lost or ambiguous.** No epoch, geoid model or accuracy; vertical system only if the WKT is compound. Arcs only through the extension; many writers turn them into chords. A `srs_id` in the blob that differs from the table: trust `gpkg_geometry_columns`, warn.
 6. **Mapping.** Points with code, linework, parcels; gridded coverage: surface. No raw observations.
 7. **Readers.** [GDAL](https://gdal.org/en/stable/drivers/vector/gpkg.html) (MIT); any SQLite library (public domain) with the table above.
 8. **Samples, tested.** [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/gpkg) (GDAL is MIT): `poly_golden.gpkg` (106 496 bytes, SHA-256 `e56644c5198240f1dc8ccf7058cabb13e827bf3ed2c1c29f9e30825a9f996586`), `3d_envelope.gpkg` (98 304, `cb068428ea223cae4860077cc636f80ffeddc6a89cbad54ffff802d6060be98c`), `no_envelope.gpkg` (98 304, `59e812df7e34d35d36518b65e6f6293b92feb18c0820b897b35e5c7de50dbb20`), `first_geometry_null.gpkg` (98 304, `1e4541fec3d6f3e7ed45dca8357e25274843a30f47e3a9e65c1faa3f8aabe616`). Every polygon and line blob was consumed to its last byte; envelope codes 0, 1 and 2, Z values and a NULL geometry occur. Not tested: M values, big-endian blobs, curves; the type numbers 8 to 12 are from the table of geometry type codes in the specification.
@@ -1189,13 +1194,13 @@ A further extended search in this unit found nothing more; Topcon's pages need a
 
 ## Added: 12d ASCII, GENIO, REB
 
-**Verdict:** 12da specified here (survey subset); GENIO and REB partly specified. LandXML 1.2 is still the easier export where the program offers it.
+**Verdict:** 12da specified here (survey subset; from the maker's document, not tested on a real file); GENIO and REB partly specified. LandXML 1.2 is still the easier export where the program offers it.
 
 ### 12da
 
 1. **Name.** `.12da`, zipped `.12daz`; 12d Solutions, Australia; the text archive of 12d Model. [Trimble Access](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-12da.htm) reads it. A newer XML form is `.12dxml`.
 2. **Specification.** Public: [12d Archive File Format, version 15](https://downloads.12dmodel.com/v15/12d_Model_15_C1t/12d_A_File_Format.pdf) (PDF, no terms stated in it for implementing).
-3. **Container.** Text, Unicode since version 10 (detect the byte order mark). `//` starts a comment. Words separated by white space; a keyword and its value may stand on different lines. Names or texts with blanks in double quotes, backslash as escape. Header comments such as `// archive_version "15.00.00.473"`, `// output_hex_floats false`: with hexadecimal floats, numbers look like `0x1.4p+1`. x = east, y = north (as in the program's plan view). **No coordinate system and no unit in the file.** Null height -999, unless `null value` says otherwise.
+3. **Container.** Text, Unicode since version 10 (detect the byte order mark). `//` starts a comment. Words separated by white space; a keyword and its value may stand on different lines. Names or texts with blanks in double quotes, backslash as escape. Header comments such as `// archive_version "15.00.00.473"`, `// output_hex_floats false`. When that is true, numbers look like `0x1.4p+1` (= 2.5). x = east, y = north (as in the program's plan view). **No coordinate system and no unit in the file.** Null height -999, unless `null value` says otherwise.
 4. **Records.** Commands hold until changed: `model name` (or `model { name ... attributes { ... } }`), `colour`, `style`, `breakline point|line`, `null`. Unknown strings can be skipped to the closing brace.
 
 | Record | Content | Class |
@@ -1204,17 +1209,19 @@ A further extended search in this unit found nothing more; Topcon's pages need a
 | `string super { chainage, model, name, colour, style, breakline, closed true/false, blocks }` | the general string | coordinate |
 | - `data_2d { x y ... }` + `z value`, or `data_3d { x y z ... }` | vertices | coordinate |
 | - `radius_data { r ... }`, `major_data { 0/1 ... }` | one per segment; radius 0 = straight; major 1 = the longer arc | coordinate |
-| - `geometry_data { segment_info_1 { ... } ... }` | per segment `straight { }`, `arc { radius major }`, `spiral { type leading l1 r1 a1 l2 r2 a2 }`, or a `curve` block | coordinate |
+| - `geometry_data { segment_info_1 { ... } ... }` | per segment `straight { }`, `arc { radius major }`, `spiral { type leading l1 r1 a1 l2 r2 a2 }` (keyword and value each; leading 1 = it tightens from the infinite radius, 0 = trailing), or a `curve` block | coordinate |
 | - `point_data { ... }` | point numbers of the vertices | meta |
 | `string 2d`, `3d`, `4d`, `polyline` (older) | `data { ... }` with x y; x y z; x y z text; x y z radius bulge-flag | coordinate |
 | `string text { x y z text angle textstyle worldsize justify }` | annotation | meta |
-| `string arc { radius xcentre ycentre zcentre xstart ... zend }`, `string circle` | | coordinate |
+| `string arc` | `radius`, `xcentre`, `ycentre`, `zcentre`, `xstart`, `ystart`, `zstart`, `xend`, `yend`, `zend`, each keyword and value | coordinate |
+| `string circle` | `radius`, `xcentre`, `ycentre`, `zcentre` | coordinate |
 | `string alignment { spiral_type, hipdata { x y radius [spil1 L spil2 L] }, vipdata { chainage z length [parabola] or radius circle } }` | alignment by intersection points | coordinate |
 | `string super_alignment` | `horizontal_parts` (`ip`, `arc`, `spiral` blocks with id, r, l1, l2, x, y; other parts are not documented), and the **solved** `horizontal_data` and `vertical_data`: read these | coordinate |
 | `tin { name points { x y z ... } triangles { a b c ... } }` | point numbers from 1; vertices **clockwise** from above | coordinate |
 | `full_tin` | also `neighbours`, `nulling { 1 = null, 2 = visible }`; its **first four points are construction points** round the data: drop every triangle that uses them | coordinate |
 
-   Arcs: **positive radius curves to the right**, the opposite of IFC. In `spiral`, l1 and l2 are lengths from the infinite-radius end, r1 and r2 the radii there, a1 and a2 tangent angles in decimal degrees (zero direction not stated), radius 0 = infinite. The word `cubic parabola` in a file means the New South Wales curve, `cubic spiral` the usual cubic parabola, `clothoid` an approximation, `natural clothoid` the true one.
+   In a super string all fields but the vertices are optional and stand in any order; the maker's text says that true may be written 1, T, Y or a word beginning so, false 0, F, N. An open string of n vertices has n - 1 segments, a closed one n.
+   Arcs of a super string: **positive radius curves to the right**, the opposite of IFC; the document says the same of the radii in `spiral`, and nothing on the sign in `hipdata` and `string arc`. In `spiral`, l1 and l2 are lengths from the infinite-radius end, r1 and r2 the radii there, a1 and a2 tangent angles in decimal degrees (zero direction not stated), radius 0 = infinite. The word `cubic parabola` in a file means the New South Wales curve, `cubic spiral` the usual cubic parabola, `clothoid` an approximation, `natural clothoid` the true one.
    Constructed example: `model "EDGE" string super { name "K1" closed false data_3d { 1000 2000 -999 1020 2000 50.25 } radius_data { 30 } major_data { 0 } }` = in model EDGE string K1 from (E 1000, N 2000, no height) to (1020, 2000, 50.25) by the shorter arc of radius 30 curving right, so passing north of the chord.
 5. **Lost.** Raw observations, system, units. Drainage, pipeline, plot, trimesh and drawing blocks are not described here. 6. **Mapping.** Points with code (string name), linework, alignment, surface.
 7. **Reader.** [12da_to_agent](https://github.com/willsmith443/12da_to_agent) (Python, MIT, experimental, 2026).
@@ -1232,20 +1239,26 @@ A further extended search in this unit found nothing more; Topcon's pages need a
 | `GENIO model name` | start of a block |
 | at least 3 blanks, or `***` | comment (between strings only) |
 | `001FORMAT(2F14.5,F12.5)` | FORTRAN format of the coordinate lines: here widths 14, 14, 12 |
-| `003,ORDR,4=1,1,2,3` or `003ORDR 1 1 2 3` | points per line, then the order of the fields: 1 = x, 2 = y, 3 = z |
-| `080,GX03,MX03,5= 0.0, 0.0, 3` | string header: label of 4 characters, then a sub-reference of 4; in the form without commas columns 4-7 and 8-11. The first characters of the label are the feature code |
+| `003,ORDR,4=1,1,2,3` or `003ORDR 1 1 2 3` | after `4=`: points per line, then the order of the fields: 1 = x, 2 = y, 3 = z |
+| `080,GX03,MX03,5= 0.0, 0.0, 3` | string header: label of 4 characters, then a sub-reference of 4; in the form without commas columns 4-7 and 8-11. The user chooses how many first characters of the label are the feature code. The three numbers are not explained by either page; the last is probably the values per point. `n=` probably means "the values that follow begin at field n" **[unverified]** |
 | coordinate lines | cut by the format, not by blanks; height -999 = none |
-| x = 0 and y = 0 | end of the string, not a point |
-| `080*001,7=6` | text string (coordinates, angle, then the text) |
+| x = 0 and y = 0 | end of the string, not a point; ignore the rest of the line |
+| `080*001,7=6` | text string, under `001,FORMAT(4F13.3,/,11A4)`: a line x, y, z, angle; a line of text; a line of null values; a dummy line that must be there. Meaning of `*001` and `7=6` not stated |
 | `999` / `FINISH` | end of the block / of the file |
 
-   From the LISCAD page: `1757.62900 1009.16400 -999.00000` under the two lines above = x 1757.629, y 1009.164, no height. Strings with more than three values per point (chainage, bearing, radius) exist and were not described: read them only by an `ORDR` line of 1, 2, 3.
+   From the LISCAD page, with the blanks put back that the web page drops, under the `001` and `003` lines of the table:
+
+   ```
+       1757.62900    1009.16400  -999.00000
+   ```
+
+   Columns 1-14, 15-28, 29-40 = x 1757.629, y 1009.164, no height. Such a line also begins with blanks: inside a string it is data, never a comment. Neither page says whether x is east or north: ask. If the `ORDR` line holds anything but 1, 2, 3 (chainage, bearing, radius exist), stop with a message.
 5. Point numbers do not exist. 6. Linework, points with code, alignment. 7. None found. 8. No sample file found. 9. Sources (read 2026-12-24): linked above.
 
 ### REB data types (Germany)
 
 1. Text records of the rules for electronic construction accounts (REB): `.d45`, `.d49`, `.d58`, `.d40`, `.d66`, also `.reb`. 2. The rules are sold by the publisher and were not bought; from [Allplan](https://help.allplan.com/PLANBAR/2016-1/1033/Allplan/8924.htm), [AKG](https://www.akgsoftware.de/docs/de/infravision/b64/akgcad/webhelp/glossary/gl_datenarten.html) and [an FME plug-in](https://www.oebvi-schroeder.de/download/FME_Datenart.pdf).
-3. Lines of 80 columns; the first two are the type. Numbers are **integers in millimetres** without a decimal point (Allplan); AKG mentions a variant with a decimal point in metres for some types: a point in the field decides.
+3. Lines of 80 columns; the first two are the type. Coordinates, heights, lengths and stations are **integers in millimetres** without a decimal point (Allplan); AKG mentions a variant with a decimal point in metres, by name for type 21 only: a point in the field decides. Columns not named below are not described by the sources: ignore them. A blank height means none.
 4. Records:
 
 | Type | Columns | Class |
@@ -1253,11 +1266,11 @@ A further extended search in this unit found nothing more; Topcon's pages need a
 | 45 points | 3-9 name, 11-20 east ("right value"), 21-30 north ("height value"), 31-40 height; a second point may follow in 43-80, by the same pattern 43-49, 51-60, 61-70, 71-80 | coordinate |
 | 58 triangles | 8-9 surface number, 17-20 running number, point names in 24-30, 34-40, 44-50; a name in 54-60 makes a second triangle of names 2, 3, 4 | coordinate, by the points of type 45 |
 | 49 lines | kind (0 line, 1 border, 2 breakline), surface number, two point names; **columns not found** | coordinate |
-| 50 axis | 10-18 start station, 22-30 end station, 31-40 radius, 41-50 clothoid constant, 51-60 east, 61-70 north, 71-77 direction (Allplan: gon x 10^7 is printed, which seven columns cannot hold for a full circle **[unverified]**) | coordinate |
+| 50 axis | 10-18 start station, 22-30 end station, 31-40 radius, 41-50 clothoid constant (mm), 51-60 "Y", 61-70 "X" of the start point (German use: Y = east, X = north), 71-77 direction. Allplan prints "grad*1E7" for its unit, but seven digits would then hold less than 1 gon: **do not decode it**, compute the direction from the points | coordinate |
 | 40 axis, 66 cross sections | fields known (station, length, radius, constant, direction in gon; offset and height), columns not found | coordinate |
 
    Constructed example, type 45: `45` + `    101` + ` ` + `3509991357` + `5814496815` + `     98120` = point 101, east 3509991.357, north 5814496.815, height 98.120.
-5. No system or units. 6. Points, surface, linework. 7. None found. 8. No sample file found. 9. Sources (read 2026-12-24): linked above.
+5. No coordinate system; the unit is fixed by the format. 6. Points, surface, linework, alignment. 7. None found. 8. No sample file found. 9. Sources (read 2026-12-24): linked above.
 
 ## Index rows
 
@@ -1270,7 +1283,7 @@ A further extended search in this unit found nothing more; Topcon's pages need a
 | Carlson drawing conventions | 3 | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
 | DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | 3 | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 6 tested | partly specified (alignment and georeferencing complete) |
+| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 10 tested | partly specified (alignment and georeferencing complete) |
 | InfraGML / LandInfra | 3 | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | 3 | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
 | GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |

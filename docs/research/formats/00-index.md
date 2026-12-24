@@ -163,7 +163,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Carlson drawing conventions | [3](03-exchange-and-cad.md) | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
 | DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | [3](03-exchange-and-cad.md) | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 6 tested | partly specified (alignment and georeferencing complete) |
+| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 10 tested | partly specified (alignment and georeferencing complete) |
 | InfraGML / LandInfra | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
 | GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
