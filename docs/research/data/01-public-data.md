@@ -6,18 +6,19 @@ The same records are in [catalogue.json](catalogue.json), with the same keys, fo
 
 **Reading rules**
 
-- All addresses were checked on 2026-12-24, by a header request, a listing or a small download. What was opened stands in each entry under "Example" and "Opened, and not opened".
+- Every entry has at least one address that was opened on 2026-12-24, by a header request, a listing or a small download; others follow the rule of the entry or are marked as not opened. What was opened stands in each entry under "Example" and "Opened, and not opened".
 - `<...>` in an address is a part to fill in. GPS week = whole weeks since 1980-01-06; DDD = day of the year, three digits.
 - Every entry begins with three answers: the file for one day, the login, the right to ship. The day is 2026-12-01: day of the year 335, GPS week 2447, a Tuesday. "No day" means that one file serves all days. These addresses are built by the rule of the entry; "Example" names the one that was opened.
 - *May a product ship it* asks: may a product sold for profit contain the file? It is our reading of the quoted terms, not legal advice. It has one of these answers:
 
 | Answer | Meaning |
 |---|---|
-| Yes | the issuer, or the mirror's licence list, says public domain |
+| Yes | the issuer, or the mirror's licence list, says public domain; a credit line may be requested, but is not required |
 | Yes, with conditions | a licence or a sentence of the issuer allows it; the conditions follow |
 | Yes, by inference | a US agency made it, so we take it as free of copyright in the United States; the issuer's page does not say so |
 | Not stated by the issuer | no sentence was found. Do not bundle; let the user's computer fetch it, and ask the issuer |
 | No | not without permission |
+| Not known | the terms were not read |
 | Depends on the file | the entry gives one of the answers above for each kind of file |
 | Does not apply | a live stream, there is no file |
 
@@ -29,7 +30,7 @@ The same records are in [catalogue.json](catalogue.json), with the same keys, fo
 2. **No mirror can be trusted alone.** BKG had no IGS final orbits from about week 2432 on; Wuhan and ESA had them. The old NGS address `corsdata/`, the ITRF FTP server and BKG's FTP were all shut in 2026.
 3. **The IGS states a duty to cite but no licence.** Nothing was found that allows or forbids selling a product that contains IGS files. Fetch them at the user's computer, and ask.
 4. **PROJ's CDN gives nearly every national grid without a login and with a licence per file.** This includes the Canadian grids, which their maker puts behind an account.
-5. **Antenna file and frame change several times a year** (IGc20 now, IGd20 proposed). The orbit file names both: read them there.
+5. **The antenna file changes several times a year, the frame about once a year** (IGc20 now, IGd20 proposed). The orbit file names both: read them there.
 6. **Several open servers forbid automatic visits in their robots.txt**, among them BKG, the EPN and Canada's CACS. Ask before the tool fetches there; see "What the program may fetch by itself".
 
 ## Worked example: one station, one day
@@ -42,7 +43,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | Position and velocity | `https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/1lsu_20.coord.txt` |
 | Final orbit | `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/IGS0OPSFIN_20263000000_01D_15M_ORB.SP3.gz` |
 | Broadcast, GPS | `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/brdc3000.26n.gz` |
-| Antennas | `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX` |
+| Antennas | `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20_2437.ATX` (the newest release before that week; the comment `PCV:` in the orbit file decides) |
 
 
 ## Contents at a glance
@@ -51,11 +52,11 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 |---|---|---|---|
 | epsg | EPSG Geodetic Parameter Dataset | No for single definitions; yes (free registration) for the whole dataset | Yes, with conditions |
 | proj-data | PROJ-data grids and the PROJ CDN | No | Yes, with conditions |
-| ngs-geoid18 | NGS GEOID18 | No | Yes, by inference |
-| ngs-geoid-old | NGS GEOID12B and earlier hybrid geoids | No | Yes, by inference |
+| ngs-geoid18 | NGS GEOID18 | No | Yes |
+| ngs-geoid-old | NGS GEOID12B and earlier hybrid geoids | No | Yes |
 | ngs-napgd2022 | NAPGD2022: GEOID2022, DEFLEC2022, GRAV2022, DEM2022 (beta) | No | Yes, by inference |
-| ngs-deflec | NGS deflections of the vertical (DEFLEC18, DEFLEC12B) | No for the page | Yes, by inference |
-| ngs-nadcon5 | NADCON 5.0 | No | Yes, by inference |
+| ngs-deflec | NGS deflections of the vertical (DEFLEC18, DEFLEC12B) | Not known for the grid files; no for the page | Yes, by inference |
+| ngs-nadcon5 | NADCON 5.0 | No | Yes |
 | ngs-vertcon3 | VERTCON 3.0 | No | Yes, by inference |
 | ngs-nsrs2022 | 2022 frames: Euler pole parameters, IFDM2022, NADCON 6 | No | Yes, by inference |
 | ngs-htdp | HTDP velocity and earthquake model | No | Yes, with conditions |
@@ -64,7 +65,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | itrf | ITRF2020 and earlier: solutions, parameters, post-seismic models | No | Not stated by the issuer |
 | igs-frame | IGS20, IGb20, IGc20, IGd20 | No | Not stated by the issuer |
 | egm | EGM2008 and EGM96 | No | Yes |
-| isg | ISG geoid repository | No for public models; private models exist and were not looked at | Depends on the file |
+| isg | ISG geoid repository | No for public models; not known for private ones | Not stated by the issuer |
 | etrs89 | ETRS89 / EUREF parameters | No | Not stated by the issuer |
 | ausgeoid | GDA2020, AUSGeoid2020 | No | Yes, with conditions |
 | igld-tides | Tidal datums, IGLD 85 and water levels | No | Yes, by inference |
@@ -75,9 +76,9 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | cors-logs | NOAA CORS Network: station logs and equipment list | No | Yes, with conditions |
 | opus-share | OPUS shared solutions, GPS on bench marks, MYCS | No to read shared solutions | Yes, by inference |
 | ngs-cbl | NGS calibration base lines | No | Yes, by inference |
-| igs-stations | IGS stations: list, site logs, SINEX | No | Not stated by the issuer |
+| igs-stations | IGS stations: list, site logs, SINEX | No at the servers given here; yes at the original for SINEX (CDDIS, NASA Earthdata) | Not stated by the issuer |
 | cacs | Canada: CACS stations and CSRS-PPP | No for station files; yes for CSRS-PPP (free account) | Yes, with conditions |
-| epn | Europe: EUREF Permanent Network (EPN) | No for the files opened; the policy says "without user registration whenever possible" | Yes, with conditions |
+| epn | Europe: EUREF Permanent Network (EPN) | No for the files named here. The policy: "Access is provided without user registration whenever possible." | Yes, with conditions |
 | ga-gnss | Australia: GNSS archive of Geoscience Australia | No | Yes, with conditions |
 | state-rtn | Real-time networks of the US states | Yes, in every network looked at | Does not apply |
 | plss | PLSS corners and county control | No | Yes, by inference |
@@ -89,7 +90,7 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | sat-meta | IGS satellite metadata | No | Not stated by the issuer |
 | biases | Code and phase biases (DCB, OSB) | No | Not stated by the issuer |
 | ionex | Ionosphere maps | No at the servers given here; yes at CDDIS | Not stated by the issuer |
-| vmf | Troposphere: VMF3, VMF1, GPT3 | No for operational products (this file); yes for current forecasts | Depends on the file |
+| vmf | Troposphere: VMF3, VMF1, GPT3 | No for operational products; yes for current forecasts | Depends on the file |
 | otl | Ocean tide loading | No; the form sends its result to an e-mail address | Not stated by the issuer |
 | eop | Earth orientation: Bulletins A and B, finals, C04 | No | Depends on the file |
 | leap | Leap seconds (IERS Bulletin C) | No | Not stated by the issuer |
@@ -98,9 +99,9 @@ Station 1LSU, 27 October 2026. Day of year 300; GPS week 2442 (Tuesday, day 2).
 | constellation | Constellation status, NANU, almanacs | No | Depends on the file |
 | wmm | World Magnetic Model 2025 | No | Yes |
 | igrf | IGRF-14 | No | Yes, by inference |
-| gufm1 | Historic field model gufm1 | No login seen on the page; the file was not fetched | No |
-| 3dep | USGS 3DEP elevation and lidar | No | Yes, with conditions |
-| naip | NAIP imagery | Yes for the AWS buckets (an account that is billed); not tested for images at Planetary Computer | Yes, with conditions |
+| gufm1 | Historic field model gufm1 | Not known: the page shows no login, but the file was not fetched | No |
+| 3dep | USGS 3DEP elevation and lidar | No | Yes |
+| naip | NAIP imagery | Yes for the AWS buckets (an account that is billed); not known for images at Planetary Computer | Yes, with conditions |
 | land-records | BLM land records, parcels, flood zones | No | Depends on the file |
 | weather | Weather for reductions | No | Yes, by inference |
 
@@ -170,7 +171,7 @@ Record `ngs-geoid18`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day. Whole CONUS: `https://geodesy.noaa.gov/PC_PROD/GEOID18/Format_pc/g2018u0.bin`
 - **Login needed:** No.
-- **May a product ship it:** **Yes, by inference.** Work of a US agency; the page itself has no sentence on it.
+- **May a product ship it:** **Yes.** Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.
 - **What:** Hybrid geoid from NAD 83(2011) to NAVD 88 (PRVD02, VIVD09 in the islands); the official one today.
 - **Needed for:** math 01 E.4, E.5; formats 05 NGS geoid grids
 - **Issuer:** NOAA National Geodetic Survey (NGS)
@@ -186,7 +187,7 @@ Record `ngs-geoid18`, checked 2026-12-24.
 - **Old files:** Older models stay online.
 - **Terms:** No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." PROJ-data labels the NOAA grids "Public Domain".
 - **Terms at:** `https://github.com/noaa-ngs/htdp` ; `https://cdn.proj.org/us_noaa_README.txt`
-- **Use for profit:** yes, by inference
+- **Use for profit:** yes, public domain by the licence list of the mirror
 - **Right file?:** Size must equal 44 + 4·rows·columns. Files fetched before 2019-11-26 had wrong cells: the date must be 2019-11-25 or later.
 - **Changes:** Replaced files in November 2019 (see the download page `https://geodesy.noaa.gov/GEOID/GEOID18/downloads.shtml`).
 - **Frame, epoch, units:** NAD 83(2011) epoch 2010.0; metres; longitude 0 to 360 east.
@@ -197,25 +198,25 @@ Record `ngs-geoid18`, checked 2026-12-24.
 
 Record `ngs-geoid-old`, checked 2026-12-24.
 
-- **File for 2026-12-01:** No day. CONUS: `https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin` . Alaska, opened as GeoTIFF on the index only: `https://cdn.proj.org/us_noaa_g2012ba0.tif`
+- **File for 2026-12-01:** No day. CONUS: `https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin` . Alaska: `https://cdn.proj.org/us_noaa_g2012ba0.tif` (GeoTIFF, on the mirror's index); the .bin of Alaska follows the rule, but was not opened, so take the GeoTIFF
 - **Login needed:** No.
-- **May a product ship it:** **Yes, by inference.** Work of a US agency; the page itself has no sentence on it.
+- **May a product ship it:** **Yes.** Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.
 - **What:** GEOID12B for Alaska, Hawaii, Guam, Samoa, and all older models to repeat old work.
 - **Needed for:** math 01 E.5; formats 05 datasheet (geoid model names)
 - **Issuer:** NGS
 - **Original or mirror:** original
-- **Address:** `https://geodesy.noaa.gov/PC_PROD/GEOID12B/<Format>/g2012b<area>.bin`
-- **File names:** area = u0 CONUS, a0 Alaska, h0 Hawaii, g0 Guam, s0 Samoa, p0 Puerto Rico (area letters as in the PROJ names). GEOID09, 06, 03, 99: own folders, reached from the geoid page.
+- **Address:** `https://geodesy.noaa.gov/PC_PROD/GEOID12B/<Format>/g2012b<area>.bin` ; as GeoTIFF `https://cdn.proj.org/us_noaa_g2012b<area>.tif`
+- **File names:** Format = Format_pc (little-endian .bin), Format_unix (big-endian .bin). area = u0 CONUS, a0 Alaska, h0 Hawaii, g0 Guam, s0 Samoa, p0 Puerto Rico (area letters as in the PROJ names). GEOID09, 06, 03, 99: own folders, reached from the geoid page.
 - **Example:** `https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin` : 200, 34 297 008 bytes, 2014-11-03
 - **How to get it:** plain HTTPS; service model numbers 1 to 13 (formats 05)
 - **Mirrors:** `https://cdn.proj.org/` (us_noaa_g2012ba0.tif Alaska 10.8 MB, us_noaa_g2012bu0.tif, us_noaa_geoid09_conus.tif, us_noaa_g2003*, us_noaa_g1999*)
-- **Format:** as GEOID18
+- **Format:** .bin or ASCII, layout in formats 05; GeoTIFF (GTG) at the mirror
 - **Size:** CONUS 34.3 MB; Alaska 10.8 MB as GeoTIFF
 - **Renewal and delay:** static
 - **Old files:** online since 1999
 - **Terms:** No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." PROJ-data labels the NOAA grids "Public Domain".
 - **Terms at:** `https://github.com/noaa-ngs/htdp` ; `https://cdn.proj.org/us_noaa_README.txt`
-- **Use for profit:** yes, by inference
+- **Use for profit:** yes, public domain by the licence list of the mirror
 - **Right file?:** Size rule of the format.
 - **Changes:** GEOID12A was replaced by GEOID12B; keep the letter.
 - **Frame, epoch, units:** GEOID12B: NAD 83(2011/PA11/MA11); older ones NAD 83 of their time; metres.
@@ -256,7 +257,7 @@ Record `ngs-napgd2022`, checked 2026-12-24.
 Record `ngs-deflec`, checked 2026-12-24.
 
 - **File for 2026-12-01:** **The address of the grid files was not found.** Only the page is known: `https://geodesy.noaa.gov/GEOID/DEFLEC18/` . A file address is known for the beta successor only: record ngs-napgd2022
-- **Login needed:** No for the page.
+- **Login needed:** Not known for the grid files; no for the page.
 - **May a product ship it:** **Yes, by inference.** Work of a US agency; the page itself has no sentence on it.
 - **What:** North-south (xi) and east-west (eta) deflection grids.
 - **Needed for:** math 01 A.7; math 02
@@ -286,13 +287,13 @@ Record `ngs-nadcon5`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day. NAD 27 to NAD 83(1986), CONUS, latitude: `https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad27.nad83_1986.conus/nadcon5.nad27.nad83_1986.conus.lat.trn.20160901.b` ; longitude: the same with lon for lat
 - **Login needed:** No.
-- **May a product ship it:** **Yes, by inference.** Work of a US agency; the page itself has no sentence on it.
+- **May a product ship it:** **Yes.** Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.
 - **What:** Official shifts between all older US horizontal datums and NAD 83 realisations, with error grids.
 - **Needed for:** math 01 D.7, D.8; formats 05 .b
 - **Issuer:** NGS
 - **Original or mirror:** original
 - **Address:** `https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/<old>.<new>.<region>/nadcon5.<old>.<new>.<region>.<lat|lon|eht>.<trn|err>.20160901.b`
-- **File names:** old and new = datum names of the directory list (ussd, nad27, nad83_1986, nad83_harn, nad83_fbn, nad83_2007, nad83_2011, pa11, ma11 ...); region conus, alaska, hawaii, prvi, as, guamcnmi and the islands. trn = shift, err = its error.
+- **File names:** <old>.<new>.<region> is one of these folders: ussd.nad27, nad27.nad83_1986, nad83_1986.nad83_harn, nad83_harn.nad83_fbn, nad83_fbn.nad83_2007, nad83_2007.nad83_2011, all .conus ; nad27.nad83_1986, nad83_1986.nad83_1992, nad83_1992.nad83_2007, nad83_2007.nad83_2011, all .alaska ; ohd.nad83_1986, nad83_1986.nad83_1993, nad83_1993.nad83_pa11, all .hawaii ; pr40.nad83_1986, nad83_1986.nad83_1993, nad83_1993.nad83_1997, nad83_1997.nad83_2002, nad83_2002.nad83_2007, nad83_2007.nad83_2011, all .prvi ; as62.nad83_1993, nad83_1993.nad83_2002, nad83_2002.nad83_pa11, all .as ; gu63.nad83_1993, nad83_1993.nad83_2002, nad83_2002.nad83_ma11, all .guamcnmi ; the islands St. George, St. Lawrence and St. Paul with sg1897, sg1952, sl1952, sp1897, sp1952. trn = shift, err = its error.
 - **Example:** `https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad27.nad83_1986.conus/nadcon5.nad27.nad83_1986.conus.lat.trn.20160901.b` : 200, 100 432 bytes, 2017-04-06
 - **How to get it:** plain HTTPS directory listing
 - **Mirrors:** `https://cdn.proj.org/us_noaa_nadcon5_nad27_nad83_1986_conus.tif` and its sisters (HARN 3.4 MB, FBN 8.7 MB, 2007 40.7 MB, 2011 38.1 MB)
@@ -302,7 +303,7 @@ Record `ngs-nadcon5`, checked 2026-12-24.
 - **Old files:** permanent so far
 - **Terms:** No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." PROJ-data labels the NOAA grids "Public Domain".
 - **Terms at:** `https://github.com/noaa-ngs/htdp` ; `https://cdn.proj.org/us_noaa_README.txt`
-- **Use for profit:** yes, by inference
+- **Use for profit:** yes, public domain by the licence list of the mirror
 - **Right file?:** Release date in the file name; file size rule of the .b format.
 - **Changes:** The .las/.los files of the old NADCON have the opposite longitude sign.
 - **Frame, epoch, units:** arc-seconds, north and east positive; height shifts eht: unit not tested
@@ -415,7 +416,7 @@ Record `ngs-spcs`, checked 2026-12-24.
 - **Format:** HTML; WKT from EPSG
 - **Size:** small
 - **Renewal and delay:** 1983 fixed by state laws; 2022 beta
-- **Old files:** n/a
+- **Old files:** nothing known
 - **Terms:** No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105)." PROJ-data labels the NOAA grids "Public Domain". For the EPSG copy the EPSG terms apply.
 - **Terms at:** `https://github.com/noaa-ngs/htdp` ; `https://epsg.org/terms-of-use.html`
 - **Use for profit:** yes, by inference
@@ -497,12 +498,12 @@ Record `igs-frame`, checked 2026-12-24.
 - **Address:** `ftp://igs-rf.ign.fr/pub/<frame>/<frame>.ssc` ; original `https://files.igs.org/pub/station/coord/<frame>/<frame>.ssc`
 - **File names:** frame = IGc20 or IGd20 on the FTP server (older ones not looked up there); IGb08 to IGc20 at files.igs.org; also psd_<frame>.snx, soln_<frame>.snx, <frame>_core.txt, <frame>.snx.gz.
 - **Example:** `ftp://igs-rf.ign.fr/pub/IGc20/IGc20.ssc` : in the folder listing: 1 343 296 bytes, the same size as at files.igs.org; also IGc20.snx.gz 425 MB, psd 40 KB, soln 136 KB
-- **How to get it:** plain HTTPS; FTP anonymous for IGd20 (listing opened)
+- **How to get it:** plain HTTPS; FTP anonymous for IGc20 and IGd20 (listing opened)
 - **Mirrors:** both addresses above; IGc20.ssc has the same size on both, contents not compared
 - **Format:** SINEX, SSC, gzip
 - **Size:** use the .ssc: 1.3 MB
 - **Renewal and delay:** Yearly since 2025. IGd20 (346 stations) was proposed on 2026-12-16.
-- **Old files:** all frames since ITRF92 are listed
+- **Old files:** files.igs.org lists all frames since ITRF92; only names since IGb08 are given above
 - **Terms:** "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors"
 - **Terms at:** `https://igs.org/documents-posters/`
 - **Use for profit:** not stated; citation required
@@ -546,8 +547,8 @@ Record `egm`, checked 2026-12-24.
 Record `isg`, checked 2026-12-24.
 
 - **File for 2026-12-01:** **No rule for file addresses.** Start at `https://www.isgeoid.polimi.it/Geoid/geoid_rep.html` and go by country and model
-- **Login needed:** No for public models; private models exist and were not looked at.
-- **May a product ship it:** **Depends on the file.** The page read has no common licence: read the terms of the one model. Without them do not ship.
+- **Login needed:** No for public models; not known for private ones.
+- **May a product ship it:** **Not stated by the issuer.** There is no common licence; a model's own page may name one. Without such a sentence do not ship it.
 - **What:** National and regional geoid models of more than 100 countries.
 - **Needed for:** formats 05 ISG format
 - **Issuer:** International Service for the Geoid, Politecnico di Milano
@@ -565,10 +566,10 @@ Record `isg`, checked 2026-12-24.
 - **Terms at:** `https://www.isgeoid.polimi.it/Geoid/geoid_rep.html`
 - **Use for profit:** not stated, per model
 - **Right file?:** Header fields of the ISG format.
-- **Changes:** n/a
+- **Changes:** nothing known
 - **Frame, epoch, units:** in the file header
 - **Traps:** Research models and official ones stand side by side.
-- **Opened, and not opened:** Repository page only.
+- **Opened, and not opened:** Repository page; one guessed file address answered 404.
 
 ## ETRS89 / EUREF parameters
 
@@ -799,7 +800,7 @@ Record `cors-logs`, checked 2026-12-24.
 - **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
 - **Use for profit:** yes
 - **Right file?:** modification date
-- **Changes:** IGS stations are not in the table: take them from the IGS.
+- **Changes:** IGS stations are not in the table: take their logs from the IGS.
 - **Frame, epoch, units:** metres; antenna height to ARP
 - **Traps:** Logs hold names and e-mail addresses: strip sections 11 and 12.
 - **Opened, and not opened:** Header only.
@@ -828,7 +829,7 @@ Record `opus-share`, checked 2026-12-24.
 - **Terms at:** `https://geodesy.noaa.gov/OPUS/`
 - **Use for profit:** yes, by inference
 - **Right file?:** peak-to-peak values as quality
-- **Changes:** see formats 05
+- **Changes:** The list of fields may change; NGS plans new services for 2022 (formats 05).
 - **Frame, epoch, units:** NAD 83(2011) 2010.0 and ITRF at epoch of observation; metres
 - **Traps:** Not published control: a user's single result.
 - **Opened, and not opened:** Field list opened; the GPS on bench marks page `https://geodesy.noaa.gov/GPSonBM/` is reachable, its current data table was not found.
@@ -867,7 +868,7 @@ Record `ngs-cbl`, checked 2026-12-24.
 Record `igs-stations`, checked 2026-12-24.
 
 - **File for 2026-12-01:** Daily positions of all stations: `ftp://igs.gnsswhu.cn/pub/gps/products/2447/IGS0OPSSNX_20263350000_01D_01D_CRD.SNX.gz` ; the week: the same with 20263330000_07D_07D (first day of the week, a Sunday). Site log: the date in its name is that of its last change, so take the name from `https://files.igs.org/pub/station/log/`
-- **Login needed:** No.
+- **Login needed:** No at the servers given here; yes at the original for SINEX (CDDIS, NASA Earthdata).
 - **May a product ship it:** **Not stated by the issuer.** Cite the IGS. The issuer names no licence and says nothing on passing on: fetch at the user's computer, do not bundle until the IGS has answered.
 - **What:** World reference stations, their equipment and weekly positions.
 - **Needed for:** math 05; formats 02 SINEX, 05 site log
@@ -918,14 +919,14 @@ Record `cacs`, checked 2026-12-24.
 - **Changes:** old FTP names moved to cacsa
 - **Frame, epoch, units:** NAD83(CSRS) and ITRF by product
 - **Traps:** Ask NRCan before a program fetches in bulk, because of robots.txt.
-- **Opened, and not opened:** Two listings and one header were opened before robots.txt was read; no further request was made after. **Read before its robots.txt was seen: two listings and the front page of cacsa.nrcan.gc.ca, and one file header at BKG.**
+- **Opened, and not opened:** Two listings, two headers and one FTP listing were opened before robots.txt was read; no further request was made after. **Read before its robots.txt was seen: two listings and the front page of cacsa.nrcan.gc.ca, and one file header at BKG.**
 
 ## Europe: EUREF Permanent Network (EPN)
 
 Record `epn`, checked 2026-12-24.
 
 - **File for 2026-12-01:** Positions (no day; solution up to week 2430): `https://epncb.oma.be/pub/product/referenceframe/C2430/EUR0OPSSNX_1996001_2026220_00U_SOL_ETRF2020.SSC` . Observations of ACOR: `https://igs.bkg.bund.de/root_ftp/EUREF/obs/2026/335/ACOR00ESP_R_20263350000_01D_30S_MO.crx.gz`
-- **Login needed:** No for the files opened; the policy says "without user registration whenever possible".
+- **Login needed:** No for the files named here. The policy: "Access is provided without user registration whenever possible."
 - **May a product ship it:** **Yes, with conditions.** CC BY by default: give credit. A single station may carry another licence, also one without commercial use: read it.
 - **What:** European reference stations: positions, logs, data.
 - **Needed for:** math 01 D.5
@@ -964,7 +965,7 @@ Record `ga-gnss`, checked 2026-12-24.
 - **File names:** IGS long names
 - **Example:** `https://ga-gnss-data-rinex-v1.s3.amazonaws.com/index.html` : 200; listing of 2026/300 shows 3WKB00AUS_R_20263000000_01D_30S_MO.crx.gz
 - **How to get it:** HTTPS, S3 without credentials
-- **Mirrors:** IGS stations at BKG
+- **Mirrors:** IGS stations of Australia are likely at WHU too, `ftp://igs.gnsswhu.cn/pub/gps/data/daily/2026/335/26d/` (3WKB is not there)
 - **Format:** RINEX 3 Hatanaka gzip
 - **Size:** about 3 MB per station and day
 - **Renewal and delay:** same day by the listing
@@ -973,7 +974,7 @@ Record `ga-gnss`, checked 2026-12-24.
 - **Terms at:** `https://www.ga.gov.au/copyright`
 - **Use for profit:** yes, with attribution
 - **Right file?:** ETag
-- **Changes:** n/a
+- **Changes:** nothing known
 - **Frame, epoch, units:** GPS time
 - **Traps:** R and S in the name tell the source (receiver, stream).
 - **Opened, and not opened:** Listing of three files. `https://data.gnss.ga.gov.au/` is the portal.
@@ -1005,7 +1006,7 @@ Record `state-rtn`, checked 2026-12-24.
 - **Changes:** Networks change frame when they adopt new CORS coordinates.
 - **Frame, epoch, units:** frame of the base coordinates, usually NAD 83(2011) 2010.0
 - **Traps:** RTCM does not carry the datum.
-- **Opened, and not opened:** Six states looked at, not all fifty.
+- **Opened, and not opened:** Pages of five states opened, two more by search extract looked at, not all fifty.
 
 ## PLSS corners and county control
 
@@ -1087,12 +1088,12 @@ Record `ac-orbits`, checked 2026-12-24.
 - **Size:** orbit 0.7 to 1 MB per day; 30 s clocks 3 to 12 MB
 - **Renewal and delay:** CODE final: 5 to 11 days after the day in week 2447; ESA final 4 days; ultra-rapid hours
 - **Old files:** archives
-- **Terms:** CODE: cite DOI 10.48350/197025 and the like (IAR_README.TXT). ESA, GFZ, JPL, WHU: no licence sentence found in the listings read. As IGS contributions also: "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors". No sentence on commercial use or redistribution was found.
+- **Terms:** CODE: cite DOI 10.48350/197025 and the like (IAR_README.TXT). ESA calls its products "freely available" (page of its navigation office) and says no more there. GFZ, JPL, WHU: no licence sentence found in the listings read. As IGS contributions also: "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors". No sentence on commercial use or redistribution was found.
 - **Terms at:** `https://www.aiub.unibe.ch/download/CODE/IAR_README.TXT` ; `https://igs.org/documents-posters/`
 - **Use for profit:** not stated; citation required
 - **Right file?:** WHU: MD5SUMS, SHA512SUMS in some folders.
 - **Changes:** ftp.aiub.unibe.ch no longer resolves; use the web address.
-- **Frame, epoch, units:** as IGS
+- **Frame, epoch, units:** km and microseconds, GPS time, satellite centre of mass; frame named in the header
 - **Traps:** Never mix the clocks of one centre with the orbits or biases of another.
 - **Opened, and not opened:** Headers of CODE and ESA, listings of the others. GFZ and JPL file names below the folders not read. JPL's formats: `https://sideshow.jpl.nasa.gov/pub/JPL_GNSS_Products/` . **Read before its robots.txt was seen: the terms sentence on igs.org.**
 
@@ -1158,7 +1159,7 @@ Record `brdc`, checked 2026-12-24.
 
 Record `antex`, checked 2026-12-24.
 
-- **File for 2026-12-01:** Release named in the orbit file, here week 2447, which was the newest on 2026-12-24: `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX` ; NGS calibrations: `https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx`
+- **File for 2026-12-01:** Release named in the orbit file, here week 2447, which was the newest on 2026-12-24: `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20_2447.ATX` ; NGS calibrations: `https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx`
 - **Login needed:** No.
 - **May a product ship it:** **Depends on the file.** NGS file: yes, by inference (US agency). IGS file, also the copy at CODE: not stated by the issuer; cite the IGS, fetch at the user's computer, do not bundle until the IGS has answered.
 - **What:** Phase centre models of satellites and receiver antennas.
@@ -1166,10 +1167,10 @@ Record `antex`, checked 2026-12-24.
 - **Issuer:** IGS Antenna Committee; NGS
 - **Original or mirror:** original
 - **Address:** `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX` (newest; CODE's copy) ; `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20_<WWWW>.ATX` (fixed release) ; original `https://files.igs.org/pub/station/general/igs20_<WWWW>.atx.gz` ; NGS `https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx`
-- **File names:** WWWW = GPS week of release. At files.igs.org also ANTEX 2: igs20_<WWWW>_rcv.atx2.gz and _sat.atx2.gz. Old releases: folder pcv_archive.
+- **File names:** WWWW = GPS week of the release, not of the survey: 2388, 2401, 2405, 2408, 2415, 2417, 2423, 2425, 2434, 2437, 2444, 2447 lie at CODE. The comment PCV: in the SP3 file names the right one; without it take the newest release not later than the week of the survey. At files.igs.org also ANTEX 2: igs20_<WWWW>_rcv.atx2.gz and _sat.atx2.gz. Old releases: folder pcv_archive.
 - **Example:** `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX` : in the folder listing: 61 594 647 bytes, 2026-12-15, stored together with the release 2447 of CODE's own antenna file. The original igs20.atx.gz answered 200, 7 795 721 bytes, 2026-11-30 (week 2447)
 - **How to get it:** plain HTTPS
-- **Mirrors:** CODE (above): likely the same as the IGS file, not compared; the unpacked size agrees to the megabyte (59 MB). NGS for its own calibrations
+- **Mirrors:** CODE (above): likely the same as the IGS file, not compared; the unpacked size agrees to the megabyte (59 MiB = 61.6 MB). NGS for its own calibrations
 - **Format:** ANTEX 1.4, 2.0; gzip
 - **Size:** 61.6 MB at CODE, not packed; 7.8 MB packed at the IGS
 - **Renewal and delay:** every few weeks (2405, 2408, 2415, 2417, 2423, 2437, 2444, 2447 in 2026)
@@ -1198,7 +1199,7 @@ Record `sat-meta`, checked 2026-12-24.
 - **File names:** fixed release: igs_satellite_metadata_<WWWW>.snx; old ones in old_sat_meta/
 - **Example:** `https://files.igs.org/pub/station/general/igs_satellite_metadata.snx` : 200, 280 153 bytes, 2026-12-11
 - **How to get it:** plain HTTPS
-- **Mirrors:** none needed
+- **Mirrors:** none found
 - **Format:** SINEX blocks
 - **Size:** 0.3 MB
 - **Renewal and delay:** on each constellation change
@@ -1275,8 +1276,8 @@ Record `ionex`, checked 2026-12-24.
 Record `vmf`, checked 2026-12-24.
 
 - **File for 2026-12-01:** Grid at 00 UTC: `https://vmf.geo.tuwien.ac.at/trop_products/GRID/1x1/VMF3/VMF3_OP/2026/VMF3_20261201.H00` ; GNSS stations: `https://vmf.geo.tuwien.ac.at/trop_products/GNSS/VMF3/VMF3_OP/daily/2026/2026335.vmf3_g`
-- **Login needed:** No for operational products (this file); yes for current forecasts.
-- **May a product ship it:** **Depends on the file.** Operational products older than 24 hours: yes, with conditions (CC BY 4.0: name the VMF Data Server, doi 10.17616/R3RD2H, and ECMWF). Current forecasts: no ("non-commercial, scientific use only"). GPT3 grid and code: not stated by the issuer.
+- **Login needed:** No for operational products; yes for current forecasts.
+- **May a product ship it:** **Depends on the file.** Operational products (the files named above) older than 24 hours: yes, with conditions (CC BY 4.0: name the VMF Data Server, doi 10.17616/R3RD2H, and ECMWF). The same files in their first 24 hours: the terms name only older data, so not stated by the issuer. Current forecasts: no ("non-commercial, scientific use only"). GPT3 grid and code: not stated by the issuer apart from "free of charge".
 - **What:** Mapping functions and zenith delays from weather models; the empirical GPT3 grid.
 - **Needed for:** math 05 C.6, C.7
 - **Issuer:** TU Wien
@@ -1292,7 +1293,7 @@ Record `vmf`, checked 2026-12-24.
 - **Old files:** archive
 - **Terms:** "The use of all products provided on this server is free of charge." Operational data older than 24 hours are CC BY 4.0: "These products may be used commercially, subject to attribution." Forecast-based models are "password protected and for non-commercial, scientific use only".
 - **Terms at:** `https://vmf.geo.tuwien.ac.at/terms.html`
-- **Use for profit:** yes for OP and past data; **no for current forecast products**
+- **Use for profit:** yes for operational products older than 24 hours; **no for current forecast products**; GPT3 not stated apart
 - **Right file?:** No checksum file seen; compare the byte size with the server and keep your own SHA-256.
 - **Changes:** VMF1 and VMF3 differ in coefficients and grid
 - **Frame, epoch, units:** metres; ellipsoidal grid heights in a separate file
@@ -1318,7 +1319,7 @@ Record `otl`, checked 2026-12-24.
 - **Format:** BLQ text
 - **Size:** 0.8 MB
 - **Renewal and delay:** file of 2026-08-20; static by nature
-- **Old files:** n/a
+- **Old files:** nothing known
 - **Terms:** No licence sentence found at either place.
 - **Terms at:** `http://holt.oso.chalmers.se/loading/`
 - **Use for profit:** not stated
@@ -1439,7 +1440,7 @@ Record `spaceweather`, checked 2026-12-24.
 - **Terms at:** `https://www.swpc.noaa.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices`
 - **Use for profit:** yes, by inference
 - **Right file?:** none
-- **Changes:** n/a
+- **Changes:** nothing known
 - **Frame, epoch, units:** solar flux units
 - **Traps:** No processing step of the baseline processor needs it.
 - **Opened, and not opened:** Header only.
@@ -1450,7 +1451,7 @@ Record `constellation`, checked 2026-12-24.
 
 - **File for 2026-12-01:** Newest GPS almanac: `https://www.navcen.uscg.gov/sites/default/files/gps/almanac/current_yuma.alm` . Past day: `https://celestrak.org/GPS/almanac/Yuma/2026/almanac.yuma.week0399.147456.txt` (several per week; take the name from the year page `https://celestrak.org/GPS/almanac/Yuma/2026/` )
 - **Login needed:** No.
-- **May a product ship it:** **Depends on the file.** US almanac: yes, by inference (US agency), but it ages in days, so fetch it. European, Russian and Japanese status pages: not stated by the issuer, do not ship.
+- **May a product ship it:** **Depends on the file.** US almanac: yes, by inference (US agency), but it ages in days, so fetch it. European, Russian and Japanese status pages: not known, their terms were not read; do not ship.
 - **What:** Outages, health, planned manoeuvres.
 - **Needed for:** math 05 H.4; formats 02 YUMA, SEM
 - **Issuer:** US Coast Guard NAVCEN; EUSPA; Roscosmos IAC; Cabinet Office Japan
@@ -1466,7 +1467,7 @@ Record `constellation`, checked 2026-12-24.
 - **Old files:** CelesTrak has a page per year for almanacs and NANU; the Coast Guard page links its own archive (not opened)
 - **Terms:** none read
 - **Terms at:** `https://www.navcen.uscg.gov/gps-nanus-almanacs-opsadvisories-sof`
-- **Use for profit:** US files: yes, by inference; European, Russian and Japanese pages: not stated
+- **Use for profit:** US files: yes, by inference; European, Russian and Japanese pages: not known, terms not read
 - **Right file?:** none
 - **Changes:** Coast Guard pages answered 403 to an earlier unit, 200 to header requests in this one
 - **Frame, epoch, units:** almanac units: formats 02
@@ -1481,7 +1482,7 @@ Record `wmm`, checked 2026-12-24.
 
 - **File for 2026-12-01:** No day (2025.0 to 2030.0): `https://www.ncei.noaa.gov/sites/default/files/2024-12/WMM2025COF.zip`
 - **Login needed:** No.
-- **May a product ship it:** **Yes.** Public domain. Add the notice that it is US government material (17 U.S.C. 403).
+- **May a product ship it:** **Yes.** Public domain. Requested, not required for the file alone: the notice that it is US government material (17 U.S.C. 403).
 - **What:** Declination today.
 - **Needed for:** math 01 G.4
 - **Issuer:** NOAA NCEI and BGS for NGA and UK DGC
@@ -1526,7 +1527,7 @@ Record `igrf`, checked 2026-12-24.
 - **Old files:** old generations: `https://ngdc.noaa.gov/IAGA/vmod/igrf_old_models.html` (from a search, not opened)
 - **Terms:** For the Geomag program: "The software code is in the public domain and not licensed or under copyright." For the coefficients no separate sentence was found.
 - **Terms at:** `https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field`
-- **Use for profit:** yes for the code; coefficients not stated apart
+- **Use for profit:** yes, by inference; the public domain sentence is about the software
 - **Right file?:** generation number
 - **Changes:** definitive (DGRF) values change only for the last epochs
 - **Frame, epoch, units:** nT; linear between 5-year epochs
@@ -1537,8 +1538,8 @@ Record `igrf`, checked 2026-12-24.
 
 Record `gufm1`, checked 2026-12-24.
 
-- **File for 2026-12-01:** **No direct file address known**; the download link is on `https://geomag.colorado.edu/node/669`
-- **Login needed:** No login seen on the page; the file was not fetched.
+- **File for 2026-12-01:** No value for this day: the model covers 1590 to 1990. **No direct file address known**; the download link is on `https://geomag.colorado.edu/node/669`
+- **Login needed:** Not known: the page shows no login, but the file was not fetched.
 - **May a product ship it:** **No.** The university offers it with the author's permission and names no licence: not before the author agrees.
 - **What:** Declination 1590 to 1990 for old deeds.
 - **Needed for:** math 01 G.4
@@ -1549,13 +1550,13 @@ Record `gufm1`, checked 2026-12-24.
 - **Example:** `https://geomag.colorado.edu/node/669` : 200, page read; file 0.73 MB by a search extract, not fetched
 - **How to get it:** HTTPS page
 - **Mirrors:** NOAA's calculator uses it: `https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml`
-- **Format:** spline coefficients, text; layout not read
+- **Format:** text by the page's description, probably spline coefficients; layout not read
 - **Size:** 0.73 MB
 - **Renewal and delay:** static
 - **Old files:** unknown
 - **Terms:** "we have the model available for download and use on this page ... with permission from the model owner, Prof. Dr. Andrew Jackson". No licence.
 - **Terms at:** `https://geomag.colorado.edu/node/669`
-- **Use for profit:** not stated: ask the author
+- **Use for profit:** no, not before the author agrees
 - **Right file?:** compare with NOAA's calculator
 - **Changes:** NOAA blends gufm1 into IGRF between 1890 and 1900
 - **Frame, epoch, units:** nT at the core or Earth radius: read the paper
@@ -1566,9 +1567,9 @@ Record `gufm1`, checked 2026-12-24.
 
 Record `3dep`, checked 2026-12-24.
 
-- **File for 2026-12-01:** No day. 1/3 arc-second tile with north-west corner 31 N 92 W: `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n31w092/USGS_13_n31w092.tif` . 1 m grids and lidar: by project name
+- **File for 2026-12-01:** No day. 1/3 arc-second tile with north-west corner 31 N 92 W: `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n31w092/USGS_13_n31w092.tif` . 1 m grids and lidar have no rule by place: the project name must be found first, from the folder list of the bucket
 - **Login needed:** No.
-- **May a product ship it:** **Yes, with conditions.** Requested statement: "Data available from U.S. Geological Survey, National Geospatial Program."
+- **May a product ship it:** **Yes.** Public domain, "There are no restrictions". Requested, not required: the statement "Data available from U.S. Geological Survey, National Geospatial Program."
 - **What:** Terrain grids and point clouds of the US.
 - **Needed for:** math 06; formats 05 3DEP, 04 LAS
 - **Issuer:** US Geological Survey
@@ -1596,7 +1597,7 @@ Record `3dep`, checked 2026-12-24.
 Record `naip`, checked 2026-12-24.
 
 - **File for 2026-12-01:** **No image address was opened.** Catalogue: `https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip` ; terms: `https://registry.opendata.aws/naip/`
-- **Login needed:** Yes for the AWS buckets (an account that is billed); not tested for images at Planetary Computer.
+- **Login needed:** Yes for the AWS buckets (an account that is billed); not known for images at Planetary Computer.
 - **May a product ship it:** **Yes, with conditions.** "Public Domain with Attribution": name the USDA.
 - **What:** Aerial images 0.3 to 1 m as a check.
 - **Needed for:** formats 04
@@ -1615,7 +1616,7 @@ Record `naip`, checked 2026-12-24.
 - **Terms at:** `https://registry.opendata.aws/naip/`
 - **Use for profit:** yes
 - **Right file?:** none seen
-- **Changes:** n/a
+- **Changes:** nothing known
 - **Frame, epoch, units:** NAD 83 UTM
 - **Traps:** Position accuracy of metres: a check of blunders only.
 - **Opened, and not opened:** Page only.
@@ -1670,10 +1671,10 @@ Record `weather`, checked 2026-12-24.
 - **Renewal and delay:** hourly
 - **Old files:** API days; NCEI decades
 - **Terms:** No terms on the pages read; US agency.
-- **Terms at:** `https://registry.opendata.aws/noaa-ncn/`
+- **Terms at:** `https://aviationweather.gov/api/data/metar?ids=KBTR`
 - **Use for profit:** yes, by inference
 - **Right file?:** quality flags
-- **Changes:** n/a
+- **Changes:** nothing known
 - **Frame, epoch, units:** Pa, °C by the unit code in the answer
 - **Traps:** METAR pressure is reduced to sea level (altimeter setting): convert it to station pressure before use. 1 hPa is 0.3 ppm in EDM.
 - **Opened, and not opened:** Headers only. **Read before its robots.txt was seen: one header at api.weather.gov.**
@@ -1697,6 +1698,8 @@ Record `weather`, checked 2026-12-24.
 | Broadcast file | brdc | 0.07 MB (GPS) to 1.8 MB (all systems) per day | use only the file of the survey day, fetched after that day has ended | elements are valid for hours (math 05 B.1); the file of a running day is incomplete |
 | Antenna file | antex | 62 MB unpacked, from CODE | must be the release named in the orbit file, or newer without a changed satellite | SP3 `PCV:` comment (formats 02) |
 
+"By itself" here means: without the user having to look for the file. It is still bound by the section "What the program may fetch by itself". Free there: GEOID18, GEOID12B and NADCON 5 from cdn.proj.org, WMM2025, and all NOAA data in the CORS bucket. Not stated there, so only as single files on the user's request until the operator has answered: VERTCON 3 (geodesy.noaa.gov), IGRF-14, leap seconds, the antenna file at CODE, broadcast files of all systems at Wuhan, and the IGS orbits even in the NOAA bucket.
+
 Without observations this is about 200 MB; with the NAD 27 step only, about 115 MB; the antenna file is 62 MB of both and shrinks to about 8 MB when packed. A static baseline of one day with three CORS adds about 5 MB.
 How wrong an old orbit is: the error in a baseline is about (orbit error / 20 000 km) x length. The predicted half (~5 cm) gives 0.25 mm on 100 km, the broadcast orbit (~1 m) 5 mm. This is a rule of thumb, derived here.
 
@@ -1711,7 +1714,7 @@ How wrong an old orbit is: the error in a baseline is about (orbit error / 20 00
 | Ionosphere | CDDIS | `ftp://igs.gnsswhu.cn/pub/gps/products/ionex/2026/335/` ; CODE bucket ; GFZ folder (own maps) | CODE file has the same size on both |
 | Biases | CDDIS | `ftp://igs.gnsswhu.cn/pub/gps/products/mgex/dcb/2026/` ; CODE bucket ; BKG, monthly files (robots.txt) | not compared |
 | Station SINEX | CDDIS | WHU, `ftp://igs.gnsswhu.cn/pub/gps/products/2447/` | not compared |
-| Frame files (IGc20, IGd20) | none: `https://files.igs.org/pub/station/coord/` is open | `ftp://igs-rf.ign.fr/pub/` | not compared |
+| Frame files (IGc20, IGd20) | none: `https://files.igs.org/pub/station/coord/` is open | `ftp://igs-rf.ign.fr/pub/` | IGc20.ssc has the same size; contents not compared |
 | Canadian grids | NRCan account | `https://cdn.proj.org/` | converted copies; not compared with the originals |
 | EGM2008, EGM96 | NGA (TLS failure here, no login known) | `https://cdn.proj.org/us_nga_egm08_25.tif` ; ICGEM | converted |
 | EarthScope (US west) | account | NOAA bucket for stations that are also CORS | not compared |
@@ -1820,96 +1823,101 @@ Two different things are kept apart here:
 - **What binds a surveyor's program:** a bar for all programs (`User-agent: *`) and the terms of the service. The three lists below are about this.
 - **What binds this research team:** also every bar of AI agents by name. For us these servers are closed as a whole: files.igs.org, igs.org, celestrak.org, rgpdata.ign.fr. A surveyor's program is not named there. Whether an operator would count it as one of those agents was not asked.
 
-"Free" means: no bar was found and a sentence or licence allows use. "Not stated" means: no bar was found, or robots.txt could not be read, and no sentence on use was found. Our suggestion for "not stated": single files on the user's request, not in the background, until the operator has answered; the owner decides. "No bar" was read on 2026-12-24 and can change, so the tool reads robots.txt itself.
+"Free" means: no bar was found and a sentence or licence allows use. "Not stated" means: no bar was found, or robots.txt could not be read, and no sentence that covers a program's fetching is known: none was found, the terms were not read, or they are known but robots.txt could not be read. The third column says which. Our suggestion for "not stated": single files on the user's request, not in the background, until the operator has answered; the owner decides. "No bar" was read on 2026-12-24 and can change, so the tool reads robots.txt itself.
 
 ## Free to fetch
 
 | Server | robots.txt | Terms |
 |---|---|---|
 | cdn.proj.org | no bar | open licence per grid; mirroring invited |
-| raw.githubusercontent.com | no bar | licence of each repository (HTDP: free of copyright in the US) |
 | github.com | no bar | as above |
 | noaa-cors-pds.s3.amazonaws.com | no bar | open to the public, attribution; its copies of IGS orbits: not stated |
 | prd-tnm.s3.amazonaws.com | no bar | "free and in the public domain" |
-| www.ga.gov.au | no bar | CC BY 4.0; pages for persons |
+| raw.githubusercontent.com | no bar | licence of each repository (HTDP: free of copyright in the US) |
 | vmf.geo.tuwien.ac.at | no bar | operational products free, CC BY 4.0; current forecasts not |
+| www.ga.gov.au | no bar | CC BY 4.0; pages for persons |
 | www.ncei.noaa.gov | no bar | WMM: "may be used freely by the public" |
 
 ## Barred: the tool does not fetch there
 
 | Server | robots.txt | Terms |
 |---|---|---|
-| www.ngs.noaa.gov | bars ds_mark.prl to all | US agency, no sentence found |
 | api.weather.gov | bars everything to all | US agency, no sentence found |
-| igs.bkg.bund.de | bars /root_ftp/ to all | no sentence found |
-| epncb.oma.be | bars /pub/product/referenceframe/ (at least) to all | CC BY 4.0 by default |
 | cacsa.nrcan.gc.ca | bars everything to all | Open Government Licence - Canada |
+| epncb.oma.be | bars /pub/product/referenceframe/ (at least) to all | CC BY 4.0 by default |
 | geographiclib.sourceforge.io | bars the page named in record egm to all | page for persons |
+| igs.bkg.bund.de | bars /root_ftp/ to all | no sentence found |
+| www.govdata.de | bars /dl-de/by-2-0 to all | text of a licence, for persons |
+| www.ngs.noaa.gov | bars ds_mark.prl to all | US agency, no sentence found |
 
-At www.ngs.noaa.gov and geographiclib.sourceforge.io only the named addresses are barred. For epncb.oma.be the exact line of robots.txt was not kept; two addresses in `/pub/product/referenceframe/` matched it, the policy page did not.
+At www.ngs.noaa.gov, www.govdata.de and geographiclib.sourceforge.io only the named addresses are barred. For epncb.oma.be the exact line of robots.txt was not kept; two addresses in `/pub/product/referenceframe/` matched it, the policy page did not.
 
 ## Not stated
 
 | Server | robots.txt | Terms |
 |---|---|---|
-| s3-us-west-2.amazonaws.com | robots.txt refused (403) | USGS lidar: same sentence as prd-tnm |
-| noaa-nos-coastal-lidar-pds.s3.amazonaws.com | no bar | NOAA bucket; its own terms page not read |
-| noaa-global-hourly-pds.s3.amazonaws.com | no bar | NOAA bucket; its own terms page not read |
-| registry.opendata.aws | no bar | pages for persons, no data |
-| ga-gnss-data-rinex-v1.s3.amazonaws.com | robots.txt refused (403) | CC BY 4.0 on the web site; for the bucket our reading |
-| s3-ap-southeast-2.amazonaws.com | robots.txt refused (403) | AUSGeoid: CC BY 4.0 |
-| data.gnss.ga.gov.au | no bar | portal; terms not read |
-| www.ngdc.noaa.gov | no bar | software sentence only; US agency |
-| ngdc.noaa.gov | redirects, no rules read | US agency, no sentence found |
-| geodesy.noaa.gov | no bar | US agency, no sentence found |
-| beta.ngs.noaa.gov | no bar | US agency, no sentence found; beta |
 | api.tidesandcurrents.noaa.gov | robots.txt refused (403); the API answered | US agency, no sentence found |
-| tidesandcurrents.noaa.gov | no bar | US agency, no sentence found |
-| vdatum.noaa.gov | not asked; the download page refused (403) | US agency, no sentence found |
-| aviationweather.gov | no bar | US agency, no sentence found |
-| services.swpc.noaa.gov | no bar | US agency, no sentence found |
-| www.swpc.noaa.gov | no bar | US agency, no sentence found |
-| gis.blm.gov | no bar | US agency, no sentence found |
-| glorecords.blm.gov | no bar | US agency, no sentence found |
-| www.fema.gov | no bar | US agency, no sentence found; a PDF there refused (403) in another unit |
-| www.usgs.gov | no bar | pages for persons |
-| tnmaccess.nationalmap.gov | not asked; the API refused a header request (403) | USGS: public domain |
-| maia.usno.navy.mil | no bar | US agency, no sentence found |
-| ssd.jpl.nasa.gov | no bar | no sentence found |
-| naif.jpl.nasa.gov | no bar | no sentence found |
-| sideshow.jpl.nasa.gov | no bar | no sentence found |
-| cddis.nasa.gov | not asked; no answer | login (NASA Earthdata) |
-| earth-info.nga.mil | not asked; no connection | not read |
-| www.navcen.uscg.gov | robots.txt refused (403); an earlier unit was refused too | US agency, no sentence found |
-| gis.utah.gov | no bar | state terms not read |
-| www.dot.state.mn.us | no bar | page for persons |
-| www.oregon.gov | no bar | page for persons |
 | apps.epsg.org | no bar | EPSG terms: use in commercial packages allowed on conditions; nothing on automatic use of the API |
-| epsg.org | no bar | page for persons |
-| itrf.ign.fr | no bar | no sentence found |
-| igs-rf.ign.fr (FTP) | FTP has none | no sentence found |
-| etrs89.ign.fr | no bar | no sentence found |
-| igs.gnsswhu.cn (FTP) | FTP has none | no sentence found; IGS data |
-| files.igs.org | no bar for a surveyor's program; bars AI agents by name | IGS: cite; no more stated |
-| igs.org, www.igs.org | no bar for a surveyor's program; bars AI agents by name | pages for persons |
-| webapp.csrs-scrs.nrcan-rncan.gc.ca | no bar | login |
-| open.canada.ca | no bar | licence page for persons |
-| zhw-b.s3.cloud.switch.ch | no bar | CODE: cite the DOI; no more stated |
-| www.aiub.unibe.ch | no bar | as above |
-| isdc-data.gfz.de | no bar | no sentence found |
-| icgem.gfz.de | no bar | not read |
-| navigation-office.esa.int | no bar | "freely available"; no more read |
-| datacenter.iers.org | no bar | no sentence found |
-| hpiers.obspm.fr | no bar | no sentence found |
-| data.iana.org | no bar | not read |
-| holt.oso.chalmers.se | no answer to robots.txt | no sentence found; results go by e-mail |
-| www.isgeoid.polimi.it | no bar | per model |
-| geomag.colorado.edu | no bar | with the author's permission; no licence |
+| aviationweather.gov | no bar | US agency, no sentence found |
+| beta.ngs.noaa.gov | no bar | US agency, no sentence found; beta |
+| cddis.nasa.gov | not asked; no answer | login (NASA Earthdata) |
 | celestrak.org | no bar for a surveyor's program; bars an AI crawler by name | not read |
-| www.gsc-europa.eu | no bar | not read |
+| data.gnss.ga.gov.au | no bar | portal; terms not read |
+| data.iana.org | no bar | not read |
+| datacenter.iers.org | no bar | no sentence found |
+| earth-info.nga.mil | not asked; no connection | not read |
+| epsg.org | no bar | page for persons |
+| etrs89.ign.fr | no bar | no sentence found |
+| files.igs.org | no bar for a surveyor's program; bars AI agents by name | IGS: cite; no more stated |
+| ga-gnss-data-rinex-v1.s3.amazonaws.com | robots.txt refused (403) | CC BY 4.0 on the web site; for the bucket our reading |
+| garner.ucsd.edu (FTP) | FTP has none | not read |
+| geodesy.noaa.gov | no bar | US agency, no sentence found |
+| geomag.colorado.edu | no bar | with the author's permission; no licence |
+| gis.blm.gov | no bar | US agency; terms not read |
+| gis.utah.gov | no bar | state terms not read |
 | glonass-iac.ru | no bar | not read |
-| qzss.go.jp | no bar | not read |
+| glorecords.blm.gov | no bar | US agency, no sentence found |
+| gssc.esa.int (FTP) | FTP has none | not read |
+| holt.oso.chalmers.se | no answer to robots.txt | no sentence found; results go by e-mail |
+| hpiers.obspm.fr | no bar | no sentence found |
+| icgem.gfz.de | no bar | not read |
+| igs-rf.ign.fr (FTP) | FTP has none | no sentence found |
+| igs.gnsswhu.cn (FTP) | FTP has none | no sentence found; IGS data |
+| igs.ign.fr (FTP) | FTP has none | not read |
+| igs.org, www.igs.org | no bar for a surveyor's program; bars AI agents by name | pages for persons |
+| isdc-data.gfz.de | no bar | no sentence found |
+| itrf.ign.fr | no bar | no sentence found |
+| maia.usno.navy.mil | no bar | US agency, no sentence found |
+| naif.jpl.nasa.gov | no bar | no sentence found |
+| navigation-office.esa.int | no bar | "freely available"; no more read |
+| nfs.kasi.re.kr (FTP) | FTP has none | not read |
+| ngdc.noaa.gov | redirects, no rules read | US agency, no sentence found |
+| noaa-global-hourly-pds.s3.amazonaws.com | no bar | NOAA bucket; its own terms page not read |
+| noaa-nos-coastal-lidar-pds.s3.amazonaws.com | no bar | NOAA bucket; its own terms page not read |
+| open.canada.ca | no bar | licence page for persons |
 | planetarycomputer.microsoft.com | no bar | not read |
+| qzss.go.jp | no bar | not read |
+| registry.opendata.aws | no bar | pages for persons, no data |
+| s3-ap-southeast-2.amazonaws.com | robots.txt refused (403) | AUSGeoid: CC BY 4.0 |
+| s3-us-west-2.amazonaws.com | robots.txt refused (403) | USGS lidar: same sentence as prd-tnm |
+| services.swpc.noaa.gov | no bar | US agency, no sentence found |
+| sideshow.jpl.nasa.gov | no bar | no sentence found |
+| ssd.jpl.nasa.gov | no bar | no sentence found |
+| tidesandcurrents.noaa.gov | no bar | US agency, no sentence found |
+| tnmaccess.nationalmap.gov | not asked; the API refused a header request (403) | USGS: public domain |
+| vdatum.noaa.gov | not asked; the download page refused (403) | US agency, no sentence found |
+| webapp.csrs-scrs.nrcan-rncan.gc.ca | no bar | login |
+| www.aiub.unibe.ch | no bar | as above |
+| www.dot.state.mn.us | no bar | page for persons |
+| www.fema.gov | no bar | US agency, no sentence found; a PDF there refused (403) in another unit |
+| www.gsc-europa.eu | no bar | not read |
+| www.isgeoid.polimi.it | no bar | per model |
+| www.navcen.uscg.gov | robots.txt refused (403); an earlier unit was refused too | US agency; terms not read |
+| www.ngdc.noaa.gov | no bar | software sentence only; US agency |
+| www.oregon.gov | no bar | page for persons |
+| www.swpc.noaa.gov | no bar | US agency, no sentence found |
+| www.usgs.gov | no bar | pages for persons |
+| zhw-b.s3.cloud.switch.ch | no bar | CODE: cite the DOI; no more stated |
 
 ## Operators to ask first
 
@@ -1935,7 +1943,7 @@ At www.ngs.noaa.gov and geographiclib.sourceforge.io only the named addresses ar
 | IGS, antenna file | `https://files.igs.org/pub/station/general/igs20.atx.gz` | AI agents by name | `https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX` (CODE) | likely the same, not compared; sizes agree to the megabyte |
 | IGS, frame files | `https://files.igs.org/pub/station/coord/IGc20/` | AI agents by name | `ftp://igs-rf.ign.fr/pub/IGc20/` | likely the same; IGc20.ssc has the same size (1 343 296 bytes), contents not compared |
 | IGS, satellite metadata | `https://files.igs.org/pub/station/general/igs_satellite_metadata.snx` | AI agents by name | none found | |
-| IGS, station list and site logs | `https://files.igs.org/pub/station/log/` | AI agents by name | for stations that are also CORS: record cors-logs; others: none found | likely the same, not compared |
+| IGS, station list and site logs | `https://files.igs.org/pub/station/log/` | AI agents by name | single logs of stations that are also CORS may be in the CORS bucket (record cors-logs; its equipment table leaves IGS stations out); others: none found | likely the same, not compared |
 | IGS, product table and terms | `https://igs.org/products/` ; `https://igs.org/documents-posters/` | AI agents by name | none found; a person reads them | |
 | CelesTrak, past almanacs and NANU | `https://celestrak.org/GPS/almanac/Yuma/2026/` | an AI crawler by name | current almanac at NAVCEN (the issuer); past ones: none opened | the source of the copy is NAVCEN; not compared |
 | IGN France, RGP data | `https://rgpdata.ign.fr/` | AI crawlers by name | none found; station coordinates are on `https://rgp.ign.fr/STATIONS/coordonnees.php` | not compared |
@@ -1992,7 +2000,15 @@ Data kept under `research-samples/` (ignored by git), data files all under 1 MB 
 | ITRF README | 4 084 | `https://itrf.ign.fr/pub/README` |
 | Euler poles 2022 | 181 | `https://beta.ngs.noaa.gov/NATRF2022/epp2022-beta-values.csv` |
 
-**Fresh reader.** A reader with this text only took five records drawn at random (igs-orbits, ngs-napgd2022, brdc, egm, constellation), and cors-rinex for station ab02, for 2026-12-01. First pass: login was clear for all six; the address was clear for four, a guess for ngs-napgd2022 and missing for constellation (past almanac); the right to ship was unclear for constellation, brdc and ngs-napgd2022. Several statements in the tables contradicted the entries. These places were corrected; the corrected text was not given to a second reader. Afterwards the orbit, the GPS broadcast file and the ab02 file of that day answered 200 at the addresses the reader had built.
+**Fresh readers.** Each had this text only, and gave the address of a file for a day and place, the login, and the right to ship.
+
+| Round | Data sets, drawn at random | Result |
+|---|---|---|
+| 1 | igs-orbits, ngs-napgd2022, brdc, egm, constellation, and cors-rinex as a sixth, chosen | login 6 of 6, address 4 of 6, right to ship 3 of 6 clear. Led to the three uniform answers at the head of all 54 entries |
+| 2 | vmf, ngs-nadcon5, isg, 3dep, ngs-geoid-old, gufm1 | 15 of 18 answers clear. Not clear: address of ngs-geoid-old, login of gufm1, condition of 3dep. The same faults were looked for in all entries and corrected |
+| 3 | running | |
+
+A separate reader compared all rows of the tables with the entries and found 13 larger and 8 small differences; all were corrected.
 
 **Files in `research-samples/` that came from barred servers or paths.** All fetched on 2026-12-24, before the robots.txt was seen. They are listings and web pages, not data; they are not used as test data and nothing was deleted. Headers only were asked of api.weather.gov, geographiclib.sourceforge.io, files at files.igs.org, one file each at EPN and BKG.
 

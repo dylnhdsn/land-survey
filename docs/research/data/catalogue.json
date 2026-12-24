@@ -3,57 +3,105 @@
  "report": "01-public-data.md",
  "servers": [
   {
+   "server": "api.tidesandcurrents.noaa.gov",
+   "robots": "robots.txt refused (403); the API answered",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "api.weather.gov",
+   "robots": "bars everything to all",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "apps.epsg.org",
+   "robots": "no bar",
+   "terms": "EPSG terms: use in commercial packages allowed on conditions; nothing on automatic use of the API",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "aviationweather.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "beta.ngs.noaa.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found; beta",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "cacsa.nrcan.gc.ca",
+   "robots": "bars everything to all",
+   "terms": "Open Government Licence - Canada",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "cddis.nasa.gov",
+   "robots": "not asked; no answer",
+   "terms": "login (NASA Earthdata)",
+   "product_may_fetch": "not stated"
+  },
+  {
    "server": "cdn.proj.org",
    "robots": "no bar",
    "terms": "open licence per grid; mirroring invited",
    "product_may_fetch": "free"
   },
   {
-   "server": "raw.githubusercontent.com",
-   "robots": "no bar",
-   "terms": "licence of each repository (HTDP: free of copyright in the US)",
-   "product_may_fetch": "free"
-  },
-  {
-   "server": "github.com",
-   "robots": "no bar",
-   "terms": "as above",
-   "product_may_fetch": "free"
-  },
-  {
-   "server": "noaa-cors-pds.s3.amazonaws.com",
-   "robots": "no bar",
-   "terms": "open to the public, attribution; its copies of IGS orbits: not stated",
-   "product_may_fetch": "free"
-  },
-  {
-   "server": "prd-tnm.s3.amazonaws.com",
-   "robots": "no bar",
-   "terms": "\"free and in the public domain\"",
-   "product_may_fetch": "free"
-  },
-  {
-   "server": "s3-us-west-2.amazonaws.com",
-   "robots": "robots.txt refused (403)",
-   "terms": "USGS lidar: same sentence as prd-tnm",
+   "server": "celestrak.org",
+   "robots": "no bar for a surveyor's program; bars an AI crawler by name",
+   "terms": "not read",
    "product_may_fetch": "not stated"
   },
   {
-   "server": "noaa-nos-coastal-lidar-pds.s3.amazonaws.com",
+   "server": "data.gnss.ga.gov.au",
    "robots": "no bar",
-   "terms": "NOAA bucket; its own terms page not read",
+   "terms": "portal; terms not read",
    "product_may_fetch": "not stated"
   },
   {
-   "server": "noaa-global-hourly-pds.s3.amazonaws.com",
+   "server": "data.iana.org",
    "robots": "no bar",
-   "terms": "NOAA bucket; its own terms page not read",
+   "terms": "not read",
    "product_may_fetch": "not stated"
   },
   {
-   "server": "registry.opendata.aws",
+   "server": "datacenter.iers.org",
    "robots": "no bar",
-   "terms": "pages for persons, no data",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "earth-info.nga.mil",
+   "robots": "not asked; no connection",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "epncb.oma.be",
+   "robots": "bars /pub/product/referenceframe/ (at least) to all",
+   "terms": "CC BY 4.0 by default",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "epsg.org",
+   "robots": "no bar",
+   "terms": "page for persons",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "etrs89.ign.fr",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "files.igs.org",
+   "robots": "no bar for a surveyor's program; bars AI agents by name",
+   "terms": "IGS: cite; no more stated",
    "product_may_fetch": "not stated"
   },
   {
@@ -63,9 +111,285 @@
    "product_may_fetch": "not stated"
   },
   {
+   "server": "garner.ucsd.edu (FTP)",
+   "robots": "FTP has none",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "geodesy.noaa.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "geographiclib.sourceforge.io",
+   "robots": "bars the page named in record egm to all",
+   "terms": "page for persons",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "geomag.colorado.edu",
+   "robots": "no bar",
+   "terms": "with the author's permission; no licence",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "gis.blm.gov",
+   "robots": "no bar",
+   "terms": "US agency; terms not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "gis.utah.gov",
+   "robots": "no bar",
+   "terms": "state terms not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "github.com",
+   "robots": "no bar",
+   "terms": "as above",
+   "product_may_fetch": "free"
+  },
+  {
+   "server": "glonass-iac.ru",
+   "robots": "no bar",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "glorecords.blm.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "gssc.esa.int (FTP)",
+   "robots": "FTP has none",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "holt.oso.chalmers.se",
+   "robots": "no answer to robots.txt",
+   "terms": "no sentence found; results go by e-mail",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "hpiers.obspm.fr",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "icgem.gfz.de",
+   "robots": "no bar",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "igs-rf.ign.fr (FTP)",
+   "robots": "FTP has none",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "igs.bkg.bund.de",
+   "robots": "bars /root_ftp/ to all",
+   "terms": "no sentence found",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "igs.gnsswhu.cn (FTP)",
+   "robots": "FTP has none",
+   "terms": "no sentence found; IGS data",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "igs.ign.fr (FTP)",
+   "robots": "FTP has none",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "igs.org, www.igs.org",
+   "robots": "no bar for a surveyor's program; bars AI agents by name",
+   "terms": "pages for persons",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "isdc-data.gfz.de",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "itrf.ign.fr",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "maia.usno.navy.mil",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "naif.jpl.nasa.gov",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "navigation-office.esa.int",
+   "robots": "no bar",
+   "terms": "\"freely available\"; no more read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "nfs.kasi.re.kr (FTP)",
+   "robots": "FTP has none",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "ngdc.noaa.gov",
+   "robots": "redirects, no rules read",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "noaa-cors-pds.s3.amazonaws.com",
+   "robots": "no bar",
+   "terms": "open to the public, attribution; its copies of IGS orbits: not stated",
+   "product_may_fetch": "free"
+  },
+  {
+   "server": "noaa-global-hourly-pds.s3.amazonaws.com",
+   "robots": "no bar",
+   "terms": "NOAA bucket; its own terms page not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "noaa-nos-coastal-lidar-pds.s3.amazonaws.com",
+   "robots": "no bar",
+   "terms": "NOAA bucket; its own terms page not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "open.canada.ca",
+   "robots": "no bar",
+   "terms": "licence page for persons",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "planetarycomputer.microsoft.com",
+   "robots": "no bar",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "prd-tnm.s3.amazonaws.com",
+   "robots": "no bar",
+   "terms": "\"free and in the public domain\"",
+   "product_may_fetch": "free"
+  },
+  {
+   "server": "qzss.go.jp",
+   "robots": "no bar",
+   "terms": "not read",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "raw.githubusercontent.com",
+   "robots": "no bar",
+   "terms": "licence of each repository (HTDP: free of copyright in the US)",
+   "product_may_fetch": "free"
+  },
+  {
+   "server": "registry.opendata.aws",
+   "robots": "no bar",
+   "terms": "pages for persons, no data",
+   "product_may_fetch": "not stated"
+  },
+  {
    "server": "s3-ap-southeast-2.amazonaws.com",
    "robots": "robots.txt refused (403)",
    "terms": "AUSGeoid: CC BY 4.0",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "s3-us-west-2.amazonaws.com",
+   "robots": "robots.txt refused (403)",
+   "terms": "USGS lidar: same sentence as prd-tnm",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "services.swpc.noaa.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "sideshow.jpl.nasa.gov",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "ssd.jpl.nasa.gov",
+   "robots": "no bar",
+   "terms": "no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "tidesandcurrents.noaa.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "tnmaccess.nationalmap.gov",
+   "robots": "not asked; the API refused a header request (403)",
+   "terms": "USGS: public domain",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "vdatum.noaa.gov",
+   "robots": "not asked; the download page refused (403)",
+   "terms": "US agency, no sentence found",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "vmf.geo.tuwien.ac.at",
+   "robots": "no bar",
+   "terms": "operational products free, CC BY 4.0; current forecasts not",
+   "product_may_fetch": "free"
+  },
+  {
+   "server": "webapp.csrs-scrs.nrcan-rncan.gc.ca",
+   "robots": "no bar",
+   "terms": "login",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "www.aiub.unibe.ch",
+   "robots": "no bar",
+   "terms": "as above",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "www.dot.state.mn.us",
+   "robots": "no bar",
+   "terms": "page for persons",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "www.fema.gov",
+   "robots": "no bar",
+   "terms": "US agency, no sentence found; a PDF there refused (403) in another unit",
    "product_may_fetch": "not stated"
   },
   {
@@ -75,16 +399,28 @@
    "product_may_fetch": "free"
   },
   {
-   "server": "data.gnss.ga.gov.au",
+   "server": "www.govdata.de",
+   "robots": "bars /dl-de/by-2-0 to all",
+   "terms": "text of a licence, for persons",
+   "product_may_fetch": "barred"
+  },
+  {
+   "server": "www.gsc-europa.eu",
    "robots": "no bar",
-   "terms": "portal; terms not read",
+   "terms": "not read",
    "product_may_fetch": "not stated"
   },
   {
-   "server": "vmf.geo.tuwien.ac.at",
+   "server": "www.isgeoid.polimi.it",
    "robots": "no bar",
-   "terms": "operational products free, CC BY 4.0; current forecasts not",
-   "product_may_fetch": "free"
+   "terms": "per model",
+   "product_may_fetch": "not stated"
+  },
+  {
+   "server": "www.navcen.uscg.gov",
+   "robots": "robots.txt refused (403); an earlier unit was refused too",
+   "terms": "US agency; terms not read",
+   "product_may_fetch": "not stated"
   },
   {
    "server": "www.ncei.noaa.gov",
@@ -99,63 +435,15 @@
    "product_may_fetch": "not stated"
   },
   {
-   "server": "ngdc.noaa.gov",
-   "robots": "redirects, no rules read",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "geodesy.noaa.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "beta.ngs.noaa.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found; beta",
-   "product_may_fetch": "not stated"
-  },
-  {
    "server": "www.ngs.noaa.gov",
    "robots": "bars ds_mark.prl to all",
    "terms": "US agency, no sentence found",
    "product_may_fetch": "barred"
   },
   {
-   "server": "api.tidesandcurrents.noaa.gov",
-   "robots": "robots.txt refused (403); the API answered",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "tidesandcurrents.noaa.gov",
+   "server": "www.oregon.gov",
    "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "vdatum.noaa.gov",
-   "robots": "not asked; the download page refused (403)",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "aviationweather.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "api.weather.gov",
-   "robots": "bars everything to all",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "barred"
-  },
-  {
-   "server": "services.swpc.noaa.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
+   "terms": "page for persons",
    "product_may_fetch": "not stated"
   },
   {
@@ -165,273 +453,15 @@
    "product_may_fetch": "not stated"
   },
   {
-   "server": "gis.blm.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "glorecords.blm.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.fema.gov",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found; a PDF there refused (403) in another unit",
-   "product_may_fetch": "not stated"
-  },
-  {
    "server": "www.usgs.gov",
    "robots": "no bar",
    "terms": "pages for persons",
    "product_may_fetch": "not stated"
   },
   {
-   "server": "tnmaccess.nationalmap.gov",
-   "robots": "not asked; the API refused a header request (403)",
-   "terms": "USGS: public domain",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "maia.usno.navy.mil",
-   "robots": "no bar",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "ssd.jpl.nasa.gov",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "naif.jpl.nasa.gov",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "sideshow.jpl.nasa.gov",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "cddis.nasa.gov",
-   "robots": "not asked; no answer",
-   "terms": "login (NASA Earthdata)",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "earth-info.nga.mil",
-   "robots": "not asked; no connection",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.navcen.uscg.gov",
-   "robots": "robots.txt refused (403); an earlier unit was refused too",
-   "terms": "US agency, no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "gis.utah.gov",
-   "robots": "no bar",
-   "terms": "state terms not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.dot.state.mn.us",
-   "robots": "no bar",
-   "terms": "page for persons",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.oregon.gov",
-   "robots": "no bar",
-   "terms": "page for persons",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "apps.epsg.org",
-   "robots": "no bar",
-   "terms": "EPSG terms: use in commercial packages allowed on conditions; nothing on automatic use of the API",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "epsg.org",
-   "robots": "no bar",
-   "terms": "page for persons",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "itrf.ign.fr",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "igs-rf.ign.fr (FTP)",
-   "robots": "FTP has none",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "etrs89.ign.fr",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "igs.gnsswhu.cn (FTP)",
-   "robots": "FTP has none",
-   "terms": "no sentence found; IGS data",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "files.igs.org",
-   "robots": "no bar for a surveyor's program; bars AI agents by name",
-   "terms": "IGS: cite; no more stated",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "igs.org, www.igs.org",
-   "robots": "no bar for a surveyor's program; bars AI agents by name",
-   "terms": "pages for persons",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "igs.bkg.bund.de",
-   "robots": "bars /root_ftp/ to all",
-   "terms": "no sentence found",
-   "product_may_fetch": "barred"
-  },
-  {
-   "server": "epncb.oma.be",
-   "robots": "bars /pub/product/referenceframe/ (at least) to all",
-   "terms": "CC BY 4.0 by default",
-   "product_may_fetch": "barred"
-  },
-  {
-   "server": "cacsa.nrcan.gc.ca",
-   "robots": "bars everything to all",
-   "terms": "Open Government Licence - Canada",
-   "product_may_fetch": "barred"
-  },
-  {
-   "server": "webapp.csrs-scrs.nrcan-rncan.gc.ca",
-   "robots": "no bar",
-   "terms": "login",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "open.canada.ca",
-   "robots": "no bar",
-   "terms": "licence page for persons",
-   "product_may_fetch": "not stated"
-  },
-  {
    "server": "zhw-b.s3.cloud.switch.ch",
    "robots": "no bar",
    "terms": "CODE: cite the DOI; no more stated",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.aiub.unibe.ch",
-   "robots": "no bar",
-   "terms": "as above",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "isdc-data.gfz.de",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "icgem.gfz.de",
-   "robots": "no bar",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "navigation-office.esa.int",
-   "robots": "no bar",
-   "terms": "\"freely available\"; no more read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "datacenter.iers.org",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "hpiers.obspm.fr",
-   "robots": "no bar",
-   "terms": "no sentence found",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "data.iana.org",
-   "robots": "no bar",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "holt.oso.chalmers.se",
-   "robots": "no answer to robots.txt",
-   "terms": "no sentence found; results go by e-mail",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.isgeoid.polimi.it",
-   "robots": "no bar",
-   "terms": "per model",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "geomag.colorado.edu",
-   "robots": "no bar",
-   "terms": "with the author's permission; no licence",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "geographiclib.sourceforge.io",
-   "robots": "bars the page named in record egm to all",
-   "terms": "page for persons",
-   "product_may_fetch": "barred"
-  },
-  {
-   "server": "celestrak.org",
-   "robots": "no bar for a surveyor's program; bars an AI crawler by name",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "www.gsc-europa.eu",
-   "robots": "no bar",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "glonass-iac.ru",
-   "robots": "no bar",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "qzss.go.jp",
-   "robots": "no bar",
-   "terms": "not read",
-   "product_may_fetch": "not stated"
-  },
-  {
-   "server": "planetarycomputer.microsoft.com",
-   "robots": "no bar",
-   "terms": "not read",
    "product_may_fetch": "not stated"
   }
  ],
@@ -520,8 +550,8 @@
    "retention": "Older models stay online.",
    "terms": "No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: \"Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105).\" PROJ-data labels the NOAA grids \"Public Domain\".",
    "terms_url": "https://github.com/noaa-ngs/htdp ; https://cdn.proj.org/us_noaa_README.txt",
-   "commercial_use": "yes, by inference",
-   "may_ship": "Work of a US agency; the page itself has no sentence on it.",
+   "commercial_use": "yes, public domain by the licence list of the mirror",
+   "may_ship": "Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.",
    "integrity": "Size must equal 44 + 4·rows·columns. Files fetched before 2019-11-26 had wrong cells: the date must be 2019-11-25 or later.",
    "history": "Replaced files in November 2019 (see the download page https://geodesy.noaa.gov/GEOID/GEOID18/downloads.shtml).",
    "frame_epoch_units": "NAD 83(2011) epoch 2010.0; metres; longitude 0 to 360 east.",
@@ -532,7 +562,7 @@
    "title": "NGS GEOID18",
    "checked": "2026-12-24",
    "file_for_day": "No day. Whole CONUS: https://geodesy.noaa.gov/PC_PROD/GEOID18/Format_pc/g2018u0.bin",
-   "ship_answer": "Yes, by inference",
+   "ship_answer": "Yes",
    "read_before_robots": "no"
   },
   {
@@ -540,21 +570,21 @@
    "needed_for": "math 01 E.5; formats 05 datasheet (geoid model names)",
    "issuer": "NGS",
    "source_kind": "original",
-   "address_pattern": "https://geodesy.noaa.gov/PC_PROD/GEOID12B/<Format>/g2012b<area>.bin",
-   "name_rule": "area = u0 CONUS, a0 Alaska, h0 Hawaii, g0 Guam, s0 Samoa, p0 Puerto Rico (area letters as in the PROJ names). GEOID09, 06, 03, 99: own folders, reached from the geoid page.",
+   "address_pattern": "https://geodesy.noaa.gov/PC_PROD/GEOID12B/<Format>/g2012b<area>.bin ; as GeoTIFF https://cdn.proj.org/us_noaa_g2012b<area>.tif",
+   "name_rule": "Format = Format_pc (little-endian .bin), Format_unix (big-endian .bin). area = u0 CONUS, a0 Alaska, h0 Hawaii, g0 Guam, s0 Samoa, p0 Puerto Rico (area letters as in the PROJ names). GEOID09, 06, 03, 99: own folders, reached from the geoid page.",
    "example_url": "https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin",
    "example_result": "200, 34 297 008 bytes, 2014-11-03",
    "access": "plain HTTPS; service model numbers 1 to 13 (formats 05)",
    "login": "No.",
    "mirrors": "https://cdn.proj.org/ (us_noaa_g2012ba0.tif Alaska 10.8 MB, us_noaa_g2012bu0.tif, us_noaa_geoid09_conus.tif, us_noaa_g2003*, us_noaa_g1999*)",
-   "format": "as GEOID18",
+   "format": ".bin or ASCII, layout in formats 05; GeoTIFF (GTG) at the mirror",
    "size": "CONUS 34.3 MB; Alaska 10.8 MB as GeoTIFF",
    "renewal": "static",
    "retention": "online since 1999",
    "terms": "No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: \"Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105).\" PROJ-data labels the NOAA grids \"Public Domain\".",
    "terms_url": "https://github.com/noaa-ngs/htdp ; https://cdn.proj.org/us_noaa_README.txt",
-   "commercial_use": "yes, by inference",
-   "may_ship": "Work of a US agency; the page itself has no sentence on it.",
+   "commercial_use": "yes, public domain by the licence list of the mirror",
+   "may_ship": "Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.",
    "integrity": "Size rule of the format.",
    "history": "GEOID12A was replaced by GEOID12B; keep the letter.",
    "frame_epoch_units": "GEOID12B: NAD 83(2011/PA11/MA11); older ones NAD 83 of their time; metres.",
@@ -564,8 +594,8 @@
    "group": "A",
    "title": "NGS GEOID12B and earlier hybrid geoids",
    "checked": "2026-12-24",
-   "file_for_day": "No day. CONUS: https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin . Alaska, opened as GeoTIFF on the index only: https://cdn.proj.org/us_noaa_g2012ba0.tif",
-   "ship_answer": "Yes, by inference",
+   "file_for_day": "No day. CONUS: https://geodesy.noaa.gov/PC_PROD/GEOID12B/Format_pc/g2012bu0.bin . Alaska: https://cdn.proj.org/us_noaa_g2012ba0.tif (GeoTIFF, on the mirror's index); the .bin of Alaska follows the rule, but was not opened, so take the GeoTIFF",
+   "ship_answer": "Yes",
    "read_before_robots": "no"
   },
   {
@@ -611,7 +641,7 @@
    "example_url": "https://geodesy.noaa.gov/GEOID/DEFLEC18/",
    "example_result": "200, page only. Two guessed file addresses answered 404. DEFLEC12B page also 200",
    "access": "HTTPS page; files not located",
-   "login": "No for the page.",
+   "login": "Not known for the grid files; no for the page.",
    "mirrors": "none found; not in PROJ-data. DEFLEC2022 beta (record ngs-napgd2022) is downloadable",
    "format": "as the NGS geoid .bin, by formats 05",
    "size": "not found",
@@ -640,7 +670,7 @@
    "issuer": "NGS",
    "source_kind": "original",
    "address_pattern": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/<old>.<new>.<region>/nadcon5.<old>.<new>.<region>.<lat|lon|eht>.<trn|err>.20160901.b",
-   "name_rule": "old and new = datum names of the directory list (ussd, nad27, nad83_1986, nad83_harn, nad83_fbn, nad83_2007, nad83_2011, pa11, ma11 ...); region conus, alaska, hawaii, prvi, as, guamcnmi and the islands. trn = shift, err = its error.",
+   "name_rule": "<old>.<new>.<region> is one of these folders: ussd.nad27, nad27.nad83_1986, nad83_1986.nad83_harn, nad83_harn.nad83_fbn, nad83_fbn.nad83_2007, nad83_2007.nad83_2011, all .conus ; nad27.nad83_1986, nad83_1986.nad83_1992, nad83_1992.nad83_2007, nad83_2007.nad83_2011, all .alaska ; ohd.nad83_1986, nad83_1986.nad83_1993, nad83_1993.nad83_pa11, all .hawaii ; pr40.nad83_1986, nad83_1986.nad83_1993, nad83_1993.nad83_1997, nad83_1997.nad83_2002, nad83_2002.nad83_2007, nad83_2007.nad83_2011, all .prvi ; as62.nad83_1993, nad83_1993.nad83_2002, nad83_2002.nad83_pa11, all .as ; gu63.nad83_1993, nad83_1993.nad83_2002, nad83_2002.nad83_ma11, all .guamcnmi ; the islands St. George, St. Lawrence and St. Paul with sg1897, sg1952, sl1952, sp1897, sp1952. trn = shift, err = its error.",
    "example_url": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad27.nad83_1986.conus/nadcon5.nad27.nad83_1986.conus.lat.trn.20160901.b",
    "example_result": "200, 100 432 bytes, 2017-04-06",
    "access": "plain HTTPS directory listing",
@@ -652,8 +682,8 @@
    "retention": "permanent so far",
    "terms": "No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: \"Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105).\" PROJ-data labels the NOAA grids \"Public Domain\".",
    "terms_url": "https://github.com/noaa-ngs/htdp ; https://cdn.proj.org/us_noaa_README.txt",
-   "commercial_use": "yes, by inference",
-   "may_ship": "Work of a US agency; the page itself has no sentence on it.",
+   "commercial_use": "yes, public domain by the licence list of the mirror",
+   "may_ship": "Public domain by the licence list of the mirror cdn.proj.org, which holds these grids; the NGS page itself has no sentence on it. No condition; name NGS as the source.",
    "integrity": "Release date in the file name; file size rule of the .b format.",
    "history": "The .las/.los files of the old NADCON have the opposite longitude sign.",
    "frame_epoch_units": "arc-seconds, north and east positive; height shifts eht: unit not tested",
@@ -664,7 +694,7 @@
    "title": "NADCON 5.0",
    "checked": "2026-12-24",
    "file_for_day": "No day. NAD 27 to NAD 83(1986), CONUS, latitude: https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad27.nad83_1986.conus/nadcon5.nad27.nad83_1986.conus.lat.trn.20160901.b ; longitude: the same with lon for lat",
-   "ship_answer": "Yes, by inference",
+   "ship_answer": "Yes",
    "read_before_robots": "no"
   },
   {
@@ -781,7 +811,7 @@
    "format": "HTML; WKT from EPSG",
    "size": "small",
    "renewal": "1983 fixed by state laws; 2022 beta",
-   "retention": "n/a",
+   "retention": "nothing known",
    "terms": "No licence sentence was found on the NGS pages read. These are works of a US agency; NGS says of its own code: \"Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105).\" PROJ-data labels the NOAA grids \"Public Domain\". For the EPSG copy the EPSG terms apply.",
    "terms_url": "https://github.com/noaa-ngs/htdp ; https://epsg.org/terms-of-use.html",
    "commercial_use": "yes, by inference",
@@ -874,13 +904,13 @@
    "name_rule": "frame = IGc20 or IGd20 on the FTP server (older ones not looked up there); IGb08 to IGc20 at files.igs.org; also psd_<frame>.snx, soln_<frame>.snx, <frame>_core.txt, <frame>.snx.gz.",
    "example_url": "ftp://igs-rf.ign.fr/pub/IGc20/IGc20.ssc",
    "example_result": "in the folder listing: 1 343 296 bytes, the same size as at files.igs.org; also IGc20.snx.gz 425 MB, psd 40 KB, soln 136 KB",
-   "access": "plain HTTPS; FTP anonymous for IGd20 (listing opened)",
+   "access": "plain HTTPS; FTP anonymous for IGc20 and IGd20 (listing opened)",
    "login": "No.",
    "mirrors": "both addresses above; IGc20.ssc has the same size on both, contents not compared",
    "format": "SINEX, SSC, gzip",
    "size": "use the .ssc: 1.3 MB",
    "renewal": "Yearly since 2025. IGd20 (346 stations) was proposed on 2026-12-16.",
-   "retention": "all frames since ITRF92 are listed",
+   "retention": "files.igs.org lists all frames since ITRF92; only names since IGb08 are given above",
    "terms": "\"By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors\"",
    "terms_url": "https://igs.org/documents-posters/",
    "commercial_use": "not stated; citation required",
@@ -941,7 +971,7 @@
    "example_url": "https://www.isgeoid.polimi.it/Geoid/geoid_rep.html",
    "example_result": "200; one guessed file address answered 404",
    "access": "HTTPS pages",
-   "login": "No for public models; private models exist and were not looked at.",
+   "login": "No for public models; not known for private ones.",
    "mirrors": "PROJ-data for many of the same models",
    "format": "ISG text",
    "size": "varies",
@@ -950,18 +980,18 @@
    "terms": "No common licence sentence on the page read; terms depend on each model.",
    "terms_url": "https://www.isgeoid.polimi.it/Geoid/geoid_rep.html",
    "commercial_use": "not stated, per model",
-   "may_ship": "The page read has no common licence: read the terms of the one model. Without them do not ship.",
+   "may_ship": "There is no common licence; a model's own page may name one. Without such a sentence do not ship it.",
    "integrity": "Header fields of the ISG format.",
-   "history": "n/a",
+   "history": "nothing known",
    "frame_epoch_units": "in the file header",
    "traps": "Research models and official ones stand side by side.",
-   "checked_and_not": "Repository page only.",
+   "checked_and_not": "Repository page; one guessed file address answered 404.",
    "id": "isg",
    "group": "A",
    "title": "ISG geoid repository",
    "checked": "2026-12-24",
    "file_for_day": "**No rule for file addresses.** Start at https://www.isgeoid.polimi.it/Geoid/geoid_rep.html and go by country and model",
-   "ship_answer": "Depends on the file",
+   "ship_answer": "Not stated by the issuer",
    "read_before_robots": "no"
   },
   {
@@ -1216,7 +1246,7 @@
    "commercial_use": "yes",
    "may_ship": "Name NOAA as source, no hint of endorsement, do not call changed data original. Take out the names and addresses of contact persons.",
    "integrity": "modification date",
-   "history": "IGS stations are not in the table: take them from the IGS.",
+   "history": "IGS stations are not in the table: take their logs from the IGS.",
    "frame_epoch_units": "metres; antenna height to ARP",
    "traps": "Logs hold names and e-mail addresses: strip sections 11 and 12.",
    "checked_and_not": "Header only.",
@@ -1249,7 +1279,7 @@
    "commercial_use": "yes, by inference",
    "may_ship": "Work of a US agency; the page itself has no sentence on it. Leave out names and photos entered by users.",
    "integrity": "peak-to-peak values as quality",
-   "history": "see formats 05",
+   "history": "The list of fields may change; NGS plans new services for 2022 (formats 05).",
    "frame_epoch_units": "NAD 83(2011) 2010.0 and ITRF at epoch of observation; metres",
    "traps": "Not published control: a user's single result.",
    "checked_and_not": "Field list opened; the GPS on bench marks page https://geodesy.noaa.gov/GPSonBM/ is reachable, its current data table was not found.",
@@ -1304,7 +1334,7 @@
    "example_url": "https://files.igs.org/pub/station/log/ac2300usa_20260624.log",
    "example_result": "200, 13 104 bytes",
    "access": "HTTPS (logs, list); FTP anonymous (SINEX)",
-   "login": "No.",
+   "login": "No at the servers given here; yes at the original for SINEX (CDDIS, NASA Earthdata).",
    "mirrors": "WHU (opened: week 2447). ESA GSSC and IGN keep the same folders, this file was not looked up there. Original for SINEX: CDDIS, login",
    "format": "site log, JSON, SINEX gzip",
    "size": "list 0.9 MB; daily CRD 0.1 MB, SOL 13 MB; weekly SOL 14 MB",
@@ -1351,7 +1381,7 @@
    "history": "old FTP names moved to cacsa",
    "frame_epoch_units": "NAD83(CSRS) and ITRF by product",
    "traps": "Ask NRCan before a program fetches in bulk, because of robots.txt.",
-   "checked_and_not": "Two listings and one header were opened before robots.txt was read; no further request was made after.",
+   "checked_and_not": "Two listings, two headers and one FTP listing were opened before robots.txt was read; no further request was made after.",
    "id": "cacs",
    "group": "B",
    "title": "Canada: CACS stations and CSRS-PPP",
@@ -1370,7 +1400,7 @@
    "example_url": "https://epncb.oma.be/pub/product/referenceframe/C2430/EUR0OPSSNX_1996001_2026220_00U_SOL_ETRF2020.SSC",
    "example_result": "200, 374 714 bytes; and BKG ACOR00ESP day 300: 200, 2 893 360 bytes",
    "access": "plain HTTPS **robots.txt of epncb.oma.be and of igs.bkg.bund.de forbids programs in the folders named here: ask both before the tool fetches by itself.**",
-   "login": "No for the files opened; the policy says \"without user registration whenever possible\".",
+   "login": "No for the files named here. The policy: \"Access is provided without user registration whenever possible.\"",
    "mirrors": "https://igs.bkg.bund.de/root_ftp/EUREF/obs/2026/300/ACOR00ESP_R_20263000000_01D_30S_MO.crx.gz . For the observations of ACOR no open server was found: it was not in the WHU listing of day 335",
    "format": "SINEX, SSC, RINEX 3 Hatanaka gzip",
    "size": "0.4 MB positions; 3 MB per station and day",
@@ -1404,7 +1434,7 @@
    "example_result": "200; listing of 2026/300 shows 3WKB00AUS_R_20263000000_01D_30S_MO.crx.gz",
    "access": "HTTPS, S3 without credentials",
    "login": "No.",
-   "mirrors": "IGS stations at BKG",
+   "mirrors": "IGS stations of Australia are likely at WHU too, ftp://igs.gnsswhu.cn/pub/gps/data/daily/2026/335/26d/ (3WKB is not there)",
    "format": "RINEX 3 Hatanaka gzip",
    "size": "about 3 MB per station and day",
    "renewal": "same day by the listing",
@@ -1414,7 +1444,7 @@
    "commercial_use": "yes, with attribution",
    "may_ship": "CC BY 4.0: name Geoscience Australia and the licence. That the licence of the web site covers this bucket is our reading, not confirmed.",
    "integrity": "ETag",
-   "history": "n/a",
+   "history": "nothing known",
    "frame_epoch_units": "GPS time",
    "traps": "R and S in the name tell the source (receiver, stream).",
    "checked_and_not": "Listing of three files. https://data.gnss.ga.gov.au/ is the portal.",
@@ -1450,7 +1480,7 @@
    "history": "Networks change frame when they adopt new CORS coordinates.",
    "frame_epoch_units": "frame of the base coordinates, usually NAD 83(2011) 2010.0",
    "traps": "RTCM does not carry the datum.",
-   "checked_and_not": "Six states looked at, not all fifty.",
+   "checked_and_not": "Pages of five states opened, two more by search extract looked at, not all fifty.",
    "id": "state-rtn",
    "group": "B",
    "title": "Real-time networks of the US states",
@@ -1541,13 +1571,13 @@
    "size": "orbit 0.7 to 1 MB per day; 30 s clocks 3 to 12 MB",
    "renewal": "CODE final: 5 to 11 days after the day in week 2447; ESA final 4 days; ultra-rapid hours",
    "retention": "archives",
-   "terms": "CODE: cite DOI 10.48350/197025 and the like (IAR_README.TXT). ESA, GFZ, JPL, WHU: no licence sentence found in the listings read. As IGS contributions also: \"By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors\". No sentence on commercial use or redistribution was found.",
+   "terms": "CODE: cite DOI 10.48350/197025 and the like (IAR_README.TXT). ESA calls its products \"freely available\" (page of its navigation office) and says no more there. GFZ, JPL, WHU: no licence sentence found in the listings read. As IGS contributions also: \"By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors\". No sentence on commercial use or redistribution was found.",
    "terms_url": "https://www.aiub.unibe.ch/download/CODE/IAR_README.TXT ; https://igs.org/documents-posters/",
    "commercial_use": "not stated; citation required",
    "may_ship": "Cite the centre and the IGS. No centre's page read has a sentence on passing on: fetch at the user's computer, do not bundle until the centre has answered.",
    "integrity": "WHU: MD5SUMS, SHA512SUMS in some folders.",
    "history": "ftp.aiub.unibe.ch no longer resolves; use the web address.",
-   "frame_epoch_units": "as IGS",
+   "frame_epoch_units": "km and microseconds, GPS time, satellite centre of mass; frame named in the header",
    "traps": "Never mix the clocks of one centre with the orbits or biases of another.",
    "checked_and_not": "Headers of CODE and ESA, listings of the others. GFZ and JPL file names below the folders not read. JPL's formats: https://sideshow.jpl.nasa.gov/pub/JPL_GNSS_Products/ .",
    "id": "ac-orbits",
@@ -1630,12 +1660,12 @@
    "issuer": "IGS Antenna Committee; NGS",
    "source_kind": "original",
    "address_pattern": "https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX (newest; CODE's copy) ; https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20_<WWWW>.ATX (fixed release) ; original https://files.igs.org/pub/station/general/igs20_<WWWW>.atx.gz ; NGS https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx",
-   "name_rule": "WWWW = GPS week of release. At files.igs.org also ANTEX 2: igs20_<WWWW>_rcv.atx2.gz and _sat.atx2.gz. Old releases: folder pcv_archive.",
+   "name_rule": "WWWW = GPS week of the release, not of the survey: 2388, 2401, 2405, 2408, 2415, 2417, 2423, 2425, 2434, 2437, 2444, 2447 lie at CODE. The comment PCV: in the SP3 file names the right one; without it take the newest release not later than the week of the survey. At files.igs.org also ANTEX 2: igs20_<WWWW>_rcv.atx2.gz and _sat.atx2.gz. Old releases: folder pcv_archive.",
    "example_url": "https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX",
    "example_result": "in the folder listing: 61 594 647 bytes, 2026-12-15, stored together with the release 2447 of CODE's own antenna file. The original igs20.atx.gz answered 200, 7 795 721 bytes, 2026-11-30 (week 2447)",
    "access": "plain HTTPS",
    "login": "No.",
-   "mirrors": "CODE (above): likely the same as the IGS file, not compared; the unpacked size agrees to the megabyte (59 MB). NGS for its own calibrations",
+   "mirrors": "CODE (above): likely the same as the IGS file, not compared; the unpacked size agrees to the megabyte (59 MiB = 61.6 MB). NGS for its own calibrations",
    "format": "ANTEX 1.4, 2.0; gzip",
    "size": "61.6 MB at CODE, not packed; 7.8 MB packed at the IGS",
    "renewal": "every few weeks (2405, 2408, 2415, 2417, 2423, 2437, 2444, 2447 in 2026)",
@@ -1653,7 +1683,7 @@
    "group": "C",
    "title": "Antenna calibrations",
    "checked": "2026-12-24",
-   "file_for_day": "Release named in the orbit file, here week 2447, which was the newest on 2026-12-24: https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX ; NGS calibrations: https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx",
+   "file_for_day": "Release named in the orbit file, here week 2447, which was the newest on 2026-12-24: https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20_2447.ATX ; NGS calibrations: https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx",
    "ship_answer": "Depends on the file",
    "read_before_robots": "read before its robots.txt was seen: the terms sentence on igs.org and the folder list of files.igs.org"
   },
@@ -1668,7 +1698,7 @@
    "example_result": "200, 280 153 bytes, 2026-12-11",
    "access": "plain HTTPS",
    "login": "No.",
-   "mirrors": "none needed",
+   "mirrors": "none found",
    "format": "SINEX blocks",
    "size": "0.3 MB",
    "renewal": "on each constellation change",
@@ -1766,7 +1796,7 @@
    "example_url": "https://vmf.geo.tuwien.ac.at/trop_products/GRID/1x1/VMF3/VMF3_OP/2026/VMF3_20261027.H00",
    "example_result": "200, 3 434 750 bytes; station file 2026300.vmf3_g 200, 217 136 bytes",
    "access": "plain HTTPS",
-   "login": "No for operational products (this file); yes for current forecasts.",
+   "login": "No for operational products; yes for current forecasts.",
    "mirrors": "GFZ publishes its own VMF1 (folder on its FTP server, not opened)",
    "format": "text, not compressed",
    "size": "3.4 MB per epoch (5 GB a year); station file 0.2 MB per day; gpt3_1.grd 28.6 MB (5° grid is smaller)",
@@ -1774,8 +1804,8 @@
    "retention": "archive",
    "terms": "\"The use of all products provided on this server is free of charge.\" Operational data older than 24 hours are CC BY 4.0: \"These products may be used commercially, subject to attribution.\" Forecast-based models are \"password protected and for non-commercial, scientific use only\".",
    "terms_url": "https://vmf.geo.tuwien.ac.at/terms.html",
-   "commercial_use": "yes for OP and past data; **no for current forecast products**",
-   "may_ship": "Operational products older than 24 hours: yes, with conditions (CC BY 4.0: name the VMF Data Server, doi 10.17616/R3RD2H, and ECMWF). Current forecasts: no (\"non-commercial, scientific use only\"). GPT3 grid and code: not stated by the issuer.",
+   "commercial_use": "yes for operational products older than 24 hours; **no for current forecast products**; GPT3 not stated apart",
+   "may_ship": "Operational products (the files named above) older than 24 hours: yes, with conditions (CC BY 4.0: name the VMF Data Server, doi 10.17616/R3RD2H, and ECMWF). The same files in their first 24 hours: the terms name only older data, so not stated by the issuer. Current forecasts: no (\"non-commercial, scientific use only\"). GPT3 grid and code: not stated by the issuer apart from \"free of charge\".",
    "integrity": "No checksum file seen; compare the byte size with the server and keep your own SHA-256.",
    "history": "VMF1 and VMF3 differ in coefficients and grid",
    "frame_epoch_units": "metres; ellipsoidal grid heights in a separate file",
@@ -1804,7 +1834,7 @@
    "format": "BLQ text",
    "size": "0.8 MB",
    "renewal": "file of 2026-08-20; static by nature",
-   "retention": "n/a",
+   "retention": "nothing known",
    "terms": "No licence sentence found at either place.",
    "terms_url": "http://holt.oso.chalmers.se/loading/",
    "commercial_use": "not stated",
@@ -1942,7 +1972,7 @@
    "commercial_use": "yes, by inference",
    "may_ship": "Work of a US agency; the page itself has no sentence on it.",
    "integrity": "none",
-   "history": "n/a",
+   "history": "nothing known",
    "frame_epoch_units": "solar flux units",
    "traps": "No processing step of the baseline processor needs it.",
    "checked_and_not": "Header only.",
@@ -1972,8 +2002,8 @@
    "retention": "CelesTrak has a page per year for almanacs and NANU; the Coast Guard page links its own archive (not opened)",
    "terms": "none read",
    "terms_url": "https://www.navcen.uscg.gov/gps-nanus-almanacs-opsadvisories-sof",
-   "commercial_use": "US files: yes, by inference; European, Russian and Japanese pages: not stated",
-   "may_ship": "US almanac: yes, by inference (US agency), but it ages in days, so fetch it. European, Russian and Japanese status pages: not stated by the issuer, do not ship.",
+   "commercial_use": "US files: yes, by inference; European, Russian and Japanese pages: not known, terms not read",
+   "may_ship": "US almanac: yes, by inference (US agency), but it ages in days, so fetch it. European, Russian and Japanese status pages: not known, their terms were not read; do not ship.",
    "integrity": "none",
    "history": "Coast Guard pages answered 403 to an earlier unit, 200 to header requests in this one",
    "frame_epoch_units": "almanac units: formats 02",
@@ -2006,7 +2036,7 @@
    "terms": "\"The WMM source code is in the public domain and not licensed or under copyright. The information and software may be used freely by the public.\" A notice of the government material is asked for (17 U.S.C. 403).",
    "terms_url": "https://www.ncei.noaa.gov/products/world-magnetic-model",
    "commercial_use": "yes",
-   "may_ship": "Public domain. Add the notice that it is US government material (17 U.S.C. 403).",
+   "may_ship": "Public domain. Requested, not required for the file alone: the notice that it is US government material (17 U.S.C. 403).",
    "integrity": "published test values, math 01 G.4",
    "history": "WMM2020 had an out-of-cycle predecessor (WMM2015v2)",
    "frame_epoch_units": "nT, nT per year; epoch 2025.0; WGS 84",
@@ -2038,7 +2068,7 @@
    "retention": "old generations: https://ngdc.noaa.gov/IAGA/vmod/igrf_old_models.html (from a search, not opened)",
    "terms": "For the Geomag program: \"The software code is in the public domain and not licensed or under copyright.\" For the coefficients no separate sentence was found.",
    "terms_url": "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field",
-   "commercial_use": "yes for the code; coefficients not stated apart",
+   "commercial_use": "yes, by inference; the public domain sentence is about the software",
    "may_ship": "The public domain sentence on the page is about the software; for the coefficients nothing is said apart. Cite IAGA.",
    "integrity": "generation number",
    "history": "definitive (DGRF) values change only for the last epochs",
@@ -2063,15 +2093,15 @@
    "example_url": "https://geomag.colorado.edu/node/669",
    "example_result": "200, page read; file 0.73 MB by a search extract, not fetched",
    "access": "HTTPS page",
-   "login": "No login seen on the page; the file was not fetched.",
+   "login": "Not known: the page shows no login, but the file was not fetched.",
    "mirrors": "NOAA's calculator uses it: https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml",
-   "format": "spline coefficients, text; layout not read",
+   "format": "text by the page's description, probably spline coefficients; layout not read",
    "size": "0.73 MB",
    "renewal": "static",
    "retention": "unknown",
    "terms": "\"we have the model available for download and use on this page ... with permission from the model owner, Prof. Dr. Andrew Jackson\". No licence.",
    "terms_url": "https://geomag.colorado.edu/node/669",
-   "commercial_use": "not stated: ask the author",
+   "commercial_use": "no, not before the author agrees",
    "may_ship": "The university offers it with the author's permission and names no licence: not before the author agrees.",
    "integrity": "compare with NOAA's calculator",
    "history": "NOAA blends gufm1 into IGRF between 1890 and 1900",
@@ -2082,7 +2112,7 @@
    "group": "D",
    "title": "Historic field model gufm1",
    "checked": "2026-12-24",
-   "file_for_day": "**No direct file address known**; the download link is on https://geomag.colorado.edu/node/669",
+   "file_for_day": "No value for this day: the model covers 1590 to 1990. **No direct file address known**; the download link is on https://geomag.colorado.edu/node/669",
    "ship_answer": "No",
    "read_before_robots": "no"
   },
@@ -2105,7 +2135,7 @@
    "terms": "\"Map services and data downloaded from The National Map are free and in the public domain. There are no restrictions; however, we request that the following acknowledgment statement of the originating agency be included\": \"Data available from U.S. Geological Survey, National Geospatial Program.\"",
    "terms_url": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
    "commercial_use": "yes",
-   "may_ship": "Requested statement: \"Data available from U.S. Geological Survey, National Geospatial Program.\"",
+   "may_ship": "Public domain, \"There are no restrictions\". Requested, not required: the statement \"Data available from U.S. Geological Survey, National Geospatial Program.\"",
    "integrity": "ETag, date",
    "history": "bare 'NED' names became USGS_13_",
    "frame_epoch_units": "NAD 83, NAVD 88 metres; lidar in EPT often in Web Mercator",
@@ -2115,8 +2145,8 @@
    "group": "D",
    "title": "USGS 3DEP elevation and lidar",
    "checked": "2026-12-24",
-   "file_for_day": "No day. 1/3 arc-second tile with north-west corner 31 N 92 W: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n31w092/USGS_13_n31w092.tif . 1 m grids and lidar: by project name",
-   "ship_answer": "Yes, with conditions",
+   "file_for_day": "No day. 1/3 arc-second tile with north-west corner 31 N 92 W: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n31w092/USGS_13_n31w092.tif . 1 m grids and lidar have no rule by place: the project name must be found first, from the folder list of the bucket",
+   "ship_answer": "Yes",
    "read_before_robots": "no"
   },
   {
@@ -2129,7 +2159,7 @@
    "example_url": "https://registry.opendata.aws/naip/",
    "example_result": "200, page read; the STAC collection answered GET with 200; the USDA image service did not answer",
    "access": "S3 requester pays; STAC API",
-   "login": "Yes for the AWS buckets (an account that is billed); not tested for images at Planetary Computer.",
+   "login": "Yes for the AWS buckets (an account that is billed); not known for images at Planetary Computer.",
    "mirrors": "none tested without an account",
    "format": "GeoTIFF, MRF",
    "size": "hundreds of MB per quarter quad",
@@ -2140,7 +2170,7 @@
    "commercial_use": "yes",
    "may_ship": "\"Public Domain with Attribution\": name the USDA.",
    "integrity": "none seen",
-   "history": "n/a",
+   "history": "nothing known",
    "frame_epoch_units": "NAD 83 UTM",
    "traps": "Position accuracy of metres: a check of blunders only.",
    "checked_and_not": "Page only.",
@@ -2202,11 +2232,11 @@
    "renewal": "hourly",
    "retention": "API days; NCEI decades",
    "terms": "No terms on the pages read; US agency.",
-   "terms_url": "https://registry.opendata.aws/noaa-ncn/",
+   "terms_url": "https://aviationweather.gov/api/data/metar?ids=KBTR",
    "commercial_use": "yes, by inference",
    "may_ship": "Work of a US agency; the page itself has no sentence on it.",
    "integrity": "quality flags",
-   "history": "n/a",
+   "history": "nothing known",
    "frame_epoch_units": "Pa, °C by the unit code in the answer",
    "traps": "METAR pressure is reduced to sea level (altimeter setting): convert it to station pressure before use. 1 hPa is 0.3 ppm in EDM.",
    "checked_and_not": "Headers only.",
