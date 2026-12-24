@@ -194,7 +194,7 @@ Epoch flags: 0 good; 1 power failure since the last epoch; 2 antenna starts to m
 
 **Limits.** Time tags have 10⁻⁷ s resolution; version 4.02 adds picoseconds in an optional field.
 
-**Example (published, [S4] Table 18):** `G02 22187868.655 7 116598092.03507 ...`: the first field is code 22 187 868.655 m with strength 7; the second is phase 116 598 092.035 cycles with LLI 0 and strength 7. Check (derived): 116 598 092.035 × 0.190 293 672 8 m = 22 187 879.166 m, close to the code as it should be when the receiver starts the count from the code.
+**Example (published, [S4] Table 18):** `G02 22187868.655 7 116598092.03507 ...`: the first field is code 22 187 868.655 m with strength 7; the second is phase 116 598 092.035 cycles with LLI 0 and strength 7. Check (derived): 116 598 092.035 × 0.190 293 672 8 m = 22 187 879.175 m, close to the code as it should be when the receiver starts the count from the code.
 
 **Sources.** [S4] §5, §6, Tables 9–18, A2, A3. Second witness: RTKLIB.
 
@@ -318,7 +318,7 @@ $$\mathbf r^s=\mathbf R_3(\omega_et_k)\,\mathbf R_1(-5^\circ)\,\mathbf X_G,\qqua
 
 **Numerical care.** $\cos(-5^\circ)$ = 0.9961946980917456, $\sin(-5^\circ)$ = −0.0871557427476582.
 
-**Example (derived).** For $t_k$ = 3600 s and $\mathbf X_G$ = (−32 000 000, 27 400 000, 1 000 000) m: after $\mathbf R_1(-5^\circ)$ the vector is (−32 000 000.000, 27 208 578.985, 3 384 262.049) m. With $\omega_et_k$ = 0.262 516 14 rad, $\cos$ = 0.965 740 06 and $\sin$ = 0.259 511 98, the ECEF position is about (−23 842 730, 34 580 800, 3 384 262) m; the first two values are rounded to 100 m because the sine and cosine shown have eight digits.
+**Example (derived).** For $t_k$ = 3600 s and $\mathbf X_G$ = (−32 000 000, 27 400 000, 1 000 000) m: after $\mathbf R_1(-5^\circ)$ the vector is (−32 000 000.000, 27 208 578.985, 3 384 262.049) m. With $\omega_et_k$ = 0.262 516 14 rad, $\cos$ = 0.965 740 06 and $\sin$ = 0.259 511 31, the ECEF position is (−23 842 748.288, 34 580 776.805, 3 384 262.049) m.
 
 **Sources.** [S6] §5.2.4.12. Second witness: RTKLIB.
 
@@ -494,3 +494,259 @@ $\omega$ is in cycles and is multiplied by $\lambda_i$ for the range. Start with
 | Observed − modelled | −7.351 54 | |
 
 The remaining −7.35 m contains the receiver clock.
+
+---
+
+# C. Atmosphere
+
+## C.1 Ionosphere: first order and higher orders
+
+**Purpose.** Links the electron content to the delay on each frequency.
+
+**Formulas** ([S2] §5.4.1). With STEC in electrons/m²:
+$$I_i=\frac{40.3}{f_i^2}\,STEC,\qquad 1\ \text{TECU}=10^{16}\ \text{el/m}^2,\qquad I_i=\gamma_iI_1$$
+Code is delayed by $+I_i$ and phase is advanced by $-I_i$. One TECU is 0.162 37 m on L1, 0.267 42 m on L2 and 0.291 18 m on L5.
+
+Slant from vertical, thin shell at height $H_{ion}$ ([S3] eq. E.5.14 to E.5.19), $z$ the zenith angle at the receiver:
+$$z'=\arcsin\Big(\frac{R_E\sin z}{R_E+H_{ion}}\Big),\quad\psi=z-z',\quad STEC=\frac{VTEC}{\cos z'}$$
+$$\phi_{pp}=\arcsin(\sin\phi\cos\psi+\cos\phi\sin\psi\cos Az),\quad\lambda_{pp}=\lambda+\arcsin\frac{\sin\psi\sin Az}{\cos\phi_{pp}}$$
+Near the poles use $\lambda_{pp}=\lambda+\operatorname{atan2}(\sin\psi\sin Az,\ \cos\phi\cos\psi-\sin\phi\sin\psi\cos Az)$, which is always in the right quadrant.
+
+**Higher orders.** The second-order term depends on $1/f^3$ and on the magnetic field along the ray; it reaches centimetres in range in extreme cases, and its effect on a position is usually below 1 mm [S2]. For baselines below 100 km it may be dropped.
+
+**Size.** 1 to 50 m on L1. In single differences on short lines it is commonly 1 to 2 mm per km in quiet conditions and more than 10 mm per km in storms (**not confirmed**).
+
+**Example (derived).** STEC = 30 TECU: $I_{L1}$ = 4.8712 m, $I_{L2}$ = 8.0225 m; the phase difference $L_1-L_2$ changes by +3.1513 m.
+
+**Sources.** [S2] §5.4.1; [S3] E.5. Second witness: RTKLIB.
+
+## C.2 Klobuchar broadcast model
+
+**Purpose.** L1 delay for a single-frequency user, from 8 broadcast coefficients. It removes about half of the RMS error [S1].
+
+**Inputs.** $\phi,\lambda,El,Az$ **in semicircles** (radians divided by $\pi$); $t_{GPS}$ seconds; $\alpha_0..\alpha_3$ in s/semicircleⁿ, $\beta_0..\beta_3$ in s/semicircleⁿ. **Output.** L1 delay, m.
+
+**Formulas** ([S1] Fig. 20-4), in order; trigonometric functions take the argument times $\pi$:
+1. $\psi=0.0137/(El+0.11)-0.022$
+2. $\phi_i=\phi+\psi\cos Az$, limited to ±0.416
+3. $\lambda_i=\lambda+\psi\sin Az/\cos\phi_i$
+4. $\phi_m=\phi_i+0.064\cos(\lambda_i-1.617)$
+5. $t=43200\,\lambda_i+t_{GPS}$, reduced to $[0,86400)$
+6. $F=1+16\,(0.53-El)^3$
+7. $AMP=\max\big(0,\sum\alpha_n\phi_m^n\big)$; $PER=\max\big(72000,\sum\beta_n\phi_m^n\big)$
+8. $x=2\pi(t-50400)/PER$
+9. $T=F\,[5\times10^{-9}+AMP(1-x^2/2+x^4/24)]$ if $|x|<1.57$, otherwise $T=F\times5\times10^{-9}$; $I_1=cT$
+
+For frequency $i$ multiply by $\gamma_i$. BeiDou D1/D2 uses a related model with other constants, referred to B1I: do not use this form with BeiDou coefficients.
+
+**Limits.** No use for baselines except as a small correction for single-frequency lines; the difference between the two ends is what counts.
+
+**Example (published, [S7] t_atmos.c).** 2007-01-16 01:00:00 GPST ($t_{GPS}$ = 176 400 s of week), $\phi$ = 35°, $\lambda$ = 140°, $Az$ = 60°, $El$ = 75°, $\alpha$ = (0.2E-7, −0.8E-8, −0.5E-7, 0.1E-6), $\beta$ = (0.2E6, 0.2E6, −0.1E6, −0.1E7). Our intermediate values: $\psi$ = 0.004 012 658; $\phi_i$ = 0.196 450 774; $\lambda_i$ = 0.782 038 939; $\phi_m$ = 0.140 862 236; $t$ = 37 384.0821 s; $F$ = 1.023 291 259; $AMP$ = 1.816 049E-08 s; $PER$ = 223 393.218 s; $x$ = −0.366 087 317; $T$ = 2.246 856E-08 s. Published result: **6.735 905 32 m**, reproduced. More published values: at 13:00, 5.217 969 55 m; at $\phi$ = −80°, $\lambda$ = −170°, 01:00: 3.568 953 82 m; at $Az$ = 190°, $El$ = 3°, first site: 21.634 541 51 m.
+
+**Sources.** [S1] §20.3.3.5.2.5. Second witness: RTKLIB (BSD-2-Clause).
+
+## C.3 NeQuick G, in outline
+
+**Purpose.** The Galileo single-frequency model. **Inputs.** $a_{i0},a_{i1},a_{i2}$ from the navigation message, the month, UT, and both end points of the ray.
+
+**Steps.** (1) Modified dip latitude $\mu$ from a grid file. (2) Effective ionisation level $Az=a_{i0}+a_{i1}\mu+a_{i2}\mu^2$, limited to 0…400 sfu; when all three are zero use 63.7. (3) Build the electron density profile with E, F1 and F2 layers from ITU-R coefficient maps. (4) Integrate the density along the ray for STEC. (5) $I_i=40.3\,STEC/f_i^2$.
+
+The sunspot equivalent of $Az$ is $R_{12}=\sqrt{167273+1123.6\,(Az-63.7)}-408.99$ [S2 §5.4.1].
+
+The full model needs the data files of the European Commission document and is not reproduced here: [Ionospheric Correction Algorithm for Galileo Single Frequency Users](https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_Ionospheric_Model.pdf), which also prints test vectors. It is not needed for survey baselines.
+
+**Example (derived).** $Az$ = 150: $R_{12}$ = 105.424.
+
+## C.4 IONEX maps
+
+**Purpose.** Vertical TEC from global maps, for long single-frequency lines or as a pseudo-observation (I.7).
+
+**Formulas** ([IONEX 1.0](https://files.igs.org/pub/data/format/ionex1.pdf); [S3] eq. E.5.20). Grid cell with $p,q\in[0,1]$ the fractions in longitude and latitude:
+$$V=(1-p)(1-q)V_{00}+p(1-q)V_{10}+(1-p)q\,V_{01}+pq\,V_{11}$$
+Between maps at $T_j$ and $T_{j+1}$, turn each map with the Sun:
+$$V(t)=\frac{(T_{j+1}-t)\,V_j(\phi,\lambda+\omega_\odot(t-T_j))+(t-T_j)\,V_{j+1}(\phi,\lambda+\omega_\odot(t-T_{j+1}))}{T_{j+1}-T_j},\quad\omega_\odot=\frac{2\pi}{86400\ \text{s}}$$
+Take $R_E$ and $H_{ion}$ from the file header (usually 6371 km and 450 km), pierce point and slant factor from C.1.
+
+**Accuracy.** 2 to 8 TECU. **Care.** Stored values are integers: multiply by $10^{EXP}$ (default −1). Longitude wraps at ±180°. The value 9999 means no data.
+
+**Example (derived).** $V_{00},V_{10},V_{01},V_{11}$ = 20, 24, 30, 36 TECU, $p$ = 0.35, $q$ = 0.60: 27.8200 TECU. If the next map gives 4 TECU more and $t$ is one quarter of the way: 28.8200 TECU. With $z$ = 50°: $z'$ = 45.6847°, factor 1.4314, $I_{L1}$ = 6.6984 m. For $\phi$ = 40°, $\lambda$ = −105°, $Az$ = 130° the pierce point is $\phi_{pp}$ = 37.1508°, $\lambda_{pp}$ = -100.8529°.
+
+**Second witness.** RTKLIB.
+
+## C.5 Ionosphere-free combination
+
+See E.1 for the factors. What remains is the higher-order terms (C.1), a noise factor of about 3, and the loss of integer ambiguities.
+
+## C.6 Troposphere: zenith delays
+
+**Purpose.** The neutral atmosphere delays code and phase equally, by about 2.3 m in the zenith.
+
+**Standard atmosphere** ([S3] eq. E.5.1 to E.5.3), $H$ in m, $h_{rel}$ a fraction:
+$$p=1013.25(1-2.2557\times10^{-5}H)^{5.2568},\quad T_K=15-6.5\times10^{-3}H+273.16,\quad e=6.108\,h_{rel}\exp\frac{17.15T_K-4684}{T_K-38.45}$$
+$p,e$ in hPa. The manual prints 273.15; the program and its published test values use 273.16.
+
+**Saastamoinen hydrostatic delay** (with the gravity term of Davis et al. 1985):
+$$ZHD=\frac{0.0022768\,p}{1-0.00266\cos2\phi-0.00028\,H_{km}}$$
+**Saastamoinen wet delay:** $ZWD=0.002277\Big(\dfrac{1255}{T_K}+0.05\Big)e$.
+
+Simple slant form: $T=(ZHD+ZWD)/\cos z$, only for $El>15°$; use C.7 otherwise.
+
+**Accuracy.** $ZHD$: 1 hPa of pressure error gives 2.3 mm; with measured pressure it is good to a few millimetres. $ZWD$ from surface values: 2 to 5 cm; it must be estimated for precise work (C.8).
+
+**Example (published, [S7]).** $\phi$ = 35°, $H$ = 100 m, $h_{rel}$ = 0.5, $El$ = 75°. Ours: $p$ = 1001.292 664 hPa; $T_K$ = 287.51 K; $e$ = 8.226 528 hPa; $ZHD$ = 2.281 883 026 m; $ZWD$ = 0.082 702 142 m. Published slant delay **2.447 998 701 m**, reproduced. Also published: $\phi$ = −80°, $H$ = 1000 m: 2.172 958 173 m; first site at $El$ = 3°: 45.180 891 651 m, a warning about $1/\cos z$.
+
+**SBAS (MOPS) model**, no meteorological input ([S2] eq. 5.60 to 5.64). For each of the five values
+$$\xi=\xi_0(\phi)-\Delta\xi(\phi)\cos\frac{2\pi(D-D_{min})}{365.25},\quad D_{min}=28\ \text{(north)},\ 211\ \text{(south)}$$
+with linear interpolation in $|\phi|$, constant below 15° and above 75°:
+
+| $\lvert\phi\rvert$ | $P_0$ hPa | $T_0$ K | $e_0$ hPa | $\beta_0$ K/m | $\lambda_0$ | $\Delta P$ | $\Delta T$ | $\Delta e$ | $\Delta\beta$ | $\Delta\lambda$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 15 | 1013.25 | 299.65 | 26.31 | 6.30E-3 | 2.77 | 0 | 0 | 0 | 0 | 0 |
+| 30 | 1017.25 | 294.15 | 21.79 | 6.05E-3 | 3.15 | −3.75 | 7.00 | 8.85 | 0.25E-3 | 0.33 |
+| 45 | 1015.75 | 283.15 | 11.66 | 5.58E-3 | 2.57 | −2.25 | 11.00 | 7.24 | 0.32E-3 | 0.46 |
+| 60 | 1011.75 | 272.15 | 6.78 | 5.39E-3 | 1.81 | −1.75 | 15.00 | 5.36 | 0.81E-3 | 0.74 |
+| 75 | 1013.00 | 263.65 | 4.11 | 4.53E-3 | 1.55 | −0.50 | 14.50 | 3.39 | 0.62E-3 | 0.30 |
+
+$$Z_{d}=\frac{10^{-6}k_1R_dP}{g_m}\Big(1-\frac{\beta H}{T}\Big)^{\frac{g}{R_d\beta}},\qquad Z_{w}=\frac{10^{-6}k_2R_d}{(\lambda+1)g_m-\beta R_d}\frac eT\Big(1-\frac{\beta H}{T}\Big)^{\frac{(\lambda+1)g}{R_d\beta}-1}$$
+$$T(El)=(Z_d+Z_w)\frac{1.001}{\sqrt{0.002001+\sin^2El}}$$
+$k_1$ = 77.604 K/hPa, $k_2$ = 382 000 K²/hPa, $R_d$ = 287.054 J/(kg K), $g_m$ = 9.784 m/s², $g$ = 9.80665 m/s². Valid for $El>5°$.
+
+**Example (published, [S2b]).** Data of B.6 with $D$ = 149, $\phi$ = 41.388 663°, $H$ = 166.4546 m (the program uses the ellipsoidal height). Ours: $Z_d$ = 2.265 776 m, $Z_w$ = 0.170 399 m, factor 1.833 133. Published delay **4.465 83 m**, reproduced.
+
+**Hopfield, in short.** Two quartic layers: refractivity $N(h)=N_0\big((h_d-h)/h_d\big)^4$ with $h_d=40136+148.72(T_K-273.16)$ m for the dry part and $h_w$ = 11 000 m for the wet part, so $Z=10^{-6}N_0h/5$ for each. Dry surface refractivity $N_0=77.64\,p/T_K$. **Not confirmed** against an open source.
+
+**GPT, GPT2, GPT3.** They give $p,T_K,e$, lapse rate and the mapping coefficients $a_h,a_w$ as mean plus annual plus semi-annual terms on a 5° or 1° grid:
+$$r(t)=A_0+A_1\cos\tfrac{2\pi d}{365.25}+B_1\sin\tfrac{2\pi d}{365.25}+A_2\cos\tfrac{4\pi d}{365.25}+B_2\sin\tfrac{4\pi d}{365.25}$$
+The grids are data files from [TU Wien](https://vmf.geo.tuwien.ac.at/). Prefer GPT3 pressure to the standard atmosphere for $ZHD$.
+
+**Sources.** [S3] E.5; [S2] §5.4.2. Second witness: RTKLIB; gLAB.
+
+## C.7 Mapping functions
+
+**Purpose.** Zenith to slant: $T=m_h(El)\,ZHD+m_w(El)\,ZWD$.
+
+**Common form** (Marini, normalised; [S2] eq. 5.69):
+$$m(El;a,b,c)=\frac{1+\dfrac{a}{1+\dfrac{b}{1+c}}}{\sin El+\dfrac{a}{\sin El+\dfrac{b}{\sin El+c}}}$$
+
+**Niell** ([S2] eq. 5.67 to 5.70). Hydrostatic $a,b,c$ by linear interpolation in $|\phi|$, then $\xi=\xi_{avg}-\xi_{amp}\cos\big(2\pi(doy-28)/365.25+\kappa\big)$, where $\kappa=0$ in the north and $\pi$ in the south; $doy$ is counted from 0 January, with the day fraction.
+
+| | 15° | 30° | 45° | 60° | 75° |
+|---|---|---|---|---|---|
+| $a_{avg}$ | 1.2769934E-3 | 1.2683230E-3 | 1.2465397E-3 | 1.2196049E-3 | 1.2045996E-3 |
+| $b_{avg}$ | 2.9153695E-3 | 2.9152299E-3 | 2.9288445E-3 | 2.9022565E-3 | 2.9024912E-3 |
+| $c_{avg}$ | 62.610505E-3 | 62.837393E-3 | 63.721774E-3 | 63.824265E-3 | 64.258455E-3 |
+| $a_{amp}$ | 0 | 1.2709626E-5 | 2.6523662E-5 | 3.4000452E-5 | 4.1202191E-5 |
+| $b_{amp}$ | 0 | 2.1414979E-5 | 3.0160779E-5 | 7.2562722E-5 | 11.723375E-5 |
+| $c_{amp}$ | 0 | 9.0128400E-5 | 4.3497037E-5 | 84.795348E-5 | 170.37206E-5 |
+| $a_{wet}$ | 5.8021897E-4 | 5.6794847E-4 | 5.8118019E-4 | 5.9727542E-4 | 6.1641693E-4 |
+| $b_{wet}$ | 1.4275268E-3 | 1.5138625E-3 | 1.4572752E-3 | 1.5007428E-3 | 1.7599082E-3 |
+| $c_{wet}$ | 4.3472961E-2 | 4.6729510E-2 | 4.3908931E-2 | 4.4626982E-2 | 5.4736038E-2 |
+
+Height correction, added to the hydrostatic function, $H_{km}$ in km:
+$$\Delta m=\Big(\frac1{\sin El}-m(El;\,2.53\text{E-}5,\,5.49\text{E-}3,\,1.14\text{E-}3)\Big)H_{km}$$
+
+**VMF1 and VMF3.** The same form; $a_h,a_w$ come from numerical weather models in 6 h steps at [vmf.geo.tuwien.ac.at](https://vmf.geo.tuwien.ac.at/). For VMF1: $b_h$ = 0.0029, $c_h=c_0+\big[\big(\cos(2\pi\frac{doy-28}{365.25}+\Psi)+1\big)\frac{c_{11}}2+c_{10}\big](1-\cos\phi)$ with $c_0$ = 0.062; north $\Psi$ = 0, $c_{10}$ = 0.001, $c_{11}$ = 0.005; south $\Psi=\pi$, $c_{10}$ = 0.002, $c_{11}$ = 0.007; $b_w$ = 0.00146, $c_w$ = 0.04391. These constants are listed under "Not confirmed". **GMF** gives $a_h,a_w$ from spherical harmonics of degree 9, and VMF3 gives $b,c$ from degree 12: the tables are long and belong in a data file.
+
+**Accuracy.** Niell and GMF: good to 3° elevation, with height errors of up to about 1 cm in winter at high latitude from the 5° data. VMF is better by a factor of about 2. On lines below 100 km with a 10° mask the choice matters below 1 mm, unless the height difference is large.
+
+**Example (published, [S7]).** 2007-01-16 06:00, $\phi$ = 35°, $H$ = 100 m ($doy$ = 16.25). Ours: $a_h$ = 1.244 100 089E-3, $b_h$ = 2.895 933 182E-3, $c_h$ = 6.305 912 049E-2. Published at 75°: $m_h$ = 1.035 184 526 466, $m_w$ = 1.035 233 787 449; at 3°: $m_h$ = 14.643 271 711 748, $m_w$ = 16.455 045 694 559. At $\phi$ = −80°, $H$ = 1000 m, $El$ = 75°: 1.035 186 155 749 and 1.035 230 548 304. All are reproduced to 12 digits.
+
+**Sources.** [S2] §5.4.2.2; Niell 1996 cited there, not read. Second witness: RTKLIB; for GMF and VMF the IERS software of Chapter 9.
+
+## C.8 Estimating the wet delay and gradients
+
+**Formula** ([S3] eq. E.5.5, E.5.6):
+$$T=m_h\,ZHD+m_w\,ZWD+m_w\cot El\,(G_N\cos Az+G_E\sin Az)$$
+**Partials:** $\partial T/\partial ZWD=m_w$; $\partial T/\partial G_N=m_w\cot El\cos Az$; $\partial T/\partial G_E=m_w\cot El\sin Az$.
+
+**Process.** Random walk, or constant per 1 to 2 h in a batch solution. Usual values: $ZWD$ start 0.1 to 0.3 m, start sigma 0.1 to 0.3 m, noise 5 to 10 mm/√h ([S2] uses 1 cm²/h of variance); gradients 0.3 mm/√h, only for sessions of several hours.
+
+**Limits.** On short lines the two $ZWD$ values are nearly inseparable: estimate only the difference, or fix the base value. An error of 1 mm in the *relative* zenith delay gives about 3 mm of height ("rule of thumb", not confirmed).
+
+**Example (derived).** $El$ = 30°, $Az$ = 45°, $m_w$ = 1.994, $ZWD$ = 0.150 m, $G_N$ = 0.5 mm, $G_E$ = −0.3 mm: wet part 0.299 100 m, gradient part 1.994 × 1.732 051 × 0.000 141 421 = 0.000 488 m.
+
+---
+
+# D. Site displacement and antenna
+
+## D.1 Solid Earth tide, step 1
+
+**Purpose.** The ground moves by up to 0.4 m each day. A baseline sees only the difference between its ends.
+
+**Inputs.** Station $\mathbf r$, Sun and Moon positions in ECEF (m). **Output.** $\Delta\mathbf r$ in ECEF, m, to be **added** to the tide-free station position.
+
+**Formulas** ([S2] eq. 5.83 to 5.85, from the IERS Conventions). $\hat{\mathbf r}$: station unit vector; $\hat{\mathbf R}_j,R_j$: unit vector and distance of body $j$; $k_j=\hat{\mathbf R}_j\cdot\hat{\mathbf r}$; $R_E$ = 6 378 136.6 m; mass ratios $M_\odot/M_E$ = 332 946.0, $M_M/M_E$ = 0.012 300 02; $\phi$ geocentric latitude, $P_2=(3\sin^2\phi-1)/2$; $h_2=0.6078-0.0006P_2$, $l_2=0.0847+0.0002P_2$; $h_3$ = 0.292, $l_3$ = 0.015.
+$$\Delta\mathbf r_2=\sum_{j=M,\odot}\frac{M_j}{M_E}\frac{R_E^4}{R_j^3}\Big\{h_2\hat{\mathbf r}\Big(\tfrac32k_j^2-\tfrac12\Big)+3l_2k_j(\hat{\mathbf R}_j-k_j\hat{\mathbf r})\Big\}$$
+$$\Delta\mathbf r_3=\frac{M_M}{M_E}\frac{R_E^5}{R_M^4}\Big\{h_3\hat{\mathbf r}\Big(\tfrac52k^3-\tfrac32k\Big)+l_3\Big(\tfrac{15}2k^2-\tfrac32\Big)(\hat{\mathbf R}_M-k\hat{\mathbf r})\Big\}$$
+Largest step 2 term, the K1 wave, in the up direction: $\delta U=-0.012\sin2\phi\,\sin(\theta_g+\lambda)$ m, with $\theta_g$ the Greenwich sidereal angle (as in RTKLIB).
+
+**Permanent tide.** These formulas give "conventional tide-free" coordinates, the convention of ITRF and IGS. Do **not** take out the permanent part. The mean tide position differs by $[-0.1206+0.0001P_2]P_2$ m up and $[-0.0252+0.0001P_2]\sin2\phi$ m north [S2 eq. 5.86].
+
+**What is left out.** The out-of-phase terms and the other frequencies of step 2 give up to about 1 cm in the station position in total. See "Not confirmed".
+
+**When it may be dropped.** The difference between two ends grows with length: about 0.1 to 0.2 mm per km at worst (**derived** from the gradient of the formula: amplitude 0.4 m over about 3000 km). RTKLIB's manual asks for it above 500 km. For the best height it is wise above 50 km; it costs nothing to apply always.
+
+**Example (published result, [S7] t_ppp.c, tolerance 1 mm).** TSKB, $\mathbf r$ = (−3 957 198.431, 3 310 198.621, 3 737 713.474) m, 2010-06-07 01:02:03 UTC. With the Sun and Moon of D.2: $R_\odot$ = 1.518 185E11 m, $k_\odot$ = 0.908 530; $R_M$ = 3.971 248E8 m, $k_M$ = 0.662 325.
+
+| Part | X | Y | Z (m) |
+|---|---|---|---|
+| Sun, degree 2 | −0.055 625 | 0.028 688 | 0.036 111 |
+| Moon, degrees 2 and 3 | −0.002 175 | 0.051 066 | 0.004 982 |
+| K1 term (−0.008 85 m up) | 0.005 499 | −0.004 599 | −0.005 194 |
+| Our sum | −0.052 301 | 0.075 154 | 0.035 899 |
+| Published | −0.052 94 | 0.075 607 | 0.036 44 |
+
+The largest difference is 0.64 mm.
+
+**Sources.** [S2] §5.7.1. The IERS Conventions (2010), TN 36, Chapter 7 ([page](https://iers-conventions.obspm.fr/chapter7.php)) could not be opened on the read date. Second witness: IERS DEHANTTIDEINEL, RTKLIB.
+
+## D.2 Positions of the Sun and the Moon
+
+**Purpose.** For D.1, B.7 and B.8. A precision of 1 % is enough.
+
+**Formulas** (the low-precision series as programmed in RTKLIB, `sunmoonpos`; its published test compares with JPL DE405). $T$ = Julian centuries of TT from J2000.0; angles in degrees; '' terms divided by 3600:
+
+$l=134.96340251+1717915923.2178''T$; $\ l'=357.52910918+129596581.0481''T$; $\ F=93.27209062+1739527262.8478''T$; $\ D=297.85019547+1602961601.2090''T$; $\ \varepsilon=23.439291-0.0130042T$.
+
+Sun: $\lambda_\odot=280.460+36000.770T+1.914666471\sin l'+0.019994643\sin2l'$; $R_\odot=149597870691\,(1.000140612-0.016708617\cos l'-0.000139589\cos2l')$ m; $\mathbf r=R_\odot(\cos\lambda_\odot,\ \cos\varepsilon\sin\lambda_\odot,\ \sin\varepsilon\sin\lambda_\odot)$.
+
+Moon: $\lambda_M=218.32+481267.883T+6.29\sin l-1.27\sin(l-2D)+0.66\sin2D+0.21\sin2l-0.19\sin l'-0.11\sin2F$; $\beta_M=5.13\sin F+0.28\sin(l+F)-0.28\sin(F-l)-0.17\sin(F-2D)$; $R_M=6378137/\sin\big(0.9508+0.0518\cos l+0.0095\cos(l-2D)+0.0078\cos2D+0.0028\cos2l\big)$ m;
+$$\mathbf r=R_M\begin{bmatrix}\cos\beta\cos\lambda_M\\\cos\varepsilon\cos\beta\sin\lambda_M-\sin\varepsilon\sin\beta\\\sin\varepsilon\cos\beta\sin\lambda_M+\cos\varepsilon\sin\beta\end{bmatrix}$$
+To ECEF: $\mathbf R_3(\theta_g)$ with $\theta_g=280.46061837+360.98564736629\,(JD_{UT1}-2451545.0)+0.000387933\,T_u^2$ degrees.
+
+**Example (published reference, [S7]).** 2010-12-31 08:09:10 UTC, DE405: Sun (70 842 740 307.08, 115 293 403 265.15, −57 704 700 666.97) m, Moon (350 588 081.15, 29 854 134.64, −136 870 369.17) m. The series above agrees to 7 parts in 10⁵ for the Sun and 1.1 parts in 10³ for the Moon.
+
+**Status.** The only witness for the series is library code (BSD-2-Clause): see "Not confirmed".
+
+## D.3 Pole tide and ocean loading, in outline
+
+**Pole tide** ([S2] eq. 5.89), pole coordinates $x_p,y_p$ in arcsec **relative to the mean pole**, with $m_1=x_p-\bar x_p$ and $m_2=-(y_p-\bar y_p)$. In mm, geocentric latitude:
+$$\delta U=-32\sin2\phi\,(m_1\cos\lambda+m_2\sin\lambda),\quad\delta E=-9\sin\phi\,(-m_1\sin\lambda+m_2\cos\lambda)$$
+$$\delta N=-9\cos2\phi\,(m_1\cos\lambda+m_2\sin\lambda)$$
+[S2] prints these signs for latitude. The IERS text uses colatitude, where the sign of the horizontal terms differs with the axis direction (south, east). Below 25 mm; it cancels in baselines under 1000 km.
+
+**Example (derived).** $\phi$ = 45°, $\lambda$ = 0°, $m_1$ = 0.1″, $m_2$ = 0: $\delta U$ = −3.2 mm, $\delta E$ = 0, $\delta N$ = 0.
+
+**Ocean loading** ([S2] eq. 5.87): $\Delta c=\sum_{j=1}^{11}f_jA_{cj}\cos(\omega_jt+\chi_j+u_j-\Phi_{cj})$ for $c$ = up, west, south, waves M2, S2, N2, K2, K1, O1, P1, Q1, Mf, Mm, Ssa. A BLQ block has 6 lines of 11 values: amplitudes up, west, south (m), then phases in the same order (degrees, lag positive). Coefficients come from the [free ocean tide loading provider, Chalmers](http://holt.oso.chalmers.se/loading/). Up to 5 cm near some coasts. Within 100 km the difference is mostly below 5 mm, but near a coast it should be applied.
+
+## D.4 Receiver antenna: phase centre, variation, height
+
+**Purpose.** Reduces the measured range to the mark. An antenna height error goes fully into the height.
+
+**Chain.** $\mathbf r_{APC,i}=\mathbf r_{mark}+\mathbf R_L^T(\boldsymbol\Delta_{ARP}+\mathbf d_{PCO,i})$, both vectors in (E, N, U), and the variation by direction.
+
+**Model for the range** (added to the modelled range of the ARP), ANTEX sign:
+$$\delta\rho_i=-\mathbf d_{PCO,i}\cdot\mathbf e_{ENU}+PCV_i(z,Az),\qquad\mathbf e_{ENU}=(\cos El\sin Az,\ \cos El\cos Az,\ \sin El)$$
+**ANTEX order is north, east, up.** Change it to E, N, U first.
+
+**Interpolation.** Linear in zenith angle $z=90°-El$ for the `NOAZI` line; bilinear in $(Az,z)$ for a grid. With fractions $p$ in azimuth and $q$ in zenith use the four-point formula of C.4. Azimuth wraps at 360°, counted from the antenna north mark, so an antenna turned by $\alpha_0$ uses $Az-\alpha_0$.
+
+**Rules.** Never mix absolute and relative calibrations. Offset and variation belong together: use both from the same file. If a type has no values for L5, use those of L2 and say so. Without a radome match, use radome `NONE` and flag it. For an ionosphere-free pair, combine offset and variation with $\alpha,\beta$ of E.1.
+
+**Slant height.** For a height $s$ measured to the edge of a ground plane of radius $R$ whose edge lies $v$ above the ARP: $h_{ARP}=\sqrt{s^2-R^2}-v$.
+
+**Size.** Offset 50 to 160 mm; variation up to 10 to 20 mm at low elevation. Same type at both ends of a short line: the effect cancels. Different types without a model: centimetres in height.
+
+**Example (derived).** ANTEX G01: north 1.10, east −0.45, up 89.25 mm. $El$ = 35°, $Az$ = 60°, `NOAZI` value at $z$ = 55°: −2.30 mm. $\mathbf e$ (N, E, U) = (0.409 576, 0.709 406, 0.573 576). Offset part -51.3230 mm; total -53.6230 mm. Slant height: $s$ = 1.8320 m, $R$ = 0.1698 m, $v$ = 0.0345 m: $h_{ARP}$ = 1.789 614 m.
+
+**Sources.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt); [S2] §5.6; [S3] E.8(2). Calibrations: [NGS](https://geodesy.noaa.gov/ANTCAL/), [IGS](https://files.igs.org/pub/station/general/). Second witness: RTKLIB.
