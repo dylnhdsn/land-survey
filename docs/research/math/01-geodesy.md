@@ -573,7 +573,7 @@ Vincenty writes $\alpha$ for our $\alpha_0$ and $\lambda$ for our $\lambda_s$.
 
 **Numerical care.** With $\alpha_1$ exactly east at the equator $\sigma_1=\operatorname{atan2}(0,0)$; set it to 0. Reduce $L$ to $(-\pi,\pi]$.
 
-**Example 1** (published, recomputed). [V75 Table II line a], Bessel ellipsoid ($a=6377397.155$, $1/f=299.1528128$): $\varphi_1=55°45'00''$, $\alpha_1=96°36'08.79960''$, $s=14110526.170$ m. Published: $\varphi_2=-33°26'00.00000''$, $L=108°13'00.00000''$, $\alpha_2=137°52'22.01454''$ (last digits rounded in the paper's source; Vincenty lists residuals of about one unit). Recomputed: $-33°26'00.000012''$, $108°13'00.000007''$, $137°52'22.014528''$. Intermediate: $U_1=55.6606961590°$, $\sigma_1=94.4913240954°$, $\sin\alpha_0=0.560351463997$, $u^2=0.00460942600263$, $A=1.00115136246$, $B=0.00114970770631$, $\sigma=2.21811227739$, $\lambda_s=108.454618313592°$, $C=0.000574221206878$; 5 steps.
+**Example 1** (published, recomputed). [V75 Table II line a], Bessel ellipsoid ($a=6377397.155$, $1/f=299.1528128$): $\varphi_1=55°45'00''$, $\alpha_1=96°36'08.79960''$, $s=14110526.170$ m. Published: $\varphi_2=-33°26'00.00000''$, $L=108°13'00.00000''$, $\alpha_2=137°52'22.01454''$. Recomputed: $-33°26'00.000012''$, $108°13'00.000007''$, $137°52'22.014528''$. Intermediate: $U_1=55.6606961590°$, $\sigma_1=94.4913240954°$, $\sin\alpha_0=0.560351463997$, $u^2=0.00460942600263$, $A=1.00115136246$, $B=0.00114970770631$, $\sigma=2.21811227739$, $\lambda_s=108.454618313592°$, $C=0.000574221206878$; 5 steps.
 
 **Example 2** (derived; the inverse of B.3 returns $s$ to $5\cdot10^{-9}$ m). GRS 80, $\varphi_1=40°$, $\alpha_1=35°$, $s=50000$ m: $\varphi_2=40.368370099707°=40°22'06.132359''$, $L=0.337661686280°$, $\alpha_2=35.217876633541°=35°13'04.355881''$. Check with NGS FORWARD or GeographicLib GeodSolve.
 
@@ -677,7 +677,7 @@ $$\cos\alpha_2=\frac{+\sqrt{\cos^2\alpha_1\cos^2\beta_1+(\cos^2\beta_2-\cos^2\be
    then $\sigma_2,\omega_2$, and $\lambda_{12}(\alpha_1)$. Update
 $$\alpha_1\leftarrow\alpha_1-\frac{\lambda_{12}(\alpha_1)-\lambda_{12}}{d\lambda_{12}/d\alpha_1},\qquad \frac{d\lambda_{12}}{d\alpha_1}=\frac{m_{12}}{a}\,\frac1{\cos\alpha_2\cos\beta_2}$$
    and, where that is $0/0$ ($\beta_2=\pm\beta_1$, $\alpha_1=\pi/2$): $\ \dfrac{d\lambda_{12}}{d\alpha_1}=-\dfrac{\sqrt{1-e^2\cos^2\beta_1}}{\sin\beta_1}\big(1\mp\operatorname{sign}(\cos\alpha_1)\big)$.
-   Stop at $|\Delta\alpha_1|<10^{-15}$; two to four steps. Protect it: $\lambda_{12}(\alpha_1)$ is bracketed by $\alpha_1=0$ and $\pi$, so fall back to bisection when a step leaves the bracket.
+   Stop at $|\Delta\alpha_1|<10^{-15}$; two to four steps near the solution; allow 10. Protect it: $\lambda_{12}(\alpha_1)$ is bracketed by $\alpha_1=0$ and $\pi$, so fall back to bisection when a step leaves the bracket.
 6. $s_{12}=b\,[I_1(\sigma_2)-I_1(\sigma_1)]$.
 
 ### Area (Eqs. 58 to 65)
@@ -724,11 +724,11 @@ $$\tan\frac{\alpha_2-\alpha_1}2=\frac{\sin\frac12(\beta_2+\beta_1)}{\cos\frac12(
 
 Vincenty's formulas of B.2, a different series, give $41.793310205043°$, $137.844900043621°$, $149.090169318079°$: agreement to 2 µm.
 
-**Example 2, inverse, nearly antipodal** (published [K13 Tables 4 to 6]). WGS 84, $\varphi_1=-30°$, $\varphi_2=29.9°$, $\lambda_{12}=179.8°$. Start: $x=-0.382344$, $y=-0.220189$, $\mu=0.231633$, $\alpha_1=161.914°$. First step: $\beta_1=-29.91674771324°$, $\alpha_0=15.60939746414°$, $\sigma_1=-148.81253566596°$, $\omega_1=-170.74896696128°$, $\beta_2=29.81691642189°$, $\alpha_2=18.06728796231°$, $\sigma_2=31.08244976895°$, $\omega_2=9.21345761110°$, $k^2=0.00625153791662$, $\epsilon=0.00155801826780$, $\lambda_{12}=179.80025562297°$, $J(\sigma_1)=-0.00948040927640$, $J(\sigma_2)=0.00031349128630$, $m_{12}=57288.000110$ m, $d\lambda_{12}/d\alpha_1=0.01088931716115$, $\Delta\alpha_1=-0.02347465519°$. Next step: residual $0.00000000663°$, $\alpha_1=161.89052473633°$. Result: $\alpha_1=161.89052473633°$, $\alpha_2=18.09073724574°$, $s_{12}=19989832.827610$ m.
+**Example 2, inverse, nearly antipodal** (published [K13 Tables 4 to 6]). WGS 84, $\varphi_1=-30°$, $\varphi_2=29.9°$, $\lambda_{12}=179.8°$. Start: $x=-0.382344$, $y=-0.220189$, $\mu=0.231633$, $\alpha_1=161.914°$. (The published first step starts from the rounded 161.914°.) First step: $\beta_1=-29.91674771324°$, $\alpha_0=15.60939746414°$, $\sigma_1=-148.81253566596°$, $\omega_1=-170.74896696128°$, $\beta_2=29.81691642189°$, $\alpha_2=18.06728796231°$, $\sigma_2=31.08244976895°$, $\omega_2=9.21345761110°$, $k^2=0.00625153791662$, $\epsilon=0.00155801826780$, $\lambda_{12}=179.80025562297°$, $J(\sigma_1)=-0.00948040927640$, $J(\sigma_2)=0.00031349128630$, $m_{12}=57288.000110$ m, $d\lambda_{12}/d\alpha_1=0.01088931716115$, $\Delta\alpha_1=-0.02347465519°$. Next step: residual $0.00000000663°$, $\alpha_1=161.89052473633°$. Result: $\alpha_1=161.89052473633°$, $\alpha_2=18.09073724574°$, $s_{12}=19989832.827610$ m.
 
 **Example 3, inverse, short** (published [K13 Table 3]). WGS 84, $\varphi_1=-30.12345°$, $\varphi_2=-30.12344°$, $\lambda_{12}=0.00005°$: $\bar w=0.99748847744$, $\omega_{12}=0.00005012589°$, $\sigma_{12}=0.00004452641°$, $\alpha_1=77.04353354237°$, $\alpha_2=77.04350844913°$, $s_{12}=4.944208$ m.
 
-**Example 4, area** (published, recomputed [K13 Table 7]). For the line of example 1: $I_4(\sigma_1)=0.47901814520$, $I_4(\sigma_2)=-0.46191711902$, $S_{12}=84275623.42235$ km². Recomputed: 84275623.42236 km².
+**Example 4, area** (published, recomputed [K13 Table 7]). For the line of example 1: $I_4(\sigma_1)=0.47901814520$, $I_4(\sigma_2)=-0.46191711902$, $S_{12}=84275623.42235$ km². Recomputed: 84275623.42235 km².
 (derived) GRS 80 quadrangle with corners 40°N 105°W, 40°N 104.99°W, 40.01°N 104.99°W, 40.01°N 105°W, edges geodesics: the south edge has $|S_{12}|=4541690431.866$ m², the north edge 4542638531.103 m², area **948099.2373** m². The simple value $MN\cos\varphi\,\Delta\varphi\Delta\lambda$ for the area between *parallels* is 948099.2137 m². Check with GeographicLib's Planimeter.
 
 **Sources.** [K13]; [K11g] for the quartic.
@@ -1510,7 +1510,7 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 | HTv2.0 [NRC] | hybrid to CGVD28, separate files for epochs 1997, 2002, 2010, 2020 | `.byn` | | |
 | EGM2008 | global harmonics to degree 2190, also as grids | | | not read |
 
-**Hybrid or gravimetric.** A gravimetric geoid is an equipotential surface. A hybrid geoid is that surface bent to pass through a levelling datum, errors included: residuals $r=h-H-N_{grav}$ at bench marks are modelled by collocation and added. Heights from a hybrid geoid agree with published bench marks; heights from a gravimetric geoid agree with physics. NAVD 88 itself has a bias and a tilt across the continent of decimetres to more than a metre against a modern geoid.
+**Hybrid or gravimetric.** A gravimetric geoid is an equipotential surface. A hybrid geoid is that surface bent to pass through a levelling datum, errors included: residuals $r=h-H-N_{grav}$ at bench marks are modelled by collocation and added. Heights from a hybrid geoid agree with published bench marks; heights from a gravimetric geoid agree with physics. NAVD 88 itself is biased and tilted against a modern geoid (size: see "Not confirmed").
 
 **Time-dependent geoid of NAPGD2022** [NAPD]. Interpolate both grids at $(\varphi,\lambda)$, then
 $$N(t)=N_{SGEOID}+\dot N_{DGEOID}\,\frac{MJD-58849}{365.25},\qquad \sigma_N^2=\sigma_S^2+\Big(\frac{MJD-58849}{365.25}\sigma_{\dot N}\Big)^2$$
@@ -1747,7 +1747,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [NCAT] | NGS beta NCAT, last updated 12 Nov 2026 | https://beta.ngs.noaa.gov/NCAT/ | PD; beta |
 | [NGSB-H] | NGS beta home page | https://beta.ngs.noaa.gov/ | PD; beta |
 | [B3] | *Blueprint for the Modernized NSRS, Part 3*, NOAA TR NOS NGS 67 | https://geodesy.noaa.gov/PUBS_LIB/NOAA_TR_NOS_NGS_0067.pdf | PD |
-| [VER] | M. Vermeer, *Physical Geodesy*, Aalto University (2020) | https://aaltodoc.aalto.fi/handle/123456789/45176 | CC BY-SA 4.0 according to the publisher; confirm |
+| [VER] | M. Vermeer, *Geodesy: The science underneath*, Aalto University publication series SCIENCE + TECHNOLOGY 6/2019 | https://aaltodoc.aalto.fi/ (search the title; the direct link refuses scripts) | CC BY 4.0, stated in the book |
 | [NAVD] | D. Zilkoski, J. Richards, G. Young, *Results of the General Adjustment of the North American Vertical Datum of 1988* (1992) | https://geodesy.noaa.gov/PUBS_LIB/NAVD88/navd88report.htm | PD |
 | [HM3] | *Geodetic Leveling*, NOAA Manual NOS NGS 3 (1981), sec. 5.5.2 | https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf | PD |
 | [G18] | NGS, *GEOID18 technical details* | https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml | PD |
@@ -1779,3 +1779,5 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **E.5** EGM2008 grid formats and error, xGEOID pages, the BYN format, the interpolation NGS prescribes for GEOID18. **E.6** Hydraulic correctors, tidal datum computation.
 - **F.1** GNSS system time constants (Galileo, BeiDou, GLONASS, QZSS) and the rollover dates: general knowledge, interface documents not read. **F.3** Only an outline.
 - **G.1** The state-by-state foot for SPCS 83 and the arpent values. Wanted: the NGS status map and the state statutes. **G.4** WMM2025 technical report; the example uses invented round coefficients.
+- **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
+- **Check status.** All examples marked *derived* were computed by the author of this document with small scripts and not checked by a second person or with the named public calculators.
