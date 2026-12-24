@@ -69,9 +69,24 @@ File names `ssssdddf.yyt`: 4-character station, day of year, session (`0` = whol
 | `h` | geostationary (SBAS payload) navigation | |
 | `l` | reserved in 2.11 for Galileo navigation | |
 | `m` | meteorological | |
-| `b`, `c`, `s` | SBAS broadcast data, clock, summary (separate definitions) | |
+| `b`, `c`, `s` | SBAS broadcast data, clock (separate definitions); summary (no standard) | |
 
-High-rate files use `ssssdddhmm.yyo`. Compressed files add `.Z` or `.gz`.
+High-rate files use `ssssdddhmm.yyo` (mm = 00, 15, 30, 45). Compressed files add `.Z`; since the
+[addendum of 2020-07-06](https://files.igs.org/pub/data/format/Addendum-rinex211.pdf) `.gz` is recommended. Old DOS names of compressed files:
+`.yyY` (observations), `.yyE` (Hatanaka), `.yyX`, `.yyV`, `.yyU`, `.yyT` (navigation GPS, GLONASS, GEO, Galileo), `.yyW` (met).
+
+**2.10 against 2.11** (both texts compared line by line on 2026-12-24):
+
+| Item | 2.10 | 2.11 |
+|---|---|---|
+| Systems | `G R S T M`; `T` = Transit | `G R S E M`; Transit removed |
+| Observation codes | `C1 P1 P2 L1 L2 D1 D2 S1 S2`, `T1 T2` (Transit, cycles) | adds `C2` (L2C), digits 5 to 8; no `T` |
+| Default `WAVELENGTH FACT L1/2` | required | optional |
+| Time system `GAL` | no | yes |
+| GEO navigation, line 1 field 3 | message frame time, s of **day** | transmission time, s of GPS **week** |
+| GEO navigation, line 4 field 4 | spare | IODN |
+| GEO header | `CORR TO SYSTEM TIME` | `D-UTC A0,A1,T,W,S,U`; the old record is obsolete |
+| Met codes | no `WD WS RI HI` | has them |
 
 ### 2. Status of the specification
 Public, free: [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt),
@@ -83,6 +98,10 @@ ASCII text. Header lines and observation lines are at most 80 characters; traili
 LF or CR LF. A header line holds data in columns 1-60 and its label in columns 61-80. The header ends with
 `END OF HEADER`. Units: metres (pseudorange), whole cycles (phase), hertz (Doppler). Coordinates are geocentric X, Y, Z in metres.
 The marker position is described as "WGS84", approximate, with no epoch. **No datum, geoid or projection is recorded, and none should be inferred.**
+
+**What the observations are.** Time, code and phase are as the receiver measured them; atmosphere and satellite clocks are *not* corrected. Phase has the sign of the range (negative Doppler).
+If the receiver clock offset dT was applied, it was applied to all three: t - dT, P - c·dT, φ - f·dT. In mixed GPS and GLONASS files the leap seconds must
+already have been removed from the code (`P_GLO - c·leap` when the receiver runs on GPS time).
 
 ### 4. Records
 
@@ -154,7 +173,9 @@ More than 12 satellites: continuation lines `32X,12(A1,I2)`.
 | 5 | external event (time significant: camera exposure, event mark) | n records |
 | 6 | cycle slip records | satellites listed; same layout as observations, slips in place of values |
 
-For flags 2-5 the epoch fields may be blank. For flags 2-5, skipping n lines is always safe.
+For flags 2-5 the epoch fields may be blank. For flags 2-5 the count n is the number of lines, so n lines can always be *stepped over*; but **do not ignore them**: after
+flags 2, 3 and 4 header records may follow, with a new marker, antenna height, wavelength factor or type list, and each value holds until it is changed. For flag 6 the count is the number of
+satellites, and their records have the normal layout; do not store them as observations.
 
 Observation records: for each satellite, in the order of the epoch line, one field per type in header order, five fields per 80-character line, as many lines as needed.
 
@@ -165,12 +186,13 @@ Observation records: for each satellite, in the order of the epoch line, one fie
 | 16, 32, 48, 64, 80 | `I1` | signal strength 1-9, 0 or blank unknown | raw |
 
 Lines per satellite = ceil(number of types / 5), always, even if the last lines are blank. Phases too large for
-`F14.3` are wrapped by 10^9 cycles and flagged in bit 0.
+`F14.3` are wrapped by 10^9 cycles and flagged in bit 0. A blank satellite letter means GPS in a pure GPS file (the only case that 2.11 allows); older pure GLONASS files leave it blank
+too (table A13 of 2.11 still shows ` 2R01R21`), so take the letter of the version line.
 
 **4.3 Navigation files.** Every value after the first line starts in column 4.
 
 First line of each GPS record: satellite `I2` (1-2); year `I2.2` (4-5); month, day, hour, minute `I2` at 7-8, 10-11, 13-14, 16-17;
-second `F5.1` (18-22); then three `D19.12` at 23-41, 42-60, 61-79. Lines 2-8: `3X,4D19.12` (4-22, 23-41, 42-60, 61-79).
+second `F5.1` (18-22); then three `D19.12` at 23-41, 42-60, 61-79. Lines 2-8: `3X,4D19.12` (4-22, 23-41, 42-60, 61-79). Exponents have two digits; the letter may be `E e D d`.
 
 | Line | Field 1 | Field 2 | Field 3 | Field 4 |
 |---|---|---|---|---|
@@ -196,7 +218,10 @@ GLONASS (`G` in column 21 of the version line) and geostationary (`H`) records h
 | 4 | Z km | Ż | Z̈ | GLONASS: age of information, days; GEO: IODN |
 
 GLONASS epochs are UTC (not Moscow time); geostationary epochs are GPS time. GLONASS header: `CORR TO SYSTEM TIME`
-(`3I6,3X,D19.12`: y, m, d, -TauC). GEO header: `D-UTC A0,A1,T,W,S,U` (`2D19.12,I7,I5,1X,A5,1X,I2,2X`).
+(`3I6,3X,D19.12`: y, m, d, -TauC). GEO header: `D-UTC A0,A1,T,W,S,U` (`2D19.12,I7,I5,1X,A5,1X,I2,2X`: A0 s, A1 s/s, second of week, GPS week, provider `EGNOS`/`WAAS`/`MSAS` or `Snn`, UTC id
+1 NIST, 2 USNO, 3 SU, 4 BIPM, 5 Europe, 6 CRL, 0 unknown). Clock to UTC: GPS t_sv - af0 - af1·Δt - A0 - leap; GLONASS t_sv + TauN - GammaN·Δt + TauC, so the *stored* signs work as for GPS.
+GEO health: bits 0-3 as in message type 17, bit 4 = that health is missing, bit 5 = URA index 15; URA 32767 m = index 15. The GEO transmission time is moved by ±604 800 s to the week of the epoch.
+Trap: the GEO example of the 2.10 text (table A18) has X, Y, Z in **metres** (`.406131052800D+08`) although its table says km; check |r| ≈ 42 164 km.
 
 All navigation values are class *reduced* (broadcast model parameters); no observations of the user's receiver are in them.
 
@@ -217,7 +242,7 @@ accuracy, code); `SENSOR POS XYZ/H` (`4F14.4,1X,A2,1X`: geocentric X, Y, Z, elli
 Data line: `1X,I2.2,5(1X,I2)` (y, m, d, h, min, s; GPS time) then `F7.1` per type from column 19; eight values on the first line, continuation `4X,10F7.1`.
 
 ### Annotated excerpt (observation)
-From gAGE/UPC's `demo.10o` in the georinex test suite ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/demo.10o), MIT repository):
+**Real**, header shortened: gAGE/UPC's `demo.10o` in the georinex test suite ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/demo.10o), MIT repository):
 
 ```
      2.11           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE
@@ -276,7 +301,18 @@ This file writes the time system in columns 48-50 instead of 49-51: read columns
 ### 8. Public sample files
 - [georinex test data](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data) (MIT repository): `demo.10o`, `demo.10n`, `ab422100.18n`, `p1462100.18g`, `14601736.18o` (2.x), plus deliberately damaged files.
 - [RTKLIB test data](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data): `rinex/07590920.05o`, `30400920.05o` with `.05n`, a short Japanese baseline (repository BSD 2-clause; origin of the data not stated).
-- [NOAA CORS Network on AWS](https://registry.opendata.aws/noaa-ncn/): the daily archive; "open to the public and can be used as desired", attribution requested. Also [NGS data page](https://geodesy.noaa.gov/CORS/data.shtml).
+- [NOAA CORS Network on AWS](https://registry.opendata.aws/noaa-ncn/): the daily archive; "open to the public and can be used as desired", attribution requested. Files `https://noaa-cors-pds.s3.amazonaws.com/rinex/YYYY/DDD/ssss/ssssDDD0.YYd.gz`
+  (listing read 2026-12-24; still RINEX 2 names in 2026). The older address `geodesy.noaa.gov/corsdata/` no longer serves data since 2026-11-01 ([NGS data page](https://geodesy.noaa.gov/CORS/data.shtml)).
+
+**Tested on 2026-12-24** with a throwaway script written from the tables above (every satellite list, line count and field position had to fit to the end of the file):
+
+| File | Bytes | SHA-256 | Result |
+|---|---|---|---|
+| georinex `p1462100.18g` (GLONASS nav.) | 49 663 | `9e439a28e027c70ab8e0a4ff9ed9d1c2feb330cbc4b6252100ee66f8460bdbec` | 154 records of 4 lines; orbit radius 25 442 to 25 576 km |
+| georinex `14601736.18n` (GPS nav.) | 5 192 | `e9dbf92894f56a6f3664518f768242ffc58a70bd6d96cdd13be7d905a30cf903` | 7 records of 8 lines; semi-major axis 26 559.5 to 26 561.5 km, week 2006, Toe = Toc |
+| georinex `demo.10o` (2.11, mixed) | 6 878 | `b91455641e925e3a1884413fec3ccb83e0f99154815816d578b559f9af689013` | 7 types, 2 epochs, 22 satellites with values; codes 20 307 to 37 200 km (SBAS) |
+| georinex `14601736.18o` (2.11, mixed) | 7 386 | `1ed2928a0ceca1addb02e6cb6e54a7f262dddc3af198d2be2caf0d06605f1fe8` | 3 epochs, 38 satellite records, flags 2 (twice) and 3 with their lines; codes 19 500 to 25 816 km |
+| RTKLIB `07590920.05o` (2.10, GPS) | 68 266 | `8474af556633e9c03293a8fb1e2c1f55180b42336b17574a84fda06eb6a02f9e` | 120 epochs, 948 satellite records, 3 events of flag 4; codes 20 311 to 26 490 km |
 
 ### 9. Sources
 [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt), [rinex210.txt](https://files.igs.org/pub/data/format/rinex210.txt),
@@ -301,7 +337,7 @@ Long file name (from 3.02):
 | `S` | source: `R` receiver, `S` data stream, `U` unknown |
 | `YYYYDDDHHMM` | nominal start: year, day of year, hour, minute, in the time system of the file |
 | `LLU` | length: `M` minutes, `H` hours, `D` days, `Y` years, `U` unspecified |
-| `FFU` | interval (observation files only): `C` 100 Hz units, `Z` Hz, `S`, `M`, `H`, `D`, `U` |
+| `FFU` | interval (observation and meteorological files, not navigation): `C` 100 Hz units, `Z` Hz, `S`, `M`, `H`, `D`, `U` |
 | `TT` | `MO` mixed observation, `MN` mixed navigation, `MM` meteorological; first letter may be a single system `G R E J C I S` |
 
 ### 2. Status of the specification
@@ -313,8 +349,19 @@ Public, free, no stated restriction: [3.05](https://files.igs.org/pub/data/forma
 As RINEX 2 (ASCII, label in columns 61-80 of header lines), with these differences: observation lines have **no length limit**, one line per satellite;
 each epoch starts with `>`; years have four digits; observation codes have three characters and are listed per constellation.
 
-Satellite identifier `snn`: `G` GPS, `R` GLONASS (slot), `E` Galileo, `C` BeiDou, `J` QZSS (01 = first satellite, *not* PRN), `I` NavIC,
+Satellite identifier `snn`: `G` GPS, `R` GLONASS (slot), `E` Galileo, `C` BeiDou, `J` QZSS (`J01` = PRN 193 for the standard signals, 183 for L1S, 203 for L6E; so nn = PRN - 192), `I` NavIC,
 `S` SBAS (PRN - 100). Read `G 9` as `G09`.
+
+**Differences between the versions** (texts of 3.00 to 3.05 compared by search, 3.05 read in full, 2026-12-24):
+
+| Version | What a reader notices |
+|---|---|
+| 3.00 | no `SYS / PHASE SHIFT`: phases are **not** aligned; systems `G R E S` only |
+| 3.01 | phases must be aligned; label spelled `SYS / PHASE SHIFTS`; Compass (`C`) and GPS L1C added |
+| 3.02 | label `SYS / PHASE SHIFT`; `GLONASS SLOT / FRQ #` becomes required; `GLONASS COD/PHS/BIS` is new and required; QZSS added; BeiDou (called Compass in 3.01) with B1 as band **1**; long file names |
+| 3.03 | NavIC added; B1 back to band 2; fit interval settled (GPS hours, QZSS flag); `LEAP SECONDS`, `TIME SYSTEM CORR` and `IONOSPHERIC CORR` get their present fields; GLONASS bias may be blank |
+| 3.04 | new GLONASS, QZSS II and BDS-3 codes; `GPGA` renamed `GAGP` |
+| 3.05 | GLONASS navigation record has a fifth line; B1A, B3A; the type `I` (model ionosphere delay in cycles, code `In` + blank, present in 3.00 to 3.04) is removed |
 
 ### 4. Records
 
@@ -325,7 +372,7 @@ Satellite identifier `snn`: `G` GPS, `R` GLONASS (slot), `E` Galileo, `C` BeiDou
 | `RINEX VERSION / TYPE` | `F9.2,11X,A1,19X,A1,19X` | version; `O`; `G R E J C I S M` | meta |
 | `PGM / RUN BY / DATE` | `3A20` | date is `yyyymmdd hhmmss zone`, zone `UTC` or `LCL` | meta |
 | `MARKER NAME`, `MARKER NUMBER`* | `A60`, `A20` | | meta |
-| `MARKER TYPE` | `A20` | `GEODETIC`, `NON_GEODETIC`, `NON_PHYSICAL`, `SPACEBORNE`, `AIRBORNE`, `WATER_CRAFT`, `GROUND_CRAFT`, `FIXED_BUOY`, `FLOATING_BUOY`, `FLOATING_ICE`, `GLACIER`, `BALLISTIC`, `ANIMAL`, `HUMAN`. Anything but the first two means a moving receiver | meta |
+| `MARKER TYPE` | `A20` | `GEODETIC`, `NON_GEODETIC`, `NON_PHYSICAL`, `SPACEBORNE`, `AIRBORNE`, `WATER_CRAFT`, `GROUND_CRAFT`, `FIXED_BUOY`, `FLOATING_BUOY`, `FLOATING_ICE`, `GLACIER`, `BALLISTIC`, `ANIMAL`, `HUMAN`. Anything but the first two means a moving receiver. The record is required for all but the first two; users may add own words | meta |
 | `OBSERVER / AGENCY` | `A20,A40` | | meta |
 | `REC # / TYPE / VERS`, `ANT # / TYPE` | `3A20`, `2A20` | | meta |
 | `APPROX POSITION XYZ` | `3F14.4` | marker, geocentric, m, ITRF recommended; optional when moving | coordinate |
@@ -343,14 +390,15 @@ Satellite identifier `snn`: `G` GPS, `R` GLONASS (slot), `E` Galileo, `C` BeiDou
 | `SYS / DCBS APPLIED`* | `A1,1X,A17,1X,A40` | system, program, source: differential code biases already applied | meta |
 | `SYS / PCVS APPLIED`* | `A1,1X,A17,1X,A40` | **phase centre variations already applied**: do not apply ANTEX again | meta |
 | `SYS / SCALE FACTOR`* | `A1,1X,I4,2X,I2,12(1X,A3)`; continuation `10X,12(1X,A3)` | divide stored values by 1, 10, 100 or 1000; count 0 or blank = all types | meta |
-| `SYS / PHASE SHIFT` | `A1,1X,A3,1X,F8.5,2X,I2.2,10(1X,A3)`; continuation `18X,10(1X,A3)` | cycles added to align the phase to the reference signal; satellites (none = all). Mandatory in 3.01-3.05 text, so often present and empty | meta |
+| `SYS / PHASE SHIFT` | `A1,1X,A3,1X,F8.5,2X,I2.2,10(1X,A3)`; continuation `18X,10(1X,A3)` | cycles that **were added**: φ_file = φ_original + Δφ. Do not add them again; subtract only to restore the original. Then count and list of satellites (none = all). Zero = the receiver had already aligned them; code given and rest blank = reference signal; all blank = alignment **unknown**. Mandatory in 3.01-3.05 | meta |
 | `GLONASS SLOT / FRQ #` | `I3,1X,8(A1,I2.2,1X,I2,1X)`; continuation `4X,...` | slot and frequency number -7..+6, needed to convert GLONASS cycles to metres | meta |
-| `GLONASS COD/PHS/BIS` | `4(1X,A3,1X,F8.3)` | code-phase bias for C1C, C1P, C2C, C2P, m; blank = unknown | meta |
-| `LEAP SECONDS`* | `4I6,A3` | current; future or past; week; day; `GPS` or `BDT` | meta |
+| `GLONASS COD/PHS/BIS` | `4(1X,A3,1X,F8.3)` | code-phase bias for C1C, C1P, C2C, C2P, m; **already applied**: φ_file = φ_observed + bias/λ. Zeros = aligned by the receiver; blank = unknown | meta |
+| `LEAP SECONDS`* | `4I6,A3` | current; future or past; week of the change; day (1-7 for GPS, 0-6 for BeiDou), the day *before* the change; `GPS` (blank = GPS, since 1980) or `BDT` (since 2006, so 4 where GPS has 18) | meta |
 | `# OF SATELLITES`*, `PRN / # OF OBS`* | `I6`; `3X,A1,I2.2,9I6`, continuation `6X,9I6` | | meta |
 | `END OF HEADER` | | | meta |
 
 **Observation code** `tna`: type `t` (`C` pseudorange m, `L` phase cycles, `D` Doppler Hz, `S` strength, `X` receiver channel; all *raw*), band `n`, attribute `a` (tracking).
+Type `X` has a blank attribute and packs up to five two-digit channel numbers into the `F14.3` field (`0910.000` = channels 9 and 10).
 
 | System | Band n = frequency MHz | Allowed attributes |
 |---|---|---|
@@ -383,7 +431,26 @@ Tables 14-20 of [3.05](https://files.igs.org/pub/data/format/rinex305.pdf) and 1
 [4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf). What the attribute says: `C` C/A code (or Galileo pilot), `W` Z-tracking of encrypted P,
 `P` P code (or pilot), `L`/`S`/`X` L2C long, medium, both. Wavelength = 299 792 458 / f.
 
-**Version trap: BeiDou B1.** 1561.098 MHz is `C2I` in 3.01 and from 3.03 on, but `C1I` in 3.02. In a 3.02 file read `C1I/L1I/D1I/S1I` as band 2.
+**Version trap: BeiDou B1.** 1561.098 MHz is `C2I` in 3.01 and from 3.03 on, but `C1I` in 3.02. In a 3.02 file read both `1I 1Q 1X` and `2I 2Q 2X` as band 2 (note to table 19 of 3.05).
+Do not carry this rule to later files: there `C1X` is B1C at 1575.42 MHz.
+
+**Phase alignment** (table A23 of 3.05): Δφ in cycles added to the signal as the satellite sends it, so that all phases of a band agree with the reference signal.
+
+| System, band | Reference | Δφ of the others |
+|---|---|---|
+| GPS 1 | `L1C` | `S L X P W N`: +1/4 |
+| GPS 2 | `L2P` | `W N D` none; `C` none for blocks II to IIR, -1/4 for IIR-M, IIF, III; `S L X`: -1/4 |
+| GPS 5 | `L5I` | `Q`: -1/4; `X` aligned to I |
+| GLONASS 1, 2 | `L1C`, `L2C` | `P`: +1/4 |
+| GLONASS 3, 4, 6 | `L3I`, `L4A`, `L6A` | `L3Q L3X` aligned to I; the others none |
+| Galileo 1 | `L1B` | `C`: +1/2; `X` aligned to B |
+| Galileo 5, 7, 8 | `I` | `Q`: -1/4; `X` aligned to I |
+| Galileo 6 | `L6B` | `C`: -1/2; `X` aligned to B |
+| QZSS 1 | `L1C` | `S L X`: +1/4 (block I: `S` none, `L` +1/4) |
+| QZSS 2, 6 | `L2S`, `L6S` | none |
+| QZSS 5 | `L5I`; `L5D` | `Q`, `P`: -1/4; `X`, `Z` aligned |
+| BeiDou | `L2I L1D L1S L5D L7I L7D L8D L6I L6D` | `L7Q`: -1/4; all others aligned to the reference |
+| NavIC | `L5A`, `L9A` | `C` none; `X` aligned to A; `B` restricted |
 
 **4.2 Epoch line** (table A3)
 
@@ -399,7 +466,8 @@ Tables 14-20 of [3.05](https://files.igs.org/pub/data/format/rinex305.pdf) and 1
 Observation line: `A1,I2.2` (1-3), then per type `F14.3,I1,I1`. Type number j (from 1) occupies columns 4+16(j-1) to 17+16(j-1), with
 LLI in 18+16(j-1) and strength in 19+16(j-1). Trailing blank fields may be cut.
 LLI: bit 0 lost lock (slip possible), bit 1 half-cycle ambiguity possible (this epoch only), bit 2 BOC tracking of an MBOC signal. Note that bits 1 and 2 changed meaning from RINEX 2.
-Strength digit = min(max(int(dBHz/6),1),9).
+Strength digit = min(max(int(dBHz/6),1),9). Software that cannot handle half cycles must drop a phase with bit 1 set.
+Two epochs with the same time tag are not allowed (events excepted), and epochs are in order of time.
 
 **4.3 Navigation header** (table A5): version line with `N`, `PGM / RUN BY / DATE`, `COMMENT`*, and
 
@@ -462,7 +530,7 @@ E24 2020 05 15 00 00 00 5.455514357891E-03-1.993782916543E-11 0.000000000000E+00
      4.327000000000E+05 0.000000000000E+00 0.000000000000E+00 0.000000000000E+00
 ```
 
-Galileo E24, Toc 2020-05-15 00:00:00 GST. Data source 258 = binary 1 0000 0010: bit 1 (F/NAV) and bit 8 (clock for E5a,E1). Week 2105, SISA 3.12 m, health 0,
+Galileo E24, Toc 2020-05-15 00:00:00 GST. Both excerpts are **real**. Data source 258 = binary 1 0000 0010: bit 1 (F/NAV) and bit 8 (clock for E5a,E1). Week 2105, SISA 3.12 m, health 0,
 BGD E5a/E1 4.54e-8 s, BGD E5b/E1 0 (not valid for F/NAV). The file holds E24 three times for the same Toc (sources 258, 513, 516): key records by satellite, Toc *and* message type.
 
 ### 5. What is lost or ambiguous
@@ -471,6 +539,9 @@ BGD E5a/E1 4.54e-8 s, BGD E5b/E1 0 (not valid for F/NAV). The file holds E24 thr
 - `SYS / SCALE FACTOR` is easy to miss: phase would be wrong by 10 or more times.
 - Phase alignment: if the shift record is absent in a 3.x file, L2C and L2W may differ by a quarter cycle. Do not mix tracking modes in one double difference without checking.
 - BeiDou week counts from 2006-01-01 (GPS week - 1356) in navigation records; Galileo week is aligned to the GPS week.
+- Galileo: F/NAV and I/NAV records with the same issue of data, and several of one kind, are normal. With I/NAV the E1B and E5b health bits and both group delays are valid; with F/NAV only E5a health and BGD E5a/E1. The rest is 0 and to be ignored.
+- GLONASS 3.05 line 5: the status bits P4, P and the URAI hold only when M = 01; bit 0 of the health flags only when bit 1 is set; unknown group delay is `.999999999999E+09`, unknown URAI 15.
+- Raw files hold nonsense values: `CEDA00USA..._MO.rnx` has Galileo codes from 2 547 to 67 000 km. A range check (about 19 000 to 42 000 km) belongs in the reader.
 - NavIC and QZSS "fit interval": hours for GPS, a flag for QZSS (cleared up in 3.03; older files mix both).
 - Unknown transmission time is `.999999999999E+09`.
 
@@ -482,10 +553,24 @@ Those of RINEX 2 (RTKLIB, its fork, georinex, nav-solutions/rinex, GNSSTk, GFZRN
 
 ### 8. Public sample files
 [georinex test data](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data) (MIT repository): `obs3.05gage.19o`, `obs3.01gage.10o`, `BRDC00IGS_R_20201360000_01D_MN.rnx`,
-`CEDA00USA_R_20182100000_23H_15S_MO.rnx.gz`, `demo_nav3.17n`, `galileo3.15n`, `qzss_nav3.14n`. Daily files: [NOAA CORS on AWS](https://registry.opendata.aws/noaa-ncn/).
+`CEDA00USA_R_20182100000_23H_15S_MO.rnx.gz`, `demo_nav3.17n`, `galileo3.15n`, `qzss_nav3.14n`. NOAA's CORS archive on AWS holds RINEX 2 names only in the folders opened (2010, 2026).
+
+**Tested on 2026-12-24** by a throwaway script from the tables above (all lines used, none left over):
+
+| File | Bytes | SHA-256 | Result |
+|---|---|---|---|
+| `obs3.05gage.19o` (3.05; G R E C S) | 16 383 | `206756b8d14426d1a3cb02a92ad5684f77a2f39101cbe8875be17da15bfffb1a` | 2 epochs, 20 satellites; uses every optional header record of the table |
+| `obs3.01gage.10o` (3.01; G R S) | 7 209 | `b3fe193593ee0584bdea9faf2b0c8406d181779fcaa39646b5684c9e2be31377` | 2 epochs, 22 satellites; label `SYS / PHASE SHIFTS` |
+| `CEDA00USA_R_20182100000_23H_15S_MO.rnx.gz` (3.03; R E) | 536 254 | `781d445832492015533e3b7aaac435568d80da26f38b3528fb1a07f2a451556b` | 4 675 epochs, 14 849 satellite lines |
+| `BRDC00IGS_R_20201360000_01D_MN.rnx` (3.04; E) | 11 914 | `5e79e517c845479c55bb109e95e1d7ed41d6a02de381c53d633abf819b6b0e63` | 4 records of 8 lines, a = 29 600 km |
+| `qzss_nav3.14n` (3.03; J) | 918 | `dc0c6b453fb55447254eb26fd52bb70adae2ac33ffd0106b9c497afc29c1724f` | 1 record, a = 42 158 km |
+| `spare_filled_nav3.rnx` (3.03; G R E) | 5 051 | `c773c63fa415fafab117d515d5a2bc400f7ddb2598b442d97c209c937d13452a` | 8, 4 and 8 lines per record; spare fields hold numbers, so ignore them |
+
+BeiDou, NavIC, SBAS navigation and the five-line GLONASS record were not met in a RINEX 3 sample; their tables were compared with A10, A14, A16 and A18 of 3.05.
 
 ### 9. Sources
-The five specification PDFs and two sample files linked above; read 2026-12-24.
+The specification PDFs linked above (3.05 read in full; 3.00 to 3.04 searched for differences), the release notes of [3.03](https://files.igs.org/pub/data/format/rinex303-release-notes.pdf) and
+[3.04](https://files.igs.org/pub/data/format/rinex304-release-notes.pdf), and the sample files; read 2026-12-24.
 
 ---
 
