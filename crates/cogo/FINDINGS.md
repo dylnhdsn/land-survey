@@ -12,6 +12,7 @@ What the work on A.1 to A.10, B.1 to B.10 and D.1 to D.6 found in the reference 
 | 6 | A.8 | The special case for equal or opposite directions is only mentioned. | – | Every quantity is multiplied by the sine of its angle, so no cotangent is infinite, and the pair with the strongest angle is numbered 2-3. No special case is left. |
 | 7 | D.5 | A scan in steps of 5° for a change of sign misses two solutions inside one step, close to the least or greatest area. | Test `cuts_through_a_point`: 400.01 m² with a least area of 400 m² | Also looks for the turning points of the area between the steps and at every corner. |
 | 8 | D.5, D.6 | Fan, strips and hinge are written for convex figures. | – | One method for all: the area left of the line is ∮ min(q, x) dt, in closed form for lines and arcs. The strip formula is a function of its own and proves the method in a test. |
+| 9 | A.9 | The example prints σ̂ = 0.030985. Its own sum gives √(0.0028801150/3) = 0.0309845, rounded 0.030984. | Computed with 40 digits outside the crate | The vector has 0.030984. |
 
 Entry D.2, example 1 (table 9-2 of the Manual) is not a vector: the document gives only the sums, and halving them would test nothing.
 

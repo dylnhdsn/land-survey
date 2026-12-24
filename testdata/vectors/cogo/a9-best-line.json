@@ -43,7 +43,7 @@
     "offset_3": 0.03395,
     "offset_4": -0.01696,
     "sum_of_squares": 0.002880115,
-    "sigma": 0.030985
+    "sigma": 0.030984
   },
   "tolerance": {
     "through_east": {
@@ -86,5 +86,6 @@
       "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints the sigma 0.030985; the root of its own sum 0.0028801150 divided by 3 is 0.0309845 and rounds down (FINDINGS.md, 9)."
 }

@@ -189,7 +189,7 @@ pub fn best_circle(points: &[Point], radius_m: Option<f64>) -> Result<BestCircle
     }
 
     let mut state = CircleState::new(&local, centre, radius);
-    let (mut damping, mut steps, mut done) = (0.0, 0, false);
+    let (mut damping, mut steps, mut done, mut last_step) = (0.0, 0, false, f64::INFINITY);
     while !done {
         steps += 1;
         if steps > 1000 {
@@ -219,10 +219,14 @@ pub fn best_circle(points: &[Point], radius_m: Option<f64>) -> Result<BestCircle
             return Err(straight);
         }
         let small = step <= 1e-12 * (size + state.radius);
-        if next.radius > 0.0 && next.sum_of_squares <= state.sum_of_squares {
+        // Near the minimum the sum changes by less than its rounding while the unknowns still have
+        // half of their digits to gain. So such steps count as good for as long as they get shorter.
+        if next.radius > 0.0 && next.sum_of_squares <= state.sum_of_squares * (1.0 + 1e-12) {
+            let is_level = next.sum_of_squares >= state.sum_of_squares && step >= last_step;
+            last_step = step;
             state = next;
             damping = if damping < 1e-9 { 0.0 } else { damping / 10.0 };
-            done = small;
+            done = small || is_level;
         } else if small || damping > 1e20 {
             // The sum cannot fall any more: only rounding is left.
             done = true;

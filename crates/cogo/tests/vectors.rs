@@ -3,6 +3,8 @@
 //! An input `unit` holds for all lengths of the vector, inputs and results; without it they are
 //! metres. Every length goes through metres, so the vectors also prove that the unit does not matter.
 
+#![allow(clippy::unwrap_used, reason = "helpers of tests may use it, as the tests themselves")]
+
 use landsurvey_cogo::area::grid_to_ground_m2;
 use landsurvey_cogo::course::{closure, missing_course};
 use landsurvey_cogo::cut::{cut_through_point, cut_with_azimuth, divide};
@@ -24,6 +26,7 @@ use landsurvey_testkit::{Actual, Vector, folder_of, load, run_all};
 use serde_json::Value;
 use std::sync::Arc;
 
+type Lookup<'a> = Box<dyn Fn(&str) -> Option<&'a Value> + 'a>;
 type Answer<T> = std::result::Result<T, String>;
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -33,7 +36,7 @@ fn text(error: impl std::fmt::Display) -> String {
 /// Reads inputs of one vector or of one object inside it.
 struct Input<'a> {
     unit: LengthUnit,
-    get: Box<dyn Fn(&str) -> Option<&'a Value> + 'a>,
+    get: Lookup<'a>,
 }
 
 impl<'a> Input<'a> {

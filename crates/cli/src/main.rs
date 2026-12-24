@@ -1,5 +1,7 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
+#[allow(dead_code, reason = "registered when the program knows names of two words")]
+mod cogo;
 mod convert;
 mod request;
 

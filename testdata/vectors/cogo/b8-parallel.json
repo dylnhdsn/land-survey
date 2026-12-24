@@ -12,7 +12,7 @@
   "inputs": {
     "first_radius": 300,
     "second_radius": 300,
-    "apart": 56.215328
+    "apart": 56.215327778010035
   },
   "expected": {
     "along": 253.570957,
@@ -27,5 +27,6 @@
       "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The distance is 600 (1 - cos 25 degrees) in full; the document prints 56.215328."
 }

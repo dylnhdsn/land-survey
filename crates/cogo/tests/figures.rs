@@ -1,6 +1,8 @@
 //! Closure, area, cuts, resection and fits: round trips, second routes and edges (A.8 to A.10, D.1
 //! to D.6). The worked examples of the reference document are test vectors, see `vectors.rs`.
 
+#![allow(clippy::unwrap_used, reason = "helpers of tests may use it, as the tests themselves")]
+
 use landsurvey_cogo::area::{grid_to_ground_m2, ground_area_m2};
 use landsurvey_cogo::course::{MissingTwo, closure, missing_course, missing_two, rounding_misclosure_m};
 use landsurvey_cogo::cut::{cut_through_point, cut_with_azimuth, divide, strip_depth_m};
@@ -41,7 +43,8 @@ fn polygon(points: &[(f64, f64)]) -> Figure {
     Figure::from_points(frame(), &points, &source("polygon")).unwrap()
 }
 /// Corners with, for an arc, sense and central angle in degrees of the side that leaves them.
-fn figure(corners: &[(f64, f64, Option<(Turn, f64)>)]) -> Figure {
+type Corner = (f64, f64, Option<(Turn, f64)>);
+fn figure(corners: &[Corner]) -> Figure {
     let corners = corners
         .iter()
         .enumerate()

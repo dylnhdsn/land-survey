@@ -1,6 +1,8 @@
 //! Round trips, second routes and edges of lines, curves and intersections (A.2 to A.7, B.1 to
 //! B.10). The worked examples of the reference document are test vectors, see `vectors.rs`.
 
+#![allow(clippy::unwrap_used, reason = "helpers of tests may use it, as the tests themselves")]
+
 use landsurvey_cogo::curve::{Reach, rounding_sigma, tangency};
 use landsurvey_cogo::elements::{DegreeDefinition, degree_from_radius, radius_from_degree_m, solve};
 use landsurvey_cogo::intersect::{intersect, two_directions_sigma_m};

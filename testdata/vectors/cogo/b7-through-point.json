@@ -11,8 +11,8 @@
   "source": "elementary geometry",
   "inputs": {
     "intersection": {
-      "east": 1102.519745,
-      "north": 1122.178274
+      "east": 1102.519744627598,
+      "north": 1122.1782739717808
     },
     "first": "40-00-00",
     "second": "56-30-00",
@@ -38,5 +38,6 @@
     "on_arc": {
       "why": "text or whole number: exact"
     }
-  }
+  },
+  "notes": "The intersection is that of B.3 in full; the document prints 6 digits, which move the first radius by 0.03 mm."
 }

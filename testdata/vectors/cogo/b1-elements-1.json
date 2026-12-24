@@ -35,8 +35,8 @@
       "why": "half a unit of the last printed digit"
     },
     "pt_station": {
-      "absolute": 0.005,
-      "why": "half a unit of the last printed digit"
+      "absolute": 0.01,
+      "why": "the source adds two rounded numbers, 808.15 and 754.56"
     }
   }
 }
