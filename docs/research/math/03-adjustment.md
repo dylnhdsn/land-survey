@@ -566,11 +566,19 @@ TLS is not a new principle. It is the Gauss-Helmert model of B.3 with the elemen
 the observations, and the correct loop of B.6 gives the weighted TLS solution with any
 covariance. Prefer that form: it gives cofactors and tests directly.
 
-**Closed form for equal, independent errors.** With the singular value decomposition
-$[A\ \ \ell]=U\Sigma V^T$ and the smallest singular value $\sigma_{u+1}$ with vector $V_{\cdot,u+1}$:
+**Closed form for equal, independent errors** ([MVH] Theorem 2 and Algorithm 1). With the singular value decomposition
+$[A\ \ \ell]=U\Sigma V^T$, singular values in falling order, and the smallest one $\sigma_{u+1}$ with the vector $V_{\cdot,u+1}$:
 
 $$\hat x=-\frac{V_{1:u,\,u+1}}{V_{u+1,\,u+1}},\qquad \Omega=\sigma_{u+1}^2,\qquad
-(A^TA-\sigma_{u+1}^2I)\hat x=A^T\ell$$
+(A^TA-\sigma_{u+1}^2I)\hat x=A^T\ell,\qquad [V_A\ \ v_\ell]=-\sigma_{u+1}U_{\cdot,u+1}V_{\cdot,u+1}^T$$
+
+A solution exists if and only if $V_{u+1,u+1}\ne0$; it is unique if and only if $\sigma_u\ne\sigma_{u+1}$.
+
+**Weighted form.** With a general covariance of the elements of $[A\ \ \ell]$ there is no closed form ([MVH] section 3). For observations that are independent from row to row, with $\Sigma_i$ $(u{+}1\times u{+}1)$ the covariance of row $i$ (zero rows and columns for exact elements), $c_i=[a_i\ \ \ell_i]$ and $z=(\hat x^T,-1)^T$, minimising over the corrections of each row gives
+
+$$\Omega(\hat x)=\sum_i\frac{(c_iz)^2}{z^T\Sigma_iz}\to\min,\qquad v_{c,i}=-\frac{\Sigma_iz\,(c_iz)}{z^T\Sigma_iz}$$
+
+This is B.3 with $B_i=z^T$ and $M_{ii}=z^T\Sigma_iz$, solved by the loop of B.6: weights $1/M_{ii}$ from the last $\hat x$, $A$ at $a_i+v_{a,i}$. The function is not convex: start from ordinary least squares and check that $\Omega$ is not larger than from a second start.
 
 **Straight line $y=a+bx$, equal errors in $x$ and $y$.** With centred sums $S_{xx},S_{yy},S_{xy}$:
 
@@ -585,8 +593,7 @@ vertical line, so use the normal vector form there.
 $S_{xy}=10$. TLS: $b=1.0036065$, $a=0.0327870$, $\Omega=0.0359352$. Ordinary least squares:
 $b=1.0$, $a=0.04$.
 
-**Sources.** [OSU] chapter 8 (Gauss-Helmert as the frame for errors in variables). The SVD form
-is standard (Golub and Van Loan 1980), read here only as cited by others; see "Not confirmed".
+**Sources.** [MVH] I. Markovsky, S. Van Huffel, *Overview of total least-squares methods*, Signal Processing 87 (2007) 2283–2302, Theorem 2, Algorithm 1 and section 3; read 2026-12-24 in a [copy at Duke University](https://people.duke.edu/~hpgavin/SystemID/References/Markovsky+VanHuffel-SP-2007.pdf); copyright Elsevier. It names Golub and Van Loan 1980 as the origin. [OSU] chapter 8 (Gauss-Helmert as the frame for errors in variables). The weighted function is derived here from B.3.
 
 ---
 
@@ -924,7 +931,49 @@ a deflection of 10″ in a height difference by zenith angle over 1 km costs up 
 **Test of an added parameter group $y$ of size $q$:** $T=\hat y^TQ_y^{-1}\hat y/q$ against $\sigma_0^2\chi^2_{1-\alpha;q}/q$ or
 $\hat\sigma_0^2F_{1-\alpha;q,r}$. Drop it when the test does not reject zero. For $q=1$: $|\hat y|/\sigma_y$ against $z$ or Student's $t$.
 
-**Published combined example.** UNSW, *Middle Harbour* control survey: 6 points, 38 observations (4 GNSS vectors of 3 components, 14
+**The terrestrial rows in 3D, as used in the example.** Unknowns: shifts $(e,n,u)$ of each point in its own local ellipsoidal axes, $dX_p=T_p\,(e,n,u)^T$ with $T_p=R(\varphi_p,\lambda_p)^T$ and
+
+$$R(\varphi,\lambda)=\begin{bmatrix}-\sin\lambda&\cos\lambda&0\\-\sin\varphi\cos\lambda&-\sin\varphi\sin\lambda&\cos\varphi\\ \cos\varphi\cos\lambda&\cos\varphi\sin\lambda&\sin\varphi\end{bmatrix}$$
+
+At the station $i$: $M=R(\varphi_i+\xi,\ \lambda_i+\eta/\cos\varphi_i)$ (axes of the plumb line), $\Delta=X_j-X_i$, $(\epsilon,\nu,\upsilon)^T=M\Delta$, $q=\sqrt{\epsilon^2+\nu^2}$, $S=|\Delta|$. Row vectors $g$ with $d\ell=g\,(dX_j-dX_i)$:
+
+$$S:\ g=\frac{\Delta^T}{S};\qquad \text{direction }\mathrm{atan2}(\epsilon,\nu)-o:\ g=\frac{1}{q^2}[\nu\ \ {-\epsilon}\ \ 0]\,M,\ \ \partial/\partial o=-1;\qquad
+\text{zenith angle }\mathrm{atan2}(q,\upsilon):\ g=\frac{1}{S^2}\Big[\frac{\epsilon\upsilon}{q}\ \ \frac{\nu\upsilon}{q}\ \ {-q}\Big]M$$
+
+Multiply by $T_j$ for the point $j$ and by $-T_i$ for $i$. Levelled difference: $+1$ in $u_j$, $-1$ in $u_i$. The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here); the iteration corrects it.
+
+**Example (derived): a small combined network with all data.** GRS 80 ($a=6378137$ m, $1/f=298.257222101$). A is held:
+$\varphi=40°$, $\lambda=-105°$, $h=1600$ m, $X_A=(-1266643.136051,\ -4727176.538802,\ 4079014.032269)$. Instrument and target heights are already removed.
+Geoid heights $N_g$: A −16.200, B −16.215, C −16.190, P −16.203 m (error-free). Deflection $\xi=+5''$, $\eta=-8''$ at all points.
+Approximate: B (−1265808.8, −4727348.1, 4079128.7), C (−1266234.2, −4726810.9, 4079542.8), P (−1266086.9, −4727110.9, 4079336.2).
+
+| Observation | Value | Precision |
+|---|---|---|
+| GNSS A-B | (834.0676, −171.3748, 114.4176) m | each vector, mm²: $\Sigma_{XX}=17.89$, $\Sigma_{XY}=7.04$, $\Sigma_{XZ}=-6.12$, $\Sigma_{YY}=42.28$, $\Sigma_{YZ}=-22.83$, $\Sigma_{ZZ}=35.83$ |
+| GNSS A-C | (408.6109, 365.8474, 528.5169) m | |
+| GNSS B-C | (−425.4444, 537.2426, 414.0913) m | |
+| Slope distance P to A, B, C | 645.8374, 420.3168, 392.9372 m | 3 mm |
+| Direction at P to A, B, C (one set) | 213.84521°, 108.23541°, 305.49439° | 3″ |
+| Zenith angle at P to A, B, C | 94.26983°, 91.77196°, 98.78110° | 5″ |
+| Levelled $H_P-H_A$ | 48.0326 m | 2 mm |
+
+$n=19$, $u=10$, $r=9$. Result after 3 steps (limit $10^{-8}$ m):
+
+| Point | $X$ | $Y$ | $Z$ | $h$ | $H$ | $\sigma_e,\sigma_n,\sigma_u$ (mm) |
+|---|---|---|---|---|---|---|
+| B | −1265809.07249 | −4727347.92346 | 4079128.45505 | 1635.05476 | 1651.26976 | 2.894, 3.095, 5.374 |
+| C | −1266234.52089 | −4726810.68566 | 4079542.54675 | 1588.04310 | 1604.23310 | 3.020, 2.961, 5.241 |
+| P | −1266087.14964 | −4727110.70536 | 4079335.97996 | 1648.02987 | 1664.23287 | 2.821, 3.197, 1.935 |
+
+$o=19.99962452°$, $\sigma_o=1.843''$, $\Omega=12.256788$: accepted ($\chi^2_{0.95;9}=16.919$).
+$v$: A-B (−4.040, −9.855, 5.180), A-C (4.264, 5.742, −2.417), B-C (−3.996, −4.803, 0.403) mm; distances −0.542, −0.350, 0.380 mm; directions −1.895, 1.360, 0.535″; zenith angles −10.724, 5.491, −1.849″; levelled 0.266 mm.
+$r_i$: distances 0.271, 0.327, 0.317; directions 0.565, 0.389, 0.405; zenith angles 0.985, 0.715, 0.688; levelled 0.064: the height of P rests on the level line.
+*Second route:* the same network with a Jacobian from central differences and a QR solution (J.2): coordinates agree to 0.00013 mm, $\Omega$ to $3\times10^{-8}$.
+*Without the deflection* P moves by (0.49, −0.39, −0.15) mm. $\Omega$ becomes 10.05, no larger: a test does not show a forgotten deflection of the size of the angle errors.
+The observations were made from known positions with random errors of the stated size, then rounded as printed.
+
+**Published examples of parts.** [KR] 4.7 (Caspary 2013): one GNSS vector set and spatial distances in 3D, full data. No open source was found that prints a whole network of all these types: the public STAR\*NET V6 manual leaves the GPS part to a supplement, and DynAdjust's urban network is far too large to print.
+UNSW, *Middle Harbour* control survey: 6 points, 38 observations (4 GNSS vectors of 3 components, 14
 directions, 6 slope distances, 6 height differences), with all coefficients of one line written out. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf)
 
 **Sources for D.** [KR] Appendix C (all partial derivatives of D.1–D.6, with $x=E$ and $\hat e=-v$); [TN] 4.2.1; [STU] 3.3; [LN18]. The elimination of orientations is the
@@ -998,7 +1047,10 @@ observations of the set-up with respect to the station coordinates, add $\sigma_
 **Example (derived).** $D_1=50$ m, $D_2=120$ m, $\alpha=75°$, so $D_3=117.448591$ m. Instrument 1.5 mm radial: 4.2825″. Targets 1.5 mm for one axis:
 6.7036″. With 3″ reading error the total is $\sqrt{3^2+4.2825^2+6.7036^2}=8.5017″$.
 
-**Sources.** Derived from the partials of D.4: the gradient with respect to the station has length $D_3/(D_1D_2)$. [SN6] chapter 4 describes the effect.
+**Example (published).** The xyHt article below: centring 0.005 ft, angle 90°, both sights 100, 200 and 400 ft. Targets: 14.6″, 7.3″, 3.6″; instrument: 10.3″, 5.2″, 2.6″.
+Reproduced: $\sqrt2\times0.005/100\ \rho''=14.585''$; $\dfrac{141.421}{100\times100}\cdot\dfrac{0.005}{\sqrt2}\ \rho''=10.313''$. The article therefore takes the target error for **one axis** (across the sight) and the instrument error as **radial**, divided by $\sqrt2$.
+
+**Sources.** *A correctly weighted least squares adjustment, part 3*, [xyHt magazine](https://www.xyht.com/surveying/a-correctly-weighted-least-squares-adjustment-part-3/), equations 4 (targets) and 5 (instrument), read 2026-12-24, copyright, free to read. The equations are pictures there; they were confirmed through the six printed numbers. Derivation: from the partials of D.4 the gradient with respect to the station has length $D_3/(D_1D_2)$. [SN6] chapter 4 describes the effect.
 
 ## E.4 Variance component estimation
 
@@ -1242,7 +1294,13 @@ blunders and a source of start values, not a replacement for the final least squ
 | Huber | $1$ for $u\le k$; $k/u$ beyond | $k=1.5$ (1.345 for 95 % efficiency) |
 | L1 norm | $1/\max(u,\epsilon)$ | $\epsilon=10^{-4}$ or less |
 | Danish | $1$ for $u\le k$; $\exp(-(u/k)^2)$ beyond | $k=2$ to 3 |
-| IGG III | $1$ for $u\le k_0$; $\dfrac{k_0}{u}\Big(\dfrac{k_1-u}{k_1-k_0}\Big)^2$ for $k_0<u\le k_1$; $0$ beyond | $k_0=1.5$ to 2, $k_1=3$ to 8.5 |
+| IGG III, form with the square | $1$ for $u\le k_0$; $\dfrac{k_0}{u}\Big(\dfrac{k_1-u}{k_1-k_0}\Big)^2$ for $k_0<u\le k_1$; $0$ beyond | $k_0=1.5$ to 2.5, $k_1=3$ to 8.5 |
+| IGG III, form without the square | $1$ for $u\le k_0$; $\dfrac{k_0}{u}$ for $k_0<u\le k_1$; $0$ beyond | the same |
+
+**Which IGG III is right.** Use the form with the square.
+1. *Continuity.* At $u=k_0$ both give 1. At $u=k_1$ the form with the square gives 0 and meets the third branch. The other gives $k_0/k_1$ (0.375 for 1.5 and 4) and then jumps to 0: an observation near $k_1$ can switch between two weights from step to step.
+2. *The original paper.* Yang, Song and Xu 2002 describe their reduction factors as continuous and descending (abstract, as given in an index; the full paper is paywalled). Only the form with the square is.
+3. *Behaviour.* The form without the square is Huber's function cut off at $k_1$. With wide limits it can stop at a wrong solution: see the example with (2, 6).
 
 **Notes.** The Danish function has many published forms with other exponents, also one that starts only after a few plain steps. The form
 above jumps at $u=k$; $\exp(1-(u/k)^2)$ is continuous and was used in the example. For correlated blocks reduce with one factor for the block:
@@ -1256,9 +1314,25 @@ M-estimator can see the blunder. The covariance of a robust solution is not $(A^
 | Least squares | −7.376 | −1.732 | 4.702 | 1 |
 | Huber, $k=1.5$, 23 steps | −4.380 | −0.327 | 3.866 | 0.470 |
 | Danish (continuous), $k=2$, 12 steps | 1.691 | 2.520 | 2.170 | 0.0038 |
-| IGG III, 1.5 and 4 | 1.770 | 2.557 | 2.148 | 0 |
+| IGG III with the square, (1.5, 4), 3 steps | 1.770 | 2.557 | 2.148 | 0 |
+| IGG III with the square, (2, 6), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
+| IGG III without the square, (1.5, 4), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
+| IGG III without the square, (2, 6), 14 steps | −3.624 | 0.028 | 3.654 | 0.383: **the blunder keeps weight** |
 
-The last line equals least squares without observation 4.
+$f_4=0$ gives least squares without observation 4.
+
+**The reweighting, step by step** (IGG III, $k_0=1.5$, $k_1=4$, $u_i=|v_i|/\sqrt{q_{v_i}}$ with $q_{v_i}$ of the first, unreduced adjustment):
+
+| Obs. | $v$, step 1 (mm) | $u$ | $f$ with the square | $f$ without | $u$, step 2 (with) | $f$ |
+|---|---|---|---|---|---|---|
+| 1 | −7.3759 | 1.5191 | 0.9724 | 0.9874 | 0.1034 | 1 |
+| 2 | −13.7321 | 1.2156 | 1 | 1 | 0.7495 | 1 |
+| 3 | 5.6438 | 2.4582 | 0.2321 | 0.6102 | 1.3203 | 1 |
+| 4 | −8.9219 | 3.3911 | 0.0262 | 0.4423 | 7.0492 | 0 |
+| 5 | 6.4343 | 1.8034 | 0.6421 | 0.8317 | 0.1618 | 1 |
+| 6 | −2.7022 | 2.0790 | 0.4260 | 0.7215 | 0.7354 | 1 |
+
+By hand for observation 4: $\frac{1.5}{3.3911}\big(\frac{4-3.3911}{2.5}\big)^2=0.44233\times0.059316=0.02624$.
 
 **Sources.** Y. Boz, E. Gokalp, [Robust estimation of the outliers in GPS baseline components](https://fig.net/resources/proceedings/fig_proceedings/fig2006/papers/ps05_04/ps05_04_03_boz_gokalp_0361.pdf), FIG 2006, Table 1 (Huber, Danish, IGG III with the middle branch $k_0/u$ only, that is without the square);
 V. Cvetkov, [Evaluating levelling adjustment methods](https://ph.pollub.pl/index.php/bia/article/download/8789/5359/41773), equations (5)–(12) (with the square). **The two differ**: the form with the square is right for the three-part function, because it falls to zero at $k_1$ without a jump. The original paper (Yang and others 2002) was not found open.
@@ -1389,7 +1463,7 @@ The polynomial agrees with the exact value to 0.003.
 **Definitions.** *Network accuracy*: the uncertainty at 95 % of the coordinates of a point relative to the geodetic datum, which the CORS realise.
 *Local accuracy*: the same relative to other directly connected, adjacent control points; for each pair compute $\Sigma_\Delta$ (G.4) and apply the same radius. Ellipsoid height: $1.96\,\sigma_h$.
 
-**Sources.** Definitions: [DSD], FGDC-STD-007.2-1998 as quoted there and in a [county copy of the definitions](https://www3.monroecounty.gov:443/files/finance/survey%20documents/Local%20Accuracy%20and%20Network%20Accuracy%20Definitions.pdf). The polynomial is known from Leenhouts (1985), but no open primary source was found: see "Not confirmed". It is supported here by the integral and by the datasheet example.
+**Sources.** Definitions: [DSD], FGDC-STD-007.2-1998 as quoted there and in a [county copy of the definitions](https://www3.monroecounty.gov:443/files/finance/survey%20documents/Local%20Accuracy%20and%20Network%20Accuracy%20Definitions.pdf). The polynomial is published by the US Bureau of Land Management, *Standards and Guidelines for Cadastral Surveys Using Global Positioning System Methods*, Appendix B, "95 % Confidence Circle" ([PDF](https://www.blm.gov/sites/default/files/CadGPSstd.pdf), read 2026-12-24, US government work), with all four coefficients as above. It approximates the exact integral of G.5 for $p=0.95$. The first derivation is usually credited to P. Leenhouts, *On the computation of bi-normal radial error*, Navigation 1985 (abstract only: it says that a third order polynomial is used).
 
 ## G.7 Relative Positional Precision (ALTA/NSPS, in force since 23 February 2026)
 
@@ -1816,15 +1890,61 @@ $k=+19.682$ ppm, $t=(5000.002021,\,6000.000282,\,99.997171)$ m, $v^Tv=8.0488$ mm
 
 ## I.11 Site calibration (localisation)
 
-**Purpose.** Fits GNSS positions to local control, as vendor software does.
+**Purpose.** Fits GNSS positions to local control, as vendor software does before stake-out or topography.
 
-1. GNSS positions are projected with a default or chosen projection to $(x,y)$ and ellipsoidal heights $h$.
-2. **Horizontal**: I.8 with 4 parameters, or 3 with the scale held.
-3. **Vertical**: with $\Delta_i=H_i-h_i$ (minus a geoid model if used), an inclined plane about the centroid: $\Delta=c_0+c_1\bar x+c_2\bar y$. Rows $[1\ \bar x\ \bar y]$, $r=m_p-3$. One height point: only $c_0$.
-4. Show the residuals, scale in ppm, the tilt in ppm and as mm per km, and leave-one-out residuals $v_i/r_i$.
+**Inputs.** $m_p$ point pairs: GNSS position projected to $(x,y)$ in m with ellipsoidal height $h$, and local $(E,N,H)$ in m; for each pair, whether it counts horizontally, vertically or both; a geoid model or none. **Outputs.** Horizontal: $t_E,t_N$ (m), $\varepsilon$ (rad, anticlockwise turn of the points), $m$ (no unit). Vertical: $c_0$ (m), $c_1,c_2$ (m/m, east and north). Residuals, adjusted minus given (m).
 
-**Example (derived).** Five points at (±500, ±500) and the centre; $\Delta=31,\,52,\,78,\,49,\,60$ mm in the order (−,−), (+,−), (+,+), (−,+), centre. $c_0=54.0$ mm, $c_1=25$ ppm, $c_2=22$ ppm.
-$v=(-0.5,\,3.5,\,-0.5,\,3.5,\,-6.0)$ mm, $\hat\sigma_0=5.52$ mm. At (1500, 1500) the cofactor is 4.7: $\sigma=2.17\hat\sigma_0=12$ mm, against $0.45\hat\sigma_0$ in the centre.
+**Symbols.** $\bar x,\bar y$ coordinates less those of the origin point; $\Delta_i=H_i-(h_i-N_{g,i})$, with $N_g=0$ if no geoid model is used.
+
+**What the makers compute.**
+
+| Maker | Horizontal | Vertical | Residuals and warnings |
+|---|---|---|---|
+| **Trimble Access** | unweighted least squares; two shifts, rotation, scale. Rotation can be fixed to 0 and scale to 1. One point: shifts only | separate, unweighted: "constant adjustment only" ($c_0$), or "inclined plane" ($c_0,c_1,c_2$) | limits for horizontal and vertical residuals, scale and slope of the plane. At least four points around the site. Warns that freeing scale and rotation with a plane gives smaller residuals by **overfitting** unless control is good and the area large. The plane is for no geoid model, or one that does not fit |
+| **Trimble Business Center** | as above; the scale can be set to 1 | shift and tilt, applied **on top of** the geoid model. One 3D pair: shift only; two pairs: a plane that fits them exactly | each pair can be horizontal only, vertical only or both. Do the horizontal part once with free scale as a check: a scale not close to 1 points to a wrong pair |
+| **Carlson SurvCE/SurvPC** | "plane similarity": two shifts, rotation, scale; "rigid body": without scale; or "Helmert" with 7 parameters in space | not described in the open text read; with a geoid file if installed | one, two, or five and more points. Two points do not stop a tilt across their line; residuals mean something from the fourth point on; check on further points |
+| **Leica Captivate** | "One step", "two step", "classic 3D". Only a dealer's guide and the table of contents of the manual could be found | height mode is chosen (orthometric) | the summary screen shows residuals. See "Not confirmed" |
+| **Topcon MAGNET Field** | horizontal and vertical ticked for each point; parameters not described in the open text | – | at least 4 points; error values appear from three ticked points on; to find a bad point, switch it off, one after the other |
+
+**Formulas by variant.** All with equal weights.
+
+1. *Shift only:* $t=\overline{(E,N)}-\overline{(x,y)}$, $r=2m_p-2$.
+2. *Rigid:* with coordinates reduced to the centroids, $\varepsilon=\mathrm{atan2}\big(\sum(\bar x\bar N-\bar y\bar E),\ \sum(\bar x\bar E+\bar y\bar N)\big)$, $m=1$, $r=2m_p-3$.
+3. *Four parameters:* I.8, $r=2m_p-4$. The rotation is the same as in 2.
+4. *Height, constant:* $c_0=\bar\Delta$, $r=m_p-1$.
+5. *Height, inclined plane:* rows $[1\ \bar x\ \bar y]$, $r=m_p-3$. With two points Trimble Business Center puts an exact plane through them; the tilt across the line is then arbitrary (the least one is the natural choice).
+6. *Geoid plus plane:* 5 with $N_g$ in $\Delta$. The plane then holds only the misfit of the geoid model.
+7. *Classic 3D:* I.10 between geocentric (or both local 3D) coordinates, 7 parameters for position and height together, $r=3m_p-7$.
+
+Two-step and one-step in the usual sense differ only in the order: *one step* projects with a default projection and then does 3 with 5; *two step* applies a known datum transformation and the true projection first, then 3 with 4 or 5.
+
+Leave-one-out residual of a coordinate: $v_i/r_i$, with $r_i$ its redundancy number. Show it beside $v_i$: it is the error a user would see at that point if it had not been used.
+
+**Accuracy and limits.** Outside the hull of the control errors grow as in H.6. No covariance of the control enters.
+
+**Numerical care.** Reduce to the centroid. Do not mix the two feet. Give the scale in ppm and the tilts in mm per km.
+
+**Example (derived).** Five points, $(x,y)$ relative to a local origin; local coordinates; $\Delta$:
+
+| Point | $x$ | $y$ | $E$ | $N$ | $\Delta$ (mm) |
+|---|---|---|---|---|---|
+| 1 | −500 | −500 | 500.045 | 1499.896 | 31 |
+| 2 | 500 | −500 | 1500.092 | 1500.055 | 52 |
+| 3 | 500 | 500 | 1499.957 | 2500.095 | 78 |
+| 4 | −500 | 500 | 499.902 | 2499.942 | 49 |
+| 5 | 0 | 0 | 1000.006 | 2000.013 | 60 |
+
+| Variant | Result | Residuals (mm) | $r$ | $\hat\sigma_0$ (mm) |
+|---|---|---|---|---|
+| shift only | $t=(1000.0004,\,2000.0002)$ | up to 104 | 8 | 77.76 |
+| rigid | same $t$, $\varepsilon=30.4226''$ | (29.2, 30.5), (−17.9, 19.0), (−30.4, −21.1), (24.7, −15.6), (−5.6, −12.8) | 7 | 26.36 |
+| four parameters | same $t,\varepsilon$; scale +47.011 ppm | (5.65, 6.95), (5.65, −4.55), (−6.85, 2.45), (1.15, 7.95), (−5.60, −12.80) | 6 | 8.617 |
+| height, constant | $c_0=54.0$ | 23, 2, −24, 5, −6 | 4 | 17.10 |
+| height, plane | $c_0=54.0$, $c_1=25$ ppm, $c_2=22$ ppm | −0.5, 3.5, −0.5, 3.5, −6.0 | 2 | 5.523 |
+
+Leave-one-out: horizontal of point 1 (10.3, 12.6), of point 4 (2.1, 14.5) mm; height of points 1 to 4: −1.7, 11.7, −1.7, 11.7, point 5: −7.5 mm. The residual 3.5 mm at point 2 hides an error of 11.7 mm.
+Plane at (1500, 1500): the cofactor is 4.7, $\sigma=2.17\hat\sigma_0=12$ mm, against $0.45\hat\sigma_0$ in the centre.
+Reading: the 47 ppm must be explained by the known combined factor. If the control is on a grid with factor 1.000005, a scale of 47 ppm says that the control or a point identity is wrong, though the fit is 9 mm.
 
 **Why it can hide errors.**
 - With 3 horizontal points $r=2$, with 3 heights $r=0$: the vertical residuals are zero whatever the heights are.
@@ -1834,7 +1954,7 @@ $v=(-0.5,\,3.5,\,-0.5,\,3.5,\,-6.0)$ mm, $\hat\sigma_0=5.52$ mm. At (1500, 1500)
 
 A weighted network adjustment on a published projection with a geoid model (B.5, D.7) does the same work and shows the errors.
 
-**Sources.** The mathematics is I.8 and B.1. The description of vendor practice was not checked against a vendor manual: see "Not confirmed".
+**Sources** (read 2026-12-24; copyright of the makers, free to read). Trimble: [Access Calculations Reference Guide, revision D](https://help.trimblegeospatial.com/TrimbleAccess/latest/en/PDFs/Access-Calculations-Reference.pdf), "Horizontal adjustment" and "Vertical adjustment" (four parameters, plane with an origin point, no weighting); [Site calibration](https://help.fieldsystems.trimble.com/trimble-access/latest/en/site-calibration.htm); [survey style for a calibration](https://help.trimblegeospatial.com/TrimbleAccess/latest/en/Site-calibration-survey-style.htm); [Business Center: Calibrate a Site](https://help.fieldsystems.trimble.com/tbc/2826.htm). Carlson: M. Hyman, N. Ford, [GPS localization with Carlson software](https://cdn.ymaws.com/www.nysapls.org/resource/resmgr/2021_conference/handouts/gnss_localization_with_carls.pdf), NYSAPLS conference 2021. Topcon: [MAGNET Field: Localization](https://mytopcon.topconpositioning.com/node/60826), seen in search extract only. Leica: search extracts only. The formulas are I.8, I.10 and B.1.
 
 ---
 
@@ -2065,7 +2185,7 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 | Second (SOD) | $A$, target $Q_x$ | $P$ | which instrument, how many sets, how long an occupation |
 | Third (TOD) | part of $A,P$ | additions | what to add to an existing net |
 
-**Sources.** The scheme goes back to Grafarend (1974), a paper that was not found open; it is stated here from secondary mentions. Third order design (improving, extending or densifying an existing network by new points or observations): G. Schmitt, [chapter in *Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract read). A [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) was seen in search extract only; its server did not answer at the final check.
+**Sources.** The four orders as in the table: M. AbdAllah, Z. Wang, [article in Scientific Reports, 2021/2022](https://www.nature.com/articles/s41598-021-04566-0.pdf), introduction, which credits Grafarend 1974 (open access, CC BY 4.0, read 2026-12-24). Grafarend's paper itself was not found open. Third order design (improving, extending or densifying an existing network by new points or observations): G. Schmitt, [chapter in *Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract read). A [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) was seen in search extract only; its server did not answer at the final check.
 
 ## L.2 Simulation (pre-analysis)
 
@@ -2122,6 +2242,16 @@ A, E depend on the datum: compare plans only in the same datum, or use relative 
 
 **Target covariance (criterion matrix) $C$.** The plan is good enough when no function is worse than in $C$: the largest $\mu$ of $Q_xf=\mu\,Cf$ must be $\le1$. Compute as the largest eigenvalue of $L_C^{-1}Q_xL_C^{-T}$. Bring both to the same datum by C.4 first.
 A simple $C$ from tolerances: relative variances $\sigma_{ij}^2=c_0^2+c_1^2D_{ij}^2$ for the adjacent pairs, tested pair by pair. This is all that an ALTA requirement needs: $a_{ij}\le(0.020+50\times10^{-6}D_{ij})/2.4477$ for each pair.
+
+**Example of a target matrix (derived, plans of L.2).** Wanted: each new point with 4 mm in each axis, and P against Q with 3 mm in each axis. With $s=4$, $d=3$ mm the covariance between the points is $s^2-d^2/2=11.5$ mm²:
+
+$$C=\begin{bmatrix}16&0&11.5&0\\0&16&0&11.5\\11.5&0&16&0\\0&11.5&0&16\end{bmatrix}\text{mm}^2$$
+
+Largest $\mu$ of $Q_xf=\mu Cf$: plan 1 11.5615, plan 2 **1.4179**, plan 3 **0.8793**. For plan 2, with
+
+$$Q_x=\begin{bmatrix}5.531736&0.084393&0&0\\&2.995047&0&0\\&&7.137211&-0.628569\\&&&2.891343\end{bmatrix}\text{mm}^2$$
+
+each point is well inside its 4 mm, but the worst function, $f\approx(-0.323,\,0.024,\,0.340,\,-0.030)$, is the difference in $E$ between Q and P: 3.565 mm against 3. Plan 3, with the distance P-Q, has all $\mu\le1$ and meets the target. The trace alone would not have shown this.
 
 **Second order design by weights.** For uncorrelated observations $Q_x^{-1}=\sum_ip_i\,a_i^Ta_i$ is linear in $p$. For a target $C$ solve
 $\sum p_ia_i^Ta_i\approx C^{-1}$ by least squares with $p_i\ge0$, on the elements of the upper triangle. Then round to real instruments and set counts: $m_i=\lceil p_i\sigma_{1\,\text{set}}^2\rceil$, as far as the noise falls with $\sqrt m$ (centring does not). As a convex problem: minimise the cost $\sum c_ip_i$ subject to $FQ_x(p)F^T\preceq$ limits.
