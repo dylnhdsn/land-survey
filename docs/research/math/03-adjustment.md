@@ -275,7 +275,7 @@ $$\hat\sigma_0^2=\frac{v^TPv}{r},\qquad E\{\hat\sigma_0^2\}=\sigma_0^2,\qquad
 
 A priori covariance: $\Sigma_x=\sigma_0^2Q_x$. A posteriori: $\hat\Sigma_x=\hat\sigma_0^2Q_x$.
 
-**Which to report.** Use the a priori factor when the global test (F.1) accepts; the
+**Accuracy and limits: which to report.** Use the a priori factor when the global test (F.1) accepts; the
 instrument precisions are then supported by the data. Use the a posteriori factor only
 when the misfit has been judged to be a wrong general scale of the weights, not a blunder
 or a model error. State which was used. With small $r$ the a posteriori factor is itself
@@ -669,7 +669,7 @@ $\ell+v=(A+V_A)\hat x$.
 
 **Constants.** None.
 
-TLS is not a new principle. It is the Gauss-Helmert model of B.3 with the elements of $A$ among
+**Formulas.** TLS is not a new principle. It is the Gauss-Helmert model of B.3 with the elements of $A$ among
 the observations, and the correct loop of B.6 gives the weighted TLS solution with any
 covariance. Prefer that form: it gives cofactors and tests directly.
 
@@ -852,6 +852,7 @@ unchanged through the iterations (condition $G^T(X-X^{0,\text{first}})=0$), or t
 heights as given: $x=(-2.1962,\ 1.5155,\ 1.2716,\ -0.5909)$ mm, sum 0. Heights A 437.593804, B 448.106516,
 C 453.466272, D 444.941409. Standard deviations 2.1837, 1.9481, 2.3632, 1.7036 mm.
 $\mathrm{tr}Q_x=17.0507$ mm² against 36.1252 mm² with A held. The residuals are the same as in B.1.
+*Partial trace*, datum points A and D only, condition $x_A+x_D=0$: $x=(-0.8027,\,2.9091,\,2.6651,\,0.8027)$ mm, standard deviations 1.3519, 2.9873, 3.5359, 1.3519 mm, $\Omega=1.272123$. The same follows from the free solution by taking off the mean of its $x_A$ and $x_D$.
 
 **Published free nets to test against:** [KR] 2.4.3, 2.5.1, 2.6.2 (partial), 3.1.6.2, 3.2.2.3–3.2.2.4, 3.6.6.2.
 
@@ -1034,7 +1035,7 @@ $$\ell+v=\theta_{ij},\qquad l=\mathrm{wrap}(\ell-\theta_{ij}),\quad \mathrm{wrap
 |---|---|---|---|
 | $-a$ | $b$ | $a$ | $-b$ |
 
-Use `atan2(ΔE, ΔN)`, never $\arctan(\Delta E/\Delta N)$. Multiply the row by $\rho''$ if $l$ is in seconds; $P$ must then be in $1/{}''^2$.
+**Numerical care.** Use `atan2(ΔE, ΔN)`, never $\arctan(\Delta E/\Delta N)$. Multiply the row by $\rho''$ if $l$ is in seconds; $P$ must then be in $1/{}''^2$.
 
 **Accuracy and limits.** Undefined for $s=0$; poor when the coordinate errors are not small against $s$.
 
@@ -1410,7 +1411,7 @@ levelling). The standard way to scale GNSS covariances, which receivers and proc
 
 **Constants.** Stop at $\lvert\hat\vartheta_g-1\rvert<0.01$.
 
-**Model.** $\Sigma_\ell=\sum_{g=1}^{k}\sigma_g^2Q_g$, start $\sigma_g^2=1$. $W=P-PAN^{-1}A^TP$, where $P=(\sum\sigma_g^2Q_g)^{-1}$; $v=-Q_\ell Wl$.
+**Formulas.** Model: $\Sigma_\ell=\sum_{g=1}^{k}\sigma_g^2Q_g$, start $\sigma_g^2=1$. $W=P-PAN^{-1}A^TP$, where $P=(\sum\sigma_g^2Q_g)^{-1}$; $v=-Q_\ell Wl$.
 
 **Helmert's method (rigorous).** With $q_g=v^TPQ_g'Pv$, $h_{gh}=\mathrm{tr}(WQ_g'WQ_h')$ and $Q_g'=\sigma_g^2Q_g$ at the current values:
 
@@ -2050,7 +2051,7 @@ $$\mathrm{RPP}_{\max}=0.020\ \text{m}+50\times10^{-6}D\qquad(0.07\ \text{ft}+50\
 
 If site conditions make it larger, a note on the plat must say why (6.B.x).
 
-**Computation.**
+**Formulas and steps.**
 1. Correctly weighted adjustment, minimally constrained or with weighted control, that passes the global test.
 2. For each pair of adjacent corners: $\Sigma_\Delta$ (G.4), semi-major axis $a$ (G.1). Corners set by radial shots must be in the adjustment or be propagated (H.4), with target centring.
 3. $\mathrm{RPP}=2.4477\,a$, or $a\sqrt{2F_{0.95;2,r}}$ with the a posteriori factor.
@@ -2412,24 +2413,67 @@ Set-up error and base error stay common: $\sigma^2=\sigma_{\text{common}}^2+\sig
 
 ## I.1 Angular misclosure and its tolerance
 
+**Purpose.** Checks the angles of a traverse before coordinates are computed.
+
+**Inputs.** Angles $\beta_i$ (rad or degrees, clockwise from back to fore, 0 to 360°), $n$ their number, start and end azimuths; $\sigma_\beta$. **Outputs.** $f_\beta$ (observed minus required), the limit, corrected angles.
+
+**Symbols.** $\mathrm{wrap}$ as in D.2; $K$ rule constant in seconds.
+
+**Constants.** $k=1.96$ (95 %) or 2.58 (99 %).
+
+**Formulas.**
+
 Interior angles, closed polygon of $n$ points: $f_\beta=\sum\beta-(n-2)180°$. Exterior angles: $(n+2)180°$. Between two known azimuths, angles clockwise from back to fore:
 $f_\beta=\mathrm{wrap}\big(\theta_{\text{start}}+\sum\beta-n\,180°-\theta_{\text{end}}\big)$.
 
 Tolerance: $|f_\beta|\le k\,\sigma_\beta\sqrt n$, with $k=1.96$ or 2.58, or a rule $K''\sqrt n$ (G.9). Correction by equal parts $-f_\beta/n$ is the least squares result only for equal weights and ignores the position misclosure.
+
+**Accuracy and limits.** $\sqrt n$ holds for independent angles of equal precision. An acceptable $f_\beta$ does not exclude two blunders that cancel.
+
+**Numerical care.** Sum in seconds or radians, not in degrees with minutes; wrap the misclosure.
+
 **Example (derived).** 5 interior angles sum to 540°00′18″, $\sigma_\beta=5''$: limit at 95 % $1.96\times5\sqrt5=21.9''$: accepted, $-3.6''$ to each.
 
+**Sources.** Derived from A.4 and B.2 with one condition; state rules for $K$: G.9.
+
 ## I.2 Latitudes, departures, linear misclosure
+
+**Purpose.** Turns balanced azimuths and distances into coordinate differences and shows how well a traverse closes.
+
+**Inputs.** $s_i>0$ (m, on one surface), $\theta_i$ (rad, clockwise from north, balanced); start and end points (m). **Outputs.** $L_i,D_i$ (m, north and east positive), $f_L,f_D,f$ (m), the ratio.
+
+**Symbols.** $L$ latitude (north part), $D$ departure (east part); $f$ linear misclosure.
+
+**Constants.** None.
+
+**Formulas.**
 
 $L_i=s_i\cos\theta_i$, $D_i=s_i\sin\theta_i$. $f_L=\sum L_i-(N_{\text{end}}-N_{\text{start}})$, $f_D=\sum D_i-(E_{\text{end}}-E_{\text{start}})$.
 $f=\sqrt{f_L^2+f_D^2}$, relative precision $1:(\sum s/f)$.
 
 Relative precision is a closure, not an accuracy: a scale error in all distances of a loop does not show in it.
 
-**Shared example (derived).** Azimuths balanced: 45°00′00″, 130°00′00″, 220°00′00″, 305°07′30″. Lengths 200.02, 150.05, 185.03, 168.05 m.
+**Example (derived), shared with I.3.** Azimuths balanced: 45°00′00″, 130°00′00″, 220°00′00″, 305°07′30″. Lengths 200.02, 150.05, 185.03, 168.05 m.
 $L=(141.435498,\,-96.450281,\,-141.741203,\,96.689615)$, $D=(141.435498,\,114.944969,\,-118.934991,\,-137.447884)$;
 $f_L=-0.066371$, $f_D=-0.002409$, $f=0.066415$ m, $1:10\,587$.
 
+**Accuracy and limits.** Relative precision has no fixed link to a point accuracy: compute that by A.4 or B.1.
+
+**Numerical care.** Take $f$ from unrounded values. Report $1:\infty$ as "no misclosure", not as a division by zero.
+
+**Sources.** [DEA] 6.4 and 6.5 (components and misclosures, with numbers: I.3).
+
 ## I.3 The adjustment rules
+
+**Purpose.** Distributes the misclosure of a traverse. The simple rules are for checks and for following old surveys; least squares is for new ones.
+
+**Inputs.** $L_i,D_i,s_i$, $f_L,f_D$ (m) from I.2; for least squares $\sigma_s$ (m), $\sigma_\theta$ (rad). **Outputs.** Corrections $\delta L_i,\delta D_i$ (m), adjusted parts that close.
+
+**Symbols.** $\kappa_i$ relative length correction (Crandall); $k_1,k_2$ multipliers; $B,w,M$ as in B.2.
+
+**Constants.** None.
+
+**Formulas.**
 
 With $\sum s$ the total length; corrections are added:
 
@@ -2461,6 +2505,10 @@ With angles as observations instead of independent azimuths, use the angles in a
 
 Crandall: $\sum L^2/s=326.218654$, $\sum LD/s=38.151973$, $\sum D^2/s=376.931346$; $\delta s=(26.98,\,-21.44,\,-27.37,\,21.81)$ mm.
 Least squares: $v_s=(7.09,\,-4.23,\,-7.49,\,3.58)$ mm, $v_\theta=(-18.9,\,-21.8,\,15.2,\,25.5)''$.
+
+**Accuracy and limits.** The compass rule turns every line a little, Crandall none. Crandall fails when all lines are nearly parallel (the $2\times2$ matrix is singular) and can give large length corrections when the misclosure is really angular.
+
+**Numerical care.** Sum the adjusted parts: they must close to rounding. Take the final azimuth and distance by inverse from them.
 
 **Why only least squares is rigorous.** It uses the real precision of each observation, takes any mix and any redundancy (ties, several loops), gives a covariance, and lets blunders be tested. The compass rule is
 least squares only under its assumption, for one traverse without angular redundancy. It cannot tell where a blunder is.
@@ -2494,13 +2542,38 @@ $\sum L^2/s=242.664876$, $\sum LD/s=-68.688048$, $\sum D^2/s=461.625124$; $k_1=-
 
 ## I.4 Level loop
 
+**Purpose.** Closes one levelled loop or line.
+
+**Inputs.** $\Delta H_i$ (m, up positive), $L_i$ (km) or set-ups; end heights (m); $\sigma_{km}$. **Outputs.** $f_H$, $\delta_i$ (m), $\sigma_H$ (m).
+
+**Symbols.** $c$ tolerance for 1 km; $x$ distance along the line (km).
+
+**Constants.** None; for $c$ see the order or class wanted.
+
+**Formulas.**
+
 One loop: $f_H=\sum\Delta H-(H_{\text{end}}-H_{\text{start}})$, $\delta_i=-f_HL_i/\sum L$ (or by number of set-ups). This is exact least squares for one loop with $\sigma^2\propto L$ (B.2 with one condition).
 Point at distance $x$ from the start: $\sigma_H=\sigma_{km}\sqrt{x(L-x)/L}$, largest in the middle. Tolerance $c\sqrt{L_{km}}$. Several loops: B.1; correcting loops one after the other is not rigorous.
+
+**Accuracy and limits.** A loop does not show errors that depend on the height difference (rod scale) or cancel round the loop.
+
+**Numerical care.** Round the corrections so that their sum is still $-f_H$.
+
 **Example (derived).** Lengths 1.2, 0.8, 2.0 km, $f_H=+8$ mm: corrections −2.4, −1.6, −4.0 mm. With $\sigma_{km}=2$ mm, after 2 km: $2\sqrt{2\cdot2/4}=2.0$ mm.
+
+**Sources.** Derived from B.2 with one condition. [KR] section 2 holds level nets with answers.
 
 ## I.5 Resection from three directions: Tienstra, Cassini, Collins
 
-**Input.** Known $A,B,C$ (clockwise or not) and at $P$ the clockwise directions. **Output.** $P$.
+**Purpose.** A position from three known points and a theodolite only. Gives start values for I.6.
+
+**Inputs.** Known $A,B,C$ (m; in any order) and at $P$ the directions to them (rad, clockwise). **Outputs.** $P$ (m).
+
+**Symbols.** $\alpha,\beta,\gamma$ angles at $P$; $\alpha',\beta'$ the two measured angles; $\hat A,\hat B,\hat C$ angles of the triangle; $K$ barycentric weights; $H_1,H_2,Q$ auxiliary points.
+
+**Constants.** None.
+
+**Formulas.**
 
 **Tienstra (barycentric).** All angles clockwise, mod $2\pi$: at $P$: $\alpha=\angle(B\to C)$, $\beta=\angle(C\to A)$, $\gamma=\angle(A\to B)$, sum $360°$.
 In the triangle: $\hat A=\theta_{AC}-\theta_{AB}$, $\hat B=\theta_{BA}-\theta_{BC}$, $\hat C=\theta_{CB}-\theta_{CA}$, each mod $2\pi$.
@@ -2523,7 +2596,8 @@ $$Q=\text{I.7}\big(A,\ \theta_{AC}-\beta';\ C,\ \theta_{CA}+\alpha'\big),\qquad 
 
 These azimuths hold modulo 180°, so $t<0$ in I.7 is no error here. It fails when $Q=B$, which is again the danger circle. It gives nothing new for a program; use Tienstra or Cassini.
 
-**Limits.** No solution when $P$ is on the circle through $A,B,C$ (danger circle): $K_A+K_B+K_C\to0$, or $H_1=H_2$. Tienstra also fails when $A,B,C$ are on one line; Cassini does not. Cotangents fail at 0° and 180°: write
+**Accuracy and limits.** $r=0$: no check; observe a fourth point. For the precision use the rows of D.3 with $N^{-1}$. No solution when $P$ is on the circle through $A,B,C$ (danger circle): $K_A+K_B+K_C\to0$, or $H_1=H_2$. Tienstra also fails when $A,B,C$ are on one line; Cassini does not. 
+**Numerical care.** Reduce the coordinates to one of the points. Cotangents fail at 0° and 180°: write
 $\cot x=\cos x/\sin x$ and treat $\alpha'=0$ apart.
 
 **Example (derived).** $A(1000,1000)$, $B(1500,2000)$, $C(2200,1200)$; angles at $P$: $\alpha=107.5924246°$, $\beta=143.9726266°$, $\gamma=108.4349488°$.
@@ -2545,10 +2619,24 @@ The paper rounds each azimuth to 0.0001 gon, which is worth up to 5 mm at 3 km: 
 
 ## I.6 Resection by least squares, free station
 
+**Purpose.** Sets up a total station at any place from known points. The everyday method in the field.
+
+**Inputs.** Known points (m) with or without $\Sigma$; directions (rad), horizontal distances (m), $\sigma$ of each. **Outputs.** $E,N$ (m), $o$ (rad), $k$; $Q_x$, $v,w,r_i,\nabla_{0,i}$.
+
+**Symbols.** $o$ orientation unknown; $x,y$ local coordinates of the targets as seen from the station.
+
+**Constants.** None.
+
+**Formulas.**
+
 Unknowns $E,N,o$, and optionally scale $k$. Rows D.3 and D.1 with the known points held or weighted. Start values from Tienstra, or from a Helmert transformation (I.8) of local coordinates $x=s\sin\ell$, $y=s\cos\ell$ (the direct solution when distances are measured).
 
 **Quality figures to show:** $r$; $v$ and $w$ for each target; $\hat\sigma_0$ or the global test; error ellipse of the station; $\sigma_o$; scale in ppm; $\nabla_0$ for each target; the angle spanned by the targets.
 Minimum: 2 points with distance and direction give $r=1$. Use 3 or more, spread around the station. With an unknown scale and 2 points, $r=0$: a wrong point identity can hide in the scale.
+
+**Accuracy and limits.** Angles only: weak near the danger circle (I.5). The result is relative to the control used; other points of the control may not fit.
+
+**Numerical care.** Show the scale but do not apply it unless its cause is known.
 
 **Example (derived).** Known A (1000, 1000), B (1500, 2000), C (2200, 1200), free of error; $\sigma_{dir}=5''$, $\sigma_s=3$ mm. Start (1599.9, 1300.1), $o^0$ from the direction to A.
 
@@ -2561,15 +2649,46 @@ Minimum: 2 points with distance and direction give $r=1$. Use 3 or more, spread 
 First design rows: direction to A $(6.66978\times10^{-4},\,-1.333289\times10^{-3},\,-1)$; distance to A $(0.894338,\,0.447392,\,0)$.
 After 3 steps: $E=1599.998002$, $N=1300.004126$ m, $o=36.49974652°$. $\Omega=1.886676$, $r=3$: accepted ($0.216$ to $9.348$).
 $\sigma_E=2.222$, $\sigma_N=2.662$ mm, $\sigma_{EN}=-0.3696$ mm², $\sigma_o=2.888''$. $\nabla_0$: directions 25.9, 25.6, 25.9″; distances 18.8, 27.3, 18.9 mm.
+
 **Published examples:** [KR] 3.2.1 and 3.4 (direction and distance-direction nets).
+
+**Sources.** Derived from D.1, D.3 and B.1. Published nets of the same type: as named above.
 
 ## I.7 Intersection by two azimuths
 
+**Purpose.** A point from two azimuths: start values, bearing-bearing intersections in deeds.
+
+**Inputs.** Stations $E_k,N_k$ (m), $\theta_k$ (rad, clockwise from north). **Outputs.** $E,N$ (m).
+
+**Symbols.** $t$ distance from station 1 along its ray (m, negative when behind).
+
+**Constants.** None.
+
+**Formulas.**
+
 $$t=\frac{(E_2-E_1)\cos\theta_2-(N_2-N_1)\sin\theta_2}{\sin(\theta_1-\theta_2)},\qquad E=E_1+t\sin\theta_1,\ N=N_1+t\cos\theta_1$$
 
-$t<0$ means the point is behind station 1. Fails for parallel rays. Example: H.5. More than two rays: B.1.
+$t<0$ means the point is behind station 1. More than two rays: B.1.
+
+**Accuracy and limits.** Fails for parallel rays; weak below 30° (precision in H.5). No check.
+
+**Numerical care.** Test $\lvert\sin(\theta_1-\theta_2)\rvert>10^{-6}$. Compute from station 2 as well and compare.
+
+**Example (derived).** The data of H.5: $t=158.6135$ m, $E=90.976974$, $N=129.928583$ m.
+
+**Sources.** Derived: two lines in parametric form.
 
 ## I.8 Two-dimensional Helmert (conformal) transformation
+
+**Purpose.** Fits one plane system to another without changing shapes: site calibration, old plans to the grid.
+
+**Inputs.** $m_p\ge2$ common points: $x,y$ and $E',N'$ (m). **Outputs.** $t_E,t_N$ (m), $a,b$ (no unit), $m$, $\varepsilon$ (rad), $v$ (m), $Q_p$.
+
+**Symbols.** $\bar x$ and so on: coordinates from the centroid, index $c$; $p$ parameters.
+
+**Constants.** None.
+
+**Formulas.**
 
 $$E'=t_E+ax-by,\qquad N'=t_N+bx+ay,\qquad m=\sqrt{a^2+b^2},\quad \varepsilon=\mathrm{atan2}(b,a)\ (\text{anticlockwise turn of the points})$$
 
@@ -2580,6 +2699,10 @@ $$a=\frac{\sum(\bar x\bar E'+\bar y\bar N')}{\sum(\bar x^2+\bar y^2)},\quad b=\f
 $r=2m_p-4$ for $m_p$ points. Scale held at 1 (rigid): divide $a,b$ by $m$, $r=2m_p-3$. Inverse: $x=[a(E'-t_E)+b(N'-t_N)]/m^2$, $y=[-b(E'-t_E)+a(N'-t_N)]/m^2$.
 Errors in both systems: B.3 with $B=\big[-I\ \ mR\big]$. For equal isotropic errors in both systems the estimate is the same and only $\sigma$ changes: $\sigma^2=\sigma'^2+m^2\sigma_{xy}^2$.
 
+**Accuracy and limits.** Two points fit exactly and prove nothing. A wrong point spreads its error over all residuals: use F.3. Outside the points see H.6.
+
+**Numerical care.** Always by centroids: with state plane values $t$ and $a,b$ are otherwise almost inseparable.
+
 **Example (derived).** Source (0,0), (1000,0), (1000,1000), (0,1000); target (5000.012, 7000.004), (5999.905, 7010.021), (5989.893, 8009.904), (4990.001, 7999.917).
 $t=(5000.0085,\,7000.0105)$, $a=0.99989525$, $b=0.0100075$; $m=0.9999453215$ (−54.68 ppm), $\varepsilon=2064.1877''$.
 Residuals $(v_E,v_N)$ mm: (−3.50, 6.50), (−1.25, −3.75), (4.00, 8.50), (0.75, −11.25). $\hat\sigma_0=8.448$ mm, $r=4$.
@@ -2587,6 +2710,16 @@ Residuals $(v_E,v_N)$ mm: (−3.50, 6.50), (−1.25, −3.75), (4.00, 8.50), (0.
 **Sources.** [STU] 5.3.3; [OSU] 8.6.3.
 
 ## I.9 Affine and projective transformations
+
+**Purpose.** Transformations that change shape: digitised plans, photos.
+
+**Inputs.** Common points, at least 3 (affine) or 4 (projective), $x,y$ and $E',N'$ (m). **Outputs.** The parameters, $v$ (m), $\Omega$, $r$.
+
+**Symbols.** $a_i,b_i,c_i$ parameters ($c$ in 1/m); $W$ denominator; $\Omega_H,\Omega_A$ of Helmert and affine.
+
+**Constants.** None.
+
+**Formulas.**
 
 **Affine (6 parameters):** $E'=a_0+a_1x+a_2y$, $N'=b_0+b_1x+b_2y$. Rows $[1\ x\ y]$ for each axis, two separate systems with equal weights. $r=2m_p-6$. Test against Helmert: $T=\dfrac{(\Omega_H-\Omega_A)/2}{\Omega_A/(2m_p-6)}$ against $F_{0.95;2,2m_p-6}$.
 
@@ -2596,6 +2729,10 @@ $$E'=\frac{a_0+a_1x+a_2y}{1+c_1x+c_2y},\qquad N'=\frac{b_0+b_1x+b_2y}{1+c_1x+c_2
 
 With $W=1+c_1x+c_2y$ the rows are, for $E'$: $\partial/\partial(a_0,a_1,a_2)=(1,x,y)/W$, $\partial/\partial(c_1,c_2)=-(x,y)E'/W$; for $N'$ the same with $b$. Start values from the linear form $a_0+a_1x+a_2y-c_1xE'-c_2yE'=E'$. Four points fix it; no three on a line.
 For scans and photos of plans, not for control.
+
+**Accuracy and limits.** More parameters always give smaller residuals: test them ($T$). Do not use beyond the hull of the points.
+
+**Numerical care.** Reduce and scale $x,y$ to about ±1 before the projective solution; $W$ must not change its sign over the area.
 
 **Example (derived).** I.8 data by affine: $a=(5000.01225,\,0.999892,\,-0.010011)$, $b=(7000.0115,\,0.010002,\,0.999898)$. Residuals ±0.25 mm in $E'$, ±7.5 mm in $N'$. $\Omega_A=225.25$, $\Omega_H=285.50$ mm²; $T=(60.25/2)/(225.25/2)=0.267$: the two extra parameters are not justified.
 
@@ -2608,12 +2745,26 @@ $v$ (mm): (1.129, −1.395), (0.571, 0.597), (1.122, −1.387), (0.556, 0.582), 
 
 ## I.10 Three-dimensional Helmert transformation (7 parameters)
 
+**Purpose.** Links two spatial frames, for example a scanner cloud or a local 3D net to a geocentric one.
+
+**Inputs.** $m_p\ge3$ common points not on one line, $X$ and $X'$ (m, Cartesian). **Outputs.** $t$ (m), $R$ or $\omega$ (rad), $k$ (no unit), $v$ (m).
+
+**Symbols.** $\bar X$ from the centroid; $H$ $(3\times3)$ sum of products; $U,S,V$ its singular value decomposition; $p$ point weight.
+
+**Constants.** None.
+
+**Formulas.**
+
 $X'=t+(1+k)R(\omega)X$. For small angles, position vector form ($R$ turns the point), with $X$ reduced to the centroid:
 
 $$\text{rows for one point: }\begin{bmatrix}I_3&\begin{matrix}0&Z&-Y\\-Z&0&X\\Y&-X&0\end{matrix}&\begin{matrix}X\\Y\\Z\end{matrix}\end{bmatrix}\ \text{for }(t,\ \omega_X,\omega_Y,\omega_Z,\ k),\qquad l=X'-X$$
 
 The coordinate frame form has the opposite sign of $\omega$. **Large angles, closed form:** centred $\bar X,\bar X'$; $H=\sum p\,\bar X\bar X'^T=USV^T$; $R=V\mathrm{diag}(1,1,\det(VU^T))U^T$;
 $1+k=\mathrm{tr}(S\,\mathrm{diag}(1,1,\det(VU^T)))/\sum p|\bar X|^2$; $t=X'_c-(1+k)RX_c$. $r=3m_p-7$. In a small area shifts and rotations are almost inseparable unless reduced to the centroid.
+
+**Accuracy and limits.** The closed form is least squares for equal weights in all axes of a point. For full covariances iterate with the rows above or B.3. Geodetic points close together carry little information on rotation about horizontal axes.
+
+**Numerical care.** The determinant factor stops a mirror image; test $\det R=+1$. $R$ from small angles is not orthogonal beyond $10^{-5}$ rad: use the closed form.
 
 **Check (derived).** $\omega_Z=10^{-6}$, $X=(1000,0,0)$: $dX'=(0,\ 0.001,\ 0)$ m: the point turns from $X$ towards $Y$.
 
@@ -2669,6 +2820,8 @@ Leave-one-out residual of a coordinate: $v_i/r_i$, with $r_i$ its redundancy num
 
 **Numerical care.** Reduce to the centroid. Do not mix the two feet. Give the scale in ppm and the tilts in mm per km.
 
+**Constants.** At least 4 points horizontally and 4 vertically (makers' advice).
+
 **Example (derived).** Five points, $(x,y)$ relative to a local origin; local coordinates; $\Delta$:
 
 | Point | $x$ | $y$ | $E$ | $N$ | $\Delta$ (mm) |
@@ -2707,6 +2860,14 @@ A weighted network adjustment on a published projection with a geoid model (B.5,
 
 ## J.1 Forming and solving the normal equations (Cholesky)
 
+**Purpose.** The standard way to build and solve $Nx=t$.
+
+**Inputs.** Rows $\bar a,\bar l$ (whitened, no unit). **Outputs.** $x$ (units of the unknowns), $L$ for J.4 and J.6.
+
+**Symbols.** $L$ lower Cholesky factor of $N$; $y$ intermediate vector.
+
+**Constants.** Rounding unit $1.1\times10^{-16}$ (double precision).
+
 **Forming.** Add each observation (or whitened block row $\bar a$ with $\bar l$) on its own: $N\mathrel{+}=\bar a^T\bar a$, $t\mathrel{+}=\bar a^T\bar l$. An observation touches only its own points, so $N$ is sparse: block $(i,j)$ is filled only if $i$ and $j$ are joined.
 
 **Factor** $N=LL^T$, $L$ lower triangular, for $j=1..u$:
@@ -2718,6 +2879,10 @@ $$L_{jj}=\sqrt{N_{jj}-\sum_{k<j}L_{jk}^2},\qquad L_{ij}=\frac{1}{L_{jj}}\Big(N_{
 **Sparse forms.** *Profile (skyline)*: keep each row from its first non-zero; the factor fills only inside the profile. Order the points by reverse Cuthill-McKee: breadth-first from a point at the edge
 of the net, neighbours by rising degree, order reversed. *General sparse*: minimum degree or nested dissection order gives less fill in large nets. Treat the 2 or 3 coordinates of a point as one block. The order changes only speed and memory, not the result.
 
+**Accuracy and limits.** Relative error of $x$ about $\mathrm{cond}(N)\times10^{-16}$ (J.2). Only for a positive definite $N$: with a datum defect a pivot goes to zero (J.6).
+
+**Numerical care.** Scale first (J.3). Test each pivot before the square root.
+
 **Example (derived from the published $N$ of B.1).**
 
 $$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.398532&369.846771\end{bmatrix}$$
@@ -2725,6 +2890,16 @@ $$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.39853
 **Sources.** [OSU] 1.3 (factorisation of a positive definite matrix) and chapter 3; J.A. Snay's profile ordering (Banker's algorithm, 1979) is named in [OSU]. The formulas are standard linear algebra.
 
 ## J.2 QR and SVD for ill-conditioned cases
+
+**Purpose.** Solves without forming $N$, when digits are short, and as a check of J.1.
+
+**Inputs.** $\bar A$ $(n\times u)$, $\bar l$ ($n$). **Outputs.** $x$, $Q_x$, $r_i$, rank.
+
+**Symbols.** $L_\ell$ Cholesky factor of $\Sigma_\ell$; $Q_1$ orthonormal columns; $R$ upper triangular; $u_k,\sigma_k,v_k$ singular triplets (σ here a singular value).
+
+**Constants.** $2.2\times10^{-16}$.
+
+**Formulas.**
 
 With the whitened $\bar A=L_\ell^{-1}A$, $\bar l=L_\ell^{-1}l$ ($\Sigma_\ell=L_\ell L_\ell^T$):
 
@@ -2735,6 +2910,10 @@ Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD giv
 
 **Why.** The normal equations square the condition number: $\mathrm{cond}(N)=\mathrm{cond}(\bar A)^2$. The error in $x$ is about $\mathrm{cond}\times10^{-16}$. Use Cholesky while $\mathrm{cond}(N)$ after scaling is below $10^{10}$, QR to $10^{14}$, and above that question the network.
 
+**Accuracy and limits.** QR costs about twice as much as Cholesky and fills more in sparse nets. SVD is for small nets and diagnosis.
+
+**Numerical care.** Use Householder reflections or modified Gram-Schmidt, not the classical form. The signs of the rows of $R$ are free: compare $\lvert R\rvert$ with $\lvert L^T\rvert$.
+
 **Example (derived).** B.1 whitened with $\sigma$ in mm:
 $R=\begin{bmatrix}0.390868&-0.159901&-0.159901\\&0.289614&-0.226399\\&&0.369847\end{bmatrix}$ mm$^{-1}$ (equal to $L^T$ of J.1), $Q_1^T\bar l=(0.639602,\,0.640874,\,0.593727)$, $x=(3.7117,\,3.4678,\,1.6053)$ mm.
 $1-\|(Q_1)_{i\cdot}\|^2$ gives the $r_i$ of F.2. Singular values 0.502701, 0.431035, 0.193219: $\mathrm{cond}=2.6017$, squared 6.769 (J.3).
@@ -2743,10 +2922,38 @@ $1-\|(Q_1)_{i\cdot}\|^2$ gives the $r_i$ of F.2. Singular values 0.502701, 0.431
 
 ## J.3 Scaling and conditioning
 
+**Purpose.** Removes bad conditioning that comes only from units.
+
+**Inputs.** $N,t$. **Outputs.** $x,Q_x$ in the first units; the condition number.
+
+**Symbols.** $D$ diagonal scaling matrix; dashes mark scaled values.
+
+**Constants.** None.
+
+**Formulas.**
+
 $D=\mathrm{diag}(1/\sqrt{N_{ii}})$, $N'=DND$, solve $N'x'=Dt$, $x=Dx'$, $Q_x=DN'^{-1}D$. This is near the best diagonal scaling. It removes false ill-conditioning from mixed units (radians, metres, ppm).
-Reduce coordinates to the centroid. Solve for corrections, never for full coordinates. **Example (derived).** $N$ of B.1: condition 6.769, after scaling 5.649.
+Reduce coordinates to the centroid. Solve for corrections, never for full coordinates.
+
+**Accuracy and limits.** Scaling does not cure a weak geometry: what is left after it is real.
+
+**Numerical care.** Powers of 2 near $1/\sqrt{N_{ii}}$ scale without any rounding.
+
+**Example (derived).** $N$ of B.1: condition 6.769, after scaling 5.649.
+
+**Sources.** Standard linear algebra; no open geodetic text was read for it. Checked by the example.
 
 ## J.4 Only the covariances that are needed: the sparse inverse
+
+**Purpose.** Gives the variances needed for ellipses and tests without the full inverse.
+
+**Inputs.** $L$ of J.1 with its pattern. **Outputs.** $Q_{ij}$ inside the pattern (products of units).
+
+**Symbols.** $\tilde L$ unit lower triangular factor; $D$ diagonal; $\delta_{ij}$ 1 for $i=j$, else 0.
+
+**Constants.** None.
+
+**Formulas.**
 
 With $N=\tilde LD\tilde L^T$ ($\tilde L$ unit lower triangular, $\tilde L_{ij}=L_{ij}/L_{jj}$, $D_{jj}=L_{jj}^2$), for $i=u,\dots,1$ and $j\ge i$:
 
@@ -2754,6 +2961,10 @@ $$Q_{ij}=\frac{\delta_{ij}}{D_{ii}}-\sum_{k>i,\ \tilde L_{ki}\ne0}\tilde L_{ki}\
 
 Only elements inside the pattern of $L$ are needed for the elements inside the pattern of $L$ (Takahashi's method). These are all point covariances and those between joined points, enough for G.1, $r_i$, $w_i$ and relative
 ellipses along observed lines. For another pair solve $Nq=e_k$ for the needed columns.
+
+**Accuracy and limits.** Cost is like that of the factorisation. Pairs outside the pattern need extra solutions.
+
+**Numerical care.** Keep the pattern of $L$ closed: also elements that happen to be zero in number but not in pattern. Work in blocks by point.
 
 **Example (derived from J.1).** $D=(152777.778,\,83876.263,\,136786.634)$. $Q_{33}=1/136786.634=7.310656\times10^{-6}$, $Q_{23}=0.781726\times7.310656=5.714923\times10^{-6}$: the values of B.1.
 
@@ -2767,6 +2978,16 @@ With $\tilde L_{ki}=L_{ki}/L_{ii}$ and $D_{ii}=L_{ii}^2$ the two forms are ident
 
 ## J.5 Sequential updating and removal
 
+**Purpose.** Adds or takes away observations without a new adjustment.
+
+**Inputs.** $x,Q_x,\Omega$ of the present solution; $A_2,l_2,Q_2$ of the set. **Outputs.** $x',Q'_x,\Omega'$.
+
+**Symbols.** $K$ gain; $v_2=A_2x-l_2$; $\Phi$ transition matrix; $Q_w$ system noise.
+
+**Constants.** None.
+
+**Formulas.**
+
 **Add** a set $(A_2,l_2,Q_2)$: B.5, update form, with $C=A_2$. **Remove** the same set:
 
 $$K=Q_xA_2^T(Q_2-A_2Q_xA_2^T)^{-1},\quad x'=x+K(A_2x-l_2),\quad Q'_x=(I+KA_2)Q_x,\quad \Omega'=\Omega-v_2^T(Q_2-A_2Q_xA_2^T)^{-1}v_2$$
@@ -2777,17 +2998,33 @@ $Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For 
 
 **Numerical care.** Use $Q_x=(I-KC)Q(I-KC)^T+KQ_zK^T$ (Joseph form) to stay symmetric and positive. After many updates, or if $x$ has moved, solve again from the start.
 
+**Accuracy and limits.** Linear: $l_2$ and $x$ refer to the same $x^0$. Exact for sets that are not correlated with the rest.
+
 **Example (derived).** Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
 
 **Sources.** [OSU] chapter 7; [TN] 2.6.1; [LN42] chapters 3 and 4 (Kalman form). Removal is the same formula with a negative weight, derived here.
 
 ## J.6 Helmert blocking, and finding a defect
 
+**Purpose.** Solves large nets in parts, and tells the user which points are not determined.
+
+**Inputs.** $N,t$ in blocks; for the defect: scaled $N'$, $A$, the expected $G$. **Outputs.** The same solution as in one piece; $d$, the list of weak points.
+
+**Symbols.** Index 1 inner, 2 junction; bars mark reduced systems; $g_j$ pivot (0 to 1); $R_j^2$ multiple correlation; $n$ null vector.
+
+**Constants.** Pivot limit $10^{-8}$ to $10^{-10}$.
+
+**Formulas.**
+
 **Blocking.** Split the unknowns into inner ones $x_1$ of a block and junction ones $x_2$:
 
 $$\bar N_{22}=N_{22}-N_{21}N_{11}^{-1}N_{12},\quad \bar t_2=t_2-N_{21}N_{11}^{-1}t_1,\quad \bar\Omega=l^TPl-t_1^TN_{11}^{-1}t_1$$
 
 Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-1}(t_1-N_{12}x_2)$, $Q_{11}=N_{11}^{-1}+N_{11}^{-1}N_{12}Q_{22}N_{21}N_{11}^{-1}$. Equal to one large adjustment. DynAdjust's phased adjustment has the same aim.
+
+**Accuracy and limits.** Blocks must share no observation correlation. With an unlucky order a weak place shows at a later pivot than the point that causes it: use the null vector, not the pivot number.
+
+**Numerical care.** Factor $N_{11}$, do not invert it.
 
 **Example (derived).** Net B.1 (mm), inner point B, junction points C and D. Block 1, observations 1, 3, 4, with B eliminated:
 $\bar N=\begin{bmatrix}0.036932&-0.025568\\-0.025568&0.036932\end{bmatrix}$, $\bar t=(0.102273,\,-0.147727)$. Block 2, observations 2, 5, 6:
@@ -2810,6 +3047,10 @@ $N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0
 
 ## K.1 Public networks and problems
 
+**Purpose.** Lists open test data with answers, for the test suite of the library.
+
+**Inputs and outputs.** As in each source; units differ (gon, degrees, feet): read the header. **Symbols, formulas, constants:** those of the source; the table says what is given.
+
 | Source | Files or sections | Content | Terms |
 |---|---|---|---|
 | [KR] Krumm | sections 2.1–2.7 (1D), 3.1–3.7 (2D), 4.1–4.7 (3D), about 40 nets | Full input, design matrices, adjusted values, standard deviations, ellipses, $r_i$, $w$, $\tau$, MDB, external reliability. Free, partial, constrained and weighted datum versions of the same net. **The best single source** | open to read, no licence stated; data are from cited textbooks |
@@ -2824,7 +3065,21 @@ $N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0
 
 The Gama and DynAdjust names were checked against the live listings on 2026-12-24. The SourceForge page of JAG3D refuses automated reads, so its folder names are not re-checked. The files themselves were not downloaded, except the first part of `gnss-network.stn` and `.msr`.
 
+**Accuracy and limits.** A result agrees when it differs by less than half a unit of the last printed digit. Check first which variance factor, which confidence level and which angle unit a source prints.
+
+**Numerical care.** Printed coordinates of held points can be too short for the printed results: K.4 shows a case.
+
+**Example.** K.2 to K.4 are worked in full. **Sources.** The table.
+
 ## K.2 Published example 1: level net
+
+**Purpose.** The first test of an engine: linear, four points.
+
+**Inputs.** Height differences (m), $\sigma$ (mm); A held. **Outputs.** Heights (m), $v$, $r_i$, $w$, $\nabla_0$, $\tau$.
+
+**Symbols and formulas.** B.1, F.2 to F.4, F.7.
+
+**Constants.** $\delta_0=4.1321$.
 
 Data in B (shared example), source [KR] 2.1 after Ghilani (2010) Ex. 12.6. **Published answers:**
 
@@ -2846,7 +3101,21 @@ Data in B (shared example), source [KR] 2.1 after Ghilani (2010) Ex. 12.6. **Pub
 
 $\Omega=1.27212$, $\hat\sigma_0=0.6512$, $r=3$. All reproduced. (The text layer of the PDF mixes some rows of this table; the assignment to lines was settled by the recomputation.)
 
+**Accuracy and limits.** All printed digits must come back; $\hat e=-v$ in the source.
+
+**Numerical care.** None: one step.
+
+**Sources.** [KR] section 2.1.
+
 ## K.3 Published example 2: 2D net with distances, angles and an azimuth
+
+**Purpose.** A test with distances, angles and an azimuth, and with a point that is held in one direction.
+
+**Inputs.** As in the table; Q held. **Outputs.** Coordinates (m), ellipses (cm), $\Omega$.
+
+**Symbols and formulas.** D.1, D.2, D.4, B.6, G.1.
+
+**Constants.** 1 gon $=0.9°$; 1 mgon $=3.24''$.
 
 Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2. Q (1000.0000, 1000.0000) held. Approximate $E,N$: R (1003.0600, 2640.0100), S (2323.0700, 2638.4700), T (2661.7500, 1096.0700).
 
@@ -2876,7 +3145,21 @@ $n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distan
 **Reproduced:** R (1003.057150, 2640.005076), S (2323.062648, 2638.474204), T (2661.738609, 1096.086709), $\Omega=1.492044$, $\hat\sigma_0=0.352615$, all six standard deviations.
 (At Q, R and S three angles close the horizon. They are separate observations, and the source treats them as independent.)
 
+**Accuracy and limits.** The azimuth has $r=0$: it is the datum of rotation, with a very small $\sigma$.
+
+**Numerical care.** That $\sigma$ makes $N$ badly scaled: apply J.3. Use $\mathrm{wrap}$ for the angle of 303.8 gon.
+
+**Sources.** [KR] section 3.6.2.
+
 ## K.4 Published example 3: net with GNSS vectors
+
+**Purpose.** The test for GNSS vectors with full covariance blocks.
+
+**Inputs.** The table: vectors (m), covariances (cm²), A and B held. **Outputs.** $X,Y,Z$ of C to F (m), $\Omega$, $v$, $w$.
+
+**Symbols and formulas.** D.7 without scale and rotation, E.2, B.1, F.3 in the general form.
+
+**Constants.** 1 cm² $=10^{-4}$ m².
 
 Source [KR] 4.6 after Ghilani (2010) ch. 17.6. A and B held (m): A (402.3509, −4 652 995.3011, 4 349 760.7775), B (8086.0318, −4 642 712.8474, 4 360 439.0833). Covariances in cm².
 
@@ -2921,11 +3204,27 @@ With the coordinates of A and B as printed: $\Omega=13.541432$, $\hat\sigma_0=0.
 A test of an engine should use the corrected A and B and expect 13.5144. With the coordinates as printed in the table it must give 13.5414.
 C.5 uses the printed coordinates.
 
+**Accuracy and limits.** Coordinates agree with the published ones to 0.1 mm, $\Omega$ to $10^{-4}$ with the corrected held points.
+
+**Numerical care.** Coordinates of 4.6 million metres: solve for corrections. A block printed to 0.001 cm² must still pass a Cholesky factorisation (all 13 do).
+
+**Sources.** [KR] section 4.6.
+
 ---
 
 # L. Planning before the survey (network design)
 
 ## L.1 The four design problems
+
+**Purpose.** Names what is fixed and what is free when a network is planned, and so which method fits.
+
+**Inputs.** A wanted $Q_x$ (or limits on functions of it), and the fixed parts of the net. **Outputs.** The free part: datum, $A$, or $P$.
+
+**Symbols.** $A,P,Q_x$ as in B.1.
+
+**Constants.** None.
+
+**Formulas.**
 
 $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can therefore be computed before any measurement.
 
@@ -2936,11 +3235,28 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 | Second (SOD) | $A$, target $Q_x$ | $P$ | which instrument, how many sets, how long an occupation |
 | Third (TOD) | part of $A,P$ | additions | what to add to an existing net |
 
+**Accuracy and limits.** The orders depend on each other; solving them one by one can give a poor whole. In practice FOD and TOD are searched by trial (L.4), SOD by L.3.
+
+**Numerical care.** None beyond that of L.2.
+
+**Example (derived), one for each order.**
+- *ZOD:* the level net of B.1: $\mathrm{tr}Q_x=36.13$ mm² with A held, 28.66 with D held, 25.08 with A and D sharing the datum, 17.05 with all four (C.2, C.3). $r_i$ and $\nabla_0$ are the same in all.
+- *SOD:* plan 1 of L.2 has RPP 24.84 mm against 23.61. All weights must grow by $(24.84/23.61)^2=1.107$, that is all $\sigma$ must fall by 5 %. The tolerance is then met, but $r$ is still 0.
+- *FOD, TOD:* plan 2, which adds the station at K2 to plan 1: RPP 8.73 mm and $r=4$.
+
 **Sources.** The four orders as in the table: M. AbdAllah, Z. Wang, [article in Scientific Reports, 2021/2022](https://www.nature.com/articles/s41598-021-04566-0.pdf), introduction, which credits Grafarend 1974 (open access, CC BY 4.0, read 2026-12-24). Grafarend's paper itself was not found open. Third order design (improving, extending or densifying an existing network by new points or observations): G. Schmitt, [chapter in *Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract read). A [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) was seen in search extract only; its server did not answer at the final check.
 
 ## L.2 Simulation (pre-analysis)
 
-**Inputs.** Approximate coordinates (map, aerial image, record plat; 1 to 10 m is enough for lines over 100 m, better for short ones), control with its $\Sigma$, planned observations, a priori $\sigma$ from E.1 with centring, tolerances.
+**Purpose.** Computes the precision and reliability of a planned survey before going out.
+
+**Inputs.** Approximate coordinates (map, aerial image, record plat; 1 to 10 m is enough for lines over 100 m, better for short ones), control with its $\Sigma$, planned observations, a priori $\sigma$ from E.1 with centring, tolerances. **Outputs.** Ellipses (mm), RPP, $r_i$, $\nabla_{0,i}$, $\sqrt{\bar\lambda_i}$, pass or fail for each target.
+
+**Symbols.** $c_h,p_h$ constant and proportional part of a GNSS $\sigma$; the others as in F and G.
+
+**Constants.** 2.4477; $\delta_0=4.1321$.
+
+**Formulas.** No new ones: B.1, F.7, F.8, G.4, in this order.
 
 **Steps.**
 1. Remove lines that cannot be seen (terrain and obstruction model) and GNSS points without open sky.
@@ -2954,6 +3270,10 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 **GNSS vectors in planning.** $\Sigma=R^T\mathrm{diag}(\sigma_h^2,\sigma_h^2,\sigma_v^2)R$ with $\sigma_h=c_h+p_hD$ from experience with the receiver and the occupation time (makers' figures are often too good: H.8), plus centring. Two occupations at separate times are two observations; a long one is not.
 
 **Full Monte Carlo** (optional): add random errors from $\Sigma_\ell$ to computed observations, adjust, repeat 1000 times or more. The scatter must equal $Q_x$, and the global test must reject in $\alpha$ of the runs. It is also the best test of an adjustment engine.
+
+**Accuracy and limits.** As good as the assumed $\sigma$. It knows no blunders, no bad sky and no refraction. Approximate coordinates wrong by 1 % of the line length change the figures by about 1 %.
+
+**Numerical care.** With $r=0$ all $\nabla_0$ are infinite: print "none". In a Monte Carlo run fix the seed; the variance found from $m$ runs is uncertain by $\sqrt{2/m}$ (4.5 % for 1000).
 
 **Example (derived): the smallest useful planning case.** Control K1 (0, 0), K2 (300, 0), free of error. New corners P (140, 220), Q (200, 260), $D_{PQ}=72.111$ m, $\mathrm{RPP}_{\max}=20+0.05\times72.111=23.61$ mm. Total station: angles 5″, distances 2 mm + 2 ppm (quadratic). $\alpha_0=0.001$, $\gamma=0.8$.
 
@@ -2976,7 +3296,19 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 Reading: plan 1 looks good point by point (95 % semi-axes 15 and 19 mm) but fails the relative test, and a blunder of any size would pass unseen. A second station cures both. The distance P-Q then adds little precision, but makes the distances to P and Q better checked.
 Numbers were computed for error-free control; with real control use weighted points.
 
+**Sources.** The principle, $Q_x$ without observations: [TN] chapters 2 and 3. The steps and the example are a synthesis made here.
+
 ## L.3 Criteria
+
+**Purpose.** Turns "good enough" into a number, for comparing plans and for a target.
+
+**Inputs.** $Q_x$ (m² or mm²), $F$, $r_i$, $\bar\lambda_i$; a target $C$ (same unit) if given. **Outputs.** One number for each criterion; $\mu_{max}$ against 1.
+
+**Symbols.** $\lambda_k$ eigenvalues; $\mu,f$ general eigenvalues and vectors; $L_C$ Cholesky factor of $C$; $s,d$ wanted $\sigma$ of points and of their difference; $D_{ij}$ distance.
+
+**Constants.** None.
+
+**Formulas.**
 
 With $\lambda_k$ the eigenvalues of $Q_x$ (or of the part for the points that matter, with nuisance unknowns removed):
 
@@ -2993,6 +3325,10 @@ A, E depend on the datum: compare plans only in the same datum, or use relative 
 
 **Target covariance (criterion matrix) $C$.** The plan is good enough when no function is worse than in $C$: the largest $\mu$ of $Q_xf=\mu\,Cf$ must be $\le1$. Compute as the largest eigenvalue of $L_C^{-1}Q_xL_C^{-T}$. Bring both to the same datum by C.4 first.
 A simple $C$ from tolerances: relative variances $\sigma_{ij}^2=c_0^2+c_1^2D_{ij}^2$ for the adjacent pairs, tested pair by pair. This is all that an ALTA requirement needs: $a_{ij}\le(0.020+50\times10^{-6}D_{ij})/2.4477$ for each pair.
+
+**Accuracy and limits.** One number hides where the net is weak: always show the failing function $f$ too. $C$ must be positive definite: $0<d<2s$ in the form used below.
+
+**Numerical care.** Use $\ln\det$; use a symmetric eigenvalue routine on $L_C^{-1}Q_xL_C^{-T}$.
 
 **Example of a target matrix (derived, plans of L.2).** Wanted: each new point with 4 mm in each axis, and P against Q with 3 mm in each axis. With $s=4$, $d=3$ mm the covariance between the points is $s^2-d^2/2=11.5$ mm²:
 
@@ -3018,6 +3354,16 @@ $\sum p_ia_i^Ta_i\approx C^{-1}$ by least squares with $p_i\ge0$, on the element
 **Sources.** [TN] 2.7 (precision) and 3.6; A-, D- and E-optimality are standard terms of design theory, written here from the eigenvalues of $Q_x$ without an open geodetic source read. The tolerance form is derived here.
 
 ## L.4 What to add when a tolerance is not met
+
+**Purpose.** Proposes the next best observation when a plan fails. This is what the planning tool shows its user.
+
+**Inputs.** $Q_x$ of the plan, the failing functions $f$, candidates with $a$ and $q$, their cost. **Outputs.** A ranked list with the gain of each, the new $r_i$.
+
+**Symbols.** $a$ row of the candidate $(1\times u)$; $q$ its variance (m² or rad²); $f$ row of the function; $u$ unit vector of an axis; $\phi$ its azimuth.
+
+**Constants.** 0.1 as limit for $r_i$ (practice).
+
+**Formulas.**
 
 **Effect of one candidate observation without a new adjustment.** For a candidate with row $a$ and variance $q$, and a wanted scalar function $h=fx$ (from B.5):
 
@@ -3046,6 +3392,10 @@ Greedy is not always optimal, but it is close for monotone targets, fast, and ea
 | Short sights | centring part in E.3 dominates | longer backsight, forced centring; more sets do **not** help |
 | $r_i$ near 0 | $\nabla_0$ large | any independent second observation of the point |
 | GNSS point under trees | large $\sigma$ in practice | total station tie from two open points |
+
+**Accuracy and limits.** The formulas are exact in the linear model. Gains of two candidates do not add up: update after each choice.
+
+**Numerical care.** Compute $Q_xa^T$ once for each candidate; only the elements of its two points are needed.
 
 **Example (derived).** Plan 1 of L.2: the relative major axis is 10.149 mm, limit $23.61/2.4477=9.644$ mm. Adding the station at K2 lowers it to 3.565 mm (factor 2.8) and all $r_i$ from 0 to at least 0.10. The distance P-Q lowers it only from 3.565 to 2.805 mm.
 
