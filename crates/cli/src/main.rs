@@ -16,6 +16,7 @@ type Outcome = Result<(Value, Vec<String>), Failure>;
 
 /// One command of the program.
 struct Command {
+    /// One word, or a noun and a verb with one space between them.
     name: &'static str,
     does: &'static str,
     /// What the command changes; reads change nothing.
@@ -23,6 +24,8 @@ struct Command {
     fields: fn() -> Value,
     run: fn(Request) -> Outcome,
 }
+
+const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
 const COMMANDS: [Command; 3] = [
     Command {
@@ -65,7 +68,19 @@ fn version(request: Request) -> Outcome {
 
 fn help(request: Request) -> Outcome {
     request.finish()?;
-    let commands: Vec<Value> = COMMANDS
+    let result = json!({
+        "usage": [
+            "landsurvey <command> --field value ...",
+            "landsurvey <command> --json '{\"field\": \"value\"}'",
+            "landsurvey <command> --json -",
+        ],
+        "commands": describe(&COMMANDS),
+    });
+    Ok((result, Vec::new()))
+}
+
+fn describe(commands: &[Command]) -> Vec<Value> {
+    commands
         .iter()
         .map(|command| {
             json!({
@@ -75,34 +90,55 @@ fn help(request: Request) -> Outcome {
                 "fields": (command.fields)(),
             })
         })
-        .collect();
-    let result = json!({
-        "usage": [
-            "landsurvey <command> --field value ...",
-            "landsurvey <command> --json '{\"field\": \"value\"}'",
-            "landsurvey <command> --json -",
-        ],
-        "commands": commands,
-    });
-    Ok((result, Vec::new()))
+        .collect()
 }
 
-fn answer(arguments: &[String]) -> (Value, bool) {
-    let name = arguments.first().map_or("", String::as_str);
-    let rest = arguments.get(1..).unwrap_or_default();
-    let known = COMMANDS.iter().find(|command| command.name == name);
-    let outcome = match known {
-        Some(command) => Request::from_arguments(rest).and_then(command.run),
-        None => Err(Failure::new(
-            "unknown-command",
-            if name.is_empty() {
-                "no command was given".to_owned()
-            } else {
-                format!("no command \"{name}\"")
-            },
-            "Run `landsurvey help` for the list of commands.",
-        )),
+/// Finds the command that the first one or two arguments name. Returns its name as given, and the
+/// command with the arguments that are left.
+fn find<'a>(
+    commands: &'a [Command],
+    arguments: &'a [String],
+) -> (String, Result<(&'a Command, &'a [String]), Failure>) {
+    let Some((noun, after_noun)) = arguments.split_first() else {
+        let failure = Failure::new("unknown-command", "no command was given".to_owned(), LIST);
+        return (String::new(), Err(failure));
     };
+    let verb = after_noun.split_first().filter(|(verb, _)| !verb.starts_with('-'));
+    if let Some((verb, after_verb)) = verb {
+        let name = format!("{noun} {verb}");
+        if let Some(command) = commands.iter().find(|command| command.name == name) {
+            return (name, Ok((command, after_verb)));
+        }
+    }
+    if let Some(command) = commands.iter().find(|command| command.name == noun) {
+        return (noun.clone(), Ok((command, after_noun)));
+    }
+    let of_noun: Vec<&str> = commands
+        .iter()
+        .map(|command| command.name)
+        .filter(|name| name.split_once(' ').is_some_and(|(first, _)| first == noun))
+        .collect();
+    if of_noun.is_empty() {
+        let failure = Failure::new("unknown-command", format!("no command \"{noun}\""), LIST);
+        return (noun.clone(), Err(failure));
+    }
+    let next = format!("Use one of: {}.", of_noun.join(", "));
+    match verb {
+        Some((verb, _)) => {
+            let name = format!("{noun} {verb}");
+            let failure = Failure::new("unknown-verb", format!("no command \"{name}\""), next);
+            (name, Err(failure))
+        }
+        None => {
+            let message = format!("\"{noun}\" needs a second word");
+            (noun.clone(), Err(Failure::new("missing-verb", message, next)))
+        }
+    }
+}
+
+fn answer(commands: &[Command], arguments: &[String]) -> (Value, bool) {
+    let (name, found) = find(commands, arguments);
+    let outcome = found.and_then(|(command, rest)| Request::from_arguments(rest).and_then(command.run));
     match outcome {
         Ok((result, warnings)) => {
             (json!({"ok": true, "command": name, "result": result, "warnings": warnings}), true)
@@ -115,7 +151,74 @@ fn main() -> ExitCode {
     // Arguments that are not Unicode become readable text and then an error, not a panic.
     let arguments: Vec<String> =
         std::env::args_os().skip(1).map(|argument| argument.to_string_lossy().into_owned()).collect();
-    let (object, ok) = answer(&arguments);
+    let (object, ok) = answer(&COMMANDS, &arguments);
     let written = writeln!(std::io::stdout(), "{object}");
     if ok && written.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn command(name: &'static str) -> Command {
+        Command {
+            name,
+            does: "Returns its field x.",
+            changes: "nothing",
+            fields: || json!({}),
+            run: |mut request| {
+                let x = request.number("x")?;
+                request.finish()?;
+                Ok((json!({ "x": x }), Vec::new()))
+            },
+        }
+    }
+
+    /// The answer of a program with one plain command and two of one noun.
+    fn run(arguments: &str) -> Value {
+        let commands = [command("plain"), command("noun first"), command("noun second")];
+        let arguments: Vec<String> = arguments.split_whitespace().map(str::to_owned).collect();
+        let (object, ok) = answer(&commands, &arguments);
+        assert_eq!(object["ok"], ok);
+        object
+    }
+
+    #[test]
+    fn commands_of_one_and_two_words() {
+        for (arguments, name) in [
+            ("plain --x 1", "plain"),
+            ("noun first --x 1", "noun first"),
+            ("noun second --json {\"x\":1}", "noun second"),
+        ] {
+            let object = run(arguments);
+            assert_eq!(object["command"], name, "{object}");
+            assert_eq!(object["result"]["x"], 1.0, "{object}");
+        }
+    }
+
+    #[test]
+    fn wrong_and_missing_words() {
+        for (arguments, command, error) in [
+            ("noun", "noun", "missing-verb"),
+            ("noun --x 1", "noun", "missing-verb"),
+            ("noun third --x 1", "noun third", "unknown-verb"),
+        ] {
+            let object = run(arguments);
+            assert_eq!(object["command"], command);
+            assert_eq!(object["error"]["name"], error);
+            assert_eq!(object["error"]["next"], "Use one of: noun first, noun second.");
+        }
+        for (arguments, command) in [("", ""), ("first", "first"), ("nou first", "nou")] {
+            let object = run(arguments);
+            assert_eq!(object["command"], command);
+            assert_eq!(object["error"]["name"], "unknown-command");
+        }
+        // A plain command has no verbs: the second word is input that cannot be read.
+        assert_eq!(run("plain first --x 1")["error"]["name"], "unreadable-input");
+    }
+
+    #[test]
+    fn help_shows_names_in_full() {
+        assert_eq!(describe(&[command("noun first")])[0]["name"], "noun first");
+    }
 }

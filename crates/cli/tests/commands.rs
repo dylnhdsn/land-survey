@@ -104,7 +104,8 @@ fn errors_have_a_name_and_a_next_step() {
         ("convert --kind length --value 1 --from foot --to metre", "ambiguous-unit"),
         ("convert --kind length --value x --from metre --to metre", "wrong-type"),
         ("convert --kind length --value nan --from metre --to metre", "wrong-type"),
-        ("convert --kind length --value 1 --from metre --to metre --value 2", "unreadable-input"),
+        ("convert --kind length --value 1 --from metre --to metre --value 2", "repeated-field"),
+        ("convert --json {\"kind\":\"length\",\"kind\":\"angle\"}", "repeated-field"),
         ("convert --kind angle --value 19.998 --from packed-dms --to degree", "out-of-range"),
         ("convert --kind angle --value 10 --from degree --to bearing", "missing-field"),
         (
