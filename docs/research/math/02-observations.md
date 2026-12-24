@@ -99,6 +99,8 @@ Angles are in radians in every formula unless a unit is written; $\rho''=648000/
 
 **Symbols and signs.** Seen by the observer in face left (FL): $c>0$ when the line of sight points to the **right** of the ideal one; $i>0$ when the **right** end of the trunnion axis is **low**. Makers and books use the opposite sign as often; test with one steep two-face sight.
 
+**Symbols.** $\delta$ correction of the horizontal reading; $\pm\pi$ chosen so that the result lies in $[0,2\pi)$; FL, FR face left and right.
+
 **Formulas.** With $\zeta$ the reading of face left, the line of sight in the instrument frame ($x$ right, $y$ forward, $u$ up) is
 
 $$x=\sin c\cos i+\cos c\cos\zeta\sin i,\quad y=\cos c\sin\zeta,\quad u=-\sin c\sin i+\cos c\cos\zeta\cos i$$
@@ -129,6 +131,8 @@ Two faces: $d=\tfrac12(r_{FL}+r_{FR}\pm\pi)$ is free of $c$ and $i$ **exactly**,
 
 Calibration check: at $\zeta=55°$ the readings give $\delta=28.65345''$, and with $c=12''$ the formula returns $i=20.00000''$.
 
+**Second route.** Three rotation matrices (collimation about the vertical, elevation about the trunnion axis, tilt of that axis by $i$) applied to a unit vector: 12.00000″, 25.40341″, 58.64101″ and 0.00116″, 0.00210″, 0.00461″, all digits.
+
 **Sources.** The exact vector form was derived for this document; the first-order form is its expansion and was checked against it above. Second witness for the geometry and for the $1/\sin z$ and $\cot z$ growth: P. Kunkel, [*Theodolite error*](https://www.whistleralley.com/surveying/theoerror), page of 23 May 2026, read 2026-12-24, copyright, free to read (its formulas are pictures). Textbook place: Ghilani, chapter on instrument errors (not read).
 
 ## A.2 Vertical axis tilt and the compensator
@@ -136,6 +140,8 @@ Calibration check: at $\zeta=55°$ the readings give $\delta=28.65345''$, and wi
 **Purpose.** The effect of a levelling error, and the correction that a dual-axis compensator applies.
 
 **In/out.** In: tilt $v$ of the vertical axis (rad, $\ge0$), direction $\theta_v$ in which its top leans (rad, same circle as $r$), reading $r$, zenith reading $\zeta$. Or compensator output: $v_L$ along the line of sight, positive when the axis leans **towards** the target, and $v_T$ across it, positive when it leans to the **right**. Out: corrected $d$, $z$.
+
+**Symbols.** $v$ size of the tilt; $v_L,v_T$ its parts along and across the line of sight; $\mathbf k$ axis of the rotation.
 
 **Formulas.**
 $$v_L=v\cos(\theta_v-r),\qquad v_T=v\sin(\theta_v-r),\qquad d=r+v_T\cot\zeta,\qquad z=\zeta+v_L$$
@@ -154,6 +160,8 @@ As a random error: $\sigma_{d,\text{level}}=\sigma_v\cot z$ and $\sigma_{z,\text
 
 **Example (derived).** $v=15''$, $\theta_v=40°$, true target direction 100°, $z=60°$. First order: $v_T\cot z=-7.50000''$, $v_L=+7.50000''$. Exact rotation: $d-r=-7.50039''$, $z-\zeta=+7.49976''$.
 
+**Second route.** The rotation built from three matrices about the coordinate axes, inverted from the true direction: $-7.50039″$ and $+7.49976″$, all digits. Differentiating step by step gives the first-order $\mp7.5″$.
+
 **Sources.** [TR57] sections 2.1.3 and 2.4; [LN49] eq. 7-7 gives the same correction with a striding level: $\Delta A''=\frac{d''}4[(w+w')-(e+e')]\cot z$, with $w,e$ the readings of the west and east bubble ends in both positions and $d''$ the value of a division.
 
 ## A.3 Circle eccentricity and graduation error
@@ -161,6 +169,8 @@ As a random error: $\sigma_{d,\text{level}}=\sigma_v\cot z$ and $\sigma_{z,\text
 **Purpose.** Models the periodic error of the horizontal circle. Needed to understand circle settings and single-sensor instruments.
 
 **In/out.** In: reading $r$ (rad), eccentricity $\epsilon$ (m) of the circle centre against the vertical axis, circle radius $r_c$ (m), direction $P$ of the offset (rad). Out: correction (rad).
+
+**Symbols.** $\Delta$ correction; $a_m,b_m$ Fourier coefficients of the graduation error; $m$ order; $n$ number of sets.
 
 **Formulas.**
 $$\Delta(r)=\frac{\epsilon}{r_c}\sin(r-P),\qquad \Delta(r)+\Delta(r+\pi)=0$$
@@ -176,6 +186,8 @@ Two opposite sensors remove all odd $m$; $n$ sets with the circle turned by $180
 
 **Example (derived).** $\epsilon=0.002$ mm, $r_c=40$ mm, $P=75°$: amplitude 10.3132″. At $r=30°$: $-7.29256''$; at $120°$: $+7.29256''$; at $210°$: $+7.29256''$, so the mean of 30° and 210° is zero.
 
+**Second route.** Exact geometry: a point of the circle seen from the vertical axis and from the circle centre. 7.29230″ at 30° and 120°, 7.29282″ at 210°; mean 7.29256″. The difference of 0.0003″ is the second-order term $\frac12(\epsilon/r_c)^2\sin2(r-P)$.
+
 **Sources.** Elementary geometry, derived here; the use of evenly spaced zeros against graduation error: [TR57] section 2.1.2.
 
 ## A.4 Zenith angle in two faces, vertical index error
@@ -183,6 +195,8 @@ Two opposite sensors remove all odd $m$; $n$ sets with the circle turned by $180
 **Purpose.** Removes the offset of the vertical circle zero from the plumb line.
 
 **In/out.** In: zenith readings $\zeta_L$ (FL), $\zeta_R$ (FR), rad. Out: $z$, index correction $i_v$ (rad), $z=\zeta_L+i_v$.
+
+**Symbols.** $\zeta_L,\zeta_R$ zenith circle readings in the two faces; $i_v$ index correction, added to the reading of face left.
 
 **Formulas.**
 $$i_v=\tfrac12(2\pi-\zeta_L-\zeta_R),\qquad z=\tfrac12(\zeta_L-\zeta_R+2\pi),\qquad z_{FR}=2\pi-\zeta_R-i_v$$
@@ -195,6 +209,8 @@ $\sigma_z=\sigma_\zeta/\sqrt2$ for the mean of both faces.
 **Numerical care.** None beyond radians.
 
 **Example (derived).** $\zeta_L=82°14'31.2''$, $\zeta_R=277°45'40.4''$: $i_v=-5.80000''$, $z=82°14'25.40000''$.
+
+**Second route.** Forward: from $z=82°14′25.4″$ and $i_v=-5.8″$ the two readings follow as $\zeta_L=z-i_v$, $\zeta_R=2\pi-z-i_v$: 31.2″ and 40.4″, as observed.
 
 **Sources.** Derived from the definition of the readings; the same rule (sum 360°, half the excess is the error) in Kunkel, as A.1.
 
@@ -215,6 +231,8 @@ $\sigma_z=\sigma_\zeta/\sqrt2$ for the mean of both faces.
 **Purpose.** Reduces $n$ sets to $t$ targets to one mean direction each, with a standard deviation from the observations. The same mathematics is the field test of ISO 17123-3.
 
 **In/out.** In: $r_{jk}^{L},r_{jk}^{R}$ (rad), set $j=1..n$, target $k=1..t$, complete sets. Out: reduced directions $\bar x_k$ (rad, first target zero), $s$ (rad) of one direction observed in one set in two faces, degrees of freedom $\nu$.
+
+**Symbols.** $x_{jk}$ direction to target $k$ in set $j$; $\bar x_k$ mean direction; $o_j$ orientation of the set; $s$ standard deviation of one direction in one set of two faces; $\nu$ degrees of freedom.
 
 **Formulas**, in order:
 
@@ -251,6 +269,8 @@ $\sum v^2=10.854667$, $\nu=8$, $s=1.16483''$, $s_{\bar x}=0.67252''$.
 
 **In/out.** In: $\sigma_{ISO}$ (one direction, one set in two faces) or $\sigma_p,\sigma_r$ (pointing, reading, one face), $\sigma_v$ (levelling), $\sigma_{cI},\sigma_{cT}$ (centring, **one axis**, m), horizontal lengths $D$ (m), $n$ sets, $z$. Out: standard deviations (rad).
 
+**Symbols.** $n$ sets; $m=2n$ pointings; $\sigma_d,\sigma_\beta,\sigma_z$ standard deviation of a direction, an angle, a zenith angle; $D_3$ distance between the two targets.
+
 **Formulas.** One direction in one face: $\sigma_{int}^2=\sigma_p^2+\sigma_r^2+\sigma_v^2\cot^2z$. Mean of $n$ sets in two faces, no re-levelling or re-centring between sets [TR57 eq. 2-34]:
 
 $$\sigma_d^2=\frac{\sigma_p^2+\sigma_r^2}{2n}+\sigma_v^2\cot^2z+\frac{\sigma_{cI}^2+\sigma_{cT}^2}{D^2}$$
@@ -279,6 +299,8 @@ Zenith angle, $n$ sets [TR57 eq. 2-43, with the vertical centring of C.3 added]:
 **Example (derived).** $\sigma_p=30''/30=1.0''$, $\sigma_r=0.6''$, $\sigma_v=0.5''$, $z=80°$, $D=150$ m, $\sigma_{cI}=\sigma_{cT}=1.5$ mm. Levelling part 0.08816″, one centring part 2.06265″. One pointing in one face: 3.14274″. Two sets: $\sigma_d=2.97604''$: more sets do not help, better centring does.
 Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227.61477$ m; internal 1.00000″, instrument centring 5.86861″, targets 5.38367″, $\sigma_\beta=8.02649''$.
 
+**Second route.** Simulation of 400 000 angles with random centring in the plane and 1″ of pointing noise: 8.030″ against 8.026″, within the 0.01″ that the simulation can resolve.
+
 **Sources.** [TR57] sections 2.1, 2.2, 2.4; [SN6] appendix C.4. Ghilani, *Adjustment Computations*, chapter "Error propagation in angle and distance observations" (not read; the equivalence above is with the form widely quoted from it).
 
 ## A.7 Centring error as a function of sight length
@@ -286,6 +308,8 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 **Purpose.** The quick rule for planning short sights. Formulas: A.6 and `03-adjustment.md` E.3.
 
 **In/out.** In: $\sigma_c$ per axis (m), $D$ (m). Out: $\sigma$ (rad).
+
+**Symbols.** $\sigma_c$ centring standard deviation per axis; $\beta$ angle at the instrument; $\sigma_{max}$ wanted limit.
 
 **Formulas.** Direction, one end: $\sigma=\sigma_c/D$. Direction, both ends equal: $\sqrt2\,\sigma_c/D$. Angle with equal legs and equal centring at all three points: $\sigma_\beta=\dfrac{\sigma_c}{D}\sqrt{2+2(1-\cos\beta)}$, which runs from $\sqrt2\,\sigma_c/D$ (0°) over $2\sigma_c/D$ (90°) to $\sqrt6\,\sigma_c/D$ (180°). The sight length that keeps the centring part below $\sigma_{max}$: $D\ge\sqrt6\,\sigma_c/\sigma_{max}$.
 
@@ -297,6 +321,8 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 
 **Example (derived).** Both ends 1.5 mm: direction error 8.7510″ at 50 m, 4.3755″ at 100 m, 0.8751″ at 500 m. [TR57] says 8.51″ in the scan for $\sigma_c=1$ mm at 100 m, which its own eq. 2-19 does not give (2.917″); a scan error is likely.
 
+**Second route.** Simulation, 400 000 lines of 50 m: direction 8.755″ (formula 8.751″); right angle with equal legs 12.383″ (formula 12.376″).
+
 **Sources.** [TR57] eqs. 2-17 to 2-19 (its table 2.3 for the centring devices).
 
 ## A.8 Eccentric instrument station and eccentric target
@@ -304,6 +330,8 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 **Purpose.** Reduces directions observed at a point E beside the mark C, or to a target T′ beside the mark T.
 
 **In/out.** In: offset $e$ (m, horizontal), direction readings on one circle at E: $r_i$ to target $i$ and $r_C$ to the mark C; $D_i$ = length from C to $i$ (m). Out: directions as if observed at C, in the same circle orientation.
+
+**Symbols.** C centre mark, E eccentric station; $\delta_i$ reduction of direction $i$; $\theta$ angle at E from C to the target, clockwise.
 
 **Formulas.** Eccentric station, $\theta_i=r_i-r_C$:
 $$\sin\delta_i=\frac{e\sin\theta_i}{D_i},\qquad r_i^{(C)}=r_i+\delta_i$$
@@ -320,6 +348,8 @@ Error: $\sigma_\delta^2=\Big(\dfrac{\sin\theta}{D}\sigma_e\Big)^2+\Big(\dfrac{e\
 
 **Example (derived).** E = (1000, 1000), offset to C 2.345 m at azimuth 35°, T = (1850, 1420) (E, N in m). Azimuth E–T 63°42′18.75575″, $\theta=28°42'18.75575''$, $D=946.04724$ m, $D^E=948.10337$ m. $\delta=245.56745''$, azimuth C–T 63°46′24.32319″. Coordinates give the same difference, 245.56745″: a second route.
 
+**Second route.** By coordinates, printed in the example: 245.56745″, all digits.
+
 **Sources.** Plane sine rule, derived here. The classic US manual, C&GS Special Publication 247, could not be loaded.
 
 ## A.9 Gyro azimuth
@@ -327,6 +357,8 @@ Error: $\sigma_\delta^2=\Big(\dfrac{\sin\theta}{D}\sigma_e\Big)^2+\Big(\dfrac{e\
 **Purpose.** An azimuth from Earth rotation, for tunnels and mines.
 
 **In/out.** In: circle reading $N$ of gyro north, reading $M$ of the reference mark (rad), instrument constant $E_g$ (rad), $\Phi$, $\eta$. Out: astronomic azimuth $A$, geodetic azimuth $\alpha$.
+
+**Symbols.** $N$ circle reading of gyro north; $u_j$ turning points; $E_g$ constant of the instrument; $L$ angular momentum; $\omega_E$ rotation of the Earth.
 
 **Formulas.**
 $$A=M-N+E_g,\qquad \alpha=A-\eta\tan\varphi\quad(z\approx90°)\qquad\text{[TR57 eqs. 2-20, 2-22]}$$
@@ -346,6 +378,8 @@ $\sigma_A^2=\sigma_M^2+\sigma_N^2+\sigma_E^2$.
 
 **Example (derived).** Turning points 1°12′40″, −1°08′20″, 1°11′40″, −1°07′24″: $N_1=(4360-2\cdot4100+4300)/4=115.00''$, $N_2=(-4100+2\cdot4300-4044)/4=114.00''$, $N=114.50''$. $M=48°20'10.00''$, $E_g=+22.00''$: $A=48°18'37.50''$. With $\eta=+8.7''$, $\varphi=40°$: $\eta\tan\varphi=7.30017''$, $\alpha=48°18'30.19983''$.
 
+**Second route.** Least squares through the four turning points with a linear decay, $u_j=N+(-1)^j(a+bj)$: $N=114.50''$, $a=4244.5''$, $b=-29''$ per half swing, residuals 1″. All digits agree.
+
 **Sources.** [TR57] section 2.3.1. The torque, period and turning-point mean are textbook physics written from general knowledge: see "Not confirmed".
 
 ## A.10 Azimuth from the hour angle of the Sun or Polaris
@@ -353,6 +387,8 @@ $\sigma_A^2=\sigma_M^2+\sigma_N^2+\sigma_E^2$.
 **Purpose.** An astronomic azimuth from a timed pointing on a body and the horizontal angle to a mark.
 
 **In/out.** In: astronomic latitude $\Phi$ and longitude $\Lambda$ (rad, north and **east** positive), UT1 of the pointing, apparent right ascension $\alpha_*$ and declination $\delta$ of the body, horizontal angle $\beta$ clockwise from body to mark (rad). Out: $A_*$, azimuth of the body clockwise from north; $A_{mark}=A_*+\beta$.
+
+**Symbols.** $h$ hour angle, west positive; $a$ altitude; $SD$ semidiameter; $p$ polar distance; $D$ days from J2000.0.
 
 **Formulas.**
 $$h=\mathrm{GAST}+\Lambda-\alpha_*,\qquad A_*=\operatorname{atan2}\big(-\cos\delta\sin h,\ \sin\delta\cos\Phi-\cos\delta\cos h\sin\Phi\big)$$
@@ -382,6 +418,8 @@ Sidereal time [USNO2]: $\mathrm{GMST}=18.697375+24.065709824279\,D$ hours, mod 2
 
 **Example 2, Polaris (derived).** Assumed place $\delta=89°22'30''$, $h=60°$, $\Phi=40°$: $A=359.2901870573°$ $(-2555.32659'')$, $a=40.3103402°$, $\partial A/\partial h=-0.007053$ (0.106″ per second of time). First-order form: $-2543.66''$.
 
+**Second route.** Unit vectors: the star vector in the equatorial frame, multiplied with the east, north and up vectors of the place. Sun 106.940369°, 54.269379°; Polaris 359.2901870573°; and the sine rule $\sin A=-\cos\delta\sin h/\cos a$: $-2555.32659″$. All digits agree.
+
 **Sources.** [LN49] chapter 7; [TR57] section 2.3.2; [USNO1], [USNO2]. The partials were derived here and agree with numerical differences to 6 digits. Diurnal aberration from general knowledge ("Not confirmed").
 
 ---
@@ -395,6 +433,8 @@ Sidereal time [USNO2]: $\mathrm{GMST}=18.697375+24.065709824279\,D$ hours, mod 2
 **Purpose.** What a distance reading contains, and its a priori standard deviation.
 
 **In/out.** In: phase difference $\theta$ (rad), whole count $m$, modulation frequency $f_{mod}$ (Hz), reference index $n_{ref}$; or pulse time $\Delta t$ (s). Out: $S'$ (m), $\sigma_S$ (m).
+
+**Symbols.** $U$ unit length; $m$ whole count; $\theta$ phase difference; $S'$ raw reading; $a_j,b_j$ coefficients of the cyclic error; $\kappa$ scale correction.
 
 **Formulas.**
 $$U=\frac{c_0}{2f_{mod}n_{ref}},\qquad S'=U\Big(m+\frac{\theta}{2\pi}\Big)\ \text{(phase)},\qquad S'=\frac{c_0\,\Delta t}{2n_{ref}}\ \text{(pulse)}$$
@@ -415,6 +455,8 @@ $C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale c
 
 **Example (derived).** $f_{mod}=99.902213$ MHz and $n_{ref}=1.0002863$: $U=299792458/(2\cdot99902213\cdot1.0002863)=1.5000000$ m. With $\theta/2\pi=0.4321$ and $m=82$: $S'=123.6482$ m. $f-f_0=+50$ Hz: $\kappa=-0.5005$ ppm. "1 mm + 1.5 ppm" at 500 m: linear 1.7500 mm, quadratic 1.2500 mm.
 
+**Second route.** By time: the reading belongs to a travel time of 825.1282 ns, which is 82.4321 periods of the modulation (so $m=82$, $\theta/2\pi=0.4321$), and the pulse formula turns it back to 123.6482 m.
+
 **Sources.** [WA] eqs. 3.1, 4.5; [TR57] section 3.1; [VIC] section 3.1.3.
 
 ## B.2 First velocity correction: group refractive index of air
@@ -423,7 +465,9 @@ $C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale c
 
 **In/out.** In: carrier wavelength in vacuum $\lambda$ (**micrometres**), $t$ (°C), $p$ (hPa, **station pressure**, not reduced to sea level), relative humidity $RH$ (%), CO$_2$ $x_c$ (ppm), $n_{ref}$ of the instrument, $S'$. Out: group refractivity $N_{gr}=(n_g-1)10^6$, correction $\Delta_{vel}$ (m).
 
-**Formula of the correction.**
+**Symbols.** $n_g$ group index, $N=(n-1)10^6$ refractivity; $e$ partial pressure of water vapour; $p_{sv}$ saturation pressure; $f_e$ enhancement factor; $x_v$ mole fraction of water; $\rho_a,\rho_v$ densities of dry air and vapour; $C,D$ constants of a maker's formula; $h$ in the table of (e) is the relative humidity.
+
+**Formulas.** *The correction:*
 $$S=S'\,\frac{n_{ref}}{n_g},\qquad \Delta_{vel}\approx S'\,(C-N_{gr})\,10^{-6},\quad C=(n_{ref}-1)10^6$$
 
 **(a) Ciddor 1996 with group terms: the most exact.** Work with $p$ in **pascals** here. $\varsigma=1/\lambda^2$ (µm$^{-2}$), $T=t+273.15$.
@@ -497,6 +541,8 @@ So all makers agree with Ciddor within 0.3 ppm once humidity is treated. A formu
 
 **Sensitivity (partials).** $\dfrac{\partial N}{\partial t}=-\dfrac{Dp-11.27e}{T^2}$, $\ \dfrac{\partial N}{\partial p}=\dfrac DT$, $\ \dfrac{\partial N}{\partial e}=-\dfrac{11.27}{T}$. Then $\sigma_{ppm}^2=(\partial_tN\,\sigma_t)^2+(\partial_pN\,\sigma_p)^2+(\partial_eN\,\sigma_e)^2$.
 
+**Constants.** $K_1..K_{10}$, the dispersion constants and those of steps 4 to 6 stand where they are used, all from [NIST]; the constants of the makers in the table of (e), each with its source.
+
 **Accuracy and limits.** (a): a few $10^{-8}$, −40 to +100 °C, 800 to 1200 hPa, 0.30 to 1.69 µm [NIST]. (b): within 0.25 ppm of (a) for −30 to +45 °C, 650 to 850 nm [WA]; a scan here (0 to 45 °C, 1000 hPa, 100 % humidity) found 0.255 ppm at most. The true limit is the mean temperature **along the line**: 1 °C is 0.86 to 1 ppm. Below 0 °C the saturation pressure over ice applies; the effect is far below 0.1 ppm. Microwave instruments follow another law [RUE eq. 10]: $N=77.6890\,p_d/T+71.2952\,p_w/T+375463\,p_w/T^2$ ($p_d=p-p_w$, hPa).
 
 **Numerical care.** Carry $n-1$, not $n$. Three pressure units occur (Pa, hPa, mmHg; 1013.25 hPa = 760 mmHg). A weather report gives sea-level pressure: at 1650 m that is some 180 hPa, 48 ppm.
@@ -508,6 +554,8 @@ So all makers agree with Ciddor within 0.3 ppm once humidity is treated. A formu
 Partials: $-0.86016$ ppm/°C, $+0.27059$ ppm/hPa, $-0.03780$ ppm per hPa of $e$, that is $-0.01202$ ppm per % humidity.
 Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm. Same air by $J,N$: Trimble 5600 $+21.448$, Nikon (273) $+21.540$ ppm; Ciddor with their $C$ and $\lambda$: $+22.097$ and $+22.316$, the gap being the humidity.
 
+**Second route.** Example 1 is published. Example 2: the closed form (b) and the makers' formulas in (e) are other formulas for the same quantity; they agree with (a) within the 0.3 ppm stated there.
+
 **Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK], [TAC], [NPL].
 
 ## B.3 Second velocity correction and curvature of the ray
@@ -515,6 +563,8 @@ Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}
 **Purpose.** On long lines the ray runs lower than its ends suggest, and it is curved. Below 10 km both effects are under 0.3 mm.
 
 **In/out.** In: $S$ (m) after B.2, with the index taken as the mean of the two ends; $k$; $R$ (m). Out: straight chord between the end points (m).
+
+**Symbols.** $\Delta_2$ second velocity correction; $\Delta_3$ arc to chord; $k$ ratio of Earth radius to ray radius.
 
 **Formulas.** The ray lies lower than the mean of its ends (against the curved Earth) by $(1-k)S^2/(12R)$ on average; the index grows downwards by $k/R$ per metre. Hence
 $$\Delta_2=-(k-k^2)\frac{S^3}{12R^2}\qquad\text{(second velocity)},\qquad \Delta_3=-k^2\frac{S^3}{24R^2}\qquad\text{(arc to chord of the ray)}$$
@@ -528,6 +578,8 @@ $$\Delta_2+\Delta_3=-k(2-k)\frac{S^3}{24R^2}$$
 
 **Example (derived).** $k=0.13$, $R=6370$ km: 1 km: −0.00023 and −0.00002 mm; 10 km: −0.2323 and −0.0174 mm; 50 km: −29.034 and −2.169 mm.
 
+**Second route.** Numeric: the index integrated along the ray in 200 000 steps, and the arc of radius $R/k$ minus its chord: 10 km $-0.2323$, $-0.0174$ mm; 50 km $-29.034$, $-2.169$ mm. All digits agree.
+
 **Sources.** Derived here from the circular-ray model; this is the form attributed to Rüeger, *Electronic Distance Measurement*, 4th ed. 1996 (not read). No open source with the printed formula was found: "Not confirmed".
 
 ## B.4 Prism constant
@@ -535,6 +587,8 @@ $$\Delta_2+\Delta_3=-k(2-k)\frac{S^3}{24R^2}$$
 **Purpose.** The optical centre of a prism is not on the mark, and glass delays the light.
 
 **In/out.** In: glass depth $d_g$ from front face to corner (m), group index of the glass $n_{gl}$ ($\approx1.53$ for BK7 near 660 to 850 nm), distance $b$ from the front face to the vertical axis of the holder, positive behind the face (m). Out: $C_{abs}$ (m), added to the reading.
+
+**Symbols.** $d_g$ depth of the glass; $n_{gl}$ group index of the glass; $b$ distance from the front face to the holder axis; $C$ constant, added to the reading.
 
 **Formulas.** The light path in glass equals $n_{gl}d_g$ of air path, so an instrument with no built-in constant reads the distance to a point $n_{gl}d_g$ behind the face, while the mark is $b$ behind it:
 $$C_{abs}=b-n_{gl}\,d_g$$
@@ -553,6 +607,8 @@ If an instrument was set to $C_{used}$ but the prism was $C_{true}$ (same conven
 
 **Example (derived).** $d_g=40$ mm, $n_{gl}=1.53$, $b=31.2$ mm: $C_{abs}=-30.0$ mm, $C_{Leica}=+4.4$ mm. Recorded 152.3480 m with Leica constant 0 on that prism: $S=152.3524$ m.
 
+**Second route.** Forward along the light: distance to the face $152.3524-0.0312$, plus $1.53\cdot0.040$ of glass path, minus the built-in 0.0344: reading 152.3480 m, as recorded.
+
 **Sources.** Derived from the optical path. The −34.4 mm offset is widely published by Leica dealers but was not read in a Leica document here: "Not confirmed". [NGS10] calls the result of a calibration a *system* constant, since instrument and prism cannot be separated.
 
 ## B.5 Calibration: additive constant, scale, cyclic error
@@ -560,6 +616,8 @@ If an instrument was set to $C_{used}$ but the prism was $C_{true}$ (same conven
 **Purpose.** Finds $C_0$, $\kappa$ and the cyclic terms and tests whether they matter.
 
 **In/out.** In: $n$ observed distances $D_{H}$ (m), corrected for air and reduced to the horizontal; published lengths $D_A$ (m). Out: $\kappa$, $C_0$, their standard deviations and tests.
+
+**Symbols.** $C_0$ additive constant; $\Delta$ residual of a distance; $a_s,a_c$ sine and cosine coefficients; $U$ unit length; $\nu$ degrees of freedom.
 
 **Formulas, known baseline** [NGS10 eqs. 8 to 15]. $\Delta_i=D_{A,i}-D_{H,i}$, model $\Delta_i+v_i=\kappa D_{A,i}+C_0$:
 $$q=n\sum D_A^2-\Big(\sum D_A\Big)^2,\quad \kappa=\frac{n\sum D_A\Delta-\sum D_A\sum\Delta}{q},\quad C_0=\frac{\sum\Delta}{n}-\kappa\frac{\sum D_A}{n}$$
@@ -605,6 +663,8 @@ $C_0=-3.5063$, $a_s=0.6874$, $a_c=0.6219$ mm; $s_0=0.134$ mm ($\nu=13$), standar
 
 **In/out.** In: $S$, and either $z$ at the instrument (observed, with refraction in it) or the heights $H_1,H_2$ of the two optical centres (mark + $h_i$ or $h_t$). Out: $D$ at a stated height (m), $\Delta H$ (m).
 
+**Symbols.** $D_0$ length at height $H_0$; $\varepsilon$ refraction angle; $\psi$ angle at the Earth's centre; $x,y$ horizontal and vertical part of the line.
+
 **Formulas.**
 
 1. *By heights* (chord geometry on a sphere), at reference height $H_0$ [WA eq. 4.8, attributed to the Australian Geodetic Datum Technical Manual]:
@@ -626,6 +686,8 @@ $D_1$ refers to the height of the **instrument station**.
 
 **Example (derived).** Values of B.7: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$ m. Form 3: $D_1=5416.02792$ m at 1650 m, $\Delta H=300.00069$ m (true 300). Plain $S\sin z=5416.26456$, $S\cos z=297.99971$ m: curvature and refraction are 0.237 m in length and 2.001 m in height.
 
+**Second route.** The three forms against each other, at 1650 m: form 2 5416.02694 m and $\Delta H=300.00000$ m; form 1 5416.02678 m; form 3 5416.02792 m and 300.00069 m. The instrument series is 1 mm off on this line of 5.4 km with 300 m of height.
+
 **Sources.** [WA]; [LTS11]; form 2 derived here.
 
 ## B.7 Reduction to the ellipsoid and to the grid
@@ -633,6 +695,8 @@ $D_1$ refers to the height of the **instrument station**.
 **Purpose.** The length that enters a 2D adjustment on the ellipsoid or in a map plane.
 
 **In/out.** In: $S$ (straight chord between the optical centres), **ellipsoidal** heights $h_1,h_2$ of the optical centres ($h=H+N_g$, plus $h_i$ or $h_t$), azimuth $\alpha$, latitude. Out: ellipsoid chord $c$, ellipsoid length $s$, grid length.
+
+**Symbols.** $R_\alpha$ radius of curvature in the azimuth of the line; $c$ chord and $s$ arc on the ellipsoid; $k_{12}$ mean grid scale of the line.
 
 **Formulas**, in order:
 
@@ -652,6 +716,8 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 
 **Example (derived, two routes).** GRS 80; 1: 40°N, 105°W, $h_1=1650$; 2: 40.03°N, 104.95°W, $h_2=1950$ m. Chord from Earth-centred coordinates: $S=5424.456246$ m; $\alpha=52.017882°$, $R_\alpha=6377433.365$ m. $c=5414.625879$, $s=5414.626042$ m. Second route, geodesic between the points by Vincenty's inverse: 5414.626044 m. With $R_G=6374394.615$: 5414.625314 m. With $H$ for $h$ ($N_g=-16.8$ m): 5414.611782 m, 14.3 mm short. By zenith angle, form 2 of B.6 with $H_0=0$: 5414.626042 m.
 
+**Second route.** In the example: Vincenty's geodesic 5414.626044 m against 5414.626042 m, 2 µm.
+
 **Sources.** [WA] eq. 4.8 for the chord form with a reference height; the ellipsoid form is the same with $H_0=0$. J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989, [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf), chapter 4, for the reduction to the grid (US government work).
 
 ## B.8 Reflectorless and long-range effects, in short
@@ -659,6 +725,8 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 **Purpose.** What the constant-plus-ppm model does not cover.
 
 **In/out.** In: beam divergence $\vartheta$ (rad), distance $S$, angle of incidence $i$ on the surface. Out: size of the footprint and of the possible bias (m).
+
+**Symbols.** $w_0$ beam at the instrument; $w$ diameter of the footprint; $i$ angle of incidence; $\vartheta$ full divergence.
 
 **Formulas.** Footprint diameter $w=w_0+\vartheta S$; along a tilted surface $w/\cos i$. The range spread inside the spot is $\pm\frac w2\tan i$. A target of which the spot covers two depths returns a value between them. At an inside corner the reading is short, at an outside corner long, by a part of that spread.
 
@@ -669,6 +737,8 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 **Numerical care.** None.
 
 **Example (derived).** $w_0=2$ mm, $\vartheta=0.3$ mrad, $S=100$ m, $i=60°$: $w=32$ mm, along the surface 64 mm, range spread $\pm27.7$ mm.
+
+**Second route.** The two edge rays cut with the tilted plane: 64.000 mm along the surface, ranges $+27.72$ and $-27.71$ mm.
 
 **Sources.** Geometry, derived here.
 
@@ -681,6 +751,8 @@ From a horizontal length at mean height $h_m$: $s\approx D\,R_\alpha/(R_\alpha+h
 **Purpose.** Heights with a total station, one-way.
 
 **In/out.** In: $S$ (m, corrected by B.2, B.4), $z$ (rad, two faces), $h_i,h_t$ (m), $k$, $R$ (m). Out: $\Delta H$ between the marks (m), positive when the target mark is higher.
+
+**Symbols.** $k$ coefficient of refraction; $R$ radius of the Earth in the azimuth of the line; $h_i,h_t$ height of instrument and target.
 
 **Formulas.**
 $$\Delta H=S\cos z+\frac{(1-k)(S\sin z)^2}{2R}+h_i-h_t$$
@@ -706,6 +778,8 @@ $\partial\Delta H/\partial S=\cos z$; $\ \partial/\partial z=-S\sin z$; $\ \part
 
 **In/out.** In: $p$ (hPa), $T$ (K), vertical temperature gradient $\tau=dT/dh$ (K/m, positive when warmer above), $z$. Out: $k$.
 
+**Symbols.** $\tau$ vertical temperature gradient; $\varepsilon$ refraction angle; $\sigma_k$ standard deviation of $k$; $p$ pressure, $T$ temperature.
+
 **Formulas** [HIRT eq. 2; TR57 eq. 2-13]:
 $$k=503\,\frac p{T^2}\,(0.0343+\tau)\,\sin z,\qquad \sigma_\varepsilon=\frac{D}{2R}\sigma_k,\qquad \sigma_{\Delta H,k}=\frac{D^2}{2R}\sigma_k$$
 ([TR57] has 0.0341; the factor $\sin z$ is 1 for near-level sights.) For a $k$ that varies along the line, the end nearest the instrument counts most: $\bar k=\dfrac{2}{D^2}\int_0^D(D-x)\,k(x)\,dx$.
@@ -720,6 +794,8 @@ $$k=503\,\frac p{T^2}\,(0.0343+\tau)\,\sin z,\qquad \sigma_\varepsilon=\frac{D}{
 
 **Example (derived).** $p=1013.25$ hPa, $T=288.15$ K, $\tau=-0.0065$: $k=0.16942$ with 0.0341, $0.17064$ with 0.0343. $p=850$, $T=298.15$, $\tau=-0.3$ (hot ground): $k=-1.279$. $p=1013.25$, $T=283.15$, $\tau=+0.1$ (evening): $k=+0.852$ (both with 0.0341). $\sigma_k=0.05$ at 500 m: 0.98 mm; at 5.4 km: 115 mm.
 
+**Second route.** $k=-R\,dn/dh$ from the full Ciddor index 0.5 m above and below the line, dry air: 0.1696, $-1.281$, $+0.854$, against 0.1694, $-1.279$, $+0.852$ with the factor 0.0341: 0.3 % or better.
+
 **Sources.** [HIRT]; [TR57] section 2.2.1; [SN6] C.2.
 
 ## C.3 Reciprocal, leap-frog, and the error budget
@@ -727,6 +803,8 @@ $$k=503\,\frac p{T^2}\,(0.0343+\tau)\,\sin z,\qquad \sigma_\varepsilon=\frac{D}{
 **Purpose.** Observing schemes that cancel curvature and most of the refraction, and their precision.
 
 **In/out.** As C.1, with $z_{12}$ and $z_{21}$; leap-frog: instrument between A (back) and B (fore).
+
+**Symbols.** $z_{12},z_{21}$ zenith angles at the two ends; $k_{12},k_{21}$ their refraction; A back, B fore; $\bar k$ mean coefficient.
 
 **Formulas.**
 
@@ -763,6 +841,8 @@ Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigm
 
 **Example 3, leap-frog (derived).** $S_A=182.4310$, $z_A=91.2345°$, $S_B=176.9020$, $z_B=88.4321°$, equal pole heights, $k=0.13$: $4.840322+3.930371-0.000136=8.770557$ m.
 
+**Second route.** Example 1 against the Earth-centred coordinates (300 m). Example 2 by simulation, 400 000 lines: 1.593, 4.368, 10.765 mm. Example 3 on the exact sphere, form 2 of B.6: 8.770557 m, all digits.
+
 **Sources.** [HIRT] and [TR57] eq. 2-14 for the reciprocal principle; the budget is the propagation law applied to C.1 here.
 
 ## C.4 Deflection of the vertical in heighting
@@ -770,6 +850,8 @@ Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigm
 **Purpose.** Says which height a zenith angle gives.
 
 **In/out.** In: $\xi,\eta$ at the station (rad), azimuth $\alpha$ of the line, $z_a$ free of refraction. Out: $z_g$; $\Delta h$ or $\Delta H$ (m).
+
+**Symbols.** $\varepsilon_\alpha$ part of the deflection in azimuth $\alpha$; $z_a$ astronomic, $z_g$ geodetic zenith angle; $N_g$ geoid height.
 
 **Formulas.** $\varepsilon_\alpha=\xi\cos\alpha+\eta\sin\alpha$, $z_g=z_a+\varepsilon_\alpha$ (`01-geodesy.md` A.7).
 
@@ -787,6 +869,8 @@ Both $\varepsilon$ use the azimuth from 1 to 2.
 
 **Example (derived).** $\xi=-5.2''$, $\eta=+8.7''$, $\alpha=60°$: $\varepsilon_\alpha=4.93442''$; over 1 km 23.923 mm between $\Delta h$ and the one-way result.
 
+**Second route.** By vectors: the up direction tilted by $(\eta,\xi)$, angle to a line at $z=88°$ from the dot product: 4.93441″, and 23.908 mm per km of slope length, which is 23.923 mm per km of horizontal length.
+
 **Sources.** `01-geodesy.md` A.7 and its source; the consequences are derived here.
 
 ---
@@ -800,6 +884,8 @@ Both $\varepsilon$ use the azimuth from 1 to 2.
 **Purpose.** From rod readings to a height difference.
 
 **In/out.** In: back and fore readings $b,f$ (m), sight lengths $S_b,S_f$ (m), $k$, $R$, collimation $c$ (mm/m, D.2). Out: $\delta n$ (m), foot of the fore rod minus foot of the back rod.
+
+**Symbols.** $b,f$ back and fore reading; $S_b,S_f$ sights; $c$ collimation; $\gamma_K$ constant of the refraction model.
 
 **Formulas.**
 $$\delta n=b-f-\frac{(1-k)(S_b^2-S_f^2)}{2R}-\frac{c}{1000}(S_b-S_f),\qquad \Delta n_{section}=\sum\delta n$$
@@ -817,6 +903,8 @@ $\gamma_K=70$, $s$ section length (m), $n$ set-ups, $\delta_T$ temperature at 2.
 
 **Example (derived).** $b=1.62340$, $f=0.98765$, $S_b=48$, $S_f=31$ m, $c=+0.04$ mm/m: raw 0.63575; collimation $-0.6800$ mm; curvature and refraction $-0.0917$ mm; $\delta n=0.634978$ m. Refraction: $s=1000$ m, $n=10$ (sights 50 m), $\delta_T=-0.6$ °C, $d=+20$ m $=4000$ half-cm, $W=1$: $R_f=+1.680$ mm.
 
+**Second route.** From the geometry: each reading corrected for its own line of sight and its own curvature, with the exact circle instead of $S^2/2R$: 0.634978 m, all digits. The refraction value is a plain evaluation; no second route.
+
 **Sources.** [NGS34]; curvature term as C.1 with $\cos z=0$.
 
 ## D.2 Collimation test (two-peg) and correction
@@ -824,6 +912,8 @@ $\gamma_K=70$, $s$ section length (m), $n$ set-ups, $\delta_T$ temperature at 2.
 **Purpose.** Finds the tilt of the line of sight.
 
 **In/out.** In: readings $a_1,b_1$ with sights $S_{a1},S_{b1}$, and $a_2,b_2$ with $S_{a2},S_{b2}$. Out: $c$ (mm/m), positive when the line of sight points **up**.
+
+**Symbols.** $a_j,b_j$ readings on rods A and B from set-up $j$; $m_j$ height difference free of curvature; $\Delta S_j$ difference of sights.
 
 **Formulas.** With $m_j=(a_j-b_j)-\dfrac{(1-k)(S_{aj}^2-S_{bj}^2)}{2R}$ and $\Delta S_j=S_{aj}-S_{bj}$:
 $$c=1000\,\frac{m_2-m_1}{\Delta S_2-\Delta S_1},\qquad c''=c\,\rho''/1000,\qquad \Delta n=m_1-\frac{c\,\Delta S_1}{1000}$$
@@ -839,6 +929,8 @@ Correction of a section: $C_c=-c\cdot SDS$ (mm), $SDS=\sum(S_b-S_f)$ (m) [NGS34 
 
 **Example (derived).** (20, 20): 1.4256, 1.3102; (20, 40): 1.5371, 1.4239 m. $m_1=0.115400$; $m_2=0.113200+0.000082=0.113282$; $c=1000(-0.002118)/(-20)=+0.1059$ mm/m $=21.8''$; without curvature 0.1100.
 
+**Second route.** Two equations with the unknowns $\Delta n$ and $c$, exact curvature, solved as a linear system: 0.115400 m and 0.1059 mm/m, all digits.
+
 **Sources.** [NGS34]; derived. Layouts: M.C. Schomaker, R.M. Berry, *Geodetic leveling*, NOAA Manual NOS NGS 3, 1981, [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf), section 3 (US government work; only searched, not read through).
 
 ## D.3 Rod scale, index and temperature
@@ -846,6 +938,8 @@ Correction of a section: $C_c=-c\cdot SDS$ (mm), $SDS=\sum(S_b-S_f)$ (m) [NGS34 
 **Purpose.** Brings rod metres to true metres.
 
 **In/out.** In: observed difference $\Delta n$ (m), mean length excess of the rod pair $e_r$ (mm/m), expansion coefficient $\alpha_r$ (1/°C), strip temperature $t_m$, calibration temperature $t_s$ (°C). Out: corrections, added.
+
+**Symbols.** $C_r,C_t$ corrections for rod scale and temperature; $i_r$ index error; $\alpha_r$ expansion of the strip.
 
 **Formulas** [NGS34 eqs. 1, 2].
 $$C_r=e_r\,\Delta n\ \text{(mm)},\qquad C_t=(t_m-t_s)\,\alpha_r\,\Delta n\ \text{(m)}$$
@@ -862,6 +956,8 @@ $e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line f
 
 **Example (derived).** $\Delta n=125.4321$ m, $e_r=-0.0120$: $C_r=-1.5052$ mm; $t_m-t_s=6.5$ °C: $C_t=+0.6522$ mm.
 
+**Second route.** Both factors multiplied, $\Delta n(1+e_r)(1+\alpha_r\Delta t)$: $-0.8529$ mm together, against $-1.5052+0.6522=-0.8530$ mm.
+
 **Sources.** [NGS34].
 
 ## D.4 Astronomic (tidal) correction
@@ -869,6 +965,8 @@ $e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line f
 **Purpose.** The Moon and Sun tilt the level surface; matters on long north–south lines (at most 0.1 mm/km).
 
 **In/out.** In: time, position, section azimuth $\alpha$ and length $s$ (m); distances $d_M,d_S$, zenith angles $\theta_M,\theta_S$, azimuths $A_M,A_S$ of Moon and Sun (`05-gnss.md` D.2). Out: $C_a$ (m), added.
+
+**Symbols.** $h_M,h_S$ horizontal acceleration by Moon and Sun; $\varepsilon$ tilt of the plumb line; $r$ radius of the Earth.
 
 **Formulas.** Horizontal acceleration [NGS34 eqs. 6, 7; after Longman 1959]:
 $$h_M=\frac{3GM_Mr}{2d_M^3}\sin2\theta_M+\frac{3GM_Mr^2}{2d_M^4}(5\cos^2\theta_M-1)\sin\theta_M,\qquad h_S=\frac{3GM_Sr}{2d_S^3}\sin2\theta_S$$
@@ -882,6 +980,8 @@ $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan
 **Numerical care.** None.
 
 **Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.8655\cdot10^{-8}$ rad. $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
+
+**Second route.** The difference of the attraction at the station and at the centre of the Earth, as vectors without a series: $8.5661\cdot10^{-8}$, $3.8655\cdot10^{-8}$ rad and 0.1133 mm, against 8.5652, 3.8655 and 0.1132: three to four digits, the rest is the cut series.
 
 **Sources.** [NGS34] eqs. 6–12. The Moon's equation is unreadable in the scan of the PDF and was read in the HTML edition [NGS34H]. NGS divides by the constant 980.39 gal; with it the example changes by 0.04 %.
 
@@ -924,6 +1024,8 @@ $$DC=\sum_i\frac{g_i-\gamma_{45}}{\gamma_{45}}\delta n_i,\qquad OC=DC+\frac{\bar
 
 **In/out.** In: forward $\Delta_f$ and backward $\Delta_b$ (signed, m), one-way section length $E$, line length $D$, loop length $F$ (km). Out: mean, misclosure (mm), $s$ (mm per $\sqrt{km}$).
 
+**Symbols.** $\rho$ section misclosure; $w$ loop misclosure; $s_{1km}$ standard deviation of the mean of both runs over 1 km; $n_s$ number of sections.
+
 **Formulas.** Mean $\frac12(\Delta_f-\Delta_b)$, section misclosure $\rho=\Delta_f+\Delta_b$, loop misclosure $w=\sum\Delta$ around the loop (after gravity).
 
 | FGCS 1984 limit, mm | 1st I | 1st II | 2nd I | 2nd II | 3rd |
@@ -950,6 +1052,8 @@ $$s_{ISO}=\frac{s}{\sqrt2}\sqrt{\frac{1000}{60}}=2.89\,s$$
 
 **Example (derived).** Section 1: $+12.34561$, $-12.34498$ m, 1.21 km; section 2: $-3.21045$, $+3.21083$ m, 0.86 km. Means $+12.345295$, $-3.210640$ m; $\rho=0.63$, $0.38$ mm; limits first order I: 3.30, 2.78 mm. $s_{1km}=0.249$ mm, single run 0.352 mm.
 
+**Second route.** Simulation of 300 000 double runs of 1.21 km with 0.249 mm: the mean scatters by 0.2485 mm per $\sqrt{km}$ and the misclosure by $2\,s_{1km}\sqrt E=0.548$ mm, so the factor $\frac14$ is right.
+
 **Sources.** FGCC, *Standards and specifications for geodetic control networks*, September 1984, section 3.5, [PDF](https://geodesy.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf) (US government work; the columns for second order II and third order are partly cut in the scan text). ISO 17123-2:2001: public preview [ISO2P].
 
 ## D.7 Three-wire, double-scale and digital levelling
@@ -957,6 +1061,8 @@ $$s_{ISO}=\frac{s}{\sqrt2}\sqrt{\frac{1000}{60}}=2.89\,s$$
 **Purpose.** Checks inside one set-up.
 
 **In/out.** In: upper, middle, lower wire $u,m,l$ (m), stadia factor $K_s$ (100). Or repeated electronic readings $x_i$. Out: reading, sight length, check.
+
+**Symbols.** $u,m,l$ upper, middle and lower wire; $K_s,C_s$ stadia constants; $\bar r$ mean of the wires.
 
 **Formulas.** $\bar r=\frac13(u+m+l)$; half intervals $u-m$ and $m-l$ must agree within 2 to 3 units of the last place; $S=K_s(u-l)+C_s$. If they differ systematically (wires not symmetric), the wire correction is $\bar r-m=\frac13[(u-m)-(m-l)]$, proportional to $S$.
 Double scale rods: the difference of the two scales minus the rod constant is the check; use the mean.
@@ -970,6 +1076,8 @@ Digital level: mean $\bar x$ and $s_{\bar x}=s/\sqrt{n}$ of $n$ readings; observ
 
 **Example (derived).** 1.632, 1.411, 1.191 m: half intervals 0.221, 0.220; mean 1.411333; $S=44.1$ m.
 
+**Second route.** Middle wire plus wire correction, $1.411+\frac13(0.221-0.220)=1.411333$ m, all digits.
+
 **Sources.** [NOAA Manual 3](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0003.pdf), sections 3.7 and 4 (headings and tables seen); remarks on digital levels from general knowledge: "Not confirmed".
 
 ---
@@ -981,6 +1089,8 @@ Digital level: mean $\bar x$ and $s_{\bar x}=s/\sqrt{n}$ of $n$ readings; observ
 **Purpose.** A processed baseline enters as three correlated observations.
 
 **In/out.** In: $\mathbf d=\mathbf X_B-\mathbf X_A$ (m, Earth-centred, frame and epoch stated), $\Sigma_d$ (3×3, m²), $\phi,\lambda$ (rad). Out: $\mathbf e=(E,N,U)$ and $\Sigma_e$.
+
+**Symbols.** $\mathbf d$ vector in Earth-centred axes; $\mathbf e$ in east, north, up; $\mathbf R_L$ rotation; $\Sigma$ covariance matrices; $\rho_{ij}$ correlation.
 
 **Formulas.** With $\mathbf R_L$ of `01-geodesy.md` A.6:
 $$\mathbf R_L=\begin{bmatrix}-\sin\lambda&\cos\lambda&0\\-\sin\phi\cos\lambda&-\sin\phi\sin\lambda&\cos\phi\\\cos\phi\cos\lambda&\cos\phi\sin\lambda&\sin\phi\end{bmatrix},\quad \mathbf e=\mathbf R_L\mathbf d,\quad \Sigma_e=\mathbf R_L\Sigma_d\mathbf R_L^T$$
@@ -998,6 +1108,8 @@ Observation equation: F.10. Reversing a vector changes the sign of $\mathbf d$, 
 $$\Sigma_d=\begin{bmatrix}4.0&3.2&-2.5\\3.2&14.0&-9.0\\-2.5&-9.0&12.0\end{bmatrix}\text{mm}^2:\quad \Sigma_e=\begin{bmatrix}3.069873&0.108923&-0.262735\\0.108923&4.012179&0.179134\\-0.262735&0.179134&22.917948\end{bmatrix}\text{mm}^2$$
 $\sigma=(1.752,\ 2.003,\ 4.787)$ mm. The trace, 30.0, is kept; turning back gives $\Sigma_d$ to rounding.
 
+**Second route.** East and north axes by cross products with the up vector: 854.041242, 1110.691893, 49.845985 m, all digits. The eigenvalues of $\Sigma_d$ and $\Sigma_e$ are the same: 3.053457, 4.023448, 22.923095 mm².
+
 **Sources.** `01-geodesy.md` A.6; propagation law.
 
 ## E.2 Scaling a vendor covariance
@@ -1005,6 +1117,8 @@ $\sigma=(1.752,\ 2.003,\ 4.787)$ mm. The trace, 30.0, is kept; turning back give
 **Purpose.** Baseline processors report precision that is too small. Without scaling, GNSS vectors overpower terrestrial data.
 
 **In/out.** In: $\Sigma_d$ per vector; repeated vectors or a minimally constrained adjustment; centring and height errors (E.7). Out: $\Sigma'_d$.
+
+**Symbols.** $\Sigma_d$ covariance of the processor, $\Sigma'_d$ after scaling; $s^2$ variance factors; superscripts for horizontal and up.
 
 **Formulas.**
 
@@ -1064,6 +1178,8 @@ They run from 1.5 to 10: **no default can replace the estimate**. Rule for our l
 
 **In/out.** In: vector between antenna reference points (ARP) $\mathbf d_{ARP}$, vertical heights $a_A,a_B$ of the ARP over the marks (m); or slant height $s$, radius $R_a$ to the measured edge, height $v$ of that edge above the ARP. Out: $\mathbf d_{mark}$.
 
+**Symbols.** $a$ vertical antenna height; $s$ slant height; $R_a$ radius to the measured edge; $\mathbf u$ up vector.
+
 **Formulas.**
 $$a=\sqrt{s^2-R_a^2}-v,\qquad \mathbf d_{mark}=\mathbf d_{ARP}-a_B\mathbf u_B+a_A\mathbf u_A,\qquad \mathbf u=(\cos\phi\cos\lambda,\ \cos\phi\sin\lambda,\ \sin\phi)^T$$
 $\mathbf u$ is taken at **each** station. Phase-centre offsets and variations act on the ranges and belong in the processor: `05-gnss.md` D.4 has the model, the ANTEX order and signs, and the calibrations. $\sigma_a=\frac{s}{\sqrt{s^2-R_a^2}}\sigma_s$.
@@ -1077,6 +1193,8 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 
 **Example (derived).** $s=1.8320$, $R_a=0.1698$, $v=0.0345$ m: $a=1.789614$ m; $\sigma_a=1.0043\,\sigma_s$. E.1 with $a_A=1.5320$, $a_B=2.0000$: $\mathbf d_{ARP}=(999.746218,\ 431.340679,\ 883.180827)$, $\mathbf d_{mark}=(999.838691,\ 431.686824,\ 882.879735)$ m; with $\mathbf u_A$ for both ends the error is $(0.32,\ 0.15,\ 0.27)$ mm.
 
+**Second route.** The antenna points computed as geodetic positions with heights 1651.532 and 1702.000 m: $\mathbf d_{ARP}=(999.746218,431.340679,883.180827)$ m, all digits. Slant height back from $a$: 1.832000 m.
+
 **Sources.** `05-gnss.md` D.4; IGS, ANTEX 1.4, [text](https://files.igs.org/pub/data/format/antex14.txt); NGS antenna calibrations, [page](https://geodesy.noaa.gov/ANTCAL/).
 
 ## E.4 RTK and network RTK as observations
@@ -1084,6 +1202,8 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 **Purpose.** Enters RTK shots with honest weights.
 
 **In/out.** In: RTK vectors or positions with $\Sigma$, occupation times. Out: observations and joint covariance.
+
+**Symbols.** $\Sigma_b$ covariance of the base set-up; $\sigma_b$ its standard deviation; $n$ occupations; $d_c$ difference of two occupations in component $c$.
 
 **Formulas.**
 
@@ -1100,6 +1220,8 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 
 **Example (derived).** $\sigma=10$ mm, $\sigma_b=4$ mm, two occupations: $\sqrt{100/2+16}=8.12$ mm; treating them as independent gives 7.62 mm. Difference check: $d=(12,-8,21)$ mm, $\sigma=(10,10,18)$ mm per occupation: ratios 0.85, −0.57, 0.82, all below 1.96.
 
+**Second route.** Simulation with a common base error, 300 000 pairs: 8.14 mm against 8.12 mm.
+
 **Sources.** Derived; `05-gnss.md` F.7, F.8.
 
 ## E.5 OPUS and PPP results
@@ -1107,6 +1229,8 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 **Purpose.** Uses a processed position as a constraint.
 
 **In/out.** In: $\mathbf X$, frame, epoch, and peak-to-peak values $w$ (m) or a covariance. Out: position observation with $\Sigma$.
+
+**Symbols.** $w$ peak-to-peak range; $\hat\sigma_1$ of one solution; $T$ session length in hours; $k_c$ constant of the component.
 
 **Formulas.** OPUS static lists for each component the range $w$ of three single-baseline solutions, not a standard deviation. For three independent normal values the expected range is $1.6926\,\sigma$:
 $$\hat\sigma_1=\frac{w}{1.6926},\qquad \hat\sigma_{mean}=\frac{\hat\sigma_1}{\sqrt3}$$
@@ -1132,6 +1256,8 @@ Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to
 | 12 h | 2.7 (2.7) | 2.8 (2.9) | 10.2 (10.5) | 2.74, 2.86, 10.54 |
 | 24 h | 1.7 (1.9) | 2.0 (2.0) | 8.0 (7.5) | 1.94, 2.02, 7.45 |
 
+**Second route.** The factor is $3/\sqrt\pi=1.692569$ in closed form and 1.6931 in a simulation of 300 000 triples. The session formula against the published RMS values: next to them in the table.
+
 **Sources.** [ECKL] eqs. 3, 4, table 5; [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3.
 
 ## E.6 Occupation time and redundancy: the rules in force
@@ -1154,6 +1280,8 @@ Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to
 
 All methods: repeat occupations offset by 3 to 21 hours. Chains: at most one OPUS vector plus one vector of another kind.
 
+**Symbols.** $p$ new marks; $r$ receivers; $n$ occupations per mark; $q$ receivers on control; $\nu$ redundancy.
+
 **Formulas for a plan.** Sessions for $p$ new marks with $r$ receivers, each mark occupied $n$ times, $q$ receivers on control: $\lceil np/(r-q)\rceil$. Independent vectors per session: $r-1$. Redundancy of the vector network: $\nu=3(\sum(r_j-1)-p)$ with one fixed point.
 
 **Constants.** The table.
@@ -1164,6 +1292,8 @@ All methods: repeat occupations offset by 3 to 21 hours. Chains: at most one OPU
 
 **Example (derived).** $p=10$, $n=2$, $r=4$, $q=1$: 7 sessions, 21 independent vectors, $\nu=3(21-10)=33$.
 
+**Second route.** Counting: 20 occupations at 3 a session need 7 sessions; $7\cdot3$ vectors give 63 equations for 30 coordinates: 33.
+
 **Sources.** [NGS92], tables 1, 4, 5, 7. The tables were read in the text layer, where columns shift: the cells marked "see source" could not be assigned with certainty.
 
 ## E.7 Centring and antenna-height errors
@@ -1171,6 +1301,8 @@ All methods: repeat occupations offset by 3 to 21 hours. Chains: at most one OPU
 **Purpose.** The part of the error that no processor knows.
 
 **In/out.** In: pole or tripod height $H_p$ (m), level-vial error $\beta$ (rad), height reading error. Out: $\sigma_c$ per axis, $\sigma_h$ (m).
+
+**Symbols.** $H_p$ height of the pole; $\beta$ error of the vial; $\sigma_\tau$ error of a tilt sensor.
 
 **Formulas.** Tilt $\beta$ moves the antenna by $H_p\sin\beta$ and lowers it by $H_p(1-\cos\beta)\approx H_p\beta^2/2$. If $\beta$ is the standard deviation of the tilt **per axis**, $\sigma_c=H_p\beta$. If it is the total radial tilt (rms), $\sigma_c=H_p\beta/\sqrt2$. An out-of-adjustment vial gives a constant offset in the direction of the pole; turning the pole by 180° between two halves of the occupation cancels it.
 Tilt-compensated pole with tilt error $\sigma_\tau$: $\sigma_c\approx H_p\sigma_\tau$ as well.
@@ -1183,6 +1315,8 @@ Add to the vector: E.2 step 3.
 **Numerical care.** $1-\cos\beta=2\sin^2(\beta/2)$.
 
 **Example (derived).** $H_p=2$ m, $\beta=8'$: offset 4.654 mm, height 0.0054 mm.
+
+**Second route.** Simulation with a tilt of 8′ in random directions, 300 000 cases: 3.292 mm per axis, against $4.654/\sqrt2=3.291$ mm.
 
 **Sources.** Geometry, derived; [SN6].
 
@@ -1199,6 +1333,8 @@ There are two consistent ways. **Way 1** (F.1 to F.3) reduces each observation t
 **Purpose.** From the direction measured against the plumb line to the azimuth of the geodesic.
 
 **In/out.** In: astronomic azimuth $A$, or a direction $d$ with orientation $o$ ($A=d+o$), rad; $z$; $\xi,\eta$ (rad); $\phi_1,\phi_2$; $h_2$ of the **target** (m); $s$ (m). Out: $\alpha$ (rad), clockwise from geodetic north.
+
+**Symbols.** $A$ astronomic, $\alpha$ geodetic azimuth; $o$ orientation; $\xi,\eta$ deflection; $\phi_1,\phi_2$ latitudes of station and target.
 
 **Formulas**, in order:
 
@@ -1224,6 +1360,8 @@ Inverse: the same terms with opposite sign, evaluated at the same $\alpha$.
 **Purpose.** Reduces the vertical part and the length.
 
 **In/out.** In: $S$, $z_{obs}$, $k$, $\xi,\eta$, $\alpha$, $h_1$ of the optical centre, $R_\alpha$. Out: $h_2$, $s$ (m).
+
+**Symbols.** $z_{obs}$ observed zenith angle; $\varepsilon$ corrections to it; $R_\alpha$ radius in the azimuth of the line; $s$ ellipsoid length.
 
 **Formulas**, in order:
 
@@ -1251,6 +1389,8 @@ Without step 3 the height from step 4 is an approximate **orthometric** differen
 
 **In/out.** In: $\alpha$, $s$; at both ends approximate $E,N$, $\gamma$, $k$. Out: grid azimuth $t$ (rad), grid length $D_{grid}$ (m).
 
+**Symbols.** $\gamma$ convergence; $t-T$ arc to chord; $k$ here the grid scale factor; $t$ grid azimuth.
+
 **Formulas** (`01-geodesy.md` C.4, with $\delta_{12}=t-T$):
 $$t=\alpha-\gamma_1+\delta_{12},\qquad D_{grid}=k_{12}\,s,\qquad k_{12}=\tfrac16(k_1+4k_m+k_2)$$
 Direction: add $\delta_{12}$; $\gamma_1$ goes into the orientation. Angle $j\to k$ at $i$: $\ \beta_{grid}=\beta+\delta_{ik}-\delta_{ij}$. Inverse: solve for $\alpha$ and $s$.
@@ -1277,7 +1417,7 @@ $t=52.0178814164°-0.6428263683°-0.0002068619°=51.3748481862°$; from the grid
 **Unknowns.** Shifts $(e,n,u)$ in metres of each point along its **own** ellipsoidal east, north and up. After each step:
 $$\phi\leftarrow\phi+\frac{n}{M+h},\qquad \lambda\leftarrow\lambda+\frac{e}{(N+h)\cos\phi},\qquad h\leftarrow h+u$$
 
-**Geometry.** $\mathbf R(\phi,\lambda)$ as in E.1. Plumb-line axes at the station and the vector between the optical centres:
+**Formulas.** *Geometry:* $\mathbf R(\phi,\lambda)$ as in E.1. Plumb-line axes at the station and the vector between the optical centres:
 $$\Phi=\phi_i+\xi_i,\quad\Lambda=\lambda_i+\frac{\eta_i}{\cos\phi_i},\quad\mathbf M=\mathbf R(\Phi,\Lambda),\quad \boldsymbol\Delta=(\mathbf X_j+h_t\mathbf u_j)-(\mathbf X_i+h_i\mathbf u_i),\quad(\epsilon,\nu,\upsilon)^T=\mathbf M\boldsymbol\Delta$$
 $$q=\sqrt{\epsilon^2+\nu^2},\quad S=\sqrt{q^2+\upsilon^2},\quad A=\operatorname{atan2}(\epsilon,\nu),\quad z=\operatorname{atan2}(q,\upsilon)$$
 
@@ -1562,6 +1702,8 @@ The 0.6 mm in the slope distance $M\to P$ is in the printed input of a traverse 
 
 **In/out.** In: reading $L$ (m or ft); nominal length $L_n$ and calibrated length $L_c$ at $t_0,P_0$; $t$ (°C) of the **tape**; pull $P$ (N); area $A_t$ (m²); modulus $E_t$ (Pa); weight per length $w$ (N/m); number of equal spans $n_s$; height difference $\Delta H$; offset $a$ of an end from the line (m). Out: $D$ (same unit as $L$).
 
+**Symbols.** $C_l,C_t,C_P,C_s$ corrections for length, temperature, pull, sag; $\alpha_t$ expansion; $w$ weight per length; $n_s$ spans.
+
 **Formulas.** Corrections added to the reading, for **measuring** a distance:
 $$C_l=L\,\frac{L_c-L_n}{L_n},\quad C_t=\alpha_t(t-t_0)L,\quad C_P=\frac{(P-P_0)L}{A_tE_t},\quad C_s=-\frac{w^2L^3}{24n_s^2P^2}$$
 $$L'=L+C_l+C_t+C_P+C_s,\qquad D=\sqrt{L'^2-\Delta H^2-a^2}\approx L'-\frac{\Delta H^2+a^2}{2L'}-\frac{\Delta H^4}{8L'^3}$$
@@ -1580,6 +1722,8 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 **Example (derived).** $L=28.4513$ m on a 30 m tape with $L_c=30.0021$ at 20 °C, 50 N, supported; used at 32 °C, 80 N, one span; $w=0.23$ N/m, $A_t=3.0$ mm², $E_t=2.0\cdot10^{11}$. $C_l=+1.9916$, $C_t=+3.9604$, $C_P=+1.4226$, $C_s=-7.9318$ mm, $L'=28.450743$ m. $\Delta H=0.850$ m: $D=28.438043$ m. Normal tension for 30 m: 125.53 N, where $C_P=-C_s=3.777$ mm.
 
+**Second route.** The exact catenary for a tape of 28.4587 m: sag $-7.9320$ mm, $D=28.438042$ m, against $-7.9318$ mm and 28.438043 m. The normal tension as root of the cubic: 125.5319 N.
+
 **Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Formulas and the 50 N: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary. The expansion coefficients, the modulus, 20 °C and 10 lbf are from general knowledge: "Not confirmed".
 
 ## G.2 Gunter's chain and other old units
@@ -1587,6 +1731,8 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 **Purpose.** Converts record lengths, and models what a worn chain did.
 
 **In/out.** In: record length in chains and links, poles, varas, arpents. Out: metres, US survey feet.
+
+**Symbols.** ch chain, lk link; $\epsilon$ relative excess of the length of the chain.
 
 **Formulas.** $1\ \text{ch}=100\ \text{lk}=66\ \text{ft}=4$ poles $=20.116840$ m with the survey foot ($66\cdot1200/3937$), 20.1168 m with the international foot. $1\ \text{mi}=80$ ch; $1\ \text{acre}=10\ \text{ch}^2$.
 *Two-pole chain:* 50 links, 33 ft. A record that is short by one half may come from it.
@@ -1609,6 +1755,8 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 **Example (derived).** 79.45 ch $=1598.2830$ m. With a chain 0.5 link too long: 1606.2744 m, 7.99 m more. Published check: $191.994^2/43560=0.84623$ acre, printed 0.84625 "very nearly".
 
+**Second route.** In feet: $79.45\cdot66\cdot1200/3937=1598.28296$ m, times 1.005 $=1606.27437$ m. The arpent in square chains: $2.909^2/10=0.84623$ acre, the same as from feet.
+
 **Sources.** [BLM] sections 2-42, 2-43, tables 2-1 to 2-3.
 
 ## G.3 Compass bearings and declination at a past date
@@ -1616,6 +1764,8 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 **Purpose.** From a magnetic bearing of a date to an azimuth now.
 
 **In/out.** In: bearing by quadrant; date; place; or a bearing $B_1$ of date 1 to be run at date 2. Out: azimuth (°), geodetic within the accuracy here.
+
+**Symbols.** $\delta_m$ declination, east positive; $B$ bearing; indices 1 and 2 the two dates.
 
 **Formulas.** Quadrant to azimuth: NE $A=B$; SE $180-B$; SW $180+B$; NW $360-B$. With declination $\delta_m$ (**east positive**):
 $$A_{true}=A_{mag}+\delta_m(t_1),\qquad A_{mag}(t_2)=A_{mag}(t_1)+\delta_m(t_1)-\delta_m(t_2)$$
@@ -1737,6 +1887,8 @@ Fraud, stubbed lines and blunders are in no table.
 
 **In/out.** In: record courses $(B_i,S_i)$, their rounding, G.4 values or local evidence. Out: scale $1+\epsilon$ and rotation $\theta$ of the record, $\Sigma$ of each course.
 
+**Symbols.** $\epsilon$ scale error and $\theta$ rotation of the record; $B_i,S_i$ record courses; $\Sigma$ covariance of a course.
+
 **Formulas.**
 
 1. *Systematic part from evidence.* For lines with both ends recovered, measured $(A'_i,S'_i)$ against record $(A_i,S_i)$:
@@ -1788,6 +1940,8 @@ The choice of the a priori value moves the corner by 3.9 m. Begin with the limit
 
 **In/out.** In: data sheet values, number of sets $n$, faces. Out: $\sigma_d,\sigma_z$ (rad), $\sigma_S$ (m), GNSS $\sigma$ (m).
 
+**Symbols.** $\sigma_{ISO}$ value of the data sheet; $\sigma_d$ direction, $\sigma_\beta$ angle; $\sigma_{met}$ part of the weather data; $t,p,e$ temperature, pressure, humidity.
+
 **Formulas.**
 
 - *Angle, "1″ (ISO 17123-3)":* standard deviation of **one direction** (or one zenith angle) observed **once in both faces**, for one pointing per face. So
@@ -1819,6 +1973,8 @@ $$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\
 
 **Example (derived).** 1″ instrument, one face: 1.414″; an angle from it: 2.0″. $\sigma_t=2$ °C, $\sigma_p=3$ hPa: 1.90 ppm, more than the 1.5 ppm of the sheet.
 
+**Second route.** Simulation of single-face directions with $\sqrt2$″: the mean of two faces has 0.9995″, an angle in one face 2.001″. The weather part from differences of the group index itself: 1.91 ppm at 25 °C and 950 hPa, the state of the coefficients 0.86 and 0.27; at 15 °C and 1013.25 hPa it is 2.14 ppm, so take the partials of B.2 at the real weather.
+
 **Sources.** [ISO2P], [ISO3P], [ERI]; a published check that instruments reach or miss their sheet value in this test: [SOK14]. Partials: B.2.
 
 ## H.2 Point by total station
@@ -1826,6 +1982,8 @@ $$\sigma_{met}=S\cdot10^{-6}\sqrt{(0.86\,\sigma_t)^2+(0.27\,\sigma_p)^2+(0.04\,\
 **Purpose.** Covariance of one polar shot.
 
 **In/out.** In: $D,z$; backsight distance $D_b$; angle $\beta$ from the backsight to the point; $\sigma_d$ of one pointing, $\sigma_z$, $\sigma_S$, $\sigma_{met}$, $\sigma_k$ (rad, m); centring per axis: $\sigma_{ci}$ instrument, $\sigma_{cb}$ backsight target, $\sigma_{ct}$ prism; $\sigma_{hi},\sigma_{ht}$. Out: covariance along the line, across it, and up.
+
+**Symbols.** $D_b$ length of the backsight; $\sigma_{ci},\sigma_{cb},\sigma_{ct}$ centring; along, across and up: the axes of the result.
 
 **Formulas.** With $\rho=D/D_b$:
 $$\sigma_{along}^2=\sin^2z\,(\sigma_S^2+\sigma_{met}^2)+(S\cos z\,\sigma_z)^2+\sigma_{ci}^2+\sigma_{ct}^2$$
@@ -1871,6 +2029,8 @@ Second route: a simulation with 400 000 draws of the true geometry gave along 2.
 
 **In/out.** In: data sheet, baseline $B$ (km), pole and vial, base set-up, heights. Out: $\sigma$ per axis and up (m).
 
+**Symbols.** $B$ length of the baseline; $\beta$ radial tilt of the pole; $\sigma_{hr},\sigma_{hb}$ antenna heights of rover and base.
+
 **Formulas.**
 $$\sigma_{axis}^2=\sigma_{hz}^2(B)+\sigma_{pole}^2+\sigma_{c,base}^2,\qquad\sigma_{up}^2=\sigma_v^2(B)+\sigma_{hr}^2+\sigma_{hb}^2,\qquad\sigma_{pole}=\frac{H_p\beta}{\sqrt2}$$
 ($\beta$ radial tilt, E.7.) $n$ independent occupations from the same base: only the rover parts fall by $1/n$. For orthometric heights add $\sigma_{\Delta N_g}$. Errors of the base coordinates shift all points alike.
@@ -1883,6 +2043,8 @@ $$\sigma_{axis}^2=\sigma_{hz}^2(B)+\sigma_{pole}^2+\sigma_{c,base}^2,\qquad\sigm
 
 **Example (derived).** 8 mm + 1 ppm and 15 mm + 1 ppm, $B=5$ km, 2 m pole with 8′ tilt, $\sigma_{c,base}=1.5$, $\sigma_{hr}=\sigma_{hb}=2$ mm. Horizontal 13.0, pole 3.291, base 1.5: $\sigma_{axis}=13.49$ mm. Up: 20.0, 2, 2: 20.20 mm. 95 %: 33.0 mm horizontal (radius), 39.6 mm vertical. If the 13 mm are radial: 9.88 mm per axis, 24.2 mm at 95 %. Two independent occupations: 9.60 mm per axis, 14.35 mm up.
 Against H.2: the total station is better at 100 m and at 500 m, by a factor of 2 to 13; RTK does not grow with the distance from a set-up.
+
+**Second route.** Pole part by simulation 3.292 mm; the 95 % radius from 300 000 simulated points 33.06 mm (formula 33.0); the two-occupation values recomputed: 9.600 and 14.353 mm.
 
 **Sources.** Derived; E.4, E.7.
 
