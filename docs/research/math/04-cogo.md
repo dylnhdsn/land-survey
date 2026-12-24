@@ -33,8 +33,20 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | C.5 | Vertical curves | done | 3 | 1 |
 | C.6 | Superelevation, in short | partial: no agency table read | 1 | – |
 | C.7 | Stationing with station equations | done | 1 | – |
+| D.1 | Closure of lines and curves | done | 1 | – |
+| D.2 | Area: shoelace, segments, DMD, units | done | 3 | 2 |
+| D.3 | Grid, ground and ellipsoid area | done | 2 | 1 |
+| D.4 | Centroid and perimeter | done; no second route | 1 | – |
+| D.5 | Cutting off an area by a straight line | done | 4 | 2 |
+| D.6 | Sliding line with a curved side | done | 1 | – |
+| D.7 | Single proportion; excess and deficiency in a block | done | 1 | – |
+| D.8 | Double proportion, three- and two-point control | done | 1 | 1 |
+| D.9 | Irregular boundary adjustment | done | 1 | 1 |
+| D.10 | Grant boundary adjustment | done; example legible in part | 1 | 1 |
+| D.11 | Compass rule for meanders | done | 1 | – |
+| D.12 | Weighted control | done; example complete for the weights only | 1 | 1 |
 
-27 entries, 42 worked examples, 15 of them published.
+39 entries, 60 worked examples, 24 of them published.
 
 ## 0. How to read this document
 
@@ -845,3 +857,296 @@ Gap when $a_i>b_i$ (stations between do not exist); overlap when $a_i<b_i$ (stat
 **Second route.** Total to 45+00 AH: by regions $1500+1550+400=3450$; by the formula $3050+(4500-4100)=3450$.
 
 **Sources.** The same model as `StaEquation` in LandXML 1.2 (`staBack`, `staAhead`, `staInternal`, `staIncrement`): `docs/research/formats/03-exchange-and-cad.md` 4.7, and H.1 here.
+
+---
+
+# D. Closure and parcel geometry
+
+The rules for **when** a proportion method may be used are law and evidence, not arithmetic: `docs/research/01-land-surveying.md` 5.2 and 5.3. The entries here start after the surveyor has decided that a corner is lost and how the line was run.
+
+## D.1 Closure of a figure of lines and curves
+
+**Purpose.** Checks a deed, lot or plat boundary; first step before any area.
+
+**Inputs and outputs.** Courses in order: lines $(\theta_i,s_i)$; curves $(R,\Delta,\kappa)$ with tangent or chord azimuth. Start and end point (the same for a closed figure). Out: $f_E,f_N,f$, its azimuth, ratio.
+
+**Symbols.** $P$ perimeter, along arcs.
+
+**Formulas.** Line: $\Delta\mathbf p=s\,\mathbf u(\theta)$. Curve: $\Delta\mathbf p=C\,\mathbf u(\theta_C)$, $C=2R\sin\frac\Delta2$ (B.1, B.3), length $L=R\Delta$ in $P$.
+$$\mathbf f=\sum\Delta\mathbf p-(\mathbf p_{end}-\mathbf p_{start}),\quad f=|\mathbf f|,\quad\theta_f=\operatorname{atan2}(f_E,f_N),\quad\text{ratio}=1:(P/f)$$
+Two different closures:
+1. **By record calls**: from the numbers as printed. It shows blunders and rounding.
+2. **By coordinates**: from stored coordinates. It is always zero and proves nothing about the printed numbers.
+
+A missing course is $-\mathbf f$ of the others. Two missing elements: solve A.3, A.4 or A.5 on the closing vector.
+
+**Constants.** None.
+
+**Accuracy and limits.** Expected $f$ from rounding alone, distances to unit $a$, bearings to unit $\beta$ (rad): $\sigma_f\approx\sqrt{\sum(a^2+s_i^2\beta^2)/12}$. A closure much worse than $3\sigma_f$ is not rounding. Closure does not detect a common scale or rotation error. Tolerance of a survey: `03-adjustment.md` I.1, G.9; of reviewers: G.5 here.
+
+**Numerical care.** For the ratio use the unrounded $f$; print "no misclosure" for $f<10^{-9}P$.
+
+**Example (derived), used in D.1 to D.3.** Feet: N 0° E 100.00; N 90° E 80.00; curve to the right, tangent azimuth 180°, $R=120.00$, $\Delta=50°$ (chord S 25° W 101.428383, $L=104.719755$); S 77°44′ W 38.00.
+Points: (0,0), (0,100), (80,100), (37.134513, 8.074667). $\mathbf f=(0.002078,0.001114)$, $f=0.002358$ ft at 61°48′53″, $P=322.719755$, ratio $1:136\,885$.
+**Second route.** The exact closing course is 257°43′56.49″, 38.002267 ft; its difference to the rounded call is the same $\mathbf f$.
+
+**Sources.** `03-adjustment.md` I.2 for lines; curves by chord: [ADA] section "Closure Checking" (curves entered by radius, delta, chord bearing). Vector form elementary.
+
+## D.2 Area: coordinates, curve segments, double meridian distance; units
+
+**Purpose.** The area of a parcel for deed, plat and tax.
+
+**Inputs and outputs.** Vertices in order; for a curved side its $R,\Delta$ and side of bulge. Out: $S$.
+
+**Symbols.** $\mathrm{DMD}_i$ double meridian distance; $\epsilon=+1$ when the arc bulges out of the figure, $-1$ when in.
+
+**Formulas.** Coordinates reduced to vertex 1, indices cyclic:
+$$S=\tfrac12\sum(E_iN_{i+1}-E_{i+1}N_i),\qquad |S_{tot}|=|S|+\sum\epsilon_kS_{g,k},\quad S_g=\tfrac12R^2(\Delta-\sin\Delta)$$
+With signs and no thought about in or out: add $-\kappa S_g$ to the signed $S$ (a right curve in a clockwise figure bulges out).
+DMD, from **balanced** courses: $\mathrm{DMD}_1=\Delta E_1$, $\mathrm{DMD}_i=\mathrm{DMD}_{i-1}+\Delta E_{i-1}+\Delta E_i$, $2S=\sum\mathrm{DMD}_i\,\Delta N_i$ (negative for a clockwise figure, as in the shoelace formula; the area is the absolute value). Check: $\mathrm{DMD}_n=-\Delta E_n$.
+
+**Constants.** Exact: 1 acre $=43\,560$ sq ft $=10$ square chains. International foot 0.3048 m: 1 sq ft $=0.09290304$ m², acre $=4046.8564224$ m². US survey foot $1200/3937$ m: 1 sq ft $=0.0929034116\ldots$ m², acre $=4046.872609874\ldots$ m². 1 ha $=10\,000$ m² $=2.471053815$ acres (international), 2.471043930 (survey).
+
+**Accuracy and limits.** The two acres differ by 4 ppm: 0.0004 acre in 100. The figure may not cross itself. Precision of the result: `03-adjustment.md` H.2.
+Area from unbalanced courses depends on the start point: balance first or compute from coordinates and state which.
+
+**Numerical care.** Without the reduction, state plane values lose 5 to 6 digits.
+
+**Example 1 (published, [BLM] table 9-2, p. 301).** Balanced latitudes and DMDs give north areas 34.69, south areas 6.375: double area 28.315, printed 14.16 square chains, 1.42 acres. The last steps are reproduced: 14.1575; the courses themselves were not recomputed.
+**Example 2 (derived).** D.1: $S=-5533.738985$ (clockwise), segment 767.665317 outside, total 6301.404302 sq ft $=0.144660$ acre.
+**Second route.** DMDs 0, 80, 117.134513, 37.134513, last $=-\Delta E_4$: half sum $-5533.738985$.
+**Example 3 (published, [UNSW] chapter 7).** The figure of D.5, part ABCS R: printed 4999.964 with coordinates rounded to 1 mm.
+
+**Sources.** [BLM] 9-69, pp. 300–301; [UNSW] chapter 7; foot definitions `01-geodesy.md` G.1.
+
+## D.3 Area on the grid, on the ground, on the ellipsoid
+
+**Purpose.** A parcel computed in state plane coordinates has a grid area, while the deed means ground.
+
+**Inputs and outputs.** $S_{grid}$; combined factor $CF=k\,k_h$ (`01-geodesy.md` C.10). Out: $S_{ground},S_{ell}$.
+
+**Symbols.** $k$ grid scale factor, $k_h$ elevation factor, $h$ ellipsoidal height, $\bar R$ mean radius.
+
+**Formulas.**
+$$S_{ground}=\frac{S_{grid}}{CF^2},\qquad S_{ell}=\frac{S_{grid}}{k^2},\qquad S_{ground}=\frac{S_{ell}}{k_h^2}\approx S_{ell}\Big(1+\frac{2h}{\bar R}\Big)$$
+Large parcel: mean of $1/CF^2$ over the figure, by triangles or $\frac16(\ldots+4\,\text{middle}+\ldots)$. Exact ellipsoidal area of a geodesic polygon: `01-geodesy.md` B.4.
+
+**Constants.** $2/\bar R=0.314$ ppm per metre, 0.0957 ppm per foot of height.
+
+**Accuracy and limits.** It matters when $S\cdot|CF^{-2}-1|$ exceeds the last printed digit. At 100 ppm distortion: 0.02 acre in 100 acres, 8.7 sq ft in one acre. "Ground" on a slope means the horizontal area at mean height, never the surface area.
+
+**Numerical care.** Square the factor; divide, do not multiply. Apply it once.
+
+**Example (published, [BLM] 2-24, p. 32).** Section at 44°25′ N, 6000 ft: plane (grid) 639.5732 acres, at sea level 639.6325, at 6000 ft 640.0000. Check of the last step with $\bar R=20\,906\,000$ ft: $639.6325\,(1+6000/20906000)^2=639.9997$ acres; the Manual's radius is not printed, and the difference of 0.0003 acre is within it.
+**Example 2 (derived).** $S_{grid}=6301.404$, $CF=0.99974121$: $6304.667$ sq ft.
+
+**Sources.** [BLM] 2-23, 2-24, 2-26; `01-geodesy.md` C.10.
+
+## D.4 Centroid and perimeter
+
+**Purpose.** Label position, mean factor point, moment checks.
+
+**Inputs and outputs.** As D.2. Out: $\bar E,\bar N$, $P$.
+
+**Symbols.** $c_i=E_iN_{i+1}-E_{i+1}N_i$.
+
+**Formulas.**
+$$\bar E=\frac{\sum(E_i+E_{i+1})c_i}{6S},\qquad\bar N=\frac{\sum(N_i+N_{i+1})c_i}{6S},\qquad P=\sum s_i+\sum R_k\Delta_k$$
+Segment: its centroid lies on the bisector of $\Delta$ at distance $\dfrac{4R\sin^3(\Delta/2)}{3(\Delta-\sin\Delta)}$ from the centre of the circle. Combine parts by signed area.
+
+**Constants.** None.
+
+**Accuracy and limits.** The centroid can lie outside a concave parcel: for a label test and move it inside.
+
+**Numerical care.** Reduce to vertex 1 first; use the signed $S$.
+
+**Example (derived).** Figure of D.5: $S=9519.247950$ m², centroid (2089.515543, 4059.638861).
+**Second route.** None beyond the evaluation; treat as single computation.
+
+**Sources.** Elementary (integrals over triangles).
+
+## D.5 Cutting off a given area with a straight line
+
+**Purpose.** Partition of land.
+
+**Inputs and outputs.** Polygon, target $S_0$ on a stated side, and one condition: line through a vertex or point; azimuth $\theta$ (parallel to a side is the same case). Out: end points of the new line.
+
+**Symbols.** $b$ length of a known line parallel to the sought one; $x$ distance between them; $\alpha_1,\alpha_2$ angles by which the two sides lean inwards from the perpendicular.
+
+**Formulas.** *Through a vertex* $\mathbf v_1$: add triangles $(\mathbf v_1,\mathbf v_i,\mathbf v_{i+1})$ until the next, of area $S_k$, would pass the target. With the rest $S_r$:
+$$\mathbf q=\mathbf v_k+\frac{S_r}{S_k}(\mathbf v_{k+1}-\mathbf v_k)$$
+*Given azimuth:* draw lines of azimuth $\theta$ through all vertices; find the strip in which the target is reached. In the strip
+$$S_r=b\,x-\tfrac12c\,x^2,\quad c=\tan\alpha_1+\tan\alpha_2,\qquad x=\frac{2S_r}{b+\sqrt{b^2-2cS_r}}$$
+The ends lie on the two sides at $x/\cos\alpha$ from the known line.
+*Through a point $\mathbf q_0$ on neither side (hinge):* start with any line through $\mathbf q_0$, compute the area $S$ on its left side, and turn it clockwise by
+$$d\theta=\frac{2(S_0-S)}{l_1^2-l_2^2}$$
+where $l_1$ is the length from $\mathbf q_0$ to the forward end and $l_2$ to the rear end; repeat until $|S_0-S|<10^{-6}$. For $\mathbf q_0$ on the boundary one length is zero.
+
+**Constants.** None.
+
+**Accuracy and limits.** $b^2<2cS_r$: no solution, the two sides meet before the area is reached. For an inside point the area has a minimum and a maximum over all directions, both where $l_1=l_2$; a target outside them has no solution, and the hinge step fails near them. Then scan $\theta$ over $360°$ in steps of 5° for a change of sign and bisect.
+
+**Numerical care.** The form of $x$ given has no $0/0$ at $c=0$ and picks the right root. End by computing the area of the new figure by D.2.
+
+**Example 1 (published, [UNSW] chapter 7, example 1).** A (2016.27,4040.38), B (2019.17,4084.17), C (2086.28,4107.36), D (2174.37,4065.28), E (2125.38,4011.26); 5000 m² in the west, line perpendicular to AE. Printed R (2082.574,4022.684), S (2103.036,4099.356), $x=18.254$. Reproduced: (2082.574344,4022.684257), (2103.036839,4099.355371).
+**Example 2 (published, the same, example 2).** Parallel to AB: R (2090.203,4020.648), S (2095.649,4102.885). Computed here: (2090.204194,4020.647952), (2095.650282,4102.883880): the printed values are 1 mm off by rounding on the way.
+**Example 3 (derived).** Through A: triangles 1435.747950 and 4423.144500; $\lambda=0.805818587$; point (2157.264559,4073.451154).
+**Example 4 (derived), hinge.** Same figure and target, line through the inside point (2095,4030), start at azimuth 10°: 10, $-4.958901$, $-3.684078$, $-3.667237$, $-3.667234357$ degrees; ends (2090.160587, 4105.506270) and (2095.693293, 4019.182985).
+**Second route.** The areas of the new figures of examples 1 to 4 by D.2: 5000.000000. Examples 1 and 2 were computed by bisection on the clipped polygon, not by the quadratic of the source.
+
+**Sources.** [UNSW] chapter 7.4. The hinge formula: elementary ($dS=\frac12l^2d\theta$).
+
+## D.6 Sliding line with a curved side: iteration
+
+**Purpose.** Lots of equal area along a curved street; no closed form.
+
+**Inputs and outputs.** Figure whose cut line moves at fixed azimuth; $S(x)$ from D.2 with segments; target $S_0$.
+
+**Symbols.** $w(x)$ length of the cut line inside the parcel.
+
+**Formulas.** Since $dS/dx=w(x)$, Newton is
+$$x\leftarrow x+\frac{S_0-S(x)}{w(x)}\qquad\text{until }|S_0-S|<10^{-6}\text{ square units}$$
+Start $x=S_0/\bar w$ with a mean width. For lines radial to the curve: unknown central angle $\phi$, $dS/d\phi=\frac12(\rho_2^2-\rho_1^2)$ with $\rho_1,\rho_2$ the distances of the ends from the centre.
+
+**Constants.** None.
+
+**Accuracy and limits.** Quadratic convergence while $w$ is continuous; at a vertex the slope jumps, so keep a bracket and bisect if a step leaves it.
+
+**Numerical care.** The area error divided by $w$ is the position error: 0.01 sq ft on 50 ft is 0.0002 ft.
+
+**Example (derived).** Parcel between $E=0$, $N=60$ and the arc with centre $(50,-200)$, $R=210$ below; cut at $E=x$, $S_0=3000$. $x$: 60, 57.992337173, 57.990549891, 57.990549890.
+**Second route.** The area at the result by the closed integral: 3000.0000000.
+
+**Sources.** Elementary calculus. No published example with a curved side was found.
+
+## D.7 Single proportionate measurement; excess and deficiency in a block
+
+**Purpose.** Restores a lost point on a line between two found points; the same arithmetic distributes a difference among lots.
+
+**Inputs and outputs.** Found $\mathbf p_A,\mathbf p_B$; record lengths $d_1\dots d_n$ of the parts. Out: the points.
+
+**Symbols.** $D_r=\sum d_i$ record, $D_m=|\mathbf p_B-\mathbf p_A|$ measured, $\varepsilon=D_m-D_r$.
+
+**Formulas.**
+$$d_i'=d_i\frac{D_m}{D_r},\qquad\mathbf p_j=\mathbf p_A+\frac{\sum_{i\le j}d_i}{D_r}(\mathbf p_B-\mathbf p_A)$$
+On an east-west line of the PLSS put the points on the latitudinal curve (E.2) and not on the chord.
+*Lots of a block:* **proportionate rule**: the formula above for all lots on the line. **Remnant rule**: lots with stated widths get them; the last lot without one (or the irregular one) gets $D_m-\sum d_i$. Which applies is law.
+
+**Constants.** None.
+
+**Accuracy and limits.** The method spreads the error of the original chaining evenly. A proven blunder is removed first and left where it was made ([BLM] 7-5). Record and measured must be on the same basis: ground distance, same foot.
+
+**Numerical care.** Accumulate the record lengths, then scale; do not add rounded parts.
+
+**Example (derived).** Five lots of 50 ft and one of 47.32 (record 297.32); measured 298.02: factor 1.002354366; lots 50.117718 and 47.431409. Remnant rule: 50.00 and 48.02.
+**Second route.** $5\cdot50.117718+47.431409=298.02$.
+
+**Sources.** [BLM] 7-7, 7-16, 7-17, pp. 166–169.
+
+## D.8 Double proportionate measurement; three- and two-point control
+
+**Purpose.** Restores a lost corner of four townships or four sections from corners in four directions.
+
+**Inputs and outputs.** Found corners A (north), B (south), C (west), D (east); record courses X–A, X–B, X–C, X–D. Out: position of X.
+
+**Symbols.** $N^r_{BX}$ record latitude from B to X, and so on; superscript $m$ retraced.
+
+**Formulas.** With **cardinal equivalents** (latitudes and departures from true mean bearings and ground distances):
+$$N_X=N_B+\frac{N^r_{BX}}{N^r_{BA}}(N_A-N_B)^m,\qquad E_X=E_D+\frac{E^r_{DX}}{E^r_{DC}}(E_C-E_D)^m$$
+North and south corners give only the latitude, east and west only the departure.
+*Three-point control* (one line never established, say D): $N_X$ as above, $E_X=E_C+E^r_{CX}$. *Two-point:* $N_X$ from the record latitude of the meridional line, $E_X$ from the record departure of the latitudinal line. *One-point:* record bearing and distance. An index correction (E.6) may be applied to the record parts of the last three.
+
+**Constants.** None.
+
+**Accuracy and limits.** The record **directions** are ignored on purpose. Plane coordinates of a grid need correction to true mean bearing and ground distance first (E.3).
+
+**Numerical care.** Keep signs: departures west are negative. Work in differences, not totals.
+
+**Example (published, [BLM] figure 7-2, p. 167, as corrected by [BLME]).** Record latitudes B–X 40.000, X–A 79.240, total 119.240 ch; retraced 120.493. Record departures D–X 39.999, X–C 39.980, total 79.979; retraced 80.569. Printed: 40.420, 80.073; 40.294, 40.275. Reproduced: 40.420329, 80.072671; 40.294070, 40.274930. From the temporary point at N 40.120: move N 0.300, E 0.426, as printed.
+Note that the errata change X–C to S 89°59′09″ W and its latitude to S 0.010.
+
+**Sources.** [BLM] 7-8 to 7-15, pp. 166–168; errata of 29 October 2013 to 7-13 (E is the position in **latitude**).
+
+## D.9 Irregular boundary adjustment
+
+**Purpose.** Lost corners or angle points on a township exterior or section line whose record shows a bend.
+
+**Inputs and outputs.** Record courses $(l_i,\,d_i)$ (latitude, departure) and lengths $s_i$ between two found corners; retraced totals $l^m,d^m$. Out: adjusted courses.
+
+**Symbols.** $l^r=\sum l_i$, $d^r=\sum d_i$, $s^r=\sum s_i$.
+
+**Formulas.** Meridional line (north-south): proportion along, compass rule across:
+$$l_i'=l_i\,\frac{l^m}{l^r},\qquad d_i'=d_i+(d^m-d^r)\frac{s_i}{s^r}$$
+Latitudinal line: exchange latitude and departure, and correct for curvature (E.2).
+
+**Constants.** None.
+
+**Accuracy and limits.** For one direction only: the lines must be near cardinal. A bend that only evidence proves, not the record, goes to double proportion ([BLM] 7-34).
+
+**Numerical care.** The denominator is the **distance** 78.44, not the latitude 78.4107: this was an error in the first printing.
+
+**Example (published, [BLM] figure 7-8, p. 175, corrected by [BLME] item 12).** Record N 1°45′ W 38.42 and N 1°22′ E 40.02 ch; closing tie N 73°12′ E 1.43. Printed: $l'=38.6045$, 40.2195; $d'=-0.5028$, 1.6530; N 0°44′46″ W 38.608; N 2°21′13″ E 40.254. Reproduced: 38.604504, 40.219508; $-0.502768$, 1.652945; 0°44′46.15″, 38.607778; 2°21′12.32″, 40.253460 (the Manual computed the last bearing from rounded values).
+
+**Sources.** [BLM] 7-51, 7-52, pp. 174–175; [BLME].
+
+## D.10 Grant boundary adjustment: one rotation, one scale
+
+**Purpose.** Lost angle points between two found points of a metes and bounds line, when the shape should be kept. Also the simplest fit of a deed (F.3).
+
+**Inputs and outputs.** Record courses $\Delta\mathbf p_i$ from A to B; measured $\mathbf p_A,\mathbf p_B$. Out: rotation $\omega$ (clockwise positive), scale $m$, points.
+
+**Symbols.** $\theta^r,D^r$ azimuth and length of the record connecting line; $\theta^m,D^m$ measured.
+
+**Formulas.**
+$$\omega=\mathrm{wrap}_\pi(\theta^m-\theta^r),\qquad m=\frac{D^m}{D^r},\qquad\theta_i'=\theta_i+\omega,\quad s_i'=m\,s_i$$
+
+**Constants.** None.
+
+**Accuracy and limits.** Two points and four parameters leave no check. With more found points use the least squares fit F.3 and look at the residuals. All interior angles stay.
+
+**Numerical care.** Do not round $\omega$ to the minute before use.
+
+**Example (published in part, [BLM] figure 7-10, p. 177).** $\omega=1°13'30''$ to the right, $m=1.09638$. Record N 50° W 13.03, N 57° W 35.77 become N 48°46′30″ W 14.29, N 55°46′30″ W 39.22. Reproduced: 14.285831, 39.217513. The figure's other courses are not legible in the text layer.
+
+**Sources.** [BLM] 7-54, pp. 176–177.
+
+## D.11 Compass rule for meander lines and closures
+
+**Purpose.** Angle points of a record meander line between two fixed meander corners; balancing before area.
+
+**Inputs and outputs.** Courses, misclosure $\mathbf f$ (computed minus true end). Out: corrected points.
+
+**Symbols.** $S_j$ sum of the lengths up to point $j$, $S_n$ total.
+
+**Formulas.** $\mathbf p_j'=\mathbf p_j-\mathbf f\,S_j/S_n$. This is the Bowditch rule of `03-adjustment.md` I.3, applied to points.
+
+**Constants.** None.
+
+**Accuracy and limits.** Every temporary point moves parallel to the misclosure. The record shape is bent slightly.
+
+**Numerical care.** As I.3.
+
+**Example (derived).** Courses E 10.00, E 20.00, E 10.00 ch end 0.40 ch north of the corner: the points move south by 0.10, 0.30, 0.40. Published run-throughs of the same rule: `03-adjustment.md` I.3 ([DEA]).
+**Second route.** The corrections of the courses, 0.10, 0.20, 0.10, are proportional to the lengths.
+
+**Sources.** [BLM] 7-53, p. 176; 9-69, p. 300.
+
+## D.12 Weighted control from several corners
+
+**Purpose.** A position from all corners in reach when no regular control fits. Needs specific approval ([BLM] 7-59).
+
+**Inputs and outputs.** For each accepted corner $i$ a temporary point $\mathbf t_i$ by record courses, and the record distance $d_i$. Out: $\mathbf p$.
+
+**Symbols.** $w_i$ weight.
+
+**Formulas.** $w_i=\dfrac{\sum d}{d_i}$, $\mathbf p=\dfrac{\sum w_i\mathbf t_i}{\sum w_i}$. The Manual joins the points two by two with combined weights; the result is the same in any order.
+
+**Constants.** None.
+
+**Accuracy and limits.** A corner very near takes all the weight; the Manual asks for a balanced field of control.
+
+**Numerical care.** $d_i=0$ is a found corner, not a control.
+
+**Example (published in part, [BLM] figure 7-12, p. 179).** $d=22.14,20.28,43.74,60.00$, sum 146.16: printed weights 6.602, 7.207, 3.341, 2.436. Reproduced: 6.601626, 7.207101, 3.341564, 2.436000 (the third is printed cut, not rounded). The errata correct the easting of A-3 to 39.835. The final position could not be recomputed: the temporary points themselves are not printed.
+
+**Sources.** [BLM] 7-59, pp. 178–179; [BLME] item 14.
