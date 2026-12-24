@@ -20,7 +20,7 @@ const STEPS: u32 = 30;
 
 fn within(method: &'static str, points: &[SurfacePoint], distance_m: f64) -> Result<()> {
     finite(distance_m, "distance")?;
-    if distance_m < 0.0 || distance_m > LONGEST_M + 1.0 {
+    if !(0.0..=LONGEST_M + 1.0).contains(&distance_m) {
         return Err(Error::OutsideMethod {
             method,
             value: format!("a distance of {distance_m} m"),
@@ -278,7 +278,7 @@ pub fn gauss_direct(
     within("Gauss mid-latitude", &[from], distance_m)?;
     let phi1 = from.latitude_rad();
     let start = finite(azimuth_at_start.north_clockwise().radians(), "azimuth")?;
-    let (mut step, mut longitude, mut turn) = (0.0_f64, 0.0_f64, 0.0_f64);
+    let (mut step, mut longitude, mut turn) = (0.0f64, 0.0f64, 0.0f64);
     for _ in 0..STEPS {
         let middle = phi1 + step / 2.0;
         let cos = middle.cos();

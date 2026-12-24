@@ -71,8 +71,8 @@ impl Ellipsoid {
     ///
     /// For every place. On the axis of the Earth the longitude is 0. Within about 43 km of the
     /// centre several answers exist; this is the one with the largest height. Tested from −10 km to
-    /// 20200 km: there and back within two units in the last place of the coordinates, which is
-    /// 2 nm near the ground and 8 nm at 20200 km.
+    /// 20200 km: there and back within 4 nm up to 1000 km and 12 nm at 20200 km, the rounding
+    /// of double numbers.
     ///
     /// # Errors
     /// `not-finite`; [`Error::Undefined`] at the centre of a sphere.

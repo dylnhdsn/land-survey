@@ -90,8 +90,8 @@ impl Deflection {
     /// Geodetic azimuth and zenith angle from observed ones, by the extended Laplace equation to
     /// first order (math/01-geodesy.md, A.7).
     ///
-    /// For moderate latitudes and zenith angles above 20°: there the tests show less than 0.001″
-    /// for deflections up to 30″. For steep sights and near the poles use
+    /// For moderate latitudes and zenith angles above 20°: there the tests show less than 0.0225″
+    /// for deflections up to 30″, the most of it at the steepest sights. For steep sights and near the poles use
     /// [`Deflection::rotation_from_astronomic`].
     ///
     /// # Errors

@@ -1,4 +1,6 @@
 //! Entries A.1, A.2, A.4 to A.7 of `docs/research/math/01-geodesy.md`: examples, second routes, edges.
+// Tests may unwrap (conventions, section 8); clippy sees that only inside #[test] functions.
+#![allow(clippy::unwrap_used)]
 
 use landsurvey_core::direction::{AstronomicNorth, GeodeticNorth};
 use landsurvey_core::{
@@ -103,12 +105,12 @@ fn a1_the_table_and_other_ways_to_an_ellipsoid() {
 
 #[test]
 fn a2_radii_of_curvature() {
-    let phi = 40.0_f64.to_radians();
+    let phi = 40.0f64.to_radians();
     let radii = GRS.radii(phi);
     near(radii.meridian_m, 6_361_815.826_35, 5.1e-6);
     near(radii.prime_vertical_m, 6_386_976.165_75, 5.1e-6);
     near(radii.gaussian_mean_m(), 6_374_383.582_26, 5.1e-6);
-    near(radii.in_azimuth_m(35.0_f64.to_radians()), 6_370_071.416_11, 5.1e-6);
+    near(radii.in_azimuth_m(35.0f64.to_radians()), 6_370_071.416_11, 5.1e-6);
     let pole = GRS.radii(std::f64::consts::FRAC_PI_2);
     near(pole.meridian_m, GRS.polar_radius_of_curvature_m(), 1e-8);
     near(pole.prime_vertical_m, GRS.polar_radius_of_curvature_m(), 1e-8);
@@ -153,7 +155,7 @@ fn distance(a: &Ecef, b: &Ecef) -> f64 {
 
 /// Largest distance after geodetic → Earth-centred → geodetic → Earth-centred at a height.
 fn worst_round_trip(h: f64, method: InverseMethod) -> f64 {
-    let mut worst = 0.0_f64;
+    let mut worst = 0.0f64;
     for i in -900..=900 {
         let latitude = f64::from(i) / 10.0;
         for longitude in [-179.9, -105.0, 0.0, 33.3, 90.0, 180.0] {
@@ -293,10 +295,10 @@ fn a6_example_and_way_back() {
     let horizon = LocalHorizon::new(&GRS, &station).unwrap();
     let vector = horizon.vector_to(&target).unwrap();
     near(vector.east_m, 854.041_24, 5.1e-6);
-    near(vector.north_m, 1110.691_89, 5.1e-6);
+    near(vector.north_m, 1_110.691_89, 5.1e-6);
     near(vector.up_m, 49.845_99, 5.1e-6);
     let seen = horizon.observables(&vector).unwrap();
-    near(seen.slope_distance_m, 1401.965_60, 5.1e-6);
+    near(seen.slope_distance_m, 1_401.965_60, 5.1e-6);
     let azimuth = Angle::from_dms(false, 37, 33, 27.591_06).unwrap();
     near(seen.azimuth.unwrap().north_clockwise().radians(), azimuth.radians(), 3e-11);
     let zenith = Angle::from_dms(false, 87, 57, 44.841_50).unwrap();
@@ -396,9 +398,9 @@ fn a7_example() {
 }
 
 #[test]
-fn a7_first_order_is_within_a_thousandth_of_a_second() {
+fn a7_first_order_is_within_the_stated_error() {
     let longitude = Longitude::from_east_positive(Angle::from_degrees(10.0)).unwrap();
-    let mut worst = 0.0_f64;
+    let mut worst = 0.0f64;
     for (north, east) in [(30.0, 0.0), (0.0, 30.0), (-21.0, 21.0), (21.0, 21.0)] {
         let deflection = Deflection { north: seconds(north), east: seconds(east) };
         let latitude = Latitude::from_north_positive(Angle::from_degrees(45.0)).unwrap();
@@ -417,7 +419,7 @@ fn a7_first_order_is_within_a_thousandth_of_a_second() {
     }
     println!("first order against rotation: {worst:.5} seconds");
     // The entry says 0.001″; found is more, see FINDINGS.md.
-    assert!(worst < 0.05, "{worst}");
+    assert!(worst < 0.0225, "{worst}");
 }
 
 #[test]

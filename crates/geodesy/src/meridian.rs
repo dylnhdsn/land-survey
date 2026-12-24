@@ -66,7 +66,7 @@ mod tests {
         assert!((e.meridian_arc_m(degrees(52.0)).unwrap() - 5_763_343.549_887).abs() < 1e-6);
         assert!((e.meridian_arc_m(degrees(90.0)).unwrap() - 10_001_965.729_230).abs() < 1e-6);
         // Published by Moritz; his last digit is one too high (FINDINGS.md).
-        assert!((e.meridian_quadrant_m() - 10_001_965.7293).abs() < 1.5e-4);
+        assert!((e.meridian_quadrant_m() - 10_001_965.729_3).abs() < 1.5e-4);
     }
 
     /// Gauss's five points on short pieces: another way to the integral of M.

@@ -1,5 +1,7 @@
 //! Entries B.2, B.3 and B.5 to B.8 of `docs/research/math/01-geodesy.md`: examples, and every method
 //! against the default geodesic.
+// Tests may unwrap (conventions, section 8); clippy sees that only inside #[test] functions.
+#![allow(clippy::unwrap_used)]
 
 use landsurvey_core::direction::GeodeticNorth;
 use landsurvey_core::{Angle, Azimuth, Frame, Geodetic, Length};
@@ -82,13 +84,13 @@ fn b3_says_when_it_fails() {
     assert_eq!(same.distance_m, 0.0);
     assert!(same.azimuths.is_none());
     let equator = vincenty::inverse(&GRS, at(0.0, 10.0), at(0.0, 50.0)).unwrap();
-    near(equator.distance_m, GRS.semi_major_axis_m() * 40.0_f64.to_radians(), 1e-8);
+    near(equator.distance_m, GRS.semi_major_axis_m() * 40.0f64.to_radians(), 1e-8);
 }
 
 #[test]
 fn b2_b3_against_the_default_method() {
     let geodesic = Geodesic::new(&GRS).unwrap();
-    let mut worst = [0.0_f64; 2];
+    let mut worst = [0.0f64; 2];
     for latitude in [-90.0, -70.0, -20.0, 0.0, 33.0, 60.0, 89.0] {
         for start in [0.0, 10.0, 60.0, 90.0, 123.0, 180.0, 250.0] {
             for distance in [1.0, 1e3, 1e5, 1e6, 1e7, 1.9e7] {
@@ -118,7 +120,7 @@ fn b5_example_and_error_table() {
     for (distance, place_limit, length_limit, seconds) in
         [(50_000.0, 1.2e-4, 1.2e-4, 3e-4), (150_000.0, 3.5e-3, 3.8e-3, 3e-3)]
     {
-        let mut worst = [0.0_f64; 3];
+        let mut worst = [0.0f64; 3];
         for latitude in (-80..=80).step_by(5) {
             for start in (0..360).step_by(5) {
                 let from = at(f64::from(latitude), 179.5);
@@ -281,7 +283,7 @@ fn b8_rhumb_there_and_back_and_its_edges() {
     }
     // The parallel of latitude.
     let parallel = rhumb_inverse(&GRS, at(45.0, 10.0), at(45.0, 9.0)).unwrap();
-    near(parallel.distance_m, GRS.parallel_radius_m(45.0_f64.to_radians()) * 1.0_f64.to_radians(), 1e-8);
+    near(parallel.distance_m, GRS.parallel_radius_m(45.0f64.to_radians()) * 1.0f64.to_radians(), 1e-8);
     near(start_deg(&parallel), 270.0, 0.0);
     // Just beside the parallel nothing jumps.
     let beside = rhumb_inverse(&GRS, at(45.0, 10.0), at(45.0 + 1e-10, 9.0)).unwrap();

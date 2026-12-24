@@ -419,7 +419,7 @@ impl Geodesic {
     /// The direct problem: the point at a distance along a geodesic (math/01-geodesy.md, B.4).
     ///
     /// For every point, azimuth and length; a negative length runs backwards. No iteration. Tested
-    /// against 10000 lines of Karney's test set within 10 nm.
+    /// against 10000 lines of Karney's test set within 11 nm.
     ///
     /// # Errors
     /// `not-finite`.
@@ -473,7 +473,7 @@ impl Geodesic {
     /// The inverse problem: length and azimuths of the shortest line (math/01-geodesy.md, B.4).
     ///
     /// For any two points, nearly antipodal ones included. Tested against 10000 lines of Karney's
-    /// test set within 10 nm, and to a relative 1e-13 on short lines. Two equal points give
+    /// test set within 11 nm in length and 17 nm at the end point, and to a relative 1e-13 on short lines. Two equal points give
     /// the length 0 and no azimuths.
     ///
     /// # Errors
@@ -760,8 +760,13 @@ impl Geodesic {
         const CLOSE: f64 = 1e-11;
         let (mut low, mut high) = (Pair { sin: 0.0, cos: 1.0 }, Pair { sin: 0.0, cos: -1.0 });
         let mut start = if first.sin > 0.0 { first } else { Pair { sin: 1.0, cos: 0.0 } };
-        // cos²β₂ − cos²β₁ without loss.
-        let gap = ((one.sin - two.sin) * (one.sin + two.sin)).max(0.0);
+        // cos²β₂ − cos²β₁, from whichever is small: cosines near the poles, sines near the equator.
+        let gap = if one.cos < one.sin.abs() {
+            (two.cos - one.cos) * (two.cos + one.cos)
+        } else {
+            (one.sin - two.sin) * (one.sin + two.sin)
+        }
+        .max(0.0);
         let mut best: Option<(f64, Solved)> = None;
         let mut stalled = 0;
         for _ in 0..STEPS {
@@ -785,7 +790,7 @@ impl Geodesic {
             if excess.abs() < known {
                 best = Some((excess.abs(), solved));
             }
-            if excess.abs() <= f64::EPSILON || (stalled >= 4 && known < CLOSE) {
+            if excess.abs() <= f64::EPSILON || (stalled >= 4 && known < 1e-15) {
                 break;
             }
             if excess > 0.0 {

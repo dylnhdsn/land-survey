@@ -263,9 +263,9 @@ impl Ellipsoid {
     /// tan χ from tan φ, with full relative accuracy also near the poles (A.3).
     pub(crate) fn conformal_tangent(&self, tau: f64) -> f64 {
         let e = self.eccentricity_squared().sqrt();
-        let secant = 1.0_f64.hypot(tau);
+        let secant = 1.0f64.hypot(tau);
         let sigma = (e * (e * tau / secant).atanh()).sinh();
-        tau * 1.0_f64.hypot(sigma) - sigma * secant
+        tau * 1.0f64.hypot(sigma) - sigma * secant
     }
 
     /// tan φ from tan χ by Newton's method (A.3).
@@ -280,8 +280,8 @@ impl Ellipsoid {
         let mut tau = wanted / one_minus_e2;
         for _ in 0..STEPS {
             let found = self.conformal_tangent(tau);
-            let step = (wanted - found) / 1.0_f64.hypot(found) * (1.0 + one_minus_e2 * tau * tau)
-                / (one_minus_e2 * 1.0_f64.hypot(tau));
+            let step = (wanted - found) / 1.0f64.hypot(found) * (1.0 + one_minus_e2 * tau * tau)
+                / (one_minus_e2 * 1.0f64.hypot(tau));
             tau += step;
             // The error after a step is about the square of the step.
             if step.abs() <= 1e-9 * tau.abs().max(1.0) {
@@ -318,10 +318,10 @@ impl Ellipsoid {
         let q_pole = if e == 0.0 { 1.0 } else { e.atanh() / e } + 1.0 / (1.0 - e2);
         let mut tau = wanted / axes.powf(4.0 / 3.0);
         for _ in 0..STEPS {
-            let secant = 1.0_f64.hypot(tau);
+            let secant = 1.0f64.hypot(tau);
             let (opposite, adjacent) = self.authalic_sides(tau / secant, 1.0 / secant);
             let found = opposite / adjacent;
-            let secant_xi = 1.0_f64.hypot(found);
+            let secant_xi = 1.0f64.hypot(found);
             let cos_beta2 = 1.0 / (1.0 + axes * axes * tau * tau);
             let slope = 2.0 / q_pole * cos_beta2 * cos_beta2 * secant_xi * secant_xi * secant_xi * secant;
             let step = (wanted - found) / slope;
