@@ -1037,6 +1037,7 @@ Linked above.
 | CSV/TXT with headers | 3 | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
 | Trimble TTM, Topcon TN3/TP3 | 3 | Trimble, Topcon | binary | closed | no | no | unknown | none found | 0 | closed: use export LandXML |
 | Carlson TIN / FLT | 3 | Carlson | binary | reverse-engineered in part | no | no | no | PerfectTIN, writer (LGPL) | 0 | partly specified |
+| Trimble `.tin` | 3 | Trimble | binary | not found | no | no | no | none | 0 | closed: use export LandXML |
 | Carlson GRD | 3 | Carlson | text | public | no | no | no | none found | 0 | specified here |
 | Esri ASCII grid | 3 | Esri | text | public | no | no | .prj only | GDAL (MIT) | 1 (on page) | specified here |
 | GeoTIFF / COG grids | 3 | OGC | binary | public | no | no | yes | GDAL (MIT) | see file 05 | partly specified |

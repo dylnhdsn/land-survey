@@ -1057,6 +1057,7 @@ For an ALTA/NSPS survey (Table A item 3 asks for the flood zone **[unverified]**
 | NGS geoid `.bin` | 5 | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | 2 linked | specified here |
 | NGS `.b` | 5 | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | archive linked | specified here |
 | NADCON `.las/.los` | 5 | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | archive linked | specified here |
+| NADCON 5, VERTCON 3 grids (NGS `.b`) | 5 | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | see entry | specified here (entry NGS `.b`) |
 | GTX | 5 | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | VDatum packages | specified here |
 | NTv2 | 5 | NRCan | binary or text | no maker document; 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | 2 named | specified here |
 | BYN | 5 | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 0 | specified here |

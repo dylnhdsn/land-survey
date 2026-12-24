@@ -145,6 +145,13 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
 | PTNL,PJK | [2](02-gnss.md) | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
 | Leica SKI ASCII | [2](02-gnss.md) | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
+| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | [2](02-gnss.md) | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmea2 (MIT) | 0 | partly specified (GGK specified here) |
+| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH` sigmas **[unverified]** | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
+| ComNav raw | [2](02-gnss.md) | ComNav | binary | NovAtel-like **[unverified]** | yes | yes | WGS 84 | none | 0 | partly specified; use RINEX |
+| Leica M00 | [2](02-gnss.md) | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
+| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes **[unverified]** | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
+| OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file and SINEX public | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
 | YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
 | SINEX 2.x | [2](02-gnss.md) | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
 | BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
@@ -171,6 +178,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | CSV/TXT with headers | [3](03-exchange-and-cad.md) | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
 | Trimble TTM, Topcon TN3/TP3 | [3](03-exchange-and-cad.md) | Trimble, Topcon | binary | closed | no | no | unknown | none found | 0 | closed: use export LandXML |
 | Carlson TIN / FLT | [3](03-exchange-and-cad.md) | Carlson | binary | reverse-engineered in part | no | no | no | PerfectTIN, writer (LGPL) | 0 | partly specified |
+| Trimble `.tin` | [3](03-exchange-and-cad.md) | Trimble | binary | not found | no | no | no | none | 0 | closed: use export LandXML |
 | Carlson GRD | [3](03-exchange-and-cad.md) | Carlson | text | public | no | no | no | none found | 0 | specified here |
 | Esri ASCII grid | [3](03-exchange-and-cad.md) | Esri | text | public | no | no | .prj only | GDAL (MIT) | 1 (on page) | specified here |
 | GeoTIFF / COG grids | [3](03-exchange-and-cad.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | see file 05 | partly specified |
@@ -210,6 +218,7 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | NGS geoid `.bin` | [5](05-gis-and-control.md) | NGS | binary | public readme | no | no | file name only | GDAL/PROJ through conversion | 2 linked | specified here |
 | NGS `.b` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | separate error grids | file name only | GDAL (MIT) | archive linked | specified here |
 | NADCON `.las/.los` | [5](05-gis-and-control.md) | NGS | binary | public report 63 | no | no | none | GDAL (MIT) | archive linked | specified here |
+| NADCON 5, VERTCON 3 grids (NGS `.b`) | [5](05-gis-and-control.md) | NGS | binary | public | no | error grids | per product | PROJ, as GTG (MIT) | see entry | specified here (entry NGS `.b`) |
 | GTX | [5](05-gis-and-control.md) | NOAA | binary or text | public page | no | no | file name only | PROJ, GDAL (MIT) | VDatum packages | specified here |
 | NTv2 | [5](05-gis-and-control.md) | NRCan | binary or text | no maker document; 3 open readers | no | per node | 8-character names | PROJ, GDAL (MIT) | 2 named | specified here |
 | BYN | [5](05-gis-and-control.md) | NRCan | binary | in GDAL source | no | `.err` file | codes in header | GDAL (MIT) | 0 | specified here |
@@ -239,4 +248,4 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | FGDC Cadastral Content Standard 1.4 | [6](06-legal-and-records.md) | FGDC | no file form | public | model has record courses | reliability, accuracy fields | datum attributes | not applicable | 0 | partly specified |
 | ISO 19152 LADM (parts 1-5) | [6](06-legal-and-records.md) | ISO/TC 211 | no file form | paywalled | model has observations (Part 2) | estimatedAccuracy (length) | ISO 19107 geometry | none checked | 0 | closed: use an implementing format |
 
-163 rows: 72 specified here, 69 partly specified, 22 closed.
+172 rows: 74 specified here, 74 partly specified, 24 closed.

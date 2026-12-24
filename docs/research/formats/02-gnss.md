@@ -1251,6 +1251,13 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 | AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
 | PTNL,PJK | GNSS | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
 | Leica SKI ASCII | GNSS | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
+| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | GNSS | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmea2 (MIT) | 0 | partly specified (GGK specified here) |
+| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | GNSS | Emlid | mixed | not found | yes | `.LLH` sigmas **[unverified]** | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
+| ComNav raw | GNSS | ComNav | binary | NovAtel-like **[unverified]** | yes | yes | WGS 84 | none | 0 | partly specified; use RINEX |
+| Leica M00 | GNSS | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
+| Trimble `.asc`, TDEF, TBC vector export | GNSS | Trimble | text | stylesheet, see 01 | vectors | yes **[unverified]** | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| LandXML GPS observations | GNSS | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
+| OPUS-Projects output | GNSS | NGS | text | G-file and SINEX public | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
 | YUMA, SEM | GNSS | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
 | SINEX 2.x | GNSS | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
 | BLQ | GNSS | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
