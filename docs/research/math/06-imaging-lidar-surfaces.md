@@ -19,8 +19,23 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | A.11 | Ground sample distance, scale, overlap, flight plan | done | 2 | 1 |
 | A.12 | Predicted accuracy of a flight | done | 1 | – |
 | A.13 | Relief displacement | done | 2 | 1 |
+| B.1 | Space resection from three points | done | 1 | – |
+| B.2 | Space resection by least squares | done | 1 | – |
+| B.3 | Intersection | done | 1 | – |
+| B.4 | Essential and fundamental matrix | done | 1 | – |
+| B.5 | Eight-point; five-point in outline | done; Nistér's paper not readable | 1 | – |
+| B.6 | 3D similarity transformation | done; closed form in `03-adjustment.md` I.10 | 1 | – |
+| B.7 | Bundle block: observations, normal equations | done; example is a simulation | 1 | – |
+| B.8 | Schur complement, Levenberg-Marquardt | done | 1 | – |
+| B.9 | Gauge freedom | done | 1 | – |
+| B.10 | Self-calibration and correlations | done; example is a simulation | 1 | – |
+| B.11 | Control and check points as observations | done | 1 | – |
+| B.12 | GNSS-assisted and direct georeferencing | done | 1 | – |
+| B.13 | Covariance of tie points | done | 1 | – |
+| B.14 | Number and place of control points | partial: study thresholds not readable | 2 | 1 |
+| B.15 | Accuracy assessment with check points | done | 2 | 1 |
 
-Groups B to F: not written yet.
+Groups C to F: not written yet.
 
 ## 0. How to read this document
 
@@ -80,6 +95,15 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [VAU] | J. Vautherin and others, *Photogrammetric accuracy and modeling of consumer cameras*, FIG Working Week 2017. [PDF](https://fig.net/resources/proceedings/fig_proceedings/fig2017/papers/ts02c/TS02C_vautherin_rutishauser_et_al_8517.pdf) | free to read, copyright kept |
 | [PSU] | Q. Abdullah, GEOG 892, Penn State, pages [Geometry of Vertical Image](https://courses.ems.psu.edu/geog892/node/657) and [Designing a Flight Route](https://courses.ems.psu.edu/geog892/node/658) | figures marked CC BY-NC-SA 4.0 |
 | [SOT] | University of Southampton, *Measuring Height*. [Page](https://generic.wordpress.soton.ac.uk/tda/?p=548) | free to read, no licence stated |
+| [PN] | M. Persson, K. Nordberg, *Lambda Twist: an accurate fast robust perspective three point (P3P) solver*, ECCV 2018. [PDF](https://openaccess.thecvf.com/content_ECCV_2018/papers/Mikael_Persson_Lambda_Twist_An_ECCV_2018_paper.pdf) | open access copy of the CVF, copyright kept |
+| [HAR] | R.M. Haralick, C. Lee, K. Ottenberg, M. Nölle, *Review and analysis of solutions of the three point perspective pose estimation problem*, Int. J. Computer Vision 13(3), 1994, 331–356. [Author copy](https://www.haralick.org/journals/three_point_perspective.pdf) | author copy, copyright kept |
+| [UNC] | R. Azuma, M. Ward, *Space resection by collinearity*, UNC technical report 91-048, 1991. [PDF](https://techreports.cs.unc.edu/papers/91-048.pdf) | free to read, copyright kept |
+| [HRT] | R.I. Hartley, *In defence of the 8-point algorithm*. [Author copy](https://users.cecs.anu.edu.au/~hartley/Papers/fundamental/ICCV-final/fundamental.pdf) | author copy, copyright kept |
+| [HZ] | R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, sample chapter on epipolar geometry. [Authors' site](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook1/HZepipolar.pdf) | free sample chapter, copyright kept |
+| [MAR] | E. Martyushev, *An algorithmic solution to the five-point pose problem based on the Cayley representation of rotations*, arXiv 1105.3828. [PDF](https://arxiv.org/pdf/1105.3828) | open to read on arXiv |
+| [TRI] | B. Triggs, P. McLauchlan, R. Hartley, A. Fitzgibbon, *Bundle adjustment: a modern synthesis*, 2000. [Record](https://inria.hal.science/inria-00548290v1); read in the [copy at Johns Hopkins](https://www.cs.jhu.edu/~misha/ReadingSeminar/Papers/Triggs00.pdf) | copyright kept; open deposit at HAL |
+| [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
+| [SAN] | E. Sanz-Ablanedo and others, *Accuracy of UAV and SfM photogrammetry survey as a function of the number and location of ground control points used*, Remote Sensing 10(10), 2018, 1606. [Abstract](https://doaj.org/article/cd53e85a2e5c478784ad7a4489f44d0d) | open access; only the abstract was readable |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -528,5 +552,462 @@ An error $\delta z$ of the height model moves the orthophoto by $\delta z\tan\ta
 **Second route.** $13.045320\cdot12/119.318182=1.311986$; $13.045320/35\cdot119.318182-40=4.472681$.
 
 **Sources.** [SOT]; orthophoto lean: derivation.
+
+---
+
+# B. Orientation and adjustment
+
+Sign of residuals and normal equations as in `03-adjustment.md`: $v=A\,dx-l$, $l=\text{observed}-\text{computed}$. $J$, $\mathbf u$, $\boldsymbol\delta$ are those of A.6. Image coordinates here are free of distortion and reduced to the principal point, unless B.7 or B.10 says otherwise.
+
+## B.1 Space resection from three points, closed form
+
+**Purpose.** Pose of one image from three known points, without start values; the minimal solver inside RANSAC (F).
+
+**Inputs and outputs.** $\mathbf X_i$ (m) and unit directions $\mathbf y_i$, $i=1,2,3$, from $(x_i,y_i,-c)$ normalised. Out: up to four poses $(R,\mathbf X_0)$; a fourth point chooses.
+
+**Symbols.** $\lambda_i>0$ distances from the projection centre (m); $a_{ij}=|\mathbf X_i-\mathbf X_j|^2$; $b_{ij}=\mathbf y_i\cdot\mathbf y_j$.
+
+**Formulas.** Law of cosines, three times: $\lambda_i^2+\lambda_j^2-2b_{ij}\lambda_i\lambda_j=a_{ij}$. In matrix form $\boldsymbol\lambda^TM_{ij}\boldsymbol\lambda=a_{ij}$ with
+$$M_{12}=\begin{bmatrix}1&-b_{12}&0\\-b_{12}&1&0\\0&0&0\end{bmatrix},\ M_{13}=\begin{bmatrix}1&0&-b_{13}\\0&0&0\\-b_{13}&0&1\end{bmatrix},\ M_{23}=\begin{bmatrix}0&0&0\\0&1&-b_{23}\\0&-b_{23}&1\end{bmatrix}$$
+1. $D_1=M_{12}a_{23}-M_{23}a_{12}$, $D_2=M_{13}a_{23}-M_{23}a_{13}$; the wanted $\boldsymbol\lambda$ makes both forms zero.
+2. One real root $g$ of $\det(D_1+gD_2)=c_3g^3+c_2g^2+c_1g+c_0=0$, with columns $\mathbf d_{ki}$ of $D_k$: $c_3=\det D_2$, $c_0=\det D_1$,
+$$c_2=\mathbf d_{11}\!\cdot(\mathbf d_{22}\times\mathbf d_{23})+\mathbf d_{12}\!\cdot(\mathbf d_{23}\times\mathbf d_{21})+\mathbf d_{13}\!\cdot(\mathbf d_{21}\times\mathbf d_{22})$$
+$$c_1=\mathbf d_{21}\!\cdot(\mathbf d_{12}\times\mathbf d_{13})+\mathbf d_{22}\!\cdot(\mathbf d_{13}\times\mathbf d_{11})+\mathbf d_{23}\!\cdot(\mathbf d_{11}\times\mathbf d_{12})$$
+3. Eigenvalues of $D_0=D_1+gD_2$: $s_1>0$, $s_2\le0$, 0, with unit eigenvectors $\mathbf e_1,\mathbf e_2$. For each $s=\pm\sqrt{-s_2/s_1}$: $\mathbf n=\mathbf e_1-s\,\mathbf e_2$ and $\mathbf n\cdot\boldsymbol\lambda=0$, so $\lambda_1=w_0\lambda_2+w_1\lambda_3$, $w_0=-n_2/n_1$, $w_1=-n_3/n_1$.
+4. With $\tau=\lambda_3/\lambda_2$ solve $A\tau^2+B\tau+C=0$ and keep real $\tau>0$:
+$$A=(a_{13}-a_{12})w_1^2+2a_{12}b_{13}w_1-a_{12},\quad B=2a_{12}b_{13}w_0-2a_{13}b_{12}w_1-2w_0w_1(a_{12}-a_{13}),\quad C=a_{13}+(a_{13}-a_{12})w_0^2-2a_{13}b_{12}w_0$$
+5. $\lambda_2=\sqrt{a_{23}/(\tau(\tau-2b_{23})+1)}$, $\lambda_3=\tau\lambda_2$, $\lambda_1=w_0\lambda_2+w_1\lambda_3$; keep $\lambda_1>0$.
+6. $\mathbf z_1=\lambda_1\mathbf y_1-\lambda_2\mathbf y_2$, $\mathbf z_2=\lambda_1\mathbf y_1-\lambda_3\mathbf y_3$, $\mathbf q_1=\mathbf X_1-\mathbf X_2$, $\mathbf q_2=\mathbf X_1-\mathbf X_3$:
+$$R^T=[\mathbf z_1,\mathbf z_2,\mathbf z_1\times\mathbf z_2]\,[\mathbf q_1,\mathbf q_2,\mathbf q_1\times\mathbf q_2]^{-1},\qquad\mathbf X_0=\mathbf X_1-\lambda_1R\,\mathbf y_1$$
+
+The paper prints $C$ with "$a_{13}+a_{13}-a_{12}$" and, in the text before equation 16, $a_{12}$ where $a_{23}$ is meant. $C$ as given here follows from $\boldsymbol\lambda^T(a_{13}M_{12}-a_{12}M_{13})\boldsymbol\lambda=0$ and is confirmed by the residuals of the example.
+
+**Constants.** None.
+
+**Accuracy and limits.** No solution when the three points lie on one line. Unstable when the projection centre lies on or near the circular cylinder that stands on the circle through the three points, at right angles to their plane (the "dangerous cylinder"). No redundancy: never a final result, always followed by B.2.
+
+**Numerical care.** Reduce $\mathbf X_i$ to a local origin. If $|n_1|$ is small, eliminate another $\lambda$. Improve $\boldsymbol\lambda$ by one or two Newton steps on the three cosine equations.
+
+**Example (derived).** $c=35$ mm. Points (1080,2050,110), (930,2070,125), (1010,1905,102); images (4.171715, −0.645946), (−2.813759, 7.245405), (−5.828021, −5.152356) mm.
+$a=(23125,\,25989,\,34154)$ m² for 12, 13, 23; $b=(0.956203738,\,0.952554079,\,0.936680298)$; $g=0.324793224$; $s_1=69375.0599$, $s_2=-42013.1865$.
+
+| $\tau$ | $\lambda$ (m) | $\mathbf X_0$ (m) |
+|---|---|---|
+| 0.861558016 | 511.106804, 516.003353, 444.566825 | 1020.1132, 1747.5267, 517.6195 |
+| 1.015305558 | 472.154084, 514.923495, 522.804686 | 1190.2901, 2055.5887, 569.0581 |
+| 1.088906995 | 518.075183, 483.991325, 527.021539 | 936.7421, 2034.3271, 607.6278 |
+| 1.043447747 | 518.652097, 504.801806, 526.734307 | **999.999592, 2000.000313, 619.999964** |
+
+A fourth point (1060,1950,115), measured (−1.226650, −5.081364), is met by the last pose to $3\cdot10^{-7}$ mm and missed by the others by 0.04 mm or more.
+**Second route.** The images were made with $\mathbf X_0=(1000,2000,620)$, $\omega,\varphi,\kappa=2°,-3°,40°$ and rounded to $10^{-6}$ mm; the pose comes back within 0.41 mm and 0.17″. The four $\boldsymbol\lambda$ fulfil the cosine equations to $10^{-10}$ m².
+
+**Sources.** [PN] sections 3.1–3.7; dangerous cylinder and history (Grunert 1841, up to four solutions): [HAR].
+
+## B.2 Space resection by least squares
+
+**Purpose.** Pose of one image from any number of points, with its precision.
+
+**Inputs and outputs.** $n\ge3$ points (4 or more for a check), $\sigma_x$. Out: $R,\mathbf X_0$, $\Sigma$, residuals.
+
+**Symbols.** 6 unknowns $(d\mathbf X_0,\boldsymbol\delta)$.
+
+**Formulas.** Rows for one point, $J$ and $\mathbf u$ at the current pose:
+$$A_i=\big[-J_iR^T\ \ J_i[\mathbf u_i]_\times\big],\qquad l_i=\begin{bmatrix}x-x(\text{pose})\\y-y(\text{pose})\end{bmatrix},\qquad(A^TPA)\,dx=A^TPl$$
+Update $\mathbf X_0\leftarrow\mathbf X_0+d\mathbf X_0$, $R\leftarrow R\,R(\boldsymbol\delta)$. Stop when $|d\mathbf X_0|<10^{-6}$ m and $|\boldsymbol\delta|<10^{-9}$; 4 to 6 steps. $\hat\sigma_0^2=v^TPv/(2n-6)$, $\Sigma=\hat\sigma_0^2(A^TPA)^{-1}$.
+Start: B.1; or, for a near-vertical image, $\omega=\varphi=0$, $\kappa$, $X_0,Y_0$ and scale from a plane similarity transformation of $(x,y)$ to $(X,Y)$ (`03-adjustment.md` I.8), $Z_0=\bar Z+c\cdot$scale.
+Points with uncertain coordinates: add $J_iR^T\Sigma_{X_i}RJ_i^T$ to the covariance of the image point.
+
+**Constants.** None.
+
+**Accuracy and limits.** In a near-vertical image $X_0$ and $\varphi$, $Y_0$ and $\omega$ are strongly correlated: the pair is much better determined than each alone. Fails on the dangerous cylinder for any number of points on it.
+
+**Numerical care.** Points behind the camera ($u_3\ge0$) during the iteration mean a bad start: reject the step.
+
+**Example (derived).** Points of B.1, plus (1060,1950,115) and (950,1960,130); images (4.174, −0.647), (−2.817, 7.247), (−5.827, −5.149), (−1.229, −5.083), (−6.818, 0.345) mm, equal weights. Start (990,1990,600), 0, 0, 38°. Steps 25.4 m, 4.99 m, 0.0149 m, $4\cdot10^{-5}$ m, $2\cdot10^{-7}$ m.
+$\mathbf X_0=(1000.160790,\,2001.036615,\,619.976307)$, $\omega=1.883699115°$, $\varphi=-2.981498324°$, $\kappa=40.005267853°$; $\hat\sigma_0=2.524$ µm, $r=4$; $\sigma_{X_0}=(0.793,\,0.572,\,0.107)$ m; $\sigma_\delta=(279'',\,279'',\,46'')$.
+**Second route.** True values (noise of 1 to 3 µm was added): (1000, 2000, 620), 2°, −3°, 40°; the errors +0.16, +1.04, −0.02 m are 0.2, 1.8 and 0.2 times $\sigma$. The residuals are orthogonal to the design matrix (the last step is below $10^{-9}$ m).
+
+**Sources.** Derivation from A.6 and `03-adjustment.md` B.1; the same approach with other angles: [UNC].
+
+## B.3 Intersection (triangulation)
+
+**Purpose.** Object point from two or more oriented images.
+
+**Inputs and outputs.** Poses and image points; $\sigma_x$. Out: $\mathbf X$, $\Sigma_{\mathbf X}$, angle of intersection.
+
+**Symbols.** $\mathbf r_i$ unit ray in the object frame; $t_1,t_2$ distances along the rays (m).
+
+**Formulas.** $\mathbf r_i=R_i(x_i,y_i,-c)^T/|\cdot|$, $\mathbf b=\mathbf X_{02}-\mathbf X_{01}$, $g=\mathbf r_1\cdot\mathbf r_2$. Shortest link of two rays:
+$$t_1=\frac{\mathbf b\cdot\mathbf r_1-g\,\mathbf b\cdot\mathbf r_2}{1-g^2},\quad t_2=\frac{g\,\mathbf b\cdot\mathbf r_1-\mathbf b\cdot\mathbf r_2}{1-g^2},\quad\mathbf X^0=\tfrac12(\mathbf X_{01}+t_1\mathbf r_1+\mathbf X_{02}+t_2\mathbf r_2)$$
+Any number of rays, linear start: $\Big(\sum(I-\mathbf r_i\mathbf r_i^T)\Big)\mathbf X^0=\sum(I-\mathbf r_i\mathbf r_i^T)\mathbf X_{0i}$.
+Then least squares on the image coordinates: rows $J_iR_i^T$, $l_i$ as in B.2, 2 or 3 steps; $r=2n-3$; $\Sigma_{\mathbf X}=\sigma_x^2(\sum R_iJ_i^TJ_iR_i^T)^{-1}$. Angle of intersection $\cos^{-1}|g|$ (or $\operatorname{atan2}(|\mathbf r_1\times\mathbf r_2|,g)$).
+
+**Constants.** None.
+
+**Accuracy and limits.** Fails for parallel rays; below about 2° the depth is of little use. $\Sigma_{\mathbf X}$ leaves out the errors of the poses: B.13.
+
+**Numerical care.** Test $t_1,t_2>0$. $1-g^2$ loses digits for small angles: use $|\mathbf r_1\times\mathbf r_2|^2$.
+
+**Example (derived).** $c=35$; image 1: (1000,2000,620), 2°, −3°, 40°, point (4.174, −0.647); image 2: (1100,2010,625), −1°, 2°, 42°, point (2.125, 2.572) mm. $t=(518.259659,\,516.546060)$ m, start (1079.973127, 2049.984175, 110.393332), gap of the rays 25.76 mm, angle 11.1587°. Least squares: (1079.973116, 2049.984259, 110.392891); $\sigma$ for $\sigma_x=2$ µm: 24.2, 27.8, 212.0 mm.
+**Second route.** True point (1080, 2050, 110): error in $Z$ 0.393 m $=1.9\,\sigma$ for the 1 to 3 µm that were added. Normal case A.12: $B\approx100$, $H=510$: $\sigma_Z\approx5.1\cdot14571\cdot\sqrt2\cdot2$ µm $=210$ mm.
+
+**Sources.** Derivation; the least squares form is one block $V$ of B.8.
+
+## B.4 Relative orientation: essential and fundamental matrix
+
+**Purpose.** Relation of two images without any control; the filter for wrong matches.
+
+**Inputs and outputs.** Two poses, or a matrix $E$; out the epipolar condition, or rotation and direction of the base.
+
+**Symbols.** $\mathbf x_i=(x_i,y_i,-c_i)^T$ in the camera frames; $R_{21}=R_2^TR_1$; $\mathbf t=R_2^T(\mathbf X_{01}-\mathbf X_{02})$: $\mathbf u_2=R_{21}\mathbf u_1+\mathbf t$. $\mathbf h_i=(x_i,y_i,1)^T$ in pixels or mm.
+
+**Formulas.** Coplanarity of the base and the two rays:
+$$\mathbf x_2^TE\,\mathbf x_1=0,\qquad E=[\mathbf t]_\times R_{21};\qquad\mathbf h_2^TF\,\mathbf h_1=0,\quad F=K_2^{-T}EK_1^{-1}$$
+with $\mathbf x_i=K_i^{-1}\mathbf h_i$, here $K_i^{-1}=\begin{bmatrix}1&0&-x_p\\0&1&-y_p\\0&0&-c\end{bmatrix}$. $E$ has 5 degrees of freedom, singular values $(\sigma,\sigma,0)$; $F$ has 7 and only $\det F=0$. Epipolar line of $\mathbf h_1$ in image 2: $\mathbf l_2=F\mathbf h_1$. Epipoles: $F\mathbf e_1=0$, $F^T\mathbf e_2=0$.
+
+Pose from $E=U\operatorname{diag}(1,1,0)V^T$ (make $\det U=\det V=+1$ by changing signs), $W=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$: four candidates
+$$R_{21}=UWV^T\text{ or }UW^TV^T,\qquad\mathbf t=\pm\mathbf U_3$$
+The right one has the points in front of both cameras (B.3, $t_1,t_2>0$). The length of $\mathbf t$ stays unknown.
+
+Error of a match, first order (Sampson), in units of the image coordinates:
+$$\varepsilon^2=\frac{(\mathbf h_2^TF\mathbf h_1)^2}{(F\mathbf h_1)_1^2+(F\mathbf h_1)_2^2+(F^T\mathbf h_2)_1^2+(F^T\mathbf h_2)_2^2}$$
+Least squares: unknowns $\boldsymbol\delta$ (3) and two of $\mathbf t$ with $|\mathbf t|=1$; or, simpler and better, the bundle of B.7 with two images, image 1 held and the base length held.
+
+**Constants.** None.
+
+**Accuracy and limits.** With all points in one plane $F$ is not determined and $E$ has a second solution; pure rotation ($\mathbf t=0$) gives none. Flat fields from a drone come close to the first case.
+
+**Numerical care.** Scale of $E$, $F$ and their sign are free: compare after normalising.
+
+**Example (derived).** Poses of B.3. $R_{21}$ as angles $-1.119866°,-5.722209°,-2.082180°$; $\mathbf t/|\mathbf t|=(-0.802668163,\,0.590182928,\,-0.086069342)$;
+$$E=\begin{bmatrix}0.056254507&0.076612776&0.588803645\\-0.005051677&-0.015881463&0.807097498\\-0.559259711&-0.823378019&0.043235185\end{bmatrix}$$
+Singular values 1, 1, 0. **Second route.** $|\mathbf x_2^TE\mathbf x_1|<6\cdot10^{-14}$ for nine points projected by A.6.
+
+**Sources.** [HZ] (in its frame z forward; the relations keep their form); four solutions and the test in front: its section on the essential matrix and figure 8.12. Sampson error: named here from general knowledge, see "Not confirmed".
+
+## B.5 Eight-point and five-point algorithms
+
+**Purpose.** $F$ or $E$ from matches alone: start values and RANSAC.
+
+**Inputs and outputs.** $n\ge8$ matches (eight-point) or 5 (five-point, calibrated cameras). Out: $F$ or $E$.
+
+**Symbols.** $\hat{\mathbf h}$ normalised coordinates.
+
+**Formulas.** *Normalised eight-point algorithm, complete.*
+1. In each image shift the centroid to 0 and scale so that the mean distance from it is $\sqrt2$: $\hat{\mathbf h}=T\mathbf h$, $T=\begin{bmatrix}s&0&-s\bar x\\0&s&-s\bar y\\0&0&1\end{bmatrix}$.
+2. One row per match for $\mathbf f=(F_{11},F_{12},F_{13},F_{21},\dots,F_{33})$: $(\hat x_2\hat x_1,\hat x_2\hat y_1,\hat x_2,\hat y_2\hat x_1,\hat y_2\hat y_1,\hat y_2,\hat x_1,\hat y_1,1)$.
+3. $\mathbf f$ = right singular vector of the smallest singular value.
+4. $\hat F=U\operatorname{diag}(s_1,s_2,s_3)V^T\to U\operatorname{diag}(s_1,s_2,0)V^T$.
+5. $F=T_2^T\hat FT_1$. For calibrated cameras $E=K_2^TFK_1$, then its first two singular values set to their mean and the third to 0.
+
+*Five-point algorithm, outline.* The five rows of step 2 (in $\mathbf x_i$) leave a four-dimensional null space: $E=aE_1+bE_2+cE_3+E_4$. Put this into
+$$\det E=0,\qquad2EE^TE-\operatorname{tr}(EE^T)E=0$$
+Ten cubic equations in $a,b,c$. Elimination gives one polynomial of degree 10 in one unknown; each real root gives one $E$, at most ten. Each $E$ then goes through B.4, and a sixth point or the RANSAC count decides. The second condition says that the singular values are $(\sigma,\sigma,0)$: for them $2\sigma^3-2\sigma^2\sigma=0$.
+
+**Constants.** $\sqrt2$.
+
+**Accuracy and limits.** Eight-point: fails for points in a plane; weak for nearly flat ground. Five-point: works for a plane up to a second solution; the usual choice for drones with known $c$. Both only give start values for B.7.
+
+**Numerical care.** Without step 1 the condition of the linear system is worse by a factor of the order of $10^8$ for pixel coordinates; this is the point of [HRT].
+
+**Example (derived).** The three points of B.1, (1060,1950,115), (950,1960,130), (1100,1950,118), (1150,2040,104), (1040,2060,140), (1000,1990,112), images rounded to 0.1 µm. Singular values of the $9\times9$ matrix: 6.6305, 5.5370, …, 0.0330, 0.0000031. Singular values of $E$ before the last step 1.000278, 0.999722. Pose: only one of four candidates has all nine points in front: angles $-1.121799°$, $-5.719429°$, $-2.082622°$, $\mathbf t=(-0.802889283,\,0.590261617,\,-0.083426749)$.
+**Second route.** B.4 has the true values: differences below 0.003° and 0.15° in the direction of $\mathbf t$, from a rounding of only 0.1 µm. This shows how weak the linear solution is over flat ground.
+
+**Sources.** Eight-point: [HRT]. Five-point: outline and degree 10 [MAR], which names D. Nistér, IEEE PAMI 26(6), 2004, 756–770 (not readable); trace condition: derivation from the singular values in [HZ].
+
+## B.6 Absolute orientation: 3D similarity transformation
+
+**Purpose.** Puts a free model (block without control, scan) into the object frame.
+
+**Inputs and outputs.** $n\ge3$ common points, weights. Out: scale $1+k$, $R$, $\mathbf t$, covariance.
+
+**Symbols.** As `03-adjustment.md` I.10; $\bar{\mathbf X}_i$ reduced to the weighted centroid.
+
+**Formulas.** The closed forms (singular value decomposition after Umeyama, quaternion after Horn) and the rows for small angles are complete in `03-adjustment.md` I.10 with an example; use them. For large scale factors $\mu=1+k$ is used directly. Added here:
+
+*Covariance*, equal isotropic weights, source points without error, unknowns at the centroid:
+$$\Sigma_{\mathbf t_c}=\frac{\sigma_0^2}nI,\qquad\sigma_k=\frac{\sigma_0}{\sqrt{\sum|\bar{\mathbf X}_i|^2}},\qquad\Sigma_{\boldsymbol\omega}=\sigma_0^2\Big(\sum\big(|\bar{\mathbf X}_i|^2I-\bar{\mathbf X}_i\bar{\mathbf X}_i^T\big)\Big)^{-1}$$
+These hold for a scale near 1. For a scale $\mu$ divide $\sigma_k$ and $\sigma_{\boldsymbol\omega}$ by $\mu$ ($\sigma_k$ is then the relative error of the scale). Precision of a transformed point at $\bar{\mathbf X}$ from the centroid:
+$$\Sigma=\frac{\sigma_0^2}nI+\sigma_k^2\bar{\mathbf X}\bar{\mathbf X}^T+[\bar{\mathbf X}]_\times\Sigma_{\boldsymbol\omega}[\bar{\mathbf X}]_\times^T$$
+*Rigid body* (scale fixed to 1): same $R$; $\mathbf t$ with $k=0$.
+*Errors in both sets or full covariances*: rows of I.10, weight matrix of one point $(\Sigma_{X'}+\mu^2R\Sigma_XR^T)^{-1}$, iterate.
+*Large rotations by least squares*: apply the closed form first, then iterate small $\boldsymbol\omega$: $R\leftarrow R(\boldsymbol\omega)R$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Points near one line: rotation about the line is lost. Points in a plane are sufficient. The error grows with the distance from the centroid, so control belongs at the edge.
+
+**Numerical care.** The $\det$ factor of I.10 is essential for few points or points in a plane.
+
+**Example (derived).** Data of `03-adjustment.md` I.10, $\hat\sigma_0=1.2688$ mm, $n=4$: $\sum|\bar{\mathbf X}|^2=1750400$ m²; $\sigma_{t_c}=0.634$ mm per axis; $\sigma_k=0.959$ ppm; $\sigma_{\omega}=(0.277'',\,0.288'',\,0.199'')$.
+**Second route.** $1.2688/\sqrt{1750400}=9.59\cdot10^{-4}$ mm/m.
+
+**Sources.** `03-adjustment.md` [HORN], [EGG]; covariance: derivation.
+
+## B.7 Bundle block adjustment: observations and normal equations
+
+**Purpose.** All images, tie points, control and camera parameters in one least squares solution. The central computation of photogrammetry.
+
+**Inputs and outputs.** Image points $(i,j)$ with $\sigma_x$; control $\mathbf X^{obs}$, GNSS positions, attitude, distances, each with $\sigma$; start values. Out: all poses, points, camera parameters, residuals, covariances.
+
+**Symbols.** $\mathbf s_i$: 6 corrections of image $i$, $(d\mathbf X_{0i},\boldsymbol\delta_i)$; $\mathbf p_j$: 3 corrections of point $j$; $\mathbf q$: camera parameters (B.10). $A^s,A^p,A^q$ rows.
+
+**Formulas.** One image point:
+$$\begin{bmatrix}x\\y\end{bmatrix}_{ij}+v=\text{A.6 with A.8 at}(\text{image }i,\text{point }j,\text{camera}),\qquad v=A^s\mathbf s_i+A^p\mathbf p_j+A^q\mathbf q-l$$
+With distortion in form 1 of A.8, $a=-u_1/u_3$ and $b_u=-u_2/u_3$ (up; for purely radial terms the sign of $b$ does not matter), $J$ is replaced by
+$$J=c\,\frac{\partial(a',b')}{\partial(a,b)}\begin{bmatrix}-1/u_3&0&u_1/u_3^2\\0&-1/u_3&u_2/u_3^2\end{bmatrix},\quad A^s=[-JR^T\ \ J[\mathbf u]_\times],\quad A^p=JR^T$$
+Other observations (rows, unknowns not named are 0):
+
+| Observation | Row | $l$ |
+|---|---|---|
+| control or check coordinate | $I$ at $\mathbf p_j$ | $\mathbf X^{obs}-\mathbf X_j$ |
+| antenna position, lever arm $\mathbf a$ in the camera frame (from projection centre to antenna) | $I$ at $d\mathbf X_0$; $-R[\mathbf a]_\times$ at $\boldsymbol\delta$ | $\mathbf X_A^{obs}-\mathbf X_0-R\mathbf a$ |
+| the same with shift and drift per strip | add $I$, $I(t-t_0)$ | |
+| attitude $R^{obs}$, boresight $B$ | $I$ at $\boldsymbol\delta$ | vector $\boldsymbol\theta$ (A.3) of $R^TR^{obs}B$ |
+| distance (scale bar) $j,k$ | $\mp\mathbf e^T$, $\mathbf e=(\mathbf X_k-\mathbf X_j)/s$ | $s^{obs}-s$ |
+| camera parameter known before | 1 | |
+
+Normal equations, sums over all observations with $P=\Sigma^{-1}$:
+$$\begin{bmatrix}U&W\\W^T&V\end{bmatrix}\begin{bmatrix}\mathbf s\\\mathbf p\end{bmatrix}=\begin{bmatrix}\mathbf e_s\\\mathbf e_p\end{bmatrix},\quad U=\sum A^{sT}PA^s,\ V=\sum A^{pT}PA^p,\ W=\sum A^{sT}PA^p$$
+($\mathbf q$ is counted with $\mathbf s$.) $V$ is block diagonal, $3\times3$ per point. $U$ is block diagonal, $6\times6$ per image, plus a full border of the camera parameters. $W$ has a block only where image $i$ sees point $j$. Redundancy: $r=2n_{img.pt}+n_{other}-6n_i-3n_p-n_q$ (+ datum conditions).
+
+Course: start values from B.5, B.1, B.3 image by image; adjust; look for blunders (`03-adjustment.md` F.3, F.9); adjust again; report $\hat\sigma_0$, residuals at control, differences at check points.
+
+**Constants.** None.
+
+**Accuracy and limits.** The model error (unmodelled distortion, moving leaves, rolling shutter) decides, not the arithmetic. Residuals of tie points in the usual programs are given as "reprojection error" in pixels; its RMS is $\hat\sigma_0$ only up to $\sqrt{r/n}$.
+
+**Numerical care.** Keep $\sigma$ of control real: a control point forced with $\sigma=0.1$ mm bends the block. A robust weight for image points in the first rounds.
+
+**Example (derived), the test block.** $5\times3$ vertical images, $H=120\pm1$ m, 24 m along, 37 m across, alternate strips turned by 180°, tilts up to 2°, $c=35$ mm, $k_1=-0.05$, format 36 × 24 mm, $\sigma_x=2.2$ µm (0.5 pixel); 63 points on a $15\times15$ m grid of $120\times90$ m, heights 0 to 6 m; 426 image points. Four corner control points, $\sigma=10,10,15$ mm; unknown: 15 poses, 63 points, $c,x_p,y_p,k_1$. $n=852+12$, $u=90+189+4$, $r=581$; 8 steps from start values wrong by 0.5 m and 0.3°; $\hat\sigma_0=1.019$.
+**Second route.** Data simulated with noise of exactly $\sigma_x$, so $\hat\sigma_0=1$ is expected within $1/\sqrt{2\cdot581}=0.029$. The numbers cannot be repeated digit by digit without the random numbers; they test order of size. For an exact test see B.8.
+
+**Sources.** Structure: [TRI] sections 6.1–6.3 and 9; rows: derivation from A.6.
+
+## B.8 Schur complement and Levenberg-Marquardt
+
+**Purpose.** Solves the normal equations of B.7 with thousands of images and millions of points; keeps the iteration from running away.
+
+**Inputs and outputs.** $U,V,W,\mathbf e_s,\mathbf e_p$. Out: $\mathbf s,\mathbf p$.
+
+**Symbols.** $S$ reduced camera matrix; $\lambda$ damping.
+
+**Formulas.**
+$$S=U-WV^{-1}W^T=U-\sum_jW_jV_j^{-1}W_j^T,\quad\bar{\mathbf e}=\mathbf e_s-\sum_jW_jV_j^{-1}\mathbf e_{p,j}$$
+$$S\,\mathbf s=\bar{\mathbf e}\ (\text{Cholesky}),\qquad\mathbf p_j=V_j^{-1}(\mathbf e_{p,j}-W_j^T\mathbf s)$$
+Block $(i,k)$ of $S$ is not zero only if images $i$ and $k$ share a point. Order the images along the short side of the block, or by a minimum-degree method, to keep the factor sparse.
+Inverse blocks: $Q_{ss}=S^{-1}$, $Q_{pp,j}=V_j^{-1}+V_j^{-1}W_j^TS^{-1}W_jV_j^{-1}$, $Q_{sp}=-S^{-1}WV^{-1}$.
+
+*Levenberg-Marquardt.* Replace $U,V$ by $U+\lambda\operatorname{diag}U$, $V+\lambda\operatorname{diag}V$. Start $\lambda=10^{-3}$. Trial step $dx$; predicted decrease of $\Omega=v^TPv$: $\Delta_p=dx^T(\lambda D\,dx+\mathbf e)$ with $D$ the diagonal used and $\mathbf e$ the right side; $\varrho=(\Omega_{old}-\Omega_{new})/\Delta_p$. If $\varrho>0$ accept and set $\lambda\leftarrow\lambda/10$ (at least $10^{-12}$), else reject and set $\lambda\leftarrow10\lambda$. Stop when $\Delta_p<10^{-8}\,\Omega$ or the largest correction is below a hundredth of its $\sigma$. **Last step with $\lambda=0$**; covariances only from the undamped matrix.
+
+**Constants.** The factors 10 and $10^{-3}$ are usual choices, not theory.
+
+**Accuracy and limits.** The Schur form is exact algebra. Damping hides a datum defect: it converges to one of many solutions without a warning. Check the rank (B.9) first.
+
+**Numerical care.** Scale the unknowns (`03-adjustment.md` J.3): metres and radians differ by $10^2$ to $10^3$. A point with nearly parallel rays makes $V_j$ almost singular: remove it or hold its depth.
+
+**Example (derived).** $U=\begin{bmatrix}6&1\\1&5\end{bmatrix}$, $V=\operatorname{diag}(4,2)$, $W=\begin{bmatrix}1&1\\2&1\end{bmatrix}$, $\mathbf e_s=(3,4)$, $\mathbf e_p=(2,1)$. $S=\begin{bmatrix}5.25&0\\0&3.5\end{bmatrix}$, $\bar{\mathbf e}=(2,2.5)$, $\mathbf s=(0.380952381,\,0.714285714)$, $\mathbf p=(0.047619048,\,-0.047619048)$. $Q_{pp,1}=\frac14+\frac1{16}\big(\frac1{5.25}+\frac4{3.5}\big)=0.333333333$.
+**Second route.** Back into row 1 of the full system: $6\cdot0.380952+0.714286+0.047619-0.047619=3.000$; row 4: $0.380952+0.714286-2\cdot0.047619=1.000$.
+
+**Sources.** [TRI] section 6.1 (Schur complement), 6.3 (order of elimination), and its glossary for damping; predicted decrease: derivation.
+
+## B.9 Gauge freedom: the datum of a block
+
+**Purpose.** A block without control can be shifted, turned and scaled: seven freedoms. They must be removed on purpose.
+
+**Inputs and outputs.** Block without or with little control; out a regular system and covariances with a known meaning.
+
+**Symbols.** $G$ matrix of the seven free movements, $AG=0$; as in `03-adjustment.md` C.3.
+
+**Formulas.** Rows of $G$ (columns $t_X,t_Y,t_Z,\omega_X,\omega_Y,\omega_Z,k$):
+
+| Unknown | Rows of $G$ |
+|---|---|
+| $\mathbf p_j$ | $[\,I\ \ -[\mathbf X_j]_\times\ \ \mathbf X_j\,]$ |
+| $d\mathbf X_{0i}$ | $[\,I\ \ -[\mathbf X_{0i}]_\times\ \ \mathbf X_{0i}\,]$ |
+| $\boldsymbol\delta_i$ | $[\,0\ \ R_i^T\ \ 0\,]$ |
+
+Ways: (a) hold one image and one coordinate of another; (b) inner constraints $G^TS_wdx=0$ with $S_w$ choosing the points (usually all tie points), solved as in `03-adjustment.md` C.3; (c) weighted control, which leaves a regular matrix. Change of datum of a result: S-transformation, `03-adjustment.md` C.4. Least control: 7 independent coordinates, for example two points in 3D and one height, not on one line.
+Independent of the datum: image residuals, $\hat\sigma_0$, angles, ratios of distances. Dependent: coordinates and all their $\sigma$.
+
+**Constants.** 7; 6 when a length is known.
+
+**Accuracy and limits.** GNSS positions of at least three images not on one line remove all seven. One straight strip with GNSS leaves the roll about the strip to weak conditions: one more ground point beside the line.
+
+**Numerical care.** Count the eigenvalues of $S$ below $10^{-10}$ of the largest (scaled matrix) before trusting a result.
+
+**Example (derived).** One point $\mathbf X=(10,20,0)$, one image $\mathbf X_0=(0,0,100)$, $R=I$. Turning all by $\omega_X=10^{-3}$: $d\mathbf X=\boldsymbol\omega\times\mathbf X=(0,0,0.020)$, $d\mathbf X_0=(0,-0.100,0)$, $\boldsymbol\delta=(10^{-3},0,0)$. In the camera: $d\mathbf u=R^T(d\mathbf X-d\mathbf X_0)+\mathbf u\times\boldsymbol\delta$, $\mathbf u=(10,20,-100)$: $(0,0.100,0.020)+(0,-0.100,-0.020)=0$.
+**Second route.** The zero is the check itself: the image does not notice the movement.
+
+**Sources.** [TRI] section 9; matrix $G$: derivation.
+
+## B.10 Self-calibration and its correlations
+
+**Purpose.** Estimates $c,x_p,y_p$ and distortion in the block itself; the usual way with drones.
+
+**Inputs and outputs.** Block of B.7 with $\mathbf q$ unknown; out $\mathbf q$ with $\Sigma$, correlations.
+
+**Symbols.** $r^2=a^2+b^2$, $g$ of A.8.
+
+**Formulas.** Columns $A^q$ in units of the image coordinates ($a$ right, $b$ here up as $b_u$):
+
+| Parameter | $\partial x$ | $\partial y$ |
+|---|---|---|
+| $c$ | $a'$ | $b'$ |
+| $x_p$; $y_p$ | 1; 0 | 0; 1 |
+| $k_i$ | $c\,a\,r^{2i}$ | $c\,b\,r^{2i}$ |
+| $p_1$ ($b$ down, $y$ up) | $c\cdot2ab$ | $-c(r^2+2b^2)$ |
+| $p_2$ ($b$ down, $y$ up) | $c(r^2+2a^2)$ | $-c\cdot2ab$ |
+
+Correlation $\rho_{12}=q_{12}/\sqrt{q_{11}q_{22}}$ from $S^{-1}$. Why it arises: over flat ground, vertical images, a change $dc$ and $dZ_0=H\,dc/c$ give the same image. A change $dx_p$ and $dX_0=\mp H\,dx_p/c$ do too, but the sign turns with $\kappa$: strips flown in both directions separate them. $k_1$ with $\varphi,\omega$ and heights: the block bends ("doming").
+What separates: oblique images (15° to 45°), $\kappa$ differing by 90° or 180°, height differences, GNSS at the camera, control in the interior.
+
+**Constants.** None.
+
+**Accuracy and limits.** Do not keep a parameter whose estimate is below about twice its $\sigma$, or whose correlation with another camera parameter exceeds 0.95. A calibration from a flat block holds for that block only.
+
+**Numerical care.** Give weak parameters an a priori weight from an earlier calibration instead of dropping them.
+
+**Example (derived).** Test block of B.7, four corners as control, prediction $\sqrt{\operatorname{diag}\Sigma}$ as RMS over the other points:
+
+| Variant | $\sigma_c$ | corr. $c,Z_0$ | $\sigma_{X},\sigma_Y$ mm | $\sigma_Z$ mm | largest $\sigma_Z$ |
+|---|---|---|---|---|---|
+| corners only | 0.221 mm | 0.9985 | 9.9, 8.5 | 69.4 | 98 |
+| corners and one in the centre | 0.207 | 0.9991 | 8.5, 7.3 | 29.3 | 43 |
+| nine points | 0.173 | 0.9992 | 6.5, 5.8 | 21.4 | 35 |
+| corners, camera known | – | – | 9.4, 7.8 | 32.3 | 48 |
+| corners and four oblique images (45°) | 0.0095 | 0.81 | 7.3, 7.1 | 13.0 | 16 |
+
+The rays alone (B.3) would give 12 mm (5 mm with the oblique images).
+**Second route.** Differences to the true heights of the simulated block: 158, 25, 19, 24, 5 mm RMS. They agree with the prediction in order of size; the 158 mm of the first row is one draw of a strongly correlated error.
+
+**Sources.** Derivation and simulation with B.7, B.8. That vertical blocks dome and oblique images cure it is well known from the literature (James and Robson 2014); that paper was not opened, see "Not confirmed".
+
+## B.11 Control points, check points, scale bars in the adjustment
+
+**Purpose.** What enters as an observation and what is kept out.
+
+**Inputs and outputs.** Coordinates with $\sigma$, target measurements; out residuals at control, differences at check points.
+
+**Symbols.** $D_j=\hat{\mathbf X}_j-\mathbf X_j^{obs}$.
+
+**Formulas.** Control: rows of B.7 with $P=\Sigma^{-1}$ from the ground survey (`02-observations.md` H, or the GNSS report), never "fixed". Check point: its image points stay in, its coordinates stay out; $D_j$ is the result.
+Expected size of $D_j$: control $\Sigma_{D}=\Sigma_{obs}-\Sigma_{\hat X}$; check $\Sigma_D=\Sigma_{obs}+\Sigma_{\hat X}$. Test $D^T\Sigma_D^{-1}D<\chi^2_{0.95;3}=7.815$.
+Leave one out, without a new adjustment, for control point $j$ with adjusted cofactor $\Sigma_{\hat X}$: $D_j^{(-)}=(I-\Sigma_{\hat X}\Sigma_{obs}^{-1})^{-1}D_j$.
+
+**Constants.** $\chi^2_{0.95;3}=7.815$.
+
+**Accuracy and limits.** Residuals at control say how well the block was pressed onto the control. They are no accuracy: with few points and four or more free parameters they are always too good [SAN].
+
+**Numerical care.** $\Sigma_{obs}-\Sigma_{\hat X}$ is nearly zero for isolated control with little redundancy: such a point cannot be tested.
+
+**Example (derived).** One height, $\sigma_{obs}=15$ mm, $\sigma_{\hat Z}=12$ mm after adjustment, residual $D=+4$ mm. Expected $\sqrt{225-144}=9.0$ mm. Left out: $D^{(-)}=4/(1-144/225)=11.111$ mm.
+**Second route.** Two values of one height: observed $z_1$ ($\sigma=15$) and the rest of the block $z_2$ with $1/\sigma_2^2=1/144-1/225$, $\sigma_2=20$ mm. $\hat z-z_1=(z_2-z_1)\cdot225/(225+400)=0.36(z_2-z_1)$; $4/0.36=11.111$.
+
+**Sources.** `03-adjustment.md` F.2, F.8; [SAN] (abstract); derivation.
+
+## B.12 GNSS-assisted and direct georeferencing
+
+**Purpose.** Positions, or positions and attitude, measured in the air replace most or all ground control.
+
+**Inputs and outputs.** Antenna position at the moment of exposure (m), attitude, lever arm $\mathbf a$, boresight; out $\mathbf X_0$, $R$, or observations for B.7.
+
+**Symbols.** $\mathbf a^b$ from antenna to projection centre in the body frame (A.4); $t_e$ exposure time; $B$ boresight matrix.
+
+**Formulas.** Interpolate the trajectory between epochs $t_1\le t_e\le t_2$: linear for 5 Hz and more in calm flight, otherwise a cubic through four epochs.
+$$\mathbf X_0=\mathbf X_A(t_e)+C_n^EC_b^n(t_e)\,\mathbf a^b,\qquad R=C_n^E\,C_b^n(t_e)\,T\,B$$
+On a gimbal the lever arm turns with the **drone** up to the gimbal and with the **camera** after it.
+Direct georeferencing: ground point by A.6 inverse or B.3 with these poses. Error budget at height $H$, ray angle $\tau$ from the vertical:
+$$\sigma_{\text{plan}}^2\approx\sigma_{XY}^2+\Big(\frac{H\sigma_{\omega\varphi}}{\cos^2\tau}\Big)^2+(H\tan\tau\,\sigma_\kappa)^2+(v\,\sigma_t)^2+\Big(\frac Hc\sigma_x\Big)^2$$
+Assisted: put $\mathbf X_A$ into B.7 as observation with its $\Sigma$; unknown shift per flight (and drift) if the GNSS solution is not fixed or its datum differs. Boresight $\boldsymbol\beta$ and lever arm can be unknown in a calibration flight: rows $\partial\boldsymbol\theta/\partial\boldsymbol\beta=-I$ and $R\,\delta\mathbf a$. The lever arm along the view axis is inseparable from $c$ over flat ground.
+
+**Constants.** None.
+
+**Accuracy and limits.** RTK or PPK positions: 1 to 3 cm (`05-gnss.md`). Drone attitude 0.02° to 0.5°: too weak for direct georeferencing at survey accuracy, sufficient as start value. [ASPRS] names direct georeferencing as possible without ground control but asks for check points in any case, and for a cross strip at both ends of the block when loss of lock may leave shifts per strip.
+
+**Numerical care.** Time: GPS time and UTC differ by 18 s; the time stamp of an image file is not the exposure time. $v\,\sigma_t$: 1 ms at 8 m/s is 8 mm.
+
+**Example (derived).** $\mathbf X_A=(500,700,150)$, attitude of A.4, $\mathbf a^b=(0.12,-0.03,0.45)$ m: $\mathbf X_0=(500.130413,\,700.091780,\,149.561401)$. Attitude error 0.05° at $H=120$ m: 0.105 m at the nadir, 0.140 m at $\tau=30°$.
+**Second route.** Distance $|\mathbf X_0-\mathbf X_A|=0.466690=|\mathbf a^b|$.
+In the test block of B.7, camera positions with $\sigma=(20,20,30)$ mm: without any control $\sigma_Z=227$ mm (nearly one common shift of all heights, from $c$), with one control point in the centre 32 mm in height and 59, 47 mm in plan.
+
+**Sources.** Transformation chain: [BH] section 4, [PXR]; control pattern: [ASPRS] addendum III, F.4; error budget: derivation.
+
+## B.13 Covariance of the tie points
+
+**Purpose.** Precision of each object point, with the errors of poses and camera in it.
+
+**Inputs and outputs.** $S^{-1},V_j,W_j$ of B.8; out $\Sigma_{\mathbf X_j}$, relative precision of two points.
+
+**Symbols.** $K_j=V_j^{-1}W_j^T$.
+
+**Formulas.**
+$$\Sigma_{\mathbf X_j}=\hat\sigma_0^2\big(V_j^{-1}+K_jS^{-1}K_j^T\big),\qquad\Sigma_{\mathbf X_j\mathbf X_k}=\hat\sigma_0^2K_jS^{-1}K_k^T$$
+$$\Sigma_{\mathbf X_k-\mathbf X_j}=\Sigma_{jj}+\Sigma_{kk}-\Sigma_{jk}-\Sigma_{jk}^T$$
+Only the blocks of $S^{-1}$ of images that see $j$ are needed: sparse inverse, `03-adjustment.md` J.4. A new point measured afterwards with rows $A^s,A^p$ in the same images has the same formula.
+Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
+
+**Constants.** None.
+
+**Accuracy and limits.** The first term is what most quick estimates give. The second decides in large blocks with little control. Both assume that the tie points are independent; thousands of points in one image share the same unmodelled distortion, so $\Sigma$ is too small in practice. Check points tell by how much.
+
+**Numerical care.** Use $\hat\sigma_0$ only when $r$ is large and the test F.1 of `03-adjustment.md` does not point to a wrong model.
+
+**Example (derived).** The small system of B.8: $\Sigma_{p_1}=\frac14+\frac1{12}=0.333333$: a quarter of the variance comes from the poses. Test block: rays only 12 mm, complete 69, 29, 21 mm (table in B.10).
+**Second route.** $K_1=\frac14(1,2)$; $K_1S^{-1}K_1^T=\frac1{16}\big(\frac1{5.25}+\frac4{3.5}\big)=0.083333$.
+
+**Sources.** Derivation from B.8; block inverse also in [TRI] section 6.1.
+
+## B.14 How many control points, and where
+
+**Purpose.** Plan of the ground control.
+
+**Inputs and outputs.** Area, wanted accuracy, GNSS on board or not; out number, places, required accuracy.
+
+**Symbols.** None new.
+
+**Formulas.** No closed formula is confirmed by the standard or the studies read. The procedure:
+1. Required accuracy of the ground control by [ASPRS] 7.10: for planimetric products $\mathrm{RMSE}_H\le\frac12\mathrm{RMSE}_{H,\text{product}}$ and $\mathrm{RMSE}_V\le\mathrm{RMSE}_{H,\text{product}}$; with elevation data both $\le\frac12$ of the product's value. The same limits hold for the aerial triangulation (7.9).
+2. Simulate the block (`03-adjustment.md` L.2 with B.7, B.8) and place control until $\sigma$ at the worst place is at most half the wanted RMSE.
+3. Pattern without GNSS on board: control around the whole edge and heights in the interior. With GNSS: control at the corners, in the interior for check; for a strip, points on both sides every 6 to 8 models ([ASPRS] addendum III, F.4). Two cross strips when the GNSS solution may jump between strips.
+4. Never fewer than 5 for a small block with self-calibration: four at the corners, one inside; one more to survive a loss. Check points are extra.
+
+**Constants.** Factor $\frac12$ in Edition 2 (2024).
+
+**Accuracy and limits.** [SAN]: 1200 ha, more than 100 points, more than 2500 images, 3465 combinations: accuracy improves with the number of points and with even distribution, control residuals overstate it, and the GSD limits what can be reached. Its numerical thresholds were not readable (abstract only). Rule 4 is a derivation from the table in B.10.
+
+**Numerical care.** None.
+
+**Example (published) [ASPRS] tables B.1, B.2.** Product 50 cm $\mathrm{RMSE}_H$. Planimetric only: triangulation and control 25 cm in plan, 50 cm in height. With elevation data (the same 50 cm): 25 and 25 cm.
+**Example (derived).** Table in B.10: a fifth point in the centre lowers $\sigma_Z$ from 69 to 29 mm.
+
+**Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN].
+
+## B.15 Accuracy assessment with check points
+
+**Purpose.** The statement on accuracy in the report of a survey.
+
+**Inputs and outputs.** Differences product minus check, $n$ points; accuracy of the check survey. Out: mean, RMSE, NSSDA and ASPRS values.
+
+**Symbols.** $d_i$ difference; $\bar d$, $s$ mean and standard deviation; index 1 comparison, 2 check survey.
+
+**Formulas.**
+$$\bar d=\frac1n\sum d_i,\quad s=\sqrt{\frac{\sum(d_i-\bar d)^2}{n-1}},\quad\mathrm{RMSE}=\sqrt{\frac1n\sum d_i^2},\quad\mathrm{RMSE}^2=\bar d^2+\frac{n-1}ns^2$$
+[ASPRS] Edition 2, Version 2: $\mathrm{RMSE}_H^2=\mathrm{RMSE}_X^2+\mathrm{RMSE}_Y^2$; product value $\sqrt{\mathrm{RMSE}_1^2+\mathrm{RMSE}_2^2}$; $\mathrm{RMSE}_{3D}^2=\mathrm{RMSE}_H^2+\mathrm{RMSE}_V^2$ (`03-adjustment.md` G.8). Reported as RMSE, not at 95 %.
+NSSDA (1998): 95 % values $1.7308\,\mathrm{RMSE}_r$ and $1.9600\,\mathrm{RMSE}_z$, 20 points (`03-adjustment.md` G.5).
+Number of check points, [ASPRS] table C.1: 30 up to 1000 km²; 10 more for each further 1000 km² begun, $n=30+10\lceil A/1000-1\rceil$; at most 120. Fewer than 30: allowed, with the special wording of its section 7.16.
+Uncertainty of an RMSE without bias: $n\,\mathrm{RMSE}^2/\sigma^2\sim\chi^2_n$, so 95 % limits for $\sigma$ are $\mathrm{RMSE}\sqrt{n/\chi^2_{0.975;n}}$ and $\mathrm{RMSE}\sqrt{n/\chi^2_{0.025;n}}$. Bias test: $|\bar d|>t_{0.975;n-1}\,s/\sqrt n$.
+Blunder in [ASPRS] addendum III: a difference above three times the required RMSE; to be explained, not silently dropped.
+
+**Constants.** $\chi^2_{0.025;30}=16.791$, $\chi^2_{0.975;30}=46.979$, $t_{0.975;29}=2.045$; 1.7308; 1.9600.
+
+**Accuracy and limits.** The check survey must be at least twice as good as the product. Check points on open hard ground say nothing about vegetation. Points must not be control.
+
+**Numerical care.** Report $n$, $\bar d$ and the largest $|d|$ with the RMSE.
+
+**Example (published, recomputed) [ASPRS] C.7.** Check points by RTK with $\mathrm{RMSE}_{V2}=3$ cm, fit $\mathrm{RMSE}_{V1}=1$ cm: $\sqrt{1+9}=3.16$ cm.
+**Example (derived).** $n=30$, RMSE 30 mm: 95 % limits of $\sigma$: $30\sqrt{30/46.979}=23.97$ mm and $30\sqrt{30/16.791}=40.10$ mm. Area 2500 km²: 50 points, as in the table.
+
+**Sources.** [ASPRS] 7.12, 7.16, C.3, C.7, addendum III; confidence limits: `03-adjustment.md` A.3, F.1.
 
 ---
