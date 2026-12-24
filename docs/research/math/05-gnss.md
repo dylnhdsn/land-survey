@@ -63,10 +63,10 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 | I | Ambiguity resolution | I.8 | done | 1 | 0 |
 | I | Fixed solution, report | I.9 | done | 1 | 0 |
 | I | Sessions | I.10 | done | 1 | 0 |
-| I | Output, GVX, G-file | I.11 | done | 1 | 1 |
+| I | Output, GVX, G-file | I.11 | done | 1 | 0 |
 | I | Proof and test data | I.12 | partial | 1 | 0 |
 | I | Scientific packages | I.13 | partial | 0 | 0 |
-| | **Total** | 58 entries | | **56** | **23** |
+| | **Total** | 58 entries | | **56** | **22** |
 
 What *partial* and *not confirmed* mean for each entry is listed in the last section.
 
@@ -765,7 +765,7 @@ Largest step 2 term, the K1 wave, in the up direction: $\delta U=-0.012\sin2\phi
 
 The largest difference is 0.64 mm.
 
-**Sources.** [S2] §5.7.1. The IERS Conventions (2010), TN 36, Chapter 7 ([page](https://iers-conventions.obspm.fr/chapter7.php)) could not be opened on the read date. Second witness: IERS DEHANTTIDEINEL, RTKLIB.
+**Sources.** [S2] §5.7.1. The IERS Conventions (2010), TN 36, Chapter 7 (iers-conventions.obspm.fr) could not be opened on the read date. Second witness: IERS DEHANTTIDEINEL, RTKLIB.
 
 ## D.2 Positions of the Sun and the Moon
 
@@ -1185,7 +1185,7 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 
 **Steps today.** (1) Position in the current ITRF/IGS frame at the epoch of observation. (2) To NAD 83(2011) at the same epoch by the 14-parameter transformation of NGS. (3) From the observation epoch to 2010.0 with the velocity model in HTDP. OPUS uses this route, but transforms the *vectors* and recomputes the point from the NAD 83 coordinates of the CORS, so that the result fits the surrounding network ([OPUS](https://geodesy.noaa.gov/OPUS/about.jsp)).
 
-**2022 frames.** NATRF2022, PATRF2022, CATRF2022 and MATRF2022 are plate-fixed frames tied to ITRF2020 by an Euler pole rotation of each plate. On the read date they are published as **beta** and are not the official reference system of the United States: see [NGS New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml), [delayed release](https://geodesy.noaa.gov/datums/newdatums/delayed-release.shtml) and a [2026 notice of the test period](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing). Program frame and epoch as data, not as constants. Formulas and parameters: M1 document.
+**2022 frames.** NATRF2022, PATRF2022, CATRF2022 and MATRF2022 are plate-fixed frames tied to ITRF2020 by an Euler pole rotation of each plate. On the read date they are published as **beta** and are not the official reference system of the United States: see [NGS New Datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml) and a [2026 notice of the test period](https://iowadot.gov/announcement/2026-10-08/natfr2022-beta-testing). Program frame and epoch as data, not as constants. Formulas and parameters: M1 document.
 
 ## H.3 What OPUS and OPUS-Projects do
 
@@ -1220,7 +1220,7 @@ An obstruction of height $\Delta h$ at distance $d$ has $El=\arctan(\Delta h/d)$
 
 **Example (derived).** $e$ = 0.01, $\delta i$ = 0.02 rad, $\dot\Omega$ = −8E-9 rad/s, $\sqrt A$ = 5153.7, $\Omega_0$ = 1.0, $\omega$ = 0.5, $M_0$ = −1.0 rad, $t_{oa}$ = 405 504 s, $t$ = 410 400 s. $E$ = −0.288 757 658; $\Phi$ = 0.208 380 942; $r$ = 26 306 013.980 m; $i$ = 0.962 477 796; $\Omega_k$ = −28.926 879 730 rad; $\mathbf r^s$ = (−22 337 522.206, 13 156 664.613, 4 465 831.330) m. Site $\phi$ = 40°, $\lambda$ = 140° E, $h$ = 100 m: (−3 748 090.151, 3 145 021.064, 4 078 049.851) m; $Az$ = 161.768 946°, $El$ = 49.624 900°, distance 21 117 536.910 m. A tree 14 m above the antenna at 10 m in that direction has $El$ = 54.46°: the satellite is hidden.
 
-**Second witness.** RTKLIB (RTKPLOT), [GPSTk/GNSSTk](https://gnsstk.sourceforge.net/) for almanac files.
+**Second witness.** RTKLIB (RTKPLOT), GNSSTk for almanac files (its site refused our request, so its licence was not checked).
 
 ---
 
@@ -1419,7 +1419,7 @@ Write more than 4 decimals for the sigmas: with 4, a sigma of 2 mm is rounded by
 
 Row and column count the components through the session: vector $j$ has the rows $3j-2,3j-1,3j$. Only off-diagonal elements are written, one triangle. Prefer D: an E covariance has a resolution of only 10⁻⁸ m² = 0.01 mm². The column table was read from the archive's text layer: check it against the PDF before programming. The B record holds the code of the solution frame (Annex N: 42 = IGb20, 41 = WGS 84 (G2296), 34 = NAD 83(2011)).
 
-**Example (published values, derived check).** The sample file of the GVX page has $\Delta$ = (43 963.2117, −9932.1209, −23 217.5306) m, SD = (0.005 626, 0.016 016, 0.014 790) m, $P$ = (−0.453 171, 0.361 800, −0.782 677). Covariance in mm²: XX 31.654, XY −40.836, XZ 30.105, YY 256.527, YZ −185.397, ZZ 218.730. Its eigenvalues 24.34, 52.19, 430.38 are positive, as they must be. Length 50 699.7509 m.
+**Example (derived from published values).** The sample file of the GVX page has $\Delta$ = (43 963.2117, −9932.1209, −23 217.5306) m, SD = (0.005 626, 0.016 016, 0.014 790) m, $P$ = (−0.453 171, 0.361 800, −0.782 677). Covariance in mm²: XX 31.654, XY −40.836, XZ 30.105, YY 256.527, YZ −185.397, ZZ 218.730. Its eigenvalues 24.34, 52.19, 430.38 are positive, as they must be. Length 50 699.7509 m.
 
 **Test.** Write, read again, and rebuild the covariance to 10⁻⁶ relative.
 
