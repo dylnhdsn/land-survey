@@ -149,8 +149,8 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
 | ComNav raw | [2](02-gnss.md) | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | [2](02-gnss.md) | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
-| LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
+| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, not laid out here | vectors | yes, layout not read | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2, unit not stated | frame not stated | none confirmed | 0 | specified here (in 03), not tested |
 | OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
 | YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
 | SINEX 2.x | [2](02-gnss.md) | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |

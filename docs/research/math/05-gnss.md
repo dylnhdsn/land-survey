@@ -590,6 +590,7 @@ $$PR=\frac{PR_{B2ap}-k_{12}PR_{B1Cp}}{1-k_{12}}-\frac{c\,(T_{GDB2ap}-k_{12}T_{GD
 $$p_{j,k}(t)=\frac{(t_k-t)\,p_{j,k-1}(t)+(t-t_j)\,p_{j+1,k}(t)}{t_k-t_j},\qquad x(t)=p_{0,n}(t)$$
 The Lagrange form gives the same number: $x(t)=\sum_jx_j\prod_{m\ne j}\dfrac{t-t_m}{t_j-t_m}$.
 
+Clock sign: the SP3 value is satellite clock **minus** system time, the sign of $a_{f0}$; so it is $dT^s$ of B.4 without $\Delta t_{rel}$, and the corrected pseudorange is $P+c\,dT^s$. The format text does not state the sign; `docs/research/formats/02-gnss.md` tested it against the broadcast clocks of 32 GPS satellites.
 Clock: linear, $dT(t)=\dfrac{(t_{j+1}-t)\,dT_j+(t-t_j)\,dT_{j+1}}{t_{j+1}-t_j}$, plus $\Delta t_{rel}$ of B.4. Velocity: difference of two interpolations 1 ms apart, or the derivative of the polynomial.
 
 **Accuracy and limits.** At the ends of a file the error grows quickly: read the files of the day before and after. Do not bridge a missing epoch. IGS final orbits have about 2.5 cm accuracy [S2 Table 3.10]. The position is that of the centre of mass: apply B.7.
@@ -1907,7 +1908,8 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 | Product | Frame | Source |
 |---|---|---|
 | GPS broadcast | WGS 84 (G2296), aligned to ITRF2020; used by NGA since 2024-01-07 | [NGS frame list](https://geodesy.noaa.gov/FGCS/BlueBook/pdf/Annex_N.pdf), code 41; [IGSMAIL-8444](https://lists.igs.org/pipermail/igsmail/2024/008440.html) |
-| IGS orbits and clocks from 2025-02-02 | IGb20, aligned to ITRF2020-u2023 at epoch 2015.0 | same list, code 42 |
+| IGS orbits and clocks, name `IGc20` | IGc20, "an update of IGS20" in the words of the IGS clock file. Found in line 1 of the IGS rapid SP3 of 2026-10-12; NRCan's PPP service uses it since 2026-01-11. The day IGS changed from IGb20 was not found; the NGS code list read here has no code for it | `docs/research/formats/02-gnss.md`, SP3 and RINEX clock |
+| IGS orbits and clocks from 2025-02-02, until `IGc20` | IGb20, aligned to ITRF2020-u2023 at epoch 2015.0 | same list, code 42 |
 | IGS 2022-11-27 to 2025-02-01 | IGS20 | code 40 |
 | IGS 2020-05-17 to 2022-11-26 | IGb14 (ITRF2014) | code 37 |
 | IGS 2017-01-29 to 2020-05-16 | IGS14 | code 33 |
@@ -1915,6 +1917,8 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 | Galileo broadcast | GTRF, aligned to ITRF | current realisation not confirmed |
 | BeiDou broadcast | BDCS / CGCS2000 | current realisation not confirmed |
 | RTK or CORS network service | the frame **and epoch of the base coordinates**, whatever the orbits are | ask the operator |
+
+Read the frame name from line 1 of the SP3 file, not from the date. A name that is not in the table must stop the transformation, not fall back to a neighbour.
 
 **Rules for a baseline processor.**
 1. Bring the base coordinates to the orbit frame at the observation epoch: $\mathbf X(t)=\mathbf X(t_0)+\mathbf V(t-t_0)$, then the 14-parameter transformation if the frames differ (formulas: M1 document).
@@ -2399,6 +2403,8 @@ and with equal weights $Q_{session}=\sigma^2(\mathbf C\mathbf C^T)\otimes(\mathb
 - `ECEF_DELTAS` `DX DY DZ`, mark to mark in the frame of the orbit, at least 4 decimals;
 - `CORRELATION_MATRIX` `SDX SDY SDZ PXY PXZ PYZ`: sigmas in m (at least 4 decimals) and correlations (at least 6).
 
+**Trap: the frame of the vector.** The description puts the deltas in the frame of the `ORBIT`. In the sample file of NGS the `ORBIT` names IGS14, but every vector equals the difference of its two points in **NAD 83(2011)** to 0.0001 mm. The two frames are turned by about 0.03″, some 7 mm on 50 km. When reading, compare the delta with the difference of the points: if they agree, the vector is in the frame of the points. When writing, state one frame and use it for both. Details: `docs/research/formats/02-gnss.md`, GVX, "Traps".
+
 Write more than 4 decimals for the sigmas: with 4, a sigma of 2 mm is rounded by up to 2.5 %. A `SESSION` holds one `CCM_BLOCK` of 9 correlations for each pair of vectors, $n(n-1)/2$ blocks.
 
 **G-file** ([Annex N](https://geodesy.noaa.gov/FGCS/BlueBook/pdf/Annex_N.pdf); older full text in the [Blue Book archive](https://www.ngs.noaa.gov/FGCS/BlueBook/OLD/NGS_BlueBook.pdf); US government). 80-column records: A project, B session header, C vector, D correlation *or* E covariance, F long vector, then optional coordinate and station records. Implied decimal point:
@@ -2693,7 +2699,7 @@ What we could not take from an open source on the read date, or have from one we
 | 15 | F.9 | PPP-AR and PPP-RTK in outline; convergence times are common statements | outline by plan | no |
 | 16 | G.3 | Constant of the SIGMA-ε model | receiver-dependent; the elevation model with sourced forms is recommended | no, when elevation weights are used |
 | 17 | G.4 | Factors of 3 to 10 on formal sigmas | common practice, no source; Eckl et al. give the external check. Repeats and loops give the factor without a source | yes: honest covariance |
-| 18 | H.1 | Current realisations of PZ-90, GTRF and BDCS | broadcast orbits only; IGS orbits have a sourced frame | no, with IGS orbits |
+| 18 | H.1 | Current realisations of PZ-90, GTRF and BDCS; the day on which IGS products changed from IGb20 to IGc20, and the NGS code and parameters of IGc20 | broadcast orbits only; the frame of an IGS orbit stands in its file | PZ-90, GTRF, BDCS: no, with IGS orbits. IGc20: yes |
 | 19 | H.3 | How PAGES weights, fixes and models inside | NGS pages, OPUS-Projects guide and NGS-58 read; the program itself is not described there | yes: explains differences to OPUS |
 | 20 | I.2 | GLONASS code-phase bias: no official list; values change with receiver type **and firmware**; low-cost receivers missing; the reading of the Septentrio change 4.9 to 0.0 cm is ours | papers of Wanninger and others read; one page (Sleewaegen) refused; RTCM message 1230 is in the paid standard. The entry gives an estimation from the data instead | yes: only for GLONASS with mixed brands |
 | 21 | I.4, I.7 | NGS real-time guidelines (30 km limit) seen only in a search extract; the limits 50 km and 100 m of height are our choice | the other limits are read in NGS, Bernese and GAMIT pages | yes: rule of thumb only |
