@@ -281,7 +281,7 @@ pub fn gauss_direct(
     let (mut step, mut longitude, mut turn) = (0.0_f64, 0.0_f64, 0.0_f64);
     for _ in 0..STEPS {
         let middle = phi1 + step / 2.0;
-        let (sin, cos) = middle.sin_cos();
+        let cos = middle.cos();
         let radii = ellipsoid.radii(middle);
         let (m, n) = (radii.meridian_m, radii.prime_vertical_m);
         let (sin_m, cos_m) = (start + turn / 2.0).sin_cos();

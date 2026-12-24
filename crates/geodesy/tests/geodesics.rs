@@ -360,7 +360,7 @@ fn a_small_parcel_far_from_the_equator() {
 fn frames_and_bad_input() {
     let geodesic = grs();
     let frame =
-        |name: &str, year: f64| Frame::moving(name).at(DecimalYear::from_calendar_years(year).unwrap());
+        |name: &str, year: f64| Frame::moving(name).at(DecimalYear::new(year).unwrap());
     let a = at(40.0, -105.0).in_frame(frame("ITRF2020", 2020.0));
     let b = at(41.0, -105.0).in_frame(frame("ITRF2020", 2020.0));
     let c = at(41.0, -105.0).in_frame(frame("ITRF2014", 2020.0));
