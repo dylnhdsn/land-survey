@@ -141,7 +141,7 @@ All were read on **2026-12-24**. Entries cite the short name. Pages and manuals 
 | [LOW] | K.-L. Low, *Linear least-squares optimization for point-to-plane ICP surface registration*, University of North Carolina TR04-004, 2004. [Author copy](https://comp.nus.edu.sg/~lowkl/publications/lowk_point-to-plane_icp_techrep.pdf) | author copy, copyright kept |
 | [SHK] | C. Shakarji, *Least-squares fitting algorithms of the NIST algorithm testing system*, J. Res. NIST 103(6), 1998, 633–641. [PDF](https://nvlpubs.nist.gov/nistpubs/jres/103/6/j36sha.pdf) | work of the United States government |
 | [AXE] | P. Axelsson, *DEM generation from laser scanner data using adaptive TIN models*, Int. Archives of Photogrammetry XXXIII B4, 2000, 110–117. [PDF](https://www.isprs.org/proceedings/XXXIII/congress/part4/111_XXXIII-part4.pdf) (scan) | ISPRS archives, free to read |
-| [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | Apache 2.0; read at commit d5952da or earlier on the date above, nothing copied |
+| [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | Apache 2.0; commit d5952da of 11 September 2026, the newest on the date above; nothing copied |
 | [SHW] | J.R. Shewchuk, *Adaptive precision floating-point arithmetic and fast robust geometric predicates*, 1997. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) | author copy, copyright kept |
 | [ESN] | Esri, *How Natural Neighbor works*, ArcGIS Pro 2.8. [Page](https://pro.arcgis.com/en/pro-app/2.8/tool-reference/spatial-analyst/how-natural-neighbor-works.htm) | free to read, copyright Esri |
 | [ESS] | Esri, *How Slope works*, ArcMap. [Page](https://desktop.arcgis.com/en/arcmap/latest/tools/spatial-analyst-toolbox/how-slope-works.htm) | free to read, copyright Esri |
@@ -996,7 +996,7 @@ Leave one out, without a new adjustment, for control point $j$ with adjusted cof
 
 **Constants.** $\chi^2_{0.95;3}=7.815$.
 
-**Accuracy and limits.** Residuals at control say how well the block was pressed onto the control. They are no accuracy: with few points and four or more free parameters they are always too good [SAN].
+**Accuracy and limits.** Residuals at control say how well the block was pressed onto the control. They are no accuracy: they come out too good against independent check points ([SAN], abstract), and the more so the fewer points stand against the free parameters (derivation: the redundancy falls).
 
 **Numerical care.** $\Sigma_{obs}-\Sigma_{\hat X}$ is nearly zero for isolated control with little redundancy: such a point cannot be tested.
 
