@@ -25,10 +25,10 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.4 | Essential and fundamental matrix | done | 1 | – |
 | B.5 | Eight-point; five-point in outline | done; Nistér's paper not readable | 1 | – |
 | B.6 | 3D similarity transformation | done; closed form in `03-adjustment.md` I.10 | 1 | – |
-| B.7 | Bundle block: observations, normal equations | done; example is a simulation | 1 | – |
+| B.7 | Bundle block: observations, normal equations | done; simulation and exact test | 2 | – |
 | B.8 | Schur complement, Levenberg-Marquardt | done | 1 | – |
 | B.9 | Gauge freedom | done | 1 | – |
-| B.10 | Self-calibration and correlations | done; example is a simulation | 1 | – |
+| B.10 | Self-calibration and correlations | done; simulation and exact test | 2 | – |
 | B.11 | Control and check points as observations | done | 1 | – |
 | B.12 | GNSS-assisted and direct georeferencing | done | 1 | – |
 | B.13 | Covariance of tie points | done | 1 | – |
@@ -41,7 +41,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | C.5 | Error propagation to a 3D point | done | 1 | – |
 | D.1 | Georeferencing of a moving scanner | done | 1 | – |
 | D.2 | Error budget of lidar points | done | 2 | 1 |
-| D.3 | Boresight calibration, strip adjustment | done; example is a simulation | 1 | – |
+| D.3 | Boresight calibration, strip adjustment | done; simulation and exact test | 2 | – |
 | D.4 | Terrestrial scanner: instrument errors | done | 1 | – |
 | D.5 | Registration by targets | done | 1 | – |
 | D.6 | ICP, point to point and point to plane | done | 1 | – |
@@ -65,7 +65,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | F.4 | Kerb lines | done; accuracy from 2 studies, heights not tested | 1 | – |
 
 
-Total: 57 entries, 56 done, 1 partial; 69 worked examples, 10 of them published, the others derived with a second route. What rests on weak evidence is in "Not confirmed" at the end.
+Total: 57 entries, 56 done, 1 partial; 72 worked examples, 10 of them published, the others derived with a second route. What rests on weak evidence is in "Not confirmed" at the end.
 
 ## 0. How to read this document
 
@@ -108,7 +108,7 @@ In this document $\varphi$ is the photogrammetric angle; latitude does not occur
 
 ### 0.2 Sources and their terms
 
-All were read on **2026-12-24**. Entries cite the short name.
+All were read on **2026-12-24**. Entries cite the short name. Pages and manuals without an edition or year in their row name none; for them this date is the version.
 
 | Key | Source | Terms |
 |---|---|---|
@@ -128,9 +128,9 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [PN] | M. Persson, K. Nordberg, *Lambda Twist: an accurate fast robust perspective three point (P3P) solver*, ECCV 2018. [PDF](https://openaccess.thecvf.com/content_ECCV_2018/papers/Mikael_Persson_Lambda_Twist_An_ECCV_2018_paper.pdf) | open access copy of the CVF, copyright kept |
 | [HAR] | R.M. Haralick, C. Lee, K. Ottenberg, M. Nölle, *Review and analysis of solutions of the three point perspective pose estimation problem*, Int. J. Computer Vision 13(3), 1994, 331–356. [Author copy](https://www.haralick.org/journals/three_point_perspective.pdf) | author copy, copyright kept |
 | [UNC] | R. Azuma, M. Ward, *Space resection by collinearity*, UNC technical report 91-048, 1991. [PDF](https://techreports.cs.unc.edu/papers/91-048.pdf) | free to read, copyright kept |
-| [HRT] | R.I. Hartley, *In defence of the 8-point algorithm*. [Author copy](https://users.cecs.anu.edu.au/~hartley/Papers/fundamental/ICCV-final/fundamental.pdf) | author copy, copyright kept |
-| [HZ] | R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, sample chapter on epipolar geometry. [Authors' site](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook1/HZepipolar.pdf) | free sample chapter, copyright kept |
-| [MAR] | E. Martyushev, *An algorithmic solution to the five-point pose problem based on the Cayley representation of rotations*, arXiv 1105.3828. [PDF](https://arxiv.org/pdf/1105.3828) | open to read on arXiv |
+| [HRT] | R.I. Hartley, *In defence of the 8-point algorithm*, conference version (ICCV), undated copy. [Author copy](https://users.cecs.anu.edu.au/~hartley/Papers/fundamental/ICCV-final/fundamental.pdf) | author copy, copyright kept |
+| [HZ] | R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, sample chapter on epipolar geometry, edition not named on the chapter. [Authors' site](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook1/HZepipolar.pdf) | free sample chapter, copyright kept |
+| [MAR] | E. Martyushev, *An algorithmic solution to the five-point pose problem based on the Cayley representation of rotations*, arXiv 1105.3828, 2011. [PDF](https://arxiv.org/pdf/1105.3828) | open to read on arXiv |
 | [TRI] | B. Triggs, P. McLauchlan, R. Hartley, A. Fitzgibbon, *Bundle adjustment: a modern synthesis*, 2000. [Record](https://inria.hal.science/inria-00548290v1); read in the [copy at Johns Hopkins](https://www.cs.jhu.edu/~misha/ReadingSeminar/Papers/Triggs00.pdf) | copyright kept; open deposit at HAL |
 | [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
 | [SAN] | E. Sanz-Ablanedo and others, *Accuracy of UAV and SfM photogrammetry survey as a function of the number and location of ground control points used*, Remote Sensing 10(10), 2018, 1606. [Abstract](https://doaj.org/article/cd53e85a2e5c478784ad7a4489f44d0d) | open access; only the abstract was readable |
@@ -141,7 +141,7 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [LOW] | K.-L. Low, *Linear least-squares optimization for point-to-plane ICP surface registration*, University of North Carolina TR04-004, 2004. [Author copy](https://comp.nus.edu.sg/~lowkl/publications/lowk_point-to-plane_icp_techrep.pdf) | author copy, copyright kept |
 | [SHK] | C. Shakarji, *Least-squares fitting algorithms of the NIST algorithm testing system*, J. Res. NIST 103(6), 1998, 633–641. [PDF](https://nvlpubs.nist.gov/nistpubs/jres/103/6/j36sha.pdf) | work of the United States government |
 | [AXE] | P. Axelsson, *DEM generation from laser scanner data using adaptive TIN models*, Int. Archives of Photogrammetry XXXIII B4, 2000, 110–117. [PDF](https://www.isprs.org/proceedings/XXXIII/congress/part4/111_XXXIII-part4.pdf) (scan) | ISPRS archives, free to read |
-| [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | see the licence in the repository; read, nothing copied |
+| [CSF] | Source code *CSF*, files `Particle.cpp`, `Particle.h`, `Cloth.cpp`, `CSF.cpp`. [Repository](https://github.com/jianboqi/CSF) | Apache 2.0; read at commit d5952da or earlier on the date above, nothing copied |
 | [SHW] | J.R. Shewchuk, *Adaptive precision floating-point arithmetic and fast robust geometric predicates*, 1997. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf) | author copy, copyright kept |
 | [ESN] | Esri, *How Natural Neighbor works*, ArcGIS Pro 2.8. [Page](https://pro.arcgis.com/en/pro-app/2.8/tool-reference/spatial-analyst/how-natural-neighbor-works.htm) | free to read, copyright Esri |
 | [ESS] | Esri, *How Slope works*, ArcMap. [Page](https://desktop.arcgis.com/en/arcmap/latest/tools/spatial-analyst-toolbox/how-slope-works.htm) | free to read, copyright Esri |
@@ -162,7 +162,7 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [SKA] | J. Skaloud, P. Schaer, *Towards automated lidar boresight self-calibration*, ISPRS Mobile Mapping Technology, Padua 2007. [PDF](https://www.isprs.org/proceedings/XXXVI/5-C55/papers/skaloud_jan.pdf) | ISPRS archives, free to read |
 | [BMK] | P. Besl, N. McKay, *A method for registration of 3-D shapes*, IEEE PAMI 14(2), 1992, 239–256. [Course copy at Stanford](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_icp.pdf), not from the issuer | copyright IEEE; no free copy from authors or publisher found |
 | [GRI] | G. Grisetti and others, *A tutorial on graph-based SLAM*, IEEE Intelligent Transportation Systems Magazine 2(4), 2010. [Authors' institute](https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/grisetti10titsmag.pdf) | author copy, copyright IEEE |
-| [SHB] | J.R. Shewchuk, B. Brown, *Fast segment insertion and incremental construction of constrained Delaunay triangulations*. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/inccdtj.pdf) | author copy, copyright kept |
+| [SHB] | J.R. Shewchuk, B. Brown, *Fast segment insertion and incremental construction of constrained Delaunay triangulations*, preprint of 4 May 2015 for Computational Geometry. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/inccdtj.pdf) | author copy, copyright kept |
 | [RSB] | F. Rottensteiner and others, *The ISPRS benchmark on urban object classification and 3D building reconstruction*, ISPRS Annals I-3, 2012, 293–298. [PDF](https://isprs-annals.copernicus.org/articles/I-3/293/2012/isprsannals-I-3-293-2012.pdf) | publisher's copy, free to read |
 | [KER] | T. Kersten and others, *UAV/UAS photogrammetry for use in cadastral surveying*, ISPRS Archives XLVIII-M-6-2025, 169. [PDF](https://isprs-archives.copernicus.org/articles/XLVIII-M-6-2025/169/2025/isprs-archives-XLVIII-M-6-2025-169-2025.pdf) | CC BY 4.0 |
 | [MIR] | S. Mirzapour and others, *High-accuracy UAV photogrammetry and GIS integration for 3D cadastral data generation*, Scientific Reports 16, 2026, 36183. [Page](https://www.nature.com/articles/s41598-026-66279-6) | open access, Creative Commons licence, terms on the page |
@@ -203,6 +203,7 @@ The object frame must be Cartesian. Working directly in a map projection adds: E
 **Example (published, recomputed) [ROT], example 3.** $M=\mathbf R_x(25°)\mathbf R_z(-60°)$ in the frame-turning form:
 $$M=\begin{bmatrix}0.5000&-0.8660&0\\0.7849&0.4532&0.4226\\-0.3660&-0.2113&0.9063\end{bmatrix}$$
 Row 2 by hand: $\cos25°\sin60°=0.90631\cdot0.86603=0.7849$; $\cos25°\cos60°=0.4532$; $\sin25°=0.4226$.
+**Second route.** The angle of the whole rotation, from the trace: $\cos\theta=(0.5+0.453154+0.906308-1)/2=0.429731$; from the two half angles (axes at right angles): $2(\cos12.5°\cos30°)^2-1=0.429731$.
 
 **Sources.** [PXR] equations 1 and 4; [BH] section 2; [ROT].
 
@@ -844,7 +845,30 @@ Course: start values from B.5, B.1, B.3 image by image; adjust; look for blunder
 **Numerical care.** Keep $\sigma$ of control real: a control point forced with $\sigma=0.1$ mm bends the block. A robust weight for image points in the first rounds.
 
 **Example (derived), the test block.** $5\times3$ vertical images, $H=120\pm1$ m, 24 m along, 37 m across, alternate strips turned by 180°, tilts up to 2°, $c=35$ mm, $k_1=-0.05$, format 36 × 24 mm, $\sigma_x=2.2$ µm (0.5 pixel); 63 points on a $15\times15$ m grid of $120\times90$ m, heights 0 to 6 m; 426 image points. Four corner control points, $\sigma=10,10,15$ mm; unknown: 15 poses, 63 points, $c,x_p,y_p,k_1$. $n=852+12$, $u=90+189+4$, $r=581$; 8 steps from start values wrong by 0.5 m and 0.3°; $\hat\sigma_0=1.019$.
-**Second route.** Data simulated with noise of exactly $\sigma_x$, so $\hat\sigma_0=1$ is expected within $1/\sqrt{2\cdot581}=0.029$. The numbers cannot be repeated digit by digit without the random numbers; they test order of size. For an exact test see B.8.
+**Second route.** Data simulated with noise of exactly $\sigma_x$, so $\hat\sigma_0=1$ is expected within $1/\sqrt{2\cdot581}=0.029$. The numbers cannot be repeated digit by digit without the random numbers; they test order of size.
+
+**Exact test (derived), repeatable to the digit.** No random numbers.
+- Camera: $c=35$ mm, $k_1=-0.05$ (form 1 of A.8), $x_p=y_p=0$, all other coefficients 0; format 36 × 24 mm.
+- Images $i=1\dots6$: $\mathbf X_0=(30\,((i-1)\bmod3),\ 40\lfloor(i-1)/3\rfloor,\ 100)$ m, $\omega=\varphi=0$, $\kappa=0$ for $i\le3$ and 180° for $i\ge4$. Image 7: $(30,-80,100)$, $\omega=45°$. Image 8: $(30,120,100)$, $\omega=-45°$; both $\varphi=\kappa=0$.
+- Points $p=1\dots25$: $X=15\,((p-1)\bmod5)$, $Y=10\lfloor(p-1)/5\rfloor$, $Z=7p\bmod5$, in m.
+- Observations: the exact image coordinates, plus errors in µm $e_x=((3i+2p)\bmod5)-2$, $e_y=((i+3p)\bmod5)-2$. A point is observed where $|x|\le18$, $|y|\le12$ mm (before the errors; the nearest case is 1.1 mm inside). That gives 154 image points. $\sigma_x=\sigma_y=2.2$ µm. Control: points 1, 5, 21, 25 at their true coordinates with $\sigma=10,10,15$ mm.
+- Unknown: 8 poses, 25 points, $c$, $k_1$. $n=308+12=320$, $u=125$, $r=195$.
+
+To test the projection: image 1, point 8 at $(30,10,1)$: exact $x=10.551954$, $y=3.517318$ mm, errors $+2$, $-2$ µm.
+
+| Result | Value |
+|---|---|
+| $v^TPv$; $\hat\sigma_0$ | 72.073591; 0.607954 |
+| $c$; $k_1$ | 34.998333 mm; −0.05148807 |
+| $\mathbf X_0$ of image 1 | (−0.006676, 0.050999, 99.967279) m |
+| $\omega,\varphi,\kappa$ of image 1 | −0.028039°, −0.004795°, −0.002355° |
+| $\mathbf X_0$ of image 7 | (29.992377, −79.973307, 100.008816) m |
+| Point 1 | (−0.002181, 0.001712, 2.001599) m |
+| Point 8 | (29.997212, 9.997887, 1.002050) m |
+| Point 13 | (29.998254, 19.996779, 0.999627) m; $\sigma=5.970,\,6.001,\,11.230$ mm (a priori) |
+
+Start $\mathbf X_0$ wrong by (0.5, −0.5, 0.5) m, angles by 0.005 rad, points by (0.3, 0.3, −0.3) m, $c=35.2$, $k_1=0$: the changes fall to $6\cdot10^{-9}$ in five steps.
+**Second route.** A second program with partials by central differences, solved by QR from other start values: $v^TPv$, $c$, $k_1$ and the coordinates agree to all digits given.
 
 **Sources.** Structure: [TRI] sections 6.1–6.3 and 9; rows: derivation from A.6.
 
@@ -944,6 +968,17 @@ What separates: oblique images (15° to 45°), $\kappa$ differing by 90° or 180
 
 The rays alone (B.3) would give 12 mm (5 mm with the oblique images).
 **Second route.** Differences to the true heights of the simulated block: 158, 25, 19, 24, 5 mm RMS. They agree with the prediction in order of size; the 158 mm of the first row is one draw of a strongly correlated error.
+
+**Exact test (derived), repeatable to the digit.** Block and rules of the exact test in B.7, but no observations are needed: $\Sigma=(A^TPA)^{-1}$ with $A$ at the true values. Control in points 1, 5, 21, 25. RMS of $\sigma$ over the other 21 points, in mm:
+
+| Variant | Images, rows, unknowns | $\sigma_X$ | $\sigma_Y$ | $\sigma_Z$ | largest $\sigma_Z$ | $\sigma_c$ mm | $\sigma_{k_1}$ |
+|---|---|---|---|---|---|---|---|
+| $c,k_1$ unknown | 1–6; 220; 113 | 21.27 | 9.73 | 550.15 | 793.95 (point 12) | 11.0928 | 0.032738 |
+| $c,k_1$ known | 1–6; 220; 111 | 8.36 | 7.53 | 28.57 | 34.10 (point 4) | – | – |
+| $c,k_1$ unknown, oblique images 7 and 8 | 1–8; 320; 125 | 7.16 | 7.16 | 13.73 | 15.19 (point 24) | 0.029069 | 0.000762 |
+
+The first row is the pure case of doming: all axes exactly parallel, all at one height. $c$ then has $\sigma=11$ mm and the heights half a metre, although the residuals would look perfect. Do not iterate this variant with real observations: the system is nearly singular, and Gauss-Newton wanders. Scale the columns of $A$ to length 1 before inverting.
+**Second route.** Partials by central differences and $\Sigma$ from a QR decomposition: the same digits in all three rows.
 
 **Sources.** Derivation and simulation with B.7, B.8. Doming: [JR]. Simulated drone blocks with self-calibration, camera angles within 2° of parallel and no control bend by about 0.2 m over 100 m; oblique images (20° in gentle turns, or fewer at 30°) reduce this by one to two orders of magnitude; $k_1$ and the size of the dome are related linearly. The table here shows the same: 98 mm at worst with control only at the corners, 16 mm with four oblique images.
 
@@ -1320,6 +1355,16 @@ By eye, flat ground, two opposite lines: a roll error $\beta_x$ shows as height 
 
 **Example (derived).** Simulation: 80 m height, two lines in each of four directions, scan angles −30° to 30°, four planes (one level, three sloping by about 28°), 672 points, range noise 20 mm, true $\boldsymbol\beta=(0.0800°,-0.0500°,0.1200°)$. Start 0, 4 iterations: $\boldsymbol\beta=(0.08058°,-0.05200°,0.12283°)$, $\sigma=(3.3'',5.9'',20.8'')$.
 **Second route.** Errors 2.1″, 7.2″, 10.2″ $=0.6,\,1.2,\,0.5\,\sigma$. RMS of residuals across the planes 17.1 mm: range noise times the cosine of the angle of incidence.
+
+**Exact test (derived), repeatable to the digit.** The planes are taken as endless, so every shot can hit every plane; that is no real flight, but it tests every term.
+- Boresight $\boldsymbol\beta=(0.0014,-0.0009,0.0021)$ rad, $B=R(\boldsymbol\beta)$; $\mathbf l^b=(0.10,0.05,0.20)$ m, known.
+- Planes $j=0\dots3$: $\mathbf n=(0,0,1),(0.6,0,0.8),(0,0.6,0.8),(-0.6,0,0.8)$; $d=0,2,-1,3$ m.
+- Shots $a=0\dots3$, $b,g=0,1,2$, each to every plane: 144. Heading $\psi=90°a$, roll and pitch 0; $\mathbf X_G=20(b-1)(\sin\psi,\cos\psi,0)+(0,0,100)$ m; $\theta=20°(g-1)$.
+- Range $\rho=\dfrac{d-\mathbf n\cdot(\mathbf X_G+C\mathbf l^b)}{\mathbf n\cdot CB(0,\sin\theta,\cos\theta)^T}$, rounded to 1 mm, plus $5\,\big(((3a+2b+g+4j)\bmod5)-2\big)$ mm. The first two ($a=b=g=0$; $j=0,1$) are 106.249 and 81.347 m, the last 118.050 m.
+- Unknown: $\boldsymbol\beta$ and all planes, start $\boldsymbol\beta=0$, true normals, $d=0$; equal weights.
+
+Result after 3 steps: $\boldsymbol\beta=(0.00139672,-0.00089863,0.00202829)$ rad; $\sum v^2=0.00473503$ m²; redundancy $144+4-19=129$, $\hat\sigma_0=6.0585$ mm; $\sigma_\beta=1.99'',2.87'',19.86''$. Errors against the true values: $-0.68'',0.28'',-14.79''$, all below one $\sigma$: heading is the weak angle.
+**Second route.** Normals written with two angles each instead of the constraint, partials by central differences: the same $\boldsymbol\beta$ and $\hat\sigma_0$ in all digits.
 By eye: $\beta_x=0.05°$, $D=40$ m: 69.8 mm; $\beta_y=0.05°$, $H=100$ m: 174.5 mm.
 
 **Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. Plane method: [SKA] equations 1 to 3. Compared: the same condition $\mathbf n_j\cdot\mathbf X_i-d_j=0$ with trajectory, attitude, boresight and lever arm in it, the same unit constraint on the normal. Differences: [SKA] writes the boresight as $I$ plus a skew matrix (small angles, start value close), here it is updated exactly; [SKA] adds the range offset as a fourth unknown and gives residuals to all measured quantities (Gauss-Helmert, `03-adjustment.md`), here one weight per condition, which is the same to first order. Advice there: roofs of different slope and direction, two flying heights.
@@ -1698,6 +1743,7 @@ Precision for independent $\sigma_z$: $\sigma_{z_x}=\sigma_z\sqrt{12}/(8\Delta)=
 **Example 1 (published) [ESS].** Window 50, 45, 50 / 30, 30, 30 / 8, 10, 10, $\Delta=5$: $z_x=0.05$, $z_s=-3.8$, slope 75.25762°. Recomputed: 75.257658°.
 **Example 2 (published) [ESA].** Window 101, 92, 85 / 101, (92), 85 / 101, 91, 84, cell size not divided: $z_x=-8.125$, $z_s=-0.375$, aspect 92.64°. By the formula here: $\operatorname{atan2}(8.125,-0.375)=92.643°$.
 Four neighbours in example 1: 74.055°.
+**Second route.** Slope as the angle between the normal $(-z_x,-z_s,1)$ and the vertical: $\arccos(1/\sqrt{1+0.05^2+3.8^2})=75.257658°$. Aspect in its quadrant: $90°+\arctan(0.375/8.125)=92.643°$.
 
 **Sources.** [ESS], [ESA]; precision: derivation.
 
@@ -1917,7 +1963,7 @@ Things that a reader must not take as sourced.
 8. **B.5**: Nistér's paper of 2004 was not opened (the copy at the University of Minnesota did not answer, twice; IEEE sells it); the outline comes from [MAR] and derivation.
 9. **B.10**: "doming" and its cure by oblique images: shown by own simulation of one block. Confirmed in kind and size by [JR]; the exact numbers of the table are of that one block.
 10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing (publisher refuses scripts; the free copy at Loughborough is 7.1 MB, over the limit for this work). A further study (Bondar and Medvedskyi 2024, "at least eight points") is not used: only its abstract was read, and its list of references has entries with placeholder names ("Smith, J., & Doe, A."). The rule "at least five" is derived.
-11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone.
+11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone. Each of these entries now has an exact test beside it that is.
 12. **C.1**: the accuracy of 0.2 to 1 pixel is an experience value.
 13. **D.2**: apparent error of the printed table B.8 of [ASPRS]: at 5000 m it has 42.0 cm, its own formula gives 42.2 cm.
 14. **D.3**: the paper by Skaloud and Lichti (2006) was not readable (the EPFL server asks for a human); its method was read in [SKA].
