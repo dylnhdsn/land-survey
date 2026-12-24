@@ -789,7 +789,7 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 
 **Verdict:** closed: use export X. From Civil 3D: **LandXML 1.2** (points, surfaces, parcels, alignments, survey database) plus a DXF from "Export to AutoCAD" for the drawing.
 
-1. **What it is.** Civil 3D keeps points, surfaces, parcels, alignments, figures and survey data as custom objects (class names beginning `AECC_` **[unverified]**) in the DWG, and survey observations in a separate survey database.
+1. **What it is.** Civil 3D keeps points, surfaces, parcels, alignments, figures and survey data as custom objects (class names beginning `AECC_` **[unverified: two searches found no page that lists the DXF names]**) in the DWG, and survey observations in a separate survey database.
 2. **Specification.** Not published. Only Autodesk's own API or the free Object Enabler reads them, and the [enabler](https://help.autodesk.com/cloudhelp/2026/ENU/Civil3D-ObjectEnabler/files/GUID-59033FCF-DAF7-4BCA-AC26-A35EABDF1930.htm) for 2026 installs only on AutoCAD 2026-based products.
 3. **How they degrade.** Without the enabler, objects are proxies. [Autodesk](https://help.autodesk.com/cloudhelp/2015/ENU/Civil3D-UserGuide/files/GUID-6878D722-8E65-4FD2-95E5-004E06A86071.htm): with `PROXYGRAPHICS` = 1 at saving time the file keeps the **last viewed picture** of each object, for the current viewport only; with 0 other programs see a box. In DXF the picture is the code 310 data of the entity; [ezdxf](https://ezdxf.readthedocs.io/en/stable/dxfentities/acad_proxy_entity.html) can turn it into lines and text. A label that reads 123.45 is then only text at a place; the point number, raw description, surface triangles that were not displayed, and parcel topology are gone.
 4. **Test for a reader.** If the CLASSES section or the entity list has `AECC_*` names or `ACAD_PROXY_ENTITY`, tell the user: "This drawing contains Civil 3D objects; please export LandXML."
@@ -849,7 +849,7 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 
 1. **Name.** Industry Foundation Classes, buildingSMART; the documentation read is 4.3.2.0; `.ifc` (STEP text, ISO 10303-21), `.ifcxml`, `.ifczip`.
 2. **Specification.** [Public HTML](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcMapConversion.htm); free to implement (licence of the text not read).
-3. **Container.** Text lines `#id=IFCNAME(arg,arg,...);` with `$` for a missing value, `*` derived, `.ENUM.`, `'text'`, `(lists)` **[unverified, ISO text not opened]**. Units in `IfcUnitAssignment`. Local axes x, y, z; the map axes are east, north, height.
+3. **Container.** Text lines `#id=IFCNAME(arg,arg,...);` with `$` for a missing value, `*` derived, `.ENUM.`, `'text'`, `(lists)`: read so in the samples below; the ISO text costs money and was not opened. A value whose type is a choice is wrapped: `IFCLENGTHMEASURE(0.)`. Units in `IfcUnitAssignment`. Local axes x, y, z; the map axes are east, north, height.
 
    `IfcMapConversion` has SourceCRS, TargetCRS, then:
 
@@ -867,14 +867,20 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 5. **Lost.** Survey quality; many files have no map conversion at all.
 6. **Mapping.** Alignment and site geometry are design objects; `IfcMapConversion` is metadata. No raw observations.
 7. **Open readers.** [IfcOpenShell](https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/README.md) (C++/Python, LGPL, active).
-8. **Samples.** buildingSMART sample repositories on GitHub **[unverified]**; none opened.
+   In 4.3 a system can also be placed by `IfcRigidOperation` (SourceCRS, TargetCRS, FirstCoordinate, SecondCoordinate, Height: a shift without rotation or scale), the target may be an `IfcGeographicCRS`, and `IfcWellKnownText` can carry the WKT, with an epoch.
+8. **Samples, tested.** [buildingSMART IFC4.x-IF](https://github.com/buildingSMART/IFC4.x-IF) (public repository; its README states **no licence**):
+   - `GENERATED__INDEXEDPOLYCURVE__HorizontalAlignment_Clothoid_100.0_300_1000_1_Meter.ifc` (12 675 bytes, SHA-256 `e17054c69ed9dbc2d1d80fca046dc23d114a973dbe03a0045e28d17df78c0f98`). **Real** record: `IFCALIGNMENTHORIZONTALSEGMENT($, $, #28, 0., 300., 1000., 100., $, .CLOTHOID.)` = no tags, start point #28 = (0, 0), direction 0, start radius 300 m, end radius 1000 m, length 100 m, no gravity centre height, clothoid. Integrating the curvature, linear from 1/300 to 1/1000, gives the end point (98.986926, 12.719159); the file's own polyline ends at (98.986926, 12.719159). y > 0 confirms **positive = left**; the twin file with -300, -1000 gives y = -12.719159. The constant is A = sqrt(L / |1/R1 - 1/R2|) = 207.0197 and stands in the geometry as `IFCCLOTHOID(#46, -207.019667802706)`, negative because the curvature decreases.
+   - `CircularArc_100.0_10.0_-0.5_-1.0_1_Meter.ifc` (2 534 bytes, `4ae495eed1cf87fc73f90e9e67cf333ab5bd5608f6dbcab80a307bb5e265eede`): `IFCALIGNMENTVERTICALSEGMENT($, $, 0., 100., 10., -5.E-1, -1., $, .CIRCULARARC.)` = from 0, horizontal length 100, height 10, gradients -0.5 and -1.0. The optional radius is empty: compute it, R = 100 / (sin(atan 0.5) - sin(atan 1)), here 384.77 without sign.
+   - `BlossCurve_100.0_300_inf_1_Meter.ifc` (2 843 bytes, `d7614ad5196ab3ac1fa502c60df90d546088aadf7c23dbd98d75ea7e947a1633`): a radius "inf" of the file name is written as `0.`; `IFCALIGNMENTCANT(..., 1.5)` ends with the rail head distance.
+   - Georeferencing: `Georeferencing_PROJCS,VERTCS(EPSG)-MC.ifc` (4 266 bytes, `d6a90f19dbfe07e52a98a77eba1fe71282b93b7802744f17adf238a2bdda0a8a`): `IFCMAPCONVERSION(#21, #101, 4468005.,5334600., 515., 1., 0., 1.)` = origin at E 4468005, N 5334600, H 515, x axis due east, scale 1; `IFCPROJECTEDCRS('EPSG:5834', ..., 'EPSG:5684', 'EPSG:5783', 'Gauss-Kruger', '4', #12)`. `Georeferencing_GEOGCS(EPSG)-RO.ifc` (4 242 bytes, `6cfe93a05c629f84b14a7b777e9f93652ebc0f76a0c594a196071909c40d9eba`): `IFCRIGIDOPERATION(#21, #301, IFCPLANEANGLEMEASURE(14.0902217), IFCPLANEANGLEMEASURE(46.3623297), 475.)` with EPSG:4258: here **longitude stands first**, against the order of the system. Test the range.
+   No file with a rotated map conversion or `IfcMapConversionScaled` was tested.
 9. **Sources** (read 2026-12-24): linked above.
 
 ## InfraGML and LandInfra; CityGML in short
 
 **Verdict:** partly specified (described only; hardly any survey software writes them)
 
-1. **Name.** LandInfra is an OGC concept standard ([15-111r1](https://docs.ogc.org/is/15-111r1/15-111r1.html)); InfraGML 1.0 is its GML encoding in parts, among them [part 6, survey (16-106r2)](https://docs.ogc.org/is/16-106r2/16-106r2.html) and [part 7, land division and condominium (16-107r2)](https://docs.ogc.org/is/16-107r2/16-107r2.html). It was meant to replace LandXML 1.2 with an OGC-governed model **[unverified]**. CityGML 3.0 concept model: [20-010](https://docs.ogc.org/is/20-010/20-010.html).
+1. **Name.** LandInfra is an OGC concept standard ([15-111r1](https://docs.ogc.org/is/15-111r1/15-111r1.html)); InfraGML 1.0 is its GML encoding in parts, among them [part 6, survey (16-106r2)](https://docs.ogc.org/is/16-106r2/16-106r2.html) and [part 7, land division and condominium (16-107r2)](https://docs.ogc.org/is/16-107r2/16-107r2.html). That it was meant to replace LandXML 1.2 is often said **[unverified: the LandInfra text is over the download limit, part 6 does not mention LandXML]**. CityGML 3.0 concept model: [20-010](https://docs.ogc.org/is/20-010/20-010.html).
 2. **Specification.** Public, free to implement under the OGC notice.
 3. **Container.** XML with GML 3 geometry. Coordinate system by `srsName`; axis order follows the system's definition.
 4. **Records.** Part 6 (survey) uses four namespaces; element names below were read from the standard's text and examples (16-106r2):
@@ -887,13 +893,21 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 | `liso:TpsObservation` | `reflectorHeight`, `directFace` (true = face 1), `meanFace`, `horizontalAngle` + `hzAngleQuality`, `verticalAngle` + `vAngleQuality`, `slopeDistance` + `sDistanceQuality`; also `azimuth` + `azQuality`, `horizontalDistance` + `hDistanceQuality`, `inclinationLength`, `inclinationCross` with quality | **raw** with quality; azimuth and horizontal distance reduced |
 | `liso:AngularObservation`, `liso:DistanceObservation` | `angularType`, `angle`, `angularQuality`; `distanceType`, `distance`, `distanceQuality` | raw |
 | `liso:LevelObservation` | `deltaHeight` | level |
-| `liso:GnssObservation` | `antennaHeight`, with RTK and satellite information | position, vector |
+| `liso:GnssObservation` | `antennaHeight`, with RTK and satellite information; no vector | meta |
 | `liso:ImageObservation`, `liso:PointCloudObservation` | references to files | raw |
 | `lise:SurveySensor` (`Tps`, `EDM`, `Level`, `GNSS`, `Camera`, `LaserScanner`), `Antenna`, `staff` | type, manufacturer, model, serial number, accuracies, `horizzontalOffset`, `verticallOffset` (so spelled) | meta |
 | `lise:ObservationCorrections` > `Correction` | `DistanceCorrection` (individual scale, projection distortion), `Offset`, `AngularCorrection`, `Transformation` | meta |
 | `lisr:SurveyResult` | geometry, `isComplete`, quality `PointQuality` {meanError, qxx, qxy, qxz, qyy, qyz, qzz}; Average, Stakeout, TargetPoint, DesignPoint | coordinate + **covariance** |
 
-   Every value carries `uom`, so units are never in doubt. Example from the standard: `<liso:horizontalAngle uom="deg">254.123</liso:horizontalAngle>` with `<liso:hzAngleQuality uom="deg">0.0001</liso:hzAngleQuality>` = a circle reading of 254.123° ± 0.0001°. Order, multiplicity and the vector part of the GNSS observation were not worked out: take them from the schema.
+   Every value carries `uom`, so units are never in doubt. Example from the standard: `<liso:horizontalAngle uom="deg">254.123</liso:horizontalAngle>` with `<liso:hzAngleQuality uom="deg">0.0001</liso:hzAngleQuality>` = a circle reading of 254.123° ± 0.0001°. 
+
+   Order and multiplicity, from the [schema](http://schemas.opengis.net/infragml/part6/1.0/observations.xsd) (`?` optional, `*` any number):
+   - `Setup`: instrumentHeight?, instrumentPoint?, validTime?, observations*, setupObservations*, panoImage?
+   - every observation first: phenomenonTime?, resultTime, type?, bInstrumentPoint, image*, panoImage?
+   - `TpsObservation`: reflectorHeight, directFace, meanFace, horizontalAngle, hzAngleQuality?, verticalAngle, vAngleQuality?, slopeDistance?, sDistanceQuality?, azimuth?, azQuality?, horizontalDistance?, hDistanceQuality?, inclinationLength?, inclLengthQuality?, inclinationCross?, inclCrossQuality?
+   - `LevelObservation`: deltaHeight, deltaHeightQuality?. `AngularObservation`: angle, angularType?, angularQuality?. `DistanceObservation`: distance, distanceType?, distanceQuality?
+   - `GnssObservation`: antennaHeight, quality? (HDOP, GDOP, PDOP, VDOP, TDOP), rtkInfo? (network, mount point, format), satInfo* (system, satellites tracked and used). **It has no vector and no covariance**; positions stand only in the results.
+   - `TargetPoint`: geometry, isComplete, quality?; `Stakeout`: diffNorthing, diffEasting, diffElevation, targetPoint, designPoint?
 5.-6. **Lost, mapping.** As LandXML: setups, observations and results fit; CityGML is buildings, terrain and vegetation at levels of detail, all **coordinate**.
 7. **Open readers.** GDAL's GML driver reads the geometry generically. None for the survey part found.
 8. **Samples.** None found.
@@ -1034,11 +1048,12 @@ Linked above.
 1. `.gdb` folder of `a000000nn.gdbtable`, `.gdbtablx`, index files; Esri ArcGIS 9.x and later.
 2. Format not published by Esri. Esri offers a [C++ API](https://github.com/Esri/file-geodatabase-api) whose repository is under the **Apache 2.0** licence: usable without a fee. Even Rouault's [reverse-engineered specification](https://github.com/rouault/dump_gdbtable/wiki/FGDB-Spec) describes the files ("work in progress").
 3.-4. Binary, little-endian; tables with a field description block (with the coordinate origin and scale of the geometry field) and rows of variable-length integers. ArcGIS Pro 3.2 added 64-bit object ids. Layout: see the linked wiki; not repeated. Coordinate system as Esri WKT per layer, with vertical system. True arcs are stored.
-   **Parcel fabric** ([Esri](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/whatisparcelfabric.htm)): a dataset of polygons, lines and points, driven by records (plats, deeds). The lines store **COGO dimensions from the legal document**: direction, distance, radius, arc length (fields `Direction`, `Distance`, `Radius`, `ArcLength`, `Radius2` **[unverified]**): **reduced**; point positions **coordinate**. Export: [Export Parcel Record Features](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/parcel/export-parcel-record-features.html) writes the parcels of one record as ordinary feature classes, or copy the geodatabase.
+   **Parcel fabric** ([Esri](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/whatisparcelfabric.htm)): a dataset of polygons, lines and points, driven by records (plats, deeds). The lines store **COGO dimensions from the legal document**: direction, distance, radius, arc length: **reduced**; point positions **coordinate**. Fields, all doubles ([Esri COGO](https://pro.arcgis.com/en/pro-app/3.6/sdk/api-reference/conceptdocs/docs/ProConcepts-COGO.html), [schema](https://pro.arcgis.com/en/pro-app/latest/help/data/parcel-editing/aboutparcelfabricschema.htm)): `Direction` in decimal degrees 0 to 360, **clockwise from north**, for a curve the direction of the **chord**; `Distance` (empty for curves); `Radius`, `ArcLength`, `Radius2` (spiral only). **Negative radius = turning left**, the opposite of IFC. Lengths are in the unit of the projected system, or metres when the system is geographic. Also: direction and distance accuracy (a-priori standard deviations; defaults are filled in, so they are not evidence), Is COGO Ground, Scale, Created By Record and Retired By Record (retired = historic). Export: [Export Parcel Record Features](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/parcel/export-parcel-record-features.html) writes the parcels of one record as ordinary feature classes, or copy the geodatabase.
 5. Topology and rules are lost in any other format. No raw observations.
 6. Parcel with record dimensions; points; linework.
 7. [GDAL OpenFileGDB](https://gdal.org/en/stable/drivers/vector/openfilegdb.html) (MIT; reads ArcGIS 9.x, reads and writes 10 and later; also `.gdb.zip`); [FileGDB](https://gdal.org/en/stable/drivers/vector/filegdb.html) driver over Esri's API.
-8. None opened. 9. Sources (read 2026-12-24): linked above.
+8. **Tested**: `testopenfilegdb.gdb.zip` (85 562 bytes, SHA-256 `fa58b0c8f21649c2a456268180b6da9c8e9074985131c0bff6fed9b02f24d18b`) from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/filegdb). A small reader written from the wiki page read table 1 (`GDB_SystemCatalog`: row number = number of the table file, in hexadecimal) with 45 rows, and the tables `point`, `linestring` and `polygon`, 5 rows each: every row was consumed to its last byte. **Real**: x origin -400, y origin -400, scale 999999999.9999999; the first point decodes to (1.0000000000000568, 2.000000000000057): stored integers are (value - origin) x scale + 1, so coordinates come back rounded to the grid. Line vertices, arcs and parcel fabrics were not decoded.
+9. Sources (read 2026-12-24): linked above.
 
 ## GeoPackage
 
@@ -1081,15 +1096,16 @@ Linked above.
 **Verdict:** partly specified (the two georegistration encodings and the way to use them; not the PDF grammar, use a library)
 
 1. A plat often exists only as PDF. Kinds: vector PDF plotted from CAD; scanned PDF (image only: see `06-legal-and-records.md`); georegistered PDF (USGS maps, GIS layouts).
-2. PDF is ISO 32000. Adobe's georegistration (2008) went into ISO 32000-2:2017; the older TerraGo encoding is OGC Best Practice 08-139r3, offered "on a reasonable and non-discriminatory, royalty free basis"; "GeoPDF" is a TerraGo trademark ([Library of Congress](https://loc.gov/preservation/digital/formats/fdd/fdd000312.shtml)). The OGC file itself did not open (redirect page).
+2. PDF is ISO 32000. Adobe's georegistration (2008) went into ISO 32000-2:2017; the older TerraGo encoding is OGC Best Practice 08-139r3, offered "on a reasonable and non-discriminatory, royalty free basis"; "GeoPDF" is a TerraGo trademark ([Library of Congress](https://loc.gov/preservation/digital/formats/fdd/fdd000312.shtml)). The OGC file itself did not open (redirect page). Adobe's free copy of ISO 32000-1 was not fetched (size).
 3. **Coordinates.** PDF user space: 1/72 inch, origin lower left, y up. SVG: y **down**, scaled by [`viewBox`](https://www.w3.org/TR/SVG2/coords.html). Paper to ground: plot scale x 1/72 inch. At 1 inch = 50 ft one point is 0.69 ft: coordinates measured from a PDF are for drawing and checks only; the written bearings and distances are the data.
 4. **Records.**
-   - Page content: path operators `m l c re h S f`, `cm` for matrices, text `Tj TJ` with `Tm`, layers as optional content **[unverified]**. All **coordinate** (paper). Arcs arrive as Bezier curves: refit circles. Text gives **reduced** values.
-   - Adobe / ISO encoding, as [GDAL reads it](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/pdf/pdfdataset.cpp): page `/VP` array of viewports, each with `/BBox` and `/Measure` with `/Subtype /GEO`; in it `/GPTS` (latitude, longitude pairs), `/LPTS` (the same points in the unit square of the BBox), `/Bounds`, `/GCS` with `/EPSG` or `/WKT`. Fit the transformation from LPTS to GPTS **after projecting GPTS** to the system in GCS. Some writers put northing, easting in GPTS (GDAL tests for values over 91 or 361).
-   - OGC / TerraGo encoding: page `/LGIDict`, one dictionary or an array of map frames; `/CTM` (6 numbers, page to map) or `/Registration` (list of 4 numbers: page x, y, map x, y), `/Projection` with `/ProjectionType`, `/Datum`, parameters, or `/WKT`; `/Neatline`; `/Description`.
+   - Page content: path operators `m l c re h S f`, `cm` for matrices, text `Tj TJ` with `Tm`, layers as optional content: `/OC /name BDC` ... `EMC` around the objects of a layer. Seen in the sample `adobe_style_geospatial.pdf`: `m l h c S Tf Tm Td Tj` and four such layers. All **coordinate** (paper). Arcs arrive as Bezier curves: refit circles. Text gives **reduced** values.
+   - Adobe / ISO encoding, as [GDAL reads it](https://raw.githubusercontent.com/OSGeo/gdal/master/frmts/pdf/pdfdataset.cpp): page `/VP` array of viewports, each with `/BBox` and `/Measure` with `/Subtype /GEO`; in it `/GPTS` (latitude, longitude pairs), `/LPTS` (the same points in the unit square of the BBox), `/Bounds`, `/GCS` with `/EPSG` or `/WKT`. Fit the transformation from LPTS to GPTS **after projecting GPTS** to the system in GCS. Some writers put northing, easting in GPTS (GDAL tests for values over 91 or 361). **Keep the order of `/BBox` as written**: LPTS (u, v) is at x = b0 + u (b2 - b0), y = b1 + v (b3 - b1), and b1 may be the **top** edge. Sorting the box first turns the map upside down.
+     **Real** (`adobe_style_geospatial.pdf`): `/BBox[57 713 561 297]`, `/GPTS[44.20536 -65.02379 44.53593 -65.03521 44.54453 -64.4757 44.21387 -64.46741]`, `/LPTS[0 1 0 0 1 0 1 1]`: the first pair, latitude 44.20536 and longitude -65.02379, belongs to (u, v) = (0, 1), that is page point (57, 297), the lower left corner. Projected to NAD 83 / UTM 20N it is E 338304.2, N 4896673.6; GDAL's own test transformation gives 338304.0, 4896674.0; all four corners agree within 0.7 m on a map 44 km wide.
+   - OGC / TerraGo encoding: page `/LGIDict`, one dictionary or an array of map frames; `/CTM` (6 numbers, page to map) or `/Registration` (list of 4 numbers: page x, y, map x, y), `/Projection` with `/ProjectionType`, `/Datum`, parameters, or `/WKT`; `/Neatline`; `/Description`. Numbers may be written as **strings**. **Real** (`test_ogc_bp.pdf`): `/CTM [ (0.05) 0 0 (0.05) 2 48 ]`, `/Projection << /Datum (WGE) /ProjectionType (GEOGRAPHIC) >>` = page point (x, y) is longitude 2 + 0.05 x, latitude 48 + 0.05 y; the page of 20 x 20 points covers 2 to 3 E, 48 to 49 N.
 5. Lost: line codes, precision, everything but the picture. 6. Linework (paper), annotation, image.
 7. [GDAL PDF](https://gdal.org/en/stable/drivers/raster/pdf.html) raster and [vector](https://gdal.org/en/stable/drivers/vector/pdf.html) (MIT; needs Poppler (GPL), PoDoFo or PDFium).
-8. USGS US Topo maps, public domain **[unverified, no link opened]**. 9. Sources (read 2026-12-24): linked above.
+8. **Samples, tested**, from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/pdf) (GDAL is MIT): `adobe_style_geospatial.pdf` (57 553 bytes, SHA-256 `8492c975c7dd68977566d95b0c1f0db2a24d464bf2105612e20799b04485766b`; two viewports), `test_iso32000.pdf` (1 625, `c57b35f6820dcb7d08ae273ed39e935f91af1c9594f99bfb3b3da05ed0197da1`), `test_ogc_bp.pdf` (1 367, `ec2a34f853a4d5bf86ccf6a7170439b5c89e9a6a674db965ba7d762cbea3a93b`). USGS US Topo maps are larger than allowed here and their terms page refused the request (403). No SVG and no scanned or CAD-plotted plat was tested. 9. Sources (read 2026-12-24): linked above.
 
 ## CSV and TXT with headers
 
@@ -1110,8 +1126,8 @@ Linked above.
 | quality | hrms, vrms, sigma, sd, std, pdop | coordinate quality |
 
    Units may be in the header ("Northing (ftUS)"): keep them. Constructed example: `Name;Easting (m);Northing (m);Code` / `101;350991,357;5814496,815;IP` = point 101, E 350991.357, N 5814496.815, code IP, separator `;`, decimal comma.
-5. `x` = north in some countries (Germany's older usage and others **[unverified]**): confirm the order on a map. System, epoch, units and geoid are usually absent. 6. Point with code; GNSS position when sigmas are given.
-7. Any CSV library. 8. See files 01 and 02. 9. Source (read 2026-12-24): GDAL page.
+5. `x` = **north** in some countries: the EPSG definition of the German system 31467 names its axes "northing (X)" and "easting (Y)" ([WKT](https://epsg.io/31467.wkt2)). Confirm the order on a map. System, epoch, units and geoid are usually absent. 6. Point with code; GNSS position when sigmas are given.
+7. Any CSV library. 8. **Tested**, from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data): `csv_with_utf8_bom.csv` (141 bytes, SHA-256 `c84f69c4012eb1b800933abcc5863b454469ba638dc36a9a858f965ec82d59b3`): starts `EF BB BF`; **real** line `426,Colac Bay/Ōraka,LOC,POINT (1205949.55535 4853065.413164)` under the header `id,name,WKT`: a geometry can also stand in one WKT column, x first. `prime_meridian.csv` (715 bytes, `be744286f49a56d21e0278d5ac32ff83f2e5f00c956d4a4e9a9500608ae11c4e`): every header name quoted, empty fields between commas, a `;` inside a field. No survey point file with a header and stated terms was found; see also files 01 and 02. 9. Source (read 2026-12-24): GDAL page.
 
 ## Trimble TTM and Topcon TIN surfaces
 
@@ -1119,7 +1135,7 @@ Linked above.
 
 1. `.ttm`, Trimble triangulated terrain model, written by Trimble Access from three or more points of a job and by Trimble Business Center ([Trimble Access help](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-DTMs.htm), [TBC help](https://help.fieldsystems.trimble.com/tbc/1578.htm)). Topcon `.tn3`, `.tp3` likewise.
 2. No published specification and no open reader was found in the searches made. Layout **unknown**. Carlson converts it (commands `ttm2tin`, `tin2ttm`, [manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Site_Road_Design/Surface/Trimble_TTM_File/Trimble_TTM_File.html)).
-3.-6. Binary **[unverified]**; triangles and vertices (**coordinate**); units and system unknown; maps to surface. 7. None found. 8. None found. 9. Sources (read 2026-12-24): linked above.
+A further extended search in this unit found nothing more; Topcon's pages need a login. 3.-6. Binary or not is **[unverified]** (no file seen); triangles and vertices (**coordinate**); units and system unknown; maps to surface. 7. None found. 8. None found. 9. Sources (read 2026-12-24): linked above.
 
 ## Carlson TIN and FLT
 
@@ -1139,16 +1155,21 @@ Linked above.
 | 6 | triangle records: uint16 0x0D04, int32 a, b, c (point numbers), 1 byte 0 |
 
    Robust reading: after the text line, search for the first `01 1C 01 00 00 00`. Stop with a message at any unknown tag: Carlson's own files may hold others (edges, breaklines). x = east (inferred from the DXF convention of the program). No units, no coordinate system.
-5. Hidden triangles, breaklines unknown. 6. Surface. 7. PerfectTIN (writer only). 8. None found; make one with PerfectTIN. 9. Sources (read 2026-12-24): linked above.
+5. Hidden triangles, breaklines unknown. 6. Surface. 7. PerfectTIN (writer only). 8. No sample found, so the layout is **not tested**. One could be made with PerfectTIN, but running a downloaded program was not allowed here. 9. Sources (read 2026-12-24): linked above.
 
 ## Carlson GRD grid
 
 **Verdict:** specified here
 
 1.-2. `.grd`, text; layout in the [Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_2018/source/Site_Road_Design/Surface/Make_3D_Grid_File/Make_3D_Grid_File.htm).
-3.-4. One value per line: 1 lower left **Y**, 2 lower left X, 3 upper right Y, 4 upper right X, 5 X resolution, 6 Y resolution, then the elevations (**coordinate**) from the lower left, left to right, row by row to the upper right; `N` = no value. "Resolution" is ambiguous: number of cells or cell size. Decide by the count of elevations: if it equals (r5 + 1)(r6 + 1), they are cell counts; if it equals (width/r5 + 1)(height/r6 + 1), sizes. Constructed example: `0 0 10 20 2 1 100 101 102 103 N 105` (one per line) = 2 x 1 cells of 10 by 10, first row 100, 101, 102 at y = 0, second 103, none, 105 at y = 10.
-   Other `.grd` files are common: Golden Software Surfer (`DSAA`, `DSBB`, `DSRB` at the start **[unverified]**). Test for these first.
-5. No units or coordinate system. Grids run north-south and east-west only. 6. Surface. 7. None found. 8. None found. 9. Source (read 2026-12-24): as linked.
+3.-4. One value per line: 1 lower left **Y**, 2 lower left X, 3 upper right Y, 4 upper right X, 5 X resolution, 6 Y resolution, then the elevations (**coordinate**) from the lower left, left to right, row by row to the upper right; `N` = no value. The manual says that the values are those of the grid **intersections**. "Resolution" is ambiguous: the same page lets the user enter the number of cells or, by another option, the cell size. Decide by the count of elevations: if it equals (r5 + 1)(r6 + 1), they are cell counts; if it equals (width/r5 + 1)(height/r6 + 1), sizes. Constructed example: `0 0 10 20 2 1 100 101 102 103 N 105` (one per line) = 2 x 1 cells of 10 by 10, first row 100, 101, 102 at y = 0, second 103, none, 105 at y = 10.
+   Other `.grd` files are common: test for these first:
+   - Surfer text, `DSAA`: columns, rows; xmin xmax; ymin ymax; zmin zmax; then values from the **bottom** row up. x and y are those of the nodes.
+   - Surfer 6 binary, `DSBB`: two int16 columns, rows; six doubles as above; float32 values from byte 56, bottom row first; little-endian.
+   - Surfer 7 binary, `DSRB`: blocks of 4-byte tag, int32 size; `GRID` (72 bytes): int32 rows, int32 columns, doubles xll, yll, xsize, ysize, zmin, zmax, rotation, blank value; `DATA`: doubles, bottom row first. (Rows before columns is from general knowledge: the sample is square **[unverified]**.)
+   - Esri ASCII grids are also named `.grd`: they begin with `ncols`.
+   Tested on `gsg_ascii.grd` (1 729 bytes, SHA-256 `f92901f0bb90cfab19e30f32de6ec6cf6320d41a6274af954beb08c2bc5e2ad4`), `gsg_binary.grd` (1 656, `9bf48b35738c7f63fa09a059e91d6227ced10edd5ec59286d40aafb4097973b4`), `gsg_7binary.grd` (3 300, `2d2a1dc6f98b1782d603ef6a1c8f0a308e614cbc5b4c03174ea6823c8309360e`) from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/gsg): all three hold the same 400 heights as the Esri file of the next entry, rows reversed.
+5. No units or coordinate system. Grids run north-south and east-west only. 6. Surface. 7. None found. 8. No Carlson file found, so the Carlson layout itself is **not tested**. 9. Source (read 2026-12-24): as linked.
 
 ## Esri ASCII grid
 
@@ -1156,22 +1177,87 @@ Linked above.
 
 1.-2. `.asc`; [Esri's public description](https://desktop.arcgis.com/en/arcmap/latest/manage-data/raster-and-images/esri-ascii-raster-format.htm). 3. Text; keywords without regard to case.
 4. `NCOLS`, `NROWS`; `XLLCORNER`/`YLLCORNER` (corner of the lower left cell) or `XLLCENTER`/`YLLCENTER` (its centre); `CELLSIZE`; `NODATA_VALUE` (optional, default -9999); then the values, blank separated, **row 1 at the top (north)**. Centre of column i, row j (from 0): x = xllcorner + (i + 0.5) cs, y = yllcorner + (nrows - j - 0.5) cs. Values **coordinate**, header **meta**. Constructed example: `NCOLS 2 NROWS 1 XLLCORNER 0 YLLCORNER 0 CELLSIZE 10 5.1 -9999` = height 5.1 at (5, 5), none at (15, 5).
-5. System only in a `.prj` beside it. 6. Surface. 7. [GDAL AAIGrid](https://gdal.org/en/stable/drivers/raster/aaigrid.html) (MIT). 8. The Esri page shows a sample. 9. Sources (read 2026-12-24): linked above.
+5. System only in a `.prj` beside it. 6. Surface. 7. [GDAL AAIGrid](https://gdal.org/en/stable/drivers/raster/aaigrid.html) (MIT). 8. **Tested**, from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/gdrivers/data/aaigrid): `byte.tif.grd` (2 948 bytes, SHA-256 `2a2ebc0fbe34970173cbd9be2270cb832653e76385b99f14c88d77168af200f2`): **real** header `ncols 20 nrows 20 xllcorner 440720.0 yllcorner 3750120.0 cellsize 60.0`, first values `107 123 132 115` = the north row; the 400 values equal those of the GeoTIFF below in the same order. `pixel_per_line.asc` (2 963 bytes, `3295cba2ded9d7c7923ec0e6db5c9ae5018fef50490c7d0434ec5d98dd9483a2`): **one value per line**, numbers like `.500E+02`: count values, not lines. Some files use a decimal comma. 9. Sources (read 2026-12-24): linked above.
 
 ## GeoTIFF and COG grids
 
 **Verdict:** partly specified (georeferencing tags; the TIFF container and compression are not). See also files 04 and 05.
 
 1.-2. `.tif`; [OGC GeoTIFF 1.1, 19-008r4](https://docs.ogc.org/is/19-008r4/19-008r4.html) and [Cloud Optimized GeoTIFF, 21-026](https://docs.ogc.org/is/21-026/21-026.html); public. 3. TIFF tags in either byte order.
-4. Tags (all **meta**): 33550 ModelPixelScale (sx, sy, sz); 33922 ModelTiepoint (i, j, k, x, y, z); 34264 ModelTransformation (16 numbers); 34735 GeoKeyDirectory (4 uint16: version, revision, minor, count; then per key id, tag, count, value); 34736 doubles; 34737 text; 42113 GDAL no-data as text **[unverified]**. Keys: 1024 model type (1 projected, 2 geographic); 1025 raster type (**1 = pixel is area, 2 = pixel is point**: half a pixel of shift); 2048 geodetic system; 3072 projected system (EPSG); 3076 linear unit; 4096 vertical system; 4099 vertical unit. Position: x = X + (col - i) sx, y = Y - (row - j) sy. Pixel values are heights (**coordinate**). COG is a GeoTIFF with internal tiles and overviews, ordered for partial reading: any reader works.
-5. Height unit and vertical datum are often missing; heights may be ellipsoidal. 6. Surface, image. 7. [GDAL](https://gdal.org/en/stable/drivers/raster/gtiff.html) (MIT), libtiff/libgeotiff. 8. USGS 3DEP (see file 05). 9. Sources (read 2026-12-24): linked above.
+4. Tags (all **meta**): 33550 ModelPixelScale (sx, sy, sz); 33922 ModelTiepoint (i, j, k, x, y, z); 34264 ModelTransformation (16 numbers); 34735 GeoKeyDirectory (4 uint16: version, revision, minor, count; then per key id, tag, count, value); 34736 doubles; 34737 text; 42113 GDAL no-data as text ([GDAL](https://gdal.org/en/stable/drivers/raster/gtiff.html): not standard). Keys: 1024 model type (1 projected, 2 geographic); 1025 raster type (**1 = pixel is area, 2 = pixel is point**: half a pixel of shift); 2048 geodetic system; 3072 projected system (EPSG); 3076 linear unit; 4096 vertical system; 4099 vertical unit. Position: x = X + (col - i) sx, y = Y - (row - j) sy. Pixel values are heights (**coordinate**). COG is a GeoTIFF with internal tiles and overviews, ordered for partial reading: any reader works.
+5. Height unit and vertical datum are often missing; heights may be ellipsoidal. 6. Surface, image. 7. [GDAL](https://gdal.org/en/stable/drivers/raster/gtiff.html) (MIT), libtiff/libgeotiff. 8. **Tested**, from the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/gcore/data): `byte.tif` (736 bytes, SHA-256 `59ed6e9dd19291bbdc230092ab7f6bc46fb0537ee4c9eec15dd58021cd9c12be`), tags read by hand. **Real**: 33550 = (60, 60, 0); 33922 = (0, 0, 0, 440720, 3751320, 0); 34735 = (1, 1, 0, 5, then 1024,0,1,1; 1025,0,1,1; 1026,34737,21,0; 3072,0,1,26711; 3076,0,1,9001) = five keys: projected, pixel is area, citation of 21 characters in tag 34737 (`NAD27 / UTM zone 11N|`), EPSG 26711, metre. The upper left **corner** of the upper left pixel is E 440720, N 3751320; its centre 440750, 3751290. Not tested: vertical keys, compression, tiles. For USGS 3DEP see file 05. 9. Sources (read 2026-12-24): linked above.
 
 ## Added: 12d ASCII, GENIO, REB
 
-**Verdict:** closed or undocumented in what was found: use export X = LandXML 1.2
+**Verdict:** 12da specified here (survey subset); GENIO and REB partly specified. LandXML 1.2 is still the easier export where the program offers it.
 
-1. **12da** (`.12da`, `.12daz`; 12d Solutions, Australia): text strings with points, lines, polylines, super strings, alignments; [Trimble Access](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-12da.htm) reads it. **GENIO** (MOSS/MX, now Bentley): road strings as text; [exported by MXROAD and 12d](https://help.fieldsystems.trimble.com/trimble-access/latest/en/genioroad-intro.htm). **REB** data types 45, 49, 58 (Germany): points and triangles **[unverified]**.
-2.-4. No public layout was found in the searches made: **unknown**; not specified. 5.-6. Strings, surfaces and alignments (**coordinate**). 7.-8. None found. 9. Sources (read 2026-12-24): linked above.
+### 12da
+
+1. **Name.** `.12da`, zipped `.12daz`; 12d Solutions, Australia; the text archive of 12d Model. [Trimble Access](https://help.fieldsystems.trimble.com/trimble-access/2023.10/en/Map-files-12da.htm) reads it. A newer XML form is `.12dxml`.
+2. **Specification.** Public: [12d Archive File Format, version 15](https://downloads.12dmodel.com/v15/12d_Model_15_C1t/12d_A_File_Format.pdf) (PDF, no terms stated in it for implementing).
+3. **Container.** Text, Unicode since version 10 (detect the byte order mark). `//` starts a comment. Words separated by white space; a keyword and its value may stand on different lines. Names or texts with blanks in double quotes, backslash as escape. Header comments such as `// archive_version "15.00.00.473"`, `// output_hex_floats false`: with hexadecimal floats, numbers look like `0x1.4p+1`. x = east, y = north (as in the program's plan view). **No coordinate system and no unit in the file.** Null height -999, unless `null value` says otherwise.
+4. **Records.** Commands hold until changed: `model name` (or `model { name ... attributes { ... } }`), `colour`, `style`, `breakline point|line`, `null`. Unknown strings can be skipped to the closing brace.
+
+| Record | Content | Class |
+|---|---|---|
+| `attributes { type name value ... }` | type `integer`, `real`, `text` (newer files also `group`) | meta |
+| `string super { chainage, model, name, colour, style, breakline, closed true/false, blocks }` | the general string | coordinate |
+| - `data_2d { x y ... }` + `z value`, or `data_3d { x y z ... }` | vertices | coordinate |
+| - `radius_data { r ... }`, `major_data { 0/1 ... }` | one per segment; radius 0 = straight; major 1 = the longer arc | coordinate |
+| - `geometry_data { segment_info_1 { ... } ... }` | per segment `straight { }`, `arc { radius major }`, `spiral { type leading l1 r1 a1 l2 r2 a2 }`, or a `curve` block | coordinate |
+| - `point_data { ... }` | point numbers of the vertices | meta |
+| `string 2d`, `3d`, `4d`, `polyline` (older) | `data { ... }` with x y; x y z; x y z text; x y z radius bulge-flag | coordinate |
+| `string text { x y z text angle textstyle worldsize justify }` | annotation | meta |
+| `string arc { radius xcentre ycentre zcentre xstart ... zend }`, `string circle` | | coordinate |
+| `string alignment { spiral_type, hipdata { x y radius [spil1 L spil2 L] }, vipdata { chainage z length [parabola] or radius circle } }` | alignment by intersection points | coordinate |
+| `string super_alignment` | `horizontal_parts` (`ip`, `arc`, `spiral` blocks with id, r, l1, l2, x, y; other parts are not documented), and the **solved** `horizontal_data` and `vertical_data`: read these | coordinate |
+| `tin { name points { x y z ... } triangles { a b c ... } }` | point numbers from 1; vertices **clockwise** from above | coordinate |
+| `full_tin` | also `neighbours`, `nulling { 1 = null, 2 = visible }`; its **first four points are construction points** round the data: drop every triangle that uses them | coordinate |
+
+   Arcs: **positive radius curves to the right**, the opposite of IFC. In `spiral`, l1 and l2 are lengths from the infinite-radius end, r1 and r2 the radii there, a1 and a2 tangent angles in decimal degrees (zero direction not stated), radius 0 = infinite. The word `cubic parabola` in a file means the New South Wales curve, `cubic spiral` the usual cubic parabola, `clothoid` an approximation, `natural clothoid` the true one.
+   Constructed example: `model "EDGE" string super { name "K1" closed false data_3d { 1000 2000 -999 1020 2000 50.25 } radius_data { 30 } major_data { 0 } }` = in model EDGE string K1 from (E 1000, N 2000, no height) to (1020, 2000, 50.25) by the shorter arc of radius 30 curving right, so passing north of the chord.
+5. **Lost.** Raw observations, system, units. Drainage, pipeline, plot, trimesh and drawing blocks are not described here. 6. **Mapping.** Points with code (string name), linework, alignment, surface.
+7. **Reader.** [12da_to_agent](https://github.com/willsmith443/12da_to_agent) (Python, MIT, experimental, 2026).
+8. **Sample.** No real file with terms was found. The reader's own invented `complete.12da` (688 bytes, SHA-256 `eca64fef2735f78598152147af5674392bda982e7b0d516f2cbec688c77650c2`) was compared by eye with the table above; it uses `null -123`, `f` for false and hexadecimal floats. **So the layout rests on the maker's document, not on a real file.**
+9. **Sources** (read 2026-12-24): linked above.
+
+### GENIO
+
+1. `.gen`, `.mos`, `.crd`, `.txt`; from MOSS, later MX (Bentley); road strings, [written by MXROAD and 12d](https://help.fieldsystems.trimble.com/trimble-access/latest/en/genioroad-intro.htm).
+2. The maker's specification was not found; this is from the help pages of two readers, [LISCAD](https://portal.listech.com/liscad/help/see/topics/Convert/MossGENIOFile.htm) and [Mimaka](http://www.mimaka.com/help/gs/html/007_Read%20MOSS%20File.htm). 3. Text, fixed columns, capitals. No units or system.
+4. All data **coordinate**, the rest **meta**:
+
+| Line | Meaning |
+|---|---|
+| `GENIO model name` | start of a block |
+| at least 3 blanks, or `***` | comment (between strings only) |
+| `001FORMAT(2F14.5,F12.5)` | FORTRAN format of the coordinate lines: here widths 14, 14, 12 |
+| `003,ORDR,4=1,1,2,3` or `003ORDR 1 1 2 3` | points per line, then the order of the fields: 1 = x, 2 = y, 3 = z |
+| `080,GX03,MX03,5= 0.0, 0.0, 3` | string header: label of 4 characters, then a sub-reference of 4; in the form without commas columns 4-7 and 8-11. The first characters of the label are the feature code |
+| coordinate lines | cut by the format, not by blanks; height -999 = none |
+| x = 0 and y = 0 | end of the string, not a point |
+| `080*001,7=6` | text string (coordinates, angle, then the text) |
+| `999` / `FINISH` | end of the block / of the file |
+
+   From the LISCAD page: `1757.62900 1009.16400 -999.00000` under the two lines above = x 1757.629, y 1009.164, no height. Strings with more than three values per point (chainage, bearing, radius) exist and were not described: read them only by an `ORDR` line of 1, 2, 3.
+5. Point numbers do not exist. 6. Linework, points with code, alignment. 7. None found. 8. No sample file found. 9. Sources (read 2026-12-24): linked above.
+
+### REB data types (Germany)
+
+1. Text records of the rules for electronic construction accounts (REB): `.d45`, `.d49`, `.d58`, `.d40`, `.d66`, also `.reb`. 2. The rules are sold by the publisher and were not bought; from [Allplan](https://help.allplan.com/PLANBAR/2016-1/1033/Allplan/8924.htm), [AKG](https://www.akgsoftware.de/docs/de/infravision/b64/akgcad/webhelp/glossary/gl_datenarten.html) and [an FME plug-in](https://www.oebvi-schroeder.de/download/FME_Datenart.pdf).
+3. Lines of 80 columns; the first two are the type. Numbers are **integers in millimetres** without a decimal point (Allplan); AKG mentions a variant with a decimal point in metres for some types: a point in the field decides.
+4. Records:
+
+| Type | Columns | Class |
+|---|---|---|
+| 45 points | 3-9 name, 11-20 east ("right value"), 21-30 north ("height value"), 31-40 height; a second point may follow in 43-80, by the same pattern 43-49, 51-60, 61-70, 71-80 | coordinate |
+| 58 triangles | 8-9 surface number, 17-20 running number, point names in 24-30, 34-40, 44-50; a name in 54-60 makes a second triangle of names 2, 3, 4 | coordinate, by the points of type 45 |
+| 49 lines | kind (0 line, 1 border, 2 breakline), surface number, two point names; **columns not found** | coordinate |
+| 50 axis | 10-18 start station, 22-30 end station, 31-40 radius, 41-50 clothoid constant, 51-60 east, 61-70 north, 71-77 direction (Allplan: gon x 10^7 is printed, which seven columns cannot hold for a full circle **[unverified]**) | coordinate |
+| 40 axis, 66 cross sections | fields known (station, length, radius, constant, direction in gon; offset and height), columns not found | coordinate |
+
+   Constructed example, type 45: `45` + `    101` + ` ` + `3509991357` + `5814496815` + `     98120` = point 101, east 3509991.357, north 5814496.815, height 98.120.
+5. No system or units. 6. Points, surface, linework. 7. None found. 8. No sample file found. 9. Sources (read 2026-12-24): linked above.
 
 ## Index rows
 
@@ -1184,34 +1270,34 @@ Linked above.
 | Carlson drawing conventions | 3 | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
 | DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | 3 | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 0 opened | partly specified |
+| IFC 4.3 | 3 | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 6 tested | partly specified (alignment and georeferencing complete) |
 | InfraGML / LandInfra | 3 | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | 3 | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
 | GeoJSON | 3 | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
 | KML/KMZ | 3 | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 2 tested | specified here (geometry, attributes) |
 | GML | 3 | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
 | Shapefile and .prj | 3 | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 6 tested | specified here |
-| File Geodatabase | 3 | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| File Geodatabase | 3 | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
 | Esri parcel fabric export | 3 | Esri | binary | public in part | no | partly | yes | GDAL (MIT) | 0 | partly specified |
 | GeoPackage | 3 | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 4 tested | specified here (vector) |
 | SVG | 3 | W3C | text | public | no | no | no | many | 0 | partly specified |
-| PDF, georegistered PDF | 3 | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 0 opened | partly specified |
-| CSV/TXT with headers | 3 | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
+| PDF, georegistered PDF | 3 | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 3 tested | partly specified |
+| CSV/TXT with headers | 3 | none | text | none exists | no | partly | rarely | GDAL (MIT) | 2 tested | specified here |
 | Trimble TTM, Topcon TN3/TP3 | 3 | Trimble, Topcon | binary | closed | no | no | unknown | none found | 0 | closed: use export LandXML |
 | Carlson TIN / FLT | 3 | Carlson | binary | reverse-engineered in part | no | no | no | PerfectTIN, writer (LGPL) | 0 | partly specified |
 | Trimble `.tin` | 3 | Trimble | binary | not found | no | no | no | none | 0 | closed: use export LandXML |
-| Carlson GRD | 3 | Carlson | text | public | no | no | no | none found | 0 | specified here |
-| Esri ASCII grid | 3 | Esri | text | public | no | no | .prj only | GDAL (MIT) | 1 (on page) | specified here |
-| GeoTIFF / COG grids | 3 | OGC | binary | public | no | no | yes | GDAL (MIT) | see file 05 | partly specified |
-| 12da, GENIO, REB | 3 | 12d, Bentley, Germany | text | not found | no | no | unknown | none found | 0 | closed: use export LandXML |
+| Carlson GRD | 3 | Carlson | text | public | no | no | no | none found | 0 | specified here, not tested |
+| Esri ASCII grid | 3 | Esri | text | public | no | no | .prj only | GDAL (MIT) | 2 tested | specified here |
+| GeoTIFF / COG grids | 3 | OGC | binary | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
+| 12da, GENIO, REB | 3 | 12d, Bentley, Germany | text | public (12da); by third parties (GENIO, REB) | no | no | no | 12da_to_agent (MIT) | 1 invented | 12da specified here (survey subset), not tested; GENIO, REB partly specified |
 
 ## Weak spots
 
-- Unit F2b checked LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and DGN V7 against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
+- Unit F2b checked every entry of this file against its sources. Tested on sample files: LandXML, DXF, DGN V7, IFC, GeoJSON, KML, GML, Shapefile, GeoPackage, File Geodatabase (points), PDF georegistration, CSV, Esri ASCII grid, GeoTIFF; DWG by its header only. **Not tested, for lack of a file:** Carlson GRD, Carlson TIN, 12da, GENIO, REB, SVG, InfraGML, parcel fabric. Most samples are small test files of the GDAL project, not files from a survey office.
 - LandXML: `orientationAzimuth`, `circleAzimuth`, units of the covariance and the frame of `GPSVector` are not defined by the schema, and no sample holds a GPS vector. Real files with raw observations: five from Civil 3D and one from Leica; the Topcon, Trimble and Carlson dialects were not seen. Only a few of the writers' files are newer than 2008.
 - DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers and MTEXT rotation (rests on ezdxf's source). The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
-- InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
-- The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.
-- TTM, TN3, 12da, GENIO and REB: no layout found; a longer search might find one.
-- Sample files were not opened, by order; counts are of files listed on pages. Few licences for samples are stated anywhere.
+- The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar, the REB rules and the ICSM ePlan mapping did not open or were not read.
+- TTM and TN3: no layout found in repeated searches. GENIO and REB rest on help pages of other makers, without a sample.
+- **Signs differ:** positive radius is left in IFC, right in 12da and Esri COGO.
+- Few licences for samples are stated anywhere.
 
