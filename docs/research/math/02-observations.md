@@ -1,45 +1,45 @@
 # Mathematical reference 2: observations, corrections and reductions
 
-"Done": all formulas and at least one worked example. "Partial": usable, but something named in "Not confirmed" is missing. Published examples: 6 (NIST, NGS 10, NGS 34, and three from the UNSW Middle Harbour network), all recomputed; every other example is derived here.
+"Done": all formulas and at least one worked example. "Partial": usable, but something named in "Not confirmed" is missing; what was tried stands there. Every entry has the nine parts. Published examples: 11, all recomputed (A.5 Trimble S8 test; B.2 NIST; B.5 NGS 10; D.3 NGS 34; E.5 Eckl and others; F.4, F.7, F.10 UNSW Middle Harbour; F.12 Burkholder; G.3 NOAA test rows; G.5 published data). Every other example is derived here and has a second route in its entry, with the digits that agree.
 
 | Topic | Entry | State | Examples (published) |
 |---|---|---|---|
-| Collimation, trunnion, vertical axis, circle errors, index | A.1–A.4 | done | see entries (0) |
-| Station adjustment, ISO 17123-3 | A.5 | partial: ISO text not read | derived (0) |
-| A priori precision, centring, eccentric stations | A.6–A.8 | done | derived (0) |
-| Gyro azimuth | A.9 | partial: from general knowledge in part | derived (0) |
-| Azimuth from Sun and Polaris | A.10 | done, except diurnal aberration | derived (0) |
+| Collimation, trunnion, vertical axis, circle errors, index | A.1–A.4 | done | 4 (0) |
+| Station adjustment, ISO 17123-3 | A.5 | done; vertical angle part of the ISO not seen | 2 (1) |
+| A priori precision, centring, eccentric stations | A.6–A.8 | done | 3 (0) |
+| Gyro azimuth | A.9 | partial: from general knowledge in part | 1 (0) |
+| Azimuth from Sun and Polaris | A.10 | done, except a source for diurnal aberration | 2 (0) |
 | EDM principle, constant + ppm, frequency drift | B.1 | done | 1 (0) |
-| First velocity correction, all formulas, sensitivity | B.2 | partial: Trimble formula not found | 2 (1) |
-| Second velocity, ray curvature | B.3 | partial: derived, no open printed source | 1 (0) |
-| Prism constant, conventions | B.4 | partial: Leica value not read at the maker | 1 (0) |
-| Cyclic error, calibration, NGS, ISO 17123-4 | B.5 | partial: no numeric example for the cyclic terms; ISO not read | 2 (1) |
+| First velocity correction, all formulas, makers, sensitivity | B.2 | done; constants of current Trimble models are not printed anywhere open | 2 (1) |
+| Second velocity, ray curvature | B.3 | partial: derived and integrated numerically, no open printed source | 1 (0) |
+| Prism constant, conventions | B.4 | done; index of the glass general knowledge | 1 (0) |
+| Cyclic error, calibration, NGS, ISO 17123-4 | B.5 | done; no published calibration with cyclic coefficients | 3 (1) |
 | Slope to horizontal, $h_i$, $h_t$ | B.6 | done | 1 (0) |
 | Reduction to ellipsoid and grid | B.7, F.3 | done | 2 (0) |
 | Reflectorless, long range | B.8 | short, as asked | 1 (0) |
-| Trigonometric heighting, $k$, reciprocal, leap-frog, budget, deflection | C.1–C.4 | done | 6 (0) |
+| Trigonometric heighting, $k$, reciprocal, leap-frog, budget, deflection | C.1–C.4 | done; planning values of $\sigma_k$ are a choice | 6 (0) |
 | Levelling set-up, unequal sights, collimation | D.1, D.2 | done | 2 (0) |
 | Rod scale, temperature, zero error | D.3 | done | 2 (1) |
-| Astronomic correction | D.4 | partial: Moon's second term from general knowledge | 1 (0) |
-| Orthometric, normal, dynamic, gravity needed | D.5 | done, by pointer to `01-geodesy.md` | 1 (0) |
-| Misclosures, FGCS classes, ISO 17123-2, weights, double run | D.6 | partial: ISO not read, two table columns cut in the scan | 1 (0) |
+| Astronomic correction | D.4 | done | 1 (0) |
+| Orthometric, normal, dynamic, gravity needed | D.5 | done; derivations by pointer to `01-geodesy.md` | 2 (0) |
+| Misclosures, FGCS classes, ISO 17123-2, weights, double run | D.6 | partial: two table columns cut in the scan | 1 (0) |
 | Three-wire, digital levels | D.7 | partial: digital level remarks unsourced | 1 (0) |
 | GNSS vector and covariance, ECEF and local | E.1 | done | 1 (0) |
-| Scaling vendor covariances | E.2 | partial: defaults of STAR\*NET, TBC, ADJUST not found | 1 (0) |
+| Scaling vendor covariances | E.2 | partial: printed defaults of two programs not found | 2 (0) |
 | Antenna height, ARP, PCO/PCV, ANTEX | E.3 | done, phase model by pointer to `05-gnss.md` | 1 (0) |
 | RTK and network RTK | E.4 | done | 1 (0) |
-| OPUS, PPP | E.5 | partial: the three constants not confirmed | 1 (0) |
+| OPUS, PPP, session length | E.5 | done | 2 (1) |
 | Occupation time, redundancy, NGS 92 in place of 58 and 59 | E.6 | partial: some table cells not readable | 1 (0) |
 | Centring, antenna height errors | E.7 | done | 1 (0) |
 | Full reduction chain | F.1–F.3 | done, closes to 0.0005″ and 0.001 mm | 3 (0) |
 | 3D observation equations and partials, eight types | F.4–F.11 | done, checked numerically | 9 (3) |
-| Models in named programs | F.12 | partial: Leick, Burkholder, JAG3D not read | none |
-| Tape corrections | G.1 | partial: constants unsourced | 1 (0) |
+| Models in named programs | F.12 | done for JAG3D and Burkholder; partial for Leick: no lawful free copy | 2 (1) |
+| Tape corrections | G.1 | done; modulus of steel unsourced | 1 (0) |
 | Chain, old units | G.2 | done | 1 (0) |
-| Compass, declination | G.3 | partial: no model value computed | 1 (0) |
-| Historic precision by era | G.4 | partial: planning values unsourced | 1 (0) |
-| Weights for records | G.5 | done | 1 (0) |
-| Meaning of specifications | H.1 | partial: ISO, DIN not read | 1 (0) |
+| Compass, declination | G.3 | done | 2 (1) |
+| Historic precision by era | G.4 | done for 1855 to 1973; partial for bearings and the Manual of 1894 | 1 (0) |
+| Weights for records | G.5 | done | 3 (1) |
+| Meaning of specifications | H.1 | done; DIN equivalence general knowledge | 1 (0) |
 | Total station point at 100 m and 500 m; RTK point | H.2, H.3 | done | 2 (0) |
 
 
@@ -609,7 +609,7 @@ If an instrument was set to $C_{used}$ but the prism was $C_{true}$ (same conven
 
 **Second route.** Forward along the light: distance to the face $152.3524-0.0312$, plus $1.53\cdot0.040$ of glass path, minus the built-in 0.0344: reading 152.3480 m, as recorded.
 
-**Sources.** Derived from the optical path. The −34.4 mm offset is widely published by Leica dealers but was not read in a Leica document here: "Not confirmed". [NGS10] calls the result of a calibration a *system* constant, since instrument and prism cannot be separated.
+**Sources.** Derived from the optical path. The −34.4 mm of the round prism GPR1 and the rule "Leica offset = absolute offset + 34.4 mm": [PRC], a university sheet, not a Leica document. [NGS10] calls the result of a calibration a *system* constant, since instrument and prism cannot be separated.
 
 ## B.5 Calibration: additive constant, scale, cyclic error
 
@@ -1724,7 +1724,7 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 **Second route.** The exact catenary for a tape of 28.4587 m: sag $-7.9320$ mm, $D=28.438042$ m, against $-7.9318$ mm and 28.438043 m. The normal tension as root of the cubic: 125.5319 N.
 
-**Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Formulas and the 50 N: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary. The expansion coefficients, the modulus, 20 °C and 10 lbf are from general knowledge: "Not confirmed".
+**Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Formulas and the 50 N: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary. The expansion coefficient ($6.45\cdot10^{-6}$/°F $=1.16\cdot10^{-5}$/°C), 68 °F = 20 °C and the pull of 10 lb for tapes of 25 to 100 ft: [C328]. The modulus is from general knowledge: "Not confirmed"; [N451] works with the product $A_tE_t$ of the single tape, from the maker or from two comparisons at different pull, which is the better way.
 
 ## G.2 Gunter's chain and other old units
 
@@ -1745,7 +1745,7 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 | Vara, public domain of the Southwest | 32.99312 in = 4.1658 lk |
 | Vara, Florida | 33.372 in = 4.2136 lk |
 
-(Texas, by law 33⅓ in: from general knowledge.) The value belongs to the grant and the state; ask the BLM table and local practice.
+Texas, by law: one vara = 33⅓ inches exactly [TXV]. The value belongs to the grant and the state; ask the BLM table and local practice.
 
 **Constants.** As above.
 
@@ -1757,7 +1757,7 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 **Second route.** In feet: $79.45\cdot66\cdot1200/3937=1598.28296$ m, times 1.005 $=1606.27437$ m. The arpent in square chains: $2.909^2/10=0.84623$ acre, the same as from feet.
 
-**Sources.** [BLM] sections 2-42, 2-43, tables 2-1 to 2-3.
+**Sources.** [BLM] sections 2-42, 2-43, tables 2-1 to 2-3; [TXV].
 
 ## G.3 Compass bearings and declination at a past date
 
@@ -2104,6 +2104,10 @@ All read on **2026-12-24**.
 | [DEN] | M.E. Denny, *The accuracy of the original GLO surveys*, slides. [Page, a mirror](https://silo.tips/download/the-accuracy-of-the-original-glo-surveys-and-their-relationship-to-modern-survey) | copyright, free to read |
 | [TAC] | Trimble, *Trimble Access calculations reference guide*, revision A, August 2019, pp. 10–11 (the table; the formula itself is a picture and was not read as text). [PDF](https://help.fieldsystems.trimble.com/trimble-access/2022.00/en/PDFs/Access-Calculations-Reference.pdf) | copyright, free to read |
 | [NPL] | Nikon NPL-322 instruction manual, printed p. 115; only the numbers of the formula are readable in the text. [Page](https://www.manualslib.com/manual/2682487/Nikon-Npl-322.html?page=129) | copyright, free to read |
+| [PRC] | UNSW, *Prism constants*, instrument operations guide, revision 3. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/instrument-operations-guide/PrismConstantsR3.pdf) | copyright, free to read |
+| [C328] | National Bureau of Standards, *Circular 328* on the testing of steel tapes. [PDF](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular328.pdf) | US government work |
+| [N451] | National Bureau of Standards, *NBSIR 74-451*, tension of surveying tapes. [PDF](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir74-451.pdf) | US government work |
+| [TXV] | Texas Natural Resources Code, section 21.077. [Page](https://texas.public.law/statutes/tex._nat._resources_code_section_21.077) | statute text |
 | [JAG] | M. Lösler, *JAG3D*, classes `ZenithAngle`, `SlopeDistance`, `Direction` in `org.applied_geodesy.adjustment.network.observation`, master branch, read December 2026. [Repository](https://github.com/applied-geodesy/jag3d) | GPL-3.0-or-later: read for comparison, no code copied |
 | [GSDM] | E.F. Burkholder, *Definition and description of a Global Spatial Data Model (GSDM)*, April 1997, author's site. [PDF](http://www.globalcogo.com/gsdmdefn.pdf) | copyright, free to read |
 | [LEIB] | S. Martínez, *Errors in total station measurements*, Leica Geosystems blog, 2020/2024. [Page](https://cpec.leica-geosystems.com/blog/equipment/total-stations/errors-in-total-station-measurements/) | copyright, free to read |
@@ -2119,25 +2123,23 @@ All read on **2026-12-24**.
 
 | Entry | What is missing |
 |---|---|
-| A.5, D.6, H.1 | Still general knowledge after the previews of ISO 17123-2 and -3 and the FIG papers were read: the vertical angle part of ISO 17123-3, the statement that DIN 18723 values mean the same quantity (the DIN text is withdrawn and not free), and the planning values for a hand-held pole and for instrument heights. For a claim of conformity use the full standards |
-| A.6 | One value in the scan of [TR57] (8.51″) is hard to read |
-| A.9 | Gyro torque, period and turning-point mean: textbook physics, no source read |
+| A.5, D.6, H.1 | Still general knowledge after the previews of ISO 17123-2 and -3 and the FIG papers were read: the vertical angle part of ISO 17123-3, the statement that DIN 18723 values mean the same quantity (the DIN text is withdrawn and not free), and the planning values for a hand-held pole and for instrument heights, that is most of the table of typical values in H.1. For a claim of conformity use the full standards |
+| A.6 | One value in the scan of [TR57] (8.51″) is hard to read; its own equation gives 2.92″, see A.7 |
+| A.9 | Gyro torque, period and turning-point mean: textbook physics; [TR57] has only the azimuth equation. No open manual with the method was found in the first pass |
 | A.10 | Diurnal aberration: from general knowledge. C&GS Special Publication 247 did not load. Ghilani's textbook was not read |
 | B.2 | Constants of current Trimble S, SX and R instruments: they are read from the instrument, not printed. Nikon's formula is confirmed only through its numbers. The layout of the fractions in Topcon's formula was taken from Sokkia's. The papers of Ciddor (1996), Ciddor and Hill (1999) and Pollinger (2020) and the text of the IAG resolution were read only through secondary pages. The code of GeodePy was used as second witness only (Apache-2.0) |
 | B.3 | No open source with the printed second velocity correction; derived here. The value 0.25 for microwaves is from general knowledge |
-| B.4 | The −34.4 mm of the Leica round prism; the group index 1.53 of BK7 |
+| B.4 | The group index 1.53 of BK7 glass; the −34.4 mm in a document of Leica itself. Tried: maker pages by web search; a university sheet has it |
 | B.5 | The amplitudes come from a maker without the model name and from handbooks; no published calibration with cyclic coefficients in numbers was found (the ACT handbook, new edition, answered 403) |
-| C.2 | The planning values of $\sigma_k$ |
-| D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
-| D.7 | Remarks on digital levels: general knowledge |
+| C.2 | The planning values of $\sigma_k$: no source gives a standard deviation for a planning purpose. Tried: [HIRT] (fluctuations of 1 to 1.5 in 10 to 30 minutes on sunny days, 0.5 on cloudy days, close to the ground), web search. They are a choice of this document |
+| D.6 | FGCS columns for second order class II and third order are partly cut in the scan text. Tried: the one copy at NOAA |
+| D.7 | Remarks on digital levels: general knowledge. Tried: NOAA Manual 3, which is older than these instruments |
 | E.2 | The printed default of the factor field in STAR\*NET and of "Sigma a priori (GNSS)" in Infinity, and whether the latter is squared. Tried: help desk pages, V6 manual and demo, Leica training text, web search |
-| E.6 | NGS 92, table 4: cells for local class RTK |
+| E.6 | NGS 92, table 4: cells for local class RTK. Tried: text layer of the NOAA copy, where the columns shift |
 | F.12 | Leick, *GPS Satellite Surveying*: no lawful free copy was found, only copies on file-sharing pages, which were not used. [GSDM] and [UNSW] build on the same model |
-| G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
-| G.2 | The Texas vara |
+| G.1 | The modulus of steel. Tried: NBS Circular 328 and NBSIR 74-451, which use the product of area and modulus of the single tape |
 | G.3 | A published test value of gufm1: none found |
 | G.4 | The limits of the Manual of 1894: the free copy at BLM Arizona is a picture scan without text that could not be decoded here. The class table of 1947 is hard to read in the scan. No measured study of old *bearings* was found; Dahl (SaLIS 63(2), 2003) could not be opened. Reading a limit as a 95 % bound is an assumption |
-| H.1 | The table of typical values |
 
 # Corrections proposed for other documents
 
