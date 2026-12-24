@@ -495,9 +495,9 @@ Raw observations, SDR2x (from [Carlson's manual](https://files.carlsonsw.com/mir
 
 ## Carlson RW5, TDS / Survey Pro RAW and RW5, FieldGenius RAW
 
-**Verdict:** specified here (enumeration values of some GNSS fields are unknown and marked)
+**Verdict:** specified here
 
-**1. Name, maker, versions.** The record language comes from Tripod Data Systems (TDS, now Trimble/Spectra). Dialects: **TDS / Survey Pro** `.raw`, `.rw5`; **Carlson** SurvCE, SurvPC, Survey `.rw5`; **MicroSurvey FieldGenius** `.raw`. Trimble Access can write both a Carlson and a TDS file. Read by Carlson Survey, STAR*NET, MicroSurvey CAD, TBC and others. The most common raw format among small US firms after JobXML **[unverified judgement]**.
+**1. Name, maker, versions.** The record language comes from Tripod Data Systems (TDS, now Trimble/Spectra). Dialects: **TDS / Survey Pro** `.raw`, `.rw5`; **Carlson** SurvCE, SurvPC, Survey `.rw5`; **MicroSurvey FieldGenius** `.raw`. Trimble Access can write both a Carlson and a TDS file. Read by Carlson Survey, STAR*NET, MicroSurvey CAD, TBC and others. How common it is was not researched.
 
 **2. Specification.** Public: [Carlson manual, "Format of the raw data file"](https://files.carlsonsw.com/mirror/manuals/Carlson_2022/source/Survey/Survey/EditProcess_Raw_Data_File/EditProcess_Raw_Data_File.htm); the [TDS record list](https://totalopenstation-beta-doc.readthedocs.io/en/latest/_sources/input_formats/tds.rst.txt) kept by Total Open Station; [FieldGenius record types](https://s3.microsurvey.com/fieldgenius/Help/Content/Raw_File_Record_Types.htm); Trimble's [Carlson RW5 stylesheet](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/Carlson%20RW5%20file.xsl) (all read 2026-12-24). Carlson's own [PDF "Raw File Records 3.03"](https://web.carlsonsw.com/files/knowledgebase/kbase_attach/223/Raw%20File%20Records_3.03.pdf) exists but refused automated reading (403): a person should open it. No restriction on readers found.
 
@@ -516,6 +516,7 @@ Split at commas only up to the first `,--`; everything after it is the descripti
 - **Angles are packed `DDD.MMSSss`** (`86.0133` = 86°01'33"), also latitude and longitude (`42.214630920` = 42°21'46.30920"). With `AU1` they are gon. A bearing value is `N123.4500W`.
 - Units: `MO` field `UN` 0 = feet (international), 1 = metre, 2 = US survey feet. Trimble's stylesheet notes that Carlson's documentation of the time listed only 0 and 1, so **a `UN0` file may be in US survey feet**.
 - GPS ellipsoid heights in Carlson `GPS` records are always **metres**, whatever `UN` says.
+- **Latitude and longitude can be decimal degrees.** A file of a South controller ("Cube-a", `EP`, `BP`, `BL`) reads `LA45.70582088`: 70 is no minute. Read as decimal degrees, base and rover positions give the file's own vector to 0.4 mm; read as packed they cannot. Test both readings against a `BL`/`G1` vector or a `GS` coordinate, and refuse to guess when minutes and seconds are all below 60 and nothing can be compared.
 - Coordinate system: Carlson writes it in comments; TDS writes CS, ES, DT, PJ/PE, HA, VA, ST records.
 
 **4. Records.** Setup and conventional records:
@@ -555,7 +556,7 @@ GNSS records:
 | Carlson `GPS` | PN, LA, LN (west negative), EL ellipsoid height in metres, -- | position |
 | Carlson `--GS` | PN, `N `, `E `, EL, -- (a comment line on purpose) | coordinate (localised grid) |
 | Carlson `BP` | base point name, latitude, longitude, height, description | position |
-| Carlson `G0`, `G1`, `G2`, `G3` | vector comment; deltas X, Y, Z; variances; covariances (field headers not in the sources read: **unknown**) | GNSS vector with covariance |
+| Carlson `G0`, `G1`, `G2`, `G3` | vector comment; deltas X, Y, Z; variances; covariances (the manual names them without headers; an [open project's test file](https://github.com/OpenRoLand/rw5/tree/master/tests/fixtures) shows `G1,DX,DY,DZ`, `G2,VX,VY,VZ`, `G3,XY,XZ,YZ`; units not stated) | GNSS vector with covariance |
 | TDS `BP` | PN, LA, LN, HT, SG setup group | position |
 | TDS `AH` | DC, MA measured, ME method, RA reduced to phase centre | raw |
 | TDS `BL` | DC, PN, DX, DY, DZ, --, GM, CL, HP, VP | **GNSS vector** |
@@ -566,7 +567,25 @@ GNSS records:
 | TDS `CS`, `ES`, `DT`, `PJ`, `PE`, `DG`, `ST` | system names; ellipsoid RD, IF; datum shift OX OY OZ LX LY LZ SP(ppm); projection; grid file; site scale | meta |
 | TDS `HA`, `VA`, `CT`, `RP` | horizontal and vertical calibration, calibration points and residuals | meta |
 
-The enumerated values of DC, GM, CL, ME, TP, PV, CO, DA, GF, PT are not in the sources read: **unknown**; store them as given.
+Enumerated values of the TDS fields (TDS record list):
+
+| Field | Values |
+|---|---|
+| DC derivation | 1 base, 2 rover, 3 get base, 4 static. Another program writes the word `ROVER` |
+| GM method | 0 unknown, 1 user input, 2 autonomous, 3 RTK float, 4 RTK fixed, 5 copied, 6 code differential, 7 WAAS |
+| CL class | 0 unknown, 1 normal, 2 control, 3 as built, 4 check, 5 backsight; 6-10 = 1-5 **deleted** |
+| ME antenna height | 0 unknown, 1 true, 2 uncorrected |
+| PT point type | 1 control, 2 check, 3 data collection, 4 offset, 5 remote elevation, 6 post-processed, 7 user input |
+| PV vertical adjustment | 1 inclined plane, 2 geoid model, 3 combined |
+| CO coordinate system | 1 none, 2 scale only, 3 keyed in, 4 from library |
+| DA datum | 513 Molodensky, 514 multiple regression, 515 seven parameters, 516 grid, 517 WGS 84 |
+| GF flags | bit 0 base, 1 horizontal control, 2 vertical control, 3 control, 4 old map plane origin, 5 base coordinate invalid |
+| GO, AO, AF | grid 1 NE, 2 SW, 3 NW, 4 SE; azimuth from 1 north, 2 south; azimuth 0 geodetic, 1 grid |
+| DM calibration | 1 none, 2 vertical, 3 horizontal, 4 both, 5 any |
+| TP projection | 2049 Albers, 2050 Cassini, 2051 Krovak, 2052 Lambert one parallel, 2053 Mercator, 2054 New Zealand map grid, 2055 oblique conformal conic, 2056 oblique Mercator (azimuth), 2057 oblique stereographic, 2058 plane, 2059 stereographic, 2060 RD, 2062 transverse Mercator, 2063 UK national grid, 2064 Denmark, 2065 Hungarian EOV, 2066 Lambert two parallels, 2067 oblique Mercator (two points), 2068 double stereographic, 2069 grid |
+| OD, CF | offset 0 centre, 1 right, 2 left; 0 cut, 1 fill |
+
+In `EP`, RH and RV are horizontal and vertical RMS, DH and DV the HDOP and VDOP; TM is `HHMMSS`, in `JB` `HH:MM:SS`. In `SU` it is decimal hours UTC.
 
 Excerpt (Carlson manual):
 
@@ -598,7 +617,7 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 
 **6. Mapping.** OC + BK + LS → station setup, backsight. BD/BR/FD/FR, RB/RF, RD → direction set by face. TR/SS → angle, zenith angle, slope distance. RS → direction and distance of a resection. OF → observation + offset. BL + CV, G1 + G2 + G3 → GNSS vector with covariance. EP, GPS → GNSS position. SP/GS → point with code; AT/FC → attributes. HA, VA, CS → calibration metadata. Stakeout records do not fit: metadata.
 
-**7. Open readers.** [Total Open Station](https://github.com/totalopenstation/totalopenstation) (Python, GPL): OC, BP, LS, SS and sets, incomplete by its own account. Trimble's stylesheets are exact open *writers* (free use with notice).
+**7. Open readers.** [Total Open Station](https://github.com/totalopenstation/totalopenstation) (Python, GPL): OC, BP, LS, SS and sets, incomplete by its own account. [OpenRoLand/rw5](https://github.com/OpenRoLand/rw5) (MIT; code not opened). Trimble's stylesheets are exact open *writers* (free use with notice).
 
 **8. Samples.** Total Open Station's `sample_data/carlson_rw5` (GPL project), both files parsed, see [tests](#tests-on-real-files). Printed examples in the Carlson and FieldGenius pages.
 
@@ -1518,6 +1537,7 @@ Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `ht
 | `carlson_rw5/Trav_19leg.rw5` | 58920 | `b72b8009c1079d9a38e741d2cc4a428705258f266eedbc51fd1a26476833ecca` | 899 records; all angles valid as `DDD.MMSS`; SD × sin(ZE) equals the 42 horizontal distances that SurvCE wrote as comments, within 0.5 mm |
 | `carlson_rw5/Leica1200.rw5` | 1171 | `dbabb598bb8fc9ed5f5a39725237e0e298e30cbe0868b3ef5baba3c903f970b7` | 24 records read; its values are not a plausible survey (zenith 0.0001), layout test only |
 | `example.sdr` of [python-sdr33triangle](https://github.com/Geo-Linux-Calculations/python-sdr33triangle) (licence file in the repository) | 6509 | `cf4d4443330f5a150b86bece2d79bbcf4c1d441564cc233a9a7a5fc486c7acee` | SDR2x: 79 `09F1`, 5 `02`, 5 `07`, 5 `08`, read by the columns given. Slope distance × sin(zenith) differs from the distance between the coordinates by 0.012, 0.030, 0.039 and -0.021 m; the instrument's own `13TL` notes print 0.012, 0.030, 0.039, 0.020: this proves columns and decimal degrees. 74 readings have an empty distance (angles only) |
+| `south_cube_ep_bl_gs.rw5` of [OpenRoLand/rw5](https://github.com/OpenRoLand/rw5) (MIT; test file, perhaps edited) | 1584 | `257d7ea6b3710567afbbeefd8291cd2bb559c99b83e513bf87589b2c1277b25a` | GNSS records read; first vector agrees with the positions in decimal degrees (126.045, 38.871, 191.964 m); a later one (`PN10`) agrees in neither reading |
 | `sokkia_sdr33.tops` | 1425 | `e8c948a037396096e9a6133eebc66c93c5734f3c89ece02949a42cb190faf66b` | 18 records, coordinates only; lines have the lengths of the table; check sum differs |
 | `nikon_raw_v200/nikon_raw_v200.tops` | 4561 | `2dc0fc251f8749cc8f84e94354dd4a608dccce79e9549f06b659f0999c24e5d2` | 85 records, all explained |
 | `nikon_raw_v200/nikon_dtm.tops` | 1214 | `c7f2d6457cabd1ab4fcb6a3b227762c06cf5699bb5d47bcf39442d1d977f1a46` | 11 records, packed angles; `*SS` twice |
@@ -1535,7 +1555,7 @@ GTS-6 has two groups whose meaning stays unknown. `09` observation records were 
 - Topcon DL: field meanings were worked out from one printed file by arithmetic, not from a specification.
 - Nikon: the angles of the maker's printed job do not fit the unit it declares.
 - RW5: record layouts come from public help pages and an open project's copy of the TDS list; Carlson's own PDF could not be opened.
-- Values of most TDS/FieldGenius GNSS codes are unknown.
+- RW5 GNSS records: tested on one vector of a test file; the Carlson `G1`-`G3` headers come from a test file, not from Carlson.
 - KOF, SDMS, Geodimeter and part of M5 are read from Trimble's export stylesheets: they show what Trimble writes, not everything another program may write.
 - Entries written shorter than the nine points: GTS-6, `.tsj`/`.mjf`, Sokkia SDL, KOF, SDMS, Geodimeter, JAG3D, small makers, code tables, IDEX.
 - Not researched beyond a first look: MicroSurvey AutoMAP, GeoMax X-PAD, SMI record layout, `.cr5`.
