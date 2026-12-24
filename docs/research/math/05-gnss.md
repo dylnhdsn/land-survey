@@ -712,9 +712,50 @@ $k_1$ = 77.604 K/hPa, $k_2$ = 382 000 K²/hPa, $R_d$ = 287.054 J/(kg K), $g_m$ =
 
 **Hopfield, in short.** Two quartic layers: refractivity $N(h)=N_0\big((h_d-h)/h_d\big)^4$ with $h_d=40136+148.72(T_K-273.16)$ m for the dry part and $h_w$ = 11 000 m for the wet part, so $Z=10^{-6}N_0h/5$ for each. Dry surface refractivity $N_0=77.64\,p/T_K$. **Not confirmed** against an open source.
 
-**GPT, GPT2, GPT3.** They give $p,T_K,e$, lapse rate and the mapping coefficients $a_h,a_w$ as mean plus annual plus semi-annual terms on a 5° or 1° grid:
-$$r(t)=A_0+A_1\cos\tfrac{2\pi d}{365.25}+B_1\sin\tfrac{2\pi d}{365.25}+A_2\cos\tfrac{4\pi d}{365.25}+B_2\sin\tfrac{4\pi d}{365.25}$$
-The grids are data files from [TU Wien](https://vmf.geo.tuwien.ac.at/). Prefer GPT3 pressure to the standard atmosphere for $ZHD$.
+**GPT3, complete.** The model gives $p,T,e$, lapse rate, $T_m$, $\lambda$, $a_h,a_w$ and gradients for any place and day, without weather data. Reference: Landskron and Böhm 2018, J. Geodesy 92:349 ([open](https://link.springer.com/content/pdf/10.1007%2Fs00190-017-1066-2.pdf)). The steps below are taken from the authors' program [gpt3_5_fast.m](https://vmf.geo.tuwien.ac.at/codes/gpt3_5_fast.m) (source code only, no licence line in the file; formulas restated, no code copied).
+
+1. *Grid.* [gpt3_5.grd](https://vmf.geo.tuwien.ac.at/codes/gpt3_5.grd), 5° × 5°, 1.1 MB, 2592 rows; or [gpt3_1.grd](https://vmf.geo.tuwien.ac.at/codes/gpt3_1.grd), 1° × 1°, 27 MB. Rows run from latitude 87.5° to −87.5°, and in each from longitude 2.5° eastward. One row: latitude, longitude, then groups of five numbers $A_0,A_1,B_1,A_2,B_2$ for $p$ (Pa), $T$ (K), $Q$ (g/kg), $dT$ (K/km); then $N$ (geoid height, m) and $H_s$ (grid height above the geoid, m); then groups of five for $a_h$, $a_w$ (both × 1000), $\lambda$, $T_m$ (K) and four gradients (× 10⁵ m). The scale factors are those of the authors' [reader](https://vmf.geo.tuwien.ac.at/codes/gpt3_5_fast_readGrid.m).
+2. *Time.* $d$ = day of year with fraction, 1 January = 1. Each quantity:
+$$r(d)=A_0+A_1\cos\tfrac{2\pi d}{365.25}+B_1\sin\tfrac{2\pi d}{365.25}+A_2\cos\tfrac{4\pi d}{365.25}+B_2\sin\tfrac{4\pi d}{365.25}$$
+3. *Height, at each of the four grid points.* With the ellipsoidal height $h$: $H=h-N$, $\Delta=H-H_s$, and
+$$T=T_0+dT\,\Delta,\quad T_v=T_0(1+0.6077\,Q),\quad p=p_0\exp\Big(-\frac{g\,M}{R\,T_v}\Delta\Big),\quad e_0=\frac{Q\,p_0}{0.622+0.378\,Q},\quad e=e_0\Big(\frac p{p_0}\Big)^{\lambda+1}$$
+$g$ = 9.80665 m/s², $M$ = 0.028965 kg/mol, $R$ = 8.3143 J/(mol K); $Q$ in kg/kg here.
+4. *Place.* Bilinear interpolation of the four results in latitude and longitude, **after** the height step. Within 2.5° of a pole take the nearest point.
+5. *Delays.* $ZHD$ from $p$ by Saastamoinen. $ZWD$ by Askne and Nordius 1987, as in the authors' [asknewet.m](https://vmf.geo.tuwien.ac.at/codes/asknewet.m):
+$$ZWD=10^{-6}\Big(k_2'+\frac{k_3}{T_m}\Big)\frac{R_d\,e}{(\lambda+1)g},\quad k_2'=64.79-77.604\,\frac{18.0152}{28.9644}\ \text{K/hPa},\quad k_3=377\,600\ \text{K}^2/\text{hPa},\quad R_d=R/M$$
+
+GPT (2007) used spherical harmonics of degree 9 for $p$ and $T$; GPT2 and GPT2w are earlier grids of the same kind. All are at [vmf.geo.tuwien.ac.at/codes](https://vmf.geo.tuwien.ac.at/codes/). Use GPT3.
+
+**Example (published, asknewet.m).** $e$ = 10.9621 hPa, $T_m$ = 273.8720 K, $\lambda$ = 2.8071: published $ZWD$ = 0.1176 m, ours 0.117 595 m.
+
+**Example (derived): GPT3 in Ohio.** $\phi$ = 40°, longitude 83° W, $h$ = 250 m, $d$ = 15.
+
+| Grid point | Weight | $N$, m | $H_s$, m | $p$, hPa | $T$, K | $e$, hPa | $T_m$, K | $\lambda$ |
+|---|---|---|---|---|---|---|---|---|
+| 37.5, 272.5 | 0.05 | −30.92 | 134.76 | 986.3200 | 274.5162 | 5.5909 | 267.6637 | 2.3102 |
+| 37.5, 277.5 | 0.45 | −32.48 | 388.87 | 985.8682 | 275.9780 | 5.9372 | 266.8820 | 2.4068 |
+| 42.5, 272.5 | 0.05 | −34.22 | 132.68 | 983.3508 | 269.2144 | 3.8805 | 262.2400 | 2.2512 |
+| 42.5, 277.5 | 0.45 | −35.06 | 191.60 | 982.3883 | 269.5756 | 3.9558 | 261.6125 | 2.2137 |
+
+Result: $p$ = 984.1990 hPa, $T$ = 272.6857 K, $e$ = 4.9254 hPa, $a_h$ = 0.001 217 614, $a_w$ = 0.000 574 012, $ZHD$ = 2.2420 m, $ZWD$ = 0.0630 m. In July ($d$ = 196): $p$ = 982.8392 hPa, $e$ = 19.4393 hPa, $ZHD$ = 2.2389 m, $ZWD$ = 0.1991 m.
+
+**What "Saastamoinen with the standard atmosphere" costs a baseline.** Only the *difference* of the errors at the two ends counts. It grows with the height difference $\Delta H$ and with the distance.
+
+| Source | Statement |
+|---|---|
+| [Erol and Sanli 2020](https://meetingorganizer.copernicus.org/EGU2020/EGU2020-2089.html) (EGU abstract; Topcon MAGNET 4.0.1; CORS in the western USA) | 2.59 mm in height per 10 km of length, and 1.24 mm per 100 m of $\Delta H$ |
+| [Boico and Even-Tzur 2012](https://www.fig.net/resources/proceedings/fig_proceedings/fig2012/papers/ts07h/TS07H_boico_eventzur_5723.pdf) (FIG; they quote Satirapod and Chalermwattanachai 2005) | 2 to 5 mm per 100 m of $\Delta H$. Own tests: up to 4.5 cm between standard and measured weather data |
+| [Bernese manual](https://www.bernese.unibe.ch/docs/DOCU52.pdf) eq. 12.1 | Height error = relative zenith error / $\cos z_{max}$: factor 2.9 for a 20° mask, 3.9 for 15°, 5.8 for 10° |
+| Same, eq. 12.2 | A zenith error of 10 cm *common* to both ends changes the length by 0.05 ppm (20° mask), 0.3 ppm (3°) |
+
+*Our own table (derived)*: zenith delay difference between a site at 200 m and a higher one in Ohio, standard atmosphere with 50 % humidity minus GPT3:
+
+| $\Delta H$, m | 100 | 300 | 500 | 1000 |
+|---|---|---|---|---|
+| 15 January, mm | 0.9 | 2.5 | 3.7 | 5.4 |
+| 15 July, mm | 4.5 | 12.7 | 19.8 | 33.4 |
+
+With a 15° mask and no estimated troposphere, 100 m of height difference in summer can so give some 18 mm of height error (4.5 × 3.9, upper bound of eq. 12.1). GPT3 is a mean climate; the weather of the day adds its own error. **Rule for the program:** default to GPT3, not to the standard atmosphere. Warn when $\Delta H$ > 100 m and the relative zenith delay is not estimated.
 
 **Sources.** [S3] E.5; [S2] §5.4.2. Second witness: RTKLIB; gLAB.
 
@@ -742,7 +783,97 @@ $$m(El;a,b,c)=\frac{1+\dfrac{a}{1+\dfrac{b}{1+c}}}{\sin El+\dfrac{a}{\sin El+\df
 Height correction, added to the hydrostatic function, $H_{km}$ in km:
 $$\Delta m=\Big(\frac1{\sin El}-m(El;\,2.53\text{E-}5,\,5.49\text{E-}3,\,1.14\text{E-}3)\Big)H_{km}$$
 
-**VMF1 and VMF3.** The same form; $a_h,a_w$ come from numerical weather models in 6 h steps at [vmf.geo.tuwien.ac.at](https://vmf.geo.tuwien.ac.at/). For VMF1: $b_h$ = 0.0029, $c_h=c_0+\big[\big(\cos(2\pi\frac{doy-28}{365.25}+\Psi)+1\big)\frac{c_{11}}2+c_{10}\big](1-\cos\phi)$ with $c_0$ = 0.062; north $\Psi$ = 0, $c_{10}$ = 0.001, $c_{11}$ = 0.005; south $\Psi=\pi$, $c_{10}$ = 0.002, $c_{11}$ = 0.007; $b_w$ = 0.00146, $c_w$ = 0.04391. These constants are listed under "Not confirmed". **GMF** gives $a_h,a_w$ from spherical harmonics of degree 9, and VMF3 gives $b,c$ from degree 12: the tables are long and belong in a data file.
+**GMF, complete** (Böhm et al. 2006, GRL 33, L07304; steps and numbers from the authors' [gmf.f](https://vmf.geo.tuwien.ac.at/codes/gmf.f) and the IERS version [GMF.F](https://web.archive.org/web/2023/https://iers-conventions.obspm.fr/content/chapter9/software/GMF.F)).
+1. Unit vector $x=\cos\phi\cos\lambda$, $y=\cos\phi\sin\lambda$, $z=\sin\phi$. Harmonics up to $n$ = 9, not normalised: $V_{00}=1$, $W_{00}=0$,
+$$V_{mm}=(2m-1)(xV_{m-1,m-1}-yW_{m-1,m-1}),\quad W_{mm}=(2m-1)(xW_{m-1,m-1}+yV_{m-1,m-1})$$
+$$V_{nm}=\frac{(2n-1)\,z\,V_{n-1,m}-(n+m-1)V_{n-2,m}}{n-m},\ \text{the same for } W;\quad V_{n-2,m}=0\ \text{for}\ n=m+1$$
+2. $\tau=\cos\big(2\pi\,(MJD-44239+1-28)/365.25\big)$.
+3. $a_h=10^{-5}\sum_{nm}\big[(A^h_{nm}+\tau\,\bar A^h_{nm})V_{nm}+(B^h_{nm}+\tau\,\bar B^h_{nm})W_{nm}\big]$, and $a_w$ in the same way.
+4. $b_h$ = 0.0029; $c_h=0.062+\big[\big(\cos(2\pi\frac{MJD-44239+1-28}{365.25}+\Psi)+1\big)\frac{c_{11}}2+c_{10}\big](1-\cos\phi)$; north $\Psi$ = 0, $c_{10}$ = 0.001, $c_{11}$ = 0.005; south $\Psi=\pi$, $c_{10}$ = 0.002, $c_{11}$ = 0.007. $b_w$ = 0.00146, $c_w$ = 0.04391.
+5. $m_h,m_w$ by the common form; add Niell's height correction to $m_h$.
+
+| $n,m$ | $A^h$ | $B^h$ | $\bar A^h$ | $\bar B^h$ | $A^w$ | $B^w$ | $\bar A^w$ | $\bar B^w$ |
+|---|---|---|---|---|---|---|---|---|
+| 0, 0 | 1.2517E2 | 0 | −2.738E−1 | 0 | 5.640E1 | 0 | 1.023E−1 | 0 |
+| 1, 0 | 8.503E−1 | 0 | −2.837E0 | 0 | 1.555E0 | 0 | −2.695E0 | 0 |
+| 1, 1 | 6.936E−2 | 3.249E−2 | 1.298E−2 | −1.136E−1 | −1.011E0 | 2.592E−1 | 3.417E−1 | −8.865E−2 |
+| 2, 0 | −6.760E0 | 0 | −3.588E−1 | 0 | −3.975E0 | 0 | −1.405E−1 | 0 |
+| 2, 1 | 1.771E−1 | 3.324E−2 | 2.413E−2 | −1.868E−1 | 3.171E−2 | 2.974E−2 | 3.175E−1 | −4.309E−1 |
+| 2, 2 | 1.130E−2 | 1.850E−2 | 3.427E−2 | −1.399E−2 | 1.065E−1 | −5.471E−1 | 2.116E−1 | 6.340E−2 |
+| 3, 0 | 5.963E−1 | 0 | −7.624E−1 | 0 | 6.175E−1 | 0 | 3.536E0 | 0 |
+| 3, 1 | 1.808E−2 | −1.115E−1 | 7.272E−2 | −1.043E−1 | 1.376E−1 | −5.926E−1 | −1.505E−1 | 1.162E−1 |
+| 3, 2 | 2.801E−3 | 2.519E−2 | 2.160E−2 | 1.175E−2 | 4.229E−2 | −1.030E−1 | −1.660E−2 | 6.176E−2 |
+| 3, 3 | −1.414E−3 | 4.923E−3 | −3.385E−3 | −2.240E−3 | 3.028E−3 | −1.567E−2 | 2.967E−2 | −4.234E−3 |
+| 4, 0 | −1.212E0 | 0 | 4.424E−1 | 0 | 1.688E0 | 0 | 3.819E−1 | 0 |
+| 4, 1 | 9.300E−2 | 2.737E−2 | 3.722E−2 | −3.222E−2 | −1.692E−1 | 1.710E−1 | −1.695E−1 | 2.530E−1 |
+| 4, 2 | 3.683E−3 | 1.595E−2 | 2.195E−2 | 1.333E−2 | 5.478E−2 | 9.025E−2 | −7.444E−2 | 4.017E−2 |
+| 4, 3 | 1.095E−3 | −7.332E−4 | −1.503E−3 | −2.647E−3 | 2.473E−2 | 2.689E−2 | 7.409E−3 | −6.204E−3 |
+| 4, 4 | 4.671E−5 | 1.933E−4 | 2.426E−4 | −2.316E−5 | 6.059E−4 | 2.243E−3 | −6.262E−3 | 4.977E−3 |
+| 5, 0 | 3.959E−1 | 0 | 3.013E−1 | 0 | 2.278E0 | 0 | −1.836E0 | 0 |
+| 5, 1 | −3.867E−2 | −4.796E−2 | 5.762E−2 | 5.339E−2 | 6.614E−3 | 3.439E−1 | −1.759E−2 | −1.737E−1 |
+| 5, 2 | 5.413E−3 | 6.381E−3 | 1.019E−2 | 1.107E−2 | −3.505E−4 | 2.402E−2 | −6.256E−2 | −5.638E−3 |
+| 5, 3 | −5.289E−4 | −1.599E−4 | −4.476E−4 | −3.116E−3 | −6.697E−3 | 5.410E−3 | −2.371E−3 | 1.488E−4 |
+| 5, 4 | 3.229E−4 | −3.685E−4 | 6.790E−5 | −1.079E−4 | 8.402E−4 | 1.601E−3 | 7.947E−4 | 4.857E−4 |
+| 5, 5 | 2.067E−5 | 1.815E−5 | 3.227E−5 | −1.299E−5 | 7.033E−4 | 9.669E−5 | 1.501E−4 | −1.809E−4 |
+| 6, 0 | 3.000E−1 | 0 | 3.123E−1 | 0 | −3.236E0 | 0 | −8.603E−1 | 0 |
+| 6, 1 | 2.031E−2 | 7.033E−2 | −3.535E−2 | 4.861E−3 | 2.184E−1 | 9.502E−2 | −1.360E−1 | −1.514E−1 |
+| 6, 2 | 5.900E−3 | 2.426E−3 | 4.840E−3 | 8.891E−3 | −4.611E−2 | −3.063E−2 | −3.629E−2 | −1.685E−2 |
+| 6, 3 | 4.573E−4 | −1.111E−3 | 3.025E−6 | −6.448E−4 | −1.613E−2 | −1.055E−3 | −3.706E−3 | 5.333E−3 |
+| 6, 4 | −7.619E−5 | −1.357E−4 | −4.363E−5 | −1.279E−5 | −1.604E−3 | −1.067E−4 | −2.976E−4 | −7.611E−5 |
+| 6, 5 | 2.327E−6 | −7.828E−6 | 2.854E−7 | 6.358E−6 | 5.420E−5 | −1.130E−4 | 1.857E−5 | 2.394E−5 |
+| 6, 6 | 3.845E−6 | 2.547E−6 | −1.286E−6 | −1.417E−7 | 7.922E−5 | 2.124E−5 | 3.021E−5 | 8.195E−6 |
+| 7, 0 | 1.182E−1 | 0 | −6.725E−1 | 0 | −2.711E−1 | 0 | 2.248E0 | 0 |
+| 7, 1 | 1.158E−2 | 5.779E−3 | −3.730E−2 | 3.041E−2 | −4.406E−1 | −3.129E−1 | −1.178E−1 | 9.326E−2 |
+| 7, 2 | 5.445E−3 | 3.133E−3 | 8.964E−4 | 1.150E−3 | −3.376E−2 | 8.463E−3 | 1.255E−2 | −1.275E−2 |
+| 7, 3 | 6.219E−5 | −5.312E−4 | 1.399E−4 | −8.743E−4 | −2.801E−3 | 2.253E−4 | 1.134E−3 | −3.071E−4 |
+| 7, 4 | 4.204E−6 | −2.028E−5 | −3.990E−6 | −2.781E−5 | −4.090E−4 | 7.413E−5 | −2.161E−4 | 5.374E−5 |
+| 7, 5 | −2.093E−6 | 2.323E−7 | 7.431E−6 | 6.367E−7 | −2.056E−5 | −9.376E−5 | −5.817E−6 | −3.391E−5 |
+| 7, 6 | 1.540E−7 | −9.100E−8 | −2.796E−7 | −1.140E−8 | 6.894E−6 | −1.606E−6 | 8.836E−7 | −7.436E−6 |
+| 7, 7 | −4.280E−8 | −1.650E−8 | −1.601E−7 | −4.200E−8 | 2.317E−6 | 2.060E−6 | −1.769E−7 | 6.747E−7 |
+| 8, 0 | −4.751E−1 | 0 | 4.068E−2 | 0 | 1.941E0 | 0 | 7.313E−1 | 0 |
+| 8, 1 | −3.490E−2 | 3.688E−2 | −1.352E−2 | −2.982E−2 | −2.562E−1 | 2.739E−1 | −1.188E−1 | −8.637E−2 |
+| 8, 2 | 1.758E−3 | −8.638E−4 | 7.282E−4 | −3.000E−3 | 1.598E−2 | 1.167E−3 | 1.145E−2 | −3.807E−3 |
+| 8, 3 | 4.019E−4 | −8.514E−5 | 9.594E−5 | 1.394E−5 | 5.449E−3 | −2.246E−5 | 1.011E−3 | −6.833E−4 |
+| 8, 4 | −2.799E−6 | −2.828E−5 | 2.070E−6 | −3.290E−5 | 3.544E−4 | −1.287E−4 | 1.083E−4 | −3.861E−5 |
+| 8, 5 | −1.287E−6 | 5.403E−7 | −9.620E−8 | −1.705E−7 | 1.148E−5 | −2.438E−5 | 2.570E−6 | −2.268E−5 |
+| 8, 6 | 5.468E−7 | 4.390E−7 | −2.742E−7 | 7.440E−8 | 7.503E−6 | −7.561E−7 | −2.140E−6 | 1.454E−6 |
+| 8, 7 | 7.580E−8 | 1.350E−8 | −6.370E−8 | 2.720E−8 | −5.667E−7 | 1.158E−6 | −5.710E−8 | 3.860E−7 |
+| 8, 8 | −6.300E−9 | 1.800E−9 | −6.300E−9 | −6.600E−9 | −3.660E−8 | 4.950E−8 | 2.000E−8 | −1.068E−7 |
+| 9, 0 | −1.160E−1 | 0 | 8.625E−2 | 0 | 8.683E−1 | 0 | −1.632E0 | 0 |
+| 9, 1 | 8.301E−3 | −2.736E−2 | −5.971E−3 | 1.236E−2 | −5.931E−2 | −1.344E−1 | −6.948E−3 | −2.658E−2 |
+| 9, 2 | 8.771E−4 | −2.977E−4 | 4.705E−4 | −9.981E−4 | −1.864E−3 | 5.342E−3 | −3.893E−3 | −1.947E−3 |
+| 9, 3 | 9.955E−5 | 8.113E−5 | 2.335E−5 | −3.792E−5 | −1.277E−4 | 3.775E−4 | 8.592E−4 | 7.131E−4 |
+| 9, 4 | −1.718E−6 | 2.329E−7 | 4.226E−6 | −1.355E−5 | 2.029E−4 | −6.756E−5 | 7.577E−5 | −3.506E−5 |
+| 9, 5 | −2.012E−6 | 8.451E−7 | 2.475E−7 | 1.162E−6 | 1.269E−5 | −1.686E−6 | 4.539E−6 | 1.885E−7 |
+| 9, 6 | 1.170E−8 | 4.490E−8 | −8.850E−8 | −1.789E−7 | 1.629E−6 | −1.184E−6 | −3.852E−7 | 5.792E−7 |
+| 9, 7 | 1.790E−8 | −8.100E−9 | −3.600E−8 | 1.470E−8 | 9.660E−8 | 2.768E−7 | −2.213E−7 | 3.990E−8 |
+| 9, 8 | −1.300E−9 | −1.500E−9 | −2.900E−9 | −2.400E−9 | −1.015E−7 | 2.730E−8 | −1.370E−8 | 2.000E−8 |
+| 9, 9 | 1.000E−10 | 2.000E−10 | 0 | −4.000E−10 | −5.000E−10 | 5.700E−9 | 5.800E−9 | −5.700E−9 |
+
+**Example (published, IERS GMF.F).** $MJD$ = 55055, $\phi$ = 0.670 866 576 7 rad, $\lambda$ = −1.393 397 187 rad, $h$ = 844.715 m, zenith distance 1.278 564 131 rad. Published: $m_h$ = 3.425 245 519 339 139, $m_w$ = 3.449 589 116 182 419. Ours from the table: equal to 15 digits, with $a_h$ = 0.001 272 984 835, $c_h$ = 0.062 232 632, $a_w$ = 0.000 574 891 406.
+
+**VMF1.** $b,c$ are the constants of step 4. $a_h,a_w$ are read from a file, by station or on a grid.
+
+**VMF3.** $a_h,a_w$ from a file. $b_h,b_w,c_h,c_w$ from harmonics up to $n$ = 12 with annual and semi-annual terms:
+$$b_h=\sum_{q=1}^{5}t_q\sum_{nm}\big(\alpha^{bh}_{nm,q}V_{nm}+\beta^{bh}_{nm,q}W_{nm}\big),\quad t=\Big(1,\cos\tfrac{2\pi d}{365.25},\sin\tfrac{2\pi d}{365.25},\cos\tfrac{4\pi d}{365.25},\sin\tfrac{4\pi d}{365.25}\Big)$$
+and the same for the others, $V,W$ as in GMF, $d$ = day of year with fraction (1 January = 1, not shifted by 28). The tables have 8 × 91 × 5 = 3640 numbers and are only in the program text [vmf3.m](https://vmf.geo.tuwien.ac.at/codes/vmf3.m): link them, and load them as a data file.
+
+**VMF3 grid files.**
+- *Where:* [vmf.geo.tuwien.ac.at/trop_products/GRID](https://vmf.geo.tuwien.ac.at/trop_products/GRID/), folders `1x1/VMF3/VMF3_OP/<year>/` and `5x5/…`; file `VMF3_yyyymmdd.Hhh`, `hh` = 00, 06, 12, 18 UT; 3.4 MB each on 1°. OP = operational weather model, on the day after; EI = reanalysis; FC = forecast.
+- *Format:* seven header lines with `!`, then one row per point: latitude, longitude, $a_h$, $a_w$, $ZHD$ (m), $ZWD$ (m). The first row has latitude 89.5° and longitude 0.5°; longitude runs fastest, latitude goes down. The values belong to the height of the grid point in [orography_ell_1x1](https://vmf.geo.tuwien.ac.at/station_coord_files/orography_ell_1x1) (ellipsoidal, m, same order).
+- *Interpolation*, order of the authors' [vmf3_grid.m](https://vmf.geo.tuwien.ac.at/codes/vmf3_grid.m): (1) linear in time between two files, at each of the four points; (2) $ZHD_0\to p_0=\frac{ZHD_0}{0.0022768}(1-0.00266\cos2\phi-0.28\times10^{-6}h_0)$; (3) $p=p_0\,(1-0.0000226\,(h-h_0))^{5.225}$; (4) $p\to ZHD$ at $h$; (5) $ZWD=ZWD_0\,e^{-(h-h_0)/2000}$; (6) $b,c$ and $m_h,m_w$ at each grid *point*, with the elevation of the station, plus the height correction with $h$; (7) bilinear in longitude, then latitude, of $ZHD,ZWD,m_h,m_w$.
+- *Terms* ([page](https://vmf.geo.tuwien.ac.at/terms.html)): free of charge. Products from operational and ERA-Interim data older than 24 h are under CC BY 4.0, commercial use included; cite the server and ECMWF. Forecast products are behind a password, for non-commercial scientific use only: **do not use them in the product.**
+
+**Example (derived): VMF3 grid.** 15 January 2024, 03:00 UT, $\phi$ = 40°, $\lambda$ = 277°, $h$ = 250 m, $El$ = 10°. File rows of 00 h and 06 h, mean of both:
+
+| Point | $h_0$, m | $a_h$ | $a_w$ | $ZHD_0$ | $p_0$, hPa | $p$, hPa | $ZHD$, m | $ZWD$, m | $m_h$ | $m_w$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 40.5, 276.5 | 252.83 | 0.001 197 035 | 0.000 706 195 | 2.2552 | 989.985 | 990.316 | 2.2560 | 0.0193 | 5.559 90 | 5.635 50 |
+| 40.5, 277.5 | 286.33 | 0.001 198 015 | 0.000 702 200 | 2.2444 | 985.235 | 989.469 | 2.2540 | 0.0197 | 5.559 74 | 5.636 18 |
+| 39.5, 276.5 | 255.21 | 0.001 201 410 | 0.000 754 825 | 2.2554 | 990.094 | 990.704 | 2.2568 | 0.0281 | 5.559 19 | 5.627 23 |
+| 39.5, 277.5 | 236.52 | 0.001 202 200 | 0.000 735 825 | 2.2599 | 992.053 | 990.475 | 2.2563 | 0.0288 | 5.559 07 | 5.630 47 |
+
+First point: $b_h$ = 0.002 710 364, $b_w$ = 0.001 347 118, $c_h$ = 0.057 809 273, $c_w$ = 0.038 787 818. Result: $ZHD$ = 2.2558 m, $ZWD$ = 0.0240 m, $m_h$ = 5.559 48, $m_w$ = 5.632 34, slant delay 12.6759 m. GPT3 gives $ZHD$ = 2.2420 m for this day: the weather was 6 hPa above the mean.
 
 **Accuracy.** Niell and GMF: good to 3° elevation, with height errors of up to about 1 cm in winter at high latitude from the 5° data. VMF is better by a factor of about 2. On lines below 100 km with a 10° mask the choice matters below 1 mm, unless the height difference is large.
 
@@ -758,7 +889,7 @@ $$T=m_h\,ZHD+m_w\,ZWD+m_w\cot El\,(G_N\cos Az+G_E\sin Az)$$
 
 **Process.** Random walk, or constant per 1 to 2 h in a batch solution. Usual values: $ZWD$ start 0.1 to 0.3 m, start sigma 0.1 to 0.3 m, noise 5 to 10 mm/√h ([S2] uses 1 cm²/h of variance); gradients 0.3 mm/√h, only for sessions of several hours.
 
-**Limits.** On short lines the two $ZWD$ values are nearly inseparable: estimate only the difference, or fix the base value. An error of 1 mm in the *relative* zenith delay gives about 3 mm of height ("rule of thumb", not confirmed).
+**Limits.** On short lines the two $ZWD$ values are nearly inseparable: estimate only the difference, or fix the base value. An error of 1 mm in the *relative* zenith delay gives about 3 mm of height with a 20° mask and 6 mm with 10° (factor $1/\cos z_{max}$, Bernese manual eq. 12.1, see C.6).
 
 **Example (derived).** $El$ = 30°, $Az$ = 45°, $m_w$ = 1.994, $ZWD$ = 0.150 m, $G_N$ = 0.5 mm, $G_E$ = −0.3 mm: wet part 0.299 100 m, gradient part 1.994 × 1.732 051 × 0.000 141 421 = 0.000 488 m.
 
