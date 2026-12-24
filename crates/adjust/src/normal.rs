@@ -83,7 +83,7 @@ pub fn probability_within(k: f64) -> f64 {
 /// # Errors
 /// [`Error::OutOfRange`] outside 0 to 1, borders excluded.
 pub fn normal_quantile(probability: f64) -> Result<f64> {
-    if !(probability >= 1e-300 && probability < 1.0) {
+    if !(1e-300..1.0).contains(&probability) {
         return Err(Error::OutOfRange {
             what: "a probability".into(),
             value: probability,

@@ -107,12 +107,12 @@ impl NormalEquations {
         let mut scaled = self.values.clone();
         let mut sums = vec![0.0; self.size()];
         for j in 0..self.size() {
-            for k in self.starts[j]..self.starts[j + 1] {
-                let i = self.rows[k];
-                scaled[k] *= scale[i] * scale[j];
-                sums[j] += scaled[k].abs();
-                if i != j {
-                    sums[i] += scaled[k].abs();
+            let range = self.starts[j]..self.starts[j + 1];
+            for (value, i) in scaled[range.clone()].iter_mut().zip(&self.rows[range]) {
+                *value *= scale[*i] * scale[j];
+                sums[j] += value.abs();
+                if *i != j {
+                    sums[*i] += value.abs();
                 }
             }
         }

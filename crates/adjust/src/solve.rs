@@ -196,7 +196,7 @@ pub(crate) fn solve(
         // normal matrix regular and do not change the solution, since C x = g holds exactly in it.
         let squares = column_squares(&rows);
         let typical = squares.iter().fold(0.0, |a: f64, b| a.max(*b)).max(f64::MIN_POSITIVE);
-        for i in 0..constraints.rows() {
+        for (i, value) in wanted.iter().enumerate() {
             let size: f64 = constraints
                 .row(i)
                 .map(|(j, c)| c * c / if squares[j] > 0.0 { squares[j] } else { typical })
@@ -204,7 +204,7 @@ pub(crate) fn solve(
             let factor = if size > 0.0 { size.sqrt().recip() } else { 1.0 };
             let row: Vec<_> = constraints.row(i).map(|(j, c)| (j, c * factor)).collect();
             rows.push(&row)?;
-            reduced.push(wanted[i] * factor);
+            reduced.push(value * factor);
         }
         free = solve_free(&rows, &reduced, method, pivot_limit)?;
         if !free.skipped.is_empty() {
@@ -351,7 +351,7 @@ impl QrSolution {
             turned[i] = sign * factor[(i, size)];
         }
         let undetermined: Vec<usize> =
-            (0..size).filter(|j| !(r[(*j, *j)] > Self::LIMIT * lengths[*j])).collect();
+            (0..size).filter(|j| r[(*j, *j)] <= Self::LIMIT * lengths[*j]).collect();
         let (mut x, mut cofactors) = (vec![0.0; size], Matrix::zeros(size, size));
         if undetermined.is_empty() {
             for i in (0..size).rev() {

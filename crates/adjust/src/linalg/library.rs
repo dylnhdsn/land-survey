@@ -74,7 +74,7 @@ pub(crate) fn general_inverse(matrix: &Matrix) -> Result<Option<Matrix>> {
     let lu = view(matrix).full_piv_lu();
     let pivots: Vec<f64> = (0..size).map(|i| lu.U()[(i, i)].abs()).collect();
     let largest = pivots.iter().fold(0.0, |a: f64, b| a.max(*b));
-    if pivots.iter().any(|pivot| !(*pivot > 1e-13 * largest)) {
+    if pivots.iter().any(|pivot| pivot.is_nan() || *pivot <= 1e-13 * largest) {
         return Ok(None);
     }
     let inverse = faer::linalg::solvers::DenseSolveCore::inverse(&lu);
