@@ -365,7 +365,7 @@ Satellite identifier `snn`: `G` GPS, `R` GLONASS (slot), `E` Galileo, `C` BeiDou
 
 ### 4. Records
 
-**4.1 Observation header.** Same labels as RINEX 2 where the name is the same, apart from the changes below. `*` optional.
+**4.1 Observation header.** Same labels as RINEX 2 where the name is the same, apart from the changes below; this table has every label but `COMMENT` (columns 1-60 free text, anywhere, also between epochs after flag 4). `*` optional.
 
 | Label (61-80) | Format | Meaning | Class |
 |---|---|---|---|
@@ -405,7 +405,7 @@ Type `X` has a blank attribute and packs up to five two-digit channel numbers in
 | GPS `G` | 1 = 1575.42 | `C S L X P W Y M N`, `R` (from 4.01); no `C1N` |
 | | 2 = 1227.60 | `C D S L X P W Y M N`, `R` (from 4.01); no `C2N` |
 | | 5 = 1176.45 | `I Q X` |
-| GLONASS `R` | 1 = 1602 + k·9/16 | `C P` |
+| GLONASS `R` | 1 = 1602 + k·9/16 (k = frequency number from `GLONASS SLOT / FRQ #`) | `C P` |
 | | 4 = 1600.995 (G1a) | `A B X` |
 | | 2 = 1246 + k·7/16 | `C P` |
 | | 6 = 1248.06 (G2a) | `A B X` |
@@ -459,9 +459,11 @@ Do not carry this rule to later files: there `C1X` is B1C at 1575.42 MHz.
 | 1 | `>` | epoch start |
 | 3-6, 8-9, 11-12, 14-15, 17-18 | `I4`, `I2.2` | year, month, day, hour, minute |
 | 19-29 | `F11.7` | second |
-| 32 | `I1` | flag: same meanings as RINEX 2 (0, 1 data; 2-5 events with n records; 6 cycle slips) |
+| 32 | `I1` | flag, see below |
 | 33-35 | `I3` | number of satellites or records |
-| 42-56 | `F15.12` | receiver clock offset, s, optional |
+| 42-56 | `F15.12` | receiver clock offset dT, s, optional: receiver time minus true time. True time = time tag - dT, range - c·dT, phase - f·dT, all three or none; if `RCV CLOCK OFFS APPL` = 1 this has been done already |
+
+*Epoch flag.* 0 = data; 1 = data, and the power failed since the previous epoch (treat all phases as slipped). For 2 to 5 columns 33-35 count the **records** that follow, not satellites, and the time may be blank for 2, 3 and 4: 2 = antenna starts to move; 3 = new site (end of moving), at least `MARKER NAME` follows; 4 = header lines follow, which replace the header values from here on; 5 = external event, the time is that of the event. 6 = cycle slip records follow, laid out as observations, with the detected and repaired slips in place of the values (LLI and strength blank): not new observations, skip them.
 
 Observation line: `A1,I2.2` (1-3), then per type `F14.3,I1,I1`. Type number j (from 1) occupies columns 4+16(j-1) to 17+16(j-1), with
 LLI in 18+16(j-1) and strength in 19+16(j-1). Trailing blank fields may be cut.
@@ -511,7 +513,15 @@ G12  23511770.470 9                  23511767.770 9  23511766.210 9
 ```
 
 Epoch 2019-07-19 00:04:30 GPS time, flag 0, 10 satellites, clock offset -0.000283148424 s. G12: C1C = 23511770.470 m, strength 9;
-C1W blank (missing); C2W = 23511767.770; C2X = 23511766.210. The same file spells one label `SYS / PHASE SHIFTS` (plural), an old form that readers must accept.
+C1W blank (missing); C2W = 23511767.770; C2X = 23511766.210. The antenna is 0.9030 m above the marker. The slot line reads R01 +1, R09 -2, R15 0, R26 -5. The same file spells one label `SYS / PHASE SHIFTS` (plural), an old form that readers must accept.
+
+**This file breaks the columns.** Three of the lines above are copied exactly, but do not fit the formats of the table: in `ANTENNA: DELTA H/E/N` the fields are 15 wide, not 14; in `TIME OF FIRST OBS` seconds and time system stand one column to the right; in `GLONASS SLOT / FRQ #` the groups are 6 wide, not 7. All three files in our samples that were written by the program **gLAB** do this (`demo.10o`, `obs3.01gage.10o`, `obs3.05gage.19o`); the five by `sbf2rin`, `cnvtToRINEX`, `teqc` and the Canadian server do not. Read by columns, the antenna height or the frequency numbers would be **wrong without an error**. So: read these three labels by columns, read them again split at blanks, and if the two differ take neither silently: use the split values and warn. A correct line, for comparison (**real**, `BAIE00CAN_R_20263000000_01D_30S_MO.crx.gz`):
+
+```
+        0.1000        0.0000        0.0000                  ANTENNA: DELTA H/E/N
+  2026    10    27    16    29    0.0000000     GPS         TIME OF FIRST OBS
+ 24 R01  1 R02 -4 R03  5 R04  6 R05  1 R06 -4 R07  5 R08  6 GLONASS SLOT / FRQ #
+```
 
 **Real** navigation, from a 3.04 broadcast file ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/BRDC00IGS_R_20201360000_01D_MN.rnx)):
 
@@ -964,23 +974,24 @@ Vaisala             wxt536                        0.5    PR SENSOR MOD/TYPE/ACC
 
 | Line | Columns: content |
 |---|---|
-| 1 | 1-2 `#c` or `#d`; 3 `P` positions or `V` with velocities; 4-7 year; 9-10 month; 12-13 day; 15-16 hour; 18-19 minute; 21-31 second `F11.8`; 33-39 number of epochs; 41-45 data used; 47-51 frame; 53-55 orbit type; 57-60 agency |
+| 1 | 1-2 `#c` or `#d`; 3 `P` positions or `V` with velocities; 4-7 year; 9-10 month; 12-13 day; 15-16 hour; 18-19 minute; 21-31 second `F11.8`; 33-39 number of epochs; 41-45 data used, free text without a fixed list (`ORBIT` = combined from orbits; `u`, `d`, `U`, `D`... = kinds of phase and code data): ignore; 47-51 frame; 53-55 orbit type (`FIT` fitted, `EXT` predicted, `BCT` broadcast, `HLM` fitted after a Helmert transformation); 57-60 agency |
 | 2 | 1-2 `##`; 4-7 GPS week; 9-23 seconds of week `F15.8`; 25-38 interval s `F14.8`; 40-44 MJD; 46-60 fraction of day `F15.13` |
 | `+ ` | 4-6 number of satellites (first line only); from column 10, 17 identifiers `A1,I2.2`, unused places `  0`; 5 lines in c (up to 85 satellites), 5 or more in d (up to 999). |
 | `++` | as many lines as `+ `; from column 10, 17 accuracy exponents `I3`: one sigma of the orbit over the whole file = 2^n mm, 0 = unknown |
-| `%c` (2) | first line 4-5 file type (`G`, `R`, `E`, `C`, `J`, `I`, `S`, `L` low orbiters, `M` mixed); 10-12 time system (`GPS GLO GAL BDT TAI UTC IRN QZS`); `cc`, `ccc` = placeholder (all of SP3-a: GPS time) |
-| `%f` (2) | 4-13 base for position exponents `F10.7`; 15-26 base for clock exponents `F12.9` |
+| `%c` (2) | first line 4-5 file type (`G`, `R`, `E`, `C`, `J`, `I`, `S`, `L` low orbiters, `M` mixed); 10-12 time system (`GPS GLO GAL BDT TAI UTC IRN QZS`); all other groups of `cc`, `ccc`, `cccc`, `ccccc`, and the **whole second line**, are placeholders without meaning. SP3-a has a placeholder also in 10-12: GPS time |
+| `%f` (2) | 4-13 base for position exponents `F10.7`; 15-26 base for clock exponents `F12.9`; 28-41 and 43-60 and the whole second line: not used, zero |
 | `%i` (2) | reserved |
 | `/*` | comments; exactly 4 lines in c, 4 or more in d |
 | `* ` | epoch: 4-7, 9-10, 12-13, 15-16, 18-19, 21-31 as in line 1 |
 | `P` | 2-4 satellite; X 5-18, Y 19-32, Z 33-46 km `F14.6`; clock 47-60 µs `F14.6`; exponents of sigma X 62-63, Y 65-66, Z 68-69, clock 71-73; flags 75 `E` clock event, 76 `P` clock predicted, 79 `M` manoeuvre, 80 `P` orbit predicted |
 | `EP` (optional) | sigmas X 5-8, Y 10-13, Z 15-18 mm; clock 20-26 ps; correlations ×10⁷ `I8`: XY 28-35, XZ 37-44, XC 46-53, YZ 55-62, YC 64-71, ZC 73-80 |
-| `V`, `EV` | same columns; velocity dm/s, clock rate 10⁻⁴ µs/s; `EV` 10⁻⁴ mm/s and 10⁻⁴ ps/s |
+| `V` (only with `V` in line 1) | columns as `P`, with the satellite in 2-4: velocity X, Y, Z in dm/s, clock rate in 10⁻⁴ µs/s; exponents with the same bases, in 10⁻⁴ mm/s and 10⁻⁴ ps/s; no flags |
+| `EV` (optional) | columns as `EP`: sigmas in 10⁻⁴ mm/s and 10⁻⁴ ps/s, correlations |
 | `EOF` | last line |
 
 Sigma of a P field = base^exponent (mm for position, ps for clock); blank = unknown, 99 or 999 = too large to print (in `EP`: 9999 and 9999999). Missing position or velocity = 0.000000 in all three; missing clock or
 clock rate = 999999.999999 (the six nines before the point are the test). All values are class *reduced*. Lines may be cut after the last value: pad with blanks.
-Every epoch lists **all** satellites of the header in the same order; `EP`, `V`, `EV` carry their place only from the `P` line before them. A flag E or M covers the interval since the previous epoch: do not interpolate across it.
+Every epoch lists **all** satellites of the header in the same order; `EP` and `EV` have no satellite number: they belong to the `P` or `V` line just before them. `V` has one, equal to that of its `P` line. A flag E or M covers the interval since the previous epoch: do not interpolate across it.
 
 **Real**, from `IGS0OPSRAP_20262850000_01D_15M_ORB.SP3.gz` (lines left out):
 
@@ -996,8 +1007,8 @@ Every epoch lists **all** satellites of the header in the same order; `EP`, `V`,
 PG01  15742.700984 -21267.455498  -1595.260180    151.778562  5  4  5 199
 ```
 
-SP3-c, positions, 2026-10-12 00:00 GPS time, 96 epochs of 900 s, frame `IGc20`, orbit type `HLM` (Helmert-combined), agency IGS; week 2440, second 86 400 (Monday), MJD 61325. G01: file sigma 2² = 4 mm;
-X = 15742.700984 km, clock +151.778562 µs; sigmas 1.25⁵ = 3.1, 1.25⁴ = 2.4, 3.1 mm, clock 1.025¹⁹⁹ = 136 ps; no flags. The comment names the antenna model (`igs20_2425.atx`) and that the clocks and orbits are combined.
+SP3-c, positions, 2026-10-12 00:00 GPS time, 96 epochs of 900 s, frame `IGc20`, orbit type `HLM` (Helmert-combined), agency IGS; week 2440, second 86 400 (Monday), MJD 61325 (week 0 began on 1980-01-06, MJD 44244). G01: file sigma 2² = 4 mm;
+X = 15742.700984 km, clock +151.778562 µs; sigmas 1.25⁵ = 3.1, 1.25⁴ = 2.4, 3.1 mm, clock 1.025¹⁹⁹ = 136 ps; no flags. The comment names the antenna model (`igs20_2425.atx`) and that the clocks and orbits are combined (`CMB`). `OL/AL:FES2014b NONE     YN` = ocean loading model FES2014b, atmospheric loading none; the meaning of the two letters `YN` is **not in the SP3 text** (it is an IGS habit for the centre-of-mass corrections; not confirmed): keep the comment as text, and do not change orbit or clock because of it.
 
 5. **Traps.** Positions refer to the satellite **centre of mass** in IGS products; satellite phase centre offsets (ANTEX) must be applied. The broadcast orbit refers to the antenna phase centre: do not mix. Use the ANTEX release named in the `PCV:` comment. The periodic relativistic clock term is **not** in the value and must be added by the reader (-2 r·v/c²); the format text is silent, but RTKLIB (`preceph.c`) and [M5, B.4](../math/05-gnss.md) do so.
    Frame names change: `IGS14`, `IGS20`, `IGb20`, and in October 2026 `IGc20`: keep the name as text and look it up; an unknown name must stop the frame transformation, not fall back.
@@ -1313,12 +1324,12 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 | Offset | Type | Field |
 |---|---|---|
 | 0 | 2 bytes | `24 40` (`$@`) |
-| 2 | U2 | CRC-16 (polynomial 1021 hexadecimal, start 0) over everything from offset 4 |
+| 2 | U2 | CRC-16 (polynomial 1021 hexadecimal, start 0, high bit first, not reflected, no final XOR) over everything from offset 4 |
 | 4 | U2 | block id: bits 0-12 number, 13-15 revision |
 | 6 | U2 | length of the **whole** block, header included; a multiple of 4 |
 | 8, 12 | U4, U2 | time of week in ms, GPS week |
 
-**`MeasEpoch` (4027).** Offsets 14-19, `U1` each: number N1 of type 1 sub-blocks; length of a type 1 and of a type 2 sub-block (**step by these**, not by 20 and 12); flags (bit 0 multipath mitigation, 1 code smoothing, 7 scrambled); clock jumps in ms; reserved. Then N1 times: one type 1 sub-block and its N2 type 2 sub-blocks.
+**`MeasEpoch` (4027).** Offsets 14-19, `U1` each: number N1 of type 1 sub-blocks; length of a type 1 and of a type 2 sub-block (**step by these**, not by 20 and 12); flags (bit 0 multipath mitigation, 1 code smoothing, 7 scrambled: **refuse the block**; bits 2-6 not explained by the decoders); clock jumps in ms (**sign and counting unknown**; RTKLIB ignores them); reserved. Then N1 times: one type 1 sub-block and its N2 type 2 sub-blocks.
 
 | Offset | Type | Type 1 sub-block | "Do not use" |
 |---|---|---|---|
@@ -1330,7 +1341,7 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 | 12, 14 | U2 LSB, I1 MSB | phase1 (cycles) = range1/λ + MSB·65.536 + LSB·0.001 | MSB -128 and LSB 0 |
 | 15 | U1 | C/N0 = v·0.25 + 10 dB-Hz (signals 1 and 2: without the 10) | 255 |
 | 16 | U2 | lock time, s | 65535 |
-| 18 | U1 | info: bit 2 half-cycle ambiguity; bits 3-7 GLONASS frequency number + 8 (signals 8-11), or for signal 31: true signal = 31 + 32·value in RTKLIB. Bits 0-1: not explained by the decoder | |
+| 18 | U1 | info: bit 2 half-cycle ambiguity; bits 3-7 GLONASS frequency number + 8 (signals 8-11), or an extension if the signal is 31. **The rule for signal 31 is not settled:** RTKLIB computes 31 + 32·value, which cannot give its own signals 32 to 36; 32 + value would fit its list. Skip signal 31 until the maker's guide has been read. Bits 0-1: not explained by the decoder | |
 | 19 | U1 | N2 | |
 
 | Offset | Type | Type 2 sub-block (another signal of the satellite) | "Do not use" |
@@ -1345,22 +1356,22 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 | 8 | U2 | phase2 = range2/λ2 + MSB·65.536 + LSB·0.001 | MSB -128 and LSB 0 |
 | 10 | U2 | Doppler2 = Doppler1·f2/f1 + MSB·6.5536 + LSB·0.0001 | MSB -16 and LSB 0 |
 
-λ = c/f of the signal. *Satellite number:* 1-37 GPS; 38-61 GLONASS + 37 (62 unknown slot, 63-68 GLONASS + 38); 71-106 Galileo + 70; 120-140 SBAS as it is; 141-180 BeiDou + 140; 181-187 QZSS + 180; 191-197 NavIC + 190; 198-215 SBAS + 57; 216-222 NavIC + 208; 223-245 BeiDou + 182.
+λ = c/f with c = 299 792 458 m/s and f of the signal from the band tables of [RINEX 3](#rinex-3-300-to-305); for GLONASS L1 and L2 with the frequency number k from the info byte. *Satellite number:* 1-37 GPS; 38-61 GLONASS + 37 (62 unknown slot, 63-68 GLONASS + 38); 71-106 Galileo + 70; 120-140 SBAS as it is; 141-180 BeiDou + 140; 181-187 QZSS + 180; 191-197 NavIC + 190; 198-215 SBAS + 57; 216-222 NavIC + 208; 223-245 BeiDou + 182.
 *Signal number* and RINEX code: 0 GPS 1C, 1 1W, 2 2W, 3 2L, 4 5Q, 5 1L; 6 QZSS 1C, 7 2L; 8 GLONASS 1C, 9 1P, 10 2P, 11 2C, 12 3Q; 13 BeiDou 1P, 14 5P; 15 NavIC 5A; 17 Galileo 1C, 19 6C, 20 5Q, 21 7Q, 22 8Q; 24 SBAS 1C, 25 5I; 26 QZSS 5Q, 27 6L; 28 BeiDou 2I, 29 7I, 30 6I; 32 QZSS 1L, 33 1Z, 34 BeiDou 7D, 36 NavIC 9A.
 
 **Position blocks**, offsets from the start of the block:
 
 | Block | Fields |
 |---|---|
-| `PVTGeodetic` (4007) | 14 mode `U1`: bits 0-3 0 none, 1 stand-alone, 2 DGPS, 4 RTK fixed, 5 RTK float, 6 SBAS, 10 PPP; bit 7 = 2D. 15 error `U1` (0 = none; **else take nothing**). 16, 24 latitude, longitude `R8` radians. 32 ellipsoid height `R8` m. 40 undulation `R4` m, geoid above ellipsoid: orthometric = height - undulation. 44, 48, 52 velocity N, E, up; 56 course; 60 clock bias `R8`; 68 drift; 72 time system; 73 datum code `U1` (0 in the sample; code list in the guide, not read); 74 satellites |
+| `PVTGeodetic` (4007) | 14 mode `U1`: bits 0-3 0 none, 1 stand-alone, 2 DGPS, 3 fixed location, 4 RTK fixed, 5 RTK float, 6 SBAS, 7 and 8 moving base fixed and float, 10 PPP, others reserved; bits 4-5 reserved; bit 6 = static position still being determined; bit 7 = 2D. 15 error `U1` (0 = none; **else take nothing**). 16, 24 latitude (north +), longitude (east +) `R8` radians. 32 ellipsoid height `R8` m. 40 undulation `R4` m, geoid above ellipsoid: orthometric = height - undulation. 44, 48, 52 velocity N, E, up `R4` m/s; 56 course `R4` degrees; 60 clock bias `R8` ms; 68 drift `R4` ppm; 72 time system `U1`: 0 GPS, 1 Galileo, 3 GLONASS, 4 BeiDou, 5 QZSS. 73 **datum** `U1`: 0 WGS 84/ITRS, 19 that of the base, 30 ETRS89, 31 NAD 83(2011), 32 NAD 83(PA11), 33 NAD 83(MA11), 34 GDA94, 35 GDA2020, 36 JGD2011, 250 and 251 user's. 74 satellites `U1`; later fields left out here |
 | `PosCovGeodetic` (5906) | 14, 15 as above; from 16 ten `R4` in m²: latitude, longitude, height, clock variances; covariances lat-lon, lat-height, lat-clock, lon-height, lon-clock, height-clock |
-| `BaseVectorCart` (4043) | 14 number of vectors, 15 length of one; each: satellites, error, mode, misc `U1`; ΔX, ΔY, ΔZ `R8` m; three velocities `R4`; azimuth `U2`, elevation `I2` (0.01°); base id `U2`; age `U2`; signals `U4` |
-| `ReceiverSetup` (5902) | 14 reserved `U2`; marker name 60 characters, number 20, observer 20, agency 40, receiver serial 20, firmware 20, antenna serial 20, antenna type 20; ΔH, ΔE, ΔN `R4` m (marker to ARP); later revisions append fields. **Observer is a person's name** |
+| `BaseVectorCart` (4043) | 14 number of vectors `U1`, 15 length of one `U1`; the first begins at 16. Each: 0 satellites, 1 error, 2 mode (codes as in `PVTGeodetic`), 3 misc, all `U1`; 4, 12, 20 ΔX, ΔY, ΔZ `R8` m; 28, 32, 36 their rates `R4` (m/s); 40 azimuth `U2` 0.01°, 42 elevation `I2` 0.01°; 44 base id `U2`; 46 age of the corrections `U2` 0.01 s; 48 signals used `U4` (bits not explained here). **The direction is not stated by the decoders** (base to rover, or the reverse), nor the frame: decide it by azimuth and elevation, or by the difference of base and rover coordinates, before use |
+| `ReceiverSetup` (5902) | 14 reserved `U2`; marker name 60 characters, number 20, observer 20, agency 40, receiver serial 20, firmware 20, antenna serial 20, antenna type 20; ΔH, ΔE, ΔN `R4` m (marker to ARP). Text fields are padded; the decoders do not state with what: cut at the first zero byte, then trim blanks. Later revisions append fields. **Observer is a person's name** |
 
-`Misc` in `BaseVectorCart`: bit 0 = the base point is the ARP, bit 1 = phase centre offset compensated, bits 6-7 = kind of the rover's ARP to marker offset (values in the guide, not read). So whether a position is marker or ARP is not certain from these blocks: compare with `ReceiverSetup` and ask.
+`Misc` in `BaseVectorCart` (bits 2-5 reserved): bit 0 = the base point is the ARP, bit 1 = phase centre offset compensated, bits 6-7 = kind of the rover's ARP to marker offset (values in the guide, not read). So whether a position is marker or ARP is not certain from these blocks: compare with `ReceiverSetup` and ask.
 Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause).
-**Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 type 1 sub-blocks; read as above it ends exactly at the block length 1572. **Real,** first satellite: GPS 17, L1 C/A, range 22 451 367.994 m, Doppler 2077.1658 Hz, phase = range/λ + 2.039 cycles, 46.0 dB-Hz, lock 513 s; its L2P range is 1.971 m shorter, its L2C range 2.105 m. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): mode 6, 53.3440525° N, 2.2466860° W, height 131.186 m, undulation 48.478 m; `PosCovGeodetic` gives sigmas 0.402, 0.313 and 0.691 m (latitude, longitude, height), positive definite.
-Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py); read 2026-12-24.
+**Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 type 1 sub-blocks; read as above it ends exactly at the block length 1572. **Real,** first satellite: GPS 17, L1 C/A, range 22 451 367.994 m, Doppler 2077.1658 Hz, phase = range/λ + 2.039 cycles, 46.0 dB-Hz, lock 513 s; its L2P range is 1.971 m shorter, its L2C range 2.105 m. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): mode 6, 53.3440525° N, 2.2466860° W, height 131.186 m, undulation 48.478 m; datum 0; `PosCovGeodetic` gives sigmas 0.402, 0.313 and 0.691 m (latitude, longitude, height), positive definite.
+Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py) and [codes](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_decodes.py), units from the [ROS driver](https://github.com/septentrio-gnss/septentrio_gnss_driver/tree/master/msg); read 2026-12-24.
 
 ### NovAtel OEM4/6/7 logs (also ComNav, Unicore variants)
 
@@ -1398,7 +1409,7 @@ Reader: RTKLIB [binex.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/r
 | Trimble `.T01 .T02 .T04`, `.DAT` | **closed: use export RINEX.** Compressed logs. Trimble's free Convert to RINEX reads DAT, T00-T04, RT17, RT27 and writes RINEX 2.10, 2.11, 3.02 to 3.05, 4.01, 4.02 ([page](https://help.fieldsystems.trimble.com/tbc/17261.htm), read 2026-12-24) |
 | Trimble RT17/RT27 | **partly specified**: no public Trimble document found; RTKLIB's [rt17.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/rt17.c) decodes RT17 packets |
 | Leica MDB (`.m00`), LB2 | **closed: use export RINEX** (Infinity, Leica converter). The unmaintained teqc translates both ([teqc](https://www.unavco.org/software/data-processing/teqc/teqc.html), not opened) |
-| CHC `.HCN` | **closed: use export RINEX** with CHC's converter ([Phoenix LiDAR note](https://docs-6.phoenixlidar.com/rover/theory-and-workflow/download-data/gnss-reference-station-data), not opened) |
+| CHC `.HCN` | **closed: use export RINEX** with CHC's converter ([Phoenix LiDAR note](https://docs-6.phoenixlidar.com/rover/theory-and-workflow/download-data/gnss-reference-station-data), read 2026-12-24) |
 
 All raw formats map to *raw GNSS epoch data*; antenna height and type often come only from the field file.
 
@@ -1703,7 +1714,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 
 **Verdict:** a set of known formats; its own XML report not specified
 
-NGS network adjustment on the web. [User guide, 12.5](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section12.5.html) (read 2026-12-24) lists the outputs: report `.txt` and `.xml`, B-file `.bfile`, G-file `.gfile`, processing log `.sum`, SINEX `.snx`, Serfil `.serfil`. The log is GPSCOM output, or ADJUST output for horizontal and vertical solutions. The SINEX comes only with a preliminary solution. **Import order:** SINEX (above), else G-file with the Serfil or B-file for the names ([01](01-total-station-and-field-jobs.md)); it imports GVX ([section 9](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section9.html)). The layout of the `.xml` report is not in the guide's page, and no sample was found: projects are behind a login. Do not assume that it equals `OPUS_SOLUTION`.
+NGS network adjustment on the web. [User guide, 12.5](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section12.5.html) (read 2026-12-24) lists eleven outputs, among them: report `.txt` and `.xml`, B-file `.bfile`, G-file `.gfile`, processing log `.sum`, SINEX `.snx`, Serfil `.serfil`. The log is PAGES output for a session, GPSCOM output for the preliminary network solution and for projects without a tracking ID, and ADJUST output for the later network solutions of a project with one. The SINEX comes only with a preliminary solution. **Import order:** SINEX (above), else G-file with the Serfil or B-file for the names ([01](01-total-station-and-field-jobs.md)); it imports GVX ([section 9](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section9.html)). The layout of the `.xml` report is not in the guide's page, and no sample was found: projects are behind a login. Do not assume that it equals `OPUS_SOLUTION`.
 
 ### CSRS-PPP
 
@@ -1975,13 +1986,13 @@ G01                           0.956       0.003
 1. **Name and use.** Solution (Software/technique) INdependent EXchange format, IERS; 1.00 (1996), 2.00 (2002), 2.02 (1 December 2006). Written by IGS centres, ITRF, Bernese, GAMIT/GLOBK, AUSPOS, OPUS-Projects. **The best open carrier of a GNSS network solution**: geocentric coordinates, epoch, full covariance, antenna history.
 2. **Status.** Public: [SINEX 2.02 at the IVS/BKG server](https://ccivs.bkg.bund.de/data/sinex_v202.pdf) (69 564 bytes; found from there because the page at iers.org that the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) names answers 404). No terms printed.
 3. **Container.** ASCII, 80 columns, may be gzip. Column 1: `%` first and last line, `+NAME` and `-NAME` block limits, `*` comment, blank = data. Blocks in any order. Metres; milliseconds; milli-arc-seconds. Times `YY:DDD:SSSSS` UTC: year (00-50 = 20xx, 51-99 = 19xx), day of year, second; `00:000:00000` = open. A character field without content is filled with `-`.
-4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67 (0 fixed or tight, 1 significant, 2 free), contents from 69 (`S` stations, `O`, `E`, `T`, `C`, `A`). Last line `%ENDSNX`.
+4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67 (0 fixed or tight, 1 significant, 2 free), contents from 69 (`S` stations, `O` orbits, `E` Earth rotation, `T` troposphere, `C` celestial frame, `A` antenna). Last line `%ENDSNX`.
 
-   *Common to most blocks:* site code 2-5, point code 7-8 (usually ` A`), solution number 10-13 (`----` = all), technique 15.
+   *Common to the `SITE/...` blocks and `SOLUTION/EPOCHS`:* site code 2-5 (four characters, the station); point code 7-8 (a physical monument within the site, usually ` A`); solution number 10-13 (`----` = all); technique 15. **Key of a point = site + point code + solution number.** `SOLUTION/ESTIMATE`, `APRIORI`, the matrices, `SITE/GPS_PHASE_CENTER` and `STATISTICS` have their own columns, given in full in the table.
 
 | Block | Fields after the common ones |
 |---|---|
-| `SITE/ID` | (no solution number) DOMES 10-18, technique 20, description 22-43, longitude 45-55 (0 to 360° E: degrees, minutes, seconds), latitude 57-67 (sign on the degrees only), height 69-75 (metres; the document does not name the kind of height). **Approximate** |
+| `SITE/ID` | (no solution number) DOMES 10-18 (a worldwide number for the monument, given by the IERS; `---------` if none), technique 20, description 22-43, longitude 45-55 (0 to 360° E: degrees, minutes, seconds), latitude 57-67 (sign on the degrees only), height 69-75 (metres; the document does not name the kind of height). **Approximate** |
 | `SITE/RECEIVER` | from 17-28, to 30-41, type 43-62, serial 64-68, firmware 70-80 |
 | `SITE/ANTENNA` | from, to, type with radome 43-62, serial 64-68 |
 | `SITE/GPS_PHASE_CENTER` | antenna type 2-21, serial 23-27; ARP to L1 up, north, east; to L2 up, north, east (`F6.4`, m); model 71-80 |
@@ -1989,7 +2000,7 @@ G01                           0.956       0.003
 | `SOLUTION/EPOCHS` | first 17-28, last 30-41, mean epoch 43-54 of the data |
 | `SOLUTION/STATISTICS` | name 2-31, value 33-54: `VARIANCE FACTOR`, `NUMBER OF DEGREES OF FREEDOM`... |
 | `SOLUTION/ESTIMATE`, `SOLUTION/APRIORI` | index 2-6, type 8-13, site 15-18, point 20-21, solution 23-26, **reference epoch** 28-39, unit 41-44, constraint 46 (0 fixed or tight, 1 significant, 2 free), value 48-68, sigma 70-80 |
-| `SOLUTION/MATRIX_ESTIMATE p t`, `..._APRIORI p t` | p = `L` or `U` triangle; t = `COVA`, `CORR` (diagonal holds the **sigmas**), `INFO` (inverse). Row 2-6, column 8-12, then up to three values 14-34, 36-56, 58-78 for this and the next two columns. A missing element is zero |
+| `SOLUTION/MATRIX_ESTIMATE p t`, `..._APRIORI p t` | p = `L` or `U` triangle; t = `COVA`, `CORR` (diagonal holds the **sigmas**), `INFO` (inverse). Row 2-6 and column 8-12 are the index numbers of `SOLUTION/ESTIMATE`; then up to three values 14-34, 36-56, 58-78 for this and the next two columns. A missing element is zero |
 | `SOLUTION/NORMAL_EQUATION_VECTOR`, `..._MATRIX` | normal equations |
 | `FILE/REFERENCE`, `FILE/COMMENT`, `INPUT/...`, `SITE/DATA`, `SATELLITE/ID`, `SATELLITE/PHASE_CENTER`, `BIAS/EPOCHS`, `SOURCE/ID`, `NUTATION/DATA`, `PRECESSION/DATA` | text, history, satellites, other techniques |
 
@@ -2011,12 +2022,12 @@ G01                           0.956       0.003
      2     1 -4.24470361362175e-06  8.56116222593265e-06
 ```
 
-   ABMF, first solution (data from 2008 day 198 to 2009 day 288): X = 2 919 785.792 89 m at the reference epoch **2020.0**, sigma 1.8 mm, free; velocity in X +7.5 mm/year. Variance of parameter 1 = 3.268·10^-6 m², root 1.808 mm; covariance of Y and X = -4.245·10^-6 m².
+   ABMF, first solution (data from 2008 day 198 to 2009 day 288): X = 2 919 785.792 89 m at the reference epoch **2020.0**, sigma 1.8 mm, free; velocity in X +7.5 mm/year. Variance of parameter 1 = 3.268·10^-6 m², root 1.808 mm; covariance of parameters 2 and 1 = -4.245·10^-6 m²; line 2 (left out here) is `STAY` of ABMF. In general look the type up by the index.
 5. **Traps.**
    - **The reference frame has no field.** It stands, if at all, in `FILE/COMMENT` or the file name: ask.
    - Coordinates hold for the epoch in the line; add velocity × time. One station has several solutions with different values: choose by date with `SOLUTION/EPOCHS`.
    - A position may be the marker or the ARP: the format means the marker, reached by `SITE/ECCENTRICITY`.
-   - Sigmas and matrix share a scale factor; whether it has been applied is seen only in `SOLUTION/STATISTICS`.
+   - Sigmas and matrix share a scale factor; by the document the matrix should, "in principle", already be multiplied by the `VARIANCE FACTOR` of `SOLUTION/STATISTICS`: do not apply it again, and warn when the roots of the diagonal differ from the printed sigmas.
    - After earthquakes ITRF solutions need the separate `psd_*.snx` file.
    - The 2.02 document prints 2.10 as version number in its table. The number of parameters is padded with blanks or zeros. Station codes may be in lower case.
    - `L` with `COVA` in real files prints the row up to the diagonal, one to three values a line.
