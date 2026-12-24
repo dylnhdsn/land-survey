@@ -62,7 +62,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
-| 03 | a subagent; InfraGML survey elements by the lane | direction rules of LandXML read through. **The rest is not checked by the lane** |
+| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF, DWG, GeoPackage, Shapefile, GeoJSON, KML, GML and all other entries completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table compared with the 2014 reference, OCS rule recomputed. DWG: file start checked on 3 real files. GeoPackage, Shapefile, GeoJSON, KML, GML: parsed 15 real files. DGN V7: one 2D file recomputed. IFC, PDF georegistration, File Geodatabase, CSV, Esri grid, GeoTIFF: 15 more files read, clothoid and map registration recomputed. **No sample file: Carlson GRD and TIN, 12da, GENIO, REB, SVG, InfraGML** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
@@ -156,33 +156,33 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | SINEX 2.x | [2](02-gnss.md) | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
 | BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
 | CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
-| LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL, unverified), partial | 60+ | specified here |
-| DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 1 folder | specified here (survey subset) |
-| DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 0 opened | partly specified; export DXF |
+| LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL-3.0), partial | 60+, 19 tested | specified here |
+| DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 2 folders, 7 tested | specified here (survey subset) |
+| DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
 | Civil 3D objects in DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
 | Carlson drawing conventions | [3](03-exchange-and-cad.md) | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
-| DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |
+| DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 1 tested | partly specified (2D importer possible) |
 | DGN V8 | [3](03-exchange-and-cad.md) | Bentley | binary | closed | no | no | possible | none without ODA | 0 | closed: use export DXF |
-| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL) | 0 opened | partly specified |
+| IFC 4.3 | [3](03-exchange-and-cad.md) | buildingSMART | text | public | no | no | yes | IfcOpenShell (LGPL-3.0) | 10 tested | partly specified (alignment and georeferencing complete) |
 | InfraGML / LandInfra | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | yes | yes, model | yes | none for survey | 0 | partly specified |
 | CityGML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL, generic (MIT) | 0 | partly specified |
-| GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in RFC) | specified here |
-| KML/KMZ | [3](03-exchange-and-cad.md) | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 1 (in reference) | partly specified |
-| GML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 0 | partly specified |
-| Shapefile and .prj | [3](03-exchange-and-cad.md) | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 0 opened | specified here |
-| File Geodatabase | [3](03-exchange-and-cad.md) | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| GeoJSON | [3](03-exchange-and-cad.md) | IETF | text | public | no | no | WGS 84 only | GDAL (MIT) | RFC and 2 tested | specified here |
+| KML/KMZ | [3](03-exchange-and-cad.md) | OGC/Google | text, zipped | public | no | no | WGS 84 only | GDAL (MIT) | 2 tested | specified here (geometry, attributes) |
+| GML | [3](03-exchange-and-cad.md) | OGC | text (XML) | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
+| Shapefile and .prj | [3](03-exchange-and-cad.md) | Esri | binary | public | no | no | yes (.prj) | GDAL (MIT) | many, 6 tested | specified here |
+| File Geodatabase | [3](03-exchange-and-cad.md) | Esri | binary | reverse-engineered; API Apache 2.0 | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
 | Esri parcel fabric export | [3](03-exchange-and-cad.md) | Esri | binary | public in part | no | partly | yes | GDAL (MIT) | 0 | partly specified |
-| GeoPackage | [3](03-exchange-and-cad.md) | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 0 opened | partly specified |
+| GeoPackage | [3](03-exchange-and-cad.md) | OGC | binary (SQLite) | public | no | no | yes | GDAL (MIT) | 4 tested | specified here (vector) |
 | SVG | [3](03-exchange-and-cad.md) | W3C | text | public | no | no | no | many | 0 | partly specified |
-| PDF, georegistered PDF | [3](03-exchange-and-cad.md) | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 0 opened | partly specified |
-| CSV/TXT with headers | [3](03-exchange-and-cad.md) | none | text | none exists | no | partly | rarely | GDAL (MIT) | 0 | specified here |
+| PDF, georegistered PDF | [3](03-exchange-and-cad.md) | ISO/Adobe, OGC/TerraGo | binary | public in part | no | no | if georegistered | GDAL (MIT) | 3 tested | partly specified |
+| CSV/TXT with headers | [3](03-exchange-and-cad.md) | none | text | none exists | no | partly | rarely | GDAL (MIT) | 2 tested | specified here |
 | Trimble TTM, Topcon TN3/TP3 | [3](03-exchange-and-cad.md) | Trimble, Topcon | binary | closed | no | no | unknown | none found | 0 | closed: use export LandXML |
 | Carlson TIN / FLT | [3](03-exchange-and-cad.md) | Carlson | binary | reverse-engineered in part | no | no | no | PerfectTIN, writer (LGPL) | 0 | partly specified |
 | Trimble `.tin` | [3](03-exchange-and-cad.md) | Trimble | binary | not found | no | no | no | none | 0 | closed: use export LandXML |
-| Carlson GRD | [3](03-exchange-and-cad.md) | Carlson | text | public | no | no | no | none found | 0 | specified here |
-| Esri ASCII grid | [3](03-exchange-and-cad.md) | Esri | text | public | no | no | .prj only | GDAL (MIT) | 1 (on page) | specified here |
-| GeoTIFF / COG grids | [3](03-exchange-and-cad.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | see file 05 | partly specified |
-| 12da, GENIO, REB | [3](03-exchange-and-cad.md) | 12d, Bentley, Germany | text | not found | no | no | unknown | none found | 0 | closed: use export LandXML |
+| Carlson GRD | [3](03-exchange-and-cad.md) | Carlson | text | public | no | no | no | none found | 0 | specified here, not tested |
+| Esri ASCII grid | [3](03-exchange-and-cad.md) | Esri | text | public | no | no | .prj only | GDAL (MIT) | 2 tested | specified here |
+| GeoTIFF / COG grids | [3](03-exchange-and-cad.md) | OGC | binary | public | no | no | yes | GDAL (MIT) | 1 tested | partly specified |
+| 12da, GENIO, REB | [3](03-exchange-and-cad.md) | 12d, Bentley, Germany | text | public (12da); by third parties (GENIO, REB) | no | no | no | 12da_to_agent (MIT) | 1 invented | partly specified (12da: survey subset from the maker's document, not tested on a real file) |
 | LAS 1.0-1.5 | [4](04-point-clouds-and-imagery.md) | ASPRS | binary | public | no (time, intensity only) | no | yes (GeoTIFF keys or WKT) | PDAL (BSD), las-rs (MIT) | 10+ | specified here |
 | LAZ | [4](04-point-clouds-and-imagery.md) | rapidlasso | binary | open source, Apache 2.0 | no | no | as LAS | LASzip, laz-perf, laz-rs (Apache 2.0) | 5+ | partly specified |
 | COPC | [4](04-point-clouds-and-imagery.md) | Hobu | binary | public | no | no | WKT | PDAL (BSD) | 4+ | specified here (points need LAZ library) |
