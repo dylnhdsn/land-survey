@@ -63,8 +63,17 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | F.6 | Writing a description; rounding | done | 1 | – |
 | F.7 | Aliquot parts | done | 1 | – |
 | F.8 | Strip descriptions | done | 1 | – |
+| G.1 | Rounding and labels | done | 1 | – |
+| G.2 | Basis, grid and ground notes | done | 1 | – |
+| G.3 | Scale and sheet layout | done; sheet standards not opened | 1 | – |
+| G.4 | Line and curve tables, station labels | done | 1 | – |
+| G.5 | Closure report, reviewers' checks | done | 1 | – |
+| G.6 | Triangulated surface with breaklines | done | 1 | – |
+| G.7 | Contour lines | done | 1 | – |
+| G.8 | Volumes | done | 2 | – |
+| G.9 | Stake-out and tolerance check | done | 1 | – |
 
-57 entries, 80 worked examples, 30 of them published.
+66 entries, 90 worked examples, 30 of them published.
 
 ## 0. How to read this document
 
@@ -924,7 +933,7 @@ $$S=\tfrac12\sum(E_iN_{i+1}-E_{i+1}N_i),\qquad |S_{tot}|=|S|+\sum\epsilon_kS_{g,
 With signs and no thought about in or out: add $-\kappa S_g$ to the signed $S$ (a right curve in a clockwise figure bulges out).
 DMD, from **balanced** courses: $\mathrm{DMD}_1=\Delta E_1$, $\mathrm{DMD}_i=\mathrm{DMD}_{i-1}+\Delta E_{i-1}+\Delta E_i$, $2S=\sum\mathrm{DMD}_i\,\Delta N_i$ (negative for a clockwise figure, as in the shoelace formula; the area is the absolute value). Check: $\mathrm{DMD}_n=-\Delta E_n$.
 
-**Constants.** Exact: 1 acre $=43\,560$ sq ft $=10$ square chains. International foot 0.3048 m: 1 sq ft $=0.09290304$ m², acre $=4046.8564224$ m². US survey foot $1200/3937$ m: 1 sq ft $=0.0929034116\ldots$ m², acre $=4046.872609874\ldots$ m². 1 ha $=10\,000$ m² $=2.471053815$ acres (international), 2.471043930 (survey).
+**Constants.** Exact: 1 acre $=43\,560$ sq ft $=10$ square chains. International foot 0.3048 m: 1 sq ft $=0.09290304$ m², acre $=4046.8564224$ m². US survey foot $1200/3937$ m: 1 sq ft $=0.0929034116\ldots$ m², acre $=4046.872609874\ldots$ m². Arpent as land area, [BLM] 2-43 and table 2-2, p. 37 (not table 2-3, which holds the varas): Louisiana, Mississippi, Alabama, north-west Florida: 0.84625 acre, side 2.909 ch $=191.994$ ft; Arkansas, Missouri: 0.8507 acre, side 2.91667 ch $=192.500$ ft. The Manual calls both areas "very nearly"; the side 191.994 squared gives 0.846228, so area and side of the first pair agree to 0.003 % only: store the side for lines and the area for areas. It also warns that some grants used slightly different values. 1 ha $=10\,000$ m² $=2.471053815$ acres (international), 2.471043930 (survey).
 
 **Accuracy and limits.** The two acres differ by 4 ppm: 0.0004 acre in 100. The figure may not cross itself. Precision of the result: `03-adjustment.md` H.2.
 Area from unbalanced courses depends on the start point: balance first or compute from coordinates and state which.
@@ -1602,7 +1611,7 @@ Rank by $f$ after the change. Accept a candidate only when $f$ falls to rounding
 Course 2 written 254.60 instead of 245.60: $f=9.004$ at 101.758°, against the course's 101.75°: distance of course 2; 9.00 is an exchange of digits.
 **Second route.** Both corrections restore $f=0.0038$.
 
-**Sources.** Elementary; `03-adjustment.md` part G for tests with measured data.
+**Sources.** Elementary; `03-adjustment.md` part F for tests with measured data.
 
 ## F.6 Writing a description; rounding and closure
 
@@ -1656,9 +1665,9 @@ Local coordinates in an ideal section, origin SW, in units of 1 mile: SW $(0,0)$
 
 **Inputs and outputs.** Centreline (lines, curves), widths left $w_l$ and right $w_r$, boundary lines at both ends. Out: closed polygon, area.
 
-**Symbols.** Offsets by A.9 and B.5; $q=+w_r$, $q=-w_l$.
+**Symbols.** Offsets by A.7 and B.5; $q=+w_r$, $q=-w_l$.
 
-**Formulas.** Offset every element; at an angle point the mitre $\mathbf p\pm w\,(\mathbf r_1+\mathbf r_2)/(1+\cos\delta)$ (A.9). At the ends **lengthen or shorten each sideline** to the boundary: intersection A.3 or B.9 of the offset element with the boundary, not a cut square to the centreline. Area by D.2. For ends through the centreline's end points and equal widths $w$ in all:
+**Formulas.** Offset every element; at an angle point the mitre $\mathbf p\pm w\,(\mathbf r_1+\mathbf r_2)/(1+\cos\delta)$ (A.7). At the ends **lengthen or shorten each sideline** to the boundary: intersection A.3 or B.9 of the offset element with the boundary, not a cut square to the centreline. Area by D.2. For ends through the centreline's end points and equal widths $w$ in all:
 $$S=w\cdot L_{cl}$$
 This holds for straight lines with mitres, for curves, and also for oblique straight ends, because the triangles cancel.
 
@@ -1671,4 +1680,231 @@ This holds for straight lines with mitres, for curves, and also for oblique stra
 **Example (derived), ft.** Centreline (0,0), (100,200), (300,250); 15 each side; ends on the lines $N=0$ and $E=300$. Right side: (16.770510,0), (110.331071,187.121122), (300,234.538354); left: ($-16.770510$,0), (89.668929,212.878878), (300,265.461646). Shoelace: 12892.862371.
 **Second route.** $30\,(223.606798+206.155281)=12892.862371$.
 
-**Sources.** Derived from A.9; the practice of extending sidelines: common wording, "Not confirmed" by a source read here.
+**Sources.** Derived from A.7; the practice of extending sidelines: common wording, "Not confirmed" by a source read here.
+
+---
+
+# G. Plat and drawing computations
+
+## G.1 Rounding and labels of directions, distances, areas
+
+**Purpose.** Printed text that reads back to the same number.
+
+**Inputs and outputs.** Azimuth (rad), distance, area; units of last digit. Out: strings, and the rounded values for later checks.
+
+**Symbols.** $\beta$ unit of direction in arc seconds, $n$ integer count of units.
+
+**Formulas.** Direction: get the quadrant angle $b\in[0,90°]$ (A.1), then
+$$n=\operatorname{round}\Big(\frac{b''}{\beta}\Big),\quad t=n\beta,\quad d=\lfloor t/3600\rfloor,\ m=\lfloor (t\bmod3600)/60\rfloor,\ s=t\bmod60$$
+in **integers**, so that 60″ can never be printed. After rounding, 90° and 0° go to the cardinal form. Distance: round to the unit, always print the trailing zeros. Rounding rule: half away from zero (state it; IEEE functions round half to even).
+Error of a rounded value: standard deviation unit$/\sqrt{12}$, maximum half a unit.
+
+**Constants.** None.
+
+**Accuracy and limits.** A label is a statement of precision. Sum of rounded parts against the rounded total: difference up to $n/2$ units; either print the parts from the coordinates and accept it, or note it. Never print a total that is not the sum on the same line without a note.
+
+**Numerical care.** Add $10^{-9}$ of a unit before rounding: binary 0.285 lies below 0.285.
+
+**Example (derived).** $b=12.99999°$, $\beta=1''$: $46799.964\to46800$: 13°00′00″, not 12°59′60″. $b=89.9999°$: $323999.64\to324000$: due east.
+**Second route.** 13°00′00″ back to degrees: difference 0.036″, below 0.5″.
+
+**Sources.** Elementary. Precision of plats: [CLK] (dimensions to 0.01 ft), [ADA].
+
+## G.2 Notes on basis of bearings, grid and ground
+
+**Purpose.** The numbers a plat must state so that the next surveyor can repeat it.
+
+**Inputs and outputs.** Line of the basis with its azimuth; projection zone, $CF$, convergence $\gamma$ at a named point. Out: the notes and the converted values.
+
+**Symbols.** $CF=k\,k_h$; $s_g$ grid, $s_h$ ground distance.
+
+**Formulas.**
+$$s_h=\frac{s_g}{CF},\qquad\theta_{true}=\theta_{grid}+\gamma,\qquad\mathbf p_h=\mathbf p_0+\frac{\mathbf p_g-\mathbf p_0}{CF}\ (\text{scaled about }\mathbf p_0)$$
+Reader's check: grid coordinates inversed and divided by $CF$ equal the printed ground distances.
+
+**Constants.** None.
+
+**Accuracy and limits.** One factor for a site is good when its spread over the site times the longest line is below the last printed digit. Ground coordinates must not look like state plane coordinates: subtract a constant.
+
+**Numerical care.** State whether to multiply or divide, and the direction, in words with one worked line.
+
+**Example (derived).** $CF=0.99974121$, $s_g=1000.000$: $s_h=1000.25886$. Note: "Distances are ground, U.S. survey feet. To obtain grid distances multiply by 0.99974121."
+**Second route.** $1000.25886\cdot0.99974121=1000.00000$.
+
+**Sources.** `01-geodesy.md` C.10.
+
+## G.3 Scale and sheet layout
+
+**Purpose.** Chooses scale and sheet; sizes of text and symbols in model units.
+
+**Inputs and outputs.** Extent $W\times H$ (ground), usable sheet area $w\times h$ (paper), margin included. Out: scale, rotation, grid of sheets.
+
+**Symbols.** $Z$ scale number (paper 1 : ground $Z$).
+
+**Formulas.** Smallest allowed scale number $Z\ge\max(W/w,\,H/h)$, then the next standard value above. US: 1 in $=k$ ft gives $Z=12k$. Text: $h_{model}=h_{paper}Z$. Try also the extent turned by 90° and the minimum-area rectangle around the convex hull (one side lies on a hull edge). Sheets for an overlap $o$: $n_x=\lceil(W/Z-o)/(w-o)\rceil$.
+Smallest ground detail on paper: line width $0.25\text{ mm}\cdot Z$.
+
+**Constants.** Usual $k$: 1, 2, 3, 4, 5, 6 times 10 or 100 ft per inch. Sheets in inches: ANSI B 11×17, C 17×22, D 22×34, E 34×44; ARCH C 18×24, D 24×36. ISO: A3 297×420, A2 420×594, A1 594×841, A0 841×1189 mm.
+
+**Accuracy and limits.** The recording office fixes sheet size, margins and least text height: look them up per county.
+
+**Numerical care.** Mixed units: inches on paper, feet on ground.
+
+**Example (derived).** Parcel 820 × 610 ft on 24×18 in with usable 20×14 in: $\max(41.0,43.57)$ ft/in: 1 in $=50$ ft, $Z=600$; text of 0.10 in is 5.0 ft high in the model.
+**Second route.** $820/50=16.4\le20$, $610/50=12.2\le14$ in.
+
+**Sources.** Common practice; sheet sizes from the ANSI, architectural and ISO 216 series, standards not opened: "Not confirmed".
+
+## G.4 Line and curve tables; station and offset labels
+
+**Purpose.** Tables that agree with the drawing and with each other.
+
+**Inputs and outputs.** Elements of the figure. Out: rows L1…, C1….
+
+**Symbols.** B.1.
+
+**Formulas.** Line row: number, bearing, distance. Curve row: number, $R,\Delta,L$, chord bearing, $C$ (and $T$ where asked). Take $R$ and $\Delta$ rounded, compute the rest from the rounded values, check by F.4.
+Direction of each row: as the element runs in the drawing. Two neighbours share one row; the reader reverses it.
+Station label: $m=100a+r$ printed "$a$+$r$" with $r$ padded to two digits before the point (12+04.50); offset "15.00' RT" for $q>0$, "LT" for $q<0$. With station equations add the region (C.7).
+Radial or non-radial lines at a curve: label when $|\mathrm{wrap}_\pi(\theta-\theta_r)|$ exceeds the rounding unit.
+
+**Constants.** None.
+
+**Accuracy and limits.** Radii of successive curves of one street line must agree; 199.95 beside 200.00 is a warning [ADA].
+
+**Numerical care.** Round $m$ first, then split: 1199.996 is 12+00.00, not 11+100.00.
+
+**Example (derived).** Curve of D.1: C1: $R$ 120.00′, $\Delta$ 50°00′00″, $L$ 104.72′, chord S 25°00′00″ W 101.43′. Point of B.5 with PC at 98+40.51: station $9840.51+190.56=$ 100+31.07, offset 6.97′ LT.
+**Second route.** F.4 passes for the row.
+
+**Sources.** [CLK] (five parts of curve data), [ADA] "Curve Table Data Checking".
+
+## G.5 Closure report and what reviewers compute
+
+**Purpose.** Produces the report an office asks for and predicts its check.
+
+**Inputs and outputs.** The **printed** calls of the boundary and of every lot, block, easement and road. Out: per figure: courses, $\mathbf f$, ratio, perimeter, area.
+
+**Symbols.** D.1.
+
+**Formulas.** D.1 and D.2 on printed values; one figure at a time, start at a corner, one sense of turning. Sum check: $\sum$ lots $+$ roads $=$ boundary area.
+
+**Constants.** Rules read, as examples of what is demanded:
+
+| Office | Computes | Limit |
+|---|---|---|
+| Ada County, Idaho [ADA] | own closure of the boundary and every lot from the printed bearings and distances; curves by $R$, $\Delta$, chord bearing; arc, tangent and chord against the table; area against the certificate | closure 1:10,000; re-check fee at 1:5,000 or worse; table difference over 0.02 ft is looked at |
+| Snohomish County, Washington [SNO] | reads the surveyor's reports for all lots and tracts; no segment may start in the middle of a line or curve | error not more than 1:10,000 |
+| Brown County [BRN] | closure of boundary, roads, blocks, lots; needs tangent bearings, radius, central angle | 1:20,000 and not over 0.03 ft |
+| Clackamas County, Oregon [CLK] | perimeter, lot and easement closure, curve data with 5 parts | dimensions to 0.01 ft |
+| Wisconsin statute 236.15(2) [WIS] | latitude and departure closure of the survey | 1:3,000 |
+
+**Accuracy and limits.** A ratio punishes small lots: with rounding to 0.01 ft and 1″ the expected $f$ is 0.006 ft (F.6), which for a lot of 400 ft perimeter is 1:67,000, but with bearings to 1′ it is worse than 1:20,000 for most lots.
+These limits are for plat arithmetic. The accuracy of the survey is another matter: `03-adjustment.md` G.7, G.9.
+
+**Numerical care.** Compute from the strings, not from the stored coordinates.
+
+**Example (derived).** D.1: $f=0.0024$ ft, 1:136,885, area 6301 sq ft: passes all rows.
+**Second route.** D.1.
+
+**Sources.** As in the table, all read for this document; rules change, look at the current text.
+
+## G.6 Triangulated surface with breaklines (Delaunay)
+
+**Purpose.** Surface from spot heights as the base for contours and volumes.
+
+**Inputs and outputs.** Points $(E,N,H)$, breaklines and boundary as edges. Out: triangles.
+
+**Symbols.** $\mathbf a,\mathbf b,\mathbf c$ triangle, anticlockwise; $\mathbf d$ test point.
+
+**Formulas.** Orientation: $o=(\mathbf b-\mathbf a)\times(\mathbf c-\mathbf a)>0$ for anticlockwise. In-circle test:
+$$\begin{vmatrix}a_x-d_x&a_y-d_y&|\mathbf a-\mathbf d|^2\\b_x-d_x&b_y-d_y&|\mathbf b-\mathbf d|^2\\c_x-d_x&c_y-d_y&|\mathbf c-\mathbf d|^2\end{vmatrix}>0\iff\mathbf d\text{ inside the circle}$$
+*Incremental algorithm:* start with one triangle around everything; for each point remove all triangles whose circle contains it, join the hole's edge to the point; at the end remove triangles with a start vertex. *Breaklines (constrained Delaunay):* for each breakline edge not present, flip the crossed edges (only in convex quadrilaterals) until it is; then restore the in-circle property for all edges except the constrained ones. Cut away triangles outside the boundary.
+Height in a triangle: plane with gradient $\mathbf g=-(n_x/n_z,\,n_y/n_z)$, $\mathbf n=(\mathbf b-\mathbf a)\times(\mathbf c-\mathbf a)$ in 3D; $H(\mathbf p)=H_a+\mathbf g\cdot(\mathbf p-\mathbf a)$. Slope $|\mathbf g|$, downhill azimuth $\operatorname{atan2}(-g_E,-g_N)$.
+
+**Constants.** None.
+
+**Accuracy and limits.** Delaunay is optimal in the plane, not for the terrain: ridges, kerbs and ditches need breaklines. Two breaklines may not cross with different heights. Long flat triangles at the edge are false: limit the edge length.
+
+**Numerical care.** Reduce coordinates. Near zero the sign of both determinants is unsafe: use exact or adaptive arithmetic, else the algorithm can loop. Remove duplicate points first.
+
+**Example (derived).** a (0,0), b (10,0), c (9,8), d (1,9): determinant $-810$: d is outside, the triangles abc and acd are Delaunay. Triangle (0,0,100), (30,0,104), (10,20,101): $\mathbf g=(0.133333,-0.016667)$, slope 13.44 %, downhill azimuth 277.125°.
+**Second route.** The test for the triangle bcd with point a gives $+810$: a is inside, so the other diagonal is wrong. Plane: $100+0.133333\cdot10-0.016667\cdot20=101$.
+
+**Sources.** Standard computational geometry, written from the definitions; no text was read for this entry.
+
+## G.7 Contour lines
+
+**Purpose.** Lines of equal height from G.6.
+
+**Inputs and outputs.** Triangles, interval $\Delta H$. Out: polylines with height.
+
+**Symbols.** $z$ contour height.
+
+**Formulas.** For each edge with $(H_i-z)(H_j-z)<0$: $\mathbf p=\mathbf p_i+\dfrac{z-H_i}{H_j-H_i}(\mathbf p_j-\mathbf p_i)$. A triangle has none or two such edges: join them; follow the shared edges to a chain, closed or ending at the boundary.
+Vertex exactly at $z$: treat it as $z+\epsilon$ everywhere. Index contour every fifth.
+
+**Constants.** None.
+
+**Accuracy and limits.** Horizontal error of a contour $=\sigma_H/\text{slope}$. On flat ground a contour is meaningless when this exceeds the interval's spacing. Smooth only the drawing: smoothed contours can cross.
+
+**Numerical care.** Compute an edge point once and share it between both triangles.
+
+**Example (derived).** Triangle of G.6, $z=102$: (15.000, 0.000) and (16.667, 13.333).
+**Second route.** Both points in the plane equation: $100+0.133333\cdot16.667-0.016667\cdot13.333=102.000$.
+
+**Sources.** Elementary.
+
+## G.8 Volumes
+
+**Purpose.** Cut and fill; stockpiles; quantities on plans.
+
+**Inputs and outputs.** Triangles with height differences $h$ to a reference; or sections $A_i$ at spacing $L$. Out: volume, cut and fill separately.
+
+**Symbols.** $A$ area in plan; $h_1$ the height with the sign that stands alone.
+
+**Formulas.** *Prism on a triangle:* $V=A\,\dfrac{h_1+h_2+h_3}3$. With mixed signs, the corner of $h_1$ is a tetrahedron, the rest by difference:
+$$V_1=\frac{A\,h_1^3}{3(h_1-h_2)(h_1-h_3)},\qquad V_{rest}=V-V_1$$
+Between two surfaces: overlay both triangulations and use $h$ at all vertices of the overlay.
+*Average end area:* $V=\dfrac L2(A_1+A_2)$. *Prismoidal:* $V=\dfrac L6(A_1+4A_m+A_2)$ with the **middle section** $A_m$ built from mean dimensions, not from the mean area. Correction for triangular sections (height $c$, width $w$):
+$$V=V_{aea}-C_p,\qquad C_p=\frac L{12}(c_1-c_2)(w_1-w_2)$$
+On a curve: multiply by $1\pm e/R$, $e$ distance of the section's centroid from the centreline, $+$ on the outside.
+*Grid:* $V=a^2\,\dfrac{\sum h_1+2\sum h_2+3\sum h_3+4\sum h_4}4$, index = number of cells that share the point.
+
+**Constants.** 1 cubic yard $=27$ cubic feet.
+
+**Accuracy and limits.** Average end area is usually too large; at the end of a cut ($A_2=0$) by up to 50 % for a pyramid. Error of a surface volume by a height bias $b$: $A\,b$, usually more than the random part.
+
+**Numerical care.** The split formula fails for $h_1=h_2$; signs then agree and it is not needed.
+
+**Example 1 (derived), triangle of G.6 against $z=102$.** $A=300$, $h=(-2,2,-1)$: net $-100$, cut 66.666667, fill 166.666667.
+**Second route.** Contour of G.7 cuts off the plan area $\frac12\cdot15\cdot13.3333=100$ at the high corner; pyramid $100\cdot2/3=66.6667$.
+**Example 2 (derived).** Triangular sections 50 ft apart: height 2, width 20 and height 4, width 30: average end area 2000, middle section 37.5, prismoidal 1916.667, $C_p=83.333$ cubic feet.
+**Second route.** $2000-83.333=1916.667$.
+
+**Sources.** Elementary integration (Simpson's rule is exact for the prismoid).
+
+## G.9 Stake-out and tolerance check
+
+**Purpose.** Field values for a design point, and pass or fail of the staked one.
+
+**Inputs and outputs.** Station $\mathbf p_s$, backsight $\mathbf p_b$, design $\mathbf p_d$ with height, tolerance $T$. Out: angle right, distance; deviations.
+
+**Symbols.** $\mathbf e=\mathbf p_{meas}-\mathbf p_d$; $\theta$ direction of the element.
+
+**Formulas.**
+$$\alpha=\mathrm{wrap}_{2\pi}(\theta_{sd}-\theta_{sb}),\quad s=|\mathbf p_d-\mathbf p_s|;\qquad e_{along}=\mathbf e\cdot\mathbf u(\theta),\quad e_{right}=\mathbf e\cdot\mathbf r(\theta),\quad e_H=H_{meas}-H_d$$
+Correction to call to the rod: $-\mathbf e$ in the line of sight: forward/back and left/right with $\theta=\theta_{sd}$. Cut/fill: $H_{ground}-H_d$ (positive = cut).
+Pass: $|\mathbf e|\le T-k\,\sigma$ with the uncertainty $\sigma$ of the check measurement and $k=2$. Between $T-k\sigma$ and $T+k\sigma$: undecided, measure better.
+Grid coordinates and ground distance: $s_{ground}=s/CF$.
+
+**Constants.** None.
+
+**Accuracy and limits.** The check must be independent of the staking set-up. $\sigma$ from `03-adjustment.md` part G.
+
+**Numerical care.** None.
+
+**Example (derived).** Station (5000,2000), backsight (5100,2100), design (5040,2090): $\alpha=338.962489°$, $s=98.488578$. Measured (5040.012,2090.021): $|\mathbf e|=0.0242$; with $T=0.03$, $\sigma=0.005$: $0.0242>0.020$: undecided.
+**Second route.** Forward from the station with $45°+338.962489°-360°=23.962489°$ and 98.488578: (5040.000, 2090.000).
+
+**Sources.** Elementary; guard band: derived from normal error theory.
