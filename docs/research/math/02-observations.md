@@ -1,6 +1,47 @@
 # Mathematical reference 2: observations, corrections and reductions
 
-@@COVERAGE@@
+"Done": all formulas and at least one worked example. "Partial": usable, but something named in "Not confirmed" is missing. Published examples: 6 (NIST, NGS 10, NGS 34, and three from the UNSW Middle Harbour network), all recomputed; every other example is derived here.
+
+| Topic | Entry | State | Examples (published) |
+|---|---|---|---|
+| Collimation, trunnion, vertical axis, circle errors, index | A.1–A.4 | done | see entries (0) |
+| Station adjustment, ISO 17123-3 | A.5 | partial: ISO text not read | derived (0) |
+| A priori precision, centring, eccentric stations | A.6–A.8 | done | derived (0) |
+| Gyro azimuth | A.9 | partial: from general knowledge in part | derived (0) |
+| Azimuth from Sun and Polaris | A.10 | done, except diurnal aberration | derived (0) |
+| EDM principle, constant + ppm, frequency drift | B.1 | done | 1 (0) |
+| First velocity correction, all formulas, sensitivity | B.2 | partial: Trimble formula not found | 2 (1) |
+| Second velocity, ray curvature | B.3 | partial: derived, no open printed source | 1 (0) |
+| Prism constant, conventions | B.4 | partial: Leica value not read at the maker | 1 (0) |
+| Cyclic error, calibration, NGS, ISO 17123-4 | B.5 | partial: no numeric example for the cyclic terms; ISO not read | 2 (1) |
+| Slope to horizontal, $h_i$, $h_t$ | B.6 | done | 1 (0) |
+| Reduction to ellipsoid and grid | B.7, F.3 | done | 2 (0) |
+| Reflectorless, long range | B.8 | short, as asked | 1 (0) |
+| Trigonometric heighting, $k$, reciprocal, leap-frog, budget, deflection | C.1–C.4 | done | 6 (0) |
+| Levelling set-up, unequal sights, collimation | D.1, D.2 | done | 2 (0) |
+| Rod scale, temperature, zero error | D.3 | done | 2 (1) |
+| Astronomic correction | D.4 | partial: Moon's second term from general knowledge | 1 (0) |
+| Orthometric, normal, dynamic, gravity needed | D.5 | done, by pointer to `01-geodesy.md` | 1 (0) |
+| Misclosures, FGCS classes, ISO 17123-2, weights, double run | D.6 | partial: ISO not read, two table columns cut in the scan | 1 (0) |
+| Three-wire, digital levels | D.7 | partial: digital level remarks unsourced | 1 (0) |
+| GNSS vector and covariance, ECEF and local | E.1 | done | 1 (0) |
+| Scaling vendor covariances | E.2 | partial: defaults of STAR\*NET, TBC, ADJUST not found | 1 (0) |
+| Antenna height, ARP, PCO/PCV, ANTEX | E.3 | done, phase model by pointer to `05-gnss.md` | 1 (0) |
+| RTK and network RTK | E.4 | done | 1 (0) |
+| OPUS, PPP | E.5 | partial: the three constants not confirmed | 1 (0) |
+| Occupation time, redundancy, NGS 92 in place of 58 and 59 | E.6 | partial: some table cells not readable | 1 (0) |
+| Centring, antenna height errors | E.7 | done | 1 (0) |
+| Full reduction chain | F.1–F.3 | done, closes to 0.0005″ and 0.001 mm | 3 (0) |
+| 3D observation equations and partials, eight types | F.4–F.11 | done, checked numerically | 9 (3) |
+| Models in named programs | F.12 | partial: Leick, Burkholder, JAG3D not read | none |
+| Tape corrections | G.1 | partial: constants unsourced | 1 (0) |
+| Chain, old units | G.2 | done | 1 (0) |
+| Compass, declination | G.3 | partial: no model value computed | 1 (0) |
+| Historic precision by era | G.4 | partial: planning values unsourced | 1 (0) |
+| Weights for records | G.5 | done | 1 (0) |
+| Meaning of specifications | H.1 | partial: ISO, DIN not read | 1 (0) |
+| Total station point at 100 m and 500 m; RTK point | H.2, H.3 | done | 2 (0) |
+
 
 ## How to read an entry
 
@@ -1266,7 +1307,7 @@ If the tape was calibrated hanging, $C_s$ is the difference between the sag now 
 
 **Example (derived).** $L=28.4513$ m on a 30 m tape with $L_c=30.0021$ at 20 °C, 50 N, supported; used at 32 °C, 80 N, one span; $w=0.23$ N/m, $A_t=3.0$ mm², $E_t=2.0\cdot10^{11}$. $C_l=+1.9916$, $C_t=+3.9604$, $C_P=+1.4226$, $C_s=-7.9318$ mm, $L'=28.450743$ m. $\Delta H=0.850$ m: $D=28.438043$ m. Normal tension for 30 m: 125.53 N, where $C_P=-C_s=3.777$ mm.
 
-**Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Standard values: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary; no open primary source was read.
+**Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Formulas and the 50 N: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary. The expansion coefficients, the modulus, 20 °C and 10 lbf are from general knowledge: "Not confirmed".
 
 ## G.2 Gunter's chain and other old units
 
@@ -1479,7 +1520,7 @@ $$\sigma_{axis}^2=\sigma_{hz}^2(B)+\sigma_{pole}^2+\sigma_{c,base}^2,\qquad\sigm
 **Numerical care.** None.
 
 **Example (derived).** 8 mm + 1 ppm and 15 mm + 1 ppm, $B=5$ km, 2 m pole with 8′ tilt, $\sigma_{c,base}=1.5$, $\sigma_{hr}=\sigma_{hb}=2$ mm. Horizontal 13.0, pole 3.291, base 1.5: $\sigma_{axis}=13.49$ mm. Up: 20.0, 2, 2: 20.20 mm. 95 %: 33.0 mm horizontal (radius), 39.6 mm vertical. If the 13 mm are radial: 9.88 mm per axis, 24.2 mm at 95 %. Two independent occupations: 9.60 mm per axis, 14.35 mm up.
-Against H.2: the total station is better at 100 m and at 500 m, by a factor 2 to 5; RTK does not grow with the distance from a set-up.
+Against H.2: the total station is better at 100 m and at 500 m, by a factor of 2 to 13; RTK does not grow with the distance from a set-up.
 
 **Sources.** Derived; E.4, E.7.
 
@@ -1516,3 +1557,29 @@ All read on **2026-12-24**.
 | [STEM] | J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf) | US government work |
 | [BLM] | Bureau of Land Management, *Manual of surveying instructions*, 2009. [PDF](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) | US government work |
 | [BLM73] | Bureau of Land Management, *Manual of instructions for the survey of the public lands of the United States*, 1973. [Text](https://archive.org/download/manualofinstruct00unit/manualofinstruct00unit_djvu.txt) | US government work |
+
+# Not confirmed
+
+| Entry | What is missing |
+|---|---|
+| A.5, A.6, B.5, D.6, H.1 | The texts of ISO 17123-2, -3, -4 and DIN 18723 are paywalled. Test plans, degrees of freedom and the meaning of the values are from general knowledge and secondary pages. Buy or borrow the standards before claiming conformity |
+| A.6 | One value in the scan of [TR57] (8.51″) is hard to read |
+| A.9 | Gyro torque, period and turning-point mean: textbook physics, no source read |
+| A.10 | Diurnal aberration: from general knowledge. C&GS Special Publication 247 did not load. Ghilani's textbook was not read |
+| B.2 | The atmospheric formula of Trimble. The layout of the fractions in Topcon's formula was taken from Sokkia's. The papers of Ciddor (1996), Ciddor and Hill (1999) and Pollinger (2020) and the text of the IAG resolution were read only through secondary pages. The code of GeodePy was used as second witness only (Apache-2.0) |
+| B.3 | No open source with the printed second velocity correction; derived here. The value 0.25 for microwaves is from general knowledge |
+| B.4 | The −34.4 mm of the Leica round prism; the group index 1.53 of BK7 |
+| B.5 | A worked example with cyclic terms |
+| C.2 | The planning values of $\sigma_k$ |
+| D.1 | Eq. 5 of [NGS34] is lost in the scan and restated from eq. 4 |
+| D.4 | The Moon's equation is unreadable in the scan; second term from general knowledge |
+| D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
+| D.7 | Remarks on digital levels: general knowledge |
+| E.2 | Default covariance factors of STAR\*NET, Trimble Business Center and NGS ADJUST; the "3 to 10" on sigma |
+| E.5 | The constants 9.5, 9.9 and 36.5 mm attributed to Eckl et al. (2001) |
+| E.6 | NGS 92, table 4: cells for local class RTK |
+| F.12 | Leick, *GPS satellite surveying*; Burkholder, *The 3-D global spatial data model*; JAG3D: not read |
+| G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
+| G.2 | The Texas vara |
+| G.4 | All values in the table by method and era. The closure limits of the Manuals of 1855 to 1947: the paper by Dahl could not be opened. The Manuals of 1902 and 1947 are free at the BLM Arizona library and were not read |
+| H.1 | The table of typical values |
