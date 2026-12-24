@@ -1240,6 +1240,149 @@ Known 2D point: rows $e,n$ only; benchmark: F.9.
 
 ---
 
+# G. Tapes, chains and compass: measuring and weighing old records
+
+## G.1 Tape corrections
+
+**Purpose.** From a tape reading to a horizontal length.
+
+**In/out.** In: reading $L$ (m or ft); nominal length $L_n$ and calibrated length $L_c$ at $t_0,P_0$; $t$ (°C) of the **tape**; pull $P$ (N); area $A_t$ (m²); modulus $E_t$ (Pa); weight per length $w$ (N/m); number of equal spans $n_s$; height difference $\Delta H$; offset $a$ of an end from the line (m). Out: $D$ (same unit as $L$).
+
+**Formulas.** Corrections added to the reading, for **measuring** a distance:
+$$C_l=L\,\frac{L_c-L_n}{L_n},\quad C_t=\alpha_t(t-t_0)L,\quad C_P=\frac{(P-P_0)L}{A_tE_t},\quad C_s=-\frac{w^2L^3}{24n_s^2P^2}$$
+$$L'=L+C_l+C_t+C_P+C_s,\qquad D=\sqrt{L'^2-\Delta H^2-a^2}\approx L'-\frac{\Delta H^2+a^2}{2L'}-\frac{\Delta H^4}{8L'^3}$$
+To **set out** a length, lay off the reading $L$ that solves $D(L)=D_{wanted}$: subtract the corrections.
+If the tape was calibrated hanging, $C_s$ is the difference between the sag now and the sag at calibration.
+*Slope and sag:* on a slope of angle $\theta$, $C_s\cos^2\theta$.
+*Normal tension*, at which pull and sag cancel: solve $P^2(P-P_0)=\dfrac{w^2L^2A_tE_t}{24}$ by bisection for $P>P_0$, start interval $[P_0,\ P_0+\sqrt[3]{w^2L^2A_tE_t/24}]$, stop at 0.01 N.
+
+**Partials.** $\partial D/\partial t=\alpha_tL$; $\ \partial D/\partial P=\dfrac L{A_tE_t}+\dfrac{w^2L^3}{12n_s^2P^3}$; $\ \partial D/\partial\Delta H=-\Delta H/D$.
+
+**Constants.** Steel $\alpha_t=1.16\cdot10^{-5}$/°C $=6.45\cdot10^{-6}$/°F, $E_t\approx2.0\cdot10^{11}$ Pa; invar $\alpha_t$ below $10^{-6}$. Standard: 20 °C (68 °F); 50 N metric, 10 lbf supported in the US. The calibration sheet overrides all of them.
+
+**Accuracy and limits.** The tape temperature is the weak point: 5 °C is 58 ppm. The parabola for the sag is short of the catenary by 0.008 mm at 30 m and 80 N.
+
+**Numerical care.** $w$ is weight, not mass. Keep units of $P$, $w$, $E_t$ consistent.
+
+**Example (derived).** $L=28.4513$ m on a 30 m tape with $L_c=30.0021$ at 20 °C, 50 N, supported; used at 32 °C, 80 N, one span; $w=0.23$ N/m, $A_t=3.0$ mm², $E_t=2.0\cdot10^{11}$. $C_l=+1.9916$, $C_t=+3.9604$, $C_P=+1.4226$, $C_s=-7.9318$ mm, $L'=28.450743$ m. $\Delta H=0.850$ m: $D=28.438043$ m. Normal tension for 30 m: 125.53 N, where $C_P=-C_s=3.777$ mm.
+
+**Sources.** Hooke's law, thermal expansion, parabola of a hanging cable; derived. Standard values: Wikipedia, *Tape correction (surveying)*, [page](https://en.wikipedia.org/wiki/Tape_correction_(surveying)), CC BY-SA, secondary; no open primary source was read.
+
+## G.2 Gunter's chain and other old units
+
+**Purpose.** Converts record lengths, and models what a worn chain did.
+
+**In/out.** In: record length in chains and links, poles, varas, arpents. Out: metres, US survey feet.
+
+**Formulas.** $1\ \text{ch}=100\ \text{lk}=66\ \text{ft}=4$ poles $=20.116840$ m with the survey foot ($66\cdot1200/3937$), 20.1168 m with the international foot. $1\ \text{mi}=80$ ch; $1\ \text{acre}=10\ \text{ch}^2$.
+*Two-pole chain:* 50 links, 33 ft. A record that is short by one half may come from it.
+*Worn chain:* wear at some 600 surfaces lengthens it. True length $=$ record $\times(1+\epsilon)$; $\epsilon$ from G.5.
+
+| Unit [BLM] | Value |
+|---|---|
+| Arpent side, Louisiana, Mississippi, Alabama, NW Florida | 2.909 ch = 191.994 ft; arpent 0.84625 acre |
+| Arpent side, Arkansas, Missouri | 2.91667 ch = 192.500 ft; 0.8507 acre |
+| Vara, public domain of the Southwest | 32.99312 in = 4.1658 lk |
+| Vara, Florida | 33.372 in = 4.2136 lk |
+
+(Texas, by law 33⅓ in: from general knowledge.) The value belongs to the grant and the state; ask the BLM table and local practice.
+
+**Constants.** As above. **Accuracy and limits.** The unit is certain, the chain was not. The choice of foot is 2 ppm: no matter here.
+
+**Numerical care.** "79.45 ch" is 79 chains **45 links**; old notes write 79.5 for 5 links at times. Compare with neighbours.
+
+**Example (derived).** 79.45 ch $=1598.2830$ m. With a chain 0.5 link too long: 1606.2744 m, 7.99 m more. Published check: $191.994^2/43560=0.84623$ acre, printed 0.84625 "very nearly".
+
+**Sources.** [BLM] sections 2-42, 2-43, tables 2-1 to 2-3.
+
+## G.3 Compass bearings and declination at a past date
+
+**Purpose.** From a magnetic bearing of a date to an azimuth now.
+
+**In/out.** In: bearing by quadrant; date; place; or a bearing $B_1$ of date 1 to be run at date 2. Out: azimuth (°), geodetic within the accuracy here.
+
+**Formulas.** Quadrant to azimuth: NE $A=B$; SE $180-B$; SW $180+B$; NW $360-B$. With declination $\delta_m$ (**east positive**):
+$$A_{true}=A_{mag}+\delta_m(t_1),\qquad A_{mag}(t_2)=A_{mag}(t_1)+\delta_m(t_1)-\delta_m(t_2)$$
+*Declination that the old surveyor really had*, from $n$ old lines whose ends are recovered: $\hat\delta=\frac1n\sum(A_{now,i}-A_{rec,i})$, which contains the instrument error and local attraction, and is better than any model.
+*Local attraction* in a traverse with fore and back bearings: at a station free of it $A_{back}=A_{fore}\pm180°$. Start from a line where this holds, and correct each station by its constant $c_i$: $c_{i+1}=(A_{i,i+1}+c_i\pm180°)-A_{i+1,i}$.
+
+*Model for a date:* 1590 to 1900 gufm1, after 1900 IGRF, joined smoothly between 1890 and 1900, in the NCEI calculator; for the conterminous US from 1750 the older USD polynomial. After 2019 WMM: `01-geodesy.md` G.4.
+
+**Constants.** None. Public calculators: [NCEI declination](https://www.ngdc.noaa.gov/geomag/calculators/declinationForm.shtml), [US historic](https://www.ngdc.noaa.gov/geomag/calculators/ushistoricForm.shtml).
+
+**Accuracy and limits.** NCEI: usually only within 30′; local anomalies can pass 10°. The daily variation adds some arc-minutes. Was the record turned to true north? The Manual of 1890 forbade the needle except for subdividing and meandering in places free of attraction; that of 1894 required the true meridian for all lines [BLM73 section 2-18]. Deeds often do not say.
+
+**Numerical care.** Average angles as differences from the first. Sign of west declination.
+
+**Example (derived; the declinations are assumed values, not model output).** Record N 12°15′ E, magnetic, 1870, $\delta_m=+8.2°$: true $20.45°$. Run today with $\delta_m=+4.6°$: magnetic $12.25+8.2-4.6=15.85°$.
+
+**Sources.** NCEI pages above, read for model ranges and the 30′; [BLM73].
+
+## G.4 What precision to expect from old work
+
+**Purpose.** A priori values where nothing local is known.
+
+**In/out.** In: method and era. Out: $\sigma_\beta$ (°), relative $\sigma_S/S$.
+
+**Published limits**, which are maximum closures, not standard deviations:
+
+| Rule | Limit in latitude or departure, each | As one ratio | Source |
+|---|---|---|---|
+| BLM Manual 1973 | 1/1280 = 6¼ links per mile | 1/905 | [BLM73] 3-124 |
+| BLM Manual 2009 | 1/4000 = 2 links per mile | 1/2828 | [BLM] ch. 3 |
+| FGCS levelling, 1984 | D.6 | | |
+
+$1/905=\sqrt2/1280$ and $1/2828=\sqrt2/4000$.
+
+**Planning values of this document** (general knowledge, **not sourced**, to be replaced by local evidence through G.5):
+
+| Method | Bearing | Distance |
+|---|---|---|
+| Compass and chain, colonial and frontier, before 1850 | 1° to 2° | 1/100 to 1/300 |
+| Compass and chain, GLO 1850 to 1890 | 0.5° to 1° | 1/300 to 1/800 |
+| Solar compass or transit and chain, 1890 to 1910 | 2′ to 5′ | 1/1000 |
+| Transit and steel tape, 1910 to 1960 | 20″ to 1′ | 1/3000 to 1/10000 |
+| Early EDM and theodolite, 1960 to 1985 | 3″ to 10″ | 5 mm + 5 ppm |
+
+**Formulas.** From a limit $T$ taken as a 95 % bound: $\sigma=T/1.96$. *Rounding* to a step $u$: $\sigma_u=u/\sqrt{12}$ (quarter degree 0.0722°; 5 links 0.29 m; whole pole 1.45 m).
+
+**Constants.** The tables. **Accuracy and limits.** Fraud, stubbed lines and blunders are not in any table.
+
+**Numerical care.** None.
+
+**Example (derived).** Section of 4 miles, 1973 rule: limit $6437.4/1280=5.03$ m per component, $\sigma=2.57$ m if read as a 95 % bound.
+
+**Sources.** In the table. The limits of the Manuals of 1855 to 1947 are said to be collected in R.W. Dahl, *Cadastral survey accuracy standards*, SaLIS 63(2), 2003, 87–106; it could not be opened: "Not confirmed".
+
+## G.5 Weights for record bearings and distances
+
+**Purpose.** Puts a deed or a plat into an adjustment as weak observations, or fits it to found monuments.
+
+**In/out.** In: record courses $(B_i,S_i)$, their rounding, G.4 values or local evidence. Out: scale $1+\epsilon$ and rotation $\theta$ of the record, $\Sigma$ of each course.
+
+**Formulas.**
+
+1. *Systematic part from evidence.* For lines with both ends recovered, measured $(A'_i,S'_i)$ against record $(A_i,S_i)$:
+$$1+\hat\epsilon=\frac{\sum S_iS'_i}{\sum S_i^2},\qquad\hat\theta=\frac1n\sum(A'_i-A_i),\qquad s_S^2=\frac{\sum(S'_i-(1+\hat\epsilon)S_i)^2}{n-1}$$
+ (weights $1/S_i$ if errors grow with $\sqrt S$). In an adjustment: one unknown scale and one unknown orientation per record survey, `03-adjustment.md` D.7.
+2. *Random part per course:* $\sigma_S^2=(r_SS)^2+u_S^2/12$, $\ \sigma_A^2=\sigma_{needle}^2+u_A^2/12$, and without step 1 also $\sigma_\delta^2$ for the declination, which is **common** to all courses.
+3. *Covariance of latitude and departure* (order $E,N$): with $\sigma_\perp=S\sigma_A$ (rad),
+$$\Sigma_{EN}=\mathbf J\begin{bmatrix}\sigma_S^2&0\\0&\sigma_\perp^2\end{bmatrix}\mathbf J^T,\qquad\mathbf J=\begin{bmatrix}\sin A&\cos A\\\cos A&-\sin A\end{bmatrix}$$
+4. Weights $P=1/\sigma^2$. Record rows are $S$ and $A$ rows of 2D (`03-adjustment.md` D.1 to D.3) with these $\sigma$.
+
+*Law before statistics:* found original monuments hold; the record shows where to search and how to divide what is lost. The adjusted position of a lost corner is evidence, not the legal rule. The legal methods are outside this document.
+
+**Constants.** G.4. **Accuracy and limits.** Test the residuals: a course with $|v|>3\sigma$ is often a blunder of one chain, ten links or a swapped quadrant, not noise.
+
+**Numerical care.** Convert both to one north before $\hat\theta$.
+
+**Example (derived).** Three recovered lines: record 40.00 ch at 0.25°, 39.80 at 90.50°, 79.60 at 180.25°; measured 805.920 m at 1.05°, 801.950 at 91.22°, 1603.900 at 181.10°. $1+\hat\epsilon=1.0016109$ (their chain was 0.16 link too long), $\hat\theta=+0.7900°$, residuals −0.050, +0.010, +0.020 m, $s_S=0.039$ m; rotations scatter by 0.066°.
+Course N 12°15′ E, 79.45 ch, $\delta=+8.2°$: $A=20.45°$, $S=1598.283$ m. $\sigma_S=1.599$ m ($r_S=1/1000$, half-link rounding), $\sigma_A=\sqrt{0.0722^2+0.5^2+0.25^2}=0.5637°$, $\sigma_\perp=15.723$ m. $(\Delta E,\Delta N)=(558.424,\ 1497.555)$ m, $\Sigma_{EN}=\begin{bmatrix}217.357&-80.096\\-80.096&32.425\end{bmatrix}$ m²: $\sigma_E=14.74$, $\sigma_N=5.69$ m. Weights: 0.39095 m⁻² and 10333 rad⁻².
+
+**Sources.** Propagation law, derived; [BLM] ch. 5 to 7 for the rank of evidence (searched, not read through).
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -1269,3 +1412,5 @@ All read on **2026-12-24**.
 | [DYN] | R. Fraser, F. Leahy, P. Collier, *DynAdjust User's Guide*, version 1.3, February 2026. [PDF](https://github.com/GeoscienceAustralia/DynAdjust/raw/master/resources/DynAdjust%20Users%20Guide.pdf) | CC BY 4.0 |
 | [UNSW] | B. Harvey, *Calculation of control surveys on the Map Grid of Australia and new Geocentric Datum* (Middle Harbour network), UNSW, version of August 2003. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf) | free to read, no licence seen |
 | [STEM] | J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf) | US government work |
+| [BLM] | Bureau of Land Management, *Manual of surveying instructions*, 2009. [PDF](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) | US government work |
+| [BLM73] | Bureau of Land Management, *Manual of instructions for the survey of the public lands of the United States*, 1973. [Text](https://archive.org/download/manualofinstruct00unit/manualofinstruct00unit_djvu.txt) | US government work |
