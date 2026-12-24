@@ -829,6 +829,172 @@ Digital level: mean $\bar x$ and $s_{\bar x}=s/\sqrt{n}$ of $n$ readings; observ
 
 ---
 
+# E. GNSS results as observations of an adjustment
+
+## E.1 The vector and its covariance: geocentric and local
+
+**Purpose.** A processed baseline enters as three correlated observations.
+
+**In/out.** In: $\mathbf d=\mathbf X_B-\mathbf X_A$ (m, Earth-centred, frame and epoch stated), $\Sigma_d$ (3×3, m²), $\phi,\lambda$ (rad). Out: $\mathbf e=(E,N,U)$ and $\Sigma_e$.
+
+**Formulas.** With $\mathbf R_L$ of `01-geodesy.md` A.6:
+$$\mathbf R_L=\begin{bmatrix}-\sin\lambda&\cos\lambda&0\\-\sin\phi\cos\lambda&-\sin\phi\sin\lambda&\cos\phi\\\cos\phi\cos\lambda&\cos\phi\sin\lambda&\sin\phi\end{bmatrix},\quad \mathbf e=\mathbf R_L\mathbf d,\quad \Sigma_e=\mathbf R_L\Sigma_d\mathbf R_L^T$$
+Inverse: $\mathbf d=\mathbf R_L^T\mathbf e$, $\Sigma_d=\mathbf R_L^T\Sigma_e\mathbf R_L$.
+From standard deviations and correlations (common in exports): $\Sigma_{ij}=\rho_{ij}\sigma_i\sigma_j$. From a lower triangle with a variance of unit weight: $\Sigma=s_0^2Q$; find out whether the file holds $Q$ or $\Sigma$.
+Observation equation: F.10. Reversing a vector changes the sign of $\mathbf d$, not of $\Sigma_d$.
+
+**Constants.** None.
+
+**Accuracy and limits.** The local frame belongs to **one** point, by habit the start. $U$ is not $\Delta h$: they differ by about $s^2/2R$.
+
+**Numerical care.** $\Sigma$ must be symmetric positive definite: test with Cholesky after reading a file, since rounded correlations of 0.999 can break it. Keep metres squared in double precision with an exponent.
+
+**Example (derived).** A 40°N, 105°W, 1650 m; B 40.01°N, 104.99°W, 1700 m (GRS 80). $\mathbf d=(999.838691,\ 431.686824,\ 882.879735)$ m, $\mathbf e=(854.041242,\ 1110.691893,\ 49.845985)$ m: $U$ is 0.154 m below $\Delta h=50$. With
+$$\Sigma_d=\begin{bmatrix}4.0&3.2&-2.5\\3.2&14.0&-9.0\\-2.5&-9.0&12.0\end{bmatrix}\text{mm}^2:\quad \Sigma_e=\begin{bmatrix}3.069873&0.108923&-0.262735\\0.108923&4.012179&0.179134\\-0.262735&0.179134&22.917948\end{bmatrix}\text{mm}^2$$
+$\sigma=(1.752,\ 2.003,\ 4.787)$ mm. The trace, 30.0, is kept; turning back gives $\Sigma_d$ to rounding.
+
+**Sources.** `01-geodesy.md` A.6; propagation law.
+
+## E.2 Scaling a vendor covariance
+
+**Purpose.** Baseline processors report precision that is too small. Without scaling, GNSS vectors overpower terrestrial data.
+
+**In/out.** In: $\Sigma_d$ per vector; repeated vectors or a minimally constrained adjustment; centring and height errors (E.7). Out: $\Sigma'_d$.
+
+**Formulas.**
+
+1. *Factor from repeats* (m components, $d_i$ difference between two occupations, $\sigma_{d,i}$ its formal value): $k^2=\frac1m\sum(d_i/\sigma_{d,i})^2$.
+2. *Factor from an adjustment of the GNSS vectors alone,* minimally constrained: $k^2=s_0^2=\mathbf v^T\Sigma^{-1}\mathbf v/\nu$. Separate horizontal and vertical factors: with $\mathbf K=\operatorname{diag}(k_h,k_h,k_u)$, $\ \Sigma'_e=\mathbf K\Sigma_e\mathbf K$. This keeps the correlations.
+3. *Then add the set-up errors*, in the local frame, for both ends:
+$$\Sigma'_e=\mathbf K\Sigma_e\mathbf K+\operatorname{diag}(\sigma_{cA}^2+\sigma_{cB}^2,\ \sigma_{cA}^2+\sigma_{cB}^2,\ \sigma_{hA}^2+\sigma_{hB}^2)$$
+and return by $\Sigma'_d=\mathbf R_L^T\Sigma'_e\mathbf R_L$.
+
+*Order matters.* Centring is a real error, not a scale problem: estimate $k$ with the centring term already included, by repeating steps 2 and 3 until $s_0^2$ of the GNSS group lies inside the χ² limits (`03-adjustment.md` G and E.4). Scale factors apply to **sigma**; variances take the square. Programs differ in which one they ask for.
+
+**Constants.** None that is general. Factors of 3 to 10 on sigma are common talk: "Not confirmed".
+
+**Accuracy and limits.** $k$ from $\nu$ degrees of freedom has a relative error $1/\sqrt{2\nu}$. A factor from vectors observed at the same time is too small, since they share their errors.
+
+**Numerical care.** In a multi-receiver session of $r$ receivers only $r-1$ vectors are independent. Use the full session covariance, or leave out the dependent vectors; else precision is overstated by up to $\sqrt{r/2}$.
+
+**Example (derived).** Six repeats, $d=(4,-7,3,9,-5,6)$ mm, $\sigma_d=(2,2.5,1.5,3,2,2.5)$ mm: $k^2=6.142$, $k=2.478$. Scaling $\Sigma_e$ of E.1 by $k=3$ and adding 1.5 mm centring and 2 mm height at both ends: diagonal (32.128857, 40.609613, 214.261530) mm², $\sigma=(5.668,\ 6.373,\ 14.638)$ mm.
+
+**Sources.** `05-gnss.md` G.4 (same method). What STAR\*NET, Trimble Business Center and NGS ADJUST do by default could not be read in an open manual (the open [SN6] manual sends GNSS settings to a supplement): "Not confirmed".
+
+## E.3 Antenna height, ARP and mark-to-mark vectors
+
+**Purpose.** Brings the vector from the antennas to the marks.
+
+**In/out.** In: vector between antenna reference points (ARP) $\mathbf d_{ARP}$, vertical heights $a_A,a_B$ of the ARP over the marks (m); or slant height $s$, radius $R_a$ to the measured edge, height $v$ of that edge above the ARP. Out: $\mathbf d_{mark}$.
+
+**Formulas.**
+$$a=\sqrt{s^2-R_a^2}-v,\qquad \mathbf d_{mark}=\mathbf d_{ARP}-a_B\mathbf u_B+a_A\mathbf u_A,\qquad \mathbf u=(\cos\phi\cos\lambda,\ \cos\phi\sin\lambda,\ \sin\phi)^T$$
+$\mathbf u$ is taken at **each** station. Phase-centre offsets and variations act on the ranges and belong in the processor: `05-gnss.md` D.4 has the model, the ANTEX order and signs, and the calibrations. $\sigma_a=\frac{s}{\sqrt{s^2-R_a^2}}\sigma_s$.
+If the wrong antenna model was used on a **short** line, both ends can be repaired by the difference in the up offset, to a few millimetres; reprocess when it matters.
+
+**Constants.** $R_a$, $v$ from the maker's or the NGS drawing. **Accuracy and limits.** Slant heights: measure at three places around the edge.
+
+**Numerical care.** Using one $\mathbf u$ for both ends errs by $a_B\,s/R$ horizontally: 0.4 mm in the example.
+
+**Example (derived).** $s=1.8320$, $R_a=0.1698$, $v=0.0345$ m: $a=1.789614$ m; $\sigma_a=1.0043\,\sigma_s$. E.1 with $a_A=1.5320$, $a_B=2.0000$: $\mathbf d_{ARP}=(999.746218,\ 431.340679,\ 883.180827)$, $\mathbf d_{mark}=(999.838691,\ 431.686824,\ 882.879735)$ m; with $\mathbf u_A$ for both ends the error is $(0.32,\ 0.15,\ 0.27)$ mm.
+
+**Sources.** `05-gnss.md` D.4; IGS, ANTEX 1.4, [text](https://files.igs.org/pub/data/format/antex14.txt); NGS antenna calibrations, [page](https://geodesy.noaa.gov/ANTCAL/).
+
+## E.4 RTK and network RTK as observations
+
+**Purpose.** Enters RTK shots with honest weights.
+
+**In/out.** In: RTK vectors or positions with $\Sigma$, occupation times. Out: observations and joint covariance.
+
+**Formulas.**
+
+- *Vector form (preferred).* One vector from the **physical** base mark per occupation, scaled as in E.2. All vectors of a base share its set-up error $\Sigma_b$: for occupations $i\neq j$, $\ \operatorname{Cov}(\mathbf d_i,\mathbf d_j)=\Sigma_b$. Either carry these blocks, or give each base set-up its own unknown offset with weight $\Sigma_b^{-1}$. The second is easier.
+- *Virtual base.* No mark exists. Use a vector to the real master station, or a position observation (F.11).
+- *Repeated occupations.* Independent only when hours apart. With $n$ occupations of $\sigma$ and a shared $\sigma_b$: $\ \sigma_{mean}^2=\dfrac{\sigma^2}n+\sigma_b^2$. Epochs of **one** occupation do not average down like $1/\sqrt n$: `03-adjustment.md` H.8.
+- *Check of two occupations:* $|d_c|\le z_{0.975}\sqrt{\sigma_{c1}^2+\sigma_{c2}^2}$ per component, $z=1.96$.
+
+**Constants.** Requirement for repeats 3 to 21 hours apart: E.6. **Accuracy and limits.** A localisation (site calibration) destroys the vector's scale and orientation: export the vectors before it.
+
+**Numerical care.** A fully correlated group makes $\Sigma$ nearly singular; use the offset unknown.
+
+**Example (derived).** $\sigma=10$ mm, $\sigma_b=4$ mm, two occupations: $\sqrt{100/2+16}=8.12$ mm; treating them as independent gives 7.62 mm. Difference check: $d=(12,-8,21)$ mm, $\sigma=(10,10,18)$ mm per occupation: ratios 0.85, −0.57, 0.82, all below 1.96.
+
+**Sources.** Derived; `05-gnss.md` F.7, F.8.
+
+## E.5 OPUS and PPP results
+
+**Purpose.** Uses a processed position as a constraint.
+
+**In/out.** In: $\mathbf X$, frame, epoch, and peak-to-peak values $w$ (m) or a covariance. Out: position observation with $\Sigma$.
+
+**Formulas.** OPUS static lists for each component the range $w$ of three single-baseline solutions, not a standard deviation. For three independent normal values the expected range is $1.6926\,\sigma$:
+$$\hat\sigma_1=\frac{w}{1.6926},\qquad \hat\sigma_{mean}=\frac{\hat\sigma_1}{\sqrt3}$$
+This is optimistic, since all three share the data of the unknown station, and from three values it is itself uncertain by half its size. Guard it with a floor from the session length [TVD]:
+$$\sigma(T)=\frac{k_c}{\sqrt T},\qquad 4\le T\le24\ \text{h}$$
+Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to those of the network first: `01-geodesy.md` D and `05-gnss.md` H.1.
+
+**Constants.** $k_c=9.5$ mm (north), 9.9 mm (east), 36.5 mm (up), $T$ in hours, attributed to Eckl et al., *Journal of Geodesy* 75, 2001, 633–640: the form is confirmed in [TVD], **the three numbers are not** (they are lost in its text layer).
+
+**Accuracy and limits.** Independent of baseline length between 26 and 300 km [TVD].
+
+**Numerical care.** Do not weight with $1/w^2$: a lucky small range would fix the network.
+
+**Example (derived).** $w=12$ mm: $\hat\sigma_1=7.09$, $\hat\sigma_{mean}=4.09$ mm. $T=4$ h: 4.75, 4.95, 18.25 mm; 8 h: 3.36, 3.50, 12.90 mm; 24 h: 1.94, 2.02, 7.45 mm. For $w=12$ mm in height at 4 h, take 18.25 mm.
+
+**Sources.** [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3.
+
+## E.6 Occupation time and redundancy: the rules in force
+
+**Purpose.** Planning and acceptance limits of a US control survey.
+
+**In/out.** In: class wanted. Out: sessions, times, limits.
+
+**What is in force.** NOAA Technical Memorandum NOS NGS 92 (version of 23 October 2024) **replaces** NGS 58 (ellipsoid heights, 2 cm and 5 cm) and NGS 59 (orthometric heights). Neither NGS 92 nor NGS 58 has a formula for the time as a function of line length: they give tables.
+
+| NGS 92 | Primary | Secondary | Local |
+|---|---|---|---|
+| Accuracy at 95 %, network and local: horizontal / ellipsoid height / orthometric height, cm | 1 / 2 / 3 | 1.5 / 3 / 4 | 2.5 / 5 / 6 |
+| Total static time $T$ in OPUS Projects, 0 to 200 km | 20 h | 8 h (6 h to 150 km, 4 h to 100 km) | 4 h |
+| Sessions, at least | 2, one on another day | 2 | 2 |
+| Network RTK, 5 min each | 6 | 3 | see source |
+| Single-base RTK | not allowed | 5 of 5 min | see source |
+| Peak to peak N, E / U, cm | 3 / 6 | 4 / 8 | 5 / 10 |
+| Largest residual N, E / U, cm | 1.5 / 3 | 2 / 4 | 2.5 / 5 |
+
+All methods: repeat occupations offset by 3 to 21 hours. Chains: at most one OPUS vector plus one vector of another kind.
+
+**Formulas for a plan.** Sessions for $p$ new marks with $r$ receivers, each mark occupied $n$ times, $q$ receivers on control: $\lceil np/(r-q)\rceil$. Independent vectors per session: $r-1$. Redundancy of the vector network: $\nu=3(\sum(r_j-1)-p)$ with one fixed point.
+
+**Constants.** The table. **Accuracy and limits.** Requirements for submission to NGS, not laws of nature. The 95 % values: `03-adjustment.md`, entry on network and local accuracy.
+
+**Numerical care.** None.
+
+**Example (derived).** $p=10$, $n=2$, $r=4$, $q=1$: 7 sessions, 21 independent vectors, $\nu=3(21-10)=33$.
+
+**Sources.** [NGS92], tables 1, 4, 5, 7. The tables were read in the text layer, where columns shift: the cells marked "see source" could not be assigned with certainty.
+
+## E.7 Centring and antenna-height errors
+
+**Purpose.** The part of the error that no processor knows.
+
+**In/out.** In: pole or tripod height $H_p$ (m), level-vial error $\beta$ (rad), height reading error. Out: $\sigma_c$ per axis, $\sigma_h$ (m).
+
+**Formulas.** Tilt $\beta$ moves the antenna by $H_p\sin\beta$ and lowers it by $H_p(1-\cos\beta)\approx H_p\beta^2/2$. If $\beta$ is the standard deviation of the tilt **per axis**, $\sigma_c=H_p\beta$. If it is the total radial tilt (rms), $\sigma_c=H_p\beta/\sqrt2$. An out-of-adjustment vial gives a constant offset in the direction of the pole; turning the pole by 180° between two halves of the occupation cancels it.
+Tilt-compensated pole with tilt error $\sigma_\tau$: $\sigma_c\approx H_p\sigma_\tau$ as well.
+Add to the vector: E.2 step 3.
+
+**Constants.** STAR\*NET's advice for total station set-ups: 1.5 mm as a vertical value [SN6].
+
+**Accuracy and limits.** A blunder in the height is far more likely than its random error: vary the height between occupations.
+
+**Numerical care.** $1-\cos\beta=2\sin^2(\beta/2)$.
+
+**Example (derived).** $H_p=2$ m, $\beta=8'$: offset 4.654 mm, height 0.0054 mm.
+
+**Sources.** Geometry, derived; [SN6].
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -853,3 +1019,5 @@ All read on **2026-12-24**.
 | [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen |
 | [HIRT] | C. Hirt, S. Guillaume, A. Wisbar, B. Bürki, H. Sternberg, *Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements*, J. Geophys. Res. 115, 2010, D21102. [Author copy](https://ddfe.curtin.edu.au/models/ERTM2160/pdf/Hirt2010_JGR_D21102_refraction_av.pdf) | author copy, copyright AGU |
 | [NGS34] | E.I. Balazs, G.M. Young, *Corrections applied by the National Geodetic Survey to precise leveling observations*, NOAA Technical Memorandum NOS NGS 34, 1982. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0034.pdf) | US government work |
+| [TVD] | R. Snay, T. Soler, M. Eckl, *GPS precision with carrier phase observations: does distance and/or time matter?*, Professional Surveyor, October 2002, copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) | copyright of the magazine, free to read |
+| [NGS92] | NOAA Technical Memorandum NOS NGS 92, classifications, standards and specifications for GNSS control surveys with OPUS Projects, 23 October 2024. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf) | US government work |
