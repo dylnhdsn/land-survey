@@ -1,7 +1,7 @@
 # Family 2: GNSS formats
 
 Sources were read on 2026-12-24 unless a line says otherwise. A link marked "(not opened)" came back from a search
-but was not opened. A statement tagged **[unverified]** is from general knowledge and was not checked against a source.
+but was not opened. Statements that could not be checked say so in words; the tag "unverified" of the first version is used up.
 
 ## Reading conventions of this file
 
@@ -497,7 +497,7 @@ Do not count lines by version, because writers mix them.
 **4.5 Meteorological file:** as RINEX 2, but the data line begins `1X,I4.4,5(1X,I2)` (year 2-5; second ends in column 20), values `F7.1` from column 21, continuation `4X,10F7.1`.
 
 ### Annotated excerpts
-Observation, from `obs3.05gage.19o` ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/obs3.05gage.19o), gAGE/UPC, MIT repository); the satellite line is cut after four fields:
+**Real** observation, from `obs3.05gage.19o` ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/obs3.05gage.19o), gAGE/UPC, MIT repository); the satellite line is cut after four fields:
 
 ```
      3.05           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE
@@ -513,7 +513,7 @@ G12  23511770.470 9                  23511767.770 9  23511766.210 9
 Epoch 2019-07-19 00:04:30 GPS time, flag 0, 10 satellites, clock offset -0.000283148424 s. G12: C1C = 23511770.470 m, strength 9;
 C1W blank (missing); C2W = 23511767.770; C2X = 23511766.210. The same file spells one label `SYS / PHASE SHIFTS` (plural), an old form that readers must accept.
 
-Navigation, from a 3.04 broadcast file ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/BRDC00IGS_R_20201360000_01D_MN.rnx)):
+**Real** navigation, from a 3.04 broadcast file ([file](https://raw.githubusercontent.com/geospace-code/georinex/main/src/georinex/tests/data/BRDC00IGS_R_20201360000_01D_MN.rnx)):
 
 ```
 GPSA   7.4506e-09  2.2352e-08 -5.9605e-08 -1.1921e-07       IONOSPHERIC CORR
@@ -834,11 +834,11 @@ Public: [GSI download page](https://terras.gsi.go.jp/ja/crx2rnx.html) (tool vers
 software is modified or redistributed ([licence text](https://raw.githubusercontent.com/valgur/hatanaka/master/rnxcmp/docs/LICENSE.txt)). A reader written from the description needs no licence.
 
 ### 3. Container
-ASCII. Two extra header lines, then the untouched RINEX header, then differenced data.
+ASCII. Two extra header lines, then the untouched RINEX header, then differenced data. **Real**, from `BAIE00CAN_R_20263000000_01D_30S_MO.crx.gz`:
 
 ```
-1.0                 COMPACT RINEX FORMAT                    CRINEX VERS   / TYPE
-RNX2CRX ver.4.0.6                       14-Feb-15 03:38     CRINEX PROG / DATE
+3.0                 COMPACT RINEX FORMAT                    CRINEX VERS   / TYPE
+RNX2CRX ver.4.2.0                       28-Oct-26 09:04     CRINEX PROG / DATE
 ```
 
 ### 4. Data records
@@ -926,7 +926,7 @@ Example: first satellite of the first file, C08: C2I = 39 967 809.791 m, L2I = 2
 The full layouts stand in the RINEX entries: version 2 under 4.4, version 3 under 4.5, version 4 under 4.6 (sources there).
 1. *Name and use:* `.yym` (version 2) or `..._MM.rnx`; written by reference stations with a PTU sensor; read by PPP and tropospheric software. 2. *Status:* public. 3. *Container:* ASCII as RINEX.
 4. *Records:* one line per epoch, codes as in the version 2 table; pressure, temperature, humidity, wind and rain are *raw*, the ZW, ZD, ZT delays *reduced*.
-Excerpt (example in table A9 of [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt)):
+**Printed in the specification** (table A9 of [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt)):
 
 ```
      3    PR    TD    HR                                    # / TYPES OF OBSERV
@@ -1240,7 +1240,7 @@ Height of the L1 phase centre above the marker = ARP height + PCO up.
 
 The horizontal covariance follows from the ellipse with a, b, θ: C_nn = a²cos²θ + b²sin²θ; C_ee = a²sin²θ + b²cos²θ; C_ne = (a² - b²) sinθ cosθ. No horizontal-vertical correlation is given.
 
-Excerpt ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5,15.3,7.2,21.8,0.9,0.5,0.8*54`: range RMS 15.5; ellipse 15.3 × 7.2 m at 21.8°; sigma latitude 0.9, longitude 0.5, height 0.8 m. The ellipse contradicts the sigmas, so this example (and some receivers) cannot be trusted for covariance: check a² + b² = σ_lat² + σ_lon².
+Printed example ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5,15.3,7.2,21.8,0.9,0.5,0.8*54`: range RMS 15.5; ellipse 15.3 × 7.2 m at 21.8°; sigma latitude 0.9, longitude 0.5, height 0.8 m. The ellipse contradicts the sigmas, so this example (and some receivers) cannot be trusted for covariance: check a² + b² = σ_lat² + σ_lon².
 
 `$PTNL,GGK,102939.00,051910,5000.97323841,N,00827.62010742,E,5,09,1.9,EHT150.790,M*73`
 ([Trimble](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_GGK.html)): 2 UTC time; 3 date **mmddyy**; 4-7 latitude, longitude; 8 quality with its **own code list**: 0 none, 1 autonomous, 2 RTK float, **3 RTK fixed**, 4 code differential, 5 SBAS, 6 network float, 7 network fixed, 8 and 9 network 2D float and fixed, 10 and 11 OmniSTAR, 12 location RTK, 13 beacon, 14 RTX, 15 xFill;
@@ -1302,7 +1302,7 @@ Position messages: `NAV-PVT` (1e-7°, mm), `NAV-HPPOSLLH` (adds 1e-9° and 0.1 m
 Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, active), RTKLIB. Samples: RTKLIB `rcvraw/ubx_20080526.ubx` (old RXM-RAW message).
 **Tested 2026-12-24:** [`pygpsdata-RXMRAWX.log`](https://github.com/semuconsulting/pyubx2/tree/master/tests) (10 384 bytes, SHA-256 `6aecebce87c8656a084f16da0120ca641a28bf56e9329fdbae8a040f881a5b61`): 14 messages, all checksums right, length = 16 + 32n. **Real,** first measurement: time of week 223793.0, week 2327, leap 18; range 21 431 659.961 m, phase 112 624 126.092 cycles, Doppler 366.0 Hz, gnssId 0, svId 11 (GPS G11), sigId 0 (L1 C/A), lock 64500 ms (the maximum), 43 dB-Hz, status 7. Phase × wavelength is 1.36 m short of the range, as it should be. gnssId: 0 GPS, 1 SBAS, 2 Galileo, 3 BeiDou, 5 QZSS, 6 GLONASS.
  Sources: [pyubx2 definitions](https://raw.githubusercontent.com/semuconsulting/pyubx2/master/src/pyubx2/ubxtypes_get.py), [ublox.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/ublox.c).
-**Emlid** Reach logs raw data as UBX, RTCM3 or RINEX. For its solutions [Emlid's guide](https://docs.emlid.com/reach/common/tutorials/analyzing-logs/) names RTKLIB `.pos` files with the same Q codes; for the `.LLH` export no column list was found (one search; the page on data formats answers 404). Read it only if the `%` title line of RTKLIB is present.
+**Emlid** Reach logs raw data as UBX, RTCM3 or RINEX. For its solutions [Emlid's guide](https://docs.emlid.com/reachrs/tutorials/post-processing-workflow/analyzing-logs) names `.pos` files with RTKLIB's Q codes (read 2026-12-24); for the `.LLH` export no column list was found (one search; the page on data formats answers 404). Read it only if the `%` title line of RTKLIB is present.
 
 ### Septentrio SBF
 
@@ -1344,13 +1344,13 @@ Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rt
 | 28, 32, 36 | R4 | Doppler Hz; C/N0; lock time s |
 | 40 | U4 | tracking status (lock flags, signal type) |
 
-`RANGECMP` (140) is the 24-byte form. Reader: RTKLIB [novatel.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/novatel.c). Samples: RTKLIB `rcvraw/oemv_200911218.gps`, `oem3_20090410.gps`. The layout agrees with NovAtel's [RANGE page](https://docs.novatel.com/OEM7/Content/Logs/RANGE.htm) (message 43, 44 bytes an observation) and [binary header page](https://docs.novatel.com/OEM7/Content/Messages/Binary.htm), both read 2026-12-24. The header length can grow: take it from byte 3. ComNav: no public description found (one search); use its RINEX.
+`RANGECMP` (140) is the 24-byte form. **Tested 2026-12-24:** first 100 000 bytes of RTKLIB `oemv_200911218.gps` (SHA-256 `6883497c61ab71df4973adc34663c486ecfeab09b6b6f870af1062e1761b8b2a`): 122 messages with 28-byte headers, all CRC-32 right (17 `RANGECMP`, 20 `BESTPOS` (42)); no `RANGE` in it. Reader: RTKLIB [novatel.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/novatel.c). Samples: RTKLIB `rcvraw/oemv_200911218.gps`, `oem3_20090410.gps`. The layout agrees with NovAtel's [RANGE page](https://docs.novatel.com/OEM7/Content/Logs/RANGE.htm) (message 43, 44 bytes an observation) and [binary header page](https://docs.novatel.com/OEM7/Content/Messages/Binary.htm), both read 2026-12-24. The header length can grow: take it from byte 3. ComNav: no public description found (one search); use its RINEX.
 
 ### Javad and Topcon (GREIS: `.jps`, `.tps`)
 
 **Verdict:** partly specified: public GREIS manual (not opened), open decoder
 Messages: 2-character id, 3 hexadecimal digits of length, body. Main ids: `~~` time, `::` epoch, `RD` date, `SI` satellite list, `R*`/`r*` ranges, `P*`/`p*` phases, `D*` Doppler, `E*` C/N0, `F*` flags, `GE NE EN QE CN IE WE` ephemerides.
-RTKLIB's [javad.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/javad.c) reads it. Sample: `rcvraw/javad_20110115.jps`. Topcon's own dialect: differences **unknown**.
+RTKLIB's [javad.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/javad.c) reads it. **Tested 2026-12-24:** first 100 000 bytes of `rcvraw/javad_20110115.jps` (SHA-256 `1a26b926a44ef47add5bf85a5532579f96de0eb028e316032e9e88f7a799b618`): the id and length rule reads it to the end without one stray byte, 45 epochs (`~~`). Ids with `1`, `2`, `3`, `5`, `l`, `c` name the signal: `1r` range and `1p` phase of P1, and so on. Topcon's own dialect: differences **unknown**.
 
 ### BINEX
 
@@ -1750,7 +1750,7 @@ Geoscience Australia; GPS network solution with the Bernese software; version 3.
 
 **Verdict:** specified here
 
-Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html), read 2026-12-24).
+Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html), read 2026-12-24). Printed by the maker:
 
 ```text
 $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
@@ -1922,7 +1922,7 @@ G01                           0.956       0.003
 5. **Traps.** OSB values are only pseudo-absolute: use them with the clock file of the **same** centre, whose reference codes are in `SATELLITE_CLOCK_REFERENCE_OBSERVABLES`. The same bias from two files differs (0.956 and 1.051 ns above: other days, other method). The DCB heading "P1-C1" and the sign in some papers (C1-P1) are opposite. Dates with day 000 are open ends, not errors.
 6. **Mapping.** Auxiliary: system, satellite or receiver, signal, interval, value, sigma, kind.
 7. **Open readers.** RTKLIB reads Bernese DCB (`readdcb` in `preceph.c`, BSD 2-clause), not Bias-SINEX in version 2.4.3.
-8. **Samples, tested 2026-12-24,** from [CODE](https://www.aiub.unibe.ch/download/CODE/) (free, citation asked: DOI 10.7892/boris.75876):
+8. **Samples, tested 2026-12-24,** from [CODE](https://www.aiub.unibe.ch/download/CODE/CODE.BIA) (free, citation asked: DOI 10.7892/boris.75876):
 
    | File | Bytes | SHA-256 | Result |
    |---|---|---|---|
@@ -2063,51 +2063,51 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 |---|---|---|---|---|---|---|---|---|---|---|
 | RINEX 2.10/2.11 | GNSS | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
 | RINEX 3.00-3.05 | GNSS | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
-| RINEX 4.00-4.02 | GNSS | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 0 confirmed | specified here |
+| RINEX 4.00-4.02 | GNSS | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 1 | specified here |
 | RINEX met | GNSS | IGS/RTCM | text | public | weather | sensor accuracy | sensor position | none confirmed | 1 | specified here |
 | CRINEX 1/3 | GNSS | GSI | text | public (source) | yes | as RINEX | as RINEX | hatanaka, georinex (MIT) | 3 | specified here |
 | Trimble T01/T02/T04 | GNSS | Trimble | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | Trimble RT17/RT27 | GNSS | Trimble | binary | not public | yes | unknown | unknown | RTKLIB, RT17 (BSD-2) | 0 | partly specified |
 | Leica MDB, LB2 | GNSS | Leica | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | GREIS (JPS, TPS) | GNSS | Javad, Topcon | binary | public manual | yes | C/N0, flags | not checked | RTKLIB (BSD-2) | 1 | partly specified |
-| SBF | GNSS | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 0 | partly specified |
-| UBX | GNSS | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 1 | specified here (RXM-RAWX) |
+| SBF | GNSS | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | partly specified |
+| UBX | GNSS | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 2 | specified here (RXM-RAWX) |
 | NovAtel OEM | GNSS | NovAtel | binary | public manual | yes | sigmas | not checked | RTKLIB (BSD-2) | 2 | partly specified |
 | CHC HCN | GNSS | CHC | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | BINEX | GNSS | EarthScope | binary | public | yes | C/N0 | site metadata | RTKLIB (BSD-2) | 0 | partly specified |
-| RTCM 2/3, NTRIP | GNSS | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 3 | partly specified |
-| NMEA 0183 GGA/GST | GNSS | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 0 | specified here |
-| SP3-c/d | GNSS | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4+ | specified here |
+| RTCM 2/3, NTRIP | GNSS | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 5 | partly specified (frame, station messages, MSM header, NTRIP 1) |
+| NMEA 0183 GGA/GST | GNSS | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| SP3-c/d | GNSS | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4 | specified here |
 | ANTEX 1.4 | GNSS | IGS | text | public | no | RMS blocks | n/a | RTKLIB (BSD-2) | 2+ | specified here |
 | ANTEX 2.0 | GNSS | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
-| RTKLIB .pos/.stat | GNSS | RTKLIB | text | open source | no | sigmas and cross terms | not recorded | RTKLIB (BSD-2) | 0 | partly specified |
-| GNSS Vector Exchange | GNSS | Trimble | text (XML) | public stylesheet | no | sigmas, correlations (ECEF) | geocentric deltas | none | 0 | partly specified |
+| RTKLIB .pos/.stat | GNSS | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
+| GNSS Vector Exchange | GNSS | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | NGS G-file | GNSS | NGS | text | public | vectors | yes | frame code | none confirmed | printed | specified here (in 01) |
 | OPUS report | GNSS | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | GNSS | NGS | text, XML | not reachable | no | more | yes | none | 0 | partly specified |
-| CSRS-PPP .sum | GNSS | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 0 | specified here (records) |
-| CSRS-PPP .pos, .csv | GNSS | NRCan | text | not read | no | yes | frame | none | 0 | partly specified |
-| AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
+| OPUS extended, XML | GNSS | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| CSRS-PPP .sum | GNSS | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
+| CSRS-PPP .pos, .csv | GNSS | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
+| AUSPOS | GNSS | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
 | PTNL,PJK | GNSS | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
-| Leica SKI ASCII | GNSS | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
-| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | GNSS | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmea2 (MIT) | 0 | partly specified (GGK specified here) |
-| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | GNSS | Emlid | mixed | not found | yes | `.LLH` sigmas **[unverified]** | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
-| ComNav raw | GNSS | ComNav | binary | NovAtel-like **[unverified]** | yes | yes | WGS 84 | none | 0 | partly specified; use RINEX |
+| Leica SKI ASCII | GNSS | Leica | text | not found; read from an example | vectors | cofactors and m0, not covariances | WGS 84 | none | 1 printed | partly specified |
+| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | GNSS | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | GNSS | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
+| ComNav raw | GNSS | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | GNSS | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | GNSS | Trimble | text | stylesheet, see 01 | vectors | yes **[unverified]** | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| Trimble `.asc`, TDEF, TBC vector export | GNSS | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
 | LandXML GPS observations | GNSS | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
-| OPUS-Projects output | GNSS | NGS | text | G-file and SINEX public | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
-| YUMA, SEM | GNSS | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
-| SINEX 2.x | GNSS | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
-| BLQ | GNSS | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
-| CLK, IONEX, ERP, Bias-SINEX | GNSS | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
+| OPUS-Projects output | GNSS | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
+| YUMA, SEM | GNSS | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
+| SINEX 2.x | GNSS | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |
+| BLQ | GNSS | Onsala | text | public | no | none | n/a | RTKLIB (BSD-2) | 2 | specified here |
+| CLK, IONEX, ERP, Bias-SINEX | GNSS | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 or more each | specified here |
 
 ## Weak spots
 
-- **Added in a second pass (2026-12-24):** OPUS, CSRS-PPP, `PTNL,PJK`, YUMA/SEM, AUSPOS, SKI ASCII. **Still without a layout:** OPUS extended and XML, OPUS-Projects output other than G-file, CSRS-PPP `.pos`/`.csv`, SKI ASCII, GeoLab, Carlson GNSS output beyond RW5.
-- **Thin:** SINEX, CLK, IONEX, ERP, Bias-SINEX (sources opened, layouts not written), RTCM field layouts, GREIS body layouts, NovAtel status word, SBF signal numbers. These entries do not follow the nine points one by one.
-- SBF, UBX, NovAtel, GREIS and BINEX layouts come from open decoders, not from the makers' manuals.
-- **Checked by script against the tables:** the RINEX 2, 3 and 4 and meteorological excerpts, NMEA GST and GGK checksums, CRINEX 1 (three epochs decoded). CRINEX 3 was not decoded. The SP3 and ANTEX 1.4 excerpts are constructed by me, so parsing them proves only that they agree with the tables. UBX, BLQ and ANTEX 2.0 were not test-parsed; GGA has no excerpt.
-- RINEX 4 navigation excerpts were re-spaced from the PDF; no real version 4 file was opened.
-- Sample folders were seen as listings; except for the quoted files, contents and licences of single files were not checked. RTKLIB's and georinex's data files carry no licence of their own.
-- Everything tagged **[unverified]** needs one look at a source before it is used in code.
+- **Still without a layout or with holes:** Leica SKI ASCII (record types `@:`, `@;`, `@E`, `@*` and the integer in `@#`; no real file), OPUS extended *text* and the XML report of OPUS-Projects, GeoLab `.iob`, Emlid `.LLH` columns, ComNav raw, the observation cells of RTCM MSM, GREIS message bodies.
+- **Closed on purpose of the maker:** Trimble T01/T02/T04, Leica MDB, CHC HCN. The lawful route is the maker's free converter to RINEX.
+- **From open decoders, not from the standard or the maker's manual:** RTCM 3, SBF, UBX, GREIS, BINEX. Frames, checksums and one or more messages of each but BINEX were tested on real logs.
+- **Not tested on a real file:** RINEX 3.05 and clock RINEX 3.04, CRINEX clock and escape lines, Bias-SINEX with `DSB`, `ISB` or phases, SINEX with `CORR`, `INFO` or an upper triangle, GVX with `SESSION`, OPUS-RS, `.stat`, the baseline form of `.pos`, NovAtel `RANGE` (the log has only `RANGECMP`), BINEX, RT17.
+- **Frame traps that no format solves:** RTCM, NMEA, RTKLIB `.pos`, CSRS-PPP (`NAD83` without its realisation), SINEX and GVX (vector frame). The importer must ask.
+- RTKLIB's and georinex's data files carry no licence of their own.
+- Links were read on 2026-12-24; some are daily files whose checksums change.

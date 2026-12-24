@@ -61,7 +61,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 | File | Written by | Checked by the lane |
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
-| 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
+| 02 | a subagent; checked and completed field by field by lane F2e | parsers written from the entries were run on some 70 real files; excerpts are marked real or constructed; no "unverified" mark left. Holes are listed under "Weak spots" |
 | 03 | a subagent; InfraGML survey elements by the lane | direction rules of LandXML read through. **The rest is not checked by the lane** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
@@ -119,43 +119,43 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | Code tables .fld, .fcl, .fxl, .fdb_xdef, .f2f_xdef, AutoMAP | [1](01-total-station-and-field-jobs.md) | Carlson, Trimble, Autodesk, MicroSurvey | mixed | unpublished | - | - | - | none | 0 | partly specified |
 | RINEX 2.10/2.11 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
 | RINEX 3.00-3.05 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | RTKLIB (BSD-2), georinex (MIT) | 3+ | specified here |
-| RINEX 4.00-4.02 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 0 confirmed | specified here |
+| RINEX 4.00-4.02 | [2](02-gnss.md) | IGS/RTCM | text | public | yes | signal strength, LLI | approximate XYZ, no epoch | georinex (MIT), nav-solutions/rinex (MPL-2.0) | 1 | specified here |
 | RINEX met | [2](02-gnss.md) | IGS/RTCM | text | public | weather | sensor accuracy | sensor position | none confirmed | 1 | specified here |
 | CRINEX 1/3 | [2](02-gnss.md) | GSI | text | public (source) | yes | as RINEX | as RINEX | hatanaka, georinex (MIT) | 3 | specified here |
 | Trimble T01/T02/T04 | [2](02-gnss.md) | Trimble | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | Trimble RT17/RT27 | [2](02-gnss.md) | Trimble | binary | not public | yes | unknown | unknown | RTKLIB, RT17 (BSD-2) | 0 | partly specified |
 | Leica MDB, LB2 | [2](02-gnss.md) | Leica | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | GREIS (JPS, TPS) | [2](02-gnss.md) | Javad, Topcon | binary | public manual | yes | C/N0, flags | not checked | RTKLIB (BSD-2) | 1 | partly specified |
-| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 0 | partly specified |
-| UBX | [2](02-gnss.md) | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 1 | specified here (RXM-RAWX) |
+| SBF | [2](02-gnss.md) | Septentrio | binary | public manual | yes | full covariance blocks | datum code | RTKLIB (BSD-2), pysbf2 (BSD-3) | 3 | partly specified |
+| UBX | [2](02-gnss.md) | u-blox | binary | public manual | yes | sigmas, NED covariance | not checked | pyubx2 (BSD-3), RTKLIB | 2 | specified here (RXM-RAWX) |
 | NovAtel OEM | [2](02-gnss.md) | NovAtel | binary | public manual | yes | sigmas | not checked | RTKLIB (BSD-2) | 2 | partly specified |
 | CHC HCN | [2](02-gnss.md) | CHC | binary | closed | yes | unknown | unknown | none | 0 | closed: use export RINEX |
 | BINEX | [2](02-gnss.md) | EarthScope | binary | public | yes | C/N0 | site metadata | RTKLIB (BSD-2) | 0 | partly specified |
-| RTCM 2/3, NTRIP | [2](02-gnss.md) | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 3 | partly specified |
-| NMEA 0183 GGA/GST | [2](02-gnss.md) | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 0 | specified here |
-| SP3-c/d | [2](02-gnss.md) | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4+ | specified here |
+| RTCM 2/3, NTRIP | [2](02-gnss.md) | RTCM | binary | sold | yes | MSM | reference ARP, no datum | RTKLIB, pyrtcm (BSD-3) | 5 | partly specified (frame, station messages, MSM header, NTRIP 1) |
+| NMEA 0183 GGA/GST | [2](02-gnss.md) | NMEA | text | sold; openly documented | no | GST sigmas, ellipse | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| SP3-c/d | [2](02-gnss.md) | IGS | text | public | no | per satellite | frame named | RTKLIB, georinex | 4 | specified here |
 | ANTEX 1.4 | [2](02-gnss.md) | IGS | text | public | no | RMS blocks | n/a | RTKLIB (BSD-2) | 2+ | specified here |
 | ANTEX 2.0 | [2](02-gnss.md) | IGS | text | public (CC BY 4.0) | no | not stated here | frame named | none found | 2 | specified here |
-| RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | not recorded | RTKLIB (BSD-2) | 0 | partly specified |
-| GNSS Vector Exchange | [2](02-gnss.md) | Trimble | text (XML) | public stylesheet | no | sigmas, correlations (ECEF) | geocentric deltas | none | 0 | partly specified |
+| RTKLIB .pos/.stat | [2](02-gnss.md) | RTKLIB | text | open source | no | sigmas and cross terms | that of the base, not recorded | RTKLIB (BSD-2), JOSM (GPL) | 2 | specified here |
+| GNSS Vector Exchange | [2](02-gnss.md) | NGS; written by Trimble | text (XML) | public (1.0, schema) | no | sigmas, correlations (ECEF) | geocentric deltas; frame named, see trap | none | 1 | specified here |
 | OPUS report | [2](02-gnss.md) | NGS | text | public page | no | ranges, no covariance | NAD 83 and ITRF, epoch | none confirmed | 1 printed | specified here |
-| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | not reachable | no | more | yes | none | 0 | partly specified |
-| CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 0 | specified here (records) |
-| CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | not read | no | yes | frame | none | 0 | partly specified |
-| AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | not read | no | yes | yes | none | 0 | partly specified; use SINEX |
+| OPUS extended, XML | [2](02-gnss.md) | NGS | text, XML | schema through opusxml | no | ranges; formal covariance; G-file records | NAD 83 and IGS, epoch | opusxml (BSD-3) | 2 | specified here (XML); extended text not seen |
+| CSRS-PPP .sum | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas, correlations | frame, epoch | none confirmed | 1 | specified here |
+| CSRS-PPP .pos, .csv | [2](02-gnss.md) | NRCan | text | public | no | 95 % sigmas (.pos only) | frame, epoch (.pos only) | none | 3 | specified here |
+| AUSPOS | [2](02-gnss.md) | Geoscience Australia | PDF, SINEX | PDF not a data format; SINEX public | no | 95 % in the PDF; SINEX full | ITRF, GDA2020, GDA94 | none | 0 | partly specified; use SINEX |
 | PTNL,PJK | [2](02-gnss.md) | Trimble | text | public | no | quality, DOP | not recorded | none confirmed | 2 printed | specified here |
-| Leica SKI ASCII | [2](02-gnss.md) | Leica | text | not found | vectors | yes | WGS 84 | none | 0 | partly specified |
-| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | [2](02-gnss.md) | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmea2 (MIT) | 0 | partly specified (GGK specified here) |
-| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH` sigmas **[unverified]** | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
-| ComNav raw | [2](02-gnss.md) | ComNav | binary | NovAtel-like **[unverified]** | yes | yes | WGS 84 | none | 0 | partly specified; use RINEX |
+| Leica SKI ASCII | [2](02-gnss.md) | Leica | text | not found; read from an example | vectors | cofactors and m0, not covariances | WGS 84 | none | 1 printed | partly specified |
+| Other NMEA (GSA, GSV, RMC, ZDA), PTNL,GGK | [2](02-gnss.md) | NMEA, Trimble | text | sold / public help | no | DOP, quality | not recorded | pynmeagps (BSD-3), pynmea2 (MIT) | 3 | specified here |
+| Emlid logs (UBX, RTCM3, RINEX; `.LLH`) | [2](02-gnss.md) | Emlid | mixed | not found | yes | `.LLH`: no column list found | not recorded | RTKLIB (BSD-2) | 0 | partly specified: read the logs as UBX, RTCM3 or RINEX |
+| ComNav raw | [2](02-gnss.md) | ComNav | binary | no public description found | yes | unknown | unknown | none | 0 | partly specified; use RINEX |
 | Leica M00 | [2](02-gnss.md) | Leica | binary | not found | yes | unknown | WGS 84 | none | 0 | closed: use export RINEX |
-| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes **[unverified]** | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
+| Trimble `.asc`, TDEF, TBC vector export | [2](02-gnss.md) | Trimble | text | stylesheet, see 01 | vectors | yes, see 01 | WGS 84 | none | 0 | partly specified; prefer GNSS Vector Exchange or JobXML |
 | LandXML GPS observations | [2](02-gnss.md) | LandXML.org | text (XML) | public schema, see 03 | vectors | covariance in GPSQCInfoLevel2 | geocentric deltas | none confirmed | 0 | specified here (in 03) |
-| OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file and SINEX public | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
-| YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | GNSSTk (licence not checked) | 0 | partly specified |
-| SINEX 2.x | [2](02-gnss.md) | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
-| BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
-| CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
+| OPUS-Projects output | [2](02-gnss.md) | NGS | text | G-file, SINEX, GVX public; XML report not | vectors | yes | frame code | none | 0 | partly specified: read as G-file or SINEX |
+| YUMA, SEM | [2](02-gnss.md) | US Coast Guard | text | field lists public | no | no | n/a | none confirmed | 2 | specified here |
+| SINEX 2.x | [2](02-gnss.md) | IERS | text | public (2.02) | no | full matrix | geocentric, epoch | none confirmed | 2 | specified here |
+| BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB (BSD-2) | 2 | specified here |
+| CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 or more each | specified here |
 | LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL, unverified), partial | 60+ | specified here |
 | DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 1 folder | specified here (survey subset) |
 | DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 0 opened | partly specified; export DXF |
