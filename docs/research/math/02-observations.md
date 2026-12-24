@@ -912,15 +912,46 @@ and return by $\Sigma'_d=\mathbf R_L^T\Sigma'_e\mathbf R_L$.
 
 *Order matters.* Centring is a real error, not a scale problem: estimate $k$ with the centring term already included, by repeating steps 2 and 3 until $s_0^2$ of the GNSS group lies inside the χ² limits (`03-adjustment.md` G and E.4). Scale factors apply to **sigma**; variances take the square. Programs differ in which one they ask for.
 
-**Constants.** None that is general. Factors of 3 to 10 on sigma are common talk: "Not confirmed".
+**The NGS procedure** [NGSC 4, 5; BB4 record \*93\*]. Two factors on **sigma**, one horizontal and one vertical, are solved for in the minimally constrained adjustment (code VVHU of ADJUST) and then held (record VS) in every later adjustment of the project. ADJUST sums the weighted squares of the residuals and the redundancy numbers of the two kinds separately:
+$$f_h^2=\frac{\sum_{E,N}v\,(\mathbf P\mathbf v)}{\sum_{E,N}r},\qquad f_v^2=\frac{\sum_{U}v\,(\mathbf P\mathbf v)}{\sum_{U}r},\qquad\mathbf R_q=\mathbf I-\mathbf A\mathbf N^{-1}\mathbf A^T\mathbf P,\ r_i=(\mathbf R_q)_{ii}$$
+$$\Sigma'_d=\mathbf R_L^T\mathbf D\,\mathbf R_L\Sigma_d\mathbf R_L^T\,\mathbf D\,\mathbf R_L,\qquad\mathbf D=\operatorname{diag}(f_h,f_h,f_v)$$
+Start with $f=1$; multiply $f$ by the new ratio, rebuild $\mathbf P$, repeat until both ratios are 1 within 0.001. The standard deviation of unit weight is then 1.00 by construction and proves nothing. (The sums are written out here from the description in the guidelines, which prints no formula. It is Förstner's method, `03-adjustment.md` E.4.) NGS states that horizontal components are about two to three times as accurate as vertical ones, and that the factors also put projects on one level. ADJUST can solve factors per source: an example of OPUS-Projects has one pair for RTK vectors and one for its own static vectors (table below). NGS 92 prescribes no fixed factor.
+
+**Per session or per receiver type.** One factor for each group $g$: $k_g^2=\sum_g\mathbf v^T\mathbf P\mathbf v/\sum_gr_i$, only with $\sum r\ge10$ in the group; otherwise merge groups.
+
+**What the programs do**, from what is public:
+
+| Program | Options and default | Order and formula |
+|---|---|---|
+| STAR\*NET [SN1120, SNOP, SND] | "Factor Supplied Vector StdErrs by" (`.GPS FACTOR h VERT v`), "Apply Centering" (`.GPS CENTER h VERT v`), default sigmas with ppm for vectors that have none (`.GPS DEFAULT`), own weights (`.GPS USE`). Nothing is scaled until a factor is set, as far as read; the maker's sample project uses 8.00 and centring 0.002 m and says that makers' sigmas are over-optimistic | $\sigma'=\sqrt{(F\sigma)^2+C^2}$, factor first, **correlations kept**: $\Sigma'_{ij}=\rho_{ij}\sigma'_i\sigma'_j$. (Printed for OPUS stations; for vectors assumed the same) |
+| Trimble Business Center [TBC] | One scalar per variance group (post-processed, RTK, user-defined ...). Default 1.00, also after a reset. Setup errors for centring and antenna height are project settings; a tutorial uses 0.005 and 0.002 m | New scalar = old scalar × reference factor of the last run, until the reference factor is 1.00. The reference factor is the standard error of unit weight, so the scalar acts on **sigma** |
+| Leica Infinity [LINF] | Source "Individual" (matrix of each baseline) or "Use Defaults" (constant and relative part by length). "Sigma a priori (GNSS)" rescales each matrix; centring and height errors are entered beside it. Leica says processed matrices are often too small and to scale **before** the adjustment. A default value is not printed | $\Sigma'=s^2\Sigma$ if the value is a sigma, as its name says; the text does not say whether it is squared: test with two runs |
+| ADJUST and OPUS-Projects [NGSC, BB4, OPUG] | No factor until VVHU is solved or VS given | as above |
+
+**Factors met in practice** (published):
+
+| Source | Horizontal | Vertical |
+|---|---|---|
+| OPUS-Projects guide, RTK vectors | 1.496 | 1.485 |
+| OPUS-Projects guide, static vectors of its own processor | 9.941 | 3.725 |
+| County network, California, 2018, STAR\*NET, centring 2.0 and 1.5 mm [SBC] | 1.78 | 2.67 |
+
+They run from 1.5 to 10: **no default can replace the estimate**. Rule for our library: factor 1.00 and a visible warning while no factor has been estimated; $f_h,f_v$ per vector source by the iteration above; the centring terms always on.
+
+**Two ways to add centring.** Step 3 adds independent errors, so covariances stay as they are; this is the correct propagation. STAR\*NET keeps the correlations instead. Example below: the sigmas agree, the covariances differ by 7 to 14 % of small numbers.
+
+**Constants.** None that is general; see the table of factors.
 
 **Accuracy and limits.** $k$ from $\nu$ degrees of freedom has a relative error $1/\sqrt{2\nu}$. A factor from vectors observed at the same time is too small, since they share their errors.
 
 **Numerical care.** In a multi-receiver session of $r$ receivers only $r-1$ vectors are independent. Use the full session covariance, or leave out the dependent vectors; else precision is overstated by up to $\sqrt{r/2}$.
 
-**Example (derived).** Six repeats, $d=(4,-7,3,9,-5,6)$ mm, $\sigma_d=(2,2.5,1.5,3,2,2.5)$ mm: $k^2=6.142$, $k=2.478$. Scaling $\Sigma_e$ of E.1 by $k=3$ and adding 1.5 mm centring and 2 mm height at both ends: diagonal (32.128857, 40.609613, 214.261530) mm², $\sigma=(5.668,\ 6.373,\ 14.638)$ mm.
+**Example (derived).** Six repeats, $d=(4,-7,3,9,-5,6)$ mm, $\sigma_d=(2,2.5,1.5,3,2,2.5)$ mm: $k^2=6.142$, $k=2.478$. Scaling $\Sigma_e$ of E.1 by $k=3$ and adding 1.5 mm centring and 2 mm height at both ends: diagonal (32.128857, 40.609613, 214.261530) mm², $\sigma=(5.668,\ 6.373,\ 14.638)$ mm; off-diagonal EN, EU, NU: 0.9803, −2.3646, 1.6122 mm². With STAR\*NET's rule: same sigmas, off-diagonal 1.1211, −2.5989, 1.7426 mm².
 
-**Sources.** `05-gnss.md` G.4 (same method). What STAR\*NET, Trimble Business Center and NGS ADJUST do by default could not be read in an open manual (the open [SN6] manual sends GNSS settings to a supplement): "Not confirmed".
+**Example, horizontal and vertical factor (derived).** Five occupations of one vector, deviations from the first in (E, N, U), mm: (0, 0, 0), (5.1, −3.2, 9.5), (−4.4, 2.6, −12.0), (2.2, 6.3, 14.1), (−3.0, −5.5, −6.2); covariances $c_i\Sigma_e$ with $\Sigma_e$ of E.1 and $c=1.0, 1.4, 0.8, 1.2, 1.0$. $\sum r=8$ horizontal and 4 vertical. First step: sums 37.709449 and 19.983839, $f=(2.171101,\ 2.235164)$; second 2.170731, 2.235904; end $f_h=2.170725$, $f_v=2.235917$. Mean (−0.630273, 0.148883, −0.555335) mm with $\sigma=(1.736,\ 1.985,\ 4.887)$ mm. One common factor would be 2.192664.
+**Second route.** Direct search for the maximum of the restricted likelihood: 2.170725, 2.235917. All digits agree.
+
+**Sources.** [NGSC] sections 4 and 5; [BB4]; [OPUG] section 12.6; [SN1120], [SNOP], [SND]; [TBC]; [LINF] pp. 6–8; [SBC]. The same method in `05-gnss.md` G.4 and `03-adjustment.md` E.2, E.4. Not found: the printed defaults of STAR\*NET's factor field and of Infinity's sigma; the STAR\*NET-PRO supplement is only on sites that are not the maker's.
 
 ## E.3 Antenna height, ARP and mark-to-mark vectors
 
@@ -1557,6 +1588,15 @@ All read on **2026-12-24**.
 | [STEM] | J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf) | US government work |
 | [BLM] | Bureau of Land Management, *Manual of surveying instructions*, 2009. [PDF](https://www.az.blm.gov/surveys/Library/2009%20Manual%20of%20Surveying%20Instructions.pdf) | US government work |
 | [BLM73] | Bureau of Land Management, *Manual of instructions for the survey of the public lands of the United States*, 1973. [Text](https://archive.org/download/manualofinstruct00unit/manualofinstruct00unit_djvu.txt) | US government work |
+| [NGSC] | NGS, *Constrained adjustment guidelines*, March 2018. [PDF](https://geodesy.noaa.gov/PC_PROD/ADJUST/adjustment_guidelines.pdf) | US government work |
+| [BB4] | NGS, *Input formats and specifications (Blue Book)*, chapter 4, June 2025. [PDF](https://geodesy.noaa.gov/FGCS/BlueBook/pdf/Chapter4.pdf) | US government work |
+| [OPUG] | NGS, *OPUS Projects user guide*, section 12.6. [Page](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section12.6.html) | US government work |
+| [SN1120] | MicroSurvey, *Summary of STAR\*NET input data types and inline options*. [Page](https://helpdesk.microsurvey.com/en-us/article/1120-summary-of-star-net-input-data-types-and-inline-options) | copyright, free to read |
+| [SNOP] | MicroSurvey, *OPUS importer* (STAR\*NET note). [PDF](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/Opus.pdf) | copyright, free to read |
+| [SND] | Starplus Software, *STAR\*NET V6 demonstration*, p. 29; mirror at Purdue University, not from the maker. [PDF](https://engineering.purdue.edu/~bethel/sn6.pdf) | copyright, free to read |
+| [TBC] | Trimble Business Center help, *Network adjustment options* and *Adjust a network*. [Page](https://help.fieldsystems.trimble.com/tbc/3338.htm), [page](https://help.fieldsystems.trimble.com/tbc/396.htm). The tutorial with 0.005 and 0.002 m was seen only as a search extract | copyright, free to read |
+| [LINF] | Leica Geosystems, *Leica Infinity, advanced adjustment concepts*. [PDF](https://leica-geosystems.com/-/media/80026c2d4e22481fb05a0df1fd2224f8.ashx) | copyright, free to read |
+| [SBC] | County of Santa Barbara, *Montecito 2018 HPGN*, final report, appendix D, STAR\*NET listing. [PDF, 8 MB](http://surveyor.countyofsb.org/downloads/Montecito2018HPGN/FinalReport/06_APX_D-01-60_LST-files.pdf) | public record, no licence seen |
 
 # Not confirmed
 
@@ -1575,7 +1615,7 @@ All read on **2026-12-24**.
 | D.4 | The Moon's equation is unreadable in the scan; second term from general knowledge |
 | D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
 | D.7 | Remarks on digital levels: general knowledge |
-| E.2 | Default covariance factors of STAR\*NET, Trimble Business Center and NGS ADJUST; the "3 to 10" on sigma |
+| E.2 | The printed default of the factor field in STAR\*NET and of "Sigma a priori (GNSS)" in Infinity, and whether the latter is squared. Tried: help desk pages, V6 manual and demo, Leica training text, web search |
 | E.5 | The constants 9.5, 9.9 and 36.5 mm attributed to Eckl et al. (2001) |
 | E.6 | NGS 92, table 4: cells for local class RTK |
 | F.12 | Leick, *GPS satellite surveying*; Burkholder, *The 3-D global spatial data model*; JAG3D: not read |
