@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Vincenty does not converge for nearly opposite places and must say so",
+  "operation": "vincenty-inverse",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.3",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "from_latitude_degrees": -30,
+    "from_longitude_degrees": 0,
+    "to_latitude_degrees": 29.9,
+    "to_longitude_degrees": 179.8
+  },
+  "expected": {
+    "error": "no-convergence"
+  },
+  "tolerance": {
+    "error": {
+      "why": "text"
+    }
+  },
+  "notes": "Without the test of the step count the result would be 78 km wrong. The right distance is in geodesic-inverse-antipodal."
+}

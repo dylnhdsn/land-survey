@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Radii of curvature at 40° on GRS 80",
+  "operation": "radii",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "azimuth_degrees": 35
+  },
+  "expected": {
+    "meridian_m": 6361815.82635,
+    "prime_vertical_m": 6386976.16575,
+    "gaussian_mean_m": 6374383.58226,
+    "in_azimuth_m": 6370071.41611
+  },
+  "tolerance": {
+    "meridian_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "prime_vertical_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "gaussian_mean_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "in_azimuth_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The six auxiliary latitudes of 40° on GRS 80",
+  "operation": "auxiliary-latitudes",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document; the rectifying latitude checked by numerical integration",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40
+  },
+  "expected": {
+    "parametric_degrees": 39.905277145549,
+    "geocentric_degrees": 39.810610550999,
+    "rectifying_degrees": 39.857926283053,
+    "conformal_degrees": 39.810697706449,
+    "authalic_degrees": 39.873693733914,
+    "isometric": 0.758602613572989
+  },
+  "tolerance": {
+    "parametric_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "geocentric_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "rectifying_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "conformal_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "authalic_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "isometric": {
+      "absolute": 5e-16,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 39.905277145548 and 0.758602613572987. The closed forms in 40 digits give 39.90527714554852 and 0.75860261357298877; see crates/geodesy/FINDINGS.md."
+}

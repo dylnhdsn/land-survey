@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Constants of WGS 84 from its axis and flattening",
+  "operation": "ellipsoid",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.1",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[K13 Table 1]",
+  "inputs": {
+    "ellipsoid": "WGS 84"
+  },
+  "expected": {
+    "semi_minor_axis_m": 6356752.314245,
+    "authalic_radius_m": 6371007.180918,
+    "third_flattening": 0.0016792203863837,
+    "eccentricity_squared": 0.00669437999014132,
+    "second_eccentricity_squared": 0.00673949674227643
+  },
+  "tolerance": {
+    "semi_minor_axis_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "authalic_radius_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "third_flattening": {
+      "absolute": 5e-18,
+      "why": "half a unit of the last printed digit"
+    },
+    "eccentricity_squared": {
+      "absolute": 5e-18,
+      "why": "half a unit of the last printed digit"
+    },
+    "second_eccentricity_squared": {
+      "absolute": 5e-18,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

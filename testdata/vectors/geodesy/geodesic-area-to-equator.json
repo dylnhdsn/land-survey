@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area between a geodesic of 10000 km and the equator",
+  "operation": "geodesic-area-to-equator",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.4",
+    "example": "Example 4, first part"
+  },
+  "kind": "published",
+  "source": "[K13 Table 7]",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 30,
+    "distance_m": 10000000
+  },
+  "expected": {
+    "area_km2": 84275623.42235
+  },
+  "tolerance": {
+    "area_km2": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

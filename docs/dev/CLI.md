@@ -57,6 +57,21 @@ Errors of the command line itself, beside those of the libraries:
 | `version` | name and version of the program, source and expiry of its leap second table | nothing |
 | `help` | all commands with their fields and allowed values, as JSON | nothing |
 | `convert` | converts one angle, length or epoch | nothing |
+| `network adjust` | least squares adjustment of linear equations, with priors and exact constraints | nothing |
+| `covariance propagate` | covariance of results from the covariance of the inputs | nothing |
+| `line fit` | y = intercept + slope · x through pairs of numbers with equal errors in x and y; not a line between points in coordinates | nothing |
+| `ellipsoid show` | shows the constants of an ellipsoid and its radii of curvature | nothing |
+| `latitude convert` | converts between geodetic and auxiliary latitudes | nothing |
+| `ecef from-geodetic` | computes Earth-centred coordinates from latitude, longitude and ellipsoidal height | nothing |
+| `ecef to-geodetic` | computes latitude, longitude and ellipsoidal height from Earth-centred coordinates | nothing |
+| `horizon observe` | computes east, north, up, slope distance, azimuth and zenith angle from one station to another | nothing |
+| `geodesic direct` | computes the end of a geodesic from its start, azimuth and length | nothing |
+| `geodesic inverse` | computes length and azimuths of the geodesic between two places | nothing |
+| `geodesic area` | computes area and perimeter of a polygon with geodesic edges | nothing |
+| `rhumb direct` | computes the end of a line of constant azimuth | nothing |
+| `rhumb inverse` | computes length and azimuth of the line of constant azimuth between two places | nothing |
+| `great-ellipse inverse` | computes length and azimuths of the great ellipse between two places | nothing |
+| `azimuth convert` | converts an azimuth between geodetic, grid and magnetic north | nothing |
 | `point inverse` | distance and direction from one point to another | nothing |
 | `point forward` | the point at a direction and distance from a point | nothing |
 | `point fit-line` | best line through coordinates, by perpendicular offsets; not for observations | nothing |
@@ -74,6 +89,35 @@ Errors of the command line itself, beside those of the libraries:
 | `length` | `value`, `from`, `to`: names of units such as `metre`, `foot-us-survey`, `vara-texas-international` |
 | `angle` | `value`, `from`, `to`: `radian`, `degree`, `gon`, `mil-6400`, `arc-second`, `milliarc-second`, `dms`, `packed-dms`, `bearing`. `decimals`: digits after the second in `dms`, `packed-dms` and `bearing`, 0 to 9, default 4. `direction`: needed when one side is a bearing; zero and sense of the other side: `north-clockwise`, `south-clockwise`, `north-anticlockwise`, `east-anticlockwise` |
 | `epoch` | `value`, `from`, `to`: `UTC`, `TAI`, `TT`, `GPS`, `Galileo`, `BeiDou`, `QZSS`, `NavIC`, `GLONASS`. The value is `2026-12-24T12:00:00`, or `week:second` such as `2450:388818` for a scale that counts weeks |
+
+### network adjust, covariance propagate, line fit
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`: B.1, B.4 and B.5; A.4; B.7). Values are in metres, radians, seconds or pure numbers, sigmas are one sigma.
+
+```
+landsurvey network adjust --json '{"unknowns": [{"name": "B", "unit": "metre", "approximate": 448.1}], "observations": [{"terms": {"B": 1}, "value": 448.105, "sigma": 0.006}, {"terms": {"B": 1}, "value": 448.111, "sigma": 0.006}]}'
+landsurvey covariance propagate --jacobian '[[1, 1]]' --covariance '[[4e-6, 0], [0, 9e-6]]'
+landsurvey line fit --x '[0, 1, 2, 3, 4]' --y '[0.1, 0.9, 2.2, 2.9, 4.1]'
+```
+
+- `network adjust`: an observation says that the sum of coefficient times unknown in `terms` was observed as `value`. A held height is no unknown; put it into `value`. Optional: `priors` (as `observations`), `constraints` (without `sigma`), `method` (`cholesky`, `qr`, `svd`). `unit` in an observation is needed when its unknowns have different units. Results: `unknowns` with `sigma` a priori, `residuals` (adjusted minus observed), `redundancy_numbers`, `omega`, `redundancy`, `variance_factor` and more.
+- `covariance propagate`: an input without error has a row and a column of zeros in `covariance`.
+- Own errors: `unknown-name` (a name in `terms` is no unknown), `repeated-name` (two unknowns with one name).
+
+### Geodesy commands
+
+`landsurvey help` lists the fields of each. For all of them:
+
+- **Angles are decimal degrees**, and the field names say so. `convert` makes them from other forms. North and east are positive.
+- **The ellipsoid has no default.** Give `ellipsoid` with a name, or `semi_major_axis_m` and `inverse_flattening`. The frame is not asked for: these commands stay inside one frame, and its name changes no number.
+- **Heights are above the ellipsoid**, not elevations.
+- `geodesic direct` and `geodesic inverse` use Karney's method. `method` chooses another one, for comparison with old work.
+- `azimuths` is `null` when both places are the same.
+
+```
+landsurvey geodesic inverse --ellipsoid "GRS 80" --from-latitude-degrees 40 --from-longitude-degrees -105 --to-latitude-degrees 40.01 --to-longitude-degrees -104.99
+landsurvey geodesic area --json '{"ellipsoid": "GRS 80", "points": [{"latitude_degrees": 40, "longitude_degrees": -105}, {"latitude_degrees": 40, "longitude_degrees": -104.99}, {"latitude_degrees": 40.01, "longitude_degrees": -104.99}]}'
+```
 
 ## Adding a command
 

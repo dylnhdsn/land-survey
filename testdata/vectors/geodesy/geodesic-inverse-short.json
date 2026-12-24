@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A geodesic of 5 m",
+  "operation": "geodesic-inverse",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.4",
+    "example": "Example 3"
+  },
+  "kind": "published",
+  "source": "[K13 Table 3]",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "from_latitude_degrees": -30.12345,
+    "from_longitude_degrees": 0,
+    "to_latitude_degrees": -30.12344,
+    "to_longitude_degrees": 5e-05
+  },
+  "expected": {
+    "distance_m": 4.944208,
+    "azimuth_at_start_degrees": 77.04353354237,
+    "azimuth_at_end_degrees": 77.04350844913
+  },
+  "tolerance": {
+    "distance_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_at_start_degrees": {
+      "absolute": 5e-09,
+      "why": "the line is 4.9 m long: the last digit of a longitude or latitude in radians, 0.4 nm, turns it by 5e-9 degree"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 5e-09,
+      "why": "the line is 4.9 m long: the last digit of a longitude or latitude in radians, 0.4 nm, turns it by 5e-9 degree"
+    }
+  }
+}
