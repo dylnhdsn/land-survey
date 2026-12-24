@@ -15,7 +15,7 @@
 
 ## Input
 
-Every command takes one flat JSON object. There are three ways to give it, with the same result:
+Every command takes one JSON object. There are three ways to give it, with the same result:
 
 ```
 landsurvey convert --kind length --value 100 --from foot-us-survey --to metre
@@ -24,6 +24,8 @@ landsurvey convert --json -        (the object comes on standard input)
 ```
 
 `--name value` stands for the field `name` as text; a hyphen in `name` is an underscore in the field. Unknown fields are errors.
+
+A field can also hold true or false, a list of numbers, a matrix as a list of rows, an object, a list of objects, or an object with free names and numbers. Unknown fields inside nested objects are errors too. As an option such a field is written as JSON: `--x '[0, 1, 2]'`. Errors name the place, counted from 0 as in JSON: `observations[3].sigma` belongs to the fourth observation. `crates/cli/src/request.rs` has a reader for each of these forms. When a library refuses a value inside a list, add the place with `Failure::at(&request.place("latitude"))`.
 
 ## Output
 

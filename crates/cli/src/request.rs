@@ -19,17 +19,45 @@ impl Failure {
     pub fn to_json(&self) -> Value {
         json!({"name": self.name, "message": self.message, "next": self.next})
     }
+
+    /// Puts the place of the field in front of the message, for an error of a library that does not
+    /// know which field it read. The place comes from [`Request::place`].
+    #[allow(dead_code, reason = "for the commands of other crates")]
+    pub fn at(mut self, place: &str) -> Self {
+        self.message = format!("{place}: {}", self.message);
+        self
+    }
 }
 
 impl From<landsurvey_core::Error> for Failure {
     fn from(error: landsurvey_core::Error) -> Self {
-        Self::new(error.name(), error.to_string(), error.next_step())
+        let next = match error {
+            landsurvey_core::Error::UnknownUnit { .. } => {
+                "Run `landsurvey help`: the fields of `convert` list the names of all units and time scales."
+            }
+            _ => error.next_step(),
+        };
+        Self::new(error.name(), error.to_string(), next)
     }
 }
 
 /// The fields given to a command. Commands take out what they know; [`Request::finish`] refuses the
 /// rest.
-pub struct Request(Map<String, Value>);
+pub struct Request {
+    /// Where the fields stand in the input, such as `observations[3]`; empty at the top.
+    path: String,
+    fields: Map<String, Value>,
+}
+
+/// A matrix as it was read: row by row, all rows equally long, at least one row and one column.
+#[allow(dead_code, reason = "for the commands of other crates")]
+#[derive(Debug, PartialEq)]
+pub struct Matrix {
+    pub rows: usize,
+    pub columns: usize,
+    /// The numbers row by row.
+    pub values: Vec<f64>,
+}
 
 const SEE_HELP: &str = "Run `landsurvey help` for the fields of each command.";
 
@@ -68,7 +96,7 @@ impl Request {
                 ));
             }
         }
-        Ok(Self(fields))
+        Ok(Self::at_top(fields))
     }
 
     fn from_json(text: &str) -> Result<Self, Failure> {
@@ -88,20 +116,35 @@ impl Request {
         };
         // Some shells put a byte order mark in front of what they pipe.
         match serde_json::from_str(text.trim_start_matches('\u{feff}')) {
-            Ok(Value::Object(fields)) => Ok(Self(fields)),
+            Ok(Value::Object(fields)) => Ok(Self::at_top(fields)),
             Ok(_) => Err(unreadable("the input is JSON, but not an object".to_owned())),
             Err(error) => Err(unreadable(format!("the input is not JSON: {error}"))),
         }
     }
 
+    fn at_top(fields: Map<String, Value>) -> Self {
+        Self { path: String::new(), fields }
+    }
+
+    /// The place of a field in the whole input, such as `observations[3].sigma`. The first object of
+    /// a list has the number 0.
+    pub fn place(&self, name: &str) -> String {
+        if self.path.is_empty() { name.to_owned() } else { format!("{}.{name}", self.path) }
+    }
+
+    fn take(&mut self, name: &str) -> Result<Value, Failure> {
+        self.fields.remove(name).ok_or_else(|| {
+            Failure::new("missing-field", format!("the field \"{}\" is missing", self.place(name)), SEE_HELP)
+        })
+    }
+
     /// Takes a field that must be text.
     pub fn text(&mut self, name: &str) -> Result<String, Failure> {
-        match self.0.remove(name) {
-            Some(Value::String(text)) => Ok(text),
-            None => Err(Failure::new("missing-field", format!("the field \"{name}\" is missing"), SEE_HELP)),
-            Some(other) => Err(Failure::new(
+        match self.take(name)? {
+            Value::String(text) => Ok(text),
+            other => Err(Failure::new(
                 "wrong-type",
-                format!("the field \"{name}\" must be text and is {other}"),
+                format!("the field \"{}\" must be text and is {other}", self.place(name)),
                 "Put the value in quotes; a number could lose digits.",
             )),
         }
@@ -109,36 +152,18 @@ impl Request {
 
     /// Takes a field that must be text, if it is there.
     pub fn optional_text(&mut self, name: &str) -> Result<Option<String>, Failure> {
-        if self.0.contains_key(name) { self.text(name).map(Some) } else { Ok(None) }
+        if self.fields.contains_key(name) { self.text(name).map(Some) } else { Ok(None) }
     }
 
     /// Takes a number, given as number or as text.
     pub fn number(&mut self, name: &str) -> Result<f64, Failure> {
-        let wrong = |shown: String| {
-            Failure::new(
-                "wrong-type",
-                format!("the field \"{name}\" must be a number and is {shown}"),
-                "Give a decimal number.",
-            )
-        };
-        let value = match self.0.remove(name) {
-            Some(Value::Number(number)) => number.as_f64().ok_or_else(|| wrong(number.to_string()))?,
-            Some(Value::String(text)) => text.trim().parse().map_err(|_| wrong(format!("\"{text}\"")))?,
-            None => {
-                return Err(Failure::new(
-                    "missing-field",
-                    format!("the field \"{name}\" is missing"),
-                    SEE_HELP,
-                ));
-            }
-            Some(other) => return Err(wrong(other.to_string())),
-        };
-        if value.is_finite() { Ok(value) } else { Err(wrong(value.to_string())) }
+        let value = self.take(name)?;
+        number_at(&value, &self.place(name))
     }
 
     /// Takes a small whole number, if it is there.
     pub fn optional_digit_count(&mut self, name: &str) -> Result<Option<u8>, Failure> {
-        if !self.0.contains_key(name) {
+        if !self.fields.contains_key(name) {
             return Ok(None);
         }
         let value = self.number(name)?;
@@ -148,7 +173,7 @@ impl Request {
         } else {
             Err(Failure::new(
                 "out-of-range",
-                format!("\"{name}\" is {value}"),
+                format!("\"{}\" is {value}", self.place(name)),
                 "Give a whole number from 0 to 9.",
             ))
         }
@@ -156,10 +181,328 @@ impl Request {
 
     /// Refuses fields that nobody has taken.
     pub fn finish(self) -> Result<(), Failure> {
-        if self.0.is_empty() {
+        if self.fields.is_empty() {
             return Ok(());
         }
-        let names: Vec<&str> = self.0.keys().map(String::as_str).collect();
+        let names: Vec<String> = self.fields.keys().map(|name| self.place(name)).collect();
         Err(Failure::new("unknown-field", format!("not used here: {}", names.join(", ")), SEE_HELP))
+    }
+}
+
+/// Readers of lists and objects. On the command line their value is JSON: `--x '[0, 1, 2]'`.
+#[allow(dead_code, reason = "for the commands of other crates")]
+impl Request {
+    /// Takes a number, if it is there.
+    pub fn optional_number(&mut self, name: &str) -> Result<Option<f64>, Failure> {
+        if self.fields.contains_key(name) { self.number(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes a list of numbers. It may be empty.
+    pub fn numbers(&mut self, name: &str) -> Result<Vec<f64>, Failure> {
+        let place = self.place(name);
+        numbers_at(&self.take_json(name)?, &place)
+    }
+
+    /// Takes a list of numbers, if it is there.
+    pub fn optional_numbers(&mut self, name: &str) -> Result<Option<Vec<f64>>, Failure> {
+        if self.fields.contains_key(name) { self.numbers(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes true or false.
+    pub fn flag(&mut self, name: &str) -> Result<bool, Failure> {
+        match self.take(name)? {
+            Value::Bool(flag) => Ok(flag),
+            // Options give text.
+            Value::String(text) if text == "true" => Ok(true),
+            Value::String(text) if text == "false" => Ok(false),
+            other => Err(wrong_type(&self.place(name), "true or false", &other, "Write true or false.")),
+        }
+    }
+
+    /// Takes true or false, if it is there.
+    pub fn optional_flag(&mut self, name: &str) -> Result<Option<bool>, Failure> {
+        if self.fields.contains_key(name) { self.flag(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes a word out of a fixed set and returns what stands beside it in `choices`.
+    pub fn choice<T: Copy>(&mut self, name: &str, choices: &[(&str, T)]) -> Result<T, Failure> {
+        let word = self.text(name)?;
+        choices.iter().find(|(known, _)| *known == word).map(|(_, value)| *value).ok_or_else(|| {
+            let words: Vec<&str> = choices.iter().map(|(known, _)| *known).collect();
+            Failure::new(
+                "unknown-choice",
+                format!("the field \"{}\" is \"{word}\"", self.place(name)),
+                format!("Use one of: {}.", words.join(", ")),
+            )
+        })
+    }
+
+    /// Takes a word out of a fixed set, if it is there.
+    pub fn optional_choice<T: Copy>(
+        &mut self,
+        name: &str,
+        choices: &[(&str, T)],
+    ) -> Result<Option<T>, Failure> {
+        if self.fields.contains_key(name) { self.choice(name, choices).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes a matrix, written as a list of rows.
+    pub fn matrix(&mut self, name: &str) -> Result<Matrix, Failure> {
+        let place = self.place(name);
+        let value = self.take_json(name)?;
+        let rows = list_at(&value, &place, "a list of rows")?;
+        let wrong_shape = |message: String| {
+            Failure::new("wrong-shape", message, "Give rows of equal length, with at least one number each.")
+        };
+        let mut values = Vec::new();
+        let mut columns = 0;
+        for (index, row) in rows.iter().enumerate() {
+            let row_place = format!("{place}[{index}]");
+            let row = numbers_at(row, &row_place)?;
+            if index == 0 {
+                columns = row.len();
+            } else if row.len() != columns {
+                return Err(wrong_shape(format!(
+                    "\"{row_place}\" has {} numbers and the row before it {columns}",
+                    row.len()
+                )));
+            }
+            values.extend(row);
+        }
+        if values.is_empty() {
+            return Err(wrong_shape(format!("the matrix \"{place}\" is empty")));
+        }
+        Ok(Matrix { rows: rows.len(), columns, values })
+    }
+
+    /// Takes an object as a request of its own: take its fields, then call [`Request::finish`] on it
+    /// too, which refuses the rest.
+    pub fn object(&mut self, name: &str) -> Result<Self, Failure> {
+        let path = self.place(name);
+        let fields = object_at(&self.take_json(name)?, &path)?.clone();
+        Ok(Self { path, fields })
+    }
+
+    /// Takes an object, if it is there.
+    pub fn optional_object(&mut self, name: &str) -> Result<Option<Self>, Failure> {
+        if self.fields.contains_key(name) { self.object(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes a list of objects. Each is a request of its own: take its fields, then call
+    /// [`Request::finish`] on it, which refuses the rest. The list may be empty.
+    pub fn objects(&mut self, name: &str) -> Result<Vec<Self>, Failure> {
+        let place = self.place(name);
+        let value = self.take_json(name)?;
+        list_at(&value, &place, "a list of objects")?
+            .iter()
+            .enumerate()
+            .map(|(index, item)| {
+                let path = format!("{place}[{index}]");
+                let fields = object_at(item, &path)?.clone();
+                Ok(Self { path, fields })
+            })
+            .collect()
+    }
+
+    /// Takes a list of objects, if it is there.
+    pub fn optional_objects(&mut self, name: &str) -> Result<Option<Vec<Self>>, Failure> {
+        if self.fields.contains_key(name) { self.objects(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes an object whose names are free and whose values are numbers, such as
+    /// `{"A": 1, "B": -1}`. The pairs come in the order of the alphabet, not of the input.
+    pub fn named_numbers(&mut self, name: &str) -> Result<Vec<(String, f64)>, Failure> {
+        let place = self.place(name);
+        object_at(&self.take_json(name)?, &place)?
+            .iter()
+            .map(|(key, value)| Ok((key.clone(), number_at(value, &format!("{place}.{key}"))?)))
+            .collect()
+    }
+
+    /// Takes a field that holds a list or an object; text, as options give it, is read as JSON.
+    fn take_json(&mut self, name: &str) -> Result<Value, Failure> {
+        match self.take(name)? {
+            Value::String(text) => serde_json::from_str(&text).map_err(|error| {
+                Failure::new(
+                    "unreadable-input",
+                    format!("the field \"{}\" is not JSON: {error}", self.place(name)),
+                    "Write lists as [1, 2] and objects as {\"name\": 1}, or give the whole input with --json.",
+                )
+            }),
+            value => Ok(value),
+        }
+    }
+}
+
+fn wrong_type(place: &str, wanted: &str, found: &Value, next: &str) -> Failure {
+    Failure::new("wrong-type", format!("the field \"{place}\" must be {wanted} and is {found}"), next)
+}
+
+fn number_at(value: &Value, place: &str) -> Result<f64, Failure> {
+    let number = match value {
+        Value::Number(number) => number.as_f64(),
+        Value::String(text) => text.trim().parse().ok(),
+        _ => None,
+    };
+    number
+        .filter(|number| number.is_finite())
+        .ok_or_else(|| wrong_type(place, "a number", value, "Give a decimal number."))
+}
+
+fn list_at<'a>(value: &'a Value, place: &str, wanted: &str) -> Result<&'a [Value], Failure> {
+    value.as_array().map(Vec::as_slice).ok_or_else(|| {
+        wrong_type(place, wanted, value, "Write it in square brackets, also when it has one entry.")
+    })
+}
+
+fn numbers_at(value: &Value, place: &str) -> Result<Vec<f64>, Failure> {
+    list_at(value, place, "a list of numbers")?
+        .iter()
+        .enumerate()
+        .map(|(index, item)| number_at(item, &format!("{place}[{index}]")))
+        .collect()
+}
+
+fn object_at<'a>(value: &'a Value, place: &str) -> Result<&'a Map<String, Value>, Failure> {
+    value.as_object().ok_or_else(|| wrong_type(place, "an object", value, "Write it as {\"name\": value}."))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn request(input: Value) -> Request {
+        Request::from_json(&input.to_string()).unwrap()
+    }
+
+    /// The error of `read` on `input`: its name and message.
+    fn error<T: std::fmt::Debug>(
+        input: Value,
+        read: impl Fn(&mut Request) -> Result<T, Failure>,
+    ) -> (&'static str, String) {
+        let failure = read(&mut request(input)).unwrap_err();
+        assert!(!failure.next.is_empty());
+        (failure.name, failure.message)
+    }
+
+    #[test]
+    fn lists_and_optional_numbers() {
+        let mut input = request(json!({"x": [0, "1.5", -2e-3], "none": [], "a": "6378137"}));
+        assert_eq!(input.numbers("x").unwrap(), [0.0, 1.5, -0.002]);
+        assert!(input.numbers("none").unwrap().is_empty());
+        assert_eq!(input.optional_number("a").unwrap(), Some(6_378_137.0));
+        assert_eq!(input.optional_number("b").unwrap(), None);
+        input.finish().unwrap();
+
+        let (name, message) = error(json!({"x": [0, 1, "two"]}), |r| r.numbers("x"));
+        assert_eq!(name, "wrong-type");
+        assert!(message.contains("\"x[2]\""), "{message}");
+        assert_eq!(error(json!({"x": 3}), |r| r.numbers("x")).0, "wrong-type");
+        assert_eq!(error(json!({}), |r| r.numbers("x")).0, "missing-field");
+        assert_eq!(error(json!({"a": null}), |r| r.optional_number("a")).0, "wrong-type");
+        assert_eq!(error(json!({"a": "inf"}), |r| r.optional_number("a")).0, "wrong-type");
+    }
+
+    #[test]
+    fn matrices() {
+        let input = json!({"jacobian": [[1, 2, 3], [4, 5, "6"]]});
+        let expected = Matrix { rows: 2, columns: 3, values: vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0] };
+        assert_eq!(request(input).matrix("jacobian").unwrap(), expected);
+
+        let (name, message) = error(json!({"m": [[1, 2], [3]]}), |r| r.matrix("m"));
+        assert_eq!(name, "wrong-shape");
+        assert!(message.contains("\"m[1]\""), "{message}");
+        let (name, message) = error(json!({"m": [[1, 2], [3, true]]}), |r| r.matrix("m"));
+        assert_eq!(name, "wrong-type");
+        assert!(message.contains("\"m[1][1]\""), "{message}");
+        assert_eq!(error(json!({"m": []}), |r| r.matrix("m")).0, "wrong-shape");
+        assert_eq!(error(json!({"m": [[], []]}), |r| r.matrix("m")).0, "wrong-shape");
+        assert_eq!(error(json!({"m": [1, 2]}), |r| r.matrix("m")).0, "wrong-type");
+    }
+
+    #[test]
+    fn lists_of_objects() {
+        let input = json!({"observations": [
+            {"terms": {"B": 1, "A": "-1"}, "value": 448.105, "sigma": 0.006},
+            {"terms": {}, "value": 1, "sigma": "x", "sigm": 1},
+        ]});
+        let mut top = request(input);
+        assert!(top.optional_objects("priors").unwrap().is_none());
+        let mut observations = top.objects("observations").unwrap();
+        top.finish().unwrap();
+        let mut second = observations.pop().unwrap();
+        let mut first = observations.pop().unwrap();
+
+        let terms = first.named_numbers("terms").unwrap();
+        assert_eq!(terms, [("A".to_owned(), -1.0), ("B".to_owned(), 1.0)]);
+        assert_eq!(first.number("value").unwrap(), 448.105);
+        assert_eq!(first.number("sigma").unwrap(), 0.006);
+        first.finish().unwrap();
+
+        assert!(second.number("sigma").unwrap_err().message.contains("\"observations[1].sigma\""));
+        assert!(second.text("unit").unwrap_err().message.contains("\"observations[1].unit\""));
+        assert_eq!(second.number("value").unwrap(), 1.0);
+        assert!(second.named_numbers("terms").unwrap().is_empty());
+        let rest = second.finish().unwrap_err();
+        assert_eq!(rest.name, "unknown-field");
+        assert!(rest.message.contains("observations[1].sigm"), "{}", rest.message);
+
+        assert_eq!(error(json!({"o": {}}), |r| r.objects("o").map(|_| ())).0, "wrong-type");
+        let (name, message) = error(json!({"o": [{}, 5]}), |r| r.optional_objects("o").map(|_| ()));
+        assert_eq!(name, "wrong-type");
+        assert!(message.contains("\"o[1]\""), "{message}");
+        let (_, message) = error(json!({"terms": {"B": []}}), |r| r.named_numbers("terms"));
+        assert!(message.contains("\"terms.B\""), "{message}");
+    }
+
+    #[test]
+    fn objects_in_objects_flags_and_choices() {
+        let mut top = request(json!({
+            "start": {"east": "1000.00"},
+            "items": [{"centre": {"east": "x", "up": 1}, "closed": true, "turn": "up", "open": "no"}],
+        }));
+        assert!(top.optional_object("end").unwrap().is_none());
+        assert!(top.optional_numbers("weights").unwrap().is_none());
+        let mut start = top.object("start").unwrap();
+        assert_eq!(start.number("east").unwrap(), 1000.0);
+        start.finish().unwrap();
+        let mut item = top.objects("items").unwrap().pop().unwrap();
+        top.finish().unwrap();
+
+        let mut centre = item.object("centre").unwrap();
+        assert!(centre.number("east").unwrap_err().message.contains("\"items[0].centre.east\""));
+        assert!(centre.finish().unwrap_err().message.contains("items[0].centre.up"));
+        assert!(item.flag("closed").unwrap());
+        assert_eq!(item.optional_flag("shut").unwrap(), None);
+        assert_eq!(item.flag("open").unwrap_err().name, "wrong-type");
+        let turns = [("right", 1), ("left", -1)];
+        let failure = item.choice("turn", &turns).unwrap_err();
+        assert_eq!(failure.name, "unknown-choice");
+        assert!(failure.message.contains("\"items[0].turn\""), "{}", failure.message);
+        assert_eq!(failure.next, "Use one of: right, left.");
+        assert_eq!(item.optional_choice("turn", &turns).unwrap(), None);
+        assert_eq!(request(json!({"turn": "left"})).choice("turn", &turns).unwrap(), -1);
+        assert_eq!(error(json!({"start": 1}), |r| r.object("start").map(|_| ())).0, "wrong-type");
+    }
+
+    #[test]
+    fn an_error_of_a_library_gets_its_place() {
+        let mut points = request(json!({"points": [{"latitude": "40 x"}]})).objects("points").unwrap();
+        let mut point = points.pop().unwrap();
+        let place = point.place("latitude");
+        let text = point.text("latitude").unwrap();
+        let failure = Failure::from(landsurvey_core::Angle::parse_dms(&text).unwrap_err()).at(&place);
+        assert_eq!(failure.name, "unreadable-text");
+        assert!(failure.message.starts_with("points[0].latitude: "), "{}", failure.message);
+    }
+
+    #[test]
+    fn options_hold_json_for_lists_and_objects() {
+        let arguments = ["--x", "[0, 1]", "--terms", "{\"B\": 1}", "--m", "[[1], [2]]", "--bad", "0, 1"];
+        let mut input = Request::from_arguments(&arguments.map(str::to_owned)).unwrap();
+        assert_eq!(input.numbers("x").unwrap(), [0.0, 1.0]);
+        assert_eq!(input.named_numbers("terms").unwrap(), [("B".to_owned(), 1.0)]);
+        assert_eq!(input.matrix("m").unwrap().rows, 2);
+        assert_eq!(input.numbers("bad").unwrap_err().name, "unreadable-input");
     }
 }
