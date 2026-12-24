@@ -1,0 +1,129 @@
+//! The named errors of the crate.
+
+use std::fmt;
+
+/// Result with the error of this crate.
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Everything that can go wrong in this crate. [`Error::name`] is stable and meant for programs,
+/// the `Display` text and [`Error::next_step`] are meant for people.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum Error {
+    /// An error of the shared types, such as two frames that differ.
+    Core(landsurvey_core::Error),
+    /// The two constants do not describe an oblate ellipsoid or a sphere.
+    NotAnEllipsoid {
+        /// Why not.
+        reason: String,
+    },
+    /// No ellipsoid of the table has this name.
+    UnknownEllipsoid {
+        /// The name as given.
+        name: String,
+    },
+    /// The method does not hold for the input.
+    OutsideMethod {
+        /// The method.
+        method: &'static str,
+        /// The value that is outside.
+        value: String,
+        /// The range for which it holds.
+        allowed: &'static str,
+    },
+    /// An iteration did not settle.
+    NoConvergence {
+        /// The method.
+        method: &'static str,
+        /// The number of steps taken.
+        steps: u32,
+    },
+    /// The result is not defined there, such as the azimuth of a vertical sight.
+    Undefined {
+        /// What is not defined.
+        quantity: &'static str,
+        /// Where.
+        place: &'static str,
+    },
+    /// A position without a height above the ellipsoid was used where one is needed.
+    MissingHeight,
+    /// A vector belongs to the horizon of another station.
+    OtherStation,
+}
+
+impl Error {
+    /// The stable name of the error.
+    #[must_use]
+    pub const fn name(&self) -> &'static str {
+        match self {
+            Self::Core(error) => error.name(),
+            Self::NotAnEllipsoid { .. } => "not-an-ellipsoid",
+            Self::UnknownEllipsoid { .. } => "unknown-ellipsoid",
+            Self::OutsideMethod { .. } => "outside-method",
+            Self::NoConvergence { .. } => "no-convergence",
+            Self::Undefined { .. } => "undefined",
+            Self::MissingHeight => "missing-height",
+            Self::OtherStation => "other-station",
+        }
+    }
+
+    /// What to do about it, in one sentence.
+    #[must_use]
+    pub const fn next_step(&self) -> &'static str {
+        match self {
+            Self::Core(error) => error.next_step(),
+            Self::NotAnEllipsoid { .. } => "Check the two constants and which second constant it is.",
+            Self::UnknownEllipsoid { .. } => {
+                "Use a name of the table in the documentation, or give the two constants."
+            }
+            Self::OutsideMethod { .. } => "Use the default method, or check the value.",
+            Self::NoConvergence { .. } => {
+                "Use the default geodesic, which also solves nearly antipodal points."
+            }
+            Self::Undefined { .. } => "Treat this place on its own; no number is right there.",
+            Self::MissingHeight => {
+                "Give the height above the ellipsoid; an elevation needs the geoid height added first."
+            }
+            Self::OtherStation => "Use the horizon of the station in which the vector was measured.",
+        }
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Core(error) => error.fmt(f),
+            Self::NotAnEllipsoid { reason } => write!(f, "not an ellipsoid: {reason}"),
+            Self::UnknownEllipsoid { name } => write!(f, "unknown ellipsoid \"{name}\""),
+            Self::OutsideMethod { method, value, allowed } => {
+                write!(f, "{method} does not hold for {value}; allowed is {allowed}")
+            }
+            Self::NoConvergence { method, steps } => {
+                write!(f, "{method} did not converge in {steps} steps")
+            }
+            Self::Undefined { quantity, place } => write!(f, "{quantity} is not defined {place}"),
+            Self::MissingHeight => f.write_str("the position has no height above the ellipsoid"),
+            Self::OtherStation => f.write_str("the vector belongs to the horizon of another station"),
+        }
+    }
+}
+
+impl std::error::Error for Error {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Core(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+
+impl From<landsurvey_core::Error> for Error {
+    fn from(error: landsurvey_core::Error) -> Self {
+        Self::Core(error)
+    }
+}
+
+/// Refuses NaN and infinity with a name.
+pub(crate) fn finite(value: f64, quantity: &'static str) -> Result<f64> {
+    if value.is_finite() { Ok(value) } else { Err(landsurvey_core::Error::NotFinite { quantity }.into()) }
+}

@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Station and offset at a curve",
+  "operation": "curve-locate",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.5",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "start": {
+      "east": 1000,
+      "north": 1000
+    },
+    "tangent": "40-00-00",
+    "turn": "right",
+    "radius": 1100,
+    "central_angle": "16-30-00",
+    "point": {
+      "east": 1130,
+      "north": 1140
+    }
+  },
+  "expected": {
+    "along": 190.558317,
+    "offset": -6.973294,
+    "foot_east": 1134.489277,
+    "foot_north": 1134.66397,
+    "reach": "on"
+  },
+  "tolerance": {
+    "along": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "foot_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "foot_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "reach": {
+      "why": "text or whole number: exact"
+    }
+  }
+}

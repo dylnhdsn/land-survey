@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The station of A.4 back from its Earth-centred coordinates",
+  "operation": "geodetic-from-ecef",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "x_m": -1266653.0494,
+    "y_m": -4727213.53591,
+    "z_m": 4079046.17165
+  },
+  "expected": {
+    "latitude_degrees": 40.0,
+    "longitude_degrees": -105.0,
+    "height_m": 1650.0
+  },
+  "tolerance": {
+    "latitude_degrees": {
+      "absolute": 1e-10,
+      "why": "the input is rounded to 0.01 mm, which is 1e-10 degree"
+    },
+    "longitude_degrees": {
+      "absolute": 1e-10,
+      "why": "the input is rounded to 0.01 mm, which is 1e-10 degree"
+    },
+    "height_m": {
+      "absolute": 1e-05,
+      "why": "the input is rounded to 0.01 mm"
+    }
+  },
+  "notes": "All four methods of the entry are run and each must pass."
+}

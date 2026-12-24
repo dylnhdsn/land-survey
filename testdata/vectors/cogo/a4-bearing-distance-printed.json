@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Intersection by a bearing and a distance, the point of the source",
+  "operation": "intersect-first",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.4",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[UNSW] chapter 2",
+  "inputs": {
+    "first": {
+      "kind": "line",
+      "through": {
+        "east": 100,
+        "north": 500
+      },
+      "azimuth": "27-09-47"
+    },
+    "second": {
+      "kind": "circle",
+      "centre": {
+        "east": 673.058,
+        "north": 1055.23
+      },
+      "radius": 438.03
+    }
+  },
+  "expected": {
+    "along": 400.448,
+    "east": 282.814,
+    "north": 856.283
+  },
+  "tolerance": {
+    "along": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

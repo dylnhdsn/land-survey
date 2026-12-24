@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Station and offset at a line",
+  "operation": "line-locate",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "from": {
+      "east": 1000,
+      "north": 1000
+    },
+    "to": {
+      "east": 1300,
+      "north": 1400
+    },
+    "point": {
+      "east": 1200,
+      "north": 1150
+    }
+  },
+  "expected": {
+    "along": 240.0,
+    "offset": 70.0,
+    "foot_east": 1144.0,
+    "foot_north": 1192.0
+  },
+  "tolerance": {
+    "along": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "foot_east": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "foot_north": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

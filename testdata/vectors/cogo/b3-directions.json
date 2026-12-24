@@ -1,0 +1,71 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Directions, centre and end of a curve",
+  "operation": "curve-directions",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "start": {
+      "east": 1000,
+      "north": 1000
+    },
+    "tangent": "40-00-00",
+    "turn": "right",
+    "radius": 1100,
+    "central_angle": "16-30-00"
+  },
+  "expected": {
+    "end_tangent_degrees": 56.5,
+    "chord_degrees": 48.25,
+    "start_radial_degrees": 310.0,
+    "centre_east": 1842.648887,
+    "centre_north": 292.933629,
+    "end_east": 1235.518204,
+    "end_north": 1210.208034,
+    "pi_east": 1102.519745,
+    "pi_north": 1122.178274
+  },
+  "tolerance": {
+    "end_tangent_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "start_radial_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "pi_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "pi_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

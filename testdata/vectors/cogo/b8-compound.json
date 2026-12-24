@@ -1,0 +1,52 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Compound curve",
+  "operation": "compound",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.8",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "first_radius": 300,
+    "second_radius": 500,
+    "first_angle": "30-00-00",
+    "second_angle": "20-00-00"
+  },
+  "expected": {
+    "start_tangent": 155.637436,
+    "end_tangent": 198.175546,
+    "junction_east": 40.192379,
+    "junction_north": 150.0,
+    "end_east": 151.811276,
+    "end_north": 283.022222
+  },
+  "tolerance": {
+    "start_tangent": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_tangent": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "junction_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "junction_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

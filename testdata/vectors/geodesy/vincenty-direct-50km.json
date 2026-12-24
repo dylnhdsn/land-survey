@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A line of 50 km by Vincenty",
+  "operation": "vincenty-direct",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.2",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 35,
+    "distance_m": 50000
+  },
+  "expected": {
+    "to_latitude_degrees": 40.368370099707,
+    "to_longitude_degrees": 0.33766168628,
+    "azimuth_at_end_degrees": 35.217876633541
+  },
+  "tolerance": {
+    "to_latitude_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "to_longitude_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

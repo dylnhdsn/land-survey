@@ -1,0 +1,43 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Curve tangent to two lines through a point",
+  "operation": "tangent-through",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.7",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "intersection": {
+      "east": 1102.519744627598,
+      "north": 1122.1782739717808
+    },
+    "first": "40-00-00",
+    "second": "56-30-00",
+    "point": {
+      "east": 1064.8314,
+      "north": 1070.7511
+    }
+  },
+  "expected": {
+    "radius_1": 1099.996839,
+    "radius_2": 175.789176,
+    "on_arc": 1
+  },
+  "tolerance": {
+    "radius_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "on_arc": {
+      "why": "text or whole number: exact"
+    }
+  },
+  "notes": "The intersection is that of B.3 in full; the document prints 6 digits, which move the first radius by 0.03 mm."
+}

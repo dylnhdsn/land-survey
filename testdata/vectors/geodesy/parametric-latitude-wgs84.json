@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Parametric latitude of 40° on WGS 84",
+  "operation": "auxiliary-latitudes",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "A.3",
+    "example": "Example, remark below the table"
+  },
+  "kind": "published",
+  "source": "[K13 Table 2]",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 40
+  },
+  "expected": {
+    "parametric_degrees": 39.90527714601
+  },
+  "tolerance": {
+    "parametric_degrees": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

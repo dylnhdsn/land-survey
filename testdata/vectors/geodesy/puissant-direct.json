@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The line of 50 km by Puissant",
+  "operation": "puissant-direct",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "longitude_degrees": 0,
+    "azimuth_degrees": 35,
+    "distance_m": 50000
+  },
+  "expected": {
+    "to_latitude_degrees": 40.368370138,
+    "to_longitude_degrees": 0.337661695643,
+    "azimuth_at_end_degrees": 35.217876635
+  },
+  "tolerance": {
+    "to_latitude_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "to_longitude_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_at_end_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
