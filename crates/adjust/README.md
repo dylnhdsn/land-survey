@@ -33,6 +33,10 @@ State: part 1, groups A, B and J and the example K.2. Later parts: the datum and
 | J.6 defects | done; the caller gives the possible motions until C.1 and C.3 are there | `find_defects`, `NormalFactor::{skipped, null_vector, pivots}` | vector `j6-quadrilateral`; N `a_loose_point_is_named` |
 | K.2 published level net | all printed digits | – | vector `k2-level-net` (published) |
 
+## Commands
+
+`network adjust` (B.1, B.4, B.5), `covariance propagate` (A.4) and `line fit` (B.7) of the program `landsurvey`: `crates/cli/src/adjust.rs`, tests in `crates/cli/tests/adjust.rs`, fields in `docs/dev/CLI.md`.
+
 ## Layout
 
 | Module | Content |
