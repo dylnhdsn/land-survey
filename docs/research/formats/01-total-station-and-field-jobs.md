@@ -266,7 +266,7 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 
 **1. Name, maker, versions.** Topcon. Text written by GTS-700/GPT-7000 instruments, TopSURV, MAGNET and Topcon Link. GTS-7+ adds calculated coordinates of side shots. Extensions are not named in the sources read (`.gt7`, `.gts`, `.raw` are met): recognise the file by its first line and record words. Read by Topcon tools, Carlson, Vulcan and others.
 
-**2. Specification.** Public: [Topcon Link Reference Manual, P/N 7010-0522, appendix C, pp. C-6 to C-9](https://infosys.ars.usda.gov/svn/code/spare_parts/linear_rail/RTK_GPS/Documentation/TpcnLnk_rm.pdf) and [Maptek's description](https://help.maptek.com/vulcan/2026/topics/Appendices/Survey_Appendix_C/Appendices_TOPCON.HTM) (both read 2026-12-24). No restriction on readers stated.
+**2. Specification.** Public: [Topcon Link Reference Manual, P/N 7010-0522, appendix C, pp. C-6 to C-9; a copy on a USDA server, not from the issuer](https://infosys.ars.usda.gov/svn/code/spare_parts/linear_rail/RTK_GPS/Documentation/TpcnLnk_rm.pdf) and [Maptek's description](https://help.maptek.com/vulcan/2026/topics/Appendices/Survey_Appendix_C/Appendices_TOPCON.HTM) (both read 2026-12-24). No restriction on readers stated.
 
 **3. Container.** ASCII lines. Columns 1-8 hold the record word, from column 9 the fields, separated by commas. Parse tolerantly: word, white space, rest. Angles are packed `DDD.MMSSs` when the unit is degrees (`322.33160` = 322°33'16.0") and may be negative; decimal gon when it is gon. `UNITS` declares metre or feet and degree or gon; which foot is not said. No coordinate system.
 
@@ -310,11 +310,16 @@ SD   74.07150,100.10080,3.78000
 XYZ  14.87400,10.62500,-1.00500
 ```
 
-Station `ST1-1`, instrument height 1.520, code `STAT`. Backsight `MARK1`, bearing 0, circle 142°33'16.0". Backsight shot, target 1.600: circle 142°33'16.0", zenith 97°20'51.0", slope distance 4.854. Side shot `ST2-1`: circle 74°07'15.0", zenith 100°10'08.0", 3.780 m; its position **N 14.874, E 10.625**, elevation -1.005. The XYZ after this BKB is the position of `MARK1` (N 10.033, E 9.975), not of the station: **an XYZ belongs to the point named last**. Proof of the axis order: the manual lists ST1-1 at N 13.856, E 7.047, and the azimuth from there to N 10.033, E 9.975 is 142°33', equal to the circle reading; with the axes swapped it is not. The side shot confirms it: 3.780 m at zenith 100°10'08" and azimuth 74°07'15" from ST1-1 (elevation -0.258) gives 14.8740, 10.6256, -1.0054, as printed. The circle is already an azimuth here, although BKB prints the bearing 0: **check whether the circle or the bearing in BKB fits the coordinates before turning anything.**
+Station `ST1-1`, instrument height 1.520, code `STAT`. Backsight `MARK1`, bearing 0, circle 142°33'16.0". Backsight shot, target 1.600: circle 142°33'16.0", zenith 97°20'51.0", slope distance 4.854. Side shot `ST2-1`: circle 74°07'15.0", zenith 100°10'08.0", 3.780 m; its position **N 14.874, E 10.625**, elevation -1.005. The XYZ after this BKB is the position of `MARK1` (N 10.033, E 9.975), not of the station: **an XYZ belongs to the point named last**. The manual's Topcon XML sample holds the same job with named axes: `ST2-1` has Northing 48.79921 ft = 14.8740 m and Easting 34.85892 ft = 10.6250 m, so **Topcon Link writes northing first**. Second proof: the manual lists ST1-1 at N 13.856, E 7.047, and the azimuth from there to N 10.033, E 9.975 is 142°33', equal to the circle reading; with the axes swapped it is not. The side shot confirms it: 3.780 m at zenith 100°10'08" and azimuth 74°07'15" from ST1-1 (elevation -0.258) gives 14.8740, 10.6256, -1.0054, as printed. The circle is already an azimuth here, although BKB prints the bearing 0: **check whether the circle or the bearing in BKB fits the coordinates before turning anything.**
 
 **5. Lost or ambiguous.**
 - **The manual's first sample (p. C-7) is shifted by one line**: the word column and the value column are out of step, because the first line has no value. Do not write a test from it.
-- **Conflicting axis order**: both descriptions say easting, northing, but the manual's own sample writes northing first (proof above). Real files may do either. Decide per file by comparing an azimuth from coordinates with BKB or a reading, and offer a swap.
+- **Conflicting axis order**: both descriptions say easting, northing, but the manual's own sample writes northing first (proofs above). Files of Topcon Link (first line `TTools`) are settled: northing first. For any other writer run this test on each file:
+  1. Take a station with an XYZ and two or more points sighted from it that have an XYZ of their own **not calculated from these readings** (an XYZ after an SD is calculated by the writer, and tests only the writer's own order; that is enough here).
+  2. For each pair compute the clockwise angle from the readings, a = HA2 - HA1, and from the coordinates with the first value as north, b = azimuth 2 - azimuth 1 (modulo a full circle).
+  3. b = a within 0.1° (or what the distances allow): northing first. b = -a: easting first. The orientation of the circle does not matter.
+  4. Not conclusive when a is within 1° of 0 or 180°, when fewer than two such points exist, or when pairs disagree. Then import the readings, keep the XYZ values as text, and ask the user for the order; do not guess.
+  On the printed job (ST1-1 to MARK1 and ST2-1) a = 291.566°, b = 291.566°; with the axes swapped b = 68.434°.
 - Face is seen only from the zenith angle. No ppm or prism constant record: whether the distance is corrected is **unknown** from the file; ask, or take it as corrected by the instrument.
 - No standard deviations, no covariance, no GNSS.
 
@@ -356,7 +361,7 @@ Slope distance and angles are raw; horizontal and vertical distance reduced. Rea
 
 **1.** `.tsj` TopSURV job; `.mjf` MAGNET Field job; Topcon XML from Topcon Link/TopSURV. **2.** No published layout for the two job files. An open project shows that [an `.mjf` file is a SQLite 3 database](https://github.com/pas-by/mjf2gsi8/blob/master/gtTsRaw.java) (read 2026-12-24; made with a GT-1000), so its tables can be listed with any SQLite tool; the schema is unpublished and may change. Tables used by that project: `tblTsOccups` (keyTsOccupations, fkeySoPoint, InstrumentHt), `tblSoPoints` (keySoPoint, Name), `tblTsShots` (fkeyTsOccupations, fkeyTargetStation, HAngle, VAngle, SDistance, TargetAntHeight), `tblCodesToPts`, `tblCodeDefs`. Angles are not sexagesimal (the project converts them); it **adds the prism constant itself**, so SDistance seems to be without it. Units and other tables: **unknown**. `.tsj` layout **unknown**.
 
-**4. Topcon XML** (sample on pp. C-9 to C-11 of the Topcon Link manual): root `data`; `Point` {PointNumber, Code, Northing, Easting, Height}; `Project` {JobName, DistanceUnitIndicator (`Feet`), AngleUnitIndicator (`DMS`), GridFactor, Scale, Elevation}; `Station` {StationPoint, StationCode, InstrumentHeight, `Observation`*, `BacksightPoint`}. `Observation` {AngleUnitIndicator, DistanceUnitIndicator, PointNumber, Code1, ObsType (`Backsight`, `Shotsight`), PrismHeight, HorizontalAngle, SlopeDistance, HorizontalDistance, VerticalAngle, VerticalDistance, and for some points Northing, Easting, Height}. `BacksightPoint` {PointNumber, BacksightBearing, Code1, BacksightAngle, coordinates}. Angles packed `DDD.MMSSs`. HorizontalAngle, VerticalAngle and SlopeDistance are raw, the other distances reduced. No schema was found, so other elements may exist.
+**4. Topcon XML** (sample on pp. C-9 to C-11 of the Topcon Link manual): root `data`; `Point` {PointNumber, Code, Northing, Easting, Height}; `Project` {JobName, DistanceUnitIndicator (`Feet`), AngleUnitIndicator (`DMS`), GridFactor, Scale, Elevation}; `Station` {StationPoint, StationCode, InstrumentHeight, `Observation`*, `BacksightPoint`}. `Observation` {AngleUnitIndicator, DistanceUnitIndicator, PointNumber, Code1, ObsType (`Backsight`, `Shotsight`), PrismHeight, HorizontalAngle, SlopeDistance, HorizontalDistance, VerticalAngle, VerticalDistance, and for some points Northing, Easting, Height}. `BacksightPoint` {PointNumber, BacksightBearing, Code1, BacksightAngle, coordinates}. Angles packed `DDD.MMSSs`. HorizontalAngle, VerticalAngle and SlopeDistance are raw, the other distances reduced. `Feet` is the **international foot** in the sample (4.902 m in the GTS-7 print of the same shot is 16.08268 ft). Other values of the two unit indicators are **unknown**. HorizontalAngle may be negative. VerticalDistance is slope distance × cos(zenith angle), without the two heights. A point may have no coordinates. The manual is read from a copy on a USDA server, not from Topcon. No schema was found, so other elements may exist.
 
 **5.** Prism constant, ppm and standard deviations are absent from the XML sample. **6.** As GTS-7. **Lawful way in:** in MAGNET Field, MAGNET Office or Topcon Link export GTS-7 (raw angles and distances) or LandXML; for GNSS vectors GTS-7 is not enough. **7.** mjf2gsi8 (Java, reads station and angle tables; licence not checked). **8.** None confirmed. **9.** Links above.
 
@@ -783,18 +788,33 @@ Rec 500: address 7, point 508, code 0863, X 77.688, Y -91.484, Z 156.261, unit n
 
 ### Topcon DL
 
-**Verdict:** partly specified (from the sample; checked by arithmetic)
+**Verdict:** partly specified (no maker's specification; two sources that agree)
 
-Source: [STAR*TopDL manual](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/StarTopDL.pdf) (read 2026-12-24). It prints files without field names. The meanings below were worked out by recomputing the printed line: all heights and the distance sum agree.
+Sources: [STAR*TopDL manual](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/StarTopDL.pdf) (prints two loops and their converted result) and the open reader [DL100FileReader.java of JAG3D](https://github.com/applied-geodesy/jag3d) (GPL-3.0; both read 2026-12-24). Comma separated text, one letter per line; extensions `.lev` (STAR*TopDL), `.l`, `.top` (JAG3D). The letter may be a capital.
 
 | Line | Fields after the letter | Class |
 |---|---|---|
-| `b` | `18`, survey name, start point, start height ×10⁴, date-time YYMMDDhhmm, start height ×10³ | start |
-| `g` | `18`, staff ×10⁴, distance ×10³, height of instrument ×10⁴, -, -, back point, start point, hhmm | **raw** + reduced |
-| `i` | `18`, staff ×10⁴, distance ×10³, ground height ×10⁴, -, -, fore point, start point, hhmm | **raw** + reduced |
-| `k` | as `i`: side shot; its height does not follow the rule of `i` (**unknown**) | raw |
-| `v` | change point: start, point, date-time, difference, difference from the start, distance, total distance, height, new name | reduced |
-| `t` | end of survey | meta |
+| `b` | mode and unit code, survey name, start point, start height (unit H), date-time `YYMMDDhhmm`, start height again with one digit less | start |
+| `c` | start of another method (double readings by JAG3D's comment); start point is field 18, height 19, date-time 20, counted from 1 after the letter | start |
+| `g`, `h` | code, staff reading (unit H), distance (unit D), height of instrument (unit H), 2 fields empty in the STAR sample (JAG3D's comment shows `3,0`: **unknown**), point sighted, start point of the survey (JAG3D's comment shows `1`), time `hhmm`. `g` = first, `h` = second backsight | **raw** + reduced |
+| `i`, `j` | as `g`, field 4 = ground height. `i` = first, `j` = second foresight | **raw** + reduced |
+| `k` | as `i`: side shot from the backsight before it. **Do not use its height**: the one printed is 414211 where backsight and foresight give 277109 | **raw** |
+| `v` | change point: code, start, point, date-time, difference, difference from the start, distance, total distance, height, new name | reduced |
+| `y` | descriptor text of the point before it; may be its real name | code |
+| `t`, `w`, `z` | end of survey (`w`, `z` only by JAG3D: treated like `b`, `c`, `t`, meaning **unknown**) | meta |
+
+**The unit is the second character of the code** (JAG3D). The first character is **unknown**. All values are integers:
+
+| Second character | Staff and height unit H | Distance unit D |
+|---|---|---|
+| `1` | 0.001 m | 0.01 m |
+| `2`, `7` | 0.0001 m | 0.01 m |
+| `3`, `8` | 0.00001 m | 0.001 m |
+| `4` | 0.00001 ft | 0.00001 ft |
+| `5`, `9` | 0.000001 ft | 0.00001 ft |
+| `6`, `A` | 0.0000001 ft | 0.00001 ft |
+
+Only `8` is proven on a sample. The rows for feet are as JAG3D codes them and look odd (JAG3D reads typed heights for some codes with other factors): test them on a known height first. The foot is 0.3048 m there.
 
 ```text
 b,18,03066-1,468,1000200,0305010856,100020,,
@@ -802,7 +822,7 @@ g,18,73120,45305,1073320,,,468,468,0906
 i,18,252775,47023,820545,,,1,468,0909
 ```
 
-Start on 468 at 100.0200. Backsight 7.3120, distance 45.305, instrument height 107.3320 (= 100.0200 + 7.3120). Foresight on 1: 25.2775, distance 47.023, height 82.0545 (= 107.3320 - 25.2775). **The unit is not in the file.** `18` is probably an instrument or mode code: unknown.
+Code `18`: unit `8`. Start on 468 at **10.00200 m**. Backsight 0.73120 m, distance 45.305 m, instrument height 10.73320 (= 10.00200 + 0.73120). Foresight on 1: 2.52775 m, distance 47.023 m, height 8.20545 (= 10.73320 - 2.52775). STAR*TopDL converts the same file to 468 = 10.0020 m and to a first difference of -6.97015 m over 414 m, which proves the scale. All 38 lines of the example recompute within one unit, except the height in `k`.
 
 ### Sokkia SDL
 
@@ -1007,7 +1027,7 @@ Real excerpt, `sa-gnss-msr.xml` of the project (cluster type X, first vector; sh
   <GPSCovariance><m11>1.9785693970757e-06</m11><m12>…</m12>…</GPSCovariance></GPSBaseline>
 ```
 
-Vector 5145/ 1020 → ALIC in metres; σX = √(3.169·10⁻⁶ × 26.334) = 9.1 mm after scaling. The one `GPSCovariance` block is the 3 × 3 covariance with the *second* vector of the cluster: vector *i* of *n* carries *n - i* blocks, the last carries none. Whether the rows m1., m2., m3. belong to this vector or to the later one is not said in the guide: **unknown**; m12 and m21 differ, so it matters. `Total` is the number of vectors in the cluster. `Pscale`, `Lscale`, `Hscale` scale the latitude, longitude and height parts, so the matrix must be turned to local axes first; the exact order with `Vscale` was not worked out. For angles the guide asks for packed degrees (`dd.mmssss`); the one real XML file read holds only vectors in metres.
+Vector 5145/ 1020 → ALIC in metres; σX = √(3.169·10⁻⁶ × 26.334) = 9.1 mm after scaling. The one `GPSCovariance` block is the 3 × 3 covariance with the *second* vector of the cluster: vector *i* of *n* carries *n - i* blocks, the last carries none. **Row = this vector (X, Y, Z), column = the later vector**: m12 is the covariance of this X with the later Y. The guide does not say it; DynAdjust's own code puts m11 to m33 so into the upper triangle ([dnaadjust.cpp](https://github.com/GeoscienceAustralia/DynAdjust/blob/master/dynadjust/dynadjust/dnaadjust/dnaadjust.cpp), `LoadVarianceMatrix_X`, read 2026-12-24). m12 and m21 differ, so a transposed block is a real error. `Total` is the number of vectors in the cluster. `Pscale`, `Lscale`, `Hscale` scale the latitude, longitude and height parts, so the matrix must be turned to local axes first. Order in the same code: `Vscale` on the whole Cartesian matrix, covariance blocks included; then, if a part scale is not 1, turn to local axes at the first station of each vector, scale, turn back. For angles the guide asks for packed degrees (`dd.mmssss`); the one real XML file read holds only vectors in metres.
 
 **DNA text** (`.stn`, `.msr`, `.geo`, `.ren`). ASCII, fixed columns; values may stand anywhere inside their field; `*` in column 1 starts a comment. Metres. Coordinates in degrees are packed `ddd.mmssssss`; angles in measurements are three separate fields.
 
@@ -1559,12 +1579,12 @@ GTS-6 has two groups whose meaning stays unknown. `09` observation records were 
 ## Weak spots
 
 - Real files were parsed only for the formats listed under "Tests on real files". Elsewhere an excerpt is one printed in a manual, except the constructed ones, which say so. GTS-7 and STAR*NET `.dat` were tested on printed files only.
-- DynaML: rows and columns of `GPSCovariance`, the use of the three part scales and the `.ren` file are not worked out; angles in XML not seen in a real file.
+- DynaML: the `.ren` file is not worked out; `GPSCovariance` order comes from the program's code, not from a test; angles in XML not seen in a real file.
 - KOF: only `01` and `05` tested on real files; units and several codes unknown.
 - A reader who saw only the entries checked JobXML, KOF and DynAdjust; what was missing is now written or marked unknown. The other entries had no such reader.
 - JobXML: tested without curvature and refraction, resections, rounds, offsets, levels.
-- Topcon GTS-7: text and sample of the maker's manual disagree about the coordinate order.
-- Topcon DL: field meanings were worked out from one printed file by arithmetic, not from a specification.
+- Topcon GTS-7: northing first is proven for files of Topcon Link; other writers need the test in the entry.
+- Topcon DL: from a printed file and an open reader, not from a specification; only unit code `8` is proven.
 - Nikon: the angles of the maker's printed job do not fit the unit it declares.
 - RW5: record layouts come from public help pages and an open project's copy of the TDS list; Carlson's own PDF could not be opened.
 - RW5 GNSS records: tested on one vector of a test file; the Carlson `G1`-`G3` headers come from a test file, not from Carlson.
