@@ -10,10 +10,10 @@
 //! ```
 //! use landsurvey_geodesy::{Ellipsoid, Geodesic, SurfacePoint};
 //! let line = Geodesic::new(&Ellipsoid::GRS_80)?;
-//! let from = SurfacePoint::from_degrees(40.0, -105.0)?;
-//! let to = SurfacePoint::from_degrees(40.01, -104.99)?;
+//! let from = SurfacePoint::from_degrees(40.0, 0.0)?;
+//! let to = SurfacePoint::from_degrees(40.368_370_099_707, 0.337_661_686_280)?;
 //! let result = line.inverse(from, to)?;
-//! assert!((result.distance_m - 1400.782).abs() < 0.001);
+//! assert!((result.distance_m - 50_000.0).abs() < 1e-6);
 //! # Ok::<(), landsurvey_geodesy::Error>(())
 //! ```
 //!

@@ -100,6 +100,7 @@ pub fn inverse(ellipsoid: &Ellipsoid, from: SurfacePoint, to: SurfacePoint) -> R
         return Ok(InverseSolution::COINCIDENT);
     }
     let mut lambda = l;
+    let mut settled = false;
     for _ in 0..STEPS {
         let (sin_l, cos_l) = lambda.sin_cos();
         let (east, north) = (cos2 * sin_l, cos1 * sin2 - sin1 * cos2 * cos_l);
@@ -120,14 +121,15 @@ pub fn inverse(ellipsoid: &Ellipsoid, from: SurfacePoint, to: SurfacePoint) -> R
         if next.abs() > PI + SETTLED {
             break;
         }
-        let change = (next - lambda).abs();
-        lambda = next;
-        if change < SETTLED {
+        // One more round after Vincenty's limit: 1e-12 rad is 6 µm, and the round takes it to 20 nm.
+        if settled {
             let (a, b) = long_series(cos0_2 * ellipsoid.second_eccentricity_squared());
             let distance = ellipsoid.semi_minor_axis_m() * a * (sigma - arc_correction(b, sin, cos, cm));
             let end = (cos1 * sin_l).atan2(cos1 * sin2 * cos_l - sin1 * cos2);
             return Ok(InverseSolution::new(distance, east.atan2(north), end));
         }
+        settled = (next - lambda).abs() < SETTLED;
+        lambda = next;
     }
     Err(Error::NoConvergence { method: "Vincenty inverse", steps: STEPS })
 }

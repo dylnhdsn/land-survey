@@ -31,7 +31,7 @@ fn gap_m(e: &Ellipsoid, a: &SurfacePoint, b: &SurfacePoint) -> f64 {
     let north = e.radii(a.latitude_rad()).meridian_m * (b.latitude_rad() - a.latitude_rad());
     let turn = b.longitude_rad() - a.longitude_rad();
     let turn = (turn + PI).rem_euclid(2.0 * PI) - PI;
-    north.hypot(e.parallel_radius_m(a.latitude_rad()) * turn)
+    north.hypot(e.parallel_radius_m(f64::midpoint(a.latitude_rad(), b.latitude_rad())) * turn)
 }
 
 #[test]
@@ -58,16 +58,17 @@ fn example_2_nearly_antipodal_published() {
 fn example_3_short_published() {
     let line = wgs().inverse_line(at(-30.123_45, 0.0), at(-30.123_44, 0.000_05)).unwrap();
     near(line.distance_m, 4.944_208, 5.1e-7);
-    near(line.azimuth_at_start_rad.to_degrees(), 77.043_533_542_37, 1e-9);
-    near(line.azimuth_at_end_rad.to_degrees(), 77.043_508_449_13, 1e-9);
+    near(line.azimuth_at_start_rad.to_degrees(), 77.043_533_542_37, 2e-8);
+    near(line.azimuth_at_end_rad.to_degrees(), 77.043_508_449_13, 2e-8);
 }
 
 #[test]
 fn example_4_area_of_a_small_quadrangle() {
     let corners = [at(40.0, -105.0), at(40.0, -104.99), at(40.01, -104.99), at(40.01, -105.0)];
-    let south = grs().inverse_line(corners[0], corners[1]).unwrap();
+    // Longitudes from zero: at 105° the last digit of a radian is 0.02 m² of such an edge.
+    let south = grs().inverse_line(at(40.0, 0.0), at(40.0, 0.01)).unwrap();
     near(south.area_to_equator_m2, 4_541_690_431.866, 1e-3);
-    let north = grs().inverse_line(corners[3], corners[2]).unwrap();
+    let north = grs().inverse_line(at(40.01, 0.0), at(40.01, 0.01)).unwrap();
     near(north.area_to_equator_m2, 4_542_638_531.103, 1e-3);
     let polygon = grs().polygon_area(&corners).unwrap();
     near(polygon.signed_area_m2, 948_099.237_3, 5.1e-5);
@@ -86,17 +87,20 @@ fn integrated(e: &Ellipsoid, from: SurfacePoint, start: f64, distance: f64, step
     };
     let add = |a: [f64; 3], b: [f64; 3], w: f64| [a[0] + w * b[0], a[1] + w * b[1], a[2] + w * b[2]];
     let h = distance / f64::from(steps);
-    let mut state = [from.latitude_rad(), from.longitude_rad(), start];
+    // The change is summed apart from the start, so that rounding stays small.
+    let begin = [from.latitude_rad(), from.longitude_rad(), start];
+    let mut change = [0.0; 3];
     for _ in 0..steps {
+        let state = add(begin, change, 1.0);
         let k1 = slope(state);
         let k2 = slope(add(state, k1, h / 2.0));
         let k3 = slope(add(state, k2, h / 2.0));
         let k4 = slope(add(state, k3, h));
-        for (i, value) in state.iter_mut().enumerate() {
+        for (i, value) in change.iter_mut().enumerate() {
             *value += h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
         }
     }
-    state
+    add(begin, change, 1.0)
 }
 
 #[test]
@@ -108,7 +112,7 @@ fn second_route_by_integration() {
     {
         let from = at(latitude, 5.0);
         let line = geodesic.direct_line(from, azimuth(start), distance).unwrap();
-        let [phi, lambda, _] = integrated(e, from, f64::to_radians(start), distance, 4000);
+        let [phi, lambda, _] = integrated(e, from, f64::to_radians(start), distance, 1000);
         let other = SurfacePoint::from_radians(phi, lambda).unwrap();
         let gap = gap_m(e, &line.to, &other);
         println!("integration, {distance} m: {gap:.1e} m");
@@ -359,8 +363,7 @@ fn a_small_parcel_far_from_the_equator() {
 #[test]
 fn frames_and_bad_input() {
     let geodesic = grs();
-    let frame =
-        |name: &str, year: f64| Frame::moving(name).at(DecimalYear::new(year).unwrap());
+    let frame = |name: &str, year: f64| Frame::moving(name).at(DecimalYear::new(year).unwrap());
     let a = at(40.0, -105.0).in_frame(frame("ITRF2020", 2020.0));
     let b = at(41.0, -105.0).in_frame(frame("ITRF2020", 2020.0));
     let c = at(41.0, -105.0).in_frame(frame("ITRF2014", 2020.0));

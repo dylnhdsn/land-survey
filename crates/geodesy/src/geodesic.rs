@@ -84,7 +84,7 @@ pub struct GeodesicLine {
     /// M₂₁, the geodesic scale at the start for lines that are parallel at the end.
     pub scale_at_start: f64,
     /// S₁₂, the area between the line, the meridians of its ends and the equator, square metres,
-    /// positive for a line that runs east in the north.
+    /// positive for a line that runs east in the north. For lines of less than half a turn.
     pub area_to_equator_m2: f64,
 }
 
@@ -311,15 +311,11 @@ impl Family {
     }
 
     /// S₁₂ in square metres (Eqs. 58 to 63).
-    fn area_m2(&self, ellipsoid: &Ellipsoid, sigma1: f64, sigma12: f64) -> f64 {
+    fn area_m2(&self, ellipsoid: &Ellipsoid, sigma1: f64, sigma12: f64, turn: f64) -> f64 {
         let radius = ellipsoid.authalic_radius_m();
         let half = sigma12 / 2.0;
         let middle = sigma1 + half;
-        let (first, second) = (Pair::of(sigma1), Pair::of(sigma1).plus(sigma12));
         let product = self.sin0 * self.cos0;
-        // α₂ − α₁, from α = ph(cos α₀ cos σ + i sin α₀), without subtracting two azimuths.
-        let turn = (2.0 * product * middle.sin() * half.sin())
-            .atan2(self.cos0 * self.cos0 * first.cos * second.cos + self.sin0 * self.sin0);
         let x = ellipsoid.second_eccentricity_squared();
         let mut i4 = 0.0;
         for (l, rows) in (0_u32..).zip(&C4) {
@@ -336,8 +332,33 @@ struct Solved {
     family: Family,
     sigma1: f64,
     sigma12: f64,
+    /// Longitude difference on the sphere.
+    omega12: f64,
     start: Pair,
     end: Pair,
+    /// Parametric latitudes of both ends.
+    one: Pair,
+    two: Pair,
+    /// What the length lacks because λ₁₂ is met only up to rounding, metres.
+    rest_m: f64,
+}
+
+impl Solved {
+    /// α₂ − α₁. For short lines from the latitudes and ω₁₂, because the difference of two azimuths
+    /// would lose digits; for others from the azimuths.
+    fn turn(&self) -> f64 {
+        let (one, two) = (self.one, self.two);
+        let across = 1.0 + one.cos * two.cos + one.sin * two.sin;
+        // Near opposite places both parts of the quotient vanish.
+        if self.omega12.cos() > -0.7 && across > 1.0 {
+            let (sin, cos) = (self.omega12 / 2.0).sin_cos();
+            2.0 * ((one.sin + two.sin) * sin).atan2(across * cos)
+        } else {
+            self.end
+                .sine_minus(self.start)
+                .atan2(self.end.cos * self.start.cos + self.end.sin * self.start.sin)
+        }
+    }
 }
 
 /// Parametric latitude and the root √(cos²φ + (1 − f)² sin²φ).
@@ -437,12 +458,16 @@ impl Geodesic {
         let sin_beta2 = beta1.sin * arc.cos + beta1.cos * arc.sin * start.cos;
         let end = (start.sin * beta1.cos).atan2(beta1.cos * arc.cos * start.cos - beta1.sin * arc.sin);
         let latitude2 = sin_beta2.atan2((1.0 - family.f) * east.hypot(ahead));
-        let lambda12 = east.atan2(ahead) - family.longitude_excess(sigma1, sigma12);
+        let omega12 = east.atan2(ahead);
+        let lambda12 = omega12 - family.longitude_excess(sigma1, sigma12);
         // Lines of several turns: bring the difference into one circle first.
         let lambda12 = lambda12 % std::f64::consts::TAU;
         let lambda12 = crate::lines::wrapped_signed(lambda12);
         let to = computed_point(latitude2, from.longitude_rad() + lambda12)?;
-        Ok(self.line(from, to, &Solved { family, sigma1, sigma12, start, end: Pair::of(end) }, distance_m))
+        let two = Pair::scaled(sin_beta2, east.hypot(ahead));
+        let end = Pair::of(end);
+        let solved = Solved { family, sigma1, sigma12, omega12, start, end, one: beta1, two, rest_m: 0.0 };
+        Ok(self.line(from, to, &solved, distance_m))
     }
 
     /// The inverse problem: length and azimuths of the shortest line (math/01-geodesy.md, B.4).
@@ -497,7 +522,7 @@ impl Geodesic {
         let north = first > 0.0;
         let (first, second) = if north { (-first, -second) } else { (first, second) };
         let solved = self.solve_canonical(first, second, longitude.abs())?;
-        let distance_m = solved.family.length_m(solved.sigma1, solved.sigma12);
+        let distance_m = solved.family.length_m(solved.sigma1, solved.sigma12) + solved.rest_m;
         let mut line = self.line(from, to, &solved, distance_m);
         // Undo the changes: a mirrored latitude turns α into π − α, a mirrored longitude into −α.
         // Exchanging the ends of the mirrored line turns (α₁, α₂) into (π − α₂, π − α₁).
@@ -547,7 +572,7 @@ impl Geodesic {
         let turn = parallel2 * cos2 / m12;
         Ok(LineDerivatives {
             distance_m: [-m1 * cos1, -by_longitude, m2 * cos2, by_longitude],
-            azimuth_at_start: [m1 * sin1 * line.scale_at_start / m12, -turn, -m2 * sin2 / m12, turn],
+            azimuth_at_start: [m1 * sin1 * line.scale_at_end / m12, -turn, -m2 * sin2 / m12, turn],
         })
     }
 
@@ -589,7 +614,7 @@ impl Geodesic {
     }
 
     fn line(&self, from: SurfacePoint, to: SurfacePoint, solved: &Solved, distance_m: f64) -> GeodesicLine {
-        let Solved { family, sigma1, sigma12, start, end } = solved;
+        let Solved { family, sigma1, sigma12, start, end, .. } = solved;
         let (reduced, scale_at_end, scale_at_start) = family.reduced_length(*sigma1, *sigma12);
         GeodesicLine {
             from,
@@ -601,7 +626,7 @@ impl Geodesic {
             reduced_length_m: family.b_m * reduced,
             scale_at_end,
             scale_at_start,
-            area_to_equator_m2: family.area_m2(&self.ellipsoid, *sigma1, *sigma12),
+            area_to_equator_m2: family.area_m2(&self.ellipsoid, *sigma1, *sigma12, solved.turn()),
         }
     }
 
@@ -649,7 +674,8 @@ impl Geodesic {
             let settled = (next - omega12).abs() <= 4.0 * f64::EPSILON * next;
             if settled {
                 let Triangle { sigma12, start, end } = triangle;
-                return Ok(Solved { family, sigma1, sigma12, start, end });
+                let (one, two) = (ends.one, ends.two);
+                return Ok(Solved { family, sigma1, sigma12, omega12, start, end, one, two, rest_m: 0.0 });
             }
             omega12 = next;
             triangle = ends.triangle(omega12);
@@ -667,20 +693,31 @@ impl Geodesic {
         if one.sin == 0.0 && two.sin == 0.0 && lambda12 <= (1.0 - f) * PI {
             let family = Family::new(&self.ellipsoid, 1.0, 0.0);
             let east = Pair { sin: 1.0, cos: 0.0 };
-            return Ok(Solved { family, sigma1: 0.0, sigma12: lambda12 / (1.0 - f), start: east, end: east });
+            let omega12 = lambda12 / (1.0 - f);
+            return Ok(Solved {
+                family,
+                sigma1: 0.0,
+                sigma12: omega12,
+                omega12,
+                start: east,
+                end: east,
+                one,
+                two,
+                rest_m: 0.0,
+            });
         }
         let north = Pair { sin: 0.0, cos: 1.0 };
         // Every line from a pole is a meridian. The cosine of the double nearest π/2 is 6e-17.
         if one.cos < 1e-16 {
-            let mut solved = self.along(one, two, north, north);
+            let mut solved = self.along(one, two, north, north, lambda12);
             solved.start = Pair::of(lambda12);
             return Ok(solved);
         }
         if lambda12 == 0.0 {
-            return Ok(self.along(one, two, north, north));
+            return Ok(self.along(one, two, north, north, lambda12));
         }
         if lambda12 >= PI {
-            let solved = self.along(one, two, Pair { sin: 0.0, cos: -1.0 }, north);
+            let solved = self.along(one, two, Pair { sin: 0.0, cos: -1.0 }, north, lambda12);
             if solved.family.reduced_length(solved.sigma1, solved.sigma12).0 >= 0.0 {
                 return Ok(solved);
             }
@@ -690,15 +727,15 @@ impl Geodesic {
         self.newton(one, two, lambda12, first)
     }
 
-    /// The line from point 1 to point 2 with known azimuths at both.
-    fn along(&self, one: Pair, two: Pair, start: Pair, end: Pair) -> Solved {
+    /// The line from point 1 to point 2 with known azimuths at both and known ω₁₂.
+    fn along(&self, one: Pair, two: Pair, start: Pair, end: Pair, omega12: f64) -> Solved {
         let (family, sigma1) = self.family_through(one, start);
         let first = Pair::scaled(one.sin, start.cos * one.cos);
         let second = Pair::scaled(two.sin, end.cos * two.cos);
         // Never negative; the maximum also removes a negative zero, so that π stays π.
         let sin12 = second.sine_minus(first).max(0.0) + 0.0;
         let cos12 = second.cos * first.cos + second.sin * first.sin;
-        Solved { family, sigma1, sigma12: sin12.atan2(cos12), start, end }
+        Solved { family, sigma1, sigma12: sin12.atan2(cos12), omega12, start, end, one, two, rest_m: 0.0 }
     }
 
     /// Start value for nearly antipodal points (Eqs. 53 to 57).
@@ -718,51 +755,59 @@ impl Geodesic {
 
     /// Newton's method on α₁ (Eqs. 45, 46), kept inside a bracket.
     fn newton(&self, one: Pair, two: Pair, lambda12: f64, first: Pair) -> Result<Solved> {
-        const STEPS: u32 = 80;
+        const STEPS: u32 = 100;
+        /// Close enough for the rest to be a first-order correction: 1e-11² is nothing.
+        const CLOSE: f64 = 1e-11;
         let (mut low, mut high) = (Pair { sin: 0.0, cos: 1.0 }, Pair { sin: 0.0, cos: -1.0 });
         let mut start = if first.sin > 0.0 { first } else { Pair { sin: 1.0, cos: 0.0 } };
         // cos²β₂ − cos²β₁ without loss.
         let gap = ((one.sin - two.sin) * (one.sin + two.sin)).max(0.0);
+        let mut best: Option<(f64, Solved)> = None;
+        let mut stalled = 0;
         for _ in 0..STEPS {
             // The hybrid problem: φ₁, α₁, φ₂ are known.
             let sin0 = start.sin * one.cos;
             let along2 = (start.cos * one.cos).hypot(gap.sqrt());
-            let solved = self.along(one, two, start, Pair::scaled(sin0, along2));
             let omega1 = Pair::scaled(sin0 * one.sin, start.cos * one.cos);
             let omega2 = Pair::scaled(sin0 * two.sin, along2);
             let sin_omega = omega2.sine_minus(omega1).max(0.0) + 0.0;
             let cos_omega = omega2.cos * omega1.cos + omega2.sin * omega1.sin;
+            let omega12 = sin_omega.atan2(cos_omega);
+            let mut solved = self.along(one, two, start, Pair::scaled(sin0, along2), omega12);
             let goal = Pair::of(lambda12 + solved.family.longitude_excess(solved.sigma1, solved.sigma12));
             let excess = (sin_omega * goal.cos - cos_omega * goal.sin)
                 .atan2(cos_omega * goal.cos + sin_omega * goal.sin);
-            if excess.abs() <= 2.0 * f64::EPSILON {
-                return Ok(solved);
+            let (reduced, _, _) = solved.family.reduced_length(solved.sigma1, solved.sigma12);
+            // By Clairaut's theorem the length changes by a sin α₀ for a unit of longitude.
+            solved.rest_m = -excess * self.ellipsoid.semi_major_axis_m() * sin0;
+            let known = best.as_ref().map_or(f64::INFINITY, |(size, _)| *size);
+            stalled = if excess.abs() >= known { stalled + 1 } else { 0 };
+            if excess.abs() < known {
+                best = Some((excess.abs(), solved));
+            }
+            if excess.abs() <= f64::EPSILON || (stalled >= 4 && known < CLOSE) {
+                break;
             }
             if excess > 0.0 {
                 high = start;
             } else {
                 low = start;
             }
-            let (reduced, _, _) = solved.family.reduced_length(solved.sigma1, solved.sigma12);
-            let slope = (1.0 - self.ellipsoid.flattening()) * reduced / along2;
-            let step = -excess / slope;
-            // A step below the resolution of the azimuth cannot improve anything.
-            if step.abs() < 1e-16 {
-                return Ok(solved);
-            }
+            // At α₁ = 90° between equal latitudes the slope is 0/0 or infinite: halve the bracket.
+            let step = -excess * along2 / ((1.0 - self.ellipsoid.flattening()) * reduced);
             let next = start.plus(step);
-            let inside = step.abs() < PI && next.sine_minus(low) > 0.0 && high.sine_minus(next) > 0.0;
-            let next = if inside {
+            let inside =
+                step.abs() < PI && step != 0.0 && next.sine_minus(low) > 0.0 && high.sine_minus(next) > 0.0;
+            start = if inside {
                 next
             } else {
                 let (sin, cos) = (low.sin + high.sin, low.cos + high.cos);
                 if sin == 0.0 && cos == 0.0 { Pair { sin: 1.0, cos: 0.0 } } else { Pair::scaled(sin, cos) }
             };
-            if next == start {
-                return Ok(solved);
-            }
-            start = next;
         }
-        Err(Error::NoConvergence { method: METHOD, steps: STEPS })
+        match best {
+            Some((size, solved)) if size < CLOSE => Ok(solved),
+            _ => Err(Error::NoConvergence { method: METHOD, steps: STEPS }),
+        }
     }
 }

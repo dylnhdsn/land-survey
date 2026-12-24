@@ -132,7 +132,7 @@ fn b5_example_and_error_table() {
                 worst[2] = worst[2].max(turn * RHO);
             }
         }
-        println!("Bowring at {distance} m: {worst:.2e?}");
+        println!("Bowring at {distance} m: {worst:?}");
         assert!(worst[0] < place_limit && worst[1] < length_limit && worst[2] < seconds, "{worst:?}");
     }
 }

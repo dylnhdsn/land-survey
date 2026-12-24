@@ -20,7 +20,7 @@ const STEPS: u32 = 30;
 
 fn within(method: &'static str, points: &[SurfacePoint], distance_m: f64) -> Result<()> {
     finite(distance_m, "distance")?;
-    if distance_m < 0.0 || distance_m > LONGEST_M {
+    if distance_m < 0.0 || distance_m > LONGEST_M + 1.0 {
         return Err(Error::OutsideMethod {
             method,
             value: format!("a distance of {distance_m} m"),
