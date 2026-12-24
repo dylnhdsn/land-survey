@@ -786,7 +786,8 @@ $e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line f
 
 **Constants.** Invar $\alpha_r\approx0.8\cdot10^{-6}$ [NGS34 example]. **Accuracy and limits.** Better: a table of every graduation. **Numerical care.** mm and m.
 
-**Example (published).** [NGS34 p. 2]: rod 1, nominal 0.2, 1, 2, 3 m, actual 0.19990, 0.99982, 1.99985, 2.99982 m: $e_r=-0.0213$ mm/m, $i_r=-0.119$ mm. Recomputed: $-0.02133$, $-0.1194$. For rod 2 the paper prints $-0.0027$ and $-0.046$; the actual lengths as readable in the scan (0.19994, 0.99998, 1.99994, 2.99994) give $-0.0050$ and $-0.0423$, so one digit of the scan is doubtful.
+**Example (published).** [NGS34 p. 2]: rod 1, nominal 0.2, 1, 2, 3 m, actual 0.19990, 0.99982, 1.99985, 2.99982 m: $e_r=-0.0213$ mm/m, $i_r=-0.119$ mm. Recomputed: $-0.02133$, $-0.1194$. For rod 2 the paper prints $-0.0027$ mm/m and $-0.046$ mm; its lengths 0.19994, 0.99998, 1.99994, 2.99994 m give $-0.0050$ and $-0.0423$. **Settled:** the HTML edition of the same memorandum has the same lengths and the same results, so no digit of the scan is wrong, and the printed mean of the pair, $-0.0120$, fits $-0.0027$. The lengths are rounded to 0.01 mm; four roundings of up to 0.005 mm can shift the slope by up to 0.0043 mm/m. A change of the four lengths by $(-0.0032,-0.0014,+0.0008,+0.0031)$ mm, all inside the rounding, gives both printed values exactly. NGS evidently computed from more digits. **For a test use rod 1**; for rod 2 the correct answer from the printed lengths is $-0.004966$ mm/m and $-0.042302$ mm.
+*Lesson for the library:* the length excess from four graduations read to 0.01 mm is known to only some 0.002 mm/m; store calibration values with all digits.
 **Example (derived).** $\Delta n=125.4321$ m, $e_r=-0.0120$: $C_r=-1.5052$ mm; $t_m-t_s=6.5$ °C: $C_t=+0.6522$ mm.
 
 **Sources.** [NGS34].
@@ -797,7 +798,7 @@ $e_r$ and the index (zero) error $i_r$ from calibration lengths: straight-line f
 
 **In/out.** In: time, position, section azimuth $\alpha$ and length $s$ (m); distances $d_M,d_S$, zenith angles $\theta_M,\theta_S$, azimuths $A_M,A_S$ of Moon and Sun (`05-gnss.md` D.2). Out: $C_a$ (m), added.
 
-**Formulas.** Horizontal acceleration [NGS34 eqs. 6, 7; the Moon's second term after Longman 1959]:
+**Formulas.** Horizontal acceleration [NGS34 eqs. 6, 7; after Longman 1959]:
 $$h_M=\frac{3GM_Mr}{2d_M^3}\sin2\theta_M+\frac{3GM_Mr^2}{2d_M^4}(5\cos^2\theta_M-1)\sin\theta_M,\qquad h_S=\frac{3GM_Sr}{2d_S^3}\sin2\theta_S$$
 $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan\varepsilon_S\cos(A_S-\alpha)\big]$$
 0.7 allows for the elastic Earth. Apply to forward and backward running separately, each at its time.
@@ -808,7 +809,7 @@ $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan
 
 **Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.8655\cdot10^{-8}$ rad. $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
 
-**Sources.** [NGS34] eqs. 6–12. The Moon's equation is unreadable in the scan; its first term follows from the Sun's, the second is from general knowledge.
+**Sources.** [NGS34] eqs. 6–12. The Moon's equation is unreadable in the scan of the PDF and was read in the HTML edition [NGS34H]. NGS divides by the constant 980.39 gal; with it the example changes by 0.04 %.
 
 ## D.5 Orthometric, normal and dynamic corrections
 
@@ -934,7 +935,7 @@ Start with $f=1$; multiply $f$ by the new ratio, rebuild $\mathbf P$, repeat unt
 |---|---|---|
 | OPUS-Projects guide, RTK vectors | 1.496 | 1.485 |
 | OPUS-Projects guide, static vectors of its own processor | 9.941 | 3.725 |
-| County network, California, 2018, STAR\*NET, centring 2.0 and 1.5 mm [SBC] | 1.78 | 2.67 |
+| What one county project used (Santa Barbara, 2018; with centring 2.0 and 1.5 mm); its own choice, no default or advice of STAR\*NET [SBC] | 1.78 | 2.67 |
 
 They run from 1.5 to 10: **no default can replace the estimate**. Rule for our library: factor 1.00 and a visible warning while no factor has been estimated; $f_h,f_v$ per vector source by the iteration above; the centring terms always on.
 
@@ -1005,15 +1006,25 @@ This is optimistic, since all three share the data of the unknown station, and f
 $$\sigma(T)=\frac{k_c}{\sqrt T},\qquad 4\le T\le24\ \text{h}$$
 Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to those of the network first: `01-geodesy.md` D and `05-gnss.md` H.1.
 
-**Constants.** $k_c=9.5$ mm (north), 9.9 mm (east), 36.5 mm (up), $T$ in hours, attributed to Eckl et al., *Journal of Geodesy* 75, 2001, 633–640: the form is confirmed in [TVD], **the three numbers are not** (they are lost in its text layer).
+**Constants.** $k_c=9.5$ mm (north), 9.9 mm (east), 36.5 mm (up), $T$ in hours, with standard deviations 2.1, 3.1 and 9.1 mm·h$^{0.5}$ [ECKL eq. 4]. They are RMS values of **one** component of a vector to one reference station, static, double-difference, ionosphere-free, final orbits, ambiguities fixed, computed with PAGES from data of 1998.
 
-**Accuracy and limits.** Independent of baseline length between 26 and 300 km [TVD].
+**Accuracy and limits.** Independent of baseline length between 26 and 300 km [ECKL, TVD]. Below 4 h the law is too optimistic: ambiguities are not fixed reliably. The reference was the 24 h mean at the same site, so errors common to all sessions are not in it.
 
 **Numerical care.** Do not weight with $1/w^2$: a lucky small range would fix the network.
 
 **Example (derived).** $w=12$ mm: $\hat\sigma_1=7.09$, $\hat\sigma_{mean}=4.09$ mm. $T=4$ h: 4.75, 4.95, 18.25 mm; 8 h: 3.36, 3.50, 12.90 mm; 24 h: 1.94, 2.02, 7.45 mm. For $w=12$ mm in height at 4 h, take 18.25 mm.
 
-**Sources.** [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3.
+**Example (published)** [ECKL table 5], mean RMS over 11 baselines, with the value of the formula in brackets, mm; the last column recomputes the formula here:
+
+| $T$ | North | East | Up | recomputed |
+|---|---|---|---|---|
+| 4 h | 4.7 (4.8) | 5.0 (5.0) | 17.7 (18.2) | 4.75, 4.95, 18.25 |
+| 6 h | 3.8 (3.9) | 3.6 (4.0) | 14.2 (14.9) | 3.88, 4.04, 14.90 |
+| 8 h | 3.1 (3.4) | 3.0 (3.5) | 13.0 (12.9) | 3.36, 3.50, 12.90 |
+| 12 h | 2.7 (2.7) | 2.8 (2.9) | 10.2 (10.5) | 2.74, 2.86, 10.54 |
+| 24 h | 1.7 (1.9) | 2.0 (2.0) | 8.0 (7.5) | 1.94, 2.02, 7.45 |
+
+**Sources.** [ECKL] eqs. 3, 4, table 5; [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3.
 
 ## E.6 Occupation time and redundancy: the rules in force
 
@@ -1596,7 +1607,9 @@ All read on **2026-12-24**.
 | [SND] | Starplus Software, *STAR\*NET V6 demonstration*, p. 29; mirror at Purdue University, not from the maker. [PDF](https://engineering.purdue.edu/~bethel/sn6.pdf) | copyright, free to read |
 | [TBC] | Trimble Business Center help, *Network adjustment options* and *Adjust a network*. [Page](https://help.fieldsystems.trimble.com/tbc/3338.htm), [page](https://help.fieldsystems.trimble.com/tbc/396.htm). The tutorial with 0.005 and 0.002 m was seen only as a search extract | copyright, free to read |
 | [LINF] | Leica Geosystems, *Leica Infinity, advanced adjustment concepts*. [PDF](https://leica-geosystems.com/-/media/80026c2d4e22481fb05a0df1fd2224f8.ashx) | copyright, free to read |
-| [SBC] | County of Santa Barbara, *Montecito 2018 HPGN*, final report, appendix D, STAR\*NET listing. [PDF, 8 MB](http://surveyor.countyofsb.org/downloads/Montecito2018HPGN/FinalReport/06_APX_D-01-60_LST-files.pdf) | public record, no licence seen |
+| [SBC] | County of Santa Barbara, *Montecito 2018 HPGN*, final report, appendix D, STAR\*NET listing, project option settings at the start of the listing. [PDF, 8 MB](http://surveyor.countyofsb.org/downloads/Montecito2018HPGN/FinalReport/06_APX_D-01-60_LST-files.pdf) | public record, no licence seen |
+| [ECKL] | M.C. Eckl, R.A. Snay, T. Soler, M.W. Cline, G.L. Mader, *Accuracy of GPS-derived relative positions as a function of interstation distance and observing-session duration*, Journal of Geodesy 75, 2001, 633–640; copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Accuracy.pdf) | copyright Springer, free to read at NGS |
+| [NGS34H] | The same text as [NGS34], HTML edition. [Page](https://geodesy.noaa.gov/PUBS_LIB/TMNOSNGS34.html) | US government work |
 
 # Not confirmed
 
@@ -1612,11 +1625,9 @@ All read on **2026-12-24**.
 | B.5 | A worked example with cyclic terms |
 | C.2 | The planning values of $\sigma_k$ |
 | D.1 | Eq. 5 of [NGS34] is lost in the scan and restated from eq. 4 |
-| D.4 | The Moon's equation is unreadable in the scan; second term from general knowledge |
 | D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
 | D.7 | Remarks on digital levels: general knowledge |
 | E.2 | The printed default of the factor field in STAR\*NET and of "Sigma a priori (GNSS)" in Infinity, and whether the latter is squared. Tried: help desk pages, V6 manual and demo, Leica training text, web search |
-| E.5 | The constants 9.5, 9.9 and 36.5 mm attributed to Eckl et al. (2001) |
 | E.6 | NGS 92, table 4: cells for local class RTK |
 | F.12 | Leick, *GPS satellite surveying*; Burkholder, *The 3-D global spatial data model*; JAG3D: not read |
 | G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
