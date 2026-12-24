@@ -516,7 +516,7 @@ Near the poles use $\lambda_{pp}=\lambda+\operatorname{atan2}(\sin\psi\sin Az,\ 
 
 **Size.** 1 to 50 m on L1. In single differences on short lines it is commonly 1 to 2 mm per km in quiet conditions and more than 10 mm per km in storms (**not confirmed**).
 
-**Example (derived).** STEC = 30 TECU: $I_{L1}$ = 4.8712 m, $I_{L2}$ = 8.0225 m; the phase difference $L_1-L_2$ changes by +3.1513 m.
+**Example (derived).** STEC = 30 TECU: $I_{L1}$ = 4.8712 m, $I_{L2}$ = 8.0226 m; the phase difference $L_1-L_2$ changes by +3.1514 m.
 
 **Sources.** [S2] §5.4.1; [S3] E.5. Second witness: RTKLIB.
 
@@ -555,7 +555,7 @@ The sunspot equivalent of $Az$ is $R_{12}=\sqrt{167273+1123.6\,(Az-63.7)}-408.99
 
 The full model needs the data files of the European Commission document and is not reproduced here: [Ionospheric Correction Algorithm for Galileo Single Frequency Users](https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_Ionospheric_Model.pdf), which also prints test vectors. It is not needed for survey baselines.
 
-**Example (derived).** $Az$ = 150: $R_{12}$ = 105.424.
+**Example (derived).** $Az$ = 150: $R_{12}$ = 105.052.
 
 ## C.4 IONEX maps
 
@@ -750,3 +750,325 @@ $$\delta\rho_i=-\mathbf d_{PCO,i}\cdot\mathbf e_{ENU}+PCV_i(z,Az),\qquad\mathbf 
 **Example (derived).** ANTEX G01: north 1.10, east −0.45, up 89.25 mm. $El$ = 35°, $Az$ = 60°, `NOAZI` value at $z$ = 55°: −2.30 mm. $\mathbf e$ (N, E, U) = (0.409 576, 0.709 406, 0.573 576). Offset part -51.3230 mm; total -53.6230 mm. Slant height: $s$ = 1.8320 m, $R$ = 0.1698 m, $v$ = 0.0345 m: $h_{ARP}$ = 1.789 614 m.
 
 **Sources.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt); [S2] §5.6; [S3] E.8(2). Calibrations: [NGS](https://geodesy.noaa.gov/ANTCAL/), [IGS](https://files.igs.org/pub/station/general/). Second witness: RTKLIB.
+
+---
+
+# E. Linear combinations and differencing
+
+## E.1 Two-frequency combinations
+
+**Purpose.** Remove or isolate one term. Used for long lines, slip detection and wide-lane fixing.
+
+**Formulas** ([S2] eq. 4.4 to 4.19), $f_1>f_2$:
+
+| Name | Definition | Wavelength of the ambiguity |
+|---|---|---|
+| Ionosphere-free (IF) | $L_C=\alpha L_1+\beta L_2$, $\alpha=\frac{f_1^2}{f_1^2-f_2^2}$, $\beta=-\frac{f_2^2}{f_1^2-f_2^2}$; the same for code | not integer: $B_C=\lambda_N\big(N_1+\frac{\lambda_W}{\lambda_2}N_W\big)$ |
+| Geometry-free (GF) | $L_I=L_1-L_2=(\gamma_2-1)I_1+\lambda_1N_1-\lambda_2N_2$; code $P_I=P_2-P_1$ | – |
+| Wide-lane (WL) | $L_W=\frac{f_1L_1-f_2L_2}{f_1-f_2}$, $N_W=N_1-N_2$ | $\lambda_W=c/(f_1-f_2)$ |
+| Narrow-lane (NL) | $P_N=\frac{f_1P_1+f_2P_2}{f_1+f_2}$ | $\lambda_N=c/(f_1+f_2)$ |
+| Melbourne–Wübbena (MW) | $L_W-P_N=\lambda_WN_W+$ biases | $\lambda_W$ |
+
+The ionosphere in $L_W$ and in $P_N$ is $+\frac{f_1}{f_2}I_1$ in both, so it cancels in MW, together with geometry, clocks and troposphere.
+
+Noise for equal and independent errors $\sigma$ in metres: $n=\sqrt{a^2+b^2}$ for $aL_1+bL_2$.
+
+**Values (wavelengths published in [S2] Table 4.1 for GPS and Galileo; factors derived):**
+
+| Pair | $\alpha$ | $\beta$ | $n_{IF}$ | $\lambda_W$ (m) | $n_{WL}$ | $\lambda_N$ (m) | $n_{NL}$ | MW noise, 0.3 m code (cycle) |
+|---|---|---|---|---|---|---|---|---|
+| L1/L2 | 2.5457 | −1.5457 | 2.978 | 0.8619 | 5.742 | 0.1070 | 0.713 | 0.248 |
+| L1/L5, E1/E5a, B1C/B2a | 2.2606 | −1.2606 | 2.588 | 0.7514 | 4.928 | 0.1089 | 0.714 | 0.285 |
+| L2/L5 | 12.2553 | −11.2553 | 16.640 | 5.8610 | 33.242 | 0.1247 | 0.707 | 0.036 |
+| E1/E5b | 2.4220 | −1.4220 | 2.809 | 0.8140 | 5.389 | 0.1077 | 0.713 | 0.263 |
+| E5b/E5a | 19.9199 | −18.9199 | 27.473 | 9.7684 | 54.923 | 0.1258 | 0.707 | 0.022 |
+| B1I/B3I | 2.9437 | −1.9437 | 3.527 | 1.0247 | 6.875 | 0.1059 | 0.711 | 0.208 |
+
+**Numerical care.** Take $\alpha,\beta$ from the integer frequency multiples (154, 120, 115 × 10.23 MHz) to avoid rounding. Form combinations from observed-minus-computed values, not from full ranges.
+
+**Example (derived).** $N_1$ = 5, $N_2$ = 3, no errors, L1/L2: $L_1$ = 0.951 468 m, $L_2$ = 0.732 631 m. $L_C$ = 2.545 728 × 0.951 468 − 1.545 728 × 0.732 631 = 1.289 732 m. From the formula: $\lambda_N(5+\frac{0.861918}{0.244210}\times2)$ = 0.106 953 × 12.058 82 = 1.289 73 m.
+
+**Sources.** [S2] §4.1. Second witness: gLAB, RTKLIB.
+
+## E.2 Three frequencies
+
+**Purpose.** Faster wide-lane fixing, [S2] §6.3.1.2. For $f_1>f_2>f_3$ with $f_2,f_3$ close:
+1. Extra-wide lane: $N_{EW}=\operatorname{nint}\big[(L_{W,23}-P_{N,23})/\lambda_{EW}\big]$; one epoch is enough.
+2. Wide lane: from the now unambiguous $L_{W,23}-\lambda_{EW}N_{EW}$ and $L_{W,12}$: $N_W=\operatorname{nint}\big[(L_{W,12}-L_{W,23}+\lambda_{EW}N_{EW}-\delta_I)/\lambda_W\big]$, with $\delta_I=(f_1/f_2-f_1^2/(f_2f_3))I_1$ the difference of the two ionospheric terms.
+3. $N_1$: by LAMBDA, or on short lines $N_1=\operatorname{nint}\big[(L_1-L_2-\lambda_2N_W)/(\lambda_1-\lambda_2)\big]$.
+
+General combination of phases in cycles $\varphi=\sum j_i\varphi_i$: frequency $\sum j_if_i$, wavelength $c/\sum j_if_i$, integer ambiguity $\sum j_iN_i$, ionosphere factor relative to $I_1$: $f_1^2\sum(j_i/f_i)\big/\sum j_if_i$ (as an advance).
+
+In a processor that puts all frequencies into LAMBDA, these steps are done by the decorrelation itself; they stay useful for slip detection and long lines.
+
+**Example (derived).** GPS L1, L2, L5, $I_1$ = 2 m: $\delta_I$ = (1.283 333 − 1.718 551) × 2 = −0.870 435 m, about one wide-lane cycle: step 2 needs an ionosphere estimate good to 0.9 m in double difference. (Derivation: the ionospheric part of $L_{W,ij}$ is $+I_1f_1^2/(f_if_j)$.)
+
+## E.3 Single, double and triple differences and their covariance
+
+**Purpose.** Removes clocks and hardware delays; makes ambiguities integer.
+
+**Formulas.** For $m$ satellites, base $b$, rover $r$, reference satellite 1:
+$$\Delta L^s=L^s_r-L^s_b,\qquad\nabla\Delta L^{s1}=\Delta L^s-\Delta L^1=\mathbf D\,\Delta\mathbf L,\qquad\mathbf D=[-\mathbf 1_{m-1}\ \ \mathbf I_{m-1}]$$
+The single difference removes $dT^s$ and $\delta^s$. The double difference removes $dt_r$ and $\delta_r$ too, for signals of the same frequency and type:
+$$\nabla\Delta L^{s1}_i=\nabla\Delta\rho+\nabla\Delta T-\gamma_i\nabla\Delta I_1+\lambda_i\nabla\Delta N_i+\epsilon$$
+
+**Covariance.** With $\sigma^2_{s}=\sigma^2_{r,s}+\sigma^2_{b,s}$ and $\mathbf S=\operatorname{diag}(\sigma_1^2,\dots,\sigma_m^2)$: $\ Q_{DD}=\mathbf D\mathbf S\mathbf D^T$, that is $\sigma_s^2+\sigma_1^2$ on the diagonal and $\sigma_1^2$ everywhere else. With equal zero-difference variance $\sigma^2$:
+$$Q_{DD}=2\sigma^2\begin{bmatrix}2&1&\cdots\\1&2&\\\vdots&&\ddots\end{bmatrix},\qquad Q_{DD}^{-1}=\frac1{2\sigma^2}\Big(\mathbf I-\tfrac1m\mathbf 1\mathbf 1^T\Big)$$
+General inverse without a matrix inversion, $w_s=1/\sigma_s^2$, $W=\sum_{s=1}^mw_s$: $\ (Q_{DD}^{-1})_{jk}=w_j\delta_{jk}-w_jw_k/W$.
+
+**Triple difference** between epochs $t_1,t_2$ with the same satellites: ambiguities cancel. $Q_{TD}=Q_{DD}(t_1)+Q_{DD}(t_2)$; the covariance of neighbouring triple differences is $-Q_{DD}(t_{common})$. For a series the matrix is block tridiagonal: $2Q$ on the diagonal, $-Q$ beside it (equal weights).
+
+**Choice of reference.** It has no influence on the result if the full covariance is used. Neglecting the off-diagonal terms gives wrong weights and a wrong ambiguity covariance.
+
+**Numerical care.** Keep single-difference ambiguities in the state and transform at the end (RTKLIB does so); then a change of reference satellite needs no special step.
+
+**Example (derived).** $m$ = 6, $\sigma$ = 3 mm: $Q_{DD}$ has 36 mm² on the diagonal and 18 mm² elsewhere. Its inverse is (1/18) × (0.833 333 on the diagonal, −0.166 667 elsewhere) mm⁻².
+
+**Sources.** [S3] E.7(2), (3); [S2] §6.3.1. Second witness: RTKLIB.
+
+---
+
+# F. Positioning models
+
+## F.1 Single point positioning and DOP
+
+**Purpose.** Approximate coordinates (needed to about 10 m for a baseline) and the receiver clock.
+
+**Formulas** ([S2] §6.1; [S3] E.6). For each satellite, $y_s=P^s-\big(\rho^s_0-c\,dT^s+T^s+I^s\big)-c\,dt_{r,0}$, row $[-\mathbf e^{sT}\ \ 1]$, plus one more column of 0/1 for each further constellation (inter-system bias).
+$$\hat{\mathbf x}=(\mathbf G^T\mathbf W\mathbf G)^{-1}\mathbf G^T\mathbf W\mathbf y,\qquad\mathbf W=\operatorname{diag}(1/\sigma_s^2)$$
+Start at the Earth's centre or the RINEX header; update, recompute $El$, $T$, $I$, and repeat until the position changes by less than 0.1 mm. From the Earth's centre 5 to 8 rounds are needed; leave out $T$ and $I$ in the first two.
+
+**DOP.** $\mathbf Q=(\mathbf G^T\mathbf G)^{-1}$ with rows $[-\cos El\sin Az,\ -\cos El\cos Az,\ -\sin El,\ 1]$ in E, N, U, clock:
+$$GDOP=\sqrt{q_{EE}+q_{NN}+q_{UU}+q_{tt}},\ PDOP=\sqrt{q_{EE}+q_{NN}+q_{UU}},\ HDOP=\sqrt{q_{EE}+q_{NN}},\ VDOP=\sqrt{q_{UU}},\ TDOP=\sqrt{q_{tt}}$$
+From an ECEF solution rotate first: $Q_{ENU}=\mathbf R_LQ_{XYZ}\mathbf R_L^T$.
+
+**Limits.** At least 4 satellites (plus one per extra system). The matrix is singular when all satellites lie on one cone around the receiver.
+
+**Example (derived).** Six satellites, $(Az,El)$ in degrees: (40,70), (120,35), (200,50), (290,25), (330,60), (75,15).
+Cofactors: $q_{EE}$ = 0.508 287, $q_{NN}$ = 1.117 369, $q_{UU}$ = 3.081 795, $q_{tt}$ = 1.478 759, $q_{EN}$ = 0.154 481, $q_{EU}$ = 0.352 504, $q_{Et}$ = 0.276 851, $q_{NU}$ = 0.212 087, $q_{Nt}$ = 0.194 145, $q_{Ut}$ = 2.005 860.
+GDOP 2.4872, PDOP 2.1697, HDOP 1.2750, VDOP 1.7555, TDOP 1.2160.
+
+**Second witness.** gLAB, RTKLIB.
+
+## F.2 Static baseline: the float solution
+
+**Purpose.** Baseline vector and real-valued ambiguities with their covariance.
+
+**Model.** Parameters $\mathbf b$ (3 coordinates of the rover, base held) and $\mathbf a$ (double-difference ambiguities, cycles). For epoch $k$, with $\mathbf A_k=-\mathbf D\,[\mathbf e^1_r\dots\mathbf e^m_r]^T$ and $\mathbf y$ observed minus computed:
+$$\begin{bmatrix}\mathbf y_L\\\mathbf y_P\end{bmatrix}_k=\begin{bmatrix}\mathbf A_k&\lambda\mathbf I\\\mathbf A_k&\mathbf 0\end{bmatrix}\begin{bmatrix}\mathbf b\\\mathbf a\end{bmatrix},\qquad Q_k=\begin{bmatrix}\mathbf D\mathbf S_L\mathbf D^T&0\\0&\mathbf D\mathbf S_P\mathbf D^T\end{bmatrix}$$
+$$\mathbf N=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf H_k,\quad\mathbf u=\sum_k\mathbf H_k^TQ_k^{-1}\mathbf y_k,\quad\hat{\mathbf x}=\mathbf N^{-1}\mathbf u,\quad\mathbf N^{-1}=\begin{bmatrix}Q_{\hat b}&Q_{\hat b\hat a}\\Q_{\hat a\hat b}&Q_{\hat a}\end{bmatrix}$$
+Iterate for the non-linear range: two rounds from metre-level coordinates. The base coordinates must be good to about 5 m for 1 mm in 5 km: an absolute error $\delta$ scales the line by about $\delta/r_E$ to $\delta/\rho$ (1 ppm for about 6 to 20 m).
+
+**Example.** See F.5.
+
+## F.3 LAMBDA: decorrelation
+
+**Purpose.** Finds the integer vector $\check{\mathbf a}=\arg\min_{\mathbf a\in\mathbb Z^n}(\hat{\mathbf a}-\mathbf a)^TQ_{\hat a}^{-1}(\hat{\mathbf a}-\mathbf a)$. Direct search is slow because the ambiguities of short sessions are strongly correlated.
+
+**Inputs.** $\hat{\mathbf a}$ (cycle), $Q_{\hat a}$ (cycle², symmetric, positive definite). **Outputs.** Integer $\mathbf Z$ with $|\det\mathbf Z|=1$, $\hat{\mathbf z}=\mathbf Z^T\hat{\mathbf a}$, $Q_{\hat z}=\mathbf Z^TQ_{\hat a}\mathbf Z=\mathbf L^T\mathbf D\mathbf L$.
+
+**Step 1. Factorisation** $Q=\mathbf L^T\mathbf D\mathbf L$, $\mathbf L$ unit lower triangular. For $i=n,\dots,1$: $d_i=Q_{ii}$; $l_{ij}=Q_{ij}/d_i$ for $j\le i$; for $j<i$ and $k\le j$: $Q_{jk}\leftarrow Q_{jk}-l_{ik}l_{ij}d_i$. $d_i$ is the variance of ambiguity $i$ when $i+1..n$ are known. If any $d_i\le0$, stop: the float solution is not valid.
+
+**Step 2. Reduction.** Start with $\mathbf Z=\mathbf I$, $j=k=n-1$. While $j\ge1$:
+1. If $j\le k$: for $i=j+1..n$ apply the integer Gauss step $\mu=\operatorname{nint}(l_{ij})$; if $\mu\ne0$, $l_{pj}\leftarrow l_{pj}-\mu l_{pi}$ for $p\ge i$, and column $\mathbf Z_{\cdot j}\leftarrow\mathbf Z_{\cdot j}-\mu\mathbf Z_{\cdot i}$.
+2. $\delta=d_j+l_{j+1,j}^2d_{j+1}$.
+3. If $\delta<d_{j+1}$ (use $\delta+10^{-6}<d_{j+1}$): swap $j$ and $j+1$:
+   - $\eta=d_j/\delta$; $\ \lambda=d_{j+1}l_{j+1,j}/\delta$; $\ d_j\leftarrow\eta\,d_{j+1}$; $\ d_{j+1}\leftarrow\delta$;
+   - for $p<j$, with old values $a_0=l_{jp}$, $a_1=l_{j+1,p}$: $\ l_{jp}\leftarrow-l_{j+1,j}a_0+a_1$; $\ l_{j+1,p}\leftarrow\eta a_0+\lambda a_1$ (old $l_{j+1,j}$ on the right);
+   - $l_{j+1,j}\leftarrow\lambda$; swap $l_{pj}$ and $l_{p,j+1}$ for $p>j+1$; swap columns $j,j+1$ of $\mathbf Z$; set $k=j$, $j=n-1$.
+4. Else $j\leftarrow j-1$.
+
+**MLAMBDA** ([S9]) changes three things: symmetric pivoting during step 1 (put the smallest conditional variance last), Gauss steps only when a swap will follow ("greedy" choice of the pair with the largest gain), and a search ellipsoid that shrinks (F.4). The result is the same; only the time differs.
+
+**Example (matrices published, [S8] eq. 5.56 to 5.60).**
+$$Q_{\hat a}=\begin{bmatrix}6.290&5.978&0.544\\5.978&6.292&2.340\\0.544&2.340&6.288\end{bmatrix},\quad
+Q_{\hat z}(\text{published})=\begin{bmatrix}0.626&0.230&0.082\\0.230&4.476&0.334\\0.082&0.334&1.146\end{bmatrix}$$
+Our run: before the reduction $\mathbf D$ = (0.089 858, 5.421 198, 6.288 000), $l_{21}$ = 1.065 365, $l_{31}$ = 0.086 514, $l_{32}$ = 0.372 137. After it
+$$\mathbf Z^T=\begin{bmatrix}-2&3&-1\\3&-3&1\\1&-1&0\end{bmatrix},\quad Q_{\hat z}=\begin{bmatrix}4.476&0.334&0.230\\0.334&1.146&0.082\\0.230&0.082&0.626\end{bmatrix},\quad\mathbf D=(4.310158,\ 1.135259,\ 0.626000)$$
+which is the published matrix in another order. Order and sign of the rows of $\mathbf Z^T$ are free.
+
+## F.4 LAMBDA: search and back-transformation
+
+**Recursion.** From level $n$ down to 1, with $\bar z_n=\hat z_n$:
+$$\bar z_k=\hat z_k+\sum_{i>k}(z_i-\bar z_i)\,l_{ik},\qquad dist_k=\sum_{i\ge k}\frac{(z_i-\bar z_i)^2}{d_i}$$
+**Trap:** the bracket holds the *conditional* value $\bar z_i$, not the float value $\hat z_i$. With $\hat z_i$ the result looks sensible and is wrong; it failed the published tests below.
+
+**Search with shrinking** for the best $p$ candidates ($p$ = 2): 
+1. $\chi^2=\infty$, $k=n$, $z_n=\operatorname{nint}(\bar z_n)$, $step_n=\operatorname{sgn}(\bar z_n-z_n)$ (use +1 or −1, never 0).
+2. $new=dist_{k+1}+(\bar z_k-z_k)^2/d_k$. If $new<\chi^2$:
+   - $k>1$: go down: store $dist_k=new$, $k\leftarrow k-1$, compute $\bar z_k$, $z_k=\operatorname{nint}(\bar z_k)$, $step_k$.
+   - $k=1$: store the candidate; when $p$ are stored, drop the worst and set $\chi^2$ to the largest stored distance. Then take the next integer at level 1.
+3. Else: if $k=n$ stop; otherwise $k\leftarrow k+1$ and take the next integer there.
+4. Next integer (zig-zag): $z_k\leftarrow z_k+step_k$; $step_k\leftarrow-step_k-\operatorname{sgn}(step_k)$.
+
+**Back:** $\check{\mathbf a}=\mathbf Z^{-T}\check{\mathbf z}$; round the solution of the linear system to integers.
+
+**Numerical care.** Subtract the integer part of $\hat{\mathbf a}$ before everything and add it at the end; raw ambiguities reach 10⁹ cycles. Limit the loop count (10 000) and report a failure.
+
+**Examples.**
+- **Derived** (matrix of F.3, $\hat{\mathbf a}$ = (5.45, 3.10, 2.97)): $\hat{\mathbf z}$ = (−4.57, 10.02, 2.35). Best (5, 3, 4) with 0.218 331; second (6, 4, 4) with 0.307 273; third (4, 2, 4) with 0.593 410. Plain rounding gives (5, 3, 3), which is wrong. Ratio 1.407.
+- **Published** ([S7] t_lambda.c, test 1): $\hat{\mathbf a}$ = (1 585 184.171, −6 716 599.430, 3 915 742.905, 7 627 233.455, 9 565 990.879, 989 457 273.200); $Q$: diagonal 0.227134 for 1–5 and 0.434339 for 6; off-diagonal 0.112202 among 1–5, and 0.103473 between 6 and the others. Best (…184, …599, …743, …234, …991, …273) with 3.507 984; second (…184, …600, …743, …233, …991, …273) with 3.708 456. Reproduced to 10⁻⁶; a brute-force search over 4096 vectors agrees.
+- **Published**, test 2 of the same file ($n$ = 10): 1506.435 789 and 1612.811 795, reproduced to 2 × 10⁻⁵.
+
+**Sources.** [S8] Ch. 5; [S9]; Teunissen 1995 cited there. Second witness: RTKLIB; [LAMBDA software, TU Delft](https://www.tudelft.nl/citg/over-faculteit/afdelingen/geoscience-remote-sensing/research/lambda/lambda).
+
+## F.5 Validation and the fixed solution
+
+**Fixed solution.**
+$$\check{\mathbf b}=\hat{\mathbf b}-Q_{\hat b\hat a}Q_{\hat a}^{-1}(\hat{\mathbf a}-\check{\mathbf a}),\qquad Q_{\check b}=Q_{\hat b}-Q_{\hat b\hat a}Q_{\hat a}^{-1}Q_{\hat a\hat b}$$
+$Q_{\check b}$ is valid only if the integers are right with near certainty.
+
+**Success rate (bootstrapping, a lower bound for LAMBDA):**
+$$P_B=\prod_{i=1}^n\Big(2\Phi\big(\tfrac1{2\sqrt{d_i}}\big)-1\Big)=\prod_i\operatorname{erf}\Big(\frac{1}{2\sqrt{2d_i}}\Big)$$
+with $d_i$ **after** the reduction. $ADOP=\big(\prod d_i\big)^{1/(2n)}$ cycles; $P\approx\big(2\Phi(\frac1{2ADOP})-1\big)^n$. ADOP below 0.12 cycle goes with a rate above 99.9 % (usual statement, not confirmed).
+
+**Ratio test.** $R=\dfrac{\|\hat{\mathbf a}-\check{\mathbf a}_2\|^2_{Q^{-1}}}{\|\hat{\mathbf a}-\check{\mathbf a}\|^2_{Q^{-1}}}\ge R_{min}$. The fixed threshold is usually 3 (RTKLIB default), from 1.5 to 3 in other programs. The test judges closeness, not correctness: with many satellites 3 is too strict, with few it is too loose. Accept only if **both** $P_B\ge0.99$ (0.999 for control work) and the ratio pass, and the fixed residuals pass G.3.
+
+**Partial fixing.** Take the decorrelated ambiguities in the order $n,n-1,\dots$ (smallest $d$ last computed first), keep the largest set with $P_B\ge P_0$, fix that set, and update the rest and $\mathbf b$ with the same formula written for the subset.
+
+**Example (derived): a complete small baseline.** L1 code and phase, two epochs 20 min apart, satellites in E, N, U geometry; base at the origin; reference satellite 1; $\sigma_L$ = 3 mm, $\sigma_P$ = 0.3 m per zero difference. True vector (1.234, −2.345, 0.567) m, true ambiguities (3, −7, 12, 5, −4). Satellites $(Az,El)$: epoch 1 as in F.1; epoch 2 (43,78), (118,41), (207,53), (287,29), (322,57), (80,22).
+
+| | sat 2−1 | 3−1 | 4−1 | 5−1 | 6−1 |
+|---|---|---|---|---|---|
+| Phase, epoch 1 (m) | −1.3993 | −2.7226 | 4.0119 | 1.9729 | −1.2824 |
+| Code, epoch 1 (m) | −1.761 | −1.540 | 2.048 | 0.753 | −0.412 |
+| Phase, epoch 2 (m) | −1.0819 | −2.3312 | 4.0125 | 2.2696 | −1.3491 |
+| Code, epoch 2 (m) | −1.832 | −0.750 | 1.650 | 1.618 | −0.809 |
+
+First row of $\mathbf A_1$: (−0.489 56, 0.671 579, 0.366 116).
+
+- Float: $\hat{\mathbf b}$ = (1.2581, −2.3455, 0.5758) m, $\sigma$ = (85.4, 36.9, 70.4) mm; $\hat{\mathbf a}$ = (3.051, −7.060, 11.845, 4.933, −3.932); variances (0.121 69, 0.052 94, 0.142 54, 0.038 33, 0.263 59) cycle².
+- Reduced: $\mathbf D$ = (0.015 44, 0.012 04, 0.008 71, 0.010 96, 0.006 36); $P_B$ = 0.999 936.
+- Best (3, −7, 12, 5, −4), distance 0.231 42; second 61.045; ratio 263.8.
+- Fixed: $\check{\mathbf b}$ = (1.233 61, −2.344 83, 0.567 93) m; $\sigma$ = (2.15, 3.41, 5.65) mm; covariance EE 4.629, NN 11.602, UU 31.893, EN 1.685, EU 3.319, NU 2.576 mm². Errors against the truth: (−0.4, +0.2, +0.9) mm.
+
+**Sources.** [S3] E.7(5); [S8]. Second witness: RTKLIB.
+
+## F.6 Kalman filter, information and square-root forms, smoothing
+
+**Purpose.** Sequential estimation: long static sessions with changing atmosphere, kinematic lines, RTK, PPP.
+
+**Filter** ([S3] eq. E.7.1 to E.7.5):
+$$\hat{\mathbf x}^-_k=\mathbf F\hat{\mathbf x}_{k-1},\ \ \mathbf P^-_k=\mathbf F\mathbf P_{k-1}\mathbf F^T+\mathbf Q;\quad\mathbf K=\mathbf P^-\mathbf H^T(\mathbf H\mathbf P^-\mathbf H^T+\mathbf R)^{-1};\quad\hat{\mathbf x}=\hat{\mathbf x}^-+\mathbf K(\mathbf y-h(\hat{\mathbf x}^-))$$
+$$\mathbf P=(\mathbf I-\mathbf K\mathbf H)\mathbf P^-(\mathbf I-\mathbf K\mathbf H)^T+\mathbf K\mathbf R\mathbf K^T\quad\text{(Joseph form, stays symmetric)}$$
+**Information form.** $\mathbf\Lambda=\mathbf P^{-1}$, $\boldsymbol\eta=\mathbf\Lambda\hat{\mathbf x}$: $\ \mathbf\Lambda=\mathbf\Lambda^-+\mathbf H^T\mathbf R^{-1}\mathbf H$, $\ \boldsymbol\eta=\boldsymbol\eta^-+\mathbf H^T\mathbf R^{-1}\mathbf y$. An unknown start is $\mathbf\Lambda=0$. It equals the batch normal equations of F.2 when $\mathbf Q=0$.
+
+**Square-root information (SRIF).** With $\mathbf P^{-1}=\mathbf S^T\mathbf S$, $\mathbf s=\mathbf S\hat{\mathbf x}$ and observations scaled to unit variance, an orthogonal (Householder) transformation gives
+$$\mathbf T\begin{bmatrix}\mathbf S^-&\mathbf s^-\\\mathbf H&\mathbf y\end{bmatrix}=\begin{bmatrix}\mathbf S&\mathbf s\\0&\mathbf r\end{bmatrix},\qquad\hat{\mathbf x}=\mathbf S^{-1}\mathbf s$$
+and $\mathbf r^T\mathbf r$ adds to the weighted sum of squares. It has twice the effective precision.
+
+**Fixed-interval smoother (RTS)**, backwards from the last epoch:
+$$\mathbf C_k=\mathbf P_k\mathbf F^T(\mathbf P^-_{k+1})^{-1},\ \ \hat{\mathbf x}^s_k=\hat{\mathbf x}_k+\mathbf C_k(\hat{\mathbf x}^s_{k+1}-\hat{\mathbf x}^-_{k+1}),\ \ \mathbf P^s_k=\mathbf P_k+\mathbf C_k(\mathbf P^s_{k+1}-\mathbf P^-_{k+1})\mathbf C_k^T$$
+**Forward–backward combination:** $\mathbf P=(\mathbf P_f^{-1}+\mathbf P_b^{-1})^{-1}$, $\hat{\mathbf x}=\mathbf P(\mathbf P_f^{-1}\hat{\mathbf x}_f+\mathbf P_b^{-1}\hat{\mathbf x}_b)$, where one of the two must be the *predicted* state, so that no observation counts twice.
+
+**Example (derived).** Scalar random walk, $Q$ = 0.01, $R$ = 0.04, $x_0$ = 0, $P_0$ = 100 (prediction for the first epoch), $y$ = 1.2, 0.9, 1.1.
+
+| $k$ | $P^-$ | $K$ | $\hat x$ | $P$ | $\hat x^s$ | $P^s$ |
+|---|---|---|---|---|---|---|
+| 1 | 100 | 0.999 600 160 | 1.199 520 192 | 0.039 984 006 | 1.082 883 670 | 0.017 842 970 |
+| 2 | 0.049 984 006 | 0.555 476 561 | 1.033 143 746 | 0.022 219 062 | 1.053 712 876 | 0.015 383 101 |
+| 3 | 0.032 219 062 | 0.446 129 614 | 1.062 970 301 | 0.017 845 185 | 1.062 970 301 | 0.017 845 185 |
+
+**Sources.** [S3] E.7(1); [S2] §6.1.2. The SRIF and RTS formulas are standard (Bierman; Rauch, Tung, Striebel) and were not read in an open source: "Not confirmed". Second witness: RTKLIB, Ginan.
+
+## F.7 Kinematic and RTK
+
+**State** ([S3] eq. E.7.7): rover position, velocity, single-difference ambiguities of each frequency; on long lines also $ZWD$ and gradients of both ends and one vertical ionosphere per satellite (eq. E.7.25).
+**Transition:** $\mathbf r\leftarrow\mathbf r+\mathbf v\tau$; everything else constant. Velocity noise $\mathbf Q_v=\mathbf R_L^T\operatorname{diag}(\sigma_{ve}^2\tau,\sigma_{vn}^2\tau,\sigma_{vu}^2\tau)\mathbf R_L$. Without dynamics, reset the position each epoch to the code solution with variance 10⁴ m². Static: no noise on the position.
+**Fixing:** transform to double differences with $\mathbf G$, then F.3 to F.5. *Fix and hold*: feed the fixed integers back as observations with $\sigma$ = 0.001 cycle. It lowers noise but keeps a wrong fix alive; do not use it for control work.
+**Slip:** reset the ambiguity state and its variance.
+**Moving base:** base position from F.1; optional length constraint $y=|\mathbf r_r-\mathbf r_b|$, row $(\mathbf r_r-\mathbf r_b)^T/|\cdot|$.
+
+**Example (derived).** $\tau$ = 1 s, $\sigma_v$ = 1 m/s/√s, start $\sigma_r$ = 0.01 m, $\sigma_v$ = 0.1 m/s, one axis: predicted $P_{rr}$ = 0.0001 + 0.01 = 0.0101 m², $P_{rv}$ = 0.01, $P_{vv}$ = 1.01 m²/s².
+
+**Second witness.** RTKLIB. "The usual tuning" is in the options chapter of [S3].
+
+## F.8 Network RTK, in outline
+
+**VRS:** the service interpolates the corrections to the user's place and sends observations of a virtual base: $L_V=L_A+(\rho_V-\rho_A)+\delta_{int}$. **MAC:** full observations of a master and ambiguity-levelled correction differences for auxiliaries, split into dispersive and non-dispersive parts; the rover interpolates. **FKP:** the service sends gradients:
+$$\delta r_0=6.37\,\big[N_0(\phi-\phi_R)+E_0(\lambda-\lambda_R)\cos\phi_R\big],\qquad\delta r_I=6.37\,H\,\big[N_I(\phi-\phi_R)+E_I(\lambda-\lambda_R)\cos\phi_R\big],\ H=1+16(0.53-El/\pi)^3$$
+with gradients in ppm, differences in rad, results in m; then $\delta L_1=\delta r_0-(120/154)\delta r_I$ and $\delta L_2=\delta r_0-(154/120)\delta r_I$. **Not confirmed** from an open source.
+
+Interpolation at the user: plane fit $\delta(\Delta E,\Delta N)=a\Delta E+b\Delta N$ by least squares over the reference stations.
+
+A vector to a virtual base has no physical mark at its base end. In a network it must be entered as a vector to the real master station, or as an observed position.
+
+## F.9 Precise point positioning
+
+**Model** ([S2] §6.2; [S3] E.8), ionosphere-free, with precise orbits and clocks:
+$$P_C=\rho+c\,dt_r-c\,dT^s+m_hZHD+m_wZWD,\qquad L_C=P_C\text{ model}+B_C+\lambda_N\omega$$
+Row: $[-\mathbf e^T,\ 1,\ m_w,\ m_w\cot El\cos Az,\ m_w\cot El\sin Az,\ (0..1..0)]$. All corrections of groups B to D are needed in full: relativity, wind-up, Shapiro, tides, both antennas.
+**Estimated:** position, clock (white noise), one bias per further system, $ZWD$ (random walk), gradients, one $B_C$ per satellite arc.
+**Convergence:** 20 to 60 min to 10 cm, some hours to 1 cm. Daily static solutions reach a few mm horizontally.
+**PPP-AR:** the satellite phase biases come from a product (OSB, FCB or integer clocks). Fix $N_W$ from MW between satellites, then $N_1=(B_C/\lambda_N)-\frac{\lambda_W}{\lambda_2}N_W$ by LAMBDA. **PPP-RTK** adds local ionosphere and troposphere corrections; convergence falls to seconds.
+
+The solution is in the frame and epoch of the orbits; see H.
+
+**Example (derived).** $\hat B_C$ (between satellites, biases removed) = 1.302 m, $N_W$ = 2, L1/L2: 1.302/0.106 953 − 3.529 412 × 2 = 12.173 57 − 7.058 82 = 5.114 75, so $N_1$ = 5 and the fixed $B_C$ is 1.289 73 m.
+
+**Second witness.** RTKLIB, gLAB, [Ginan](https://github.com/GeoscienceAustralia/ginan) (Apache-2.0 according to its project page; not checked today), PRIDE PPP-AR.
+
+---
+
+# G. Quality control
+
+## G.1 Cycle slip detection
+
+**Purpose.** A missed slip of one cycle spoils a static line by centimetres.
+
+**Geometry-free test** ([S2] §4.3.1.1). $L_I=L_1-L_2$ per satellite and receiver. Fit a second-degree polynomial to the last $N_I$ = 10 values, predict, and flag if
+$$|L_I(k)-p(t_k)|>a_0-a_1e^{-\Delta t/T_0},\qquad a_1=a_0/2,\ T_0=60\ \text{s},\ a_0\approx\tfrac32(\lambda_2-\lambda_1)=0.081\ \text{m (our choice for L1/L2)}$$
+Flag also after a gap over 60 s. **Blind spot:** $(\Delta N_1,\Delta N_2)$ = (9,7) gives 3.2 mm; (77,60) gives exactly zero.
+
+**Melbourne–Wübbena test** ([S2] §4.3.1.2). $B_W=L_W-P_N$; running mean and variance over the arc:
+$$m_k=m_{k-1}+\frac{B_k-m_{k-1}}{k},\qquad S_k^2=S_{k-1}^2+\frac{(B_k-m_{k-1})^2-S_{k-1}^2}{k},\qquad S_0=\lambda_W/2$$
+Flag if $|B_k-m_{k-1}|>4\,S_{k-1}$, with a lower limit of about 0.8 m for the threshold and a window of at most 300 s. **Blind spot:** equal slips on both frequencies. The two tests together see all but rare pairs.
+
+**Doppler test.** $|\varphi_k-\varphi_{k-1}+\tfrac12(D_k+D_{k-1})\Delta t|>$ 0.5 to 5 cycles, depending on $\Delta t$ and the oscillator. Take the median over satellites off first, which removes clock jumps.
+
+**Triple-difference test** (best for baselines). With coordinates known to a few decimetres, $\nabla\Delta L(t_k)-\nabla\Delta L(t_{k-1})-[\text{computed}]$ is near zero; a slip shows as $\lambda_i\times$ an integer. On short lines a limit of 0.05 to 0.07 m finds every slip on L1.
+
+**Repair.** Solve $\Delta N_W=\operatorname{nint}(\Delta B_W/\lambda_W)$ and $\Delta N_1=\operatorname{nint}\big[(\Delta L_I-\lambda_2\Delta N_W)/(\lambda_1-\lambda_2)\big]$, $\Delta N_2=\Delta N_1-\Delta N_W$. If either value is more than 0.2 from an integer, start a new ambiguity instead. A new ambiguity is always safe; a wrong repair is not.
+
+**Example (derived).** L1/L2, a jump $\Delta B_W$ = 0.87 m and $\Delta L_I$ = 0.1905 m: $\Delta N_W$ = nint(1.009) = 1; $(0.1905-0.244\,210)/(-0.053\,917)$ = 0.996, so $\Delta N_1$ = 1, $\Delta N_2$ = 0.
+
+**Second witness.** gLAB, RTKLIB (LLI and geometry-free jump over 0.05 m).
+
+## G.2 Multipath indicators
+
+$$MP_1=P_1-\Big(1+\frac{2}{\gamma-1}\Big)L_1+\frac{2}{\gamma-1}L_2,\qquad MP_2=P_2-\frac{2\gamma}{\gamma-1}L_1+\Big(\frac{2\gamma}{\gamma-1}-1\Big)L_2,\quad\gamma=\frac{f_1^2}{f_2^2}$$
+Geometry, clocks, troposphere and first-order ionosphere cancel. A constant from the ambiguities remains: take off the mean of each arc between slips and report the RMS. L1/L2: $\gamma$ = 1.646 944, $2/(\gamma-1)$ = 3.091 457. A good geodetic site has 0.2 to 0.5 m.
+
+Check: ionosphere in $MP_1$: $I_1[1+(1+a)-a\gamma]$ with $a=2/(\gamma-1)$ equals $I_1[2-2]=0$.
+
+**Example (derived).** $P_1$ = 100.80, $L_1$ = 100.00, $L_2$ = 99.75 m: $MP_1$ = 100.80 − 409.1457 + 308.3728 = 0.0271 m.
+
+## G.3 Weights, residual tests and RAIM
+
+**Weights** for a zero-difference phase or code, common forms:
+$$\sigma^2=a^2+\frac{b^2}{\sin^2El}\ (a=b=3\ \text{mm phase, code 100 times}),\quad\sigma=a+b\,e^{-El/c}\ [S2\ 6.25],\quad\sigma^2=C\cdot10^{-(C/N_0)/10}$$
+For the last (SIGMA-ε) model, $C$ is about 0.224 m²Hz for L1 phase and depends on the receiver: **not confirmed**. RTKLIB multiplies GLONASS sigmas by 1.5 [S3 eq. E.6.24].
+
+**Global test.** $T=\mathbf v^TQ^{-1}\mathbf v$ (a-priori variance 1) against $\chi^2_{1-\alpha}(n-u)$; $\hat\sigma_0^2=T/(n-u)$ is the reference variance.
+
+**Local test (Baarda).** $Q_v=Q-\mathbf H(\mathbf H^TQ^{-1}\mathbf H)^{-1}\mathbf H^T$. For uncorrelated data $w_i=v_i/\sqrt{(Q_v)_{ii}}$. For correlated data such as double differences use $w_i=\dfrac{\mathbf c_i^TQ^{-1}\mathbf v}{\sqrt{\mathbf c_i^TQ^{-1}Q_vQ^{-1}\mathbf c_i}}$, with $\mathbf c_i$ the unit vector of observation $i$. Remove the largest $|w|>3.29$ ($\alpha$ = 0.001), solve again, repeat; at most one at a time. See the M3 document for the theory.
+
+**RAIM** for point positions: the global test needs 5 satellites, exclusion needs 6 (plus one per extra system). RTKLIB removes satellites one by one and keeps the set with the smallest normalised sum. Slope for the protection level: $\sqrt{S_{Ei}^2+S_{Ni}^2}/\sqrt{(Q_v)_{ii}/\sigma_i^2}$, with $\mathbf S=(\mathbf G^T\mathbf W\mathbf G)^{-1}\mathbf G^T\mathbf W$.
+
+**Example (derived).** Geometry of F.1, $\sigma$ = 2 m, prefit residuals (0.8, −1.1, 0.5, 0.9, −0.4, 25.0) m, so satellite 6 has a fault. $T$ = 33.198 against $\chi^2_{0.999}(2)$ = 13.816: rejected. $w$ = (0.136, −5.697, 5.742, −3.980, −0.193, 5.730). Satellites 3 and 6 are nearly tied: with a redundancy of 2 the fault **cannot** be placed with confidence. This is the normal state of a weak geometry, and the reason to report "fault detected, not identified".
+
+**Sources.** [S3] E.6(5); [S2] §6.1.1.
+
+## G.4 Realism of baseline covariances
+
+**Purpose.** Formal baseline sigmas are too small, because epoch-to-epoch correlation (multipath, atmosphere) is not modelled. With 1 s data the formal sigma falls with $1/\sqrt n$; the real error does not.
+
+**Ways to scale**, from best to simplest:
+1. **From repeats and loops.** With $m$ repeated components, difference $d$ and formal sigma $\sigma_d$: $k^2=\frac1m\sum(d/\sigma_d)^2$. Multiply all covariances by $k^2$.
+2. **Variance component estimation** in the network adjustment (M3 document), one factor per receiver type or session length.
+3. **Thinning.** Compute the covariance as if the data had an interval equal to the correlation time, 30 s to several minutes: $k^2=\Delta t_{corr}/\Delta t$ for $\Delta t<\Delta t_{corr}$.
+4. **Fixed factor.** Factors of 3 to 10 on sigma are commonly met (**not confirmed**).
+
+Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{diag}(\sigma_c^2,\sigma_c^2,\sigma_h^2)\mathbf R_L$ for each end (usually 1 to 2 mm), and a length part, for example $(0.1\text{ to }0.5\ \text{ppm}\cdot B)^2$.
+
+**Example (derived).** Formal sigmas of F.5 (2.15, 3.41, 5.65) mm, $k$ = 3, centring 1.5 mm and height 2 mm at both ends: E: $\sqrt{41.60+4.5}$ = 6.79 mm; N: $\sqrt{104.65+4.5}$ = 10.45 mm; U: $\sqrt{287.30+8}$ = 17.18 mm.
