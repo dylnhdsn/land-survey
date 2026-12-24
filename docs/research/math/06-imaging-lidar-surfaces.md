@@ -34,7 +34,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | B.13 | Covariance of tie points | done | 1 | – |
 | B.14 | Number and place of control points | partial: study thresholds not readable | 2 | 1 |
 | B.15 | Accuracy assessment with check points | done | 2 | 1 |
-| C.1 | Semi-global matching, in outline | done; recursion derived, 2008 paper not opened | 1 | – |
+| C.1 | Semi-global matching, in outline | done | 1 | – |
 | C.2 | Epipolar rectification, disparity to depth | done | 1 | – |
 | C.3 | Orthorectification | done | 1 | – |
 | C.4 | Surface model and terrain model | done | 1 | – |
@@ -44,13 +44,13 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | D.3 | Boresight calibration, strip adjustment | done; example is a simulation | 1 | – |
 | D.4 | Terrestrial scanner: instrument errors | done | 1 | – |
 | D.5 | Registration by targets | done | 1 | – |
-| D.6 | ICP, point to point and point to plane | done; Besl-McKay not opened | 1 | – |
+| D.6 | ICP, point to point and point to plane | done | 1 | – |
 | D.7 | Chain of scans, network of stations | done | 1 | – |
 | D.8 | Planes, spheres, cylinders | done | 3 | – |
 | D.9 | Ground filtering, in outline | done; cloth simulation from source code only | 1 | – |
 | D.10 | LAS 1.4 and E57 | done; layout in the formats document | 1 | – |
 | D.11 | Accuracy report for lidar | done | 1 | – |
-| E.1 | Constrained Delaunay, safe predicates | done; constraint method derived | 2 | – |
+| E.1 | Constrained Delaunay, safe predicates | done; two methods for constraints | 2 | – |
 | E.2 | Height from a triangulation | done | 1 | – |
 | E.3 | Inverse distance, bilinear, natural neighbour | done | 1 | – |
 | E.4 | Kriging, in outline | done | 1 | – |
@@ -157,6 +157,12 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [ZOR] | S. Zorzi and others, *Machine-learned regularization and polygonization of building segmentation masks*, arXiv 2007.12587. [Abstract](https://arxiv.org/abs/2007.12587) | only the abstract read |
 | [P3D] | R. Sulzer and others, *The P³ dataset: pixels, points and polygons for multimodal building vectorization*, ISPRS Annals XI-2-2026, 349. [Abstract](https://isprs-annals.copernicus.org/articles/XI-2-2026/349/2026/) | open access; only the abstract read |
 | [IBR] | S. Ibrahim, D. Lichti, *Curb-based street floor extraction from mobile terrestrial lidar point cloud*, ISPRS Archives XXXIX-B5, 2012, 193. [Abstract](https://isprs-archives.copernicus.org/articles/XXXIX-B5/193/2012/) | open access; only the abstract read |
+| [HH8] | H. Hirschmüller, *Stereo processing by semi-global matching and mutual information*, accepted 2007 for IEEE PAMI (30(2), 2008, 328–341). [Author's institute](https://elib.dlr.de/55367/1/Stereo_Processing-Hirschm%C3%BCller.pdf) | accepted version, copyright IEEE |
+| [JR] | M. James, S. Robson, *Mitigating systematic error in topographic models derived from UAV and ground-based image networks*, Earth Surface Processes and Landforms 39, 2014, 1413–1420. [UCL repository](https://discovery.ucl.ac.uk/id/eprint/1443475/1/esp3609.pdf) | open access, copyright the authors |
+| [SKA] | J. Skaloud, P. Schaer, *Towards automated lidar boresight self-calibration*, ISPRS Mobile Mapping Technology, Padua 2007. [PDF](https://www.isprs.org/proceedings/XXXVI/5-C55/papers/skaloud_jan.pdf) | ISPRS archives, free to read |
+| [BMK] | P. Besl, N. McKay, *A method for registration of 3-D shapes*, IEEE PAMI 14(2), 1992, 239–256. [Course copy at Stanford](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_icp.pdf), not from the issuer | copyright IEEE; no free copy from authors or publisher found |
+| [GRI] | G. Grisetti and others, *A tutorial on graph-based SLAM*, IEEE Intelligent Transportation Systems Magazine 2(4), 2010. [Authors' institute](https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/grisetti10titsmag.pdf) | author copy, copyright IEEE |
+| [SHB] | J.R. Shewchuk, B. Brown, *Fast segment insertion and incremental construction of constrained Delaunay triangulations*. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/inccdtj.pdf) | author copy, copyright kept |
 
 "Derivation" as a source means: the formula follows from the cited ones in a few lines, was derived for this document, and is checked by its second route. No published page is claimed for it.
 
@@ -934,7 +940,7 @@ What separates: oblique images (15° to 45°), $\kappa$ differing by 90° or 180
 The rays alone (B.3) would give 12 mm (5 mm with the oblique images).
 **Second route.** Differences to the true heights of the simulated block: 158, 25, 19, 24, 5 mm RMS. They agree with the prediction in order of size; the 158 mm of the first row is one draw of a strongly correlated error.
 
-**Sources.** Derivation and simulation with B.7, B.8. That vertical blocks dome and oblique images cure it is well known from the literature (James and Robson 2014); that paper was not opened, see "Not confirmed".
+**Sources.** Derivation and simulation with B.7, B.8. Doming: [JR]. Simulated drone blocks with self-calibration, camera angles within 2° of parallel and no control bend by about 0.2 m over 100 m; oblique images (20° in gentle turns, or fewer at 30°) reduce this by one to two orders of magnitude; $k_1$ and the size of the dome are related linearly. The table here shows the same: 98 mm at worst with control only at the corners, 16 mm with four oblique images.
 
 ## B.11 Control points, check points, scale bars in the adjustment
 
@@ -1096,7 +1102,7 @@ $$d=d^*+\frac{S(d^*-1)-S(d^*+1)}{2\big(S(d^*-1)-2S(d^*)+S(d^*+1)\big)}$$
 Left: (5,2,6,9), (5,6,2,11), (11,4,5,3). Right: (9,3,6,10), (6,7,2,7), (8,3,5,2). Sum: (14,5,12,19), (11,13,4,18), (19,7,10,5). Disparities 1, 2, 3; with fraction 1.0625, 1.8913, 3 (at the edge, no fraction).
 **Second route.** By hand, left path, pixel 2, $d=0$: $4+\min(5,\,2+1,\,2+4)-2=5$.
 
-**Sources.** Energy, census, paths, consistency test: [SGM] equation 2 and pp. 175–176. The recursion is not printed there; it is the dynamic programming solution of that energy along one line (H. Hirschmüller, IEEE PAMI 30(2), 2008, not opened). Parabola: derivation.
+**Sources.** Energy, census, paths, consistency test: [SGM] equation 2 and pp. 175–176. Recursion, bound $L\le C_{\max}+P_2$, sum over the paths (at least 8, better 16), parabola and consistency test with limit 1: [HH8] equations 11 to 15. Compared term by term: the recursion here is its equation 13. Two details there: $P_2=P_2'/|I(\mathbf p)-I(\mathbf p-\mathbf r)|$, never below $P_1$; and the matching cost is mutual information, not census.
 
 ## C.2 Epipolar rectification, disparity to depth
 
@@ -1311,7 +1317,7 @@ By eye, flat ground, two opposite lines: a roll error $\beta_x$ shows as height 
 **Second route.** Errors 2.1″, 7.2″, 10.2″ $=0.6,\,1.2,\,0.5\,\sigma$. RMS of residuals across the planes 17.1 mm: range noise times the cosine of the angle of incidence.
 By eye: $\beta_x=0.05°$, $D=40$ m: 69.8 mm; $\beta_y=0.05°$, $H=100$ m: 174.5 mm.
 
-**Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. J. Skaloud, D. Lichti, ISPRS J. 61, 2006, is the usual reference for the plane method; it was not readable.
+**Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. Plane method: [SKA] equations 1 to 3. Compared: the same condition $\mathbf n_j\cdot\mathbf X_i-d_j=0$ with trajectory, attitude, boresight and lever arm in it, the same unit constraint on the normal. Differences: [SKA] writes the boresight as $I$ plus a skew matrix (small angles, start value close), here it is updated exactly; [SKA] adds the range offset as a fourth unknown and gives residuals to all measured quantities (Gauss-Helmert, `03-adjustment.md`), here one weight per condition, which is the same to first order. Advice there: roofs of different slope and direction, two flying heights.
 
 ## D.4 Terrestrial laser scanner: observations and instrument errors
 
@@ -1393,7 +1399,7 @@ Covariance: $\hat\sigma_0^2(A^TA)^{-1}$ is far too small, because pairs are not 
 **Example (derived).** Points (1,0,0), (0,1,0), (2,2,0), (0.5,0.5,0) with normal $z$; (0,1,1), (0,2,2) with $x$; (1,0,1), (2,0,2) with $y$. Moved by $\boldsymbol\omega=(0.002,-0.001,0.003)$, $\mathbf t=(0.010,-0.020,0.005)$; the $\mathbf q_i$ are other points of the moved planes. Step 1: (0.001998431, −0.001002933, 0.002995493; 0.010000653, −0.019999347, 0.005000113). Step 2 adds at most $4.5\cdot10^{-6}$, step 3 nothing.
 **Second route.** The sum is the given movement; the quaternion of the result is (0.99999825, 0.001, −0.0005, 0.0015), half of $\boldsymbol\omega$.
 
-**Sources.** [LOW] equations 1, 7–13 (its order of angles $R_zR_yR_x$; equal in first order). Point to point: P. Besl, N. McKay, IEEE PAMI 14(2), 1992, named by [LOW], not opened.
+**Sources.** [LOW] equations 1, 7–13 (its order of angles $R_zR_yR_x$; equal in first order). Point to point: [BMK] p. 243, equations 22 to 30: the same sum of squares and the same loop. It takes the rotation as the eigenvector of a $4\times4$ matrix (unit quaternion) instead of the singular value decomposition; both give the same minimum, `03-adjustment.md` I.10 has both.
 
 ## D.7 Error through a chain of scans; network of stations
 
@@ -1412,6 +1418,8 @@ $$\mathbf e_\omega=\boldsymbol\theta\big(\tilde R_{ik}^TR_i^TR_k\big),\qquad\mat
 Partials for $R_i\leftarrow R_iR(\boldsymbol\delta_i)$: $\partial\mathbf e_\omega/\partial\boldsymbol\delta_k=I$, $\partial\mathbf e_\omega/\partial\boldsymbol\delta_i=-R_k^TR_i$ (small $\mathbf e_\omega$), $\partial\mathbf e_t/\partial\mathbf t_k=R_i^T$, $\partial\mathbf e_t/\partial\mathbf t_i=-R_i^T$, $\partial\mathbf e_t/\partial\boldsymbol\delta_i=[R_i^T(\mathbf t_k-\mathbf t_i)]_\times$. One station or control removes the datum defect of 6.
 Loop of $n$ equal joints, shifts only: misclosure $w$ is shared equally, $\sigma$ of station $k$ is $\sigma_t\sqrt{k(n-k)/n}$.
 
+The partials of $\mathbf e_\omega$ are exact for $\mathbf e_\omega=0$; for larger residuals multiply both by $I+\frac12[\mathbf e_\omega]_\times$ (first order).
+
 **Constants.** None.
 
 **Accuracy and limits.** Test the closure of every loop before the adjustment: expected $\sigma_t\sqrt n$ and $\sigma_\omega\sqrt n$. Covariances from ICP are too small (D.6): scale them by the closures.
@@ -1419,9 +1427,9 @@ Loop of $n$ equal joints, shifts only: misclosure $w$ is shared equally, $\sigma
 **Numerical care.** Normalise quaternions or re-orthogonalise after long chains.
 
 **Example (derived).** $\sigma_t=2$ mm, $\sigma_\omega=5''$, $L=20$ m: after 1, 5, 10 joints 2.06, 5.74, 11.42 mm. Loop of 10 joints, shifts only: middle station $2\sqrt{2.5}=3.16$ mm against $2\sqrt5=4.47$ mm in the open chain. Loop of four shifts in X: 10.002, 5.001, −10.003, −4.994 m: closure +6 mm, correction −1.5 mm each: 10.0005, 4.9995, −10.0045, −4.9955.
-**Second route.** $k=10$: $\sqrt{10\cdot4+(0.4848)^2\cdot385}=\sqrt{40+90.5}=11.42$. Sum of the corrected loop: 0.
+**Second route.** $k=10$: $\sqrt{10\cdot4+(0.4848)^2\cdot385}=\sqrt{40+90.5}=11.42$. Sum of the corrected loop: 0. Partials of the pose graph against central differences, at a residual of 0.0027 rad: with the factor the difference is below $5.3\cdot10^{-7}$, without it 0.001.
 
-**Sources.** Derivation.
+**Sources.** Pose graph: [GRI] has the same residual (relative pose measured against computed), the same sparse normal equations with two blocks per observation, one pose held, and updates by small increments; its 3D partials are for quaternions, so the ones here are a derivation, checked numerically. Chain: derivation.
 
 ## D.8 Fitting planes, spheres, cylinders
 
@@ -1562,7 +1570,7 @@ If $|D|>4\epsilon M$ the sign is right; else compute again exactly (rational num
 Constraint: A (0,0), B (10,−1), C (20,0), D (10,1). Circle through A, B, D has centre (5.05, 0) and radius 5.05; C is 14.95 away: the Delaunay edge is BD. A breakline AC crosses it, the quadrilateral is convex: flip, triangles ABC and ACD.
 **Second route.** $D=12\,(a_y-a_x)=12\cdot2\cdot2^{-53}=2.6645\cdot10^{-15}$.
 
-**Sources.** [SHW] section 4 (predicates, adaptive sign, failure by one wrong in-circle test); factor 4 is a rounded-up bound derived for this document, [SHW] has sharper ones. Constraint by flips: derivation; no text was read for it.
+**Sources.** [SHW] section 4 (predicates, adaptive sign, failure by one wrong in-circle test); factor 4 is a rounded-up bound derived for this document, [SHW] has sharper ones. Constraint: [SHB] section 1 describes the usual method: delete all triangles that the segment crosses and triangulate the two holes, one on each side, again. For this second step take the edge $\mathbf p\mathbf q$ of the hole, choose the hole's corner $\mathbf r$ whose circle through $\mathbf p,\mathbf q,\mathbf r$ contains no other corner, and repeat for the edges $\mathbf p\mathbf r$ and $\mathbf r\mathbf q$. The result is the same triangulation as by flips, except where four points lie on one circle. The order of flips given above is a derivation.
 
 ## E.2 Height from a triangulation
 
@@ -1870,25 +1878,25 @@ Precision of a side from $n$ edge points at spacing $L$: the last hit lies on av
 
 Things that a reader must not take as sourced.
 
-1. **D. Brown's papers** (1966, 1971) on lens distortion were not readable; A.8 rests on later texts and source code. How distortion changes with the focus distance is not treated.
+1. **D. Brown's papers** (1966, 1971) on lens distortion were not readable (the journal archive on asprs.org has other years, for these two the address answers "not found"; two searches found no other free copy); A.8 rests on later texts and source code. How distortion changes with the focus distance is not treated.
 2. **Pix4D**: axis signs of the fisheye model; sign of the tangential term $T_2$ against OpenCV ($p_1=T_1$, $p_2=-T_2$) is derived, not tested on real data.
 3. **Metashape**: the angle conventions come from a community manual only.
 4. **Rolling shutter** (A.10): the paper of Vautherin and others was read in parts only; some table columns were damaged.
 5. **A.12**: working values of $\sigma_x$ are experience values, not from a standard.
 6. **P3P** (B.1): two misprints of the paper are corrected here by derivation.
 7. **B.4**: the Sampson error is known from the literature; no source was opened.
-8. **B.5**: Nistér's paper of 2004 was not opened; the outline comes from [MAR] and derivation.
-9. **B.10**: "doming" and its cure by oblique images: shown by own simulation of one block. The paper by M. James and S. Robson (2014) was not opened.
+8. **B.5**: Nistér's paper of 2004 was not opened (the copy at the University of Minnesota did not answer, twice; IEEE sells it); the outline comes from [MAR] and derivation.
+9. **B.10**: "doming" and its cure by oblique images: shown by own simulation of one block. Confirmed in kind and size by [JR]; the exact numbers of the table are of that one block.
 10. **B.14**: the study [SAN] was readable as abstract only: its numbers of points per area or image are missing. The rule "at least five" is derived.
 11. **B.7, B.10, D.3**: the examples are simulations with random numbers: right in size, not repeatable to the last digit from the text alone.
-12. **C.1**: the recursion of semi-global matching is derived from the energy; the paper of 2008 was not opened. The accuracy of 0.2 to 1 pixel is an experience value.
-13. **D.2**: the value for 5000 m in table B.8 of [ASPRS] (42.0 cm) is 2 mm smaller than its formula gives; taken as an error of the table.
-14. **D.3**: the paper by Skaloud and Lichti (2006) was not readable; the method is derived.
+12. **C.1**: the accuracy of 0.2 to 1 pixel is an experience value.
+13. **D.2**: apparent error of the printed table B.8 of [ASPRS]: at 5000 m it has 42.0 cm, its own formula gives 42.2 cm.
+14. **D.3**: the paper by Skaloud and Lichti (2006) was not readable (the EPFL server asks for a human); its method was read in [SKA].
 15. **D.4**: signs of the axis errors follow [LI9]; makers may use others.
-16. **D.6**: the paper by Besl and McKay (1992) was not opened; limits for rejecting pairs are usual choices.
-17. **D.9, cloth simulation**: witness is library source code only.
+16. **D.6**: limits for rejecting pairs are usual choices. [BMK] was read in a course copy, p. 243 only.
+17. **D.9, cloth simulation**: witness is library source code only. The paper (Remote Sensing 8, 501) is open access, but mdpi.com refuses scripts and a search found no other copy.
 18. **D.10**: LAS and E57 are taken from the formats document of this project, not read again.
-19. **E.1**: the insertion of constraints by flips is derived; no text was read.
+19. **E.1**: the order of flips for a constraint is derived; the method by deleting and filling is from [SHB].
 20. **E.9**: the constants of the modern forms are of 2000 to 2006 and were not tested on newer instruments.
 21. **F.3, F.4**: the steps and limits are common practice; no accuracy of position from a source.
-22. **Copies not from the issuer**: [TRI] (Johns Hopkins), [GLE] (OpenTopography), [ASPRS] (cnig.gouv.fr). They were not compared with the originals.
+22. **Copies not from the issuer**: [TRI] (Johns Hopkins), [GLE] (OpenTopography), [ASPRS] (cnig.gouv.fr), [BMK] (Stanford). They were not compared with the originals.
