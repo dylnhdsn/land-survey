@@ -557,6 +557,16 @@ Compare $|t|$ with Student's $t_{0.995;\,n-2}$ (two-sided 1 %). Corrected distan
 **Constants.** NGS layout: marks at 0, 150, 430, 1400 m [NGS10].
 
 **Accuracy and limits.** The short lines fix $C_0$, the long ones $\kappa$. Centring error enters in full; use one prism.
+*Size of the cyclic error:*
+
+| Source | Amplitude | Unit length $U$ |
+|---|---|---|
+| Survey authority handbooks [ACT 3.6.4], [VIC 3.1.3] | "5 to 10 mm" possible, below 2 mm in modern instruments; grows with age; none in pulse instruments | half the modulation wavelength |
+| Leica, a tested 2″ instrument, model withheld [LEIB] | ±0.9 mm beside a zero error of −3.5 mm | half period 185 mm, read here as $U=0.370$ m |
+| Leica, illustration [LEIB] | 1 mm | 0.4 m |
+| ESRF 50 m interferometer bench [ESRF] | total curve not printed as numbers; residuals after a Fourier series below 0.1 mm; using the curve lowered the distance scatter of the network from 0.18 to 0.10 mm | |
+
+*Design:* two series from pillars $(x+0.5)U$ apart, $x$ whole, cancel the first cyclic term [ACT 3.6.6].
 
 **Numerical care.** $q$ loses digits when all lengths are alike: centre $D_A$ on its mean first.
 
@@ -566,7 +576,12 @@ $\kappa=1.354482\cdot10^{-5}$, $C_0=1.67330$ mm, $s_0^2=4.35518\cdot10^{-5}$ m²
 
 **Example 2 (derived), four points in line, six distances.** 100.0052, 320.0071, 700.0093, 220.0063, 600.0078, 380.0060 m ($S_{12},S_{13},S_{14},S_{23},S_{24},S_{34}$). $x=100.001125,\ 220.002025,\ 380.001875$ m, $\delta=+4.100$ mm, so $C_0=-4.100$ mm; $v=0.025, 0.150, -0.175, -0.175, 0.200, -0.025$ mm; $s=0.250$ mm with $\nu=2$.
 
-**Sources.** [NGS10]; [WA] section 3; [ACT] (procedure, tolerances). ISO 17123-4:2012 [page](https://www.iso.org/standard/54624.html), paywalled: only the abstract was read, so its layout is as reported by others.
+**Example 3 (derived data, size after [LEIB]), cyclic error on a short bench.** $U=0.370$ m; 16 distances $D=20+iU/8$ and $60+(i+0.5)U/8$ m, $i=0..7$. $\Delta$ (mm, true minus reading): −2.82, −2.43, −3.14, −3.72, −4.48, −4.27, −3.86, −3.38; −2.63, −3.38, −3.96, −4.57, −4.07, −3.82, −2.94, −2.63. Rows $[1,\sin\frac{2\pi D}U,\cos\frac{2\pi D}U]$:
+$C_0=-3.5063$, $a_s=0.6874$, $a_c=0.6219$ mm; $s_0=0.134$ mm ($\nu=13$), standard deviations 0.034, 0.047, 0.047 mm, $t=105,\ 14.5,\ 13.1$. Amplitude $\sqrt{a_s^2+a_c^2}=0.927$ mm, phase $\operatorname{atan2}(a_c,a_s)=42.13°$. The correction runs from −4.43 to −2.58 mm; [LEIB] prints −4.4 to −2.6. With a constant alone $s=0.688$ mm; the $F$ test for the two terms gives 191.
+
+**Second route.** *Example 3:* the distances fill $U$ evenly, so the columns are orthogonal and the Fourier sums $a_s=\frac2n\sum\Delta\sin$, $a_c=\frac2n\sum\Delta\cos$, $C_0=\bar\Delta$ give the same 0.6874, 0.6219, −3.5063. *Example 2:* the residuals sum to zero over all lines, as they must with $\delta$ as unknown.
+
+**Sources.** [NGS10]; [WA] section 3; [ACT] (procedure, tolerances); [VIC]; [LEIB]; [ESRF]. ISO 17123-4:2012 [page](https://www.iso.org/standard/54624.html), paywalled: only the abstract was read, so its layout is as reported by others.
 
 ## B.6 Slope distance to horizontal and to a chosen level
 
@@ -1448,17 +1463,44 @@ $$A_{true}=A_{mag}+\delta_m(t_1),\qquad A_{mag}(t_2)=A_{mag}(t_1)+\delta_m(t_1)-
 *Declination that the old surveyor really had*, from $n$ old lines whose ends are recovered: $\hat\delta=\frac1n\sum(A_{now,i}-A_{rec,i})$, which contains the instrument error and local attraction, and is better than any model.
 *Local attraction* in a traverse with fore and back bearings: at a station free of it $A_{back}=A_{fore}\pm180°$. Start from a line where this holds, and correct each station by its constant $c_i$: $c_{i+1}=(A_{i,i+1}+c_i\pm180°)-A_{i+1,i}$.
 
-*Model for a date:* 1590 to 1900 gufm1, after 1900 IGRF, joined smoothly between 1890 and 1900, in the NCEI calculator; for the conterminous US from 1750 the older USD polynomial. After 2019 WMM: `01-geodesy.md` G.4.
+*Model for a date:* 1590 to 1900 gufm1, after 1900 IGRF, joined smoothly between 1890 and 1900, in the NCEI calculator; for the conterminous US from 1750 the older USD polynomial. After 2019 WMM: `01-geodesy.md` G.4. With the Gauss coefficients of the date the field and $\delta_m=\operatorname{atan2}(Y,X)$ follow from the formulas of that entry, unchanged but for the highest degree (IGRF 10 before 2000, then 13; gufm1 14; WMM 12).
 
-**Constants.** None. Public calculators: [NCEI declination](https://www.ngdc.noaa.gov/geomag/calculators/declinationForm.shtml), [US historic](https://www.ngdc.noaa.gov/geomag/calculators/ushistoricForm.shtml).
+1. *IGRF*, five-year epochs $t_a<t_b$: $g(t)=g(t_a)+\dfrac{t-t_a}{t_b-t_a}\,[g(t_b)-g(t_a)]$; after the last epoch $g+\dot g\,(t-t_a)$. A degree that one epoch lacks counts as 0.
+2. *gufm1*: $g(t)=\sum_{i=1}^{163}g_i\,B_{i,4}(t)$, cubic B-splines on the 167 knots of the file (2.5 years apart from 1582.5):
+$$B_{i,1}=1\text{ if }\tau_i\le t<\tau_{i+1},\text{ else }0;\qquad B_{i,k}(t)=\frac{t-\tau_i}{\tau_{i+k-1}-\tau_i}B_{i,k-1}+\frac{\tau_{i+k}-t}{\tau_{i+k}-\tau_{i+1}}B_{i+1,k-1}$$
+ At most four are not zero. File order for each spline: $g_{10},g_{11},h_{11},g_{20},g_{21},h_{21},\dots$ to degree 14.
+3. *Join* 1890 to 1900: $\delta_m=(1-w)\,\delta_{gufm}+w\,\delta_{IGRF}$ with $w=(t-1890)/10$ needs IGRF before its first epoch; simplest is gufm1 to 1900 and IGRF after it (jump below).
 
-**Accuracy and limits.** NCEI: usually only within 30′; local anomalies can pass 10°. The daily variation adds some arc-minutes. Was the record turned to true north? The Manual of 1890 forbade the needle except for subdividing and meandering in places free of attraction; that of 1894 required the true meridian for all lines [BLM73 section 2-18]. Deeds often do not say.
+*Hour of the day:* a needle read at 1 p.m. in summer stands 6′ west of the mean of the day, at 7 to 8 a.m. 5′ east [GLO81 p. 50].
+
+**Constants.** Coefficients: [IGRF] file `IGRF13.COF`, [GUFM] file `gufm1.txt`; they are not repeated here. Public calculators: [NCEI declination](https://www.ngdc.noaa.gov/geomag/calculators/declinationForm.shtml), [US historic](https://www.ngdc.noaa.gov/geomag/calculators/ushistoricForm.shtml).
+
+**Accuracy and limits.** *gufm1 against the table of the Coast Survey, 1874, in the Manual of 1881* [GLO81 pp. 51–52], which was fitted to observations of the time (computed here; east positive, °):
+
+| Place | 1700 | 1750 | 1800 | 1820 | 1850 | 1870 | 1880 |
+|---|---|---|---|---|---|---|---|
+| Philadelphia, table | −8.7 | −5.3 | −2.1 | −2.28 | −4.11 | −5.89 | −6.76 |
+| gufm1 | −5.67 | −5.56 | −2.90 | −2.74 | −4.16 | −5.13 | −5.94 |
+| Boston, table | −10.0 | | | −7.9 | −9.69 | −10.90 | −11.41 |
+| gufm1 | −8.11 | | | −7.80 | −9.84 | −11.02 | −11.72 |
+| Washington, table | | | −0.02 | −0.55 | −1.95 | −2.97 | −3.41 |
+| gufm1 | | | −1.00 | −0.76 | −1.98 | −2.86 | −3.69 |
+| San Francisco, table | | | +13.4 | +14.42 | +15.78 | +16.36 | +16.52 |
+| gufm1 | | | +13.61 | +14.39 | +15.32 | +16.43 | +16.64 |
+
+From 1820 on the 16 values differ by 0.35° r.m.s., at most 0.82°; about 1° in 1800 and 2° to 3° in 1700. The table warns that it must not be extended in time. At 1900 gufm1 and IGRF differ at these places by 0.04°, 0.10°, 0.01° and 0.30°. So for 19th century lines take $\sigma_\delta\approx0.35°$ from a model, and let recovered lines replace it.
+NCEI: usually only within 30′; local anomalies can pass 10°. The daily variation adds some arc-minutes. Was the record turned to true north? The Manual of 1890 forbade the needle except for subdividing and meandering in places free of attraction; that of 1894 required the true meridian for all lines [BLM73 section 2-18]. Deeds often do not say.
 
 **Numerical care.** Average angles as differences from the first. Sign of west declination.
 
-**Example (derived; the declinations are assumed values, not model output).** Record N 12°15′ E, magnetic, 1870, $\delta_m=+8.2°$: true $20.45°$. Run today with $\delta_m=+4.6°$: magnetic $12.25+8.2-4.6=15.85°$.
+**Example 1 (published, recomputed), IGRF-13 for a past date** [IGRF, `sample_out_IGRF13.txt`]. Latitude 43°22′01″, longitude −54°36′09″, height 30 000 ft = 9.144 km, 1 January 2015 (the program counts it as 2015 + 1/365): printed $X=20542.9$, $Y=-6513.5$, $Z=44357.4$ nT, $\delta_m=-17°36'$; computed 20542.9, −6513.5, 44357.4 nT, −17°35.5′. At 0°, 0°, height 0, same date: printed 27548.0, −2622.4, −15793.3 nT, −5°26′; computed the same, −5°26.3′. Mid-2015, 70.3°, 30.8°, 30 000 ft: printed 9985.1, 2698.4, 53070.7 nT, 15°07′; computed 9985.0, 2698.4, 53070.7, 15°07.4′.
+In that file K, M and F before the height mean kilometres, metres and **feet**.
 
-**Sources.** NCEI pages above, read for model ranges and the 30′; [BLM73].
+**Example 2 (derived), an old bearing.** Philadelphia, 39.95°, −75.17°. Record N 12°15′ E, magnetic, 1870. gufm1: $\delta_m(1870.0)=-5.128°$; IGRF-13: $\delta_m(2024.0)=-11.858°$. True azimuth $12.25-5.128=7.122°$; magnetic in 2024: $7.122+11.858=18.980°$. With the table of 1874 (−5.89°) the true azimuth is $6.36°$: 0.76° or 21 m in a mile. A search radius, not a line.
+
+**Second route.** Example 2 by the two independent sources just given. For the field formulas: Example 1, and `01-geodesy.md` G.4 with the test values of WMM2025. No published test value of gufm1 was found; the check for it is the table above and the join at 1900.
+
+**Sources.** NCEI pages above, read for model ranges and the 30′; [BLM73]; [IGRF]; [GUFM]; [GLO81]. B-spline recursion: de Boor, as used in the example program that is distributed with gufm1.
 
 ## G.4 What precision to expect from old work
 
@@ -1735,6 +1777,10 @@ All read on **2026-12-24**.
 | [NPL] | Nikon NPL-322 instruction manual, printed p. 115; only the numbers of the formula are readable in the text. [Page](https://www.manualslib.com/manual/2682487/Nikon-Npl-322.html?page=129) | copyright, free to read |
 | [JAG] | M. Lösler, *JAG3D*, classes `ZenithAngle`, `SlopeDistance`, `Direction` in `org.applied_geodesy.adjustment.network.observation`, master branch, read December 2026. [Repository](https://github.com/applied-geodesy/jag3d) | GPL-3.0-or-later: read for comparison, no code copied |
 | [GSDM] | E.F. Burkholder, *Definition and description of a Global Spatial Data Model (GSDM)*, April 1997, author's site. [PDF](http://www.globalcogo.com/gsdmdefn.pdf) | copyright, free to read |
+| [LEIB] | S. Martínez, *Errors in total station measurements*, Leica Geosystems blog, 2020/2024. [Page](https://cpec.leica-geosystems.com/blog/equipment/total-stations/errors-in-total-station-measurements/) | copyright, free to read |
+| [ESRF] | D. Martin, G. Gatta, *Calibration of total stations instruments at the ESRF*, XXIII FIG Congress, Munich 2006, TS 24. [PDF](https://www.fig.net/pub/fig2006/papers/ts24/ts24_05_martin_gatta_0506.pdf) | copyright, free to read |
+| [IGRF] | NOAA/NCEI, program package geomag70 with `IGRF13.COF` and `sample_out_IGRF13.txt`. [Archive](https://www.ngdc.noaa.gov/IAGA/vmod/geomag70_linux.tar.gz) | US government work |
+| [GUFM] | A. Jackson, A. Jonkers, M. Walker, *Four centuries of geomagnetic secular variation from historical records*, Phil. Trans. R. Soc. A 358, 2000 (not read); coefficients at the University of Colorado with the owner's permission. [Page](https://geomag.colorado.edu/gufm1) | terms not stated: ask before shipping the file |
 
 # Not confirmed
 
@@ -1747,7 +1793,7 @@ All read on **2026-12-24**.
 | B.2 | Constants of current Trimble S, SX and R instruments: they are read from the instrument, not printed. Nikon's formula is confirmed only through its numbers. The layout of the fractions in Topcon's formula was taken from Sokkia's. The papers of Ciddor (1996), Ciddor and Hill (1999) and Pollinger (2020) and the text of the IAG resolution were read only through secondary pages. The code of GeodePy was used as second witness only (Apache-2.0) |
 | B.3 | No open source with the printed second velocity correction; derived here. The value 0.25 for microwaves is from general knowledge |
 | B.4 | The −34.4 mm of the Leica round prism; the group index 1.53 of BK7 |
-| B.5 | A worked example with cyclic terms |
+| B.5 | The amplitudes come from a maker without the model name and from handbooks; no published calibration with cyclic coefficients in numbers was found (the ACT handbook, new edition, answered 403) |
 | C.2 | The planning values of $\sigma_k$ |
 | D.6 | FGCS columns for second order class II and third order are partly cut in the scan text |
 | D.7 | Remarks on digital levels: general knowledge |
@@ -1756,5 +1802,6 @@ All read on **2026-12-24**.
 | F.12 | Leick, *GPS Satellite Surveying*: no lawful free copy was found, only copies on file-sharing pages, which were not used. [GSDM] and [UNSW] build on the same model |
 | G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
 | G.2 | The Texas vara |
+| G.3 | A published test value of gufm1: none found |
 | G.4 | The limits of the Manual of 1894: the free copy at BLM Arizona is a picture scan without text that could not be decoded here. The class table of 1947 is hard to read in the scan. No measured study of old *bearings* was found; Dahl (SaLIS 63(2), 2003) could not be opened. Reading a limit as a 95 % bound is an assumption |
 | H.1 | The table of typical values |
