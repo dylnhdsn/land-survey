@@ -225,7 +225,7 @@ impl Reader<'_, '_> {
         let (length, time) = if velocity { (1e-7, 1e-16) } else { (1e-3, 1e-12) };
         let mut read = |first, last, unlimited: i64, unit: f64| {
             let value = self.report.keep(line.integer(first, last))?.value;
-            (value > 0 && value < unlimited).then(|| value as f64 * unit)
+            (value > 0 && value < unlimited).then_some(value as f64 * unit)
         };
         let vector = [read(5, 8, 9999, length), read(10, 13, 9999, length), read(15, 18, 9999, length)];
         let clock = read(20, 26, 9_999_999, time);

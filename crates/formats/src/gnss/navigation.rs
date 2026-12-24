@@ -249,7 +249,7 @@ pub enum StateFields {
     /// GLONASS FDMA.
     GlonassFdma(GlonassFdma),
     /// GLONASS CDMA.
-    GlonassCdma(GlonassCdma),
+    GlonassCdma(Box<GlonassCdma>),
     /// Geostationary.
     Sbas(SbasNav),
 }
@@ -534,7 +534,7 @@ impl Reader<'_, '_> {
             let fields = match message {
                 MessageType::Sbas => StateFields::Sbas(SbasNav::read(&grid, 0)),
                 MessageType::Fdma => StateFields::GlonassFdma(GlonassFdma::read(&grid, 0)),
-                _ => StateFields::GlonassCdma(GlonassCdma::read(&grid, 0)),
+                _ => StateFields::GlonassCdma(Box::new(GlonassCdma::read(&grid, 0))),
             };
             let broadcast = Broadcast::State { state, fields: Box::new(fields) };
             return Some(Ephemeris { satellite, message, clock_time, broadcast, place });
@@ -792,7 +792,10 @@ fn ionosphere(system: System, message: &str, subtype: &str, grid: &Grid) -> Iono
                 let ([a, b, c, d], [e, f, g, h]) = (row(line), row(line + 1));
                 [a, b, c, d, e, f, g, h]
             };
-            Ionosphere::NeQuickN { issue: grid.get(0, 1), regions: [region(1), region(3), region(5)] }
+            Ionosphere::NeQuickN {
+                issue: grid.get(0, 1),
+                regions: Box::new([region(1), region(3), region(5)]),
+            }
         }
         (System::Glonass, ..) => Ionosphere::Glonass([grid.get(0, 1), grid.get(0, 2), grid.get(0, 3)]),
         _ => Ionosphere::Klobuchar {

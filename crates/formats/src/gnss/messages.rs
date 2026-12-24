@@ -456,7 +456,7 @@ pub enum Ionosphere {
         /// Issue of the data.
         issue: Field,
         /// The regions.
-        regions: [[Field; 8]; 3],
+        regions: Box<[[Field; 8]; 3]>,
     },
     /// GLONASS: c_A, c_F10.7, c_Ap.
     Glonass([Field; 3]),

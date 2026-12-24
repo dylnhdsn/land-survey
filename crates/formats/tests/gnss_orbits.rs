@@ -258,7 +258,10 @@ fn clock_files_without_a_clear_time() {
     let glonass = wide_clock("3.04").replace("   GPS", "   GLO");
     assert_eq!(clocks(glonass.as_bytes()).unwrap_err().name(), "unclear-time-scale");
     // Shifted by one column, Y would lose its sign: the station must be refused.
-    let shifted = wide_clock("3.04").replace("            1234567891", "           1234567891");
+    let shifted = wide_clock("3.04").replace(
+        "            1234567891 -2345678912  3456789123",
+        "           1234567891 -2345678912  3456789123 ",
+    );
     let shifted = clocks(shifted.as_bytes()).unwrap();
     assert!(shifted.header.stations.is_empty());
     assert!(shifted.report.has_problem(ProblemKind::UnreadableField));
