@@ -38,7 +38,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 - North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
 - West longitude is positive in NTv2, NADCON and HTDP files.
 - Distances may or may not already hold the prism constant and the ppm correction.
-- LandXML's schema and real LandXML files disagree about the direction of angles.
+- LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
 - OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
 
 **Proposed order for building importers**
@@ -62,7 +62,7 @@ Before any importer is released it needs **real files**. This work downloaded no
 |---|---|---|
 | 01 | the lane | excerpts of RW5, Leica level GSI, NGS G-file, SDR33 parsed by script from the entry's tables; GTS-7 and Topcon DL proven by arithmetic |
 | 02 | a subagent; OPUS, CSRS-PPP, PTNL,PJK, almanacs by the lane | OPUS and PJK recomputed; SP3 table read through. **The rest is not checked by the lane** |
-| 03 | a subagent; InfraGML survey elements by the lane | direction rules of LandXML read through. **The rest is not checked by the lane** |
+| 03 | a subagent; InfraGML survey elements by the lane; LandXML, DXF and DWG completed by unit F2b | LandXML: all tables compared with the 1.2 schema by script, 19 real files parsed. DXF: code table, bulge and SOLID order tested on 7 real files, entity table checked in part against the 2014 reference. DWG: file start checked on 3 real files. **The other entries of file 03 are not checked** |
 | 04 | a subagent | LAS header rows read through. **The rest is not checked by the lane** |
 | 05 | a subagent | GTX and NTv2 read through. **The rest is not checked by the lane** |
 | 06 | a subagent | **not checked by the lane**, apart from links |
@@ -156,9 +156,9 @@ The subagents ran their own checks; each file lists them under "Weak spots". All
 | SINEX 2.x | [2](02-gnss.md) | IERS | text | public | no | full matrix | geocentric, epoch | GNSSTk **[unverified]** | 1 (RTKLIB, no covariance) | partly specified |
 | BLQ | [2](02-gnss.md) | Onsala | text | public | no | none | n/a | RTKLIB **[unverified]** | 1 | specified here |
 | CLK, IONEX, ERP, Bias-SINEX | [2](02-gnss.md) | IGS | text | public | no | sigmas | n/a | RTKLIB (part) | 1 each, Bias-SINEX 0 | partly specified |
-| LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL, unverified), partial | 60+ | specified here |
-| DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 1 folder | specified here (survey subset) |
-| DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 0 opened | partly specified; export DXF |
+| LandXML 1.2 (1.0, 1.1, 2.0 draft) | [3](03-exchange-and-cad.md) | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL-3.0), partial | 60+, 19 tested | specified here |
+| DXF | [3](03-exchange-and-cad.md) | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 2 folders, 7 tested | specified here (survey subset) |
+| DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
 | Civil 3D objects in DWG | [3](03-exchange-and-cad.md) | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
 | Carlson drawing conventions | [3](03-exchange-and-cad.md) | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
 | DGN V7 | [3](03-exchange-and-cad.md) | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |

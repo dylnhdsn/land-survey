@@ -570,7 +570,7 @@ Everything geometric in DXF is a **coordinate**; everything else is **meta**. Te
 | `$ACADVER` | 1 | version |
 | `$DWGCODEPAGE` | 3 | code page: `ANSI_1252`, `ANSI_1251`, `ANSI_932` (cp932), `ANSI_936` (gbk), `ANSI_949`, `ANSI_950`, `ANSI_874`, `ANSI_1250` ... `1258` |
 | `$INSUNITS`, `$MEASUREMENT` | 70 | unit; 0 English, 1 metric |
-| `$LUNITS`, `$LUPREC`, `$AUNITS`, `$AUPREC` | 70 | display format and precision. `$AUNITS`: 0 decimal degrees, 1 deg/min/s, 2 grad, 3 radian (4 = surveyor's units **[unverified]**) |
+| `$LUNITS`, `$LUPREC`, `$AUNITS`, `$AUPREC` | 70 | display format and precision. `$AUNITS`: 0 decimal degrees, 1 deg/min/s, 2 grad, 3 radian, 4 surveyor's units (bearings) |
 | `$ANGBASE`, `$ANGDIR` | 50, 70 | direction of angle 0; 1 = clockwise. Display and input only; stored angles do not follow them (ezdxf units page) |
 | `$EXTMIN`, `$EXTMAX`, `$LIMMIN`, `$LIMMAX` | 10, 20, 30 | extents. Not reliable; recompute |
 | `$INSBASE` | 10, 20, 30 | base point when the file is inserted in another |
@@ -603,7 +603,7 @@ Everything geometric in DXF is a **coordinate**; everything else is **meta**. Te
 |---|---|
 | LAYER | 2 name; 70 flags (1 frozen, 2 frozen in new viewports, 4 locked, 16 from an xref); 62 colour (negative = off); 6 line type; 290 plot flag; 370 line weight |
 | LTYPE | 2 name; 3 description; 73 number of elements; 40 pattern length; 49 dash (+), gap (-), dot (0), repeated; 74 element type (2 text, 4 shape), 9 text, 75 shape number, 46 scale, 50 rotation, 44/45 offset |
-| STYLE | 2 name; 40 fixed height; 41 width factor; 50 oblique angle; 71 flags (2 mirrored in x, 4 upside down); 3 font file, 4 big font **[unverified]** |
+| STYLE | 2 name; 40 fixed height; 41 width factor; 50 oblique angle; 71 flags (2 mirrored in x, 4 upside down); 3 font file, 4 big font (blank if none) |
 | BLOCK_RECORD | 2 name; 340 layout; 70 insertion units (as `$INSUNITS`); 5 handle, which `330` of the entities refers to |
 | APPID | 2 name of an application that owns extended data |
 
@@ -622,16 +622,16 @@ WCS or OCS says in which system the points are. "+" = repeated.
 | ELLIPSE (WCS) | 10,20,30 centre; 11,21,31 end of the major axis relative to the centre; 40 axis ratio; 41, 42 start and end parameter in **radians** (not angles) |
 | SPLINE (WCS) | 70 flags (1 closed, 2 periodic, 4 rational, 8 planar, 16 linear); 71 degree; 72, 73, 74 number of knots, control points, fit points; 40 knots+; 41 weights+; 10,20,30 control points+; 11,21,31 fit points+; 12.., 13.. tangents |
 | TEXT (OCS) | 1 string; 10,20,30 first alignment point; 40 height; 50 rotation in degrees; 41 width factor; 51 oblique; 7 style; 71 mirror flags; 72 horizontal (0 left, 1 centre, 2 right, 3 aligned, 4 middle, 5 fit), 73 vertical (0 baseline, 1 bottom, 2 middle, 3 top); 11,21,31 second alignment point: **the position when 72 or 73 is not 0** |
-| MTEXT | 3 text pieces+ of 250 characters, then 1 last piece: join in order; 10,20,30 position; 71 attachment (1-9, top left to bottom right by rows); 40 height; 41 box width; 11,21,31 direction of the text x axis (WCS), or 50 rotation in **radians** by the reference; 7 style; 44 line spacing |
+| MTEXT | 3 text pieces+ of 250 characters, then 1 last piece: join in order; 10,20,30 position; 71 attachment (1-9, top left to bottom right by rows); 40 height; 41 box width; 11,21,31 direction of the text x axis (WCS; wins when both are present), or 50 rotation in **degrees**: the MTEXT table of the reference says radians, but its own general table of codes says that codes 50-58 are "output in degrees to DXF files", and the source of ezdxf (`mtext.py`) calls the radians an error in the reference; 7 style; 44 line spacing |
 | INSERT (OCS) | 2 block; 10,20,30 position; 41, 42, 43 scales (default 1); 50 rotation in degrees; 70, 71, 44, 45 columns, rows and spacings; 66 = 1: ATTRIB entities follow, up to SEQEND |
 | ATTRIB (OCS) | 2 tag; 1 value; 70 flags (1 invisible, 2 constant); 10, 11, 40, 50, 72 as TEXT; 74 vertical alignment |
 | 3DFACE (WCS) | 10.., 11.., 12.., 13.. corners; triangle when the 4th equals the 3rd; 70 invisible edges (1, 2, 4, 8) |
-| SOLID, TRACE (OCS) | 10.. to 13.. corners; fill order is 1, 2, **4, 3** **[unverified]** |
+| SOLID, TRACE (OCS) | 10.. to 13.. corners; fill order is 1, 2, **4, 3** (tested on `solid-vertex-ordering.dxf`, see 8); equal 3rd and 4th corner = triangle |
 | HATCH (OCS) | 2 pattern; 70 solid; 91 number of paths; per path 92 type (bit 2 = polyline). Polyline path: 72 has bulge, 73 closed, 93 count, then 10, 20, 42. Edge path: 93 number of edges, per edge 72 type: 1 line (10,20 to 11,21), 2 arc (10,20 centre, 40 radius, 50, 51 angles, 73 counter-clockwise), 3 ellipse (10,20; 11,21; 40 ratio; 50, 51; 73), 4 spline (94 degree, 73, 74, 95 knots, 96 points, 40+, 10,20+, 42, 97 fit data). Then 97 number of source objects, 330+ |
 | DIMENSION | 2 name of the block that holds the drawn picture; 1 text override (empty or `<>` = the measurement); 42 measurement; 70 type (0 linear, 1 aligned, 2 angular, 3 diameter, 4 radius, 5 three-point angular, 6 ordinate, + 32, 64, 128 flags); 13.. and 14.. ends of the measured line (WCS); 10.. line position; 11.. text middle (OCS); 50 rotation |
 | LEADER | 76 count; 10,20,30 vertices+; 340 attached annotation |
 | IMAGE + IMAGEDEF | IMAGE: 10.. insertion (lower left); 11.. and 12.. vector of one pixel along width and height; 13, 23 size in pixels; 340 handle of IMAGEDEF, whose code 1 is the file name |
-| VIEWPORT | paper space window: 10.. centre, 40, 41 size on paper; 12, 22 view centre; 17.. target; 45 view height **[unverified]**. Plot scale = 41 / 45 |
+| VIEWPORT | paper space window: 10.. centre, 40, 41 size on paper; 12, 22 view centre; 17.. target; 45 view height. Plot scale = 41 / 45 |
 | ACAD_PROXY_ENTITY and unknown types | keep type, layer, handle; see 5 |
 
 #### 4.5 OCS to WCS
@@ -676,8 +676,9 @@ Position of block content: p' = insertion + R(rotation) S(scales) (p - block bas
 | 91, 92 | units |
 | 95, 141 | scale method (1 none, 2 user factor, 3 grid scale at the point, 4 prismoidal), user scale factor |
 | 294, 142, 143 | sea level correction flag, elevation, projection radius |
-| 301 (after 303 pieces **[unverified]**) | coordinate system as XML; the EPSG code is in `<Alias id="27700" type="CoordinateSystem">` with `<Namespace>EPSG Code</Namespace>` |
-| 93, 13/23, 14/24; 96, 97, 98, 99 | mesh points source and target (WGS 84); faces |
+| 301 (after 303 pieces: join 303, 303, ..., 301 in order; the 303 pieces are in ezdxf's source, not in the 2014 reference) | coordinate system as XML; the EPSG code is in `<Alias id="27700" type="CoordinateSystem">` with `<Namespace>EPSG Code</Namespace>` |
+| 93, 13/23, 14/24; 96, 97, 98, 99 | mesh points source and target (WGS 84); faces. ezdxf notes that version 1 objects use codes 12/22 and 13/23 for the two points |
+| 92, 210-230, 302, 305-307 | vertical units; up direction; GeoRSS and observation tags |
 
 Source: DXF reference and [ezdxf GeoData](https://ezdxf.readthedocs.io/en/stable/dxfobjects/geodata.html). It is evidence, not proof: the drawing may be at ground scale while GEODATA names a grid.
 
@@ -698,6 +699,12 @@ Survey points in drawings are usually INSERTs with attributes. Tags seen: Carlso
 `0 LWPOLYLINE`, `5 2F`, `100 AcDbEntity`, `8 V-PROP-LINE`, `100 AcDbPolyline`, `90 3`, `70 0`, `38 0.0`, `10 1000.0`, `20 5000.0`, `10 1100.0`, `20 5000.0`, `42 0.4142135624`, `10 1200.0`, `20 5100.0`
 
 Segment 1: straight, 100 east. Segment 2: chord 141.421, b = tan(90/4 deg), so theta = 90 deg counter-clockwise, R = 141.421 x 1.171573 / 1.656854 = 100.000, factor (1 - b^2)/(4b) = 0.5, left normal (-0.7071, 0.7071), centre = (1150, 5050) + (-50, 50) = (1100, 5100), arc length 157.080.
+
+**D, real**, the polyline of GDAL's `closed_polyline_with_bulge.dxf` (coordinates of a German zone-prefixed grid, no header), vertices 2 and 3:
+
+`10 40585329.92564863`, `20 3433998.440817071`, `42 0.2621272319479089`, `10 40585297.73920335`, `20 3434017.254552271`
+
+b = 0.262127 > 0: counter-clockwise from vertex 2 to 3; R = c (1 + b²)/(4b) = 38.000; centre (40585297.1220, 3433979.2596), to the left of the chord.
 
 **C, constructed example, binary:** `00 00` `53 45 43 54 49 4F 4E 00` = (0, "SECTION") with 2-byte codes; `0A 00` `00 00 00 00 00 40 8F 40` = (10, 1000.0); `46 00` `01 00` = (70, 1).
 
@@ -725,13 +732,27 @@ Segment 1: straight, 100 east. Segment 2: chord 141.421, b = tan(90/4 deg), so t
 | GEODATA, HEADER | metadata |
 | VIEWPORT, layouts, styles | do not fit; keep to redraw the plat |
 
+**Reading rules that the samples forced.** A number can be followed by rubbish (`62` / `256QSW` in GDAL's `assorted.dxf`): take the leading digits and warn. Some files have no HEADER at all (`closed_polyline_with_bulge.dxf` has only ENTITIES): then version, code page and units are unknown, not default.
+
 ### 7. Open readers and writers
 
 [ezdxf](https://raw.githubusercontent.com/mozman/ezdxf/master/README.md) (Python, MIT, 1.4.x, active; the most complete); [GDAL DXF driver](https://gdal.org/en/stable/drivers/vector/dxf.html) (C++, MIT; flattens to simple features); [LibreDWG](https://raw.githubusercontent.com/LibreDWG/libredwg/master/README) (C, GPLv3+).
 
 ### 8. Public sample files
 
-[ezdxf `examples_dxf`](https://github.com/mozman/ezdxf/tree/master/examples_dxf) (not opened; the ezdxf documentation points there; repository licence MIT): minimal files by version. The GDAL test suite `autotest/ogr/data/dxf` **[unverified path]**.
+[ezdxf `examples_dxf`](https://github.com/mozman/ezdxf/tree/master/examples_dxf) (repository licence MIT) and the [GDAL test files](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/dxf) (`autotest/ogr/data/dxf`; GDAL is MIT, single test files carry no notice). Read on 2026-12-24 with a throwaway reader built only from the tables of section 3:
+
+| File | Bytes | SHA-256 | What the test showed |
+|---|---|---|---|
+| GDAL `bin_dxf_r12.dxf` | 3761 | `1e7a904d67bc7036bd3f78a6273cdf28124ba7e8b731604c0593288182f2aa0e` | AC1009, 1-byte codes; 499 pairs, the reader ends exactly at the last byte |
+| GDAL `bin_dxf_r2000.dxf` | 11564 | `bdbe44e042bc6f56fbf5bd4fde0053fa1b82dcf90305f21a521a7b70d2c37320` | AC1015, 2-byte codes; 1332 pairs, ends exactly at the last byte: the type table is right for every code in it |
+| GDAL `closed_polyline_with_bulge.dxf` | 566 | `5863e2b676c227be5f5dc00e831657c5ea1ff2d88f9d53443e7519cff0773d6e` | excerpt D; arc points that GDAL's own test expects lie on the circle of section 4.6 to 1e-8 |
+| GDAL `solid-vertex-ordering.dxf` | 299 | `ab65aa3823e385c52c1fde7f15e0deadc6f4c12f1cb26431111cd5ff977ec1da` | SOLID order 1, 2, 4, 3, as GDAL's test expects |
+| GDAL `attrib.dxf` | 2393 | `fe75d29270b849df8981e4d41fdf546e5e86f49ede81eacabf2fbe74f894f2fc` | INSERT with 66 = 1, ATTRIB, SEQEND |
+| GDAL `LWPOLYLINE-OCS.dxf` | 13323 | `b777275065c02e9afde9bbadc500f663095b72ed78f074c893a2f6ecf6b89201` | structure read; positions in the OCS not recomputed |
+| ezdxf `text_oblique_rotate.dxf` | 127953 | `abbbb19a0bda300d1d56d9c845ca0dabb59eb737eb19f6dc6995e17e7f213862` | AC1027; 9716 pairs, all codes in the table |
+
+GDAL's `utf-8.dxf` is, despite its name, an AC1018 file in `ANSI_1252`: the encoding rule of section 1 holds. No real *survey* drawing with point blocks was found with stated terms.
 
 ### 9. Sources (read 2026-12-24)
 
@@ -745,11 +766,23 @@ Autodesk DXF reference 2014 and 2012 PDF; ezdxf documentation: tags, [file struc
 2. **Specification.** Autodesk publishes none. The Open Design Alliance publishes a reverse-engineered [Open Design Specification for .dwg files, version 5.4.1](https://www.opendesign.com/files/guestdownloads/OpenDesign_Specification_for_.dwg_files.pdf) as a free PDF. It covers AC1012 to AC1032 by name in its text. Its notice: copyright ODA, all rights reserved, "for informational use only", no warranty (also none of non-infringement). It grants no explicit right to implement; implementing facts from a published document is common practice, but let counsel confirm. ODA's own SDK needs a membership (terms and prices not read).
    - Legal position, as [Wikipedia summarises it](https://en.wikipedia.org/wiki/.dwg): Autodesk sued ODA in 2006 over the "TrustedDWG" watermark, which contains the word Autodesk; ODA stopped writing it. In April 2010 they settled: ODA gave up its DWG trademarks. Autodesk's own [release](https://investors.autodesk.com/node/14936) (not opened, search result) says it does not prevent others from making software compatible with the format. Consequence: read freely, never write the watermark, do not use DWG as a brand.
 3. **Container.** Binary, bit-packed, little-endian. AC1012 to AC1015: a file header with a locator table to header variables, classes, object map; AC1018 on: compressed, partly encrypted pages; AC1021 has its own layout. Units, axes and coordinate system: the same variables and objects as DXF.
+   The start of an R13 to R2000 file, by the ODA document, checked on the first 128 bytes of a real R2000 file (little-endian):
+
+| Offset | Type | Field | **Real**: LibreDWG `example_2000.dwg` |
+|---|---|---|---|
+| 0x00 | 6 characters | version | `AC1015` |
+| 0x06 | 7 bytes | zeros (maintenance version in R14), then 1; other values occur | `00 00 00 00 00 0F 01` |
+| 0x0D | int32 | address of the preview image | |
+| 0x13 | int16 | code page number | 0x1E |
+| 0x15 | int32 | number of section records | 6 |
+| 0x19 | per record: 1 byte number, int32 address, int32 size | 0 header variables, 1 classes, 2 object map, 3 special table, further ones in later files | record 0 at 0x601B, size 0x242; record 1 starts at 0x625D = 0x601B + 0x242 |
+
+   Version and code page are at the same offsets in AC1018 and AC1021 (checked on `example_2004.dwg` and `example_2007.dwg`), so a program can always name the release and ask for a DXF.
 4. **Records.** The same object model as DXF: use the DXF tables above for meaning. The bit layout is some 250 pages in the ODA document and is not repeated here.
 5. **Lost or ambiguous.** As DXF. Custom objects need the maker's code; else only proxy graphics remain.
 6. **Mapping.** As DXF.
-7. **Open readers.** [LibreDWG](https://raw.githubusercontent.com/LibreDWG/libredwg/master/README) (C, GNU GPL: linking it makes the whole program GPL; running its `dwg2dxf` or `dwgread` as a separate program is the usual way around, ask counsel); its README says it reads all DWG versions, that some objects are skipped, and that writing works for all versions. [GDAL CAD driver](https://gdal.org/en/stable/drivers/vector/cad.html) (libopencad, MIT, R2000 only **[unverified]**); [GDAL DWG driver](https://gdal.org/en/stable/drivers/vector/dwg.html) needs the ODA library.
-8. **Samples.** LibreDWG repository, folder `test/test-data` **[unverified path]**. None opened.
+7. **Open readers.** [LibreDWG](https://raw.githubusercontent.com/LibreDWG/libredwg/master/README) (C, GNU GPL: linking it makes the whole program GPL; running its `dwg2dxf` or `dwgread` as a separate program is the usual way around, ask counsel); its README says it reads all DWG versions, that some objects are skipped, and that writing works for all versions. [GDAL CAD driver](https://gdal.org/en/stable/drivers/vector/cad.html) (libopencad, MIT; the page refers to the library's own documentation for the supported versions, which did not load: R2000 only is **[unverified]**); [GDAL DWG driver](https://gdal.org/en/stable/drivers/vector/dwg.html) needs the ODA library.
+8. **Samples.** LibreDWG repository, folder [`test/test-data`](https://github.com/LibreDWG/libredwg/tree/master/test/test-data) (repository GPL-3.0): `example_2000.dwg` (582 572 bytes) and others up to 2018, with DXF twins. Only bytes 0-127 of three files were read (one range request each, status 206), so there is no SHA-256 of a whole file.
 9. **Sources** (read 2026-12-24): linked above.
 
 ## Civil 3D objects inside DWG, and Carlson drawing conventions
@@ -1070,9 +1103,9 @@ Linked above.
 
 | Format | Family | Maker | Text/binary | Specification status | Raw observations | Covariance/quality | Coordinate system | Open reader (licence) | Public samples (count) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| LandXML 1.2 (1.0, 1.1, 2.0 draft) | 3 | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL, unverified), partial | 60+ | specified here |
-| DXF | 3 | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 1 folder | specified here (survey subset) |
-| DWG | 3 | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 0 opened | partly specified; export DXF |
+| LandXML 1.2 (1.0, 1.1, 2.0 draft) | 3 | LandXML.org | text (XML) | public schema | yes | partly (GNSS vectors, standard errors) | yes, free text and EPSG | Total Open Station (GPL-3.0), partial | 60+, 19 tested | specified here |
+| DXF | 3 | Autodesk | both | public | no | no | rarely (GEODATA) | ezdxf (MIT), GDAL (MIT) | 2 folders, 7 tested | specified here (survey subset) |
+| DWG | 3 | Autodesk | binary | reverse-engineered (ODA PDF) | no | no | rarely | LibreDWG (GPL) | 1 folder, headers of 3 read | partly specified; export DXF |
 | Civil 3D objects in DWG | 3 | Autodesk | binary | closed | no | no | drawing setting | none | 0 | closed: use export LandXML |
 | Carlson drawing conventions | 3 | Carlson | both | public in part | no | no | no | as DXF | 0 | partly specified |
 | DGN V7 | 3 | Intergraph/Bentley | binary | public | no | no | no | GDAL (MIT) | 0 opened | partly specified |
@@ -1100,9 +1133,9 @@ Linked above.
 
 ## Weak spots
 
-- LandXML and DXF were read closely and their excerpts recomputed. The other entries rest on shorter reading of the linked pages, with more **[unverified]** marks.
-- LandXML: `orientationAzimuth`, `circleAzimuth`, spiral `constant`, units of the covariance and the frame of `GPSVector` are not defined by the schema. Only one real file with raw observations was checked (Leica); the Topcon, Trimble and Carlson dialects were not.
-- DXF: the survey excerpt B and the binary excerpt C are constructed, not from real files. The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
+- Unit F2b checked LandXML, DXF and DWG against their sources and real files. **All other entries of this file have not been checked yet**: they rest on shorter reading of the linked pages, with more **[unverified]** marks.
+- LandXML: `orientationAzimuth`, `circleAzimuth`, units of the covariance and the frame of `GPSVector` are not defined by the schema, and no sample holds a GPS vector. Real files with raw observations: five from Civil 3D and one from Leica; the Topcon, Trimble and Carlson dialects were not seen. Only a few of the writers' files are newer than 2008.
+- DXF: the excerpts B and C are constructed; D is real. Not tested on a real survey drawing, nor on GEODATA, 8-byte integers, MTEXT rotation (rests on ezdxf's source) and the OCS rule. The 2014 reference was used; codes added in 2018 come from ezdxf only. Plain-text codes in TEXT (`%%d` and others) and most MTEXT format codes are not described.
 - DGN V7: offsets of the display header and of the point data are unverified.
 - InfraGML part 6: element names and classes are given; order, multiplicity and the GNSS vector part are not.
 - The OGC GeoPDF paper, the GML standard, the ISO IFC file grammar and the ICSM ePlan mapping did not open or were not read.
