@@ -1,0 +1,90 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Best-fit line through five points",
+  "operation": "best-line",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[CHE] section 1",
+  "inputs": {
+    "points": [
+      {
+        "east": 0,
+        "north": 0.02
+      },
+      {
+        "east": 50,
+        "north": 49.97
+      },
+      {
+        "east": 100,
+        "north": 100.04
+      },
+      {
+        "east": 150,
+        "north": 149.95
+      },
+      {
+        "east": 200,
+        "north": 200.02
+      }
+    ]
+  },
+  "expected": {
+    "through_east": 100.0,
+    "through_north": 100.0,
+    "azimuth_degrees": 45.0011425,
+    "offset_0": -0.01132,
+    "offset_1": 0.02262,
+    "offset_2": -0.02828,
+    "offset_3": 0.03395,
+    "offset_4": -0.01696,
+    "sum_of_squares": 0.002880115,
+    "sigma": 0.030985
+  },
+  "tolerance": {
+    "through_east": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "through_north": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 1.3888888888888888e-07,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    },
+    "offset_0": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset_1": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset_2": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset_3": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "offset_4": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sum_of_squares": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

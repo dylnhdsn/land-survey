@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Deflection across north",
+  "operation": "deflection",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "first": "350-00-00",
+    "second": "10-00-00"
+  },
+  "expected": {
+    "deflection_degrees": 20.0
+  },
+  "tolerance": {
+    "deflection_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

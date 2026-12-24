@@ -1,0 +1,48 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The exact closing course",
+  "operation": "missing-course",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.1",
+    "example": "Example, second route"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "0-00-00",
+        "length": 100
+      },
+      {
+        "kind": "line",
+        "azimuth": "90-00-00",
+        "length": 80
+      },
+      {
+        "kind": "curve",
+        "tangent": "180-00-00",
+        "turn": "right",
+        "radius": 120,
+        "central_angle": "50-00-00"
+      }
+    ]
+  },
+  "expected": {
+    "length": 38.002267,
+    "azimuth_degrees": 257.7323583333333
+  },
+  "tolerance": {
+    "length": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 1.388888888888889e-06,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    }
+  }
+}

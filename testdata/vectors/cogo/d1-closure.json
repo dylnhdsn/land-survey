@@ -1,0 +1,73 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Closure of a lot with a curve",
+  "operation": "closure",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "03-adjustment.md I.2, [ADA]",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "0-00-00",
+        "length": 100
+      },
+      {
+        "kind": "line",
+        "azimuth": "90-00-00",
+        "length": 80
+      },
+      {
+        "kind": "curve",
+        "tangent": "180-00-00",
+        "turn": "right",
+        "radius": 120,
+        "central_angle": "50-00-00"
+      },
+      {
+        "kind": "line",
+        "azimuth": "257-44-00",
+        "length": 38
+      }
+    ]
+  },
+  "expected": {
+    "east": 0.002078,
+    "north": 0.001114,
+    "misclosure": 0.002358,
+    "azimuth_degrees": 61.81472222222222,
+    "perimeter": 322.719755,
+    "ratio": 136885
+  },
+  "tolerance": {
+    "east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.0001388888888888889,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    },
+    "perimeter": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

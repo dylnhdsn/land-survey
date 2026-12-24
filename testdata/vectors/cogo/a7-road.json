@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Mitre at a bend of a road of equal width",
+  "operation": "mitre",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.7",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 7",
+  "inputs": {
+    "first": "68-55-00",
+    "second": "125-06-00",
+    "width": 20.117
+  },
+  "expected": {
+    "deflection_degrees": 56.18333333333333,
+    "corner_degrees": 187.00833333333333,
+    "mitre": 22.803339
+  },
+  "tolerance": {
+    "deflection_degrees": {
+      "absolute": 0.0001388888888888889,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    },
+    "corner_degrees": {
+      "absolute": 0.0001388888888888889,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    },
+    "mitre": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Deflection and corner bearing are published, the length of the mitre is derived."
+}

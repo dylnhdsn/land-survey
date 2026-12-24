@@ -1,0 +1,66 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Curve tangent to three lines",
+  "operation": "tangent-three",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.7",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "first": "0-00-00",
+    "last": "120-00-00",
+    "middle_from": {
+      "east": 0,
+      "north": 0
+    },
+    "middle": "50-00-00",
+    "middle_length": 100
+  },
+  "expected": {
+    "radius": 85.725416,
+    "start_east": 0.0,
+    "start_north": -39.974418,
+    "end_east": 128.588123,
+    "end_north": 34.26597,
+    "centre_east": 85.725416,
+    "centre_north": -39.974418,
+    "central_angle_degrees": 120.0
+  },
+  "tolerance": {
+    "radius": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "start_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "start_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "centre_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "central_angle_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

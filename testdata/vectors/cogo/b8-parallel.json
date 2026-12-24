@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reverse curve between parallel lines",
+  "operation": "reverse-parallel",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.8",
+    "example": "Example 3"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "first_radius": 300,
+    "second_radius": 300,
+    "apart": 56.215328
+  },
+  "expected": {
+    "along": 253.570957,
+    "angle_degrees": 25.0
+  },
+  "tolerance": {
+    "along": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "angle_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

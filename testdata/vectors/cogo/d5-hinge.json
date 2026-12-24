@@ -1,0 +1,75 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "5000 m² cut off by a line through an inside point",
+  "operation": "cut-point",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.5",
+    "example": "Example 4"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "points": [
+      {
+        "east": 2016.27,
+        "north": 4040.38
+      },
+      {
+        "east": 2019.17,
+        "north": 4084.17
+      },
+      {
+        "east": 2086.28,
+        "north": 4107.36
+      },
+      {
+        "east": 2174.37,
+        "north": 4065.28
+      },
+      {
+        "east": 2125.38,
+        "north": 4011.26
+      }
+    ],
+    "through": {
+      "east": 2095,
+      "north": 4030
+    },
+    "area": 5000,
+    "area_holds": {
+      "east": 2019.17,
+      "north": 4084.17
+    },
+    "near": "10-00-00"
+  },
+  "expected": {
+    "azimuth_degrees": 356.332765643,
+    "east_1": 2095.693293,
+    "north_1": 4019.182985,
+    "east_2": 2090.160587,
+    "north_2": 4105.50627
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Bearing in the south-west quadrant, its azimuth and its reverse",
+  "operation": "bearing",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "bearing": "S 45-30-15 W"
+  },
+  "expected": {
+    "azimuth_degrees": 225.50416666666666,
+    "reverse": "N 45°30'15\" E"
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 1.3888888888888888e-07,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    },
+    "reverse": {
+      "why": "text or whole number: exact"
+    }
+  }
+}
