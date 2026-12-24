@@ -1304,7 +1304,14 @@ At the station $i$: $M=R(\varphi_i+\xi,\ \lambda_i+\eta/\cos\varphi_i)$ (axes of
 $$S:\ g=\frac{\Delta^T}{S};\qquad \text{direction }\mathrm{atan2}(\epsilon,\nu)-o:\ g=\frac{1}{q^2}[\nu\ \ {-\epsilon}\ \ 0]\,M,\ \ \partial/\partial o=-1;\qquad
 \text{zenith angle }\mathrm{atan2}(q,\upsilon):\ g=\frac{1}{S^2}\Big[\frac{\epsilon\upsilon}{q}\ \ \frac{\nu\upsilon}{q}\ \ {-q}\Big]M$$
 
-Multiply by $T_j$ for the point $j$ and by $-T_i$ for $i$. Levelled difference: $+1$ in $u_j$, $-1$ in $u_i$. The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here); the iteration corrects it.
+Multiply by $T_j$ for the point $j$ and by $-T_i$ for $i$. Levelled difference: $+1$ in $u_j$, $-1$ in $u_i$.
+
+**The station's axes turn with it.** When the station $i$ moves over the curved Earth, its plumb line and north turn. Its direction and zenith angle rows have one more term, added to $-g\,T_i$, order $(e,n,u)$ of the station, rad/m (derivation and test: `docs/research/math/02-observations.md` F.4):
+
+$$r_{dir}=\Big[\frac{\sin\Phi-\cos\Phi\cos A\cot z}{(N+h)\cos\varphi},\ \frac{\sin A\cot z}{M_\varphi+h},\ 0\Big],\qquad r_z=\Big[\frac{-\cos\Phi\sin A}{(N+h)\cos\varphi},\ \frac{-\cos A}{M_\varphi+h},\ 0\Big]$$
+
+$A=\mathrm{atan2}(\epsilon,\nu)$ and $z$ in the plumb-line axes, $\Phi=\varphi_i+\xi$, $N$ and $M_\varphi$ the radii of curvature of the prime vertical and the meridian. Distances, GNSS vectors and height differences have no such term.
+Its size relative to the row is about $S/R$ with $R$ the Earth's radius: $10^{-4}$ here, $10^{-3}$ at 6 km. The iteration does **not** correct it: without the term it stops at a slightly different point, 0.00013 mm away here. The example below was computed without it; recomputed with it, the printed digits of P, $o$ and $\Omega$ stay the same. Keep the term: a test of the analytic rows against a numeric Jacobian fails without it.
 
 **Example (derived): a small combined network with all data.** GRS 80 ($a=6378137$ m, $1/f=298.257222101$). A is held:
 $\varphi=40°$, $\lambda=-105°$, $h=1600$ m, $X_A=(-1266643.136051,\ -4727176.538802,\ 4079014.032269)$. Instrument and target heights are already removed.
@@ -1332,7 +1339,7 @@ $n=19$, $u=10$, $r=9$. Result after 3 steps (limit $10^{-8}$ m):
 $o=19.99962452°$, $\sigma_o=1.843''$, $\Omega=12.256788$: accepted ($\chi^2_{0.95;9}=16.919$).
 $v$: A-B (−4.040, −9.855, 5.180), A-C (4.264, 5.742, −2.417), B-C (−3.996, −4.803, 0.403) mm; distances −0.542, −0.350, 0.380 mm; directions −1.895, 1.360, 0.535″; zenith angles −10.724, 5.491, −1.849″; levelled 0.266 mm.
 $r_i$: distances 0.271, 0.327, 0.317; directions 0.565, 0.389, 0.405; zenith angles 0.985, 0.715, 0.688; levelled 0.064: the height of P rests on the level line.
-*Second route:* the same network with a Jacobian from central differences and a QR solution (J.2): coordinates agree to 0.00013 mm, $\Omega$ to $3\times10^{-8}$.
+*Second route:* the same network with a Jacobian from central differences and a QR solution (J.2): coordinates agree to 0.00013 mm, $\Omega$ to $3\times10^{-8}$. That difference is the term $r_{dir}$, $r_z$ left out of the first route, not rounding.
 *Without the deflection* P moves by (0.49, −0.39, −0.15) mm. $\Omega$ becomes 10.05, no larger: a test does not show a forgotten deflection of the size of the angle errors.
 The observations were made from known positions with random errors of the stated size, then rounded as printed.
 

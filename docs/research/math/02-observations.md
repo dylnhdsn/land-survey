@@ -1470,7 +1470,7 @@ The published rows leave out $\mathbf r$ (below 1 in these units).
 
 **Second route.** Three. Central differences with ±0.5 m give all rows to six decimals; the published rows of Example 2; the geometry of two other programs in F.12 ($10^{-8}$ ″ and $10^{-7}$ mm).
 
-**Sources.** Derived here from the geometry and checked numerically; [UNSW] for a published case, which cites Vaníček and Krakiwsky, *Geodesy: the concepts*, 1986; [DYN] ch. 7 for the same model in use; `03-adjustment.md` D.7 for a whole network computed with it (there without $\mathbf r$).
+**Sources.** Derived here from the geometry and checked numerically; [UNSW] for a published case, which cites Vaníček and Krakiwsky, *Geodesy: the concepts*, 1986; [DYN] ch. 7 for the same model in use; `03-adjustment.md` D.7 for a whole network computed with it (the rows are given there with $\mathbf r$; the printed example was computed without it, which changes P by 0.00013 mm).
 
 ## F.5 Slope distance in 3D
 
@@ -2143,13 +2143,13 @@ All read on **2026-12-24**.
 
 # Corrections proposed for other documents
 
-This document does not change other files. The point below is for the owner of the file named.
+**Carried out** on 2026-12-24: D.7 of `03-adjustment.md` now has the term and the size given here. The section stays as the derivation and the numerical proof; "without $\mathbf r$" below means the first text of D.7.
 
 ## `03-adjustment.md`, entry D.7 "Three dimensions and the combined adjustment of GNSS with terrestrial data"
 
-**Where.** The paragraph "The terrestrial rows in 3D, as used in the example", its last sentence: "The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here; the iteration corrects it)."
+**Where.** The paragraph "The terrestrial rows in 3D, as used in the example", its last sentence in the first text: "The change of $M$ with the position of $i$ is left out of the rows (below $10^{-6}$ relative here; the iteration corrects it)."
 
-**What is missing.** When the station moves, its plumb line and north turn with it. The rows of a direction and of a zenith angle therefore have one more term at the **station**. The rows of distances, GNSS vectors and height differences have none.
+**What was missing.** When the station moves, its plumb line and north turn with it. The rows of a direction and of a zenith angle therefore have one more term at the **station**. The rows of distances, GNSS vectors and height differences have none.
 
 **The full term**, added to $-g\,T_i$, order $(e,n,u)$ of the station, rad/m (F.4 here):
 $$\mathbf r_{dir}=\Big[\frac{\sin\Phi-\cos\Phi\cos A\cot z}{(N+h)\cos\varphi},\ \ \frac{\sin A\cot z}{M_\varphi+h},\ \ 0\Big],\qquad \mathbf r_{z}=\Big[\frac{-\cos\Phi\sin A}{(N+h)\cos\varphi},\ \ \frac{-\cos A}{M_\varphi+h},\ \ 0\Big]$$
@@ -2173,4 +2173,4 @@ $A,z$ azimuth and zenith angle of the line in the plumb-line axes, $\Phi=\varphi
 2. Result: the iteration does **not** correct it fully. It stops where $\mathbf A'^T\mathbf P\mathbf v=0$ with the incomplete $\mathbf A'$, which is not quite the least squares solution. Here that is 0.00013 mm, of no practical weight. It is the "0.00013 mm" that D.7 reports between its solution and its second route with a numeric Jacobian: the two routes differ by this term, not by rounding.
 3. It grows with $S/R$ and with the residuals: some $10^{-3}$ of the standard deviations at 6 km.
 
-**Proposed.** Add $\mathbf r_{dir}$ and $\mathbf r_z$ to the rows, or keep the short rows and write instead of the sentence: "left out of the rows; relative size $S/R$, $10^{-4}$ here; it moves the result by 0.00013 mm, which is the whole difference to the second route". A test that compares an analytic with a numeric Jacobian needs the full term, or it fails at $10^{-4}$.
+**Proposed, and done with the first choice.** Add $\mathbf r_{dir}$ and $\mathbf r_z$ to the rows, or keep the short rows and write instead of the sentence: "left out of the rows; relative size $S/R$, $10^{-4}$ here; it moves the result by 0.00013 mm, which is the whole difference to the second route". A test that compares an analytic with a numeric Jacobian needs the full term, or it fails at $10^{-4}$.
