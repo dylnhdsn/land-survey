@@ -544,7 +544,7 @@ Mixed: an XML tree for the metadata, binary sections for points and images. Litt
 **Pages.** The file is a chain of 1024-byte physical pages: 1020 bytes of data and a 4-byte CRC. Remove the CRC bytes to get the *logical* stream.
 
 - Checksum: CRC-32C (polynomial 0x1EDC6F41, initial and final XOR 0xFFFFFFFF, reflected) over the 1020 bytes, **stored big-endian**.
-- physical = (logical div 1020) * 1024 + logical mod 1020. Every offset stored in the file is **physical**; every length is **logical**.
+- physical = (logical div 1020) * 1024 + logical mod 1020. Every offset stored in the file is **physical**; every length is **logical**, except the file length at byte 16 of the header, which is physical.
 
 **File header**, 48 bytes at 0 ([ImageFileImpl.cpp](https://raw.githubusercontent.com/asmaloney/libE57Format/master/src/ImageFileImpl.cpp)):
 
@@ -571,7 +571,7 @@ Mixed: an XML tree for the metadata, binary sections for points and images. Litt
 | Blob | fileOffset, length | binary section |
 | CompressedVector | fileOffset, recordCount | children `prototype` (record layout) and `codecs` (empty = bit packing, the only case met; refuse a file with an entry) |
 
-**Blob section** at `fileOffset`: 16-byte header (uint8 id 0; 7 zero bytes; uint64 section length), then `length` bytes of the JPEG or PNG.
+**Blob section** at `fileOffset`: 16-byte header (uint8 id 0; 7 zero bytes; uint64 section length), then `length` bytes of the JPEG or PNG. The section length counts the header, the data and zero padding to a multiple of 4: in `PinholeImageWithDistortionParameters.e57` a `length` of 375 has a section length of 392.
 
 **CompressedVector section** at `fileOffset`, 32-byte header: uint8 id 1; 7 zero bytes; uint64 section logical length, **these 32 bytes included**; uint64 physical offset of the first
 data packet; uint64 physical offset of the first index packet.
@@ -617,7 +617,7 @@ Date-times are Structures: dateTimeValue (Float, GPS seconds since 1980-01-06) a
 | pose / rotation (w, x, y, z), pose / translation (x, y, z) | coordinate | scanner frame to file frame: P = R(q) p + t, formula below the table. Missing = identity |
 | cartesianBounds, sphericalBounds, indexBounds | meta | **`cartesianBounds` is in the file frame, after the pose**, the points are before it (real: `translationWithoutRotation.e57`, points 0 to 1, pose 4, 5, 6, bounds 4 to 5); xMinimum..., rangeMinimum..., azimuthStart, azimuthEnd, rowMinimum... |
 | intensityLimits, colorLimits | meta | needed to scale intensity and colour |
-| pointGroupingSchemes / groupingByLine | meta | idElementName (`rowIndex` or `columnIndex`); groups: idElementValue, startPointIndex, pointCount |
+| pointGroupingSchemes / groupingByLine | meta | idElementName (`rowIndex` or `columnIndex`); `groups` is a CompressedVector of its own, read like `points`, with the Integer fields idElementValue, startPointIndex, pointCount. Not needed for the coordinates |
 | points | | CompressedVector; fields below |
 
 Rotation, right-handed, quaternion first divided by its length:
@@ -643,7 +643,7 @@ Scaling to 0..1: (value - minimum) / (maximum - minimum). **Real** (`ColouredCub
 | intensity, isIntensityInvalid | raw | scale by intensityLimits |
 | colorRed, colorGreen, colorBlue, isColorInvalid | raw | scale by colorLimits |
 | rowIndex, columnIndex | raw | scan grid, zero-based |
-| returnIndex, returnCount | raw | zero-based index |
+| returnIndex, returnCount | raw | number of this return, from 0; how many returns the pulse had |
 | timeStamp, isTimeStampInvalid | raw | seconds since acquisitionStart |
 | nor:normalX, nor:normalY, nor:normalZ | reduced | extension; other prefixed names must be decoded and ignored |
 
@@ -1177,7 +1177,7 @@ ASCII, one line per photo, no header. **11 tab-separated fields** ([ph4rtk_ppk](
 
 Tokens 10 to 12 describe the position in tokens 7 to 9 (the XMP of the image repeats both together). The classes raw, reduced, coordinate and meta are defined at the head of this file.
 
-Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024/blob/main/16.07.2024/aerial/100_Timestamp.MRK), CC-BY-4.0. It was flown without RTK (flag 16, sigmas over 1 m).
+Example: real line, photo 10 of a Phantom 4 Multispectral flight, [su-fmi dataset](https://huggingface.co/datasets/su-fmi/sunflower-density-estimation-2024/blob/main/16.07.2024/aerial/100_Timestamp.MRK), CC-BY-4.0. It was flown without RTK (flag 16, sigmas of 1.0 to 2.4 m).
 
 **Real line** (white space shown as it is, tabs between the 11 fields): `10⇥208621.329853⇥[2323]⇥    39,N⇥    12,E⇥   159,V⇥42.65230866,Lat⇥23.53407314,Lon⇥717.485,Ellh⇥1.328788, 0.988809, 2.440440⇥16,Q`. All 216 lines of the file have 11 tab fields and 13 tokens. With the multispectral camera each band has its own line, milliseconds apart and **not always in order of time** (photo 14 is later than 15).
 
