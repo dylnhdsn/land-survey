@@ -51,7 +51,7 @@ Group status on 2026-12-24. "Pub." counts the worked examples whose numbers come
 | Tides and loading (F.4), tide systems (F.5) | done (outline) | 2 | 0 |
 | **G** Length units (G.1) | done, but the arpent rests on secondary pages; two BLM glossaries, the 1949 glossary and NIST SP 811 were tried | 2 | 1 |
 | Angles (G.2), directions (G.3) | done | 2 | 0 |
-| Magnetic declination (G.4) | partial: WMM report not read, no published test value | 1 | 0 |
+| Magnetic declination (G.4) | done | 4 | 2 |
 
 
 ## How to read an entry
@@ -2099,18 +2099,77 @@ DMS to decimal: $x=\operatorname{sign}\cdot(|D|+M/60+S/3600)$: take the sign fro
 
 ## G.4 Magnetic declination from the World Magnetic Model
 
-**Current model:** WMM2025, released 17 December 2024, valid to the end of 2029 [WMM].
+**Purpose.** Direction of the compass at a place and date: to turn magnetic bearings of an old plat or deed into geodetic ones, and to name magnetic north on a new plat. $\alpha_{geodetic}=\alpha_{magnetic}+D$.
 
-**Formulas.** Degree $n_{max}=12$, reference radius $R=6371200$ m, Schmidt semi-normalised functions $\breve P_{nm}=\bar P_{nm}/\sqrt{2n+1}$ (E.7). Coefficients at time $t$: $g_{nm}(t)=g_{nm}+\dot g_{nm}(t-2025.0)$, same for $h$. With geocentric $r,\varphi'$ of the point (A.4):
-$$X'=-\sum_{n=1}^{12}\Big(\frac Rr\Big)^{n+2}\sum_{m=0}^n(g\cos m\lambda+h\sin m\lambda)\frac{d\breve P_{nm}}{d\varphi'}$$
-$$Y'=\frac1{\cos\varphi'}\sum\Big(\frac Rr\Big)^{n+2}\sum m(g\sin m\lambda-h\cos m\lambda)\breve P_{nm},\quad Z'=-\sum(n+1)\Big(\frac Rr\Big)^{n+2}\sum(g\cos m\lambda+h\sin m\lambda)\breve P_{nm}$$
-Rotate to the ellipsoid normal, $\psi=\varphi'-\varphi$: $X=X'\cos\psi-Z'\sin\psi$, $Y=Y'$, $Z=X'\sin\psi+Z'\cos\psi$. $\ D=\operatorname{atan2}(Y,X)$. Annual change: the same sums with $\dot g,\dot h$ give $\dot X,\dot Y$, and $\dot D=(X\dot Y-Y\dot X)/(X^2+Y^2)$.
+**In/out.** Geodetic $\varphi,\lambda$ (WGS 84, degrees, east positive), height $h$ above the ellipsoid in metres (height above sea level is good enough: 1 nT), date in decimal years (F.2). Out: north, east, down components $X,Y,Z$ in nT, horizontal $H$, total $F$, inclination $I$ (positive down), declination $D$ (**positive east**) in degrees, and their yearly change.
 
-**Accuracy and limits.** The model carries only the main field. Local anomalies of degrees, daily change and magnetic storms of tenths of a degree remain: declination serves for finding old lines, never for control. Fails near the magnetic poles.
+**Model.** WMM2025 of NCEI and BGS, released 17 December 2024 [WMM], epoch $t_0=2025.0$, valid 2025.0 to 2030.0, degree $n_{max}=12$, 90 rows of $g_{nm},h_{nm}$ (nT) and $\dot g_{nm},\dot h_{nm}$ (nT/yr), reference radius $a=6371200$ m [WMMR secs. 1.2, 1.3]. WMMHR2025 has the same formulas to degree 133, with zero change from degree 16 on.
 
-**Example** (derived, dipole only, to test the signs, with rounded example coefficients that are **not** the model's: $g_{10}=-29350$, $g_{11}=-1410$, $h_{11}=4545$ nT, $r=R$, $\varphi=\varphi'=40°$, $\lambda=-105°$): $X=19896.1$, $Y=2538.3$, $Z=43898.6$ nT, $D=7.2704°$. For a full test use the test values that NOAA publishes with the coefficient file.
+**Coefficients.** File `WMM.COF` from the download list of [WMM]; its format is described there; Table 2 of [WMMR] prints the same numbers. In the public domain; a work that consists mostly of US government material must say so (17 U.S.C. 403). They are not copied here. Old `WMM.COF` files are not offered: use the IGRF for the past.
 
-**Sources.** [WMM] for the model and its dates; formulas are the standard spherical harmonic field equations, see "Not confirmed".
+**Formulas** [WMMR sec. 1.2], in order.
+
+1. Coefficients at date $t$: $g(t)=g+\dot g\,(t-t_0)$, $h(t)=h+\dot h\,(t-t_0)$.
+2. Geocentric point (WGS 84 $a_E=6378137$, $1/f=298.257223563$): $R_c=a_E/\sqrt{1-e^2\sin^2\varphi}$, $p=(R_c+h)\cos\varphi$, $z=(R_c(1-e^2)+h)\sin\varphi$, $r=\sqrt{p^2+z^2}$, $\varphi'=\arcsin(z/r)$.
+3. Schmidt functions $\breve P_{nm}(\sin\varphi')$ and derivative $\breve D_{nm}=d\breve P_{nm}/d\varphi'$, with $s=\sin\varphi'$, $u=\cos\varphi'$, no sign factor $(-1)^m$:
+$$\breve P_{00}=1,\ \breve D_{00}=0;\qquad \breve P_{nn}=k_n u\,\breve P_{n-1,n-1},\quad \breve D_{nn}=k_n(u\breve D_{n-1,n-1}-s\breve P_{n-1,n-1}),\quad k_1=1,\ k_n=\sqrt{\tfrac{2n-1}{2n}}$$
+$$\breve P_{nm}=\frac{(2n-1)s\,\breve P_{n-1,m}-\sqrt{(n-1)^2-m^2}\,\breve P_{n-2,m}}{\sqrt{n^2-m^2}},\quad \breve D_{nm}=\frac{(2n-1)(u\breve P_{n-1,m}+s\breve D_{n-1,m})-\sqrt{(n-1)^2-m^2}\,\breve D_{n-2,m}}{\sqrt{n^2-m^2}}\quad(m<n)$$
+Terms with $m>n$ are zero. Relation to E.7: $\breve P_{nm}=\bar P_{nm}/\sqrt{2n+1}$.
+4. Field in geocentric axes, $n=1\ldots12$, $m=0\ldots n$:
+$$X'=-\sum\Big(\frac ar\Big)^{n+2}(g\cos m\lambda+h\sin m\lambda)\breve D_{nm},\qquad Y'=\frac1{\cos\varphi'}\sum\Big(\frac ar\Big)^{n+2}m(g\sin m\lambda-h\cos m\lambda)\breve P_{nm}$$
+$$Z'=-\sum(n+1)\Big(\frac ar\Big)^{n+2}(g\cos m\lambda+h\sin m\lambda)\breve P_{nm}$$
+The yearly change $\dot X',\dot Y',\dot Z'$ is the same with $\dot g,\dot h$ in place of $g(t),h(t)$.
+5. To the ellipsoid normal, $\psi=\varphi'-\varphi$: $X=X'\cos\psi-Z'\sin\psi$, $Y=Y'$, $Z=X'\sin\psi+Z'\cos\psi$; the same for the changes.
+6. $H=\sqrt{X^2+Y^2}$, $F=\sqrt{H^2+Z^2}$, $I=\operatorname{atan2}(Z,H)$, $D=\operatorname{atan2}(Y,X)$.
+7. $\dot H=\dfrac{X\dot X+Y\dot Y}H$, $\dot F=\dfrac{X\dot X+Y\dot Y+Z\dot Z}F$, $\dot I=\dfrac{H\dot Z-Z\dot H}{F^2}$, $\dot D=\dfrac{X\dot Y-Y\dot X}{H^2}$ (radians per year).
+
+**Accuracy and limits** [WMMR sec. 3.4]. One sigma for a measurement on the ground, crustal field and disturbance included:
+$$\sigma_D=\sqrt{0.26^2+(5417/H)^2}\ \text{degrees},\quad H\text{ in nT}$$
+about 0.37° in the middle of the US. $H<2000$ nT: blackout zone, no declination; below 6000 nT: caution. So declination finds old lines and never sets new ones. Local iron and rock can add degrees.
+
+**Numerical care.** Double precision; single precision gives errors up to 0.1 nT. At a pole $\cos\varphi'=0$: the terms with $m=1$ have a finite limit; compute at 89.99999° or use the limit. Keep $m=0$ out of $Y'$.
+
+**Example 1** (**published**, [WMMR Tables 3a, 3b]). $t=2027.5$, $h=100000$ m, $\varphi=-80°$, $\lambda=240°$:
+
+| Step | Values |
+|---|---|
+| $\varphi'$, $r$ | −1.3951289589 rad; 6457402.3484473705 m |
+| $g_{10},g_{11},g_{20},g_{21},g_{22}$ | −29321.8, −1386.55, −2585.6, 2938.1, 1629.3 |
+| $h_{11},h_{21},h_{22}$ | 4491.65, −3202.85, −845.35 |
+| $X',Y',Z'$ | 5928.0241392588; 14760.1359757868; −49324.4273570284 |
+| $\dot X',\dot Y',\dot Z'$ | 30.6565457063; −8.0494228995; 89.1826862382 |
+| $X,Y,Z$ | 5983.9760496518; 14760.1359757868; −49317.6706154255 |
+| $\dot X,\dot Y,\dot Z$ | 30.5553533530; −8.0494228995; 89.2174069382 |
+| $H$, $F$ | 15927.0079860130; 51825.6907172314 |
+| $D$, $I$ | 1.1856308407 rad = 67.93°; −1.2584221541 rad = −72.10° |
+| $\dot H,\dot F$; $\dot D,\dot I$ | 4.0203361601, −83.6643506802 nT/yr; −0.0019677910, 0.0006028663 rad/yr |
+
+The formulas above with the coefficients of Table 2 of the report were programmed here: every value agrees to all printed digits ($10^{-10}$ nT). As a second route the numerical gradient of the potential $V=a\sum(a/r)^{n+1}(g\cos m\lambda+h\sin m\lambda)\breve P_{nm}$ gives the same $X',Y',Z'$ to 0.00003 nT.
+
+**Example 2** (**published**, [WMMT]), all twelve main-field rows reproduced here to the last digit; six of them:
+
+| $t$ | $h$ km | $\varphi$ | $\lambda$ | $X$ | $Y$ | $Z$ | $D$ | $\dot D$ °/yr |
+|---|---|---|---|---|---|---|---|---|
+| 2025.0 | 0 | 80 | 0 | 6521.6 | 145.9 | 54791.5 | 1.28 | 0.52 |
+| 2025.0 | 0 | 0 | 120 | 39677.8 | −109.6 | −10580.2 | −0.16 | −0.03 |
+| 2025.0 | 0 | −80 | 240 | 6117.5 | 15751.9 | −52022.5 | 68.78 | −0.12 |
+| 2027.5 | 0 | 80 | 0 | 6500.8 | 294.5 | 54869.4 | 2.59 | 0.53 |
+| 2027.5 | 0 | 0 | 120 | 39701.6 | −167.4 | −10381.8 | −0.24 | −0.03 |
+| 2027.5 | 0 | −80 | 240 | 6200.7 | 15730.3 | −51783.7 | 68.49 | −0.12 |
+
+**Example 3, without the coefficient file** (derived; sums cut at $n=2$, so it tests the code and is **not** a declination). With the eight values $g(t),h(t)$ of Example 1 and the same point: $X'=9127.662528$, $Y'=10294.269264$, $Z'=-46150.345712$; $X=9180.011567$, $Z=-46139.961207$ nT.
+Functions at $\sin\varphi'=0.6$: $\breve P_{20}=0.04$, $\breve P_{21}=0.8313843876$, $\breve P_{22}=0.5542562584$, $\breve P_{31}=0.3919183588$, $\breve P_{33}=0.4047715405$; $\breve D_{20}=1.44$, $\breve D_{21}=0.4849742261$, $\breve D_{22}=-0.8313843876$, $\breve D_{31}=2.0575713839$.
+
+**Example 4** (derived, full model). 40° N, 105° W, $h=1600$ m, 2025.0: $X=20576.92$, $Y=2768.78$, $Z=46925.47$ nT, $D=+7.664°$, change −0.080°/yr, $\sigma_D=0.37°$.
+
+**Past dates.** A bearing of 1880 needs the declination of 1880.
+
+- **IGRF-14** [IGRF]: 1900 to 2030, one coefficient set each five years, same formulas and radius; degree 13, and only 10 in the sets before the satellite era (up to 1995 by [IGRFB]); yearly change to degree 8 after the last set. Between two sets interpolate each coefficient linearly in time (the usual rule of the IGRF; not found stated on the two pages read). Code in the public domain. The later sets up to 2020 are definitive.
+- **1590 to 1900**: the historic model gufm1; the NOAA calculator joins it smoothly to the IGRF between 1890 and 1900 [DECH].
+- **US historic declination** [USHD]: a calculator of NOAA for the United States; see its help page for the years it covers per place.
+- NOAA states about 30 minutes for present dates [DECH]; old dates and old compasses are worse. A record of the declination on the plat itself, or two found marks on an old line, beats every model.
+
+**Sources.** [WMMR], [WMMT], [WMM], [IGRF], [IGRFB], [DECH], [USHD]. The formulas for $\breve P,\breve D$ in recursive form are the standard ones; they are proved here by Example 1.
 
 ---
 
@@ -2196,6 +2255,12 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [NISTB] | NIST SP 811, Appendix B.8 | https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 | PD |
 | [NGSF] | NGS policy on NAD 83 plane coordinates in feet | https://www.ngs.noaa.gov/INFO/Policy/NAD83FEETPOLICY2.html | PD |
 | [USSC] | *United States v. Perot*, 98 U.S. 428 (1878) | https://www.law.cornell.edu/supremecourt/text/98/428 | PD |
+| [WMMR] | A. Chulliat, W. Brown et al., *The US/UK World Magnetic Model for 2025-2030: Technical Report*, NCEI/NOAA 2025, doi 10.25923/prbc-s316, secs. 1.2 to 1.8, 3.4, Tables 2, 3a, 3b | https://repository.library.noaa.gov/view/noaa/71569 | US government work |
+| [WMMT] | NCEI, *Test Values for WMM2025* | https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf | PD |
+| [IGRF] | NCEI, *International Geomagnetic Reference Field*, 14th generation | https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field | software PD |
+| [IGRFB] | BGS, *IGRF* | https://geomag.bgs.ac.uk/research/modelling/IGRF.html | free to read |
+| [DECH] | NOAA, help page of the declination calculator | https://www.ngdc.noaa.gov/geomag/calculators/help/declinationHelp.html | PD |
+| [USHD] | NOAA, help page of *U.S. Historic Declination* | https://www.ngdc.noaa.gov/geomag/calculators/help/ushistoricHelp.html | PD |
 | [WMM] | NCEI/BGS, *World Magnetic Model* page | https://www.ncei.noaa.gov/products/world-magnetic-model | PD |
 | [ERFA] | ERFA `gc2gde.c`, after T. Fukushima, J. Geodesy 79, 689–693 (2006) | https://github.com/liberfa/erfa/blob/master/src/gc2gde.c | BSD-3-Clause; witness for the formula only |
 
@@ -2214,6 +2279,6 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value); the sign of longitude shifts in NADCON `.b` files (test with a known point against NCAT).
 - **E.5** The interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline.
-- **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** WMM2025 technical report; the example uses invented round coefficients.
+- **G.1** The arpent values (wanted: BLM Manual 2009, table 2-3, or a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.
 - **Check status.** All examples marked *derived* were computed by the author of this document with small scripts and not checked by a second person or with the named public calculators.
