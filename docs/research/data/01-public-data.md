@@ -11,13 +11,14 @@ The same records are in [catalogue.json](catalogue.json), with the same keys, fo
 - *May ship* answers: may a product sold for profit contain the file? It is our reading of the quoted sentence, not legal advice.
 - "Our inference" marks US agency data without a sentence on the page. "Not stated" means that no sentence was found; it does not mean yes.
 
-**The five findings that matter most**
+**The six findings that matter most**
 
-1. **The NOAA bucket `noaa-cors-pds` is enough for a US baseline**: station data, coordinates, logs, broadcast files and IGS orbits, over HTTPS, without a login, with clear terms for NOAA's own data.
+1. **The NOAA bucket `noaa-cors-pds` holds all but the antenna file for a US baseline**: station data, coordinates, logs, broadcast files and IGS orbits, over HTTPS, without a login, with clear terms for NOAA's own data.
 2. **No mirror can be trusted alone.** BKG had no IGS final orbits from about week 2432 on; Wuhan and ESA had them. The old NGS address `corsdata/`, the ITRF FTP server and BKG's FTP were all shut in 2026.
 3. **The IGS states a duty to cite but no licence.** Nothing was found that allows or forbids selling a product that contains IGS files. Fetch them at the user's computer, and ask.
 4. **PROJ's CDN gives nearly every national grid without a login and with a licence per file.** This includes the Canadian grids, which their maker puts behind an account.
 5. **Antenna file and frame change several times a year** (IGc20 now, IGd20 proposed). The orbit file names both: read them there.
+6. **Several open servers forbid automatic visits in their robots.txt**, among them BKG, the EPN and Canada's CACS. Ask before the tool fetches there; see the table near the end.
 
 ## Worked example: one station, one day
 
@@ -680,7 +681,7 @@ Record `ngs-datasheets`, checked 2026-12-24.
 - **Right file?:** Last line '***retrieval complete.'; retrieval date on line 1.
 - **Changes:** New mark pages will replace the text sheet; last submissions to the present system 2027-01-13 (formats 05).
 - **Frame, epoch, units:** named per mark: NAD 83(2011) epoch 2010.00, NAVD 88; metres and feet
-- **Traps:** Sheets can name private persons (recovery notes): do not store them without need. API limit 500 marks.
+- **Traps:** Sheets can name private persons (recovery notes): do not store them without need. API limit 500 marks. robots.txt of www.ngs.noaa.gov forbids the ds_mark.prl address to programs: use the API or the state archive.
 - **Opened, and not opened:** Listings; layout tested by unit F2c.
 
 ## NOAA CORS Network: coordinates and velocities
@@ -862,7 +863,7 @@ Record `cacs`, checked 2026-12-24.
 - **Address:** `https://cacsa.nrcan.gc.ca/gps/data/gpsdata/<YYDDD>/`
 - **File names:** YYDDD = year and day of year; file names below not read
 - **Example:** `https://cacsa.nrcan.gc.ca/gps/data/gpsdata/26300/` : 200 (header)
-- **How to get it:** HTTPS and anonymous FTP. **The site's robots.txt says "User-Agent: * Disallow: /"**
+- **How to get it:** HTTPS and anonymous FTP. **The site's robots.txt says "User-Agent: * Disallow: /"** **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Login:** none for CACS files; CSRS-PPP needs a free account and sends results by e-mail
 - **Mirrors:** IGS stations of Canada: `https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/ALBH00CAN_R_20263000000_01D_30S_MO.crx.gz` (200, 2.9 MB)
 - **Format:** RINEX
@@ -890,7 +891,7 @@ Record `epn`, checked 2026-12-24.
 - **Address:** `https://epncb.oma.be/pub/product/referenceframe/C<WWWW>/EUR0OPSSNX_1996001_<YYYYDDD>_00U_SOL[_<ETRF>].SSC`
 - **File names:** C2430 = cumulative solution up to GPS week 2430; ETRF = ETRF2000, ETRF2014, ETRF2020; without it = ITRF/IGS frame. Data: `https://igs.bkg.bund.de/root_ftp/EUREF/obs/<YYYY>/<DDD>/<ssssmrccc>_R_<YYYYDDD>0000_01D_30S_MO.crx.gz`
 - **Example:** `https://epncb.oma.be/pub/product/referenceframe/C2430/EUR0OPSSNX_1996001_2026220_00U_SOL_ETRF2020.SSC` : 200, 374 714 bytes; and BKG ACOR00ESP day 300: 200, 2 893 360 bytes
-- **How to get it:** plain HTTPS
+- **How to get it:** plain HTTPS **robots.txt of epncb.oma.be and of igs.bkg.bund.de forbids programs in the folders named here: ask both before the tool fetches by itself.**
 - **Login:** "Access is provided without user registration whenever possible."
 - **Mirrors:** `https://igs.bkg.bund.de/root_ftp/EUREF/obs/2026/300/ACOR00ESP_R_20263000000_01D_30S_MO.crx.gz`
 - **Format:** SINEX, SSC, RINEX 3 Hatanaka gzip
@@ -1004,7 +1005,7 @@ Record `igs-orbits`, checked 2026-12-24.
 - **Address:** `ftp://igs.gnsswhu.cn/pub/gps/products/<WWWW>/IGS0OPS<FIN|RAP|ULT>_<YYYYDDDHHMM>_<01D|02D>_<15M|05M|30S>_<ORB.SP3|CLK.CLK>.gz` ; orbits only: `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/IGS0OPS<FIN|RAP|ULT>_<YYYYDDDHHMM>_<01D|02D>_15M_ORB.SP3.gz`
 - **File names:** WWWW = GPS week = whole weeks since 1980-01-06. HHMM = 0000 for FIN and RAP, 0000, 0600, 1200, 1800 for ULT (02D: 24 h observed, 24 h predicted). Orbits are always 15M. Clocks 05M all, 30S final satellites. Before week 2238: igsWWWWD.sp3.Z, igrWWWWD, iguWWWWD_HH (D = day of week, 0 = Sunday).
 - **Example:** `https://noaa-cors-pds.s3.amazonaws.com/rinex/2026/300/IGS0OPSFIN_20263000000_01D_15M_ORB.SP3.gz` : in the listing: 97 375 bytes, stored 2026-12-02
-- **How to get it:** HTTPS: NOAA bucket (orbits, all three kinds), BKG (rapid and ultra-rapid only at present). Anonymous FTP: WHU and ESA GSSC (all). The IGN folder of week 2440 showed no combined final.
+- **How to get it:** HTTPS: NOAA bucket (orbits, all three kinds), BKG (rapid and ultra-rapid only at present). Anonymous FTP: WHU and ESA GSSC (all). The IGN folder of week 2440 showed no combined final. **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Login:** none on the mirrors; `https://cddis.nasa.gov/archive/gnss/products/2447/` needs NASA Earthdata and did not answer us
 - **Mirrors:** see the table of mirrors
 - **Format:** SP3-c, RINEX clock, gzip
@@ -1088,9 +1089,9 @@ Record `brdc`, checked 2026-12-24.
 - **Address:** `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/<YYYY>/<DDD>/<NAME>_<R|S>_<YYYYDDD>0000_01D_MN.rnx.gz` ; `https://noaa-cors-pds.s3.amazonaws.com/rinex/<YYYY>/<DDD>/brdc<DDD>0.<YY><n|g>.gz`
 - **File names:** NAME = BRDC00WRD, BRDC00IGS or BRDM00DLR (RINEX 3) or BRD400DLR (RINEX 4). R in the name = made from receiver files, S = from real-time streams. n = GPS, g = GLONASS (RINEX 2).
 - **Example:** `https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/BRDC00WRD_S_20263000000_01D_MN.rnx.gz` : 200, 1 321 316 bytes; NOAA brdc3000.26n.gz 200, 71 635 bytes
-- **How to get it:** plain HTTPS
+- **How to get it:** plain HTTPS **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Login:** none
-- **Mirrors:** NOAA bucket (GPS, GLONASS), WHU
+- **Mirrors:** WHU, listing of day 335 opened: `ftp://igs.gnsswhu.cn/pub/gps/data/daily/<YYYY>/<DDD>/<YY>p/` holds BRDC00IGS_R, BRDM00DLR_S and BRD400DLR_S (BRDC00WRD not seen there); NOAA bucket for GPS and GLONASS
 - **Format:** RINEX 2, 3, 4, gzip
 - **Size:** 1.3 to 1.8 MB per day all systems; 0.07 MB GPS only
 - **Renewal and delay:** WRD_S at the end of the day itself; others next day. ~100 cm orbit, ~5 ns clock by the IGS table
@@ -1172,7 +1173,7 @@ Record `biases`, checked 2026-12-24.
 - **Address:** `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/<YYYY>/COD0OPSFIN_<YYYYDDD>0000_01D_01D_OSB.BIA.gz` ; `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/CODE.BIA` ; `ftp://igs.gnsswhu.cn/pub/gps/products/mgex/dcb/<YYYY>/<AAA>0<OPS|MGX>RAP_<YYYYDDD>0000_01D_01D_DCB.BIA.gz`
 - **File names:** AAA = GFZ, CAS. Monthly P1P2 of CODE at BKG: p1p2YYMM.dcb.Z
 - **Example:** `https://zhw-b.s3.cloud.switch.ch/aiub/CODE/2026/COD0OPSFIN_20263350000_01D_01D_OSB.BIA.gz` : 200, 135 221 bytes; CODE.BIA 200, 42 363 bytes, updated the same day
-- **How to get it:** HTTPS; FTP at WHU
+- **How to get it:** HTTPS; FTP at WHU **robots.txt of igs.bkg.bund.de forbids /root_ftp/ to all programs: ask BKG before the tool fetches there by itself.**
 - **Login:** none
 - **Mirrors:** `https://igs.bkg.bund.de/root_ftp/IGS/products/dcb/`
 - **Format:** Bias-SINEX, Bernese DCB; gzip or .Z
@@ -1410,7 +1411,7 @@ Record `constellation`, checked 2026-12-24.
 - **Right file?:** none
 - **Changes:** Coast Guard pages answered 403 to an earlier unit, 200 to header requests in this one
 - **Frame, epoch, units:** almanac units: formats 02
-- **Traps:** Week number rolls over at 1024. A satellite marked unhealthy in the navigation file must be left out whatever these pages say.
+- **Traps:** Week number rolls over at 1024. A satellite marked unhealthy in the navigation file must be left out whatever these pages say. celestrak.org bars the crawler ClaudeBot by name in robots.txt.
 - **Opened, and not opened:** Headers of all pages. BeiDou status: no page tried.
 
 # D. Other data
@@ -1594,7 +1595,7 @@ Record `weather`, checked 2026-12-24.
 - **Address:** `https://api.weather.gov/stations/<ICAO>/observations/latest` ; `https://aviationweather.gov/api/data/metar?ids=<ICAO>`
 - **File names:** ICAO = 4 letters, for example KBTR. History: NCEI bucket `https://noaa-global-hourly-pds.s3.amazonaws.com/index.html` ; also CORS met files.
 - **Example:** `https://api.weather.gov/stations/KBTR/observations/latest` : 200, geo+json, 2026-12-24
-- **How to get it:** HTTPS API
+- **How to get it:** HTTPS API The robots.txt of api.weather.gov forbids all programs, although it is an API made for programs; for a user's own request this is probably not meant, but ask.
 - **Login:** none; api.weather.gov asks for a User-Agent that names the program
 - **Mirrors:** CO-OPS air pressure: `https://api.tidesandcurrents.noaa.gov/api/prod/`
 - **Format:** GeoJSON, METAR text
@@ -1680,9 +1681,52 @@ All on `https://cdn.proj.org/`, licence by the project's own list. Sizes are sum
 
 Also there: Colombia, Cyprus, Czechia, Finland, Latvia, Nordic commission, Portugal, Slovakia, Slovenia, South Africa, all CC BY 4.0.
 
-## Other national networks and elevation models
+The next two tables were made by a helper of this lane. The number after an address is its HTTP status on 2026-12-24; quotes are verbatim in the language of the page. Canada, Europe and Australia have their own records (cacs, epn, ga-gnss). The author did not open these pages a second time.
 
-Opened: Canada (cacs), Europe (epn), Australia (ga-gnss). Not looked up: Japan GEONET, New Zealand PositioNZ, Brazil RBMC, Mexico RGNA, United Kingdom OS Net, and national elevation models outside the US. The brief asks for tables of them; **this part is open**.
+## Other large national GNSS networks
+
+| Country and network | Operator | What is public | Address opened | Login or fee | Licence, short quote with its address |
+|---|---|---|---|---|---|
+| Japan, GEONET (over 1,300 stations) | Geospatial Information Authority of Japan (GSI) | RINEX at 30 s; daily coordinates. The English page says RINEX from 1 April 2010 and daily coordinates from 1996 are online | `https://terras.gsi.go.jp/` 200; `https://terras.gsi.go.jp/data_service.php` 200; `https://terras.gsi.go.jp/data_service_help.html` 200; `https://www.gsi.go.jp/ENGLISH/geonet_english.html` 200 | Login needed: "本サービスを利用するためには 国土地理院共通ログイン管理システム の利用登録が必要です" (help page). Foreign users are told to send an application form with their IP address. No fee: "you can download the GNSS CORSs data free of charge" (English page) | Public Data License 1.0 unless noted otherwise: "公共データ利用規約（第1.0 版） （PDL1.0）が適用されています", `https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html` 200. The GEONET start page points to these terms |
+| New Zealand, PositioNZ | Toitū Te Whenua Land Information New Zealand (LINZ) | RINEX 3.05 at 30 s, 1-hour and 24-hour files. Station positions: not found (see "Not settled") | `https://www.linz.govt.nz/products-services/geodetic/positionz` 200; `https://www.linz.govt.nz/products-services/geodetic/positionz/data-archive-positionz-rinex` 200 | None for the archive: "There is no subscription, no per-download fee and no login paywall." The real-time service needs a free registration | CC BY 4.0: "The data is free to download and free to reuse under CC-BY 4.0." (archive page). Terms: `https://www.linz.govt.nz/products-services/geodetic/positionz/about-positionz/positionz-costs-and-licensing` 200. GeoNet stations carry their own CC BY licence |
+| Brazil, RBMC | Instituto Brasileiro de Geografia e Estatística (IBGE) | The file server lists folders `dados/`, `dados_RINEX3/`, `dados_RINEX3_1s/` and `relatorio/`; contents not opened. Positions: not found | `https://geoftp.ibge.gov.br/informacoes_sobre_posicionamento_geodesico/rbmc/` 200. Refused: `https://www.ibge.gov.br/en/geosciences/geodetic-positioning/geodetic-networks/20079-brazilian-network-for-continuous-monitoring-gnss-systems.html` 403; `https://servicodados.ibge.gov.br/api/docs/rbmc?versao=1` 403 | The folder list opened without login; no fee statement read | Licence not found. Only: "Todos os arquivos aqui disponíveis são públicos." on the folder page. That is not a licence |
+| Mexico, RGNA | Instituto Nacional de Estadística y Geografía (INEGI) | RINEX 2.11 and 3.04 by station and time; a link to a file with the GPS calendar and ITRF2008 coordinates (not opened) | `https://inegi.org.mx/app/geo2/rgna/` 200; `https://www.inegi.org.mx/temas/geodesia_activa/` 200 (script page, almost no text) | The web form shows no login. For SFTP the page prints a shared user name and password; not used. No fee statement read | INEGI free-use terms: "Puede explotar comercialmente la información, utilizándola como insumo para generar otros productos o servicios." Credit to INEGI required. `https://www.inegi.org.mx/inegi/terminos.html` 200. General INEGI terms; the RGNA page itself names no licence |
+| United Kingdom, OS Net (Great Britain, about 120 stations) | Ordnance Survey | RINEX 3, hourly files at 30 s; a text file with all station coordinates | `https://www.ordnancesurvey.co.uk/geodesy-positioning/os-net` 200; `https://www.ordnancesurvey.co.uk/products/os-net-rinex` 200; `https://www.ordnancesurvey.co.uk/geodesy-positioning/os-net/faq` 200; `https://www.ordnancesurvey.co.uk/documents/resources/osnet-coordinates-file.txt` 200 (HEAD) | Free registration for RINEX: "To access OS Net RINEX data, register for the free 'OS OpenData Plan' via the OS Data Hub." The coordinates file answered without login | Licence text not found. Only: "Free to use for everyone", `https://www.ordnancesurvey.co.uk/products/os-net-rinex` 200 |
+| France, RGP | Institut national de l'information géographique et forestière (IGN) | Station coordinates on the page and as TXT, KML and CSV; RINEX by HTTPS and FTP | `https://rgp.ign.fr/` 200; `https://rgp.ign.fr/STATIONS/coordonnees.php` 200; `https://rgp.ign.fr/DONNEES/serveurs.php` 200; `https://rgpdata.ign.fr/` 200 (top folder only) | No login or fee mentioned on the pages read. Today's notice: "site en mode restreint ; services de calcul en ligne et interface de diffusion des données actuellement indisponibles" | Licence Ouverte: "sont diffusés sous Licence Ouverte", `https://rgp.ign.fr/DONNEES/serveurs.php` 200. The page does not give the version |
+| Germany, GREF (federal, 25 stations) | Bundesamt für Kartographie und Geodäsie (BKG) | A station map. The BKG GNSS data centre describes RINEX observation and navigation files; that GREF is among them was not confirmed on a page read. Positions: not found | `https://gref.bkg.bund.de/` 200; `https://igs.bkg.bund.de/` 200; `https://igs.bkg.bund.de/holdings` 200 | Not found | Not found. Tried `https://gref.bkg.bund.de/downloads` 200, `https://gref.bkg.bund.de/impressum` 200, `https://www.bkg.bund.de/DE/Service/AGB/agb.html` 404 |
+| Germany, SAPOS (states, over 270 stations) | Survey offices of the 16 states, with a central office | RINEX 3.03 as the post-processing service GPPS, for registered users. Positions: not found | `https://sapos.de/` 200; `https://lvermgeo.rlp.de/ueber-uns/unsere-aufgaben/vermessungstechnischer-raumbezug/saposr` 200; `https://zentrale-stelle-sapos.de/wp-content/uploads/2026/04/20260326_Annex-on-Geospatial-Data_Fees.pdf` 200 | Registration and, for the nationwide service, a fee: "the fee for GPPS data is EUR 10 per month for each reference station used" (fee annex, 26 March 2026). State rules can differ | No open licence found for SAPOS as a whole. States set their own terms; North Rhine-Westphalia could not be reached |
+| Spain, ERGNSS (more than 120 stations) | Instituto Geográfico Nacional (IGN) | RINEX daily at 30 s, hourly at 30 s and 1 s; a PDF with the ETRS89 coordinates of all stations (named on the page, not opened) | `https://www.ign.es/web/ign/portal/gds-gnss-estaciones-permanentes` 200; `https://www.ign.es/web/ign/portal/gds-gnss-datos-rinex` 200; `https://datos-geodesia.ign.es/ERGNSS/` 200 | The folder list opened without login; no fee mentioned | CC BY 4.0: "conlleva la aceptación por el usuario de una licencia CC-BY 4.0", `https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf` 200. General IGN licence; it does not name ERGNSS |
+
+## National elevation models outside the US
+
+| Country, agency | Model and grid step | Address opened | Login or fee | Licence, short quote with its address |
+|---|---|---|---|---|
+| Canada, Natural Resources Canada | HRDEM: 1 m or 2 m in the south, from airborne lidar (terrain and surface models); the north is made from satellite images | `https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995` 200 | The record lists direct download folders; no login or fee mentioned | Open Government Licence - Canada: "a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes", `https://open.canada.ca/en/open-government-licence-canada` 200 |
+| Canada, Natural Resources Canada | CDEM: grid step not found; the record says it varies with latitude and extent. "This collection is a legacy product that is no longer supported." | `https://open.canada.ca/data/en/dataset/7f245e4d-76c2-4caa-951a-45d1d2051333` 200 | No login or fee mentioned | Same licence and address as HRDEM |
+| United Kingdom, Ordnance Survey | OS Terrain 50: 50 m, plus 10 m contours | `https://www.ordnancesurvey.co.uk/products/os-terrain-50` 200; `https://docs.os.uk/os-downloads/products/land-and-terrain-portfolio/os-terrain-50` 200; `https://api.os.uk/downloads/v1/products/Terrain50` 200 | Free; the product record opened without a key. Download not tried | Licence text not found. Only: "Access to this OS OpenData product is free through the OS Data Hub", second address |
+| United Kingdom, Environment Agency (England only) | National LIDAR Programme: 1 m | `https://www.data.gov.uk/dataset/f0db0249-f17b-4036-9e65-309148c97ce4/national-lidar-programme` 200 | "There are no public access constraints to this data." No fee mentioned | The record names the Open Government Licence: "exploit the Information commercially and non-commercially", `https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/` 200 |
+| Australia, Geoscience Australia with the states (ELVIS) | A portal, not one model; steps vary. Catchment models at "5-metre resolution or finer" | `https://elevation.fsdf.org.au/` 200 (script page, no readable text); `https://www.ga.gov.au/scientific-topics/national-location-information/elvis-elevation-information-system` 200 | Free for most data. Whether an order asks for an e-mail address or login: not found | "Most of the data available in ELVIS is licensed under Creative Commons Attribution", second address. Check each dataset |
+| New Zealand, LINZ | National lidar terrain and surface models: 1 m | `https://www.linz.govt.nz/products-services/data/types-linz-data/elevation-data/access-elevation-data` 200; `https://registry.opendata.aws/nz-elevation/` 200 | "free to download or stream as Open Data" (first address). Login on the LINZ Data Service: not checked, its page is a script page | CC BY 4.0, licensor differs by survey: "Licensors are contained in the STAC Collection file accompanying each elevation data survey.", `https://registry.opendata.aws/nz-elevation/` 200 |
+| France, IGN | RGE ALTI: 1 m and 5 m. Updates stopped in 2024: "La mise à jour a été arrêtée en 2024" | `https://www.data.gouv.fr/datasets/rge-alti-r` 200 | No login or fee mentioned | "Licence Ouverte / Open Licence version 2.0" on the same page. Licence text: "l’exploiter à titre commercial", `https://github.com/etalab/licence-ouverte/blob/master/LO.md` 200 |
+| France, IGN | LiDAR HD: point clouds with at least 10 points per square metre on average, and terrain, surface and height models; whole of France except Guiana. Terrain model grid step: 50 cm ("disponible au pas de 50 centimètres", catalogue record of the terrain model) | `https://www.ign.fr/institut/programme-lidar-hd-vers-une-nouvelle-cartographie-3d-du-territoire` 200 | "Toutes ces données sont téléchargeables en open data" | "Licence Ouverte / Open License (compatible ODC-BY, CC-BY 2.0)", catalogue records `https://data.geopf.fr/csw?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&ID=IGNF_NUAGES-DE-POINTS-LIDAR-HD&ELEMENTSETNAME=full&OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd` 200 and the same address with `ID=IGNF_MNT-LIDAR-HD` 200 |
+| Germany, BKG | DGM200: 200 m | `https://gdz.bkg.bund.de/index.php/default/digitales-gelandemodell-gitterweite-200-m-dgm200.html` 200 | "Preis: kostenfrei"; direct download link on the page | Datenlizenz Deutschland Namensnennung 2.0: "für die kommerzielle und nicht kommerzielle Nutzung", `https://www.govdata.de/dl-de/by-2-0` 200 |
+| Germany, the states (one example: Brandenburg, LGB) | DGM1, DGM2, DGM5: 1 m, 2 m, 5 m | `https://geobasis-bb.de/lgb/de/geodaten/3d-produkte/gelaendemodell/` 200; `https://data.geobasis-bb.de/geobasis/daten/dgm/` 200 | Free: "Alle digitalen Geobasisdaten des Landes Brandenburg sind Open Data – und damit für Sie kostenfrei nutzbar.", `https://geobasis-bb.de/lgb/de/geodaten/kosten-lizenzen/` 200 | "Diese Daten stehen unter der Datenlizenz Deutschland Namensnennung 2.0", second address. Each state has its own terms: Bavaria uses CC BY 4.0 for some sets and CC BY-ND 4.0 for others, `https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html` 200. The other 14 were not checked |
+| Netherlands, AHN | Terrain and surface models: 0.5 m and 5 m | `https://www.ahn.nl/dataroom` 200; `https://www.pdok.nl/introductie/-/article/actueel-hoogtebestand-nederland-ahn` 200 | None: "door iedereen gratis en zonder beperkingen te gebruiken" (second address) | CC0 1.0: the feed's rights line is "https://creativecommons.org/publicdomain/zero/1.0/deed.nl", `https://service.pdok.nl/rws/ahn/atom/index.xml` 200 |
+| Switzerland, swisstopo | swissALTI3D: 0.5 m or 2 m | `https://www.swisstopo.admin.ch/en/height-model-swissalti3d` 200 | No login mentioned; the page links to the terms for free geodata | "may be used, distributed and made accessible. Furthermore, they may be enriched and processed and also used commercially." Source reference mandatory. `https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices` 200 |
+| Japan, GSI | Digital elevation model of the Fundamental Geospatial Data: 1 m, 5 m and 10 m mesh | `https://service.gsi.go.jp/kiban/` 200; `https://service.gsi.go.jp/kiban/app/help/` 200 | Login needed, no fee: "利用者登録 の上、基盤地図情報を無償でダウンロードできます" (first address) | Use may need an application under the Survey Act: "測量法に基づき、測量成果の複製又は使用の申請が必要となる場合があります", `https://service.gsi.go.jp/kiban/` 200 |
+| Global, Copernicus (European Union, ESA) | Copernicus DEM GLO-30: 30 m. A surface model: it includes buildings and vegetation | `https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM` 200; `https://registry.opendata.aws/copernicus-dem/` 200 | Free. The Copernicus site needs registration: "All registered users". The second address lists a public copy, "GLO-30 Public", with some countries' tiles missing | "The GLO-30 and GLO-90 datasets are available worldwide with a free license.", first address. A fixed source notice is required when distributing. The full licence PDF was not read |
+
+### Not settled in these two tables
+
+- **Brazil, RBMC:** licence and station positions. The IBGE page and the API page both answered 403 and were not tried again. The separate file server has no `robots.txt` (404), so its folder list was opened once.
+- **Germany, GREF:** licence, login, station positions and the data path. The data centre's `robots.txt` (`https://igs.bkg.bund.de/robots.txt` 200) forbids `/root_ftp/`, so the folders were not listed.
+- **Germany, SAPOS:** open-data terms by state. `https://www.bezreg-koeln.nrw.de/geobasis-nrw/produkte-und-dienste/raumbezug/satellitenpositionierungsdienst-sapos` and `https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/` gave no connection (time-out, no status).
+- **Ordnance Survey:** the licence that applies to OS Net RINEX and OS Terrain 50. The pages say free, but name no licence in the text read. `https://www.ordnancesurvey.co.uk/licensing/opendata-licence` 404; `https://osdatahub.os.uk/legal/overview` 200 is a script page without text.
+- **New Zealand, PositioNZ:** station positions. `https://www.linz.govt.nz/node/14604/` and `https://www.linz.govt.nz/products-services/geodetic/positionz/about-positionz` answered 202 with an empty body; not tried again.
+- **Canada, CDEM:** grid step. `https://natural-resources.canada.ca/science-data/science-research/geomatics/elevation-data` answered 202 with an empty body.
+- **Australia, ELVIS:** what an order asks for, and the licence of each dataset. `https://www.icsm.gov.au/elvis` led to `https://www.anzlic.gov.au/ICSM`, 403.
+- **Mexico and Spain:** the licences quoted are the agencies' general terms; no page read ties them by name to the station data.
+- **France, RGP:** `https://rgpdata.ign.fr/robots.txt` 200 shuts out several named AI crawlers, Anthropic's among them. The top folder was opened once, in the same run as `robots.txt` and before its text was read; nothing below it was opened. Ask IGN before any automated use.
 
 ## State real-time networks
 
@@ -1698,6 +1742,21 @@ Opened: Canada (cacs), Europe (epn), Australia (ga-gnss). Not looked up: Japan G
 
 The other states were not looked up. No complete national list was found. No account was opened.
 
+## Servers whose robots.txt restricts programs
+
+The robots.txt of 68 of the 72 web servers in the catalogue was asked for on 2026-12-24 (not: CDDIS, NGA, VDatum, the National Map API). These bar addresses named in this report:
+
+| Server | Barred | What to do |
+|---|---|---|
+| igs.bkg.bund.de | `/root_ftp/`, that is all data | ask BKG; until then NOAA bucket and WHU |
+| cacsa.nrcan.gc.ca | everything | ask NRCan |
+| epncb.oma.be | the product folder of record epn | ask the EPN Central Bureau |
+| api.weather.gov | everything, though it is a public API | ask, or use aviationweather.gov |
+| www.ngs.noaa.gov | the datasheet script `ds_mark.prl` | use the API or the state archive |
+| geographiclib.sourceforge.io | the page named in record egm | read by a person |
+
+Some servers also bar crawlers of AI companies by name, Anthropic's among them: files.igs.org and igs.org (`anthropic-ai`), celestrak.org (`ClaudeBot`), rgpdata.ign.fr. This does not touch the surveyor's program, but it does touch research by this team. FTP servers have no such file. A robots.txt is a wish of the operator about automatic visits, not a licence; what it means for a fetch that a user starts is a question for the operator.
+
 # For the owner or counsel
 
 1. **IGS products** (orbits, clocks, antenna file, SINEX, ionosphere). Only a duty to cite was found. Question to the IGS Central Bureau: may a commercial program download them for its user, and may it contain them? This touches the core of the baseline processor. The IGS "Terms of Use" page itself was not found (two guessed addresses answered 404).
@@ -1705,7 +1764,7 @@ The other states were not looked up. No complete national list was found. No acc
 3. **CC BY-SA 4.0** grids of Brazil and Hungary: share-alike. Leave out until decided.
 4. **CC BY 4.0, Licence Ouverte, dl-de/by, OGL Canada**: allowed for profit, with a notice per source. The product needs a data notice page.
 5. **VMF forecast products**: "for non-commercial, scientific use only". Do not use. Operational products older than 24 hours are CC BY 4.0.
-6. **CACS (Canada)**: the licence is open, but robots.txt forbids all automatic visits. Ask NRCan before the tool fetches there.
+6. **CACS (Canada), BKG and EPN (Europe), api.weather.gov**: robots.txt forbids automatic visits to the data. Ask the operators before the tool fetches there.
 7. **EPN stations**: CC BY by default, but one operator may choose a licence that excludes commercial use.
 8. **NOAA**: no hint of endorsement; changed data must not be called original.
 9. **HTDP**: the US government reserves copyright outside the United States. Matters for sales abroad.
@@ -1721,14 +1780,14 @@ The other states were not looked up. No complete national list was found. No acc
 - Address of the DEFLEC18 and DEFLEC12B grid files; address and layout of the IFDM2022, NADCON 6 and VERTCON 4 files.
 - Whether the September 2026 issue of the EUREF note changes [math 01](../math/01-geodesy.md) D.5.
 - Whether the Geoscience Australia licence covers its bucket.
-- Layout and terms of the gufm1 file; BeiDou status pages; the national tables named open above.
+- Layout and terms of the gufm1 file; BeiDou status pages.
 - Statements from general knowledge, not checked: the number of CORS stations, NAIP cycles, EarthScope's account, mission history of EGM2020, the antenna reference of real-time streams, METAR pressure and EDM factor (the factor stands in math 02).
 - Most files were seen as header or listing only. "200" proves that the file is there, not that its content is right.
 
 # How this was checked
 
-About 300 requests, one listing per level, pauses between requests to one server in sequence; client name `research-fetch/1.0` or curl's own. No login, key, account or e-mail address. FTP was used as anonymous with an empty password.
-Data kept under `research-samples/` (ignored by git), all under 1 MB each except web pages; about 11 MB in all, mostly web pages.
+About 300 requests by the author, those of the helper not counted, one listing per level, pauses between requests to one server in sequence; client name `research-fetch/1.0` or curl's own. No login, key, account or e-mail address. FTP was used as anonymous with an empty password.
+Data kept under `research-samples/` (ignored by git), data files all under 1 MB each; about 24 MB in all, mostly web pages.
 
 | File fetched for its content | Bytes | Address |
 |---|---|---|
@@ -1742,4 +1801,4 @@ Data kept under `research-samples/` (ignored by git), all under 1 MB each except
 
 **Fresh reader.** A reader with this text only took five records drawn at random (igs-orbits, ngs-napgd2022, brdc, egm, constellation), and cors-rinex for station ab02, for 2026-12-01. First pass: login was clear for all six; the address was clear for four, a guess for ngs-napgd2022 and missing for constellation (past almanac); the right to ship was unclear for constellation, brdc and ngs-napgd2022. Several statements in the tables contradicted the entries. These places were corrected; the corrected text was not given to a second reader. Afterwards the orbit, the GPS broadcast file and the ab02 file of that day answered 200 at the addresses the reader had built.
 
-**Refusals and breaches, for the record.** Refused (403): VDatum's download page, the National Map search API, the ICSM site, MaCORS. These addresses are closed for our lanes. The VDatum page was requested a second time, by a script that had both requests in one chain; the rule allows one. The CACS server was visited (two listings, two headers, one FTP listing) before its robots.txt was read, which forbids it. The page of the IGS is over 1 MB and was cut or read whole as a web page, not as data.
+**Refusals and breaches, for the record.** Refused (403): VDatum's download page, the National Map search API, the ICSM site, MaCORS. These addresses are closed for our lanes. The VDatum page was requested a second time, by a script that had both requests in one chain; the rule allows one. The CACS server was visited (two listings, two headers, one FTP listing) before its robots.txt was read, which forbids it. The same mistake was made at a larger scale: robots.txt of all servers was read only at the end, after the listings and headers. So folders at BKG, one file at EPN, the weather API and pages at files.igs.org, igs.org and CelesTrak were requested although their robots.txt bars all programs or AI crawlers by name. The helper opened the top folder of rgpdata.ign.fr in the same way, asked again for the ICSM site that had already refused this lane, and opened IBGE's separate file server after two other IBGE addresses had refused. No request was made to a barred address after it was known. Six web pages of the IGS and of Ordnance Survey were a little over 1 MB each (up to 1.15 MB); they are pages, not data files.
