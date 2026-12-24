@@ -45,8 +45,18 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | D.10 | Grant boundary adjustment | done; example legible in part | 1 | 1 |
 | D.11 | Compass rule for meanders | done | 1 | – |
 | D.12 | Weighted control | done; example complete for the weights only | 1 | 1 |
+| E.1 | Curvature of the parallel, convergence | done | 1 | 1 |
+| E.2 | True parallel, geodesic, grid line; latitudinal curve | done | 2 | 1 |
+| E.3 | Mean bearing and distance from geodetic coordinates | done; CMM code not read | 1 | – |
+| E.4 | Township layout | done | 1 | – |
+| E.5 | Subdivision of a section; lots | done | 2 | 1 |
+| E.6 | Fractional sections, mean bearing, index correction | done | 1 | 1 |
+| E.7 | Closing corners | done | 1 | – |
+| E.8 | Meander lines | done; points to D.2, D.11 | 1 | 1 |
+| E.9 | Lost corner: which formula | done (table) | 0 | – |
+| E.10 | Solar, tangent and secant methods | done; historic rule not confirmed | 1 | – |
 
-39 entries, 60 worked examples, 24 of them published.
+49 entries, 71 worked examples, 29 of them published.
 
 ## 0. How to read this document
 
@@ -1150,3 +1160,281 @@ $$\omega=\mathrm{wrap}_\pi(\theta^m-\theta^r),\qquad m=\frac{D^m}{D^r},\qquad\th
 **Example (published in part, [BLM] figure 7-12, p. 179).** $d=22.14,20.28,43.74,60.00$, sum 146.16: printed weights 6.602, 7.207, 3.341, 2.436. Reproduced: 6.601626, 7.207101, 3.341564, 2.436000 (the third is printed cut, not rounded). The errata correct the easting of A-3 to 39.835. The final position could not be recomputed: the temporary points themselves are not printed.
 
 **Sources.** [BLM] 7-59, pp. 178–179; [BLME] item 14.
+
+---
+
+# E. PLSS computations
+
+Edition: *Manual of Surveying Instructions*, 2009, with the errata [BLME]. Lengths in chains (ch) and links (lk), 1 ch $=100$ lk $=66$ US survey ft. Which survey is controlling, and whether a corner is lost, are not arithmetic: `docs/research/01-land-surveying.md` 5.3.
+
+## E.1 Curvature of the parallel and convergence of meridians
+
+**Purpose.** The PLSS lives on true meridians and parallels; these numbers say how far that is from a plane.
+
+**Inputs and outputs.** Latitude $\varphi$, east-west length $s$, north-south length $l$ (same unit). Out: change of true bearing $\gamma$, difference $c$ of the lengths of the two parallels.
+
+**Symbols.** $M,\mathcal N$ radii of curvature in meridian and prime vertical (`01-geodesy.md` B); $R_p$ distance along the tangent from the parallel to the polar axis. The Manual calls $R_p$ the "radius of parallel"; the radius of the parallel circle itself is $\mathcal N\cos\varphi$.
+
+**Formulas.**
+$$\mathcal N=\frac{a}{\sqrt{1-e^2\sin^2\varphi}},\quad M=\frac{a(1-e^2)}{(1-e^2\sin^2\varphi)^{3/2}},\quad R_p=\mathcal N\cot\varphi,\qquad\gamma=\frac s{R_p}\ \text{(rad)},\qquad c=\frac{s\,l}{R_p}$$
+
+**Constants.** Clarke 1866, as in the Manual: $a=6378206.4$ m, $b=6356583.8$ m, $e^2=1-b^2/a^2=0.006768657997$. With GRS 80 the results change by less than 0.01 %.
+
+| $\varphi$ | $R_p$ (m) | $\gamma$ for 1 mi | $c$, section (lk) | $c$, township 6×6 mi (ch) | $c$, 24×24 mi (ch) |
+|---|---|---|---|---|---|
+| 30° | 11 056 736 | 30.02″ | 1.164 | 0.419 | 6.71 |
+| 35° | 9 119 182 | 36.40″ | 1.412 | 0.508 | 8.13 |
+| 40° | 7 611 902 | 43.61″ | 1.691 | 0.609 | 9.74 |
+| 45° | 6 389 027 | 51.96″ | 2.015 | 0.725 | 11.61 |
+| 50° | 5 362 611 | 61.90″ | 2.401 | 0.864 | 13.83 |
+| 60° | 3 691 842 | 89.92″ | 3.487 | 1.255 | 20.09 |
+| 70° | 2 328 446 | 142.56″ | 5.529 | 1.991 | 31.85 |
+
+**Accuracy and limits.** First order in $s/R_p$; for $s\le24$ mi the error of $\gamma$ is far below 0.1″ in the lower 48 states. Take $\varphi$ at the middle of $l$ for $c$.
+
+**Numerical care.** $\tan\varphi$ needs radians. The first printing of the Manual has a wrong eccentricity formula; the errata replace the figure.
+
+**Example (published, [BLM] 2-18, 2-21, p. 31).** Per mile: 52″ at 45°, 2′23″ at 70°. North line of a section shorter by 1.69 lk at 40° and 5.53 lk at 70°. Reproduced: 51.957″, 142.564″; 1.691, 5.529.
+**Second route.** Integrating the geodesic equations over 1 to 6 miles gives the same change of azimuth to 0.001″ (E.2).
+
+**Sources.** [BLM] 2-18 to 2-21, pp. 30–32; [BLME].
+
+## E.2 True parallel, straight line and grid line; the latitudinal curve
+
+**Purpose.** Points on a base line, standard parallel or latitudinal section line, where "straight" means constant bearing.
+
+**Inputs and outputs.** Two corners, or one corner and direction; distance $x$. Out: offsets between the lines.
+
+**Symbols.** $y$ offset towards the pole of the curve against the straight line; $D$ distance between corners.
+
+**Formulas.** Three lines between the same corners:
+- **line of constant bearing** (rhumb line, `01-geodesy.md` B.8): the PLSS line;
+- **geodesic**, line of sight: straight for the instrument;
+- **grid line**: straight in map projection; it differs from the geodesic by the arc-to-chord correction (`01-geodesy.md` C.4).
+
+For a line with azimuth $\alpha$, in the northern hemisphere, the constant-bearing line lies on the equator side of the geodesic:
+$$y(x)=\frac{x(D-x)\,|\sin\alpha|}{2R_p},\qquad y_{max}=\frac{D^2|\sin\alpha|}{8R_p}$$
+From a **tangent** (geodesic starting due east or west) the true parallel lies to the north by $y=x^2/2R_p$. The geodesic's azimuth has turned by $x/R_p$ towards the equator.
+Point at fraction $t$ of a latitudinal line, from the straight connection: go $tD$ along, then $y(tD)$ to the south.
+
+**Constants.** $R_p$ from E.1.
+
+**Accuracy and limits.** Second order; compared with a full integration at 40° the tangent offset at 6 miles is wrong by 0.00002 lk. The offset at mid-mile is 0.2 to 0.7 lk (0.14 to 0.46 ft), so for a single section it is often below the survey's accuracy, but for 6 miles it is 7.6 lk (5.0 ft) at 40°.
+
+**Numerical care.** In a state plane system, a true parallel is curved with the same radius; add the arc-to-chord term only for lines of many miles.
+
+**Example 1 (published, [BLM] 2-18).** Offset at mid-mile 0.3 lk at 45° and 0.7 lk at 70°. Reproduced: 0.252, 0.691.
+**Example 2 (derived), 40° N, tangent.** Offsets at 1 to 6 miles: 0.846, 3.383, 7.611, 13.531, 21.143, 30.445 lk.
+**Second route.** Runge-Kutta integration of the geodesic on the ellipsoid: 0.8457, 3.3828, 7.6113, 13.5312, 21.1425, 30.4452 lk.
+
+**Sources.** [BLM] 2-13 to 2-18, pp. 29–31. The formula for oblique lines is derived.
+
+## E.3 Mean bearing and ground distance from geodetic coordinates, and back
+
+**Purpose.** The conversion that BLM record programs (CMM, GCDB) are built on: latitude and longitude to a PLSS call.
+
+**Inputs and outputs.** $(\varphi_1,\lambda_1),(\varphi_2,\lambda_2)$ in rad, $\lambda$ east positive; mean height $h$ of the line. Out: latitude $l$ and departure $d$ (cardinal equivalents), mean bearing $\alpha$, distance $s$.
+
+**Symbols.** $\varphi_m=\frac12(\varphi_1+\varphi_2)$; $\bar R=\sqrt{M\mathcal N}$ at $\varphi_m$.
+
+**Formulas.** *Inverse:*
+$$l=(\varphi_2-\varphi_1)\,M(\varphi_m)\Big(1+\frac h{\bar R}\Big),\quad d=(\lambda_2-\lambda_1)\,\mathcal N(\varphi_m)\cos\varphi_m\Big(1+\frac h{\bar R}\Big),\quad\alpha=\operatorname{atan2}(d,l),\quad s=\sqrt{l^2+d^2}$$
+*Direct:* with $s'=s/(1+h/\bar R)$, start $\varphi_m=\varphi_1$, repeat 3 times
+$$\varphi_2=\varphi_1+\frac{s'\cos\alpha}{M(\varphi_m)},\quad\varphi_m=\tfrac12(\varphi_1+\varphi_2);\qquad\lambda_2=\lambda_1+\frac{s'\sin\alpha}{\mathcal N(\varphi_m)\cos\varphi_m}$$
+
+**Constants.** Ellipsoid of the datum in use.
+
+**Accuracy and limits.** Mid-latitude approximation of the rhumb line: at 9 miles and 51° bearing the error is 0.02″ and 2 mm. For longer lines use `01-geodesy.md` B.8. Distances are horizontal at the **mean ground height of the line**; in Alaska at sea level ([BLM] 2-7).
+
+**Numerical care.** $h$ is ellipsoidal height. The mean bearing equals the geodesic azimuth at the middle, not at an end; the two ends differ from it by $\pm d/2R_p$.
+
+**Example (derived), Clarke 1866.** 1: 40°00′00″ N, 105°00′00″ W; 2: 40°00′52.1″ N, 105°00′03.4″ W; $h=1500$ m. $l=1607.26954$ m $=79.89672$ ch, $d=-80.66234$ m $=-4.00969$ ch, bearing N 2°52′22.92″ W, 79.99727 ch.
+Direct from 1, $h=0$: N 0°18′ W 80.00 ch: 40°00′52.179″ N, 105°00′00.355″ W.
+**Second route.** Exact rhumb line by quadrature of the meridian arc and isometric latitude: 2°52′22.916″, 1608.913719 m at $h=0$ (mid-latitude: the same); the direct result inverted gives 0°18′00.000″, 80.000000 ch.
+
+**Sources.** [BLM] 2-5 to 2-13 define the quantities; the formulas are standard mid-latitude formulas. The internal code of CMM was not read: "Not confirmed".
+
+## E.4 The township: ideal dimensions, layout and limits
+
+**Purpose.** Protracts an ideal township and judges a real one.
+
+**Inputs and outputs.** SE corner, latitude, governing bearing. Out: section corners.
+
+**Symbols.** $j=0..5$ tier north of the south line, $i=0..5$ range of sections west of the east line.
+
+**Formulas.** Standard parallels every 24 miles, guide meridians every 24 miles; township 6 miles (480 ch); section 80 ch; section numbers from the NE corner to the west, then back east:
+$$n=6(5-j)+\begin{cases}i+1&5-j\text{ even}\\6-i&5-j\text{ odd}\end{cases}$$
+*Meridional section lines* are parallel to the east boundary: the line $i$ miles west has the bearing of the east boundary turned **left** by $i\gamma$ ($\gamma$ of E.1 per mile). They start at 80.00 ch intervals on the south boundary, and corners stand every 40.00 ch from the south.
+*Latitudinal lines* run parallel to the south boundary.
+Excess and deficiency: the whole of it goes to the **last half mile** in the north and in the west. West tier width at $l$ miles north of the south line: $80-c$, with $c=(6\text{ mi})\cdot l/R_p$ when the west boundary is a true meridian.
+
+**Constants.** Limits ([BLM] 3-34, 3-50, 3-51): line within 21′ of cardinal; opposite boundaries of a section within 10′30″; 25 lk in 40 ch; closure within 1/4000 of the perimeter in latitude and in departure separately.
+
+**Accuracy and limits.** Real townships were laid out under the instructions of their year. The formula shows the plan, never where the corners are.
+
+**Numerical care.** Take $\gamma$ at the latitude of the township.
+
+**Example (derived), 40° N.** Lines 1 to 5 miles west of a due north east boundary: N 0°00′44″ W, 0°01′27″, 0°02′11″, 0°02′54″, 0°03′38″ W. Section 6, north line: $80-0.609=79.391$ ch, all other north lines 80.00. Standard parallel after 24 miles: closing 9.74 ch short for 24 miles, 2.44 ch per township of 6 miles width.
+Numbering: $i=5,j=5$: 6; $i=0,j=4$: 12; $i=5,j=0$: 31.
+**Second route.** $6\times1.691$ lk (section, 1 mile) $\times6$ miles $=60.9$ lk.
+
+**Sources.** [BLM] 2-25, 3-13 to 3-22, 3-34, 3-50, 3-51.
+
+## E.5 Subdivision of a regular section; lots along north and west lines
+
+**Purpose.** Centre, quarter-quarter corners and areas from found corners.
+
+**Inputs and outputs.** Four section corners, four quarter corners. Out: $\mathbf c$, sixteenth corners, areas.
+
+**Symbols.** $\mathbf q_N,\mathbf q_S,\mathbf q_E,\mathbf q_W$ quarter corners.
+
+**Formulas.** Centre of section: $\mathbf c$ = intersection (A.3) of $\mathbf q_S\mathbf q_N$ and $\mathbf q_W\mathbf q_E$. It is not the mean and not the intersection of the diagonals.
+Sixteenth corners on the section lines and centre lines: midpoints between section corner and quarter corner and between quarter corner and $\mathbf c$. On the last half mile against the north or west township line: at 20 chains of the record, by proportion from the quarter corner:
+$$\mathbf p=\mathbf q+\frac{20.00}{d_r}(\mathbf p_{sec}-\mathbf q)$$
+with $d_r$ the record length of that half mile. Centre of a quarter section: intersection of the lines joining opposite sixteenth corners.
+Areas by D.2. *Lots in section 6 and along the lines*, from record widths: a trapezoid, mean width × mean length, in chains: acres $=$ product$/10$.
+
+**Constants.** Aliquot nominal 160, 40, 10, 2.5 acres.
+
+**Accuracy and limits.** Lines are of constant bearing; within one section the plane intersection is wrong by at most the 0.2 to 0.7 lk of E.2 across the line. Compute plane coordinates with true north at the section, or add $y(x)$.
+
+**Numerical care.** Compute the areas of the parts and of the whole independently; the sum must agree.
+
+**Example 1 (derived), ch.** SW (0,0), S¼ (40.07,0.01), SE (80.12,0.05), E¼ (80.09,40.14), NE (80.02,80.20), N¼ (40.01,80.10), NW ($-0.10$,79.95), W¼ ($-0.04$,39.96). Centre (40.040004, 40.050034). Quarters SW 160.3003, SE 160.4606, NE 160.3406, NW 160.4607 acres. Centre of the SW quarter (20.017501, 20.005008), its SW 1/16: 40.0525 acres.
+**Second route.** Sum of the quarters 641.562065 $=$ area of the 8-point figure.
+**Example 2 (published, [BLM] 9-67, p. 300).** Section 6, lot 4 with mean sides 20.003 and 17.765 ch: printed 35.535, lot area 35.53(+) acres. Reproduced: 35.53533. Lots 1 to 3: widths 20.02/20.015, 20.015/20.01, 20.01/20.005: 40.035, 40.025, 40.015 acres.
+
+**Sources.** [BLM] 3-114 to 3-117, pp. 68–69; 9-67.
+
+## E.6 Fractional sections: weighted mean bearing; index correction
+
+**Purpose.** The centre line of a section where the opposite quarter corner cannot exist (water, grant); record courses corrected for the habit of the original surveyor.
+
+**Inputs and outputs.** Courses of the controlling section lines. Out: bearing of the centre line; its end at the boundary.
+
+**Symbols.** $l_i,d_i$ latitudes and departures, all taken in the same sense.
+
+**Formulas.** Weighted mean bearing:
+$$\alpha=\operatorname{atan2}\Big(\sum d_i,\sum l_i\Big)$$
+From the fixed quarter corner run $\alpha$ and intersect with the meander line or grant boundary (A.3). With only one controlling line: parallel to it.
+*Index correction* from the retraced lines of the same survey: factor $m=\sum s^m/\sum s^r$, angle $\omega=$ length-weighted mean of (retraced minus record bearing); applied to the record course before one-, two- or three-point control.
+
+**Constants.** None.
+
+**Accuracy and limits.** The index correction needs many miles with a **consistent** difference ([BLM] 7-57). Test: the standard deviation of the single factors should be clearly smaller than $|m-1|$.
+
+**Numerical care.** Reverse courses before adding if they run the other way.
+
+**Example (published, [BLM] figure 3-46, p. 71).** West line N 0°21′ W 40.16 and N 0°15′ W 33.96, east line N 0°10′ W 28.15. Printed sums: latitude 102.269, departure $-0.475$, bearing N 0°16′ W. Reproduced from the printed sums: 0°15′58.0″.
+**Second route.** From the resultant west course N 0°18′12″ W 74.12: departure $-0.3924$, plus $-0.0819$: $-0.4743$, bearing 0°15′57″.
+
+**Sources.** [BLM] 3-118 to 3-124, 7-15, 7-57.
+
+## E.7 Closing corners and lines closed upon
+
+**Purpose.** The true end of a line that stops at an older line.
+
+**Inputs and outputs.** Closing line (last found corner, direction to the old closing monument), nearest regular corners on both sides on the line closed upon. Out: true closing corner.
+
+**Symbols.** $\mathbf p_1,\mathbf p_2$ regular corners of the older line; $\mathbf m$ found monument.
+
+**Formulas.** Monument found: $\mathbf p=$ intersection of line $\mathbf p_0\mathbf m$ with $\mathbf p_1\mathbf p_2$ (on a standard parallel: with the latitudinal curve, E.2). Its distance off line: $|\mathbf p-\mathbf m|$.
+Monument lost: single proportion on $\mathbf p_1\mathbf p_2$ with the record distances (D.7).
+
+**Constants.** None.
+
+**Accuracy and limits.** The found closing monument fixes the **direction** of the closing line, not its end. It controls the older line only in the cases of [BLM] 7-47 and 7-48.
+
+**Numerical care.** The intersection is near 90° and stable.
+
+**Example (derived), ch.** Older line from (0,0) to (80.00,0.08); closing line from (33.10,$-40.02$) to the found monument (33.05,$-0.20$). Intersection by A.3: (33.049707, 0.033050); the monument is 0.233 ch (15.4 ft) short of the line.
+**Second route.** On the older line at $E=33.049707$: $N=0.001\cdot33.049707=0.033050$. On the closing line: $33.10-0.05\cdot40.053050/39.82=33.049707$.
+
+**Sources.** [BLM] 7-41 to 7-49, pp. 172–174.
+
+## E.8 Meander lines
+
+**Purpose.** Area of land against water, and restoration of record meanders.
+
+**Inputs and outputs.** Record meander courses between two meander corners. Out: adjusted angle points; area.
+
+**Symbols.** As D.11.
+
+**Formulas.** Reach the angle points by the compass rule between the fixed meander corners (D.11). Lost meander corner on a section line: single proportion when the line was continued across the water, otherwise one-point control: record bearing (parallel to the governing line) and record distance from the nearest corner, with index correction if proven.
+Area of the lot: shoelace along the meander courses (D.2).
+
+**Constants.** None.
+
+**Accuracy and limits.** The meander line is normally **not** the boundary; the water is. Area by meanders is the plat's area.
+
+**Numerical care.** None beyond D.2.
+
+**Example (published).** The island of [BLM] table 9-2, in D.2: 14.16 square chains, 1.42 acres.
+
+**Sources.** [BLM] 7-37 to 7-40, 7-53, 9-69.
+
+## E.9 Lost corners: which formula
+
+**Purpose.** From the kind of corner to the entry of this document.
+
+**Inputs and outputs.** Kind of lost corner. Out: method.
+
+**Symbols.** SPM single, DPM double proportionate measurement.
+
+**Formulas.**
+
+| Lost corner | Method | Entry | [BLM] |
+|---|---|---|---|
+| Corner of four townships; interior corner of four sections | DPM | D.8 | 7-8 to 7-12 |
+| The same, one or two lines never run | three- or two-point control | D.8 | 7-13, 7-14 |
+| Section and quarter corners on township exteriors and standard parallels; quarter corners on section lines | SPM on the line; latitudinal curve on east-west lines | D.7, E.2 | 7-16 to 7-20 |
+| Standard and closing corners on a standard parallel | SPM between the nearest corners set in the original survey of the parallel | D.7, E.2 | 7-16 to 7-20, 7-41 to 7-46 |
+| Closing corner | intersection, or SPM | E.7 | 7-41 to 7-49 |
+| Quarter corner of the last half mile | SPM with the record distances, not the midpoint | D.7 | 3-115 |
+| Sixteenth corner once set by an official survey | SPM on its line | D.7 | 7-16 |
+| Meander corner | SPM or one-point control | E.8 | 7-37 to 7-40 |
+| Corner on an exterior with a bend in the record | irregular boundary adjustment | D.9 | 7-51, 7-52 |
+| Angle point of a grant or reservation | rotate and scale | D.10 | 7-54 |
+| No regular control | one-point, weighted control | D.8, D.12 | 7-56, 7-59 |
+
+**Constants.** None.
+
+**Accuracy and limits.** Order matters: first township corners, then exterior lines, then interior corners, then quarter corners, because each step uses the corners restored before it. On a township line the control does not reach past the township corner ([BLM] 7-20).
+
+**Numerical care.** State for every restored corner which corners controlled it; recompute when one of them is found.
+
+**Example.** In the entries named.
+
+**Sources.** [BLM] chapter VII; the reading of the rules: `docs/research/01-land-surveying.md` 5.3 and 5.4.
+
+## E.10 Running a true parallel: solar, tangent and secant methods
+
+**Purpose.** Offsets of historic field methods, still used to stake a latitudinal curve with an instrument.
+
+**Inputs and outputs.** Start corner on the parallel, $R_p$, distance $x$ in miles. Out: offsets to the north.
+
+**Symbols.** $\beta$ azimuth of the auxiliary line; $m$ one mile (80 ch).
+
+**Formulas.** *Solar method:* every station is oriented on the true meridian and turned 90°: the parallel itself, no offsets.
+*Tangent method:* start due east or west; offset to the north $y=x^2/2R_p$.
+*Secant method:* a straight line that cuts the parallel at $x_1$ and $x_2$ from the start, $x$ from the start:
+$$y=\frac{(x-x_1)(x-x_2)}{2R_p}\quad(\text{positive: parallel north of the secant}),\qquad\text{bearing off due west }=\frac{(x_1+x_2)/2-x}{R_p}\ \text{towards north}$$
+The usual form for 6 miles has $x_1=1$, $x_2=5$ miles: it starts south of the corner and is parallel to the tangent at mile 3.
+
+**Constants.** $R_p$ from E.1.
+
+**Accuracy and limits.** As E.2. The secant keeps every offset below 5 lk at 40°, the tangent reaches 30 lk.
+
+**Numerical care.** None.
+
+**Example (derived), 40° N, in lk.**
+
+| mile | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| tangent | 0 | 0.846 | 3.383 | 7.611 | 13.531 | 21.143 | 30.445 |
+| secant 1–5 | 4.229 | 0 | $-2.537$ | $-3.383$ | $-2.537$ | 0 | 4.229 |
+
+Azimuth of the secant at the start: N 89°57′49.2″ W (130.8″ north of due west).
+**Second route.** Tangent values by integration, E.2. Secant = tangent curve minus its chord line through miles 1 and 5: at mile 3: $7.611-(0.846+21.143)/2=-3.383$.
+
+**Sources.** Derived from E.2. The 2009 Manual names the parallel but does not print these methods; the choice of miles 1 and 5 is from older editions, which were not read: "Not confirmed".
