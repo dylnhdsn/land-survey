@@ -1435,21 +1435,81 @@ This section puts the entries in program order. Each step has a test, so that th
 
 **One reference satellite per constellation** (loose combination). All inter-system biases then cancel. With few satellites one reference for signals of the *same* frequency (L1/E1/B1C, L5/E5a/B2a) is possible (tight combination), but only with a known or estimated inter-system bias $d^{AB}$ per receiver pair:
 $$\nabla\Delta L^{s1}=\nabla\Delta\rho+\dots+\lambda\nabla\Delta N^{s1}+d^{AB},\qquad s\in B,\ 1\in A$$
-Its whole cycles go into the ambiguities; only the fraction must be known. It is zero for equal receiver types in most cases (not confirmed).
+Its whole cycles go into the ambiguities; only the fraction must be known. It is zero for equal receiver types (table below).
 
 **GLONASS FDMA.** Each satellite has its own wavelength, so
 $$\nabla\Delta L^{s1}=\nabla\Delta\rho+\dots+\lambda^s\nabla\Delta N^{s1}+(\lambda^s-\lambda^1)\Delta N^1_{rb}+\kappa_{rb}\,(k^s-k^1)$$
 - The third term needs the *single-difference* ambiguity $\Delta N^1$ of the reference satellite. Take it from code minus phase: an error of 5 cycles gives 5 × 13 × 0.066 mm = 4 mm at worst.
-- $\kappa_{rb}=\kappa_r-\kappa_b$ is the inter-frequency phase bias: linear in the channel number $k$, equal in metres on L1 and L2, and nearly the same for all receivers of one manufacturer. Published values ([Reußner and Wanninger 2012](https://tu-dresden.de/die_tu_dresden/fakultaeten/fakultaet_forst_geo_und_hydrowissenschaften/fachrichtung_geowissenschaften/gi/gg/veroeffentlichungen/ION%200712.pdf), Table 1, after Wanninger 2011), cm per channel:
+- $\kappa_{rb}=\kappa_r-\kappa_b$ is the inter-frequency phase bias, metres per channel.
 
-| Trimble | Ashtech (old), Javad, JPS, TPS | Ashtech (new) | Leica, Novatel | Septentrio |
-|---|---|---|---|---|
-| −0.7 | 0.0 | 0.4 | 2.3 | 4.9 |
+**Sign convention.** $\kappa$ is a term of the *observation equation*: $\Delta L^k=\Delta\rho+c\,\Delta t_{GLO}+k\,\kappa_{rb}+\lambda^k\Delta N^k+\dots$ (Wanninger 2012, eq. 2, written there with a delay per channel $\Delta h$ in seconds, $\kappa=c\,\Delta h$). So the observation is corrected by **subtracting** $k\,\kappa$. The same rule holds in Bias-SINEX: *true = observed − bias* ([format 1.00](https://files.igs.org/pub/data/format/sinex_bias_100.pdf), eq. 3). Only differences between receivers can be observed; the tables set Javad and Topcon to zero.
 
-They are called corrections; the paper adds $k\cdot IFB$ to the observation equation. Newer firmware may differ, so test the sign and size on a known mixed baseline before use.
-- Practical order: float GLONASS ambiguities first; fix them only for equal receiver makes, or with $\kappa_{rb}$ estimated as one extra parameter.
+**What is known about $\kappa$.** 133 receivers of 9 makes, EUREF and IGS stations, week 1599 ([Wanninger 2012, J. Geodesy 86:139](https://acc.igs.org/biases/glonass-phase-biases_jog11.pdf)):
+- It is linear in $k$. The values of L1 and L2 are similar in metres. So the ionosphere-free combination has a similar value.
+- Receivers of one type agree closely, with exceptions (one Leica of 44 stood out; it had an antenna not made for GLONASS).
+- It is stable over 1.5 years, without a visible temperature effect. A restart may change some types by about 2 mm.
+- Between makes it reaches 5 cm per channel, 73 cm over the whole band.
 
-**Example (derived).** Septentrio against Trimble, channels 5 and −4: (4.9 + 0.7) × 9 = 50.4 cm, more than two wavelengths. Without the correction no fix is possible.
+| Make | cm per channel, 2012 paper (Table 2) | cm per channel, zero baselines, [IGS Workshop 2017, Macleod et al., slide 12](https://files.igs.org/pub/resource/pubs/workshop/2017/W2017-PY03-03%20-%20Macleod.pdf) |
+|---|---|---|
+| Trimble | −0.7 | −0.41 |
+| Javad, JPS | 0.0 | −0.01 |
+| Topcon (TPS) | 0.0 | 0.10 |
+| Ashtech (old) | 0.0 | — |
+| Ashtech (new) | 0.4 | — |
+| Leica | 2.3 | — |
+| NovAtel | 2.3 | 2.46 |
+| Septentrio | 4.9 | **0.00** |
+
+**Trap.** The Septentrio value changed from 4.9 to 0.0 between the two sources. The slide does not say why; a correction inside newer firmware is our reading (not confirmed). So the table must be keyed by receiver type **and firmware** (RINEX `REC # / TYPE / VERS`; official type names in the IGS file [rcvr_ant.tab](https://files.igs.org/pub/station/general/rcvr_ant.tab)), and must serve as a start value only.
+
+**A likely cause (derived).** An offset $\tau$ between the code and phase time inside the receiver gives a phase error $c\,\tau\,(f^k-f^0)/f^0$, which is linear in $k$ and equal in metres on both bands. For 4.9 cm per channel $\tau$ = 465 ns. [Sleewaegen et al. 2012](https://www.insidegnss.com/auto/mayjune12-Sleewaegen.pdf) name the signal processing as the cause; that page refused our request, so only a search extract was seen.
+
+**Code biases.** GLONASS code also has a bias per channel. It is not linear and belongs to the single receiver and antenna ([Reußner and Wanninger 2011](https://tu-dresden.de/die_tu_dresden/fakultaeten/fakultaet_forst_geo_und_hydrowissenschaften/fachrichtung_geowissenschaften/gi/gg/veroeffentlichungen/ION%200712.pdf)). Therefore MW must not be used to fix GLONASS wide-lanes; use the phase wide-lane. The Bernese software estimates one code bias per satellite and receiver ([DOCU52](https://www.bernese.unibe.ch/docs/DOCU52.pdf) §14.4.1).
+
+**Procedure with estimation of $\kappa$** (Wanninger 2012, section 2, in steps):
+1. Apply the start value from the table: $\kappa_{rb}^0=\kappa_r-\kappa_b$. Without a value for the type and firmware, leave GLONASS float.
+2. Use single differences per satellite, or the double differences above with $\Delta N^1$ from the code.
+3. In the float solution do **not** estimate $\kappa$: it cannot be separated from the ambiguities. The matrix is singular.
+4. Fix at least one more GLONASS ambiguity, best with the smallest $|k^s-k^1|$, because the error of the start value grows with this difference.
+5. Now add $\kappa_{rb}$ as one unknown per band. Its partial derivative is $(k^s-k^1)$. Solve, and fix the others.
+6. Check: $|\hat\kappa-\kappa^0|$ should be some millimetres. A set of integers shifted by $m\,(k^s-k^1)$ gives nearly the same fit with $\kappa$ changed by $m\lambda$ = 187 mm per channel (derived), so only the start value tells the two apart.
+
+**What open and scientific programs do.**
+
+| Program | Treatment |
+|---|---|
+| RTKLIB 2.4.2 ([manual](https://www.rtklib.com/prog/manual_2.4.2.pdf), GLONASS ambiguity options) | OFF: float. ON: fix, meant for equal receiver types. Auto-calibration: estimates a linear term |
+| RTKLIB-EX ([rtkpos.c](https://github.com/rtklibexplorer/RTKLIB/blob/main/src/rtkpos.c), BSD 2-clause) | Auto-calibration: one state per band, partial $(f^s-f^1)$ divided by the channel step. Fix-and-hold: after a held fix of the other systems, the *fraction* of each GLONASS ambiguity is moved, with a gain, to a bias per satellite |
+| Bernese 5.2 (DOCU52 §2.3.7) | Uses the single-difference bias term of our equation; says that it destroys the integer nature |
+| TU Dresden Wa1 | The procedure above |
+
+**Galileo, BeiDou and QZSS against GPS.** The phase bias $d^{AB}$ on a shared frequency, zero baselines:
+
+| Receivers | L1/E1 phase, cycles | L1/E1 code, m | Source |
+|---|---|---|---|
+| Javad ALPHA – Javad ALPHA (equal type) | 0.00 | −0.05 | [Paziewski and Wielgosz 2015](https://link.springer.com/content/pdf/10.1007/s00190-014-0763-3.pdf), Table 1, CC BY |
+| Javad ALPHA – Leica GR25 | −0.50 | −16.9 | same |
+| Trimble NetR9 – Septentrio PolaRxS | 0.20 | −1.6 | same, Table 2 |
+| Javad DELTA – Trimble NetR9 | −0.22 | 2.5 | same, Table 2 |
+| Leica GR10 – Trimble NetR9 | −0.70 | 18.2 | same, Table 3 |
+| Septentrio – NovAtel, Trimble, Javad | 0.0 | — | Macleod 2017, slides 15 and 16; also E5a/L5 |
+| Septentrio – Topcon | 0.5 | — | same, L1/E1 |
+
+Signs are for the pair in the order of the paper. In the 2015 paper the bias was stable for more than a year and equal types gave zero. Trimble – Septentrio was 0.2 cycles in 2014 and 0.0 in 2017, so here too the firmware matters. **Rule:** one reference satellite per constellation is always safe and is our default.
+
+**Still open.** (a) No official list of $\kappa$ by firmware was found, and no IGS product of receiver phase biases for GLONASS: the Bias-SINEX products hold satellite and station *code* biases and satellite phase biases. (b) No values for low-cost receivers were found. (c) RTCM message 1230 carries GLONASS code-phase biases of a base station; its text must be bought and was not read.
+
+**Example 1 (derived).** NovAtel (2.3) against Trimble (−0.7): $\kappa_{rb}$ = 3.0 cm. Channels 5 and −4: 27 cm, more than one wavelength. Without the correction no fix is possible.
+
+**Example 2 (derived): the estimation.** Reference $k^1$ = −4, $\Delta N^1$ = 1234, L1, all geometry removed. True $\kappa$ = 28.7 mm.
+
+| $k^s$ | $\lambda^s$, m | $\nabla\Delta L$, m | minus $(\lambda^s-\lambda^1)\Delta N^1$, m | ambiguity with $\kappa^0$ = 0 | with $\kappa^0$ = 30 mm |
+|---|---|---|---|---|---|
+| 5 | 0.186808 | −1.7789 | −1.0494 | −5.617 | −7.063 |
+| 1 | 0.187071 | 1.9825 | 2.3883 | 12.767 | 11.965 |
+
+With $\kappa^0$ = 0 both would round to wrong integers. With the table value the integers are −7 and 12. Then $\hat\kappa=\sum(k^s-k^1)\,r^s/\sum(k^s-k^1)^2$ = 28.7 mm, where $r^s$ is the reduced phase minus $\lambda^sN^s$.
 
 **Test.** GPS only, then each constellation alone, then all: the vectors must agree within their covariances.
 
