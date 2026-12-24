@@ -451,7 +451,35 @@ with $e=\dfrac{RH}{100}E$, $E=(1.0007+3.46\cdot10^{-6}p)\,6.1121\exp\dfrac{17.50
 | Leica TS11/TS15 | the same with 286.34 and 0.29525 | |
 | Topcon GM-50 | $282.324-\dfrac{0.294280\,p}{1+0.003661t}+\dfrac{0.04126\,e}{1+0.003661t}$, $e=\dfrac h{100}6.11\cdot10^{7.5t/(t+237.3)}$ | 15 °C, 1013.25 hPa, 50 % |
 | Sokkia 30R series | $282.59-\dfrac{0.2942\,p}{1+0.003661t}+\dfrac{0.0416\,e}{1+0.003661t}$ | |
-| Trimble | published formula not found | not confirmed |
+| Trimble and others, as used in Trimble Access | $J-\dfrac{N\,p}{273.15+t}$ with the table below | by maker |
+
+Constants $J$ (= $C$, ppm) and $N$ (= $D$, K/hPa), with which Trimble's field software corrects the instruments of each maker [TAC pp. 10–11]. Current Trimble VX, S and M instruments hand over their own $J,N$, which are written to the JobXML file: read them there.
+
+| Instrument | $J$ | $N$ | zero at 1013.25 hPa, dry | $\lambda$ implied by $N$ |
+|---|---|---|---|---|
+| Trimble 5600 | 274.41 | 79.39 | 20.0 °C | 0.851 µm |
+| Trimble 3300/3600 | 278.77 | 80.653 | 20.0 °C | 0.660 µm |
+| Trimble TTS300/500 | 270.0 | 79.167 | 23.9 °C | 0.906 µm |
+| Geotronics 400/600 | 275.0 | 79.55 | 20.0 °C | 0.817 µm |
+| Nikon | 275.0 | 79.5065 | 20.0 °C | 0.826 µm |
+| Sokkia SET, Pentax | 279.0 | 79.400 | 15.2 °C | 0.848 µm |
+| Topcon | 279.7 | 79.600 | 15.2 °C | 0.807 µm |
+| Leica | 282.0 | 79.400 | 12.1 °C | 0.848 µm |
+| Zeiss Elta C | 281.8 | 79.391 | 12.3 °C | 0.851 µm |
+| Zeiss Elta 2, 3, 4 | 255.0 | 79.100 | 41.2 °C | 0.925 µm |
+
+The zero points and $\lambda$ are derived here ($t_0=1013.25N/J-273.15$; $\lambda$ from $N=\frac{273.15}{1013.25}N_G(\lambda)$, form (b)). The round zero points confirm how the constants are meant. Nikon's own manual (NPL-322, printed p. 115) works with 273, 275 and the factor $10^4/(13.5951\cdot980.665)=0.750062$ from hPa to mmHg; $106\cdot0.750062=79.5065$ is Trimble's $N$.
+
+*Agreement with Ciddor (a)*, difference of the corrections, −20 to +45 °C, 650 to 1050 hPa, $x_c=420$, $C$ of (a) set to the maker's:
+
+| Formula | Humidity in the formula | Largest difference |
+|---|---|---|
+| Leica TS13 ($\lambda=0.658$) | yes | 0.26 ppm (0 to 100 %) |
+| Topcon GM-50, Sokkia 30R | yes | 0.25 and 0.27 ppm |
+| every $J,N$ pair above | no | dry air 0.13 to 0.14 ppm (Nikon 0.26, because it takes 273 for 273.15) |
+| the same | no | 60 %: −2.0 ppm; 100 %: −3.2 ppm, at 45 °C |
+
+So all makers agree with Ciddor within 0.3 ppm once humidity is treated. A formula without humidity is too small by $11.27\,e/T$: 0.5 ppm at 20 °C and 60 %, 2 ppm in the desert summer. To undo a maker's correction, add back the maker's own ppm, never Ciddor's.
 
 **Sensitivity (partials).** $\dfrac{\partial N}{\partial t}=-\dfrac{Dp-11.27e}{T^2}$, $\ \dfrac{\partial N}{\partial p}=\dfrac DT$, $\ \dfrac{\partial N}{\partial e}=-\dfrac{11.27}{T}$. Then $\sigma_{ppm}^2=(\partial_tN\,\sigma_t)^2+(\partial_pN\,\sigma_p)^2+(\partial_eN\,\sigma_e)^2$.
 
@@ -464,9 +492,9 @@ with $e=\dfrac{RH}{100}E$, $E=(1.0007+3.46\cdot10^{-6}p)\,6.1121\exp\dfrac{17.50
 **Example 2 (derived).** $\lambda=0.658$ µm, $t=25$ °C, $p=950$ hPa, $RH=50\%$, $x_c=420$. (a): $\varsigma=2.309660849$, $p_{sv}=3169.746855$ Pa, $f_e=1.003953$, $x_v=0.0167488256$, $r_{as}=2.8360772186\cdot10^{-4}$, $r_{axs}=2.8360317846\cdot10^{-4}$, $r_{vs}=3.1991308159\cdot10^{-6}$, $M_a=0.02896374022$, $Z=0.9996692669$, $\rho_{axs}=1.2254485813$, $\rho_a=1.0917341443$, $\rho_v=0.0115668846$: $N_{gr}=256.41109$ (phase 249.69925).
 (b): $N_G=299.26464$, $E=31.80252$, $e=15.90126$ hPa, $N_{gr}=256.45555$. Barrell and Sears: 256.44528.
 Partials: $-0.86016$ ppm/°C, $+0.27059$ ppm/hPa, $-0.03780$ ppm per hPa of $e$, that is $-0.01202$ ppm per % humidity.
-Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm.
+Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm. Same air by $J,N$: Trimble 5600 $+21.448$, Nikon (273) $+21.540$ ppm; Ciddor with their $C$ and $\lambda$: $+22.097$ and $+22.316$, the gap being the humidity.
 
-**Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK].
+**Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK], [TAC], [NPL].
 
 ## B.3 Second velocity correction and curvature of the ray
 
@@ -1308,21 +1336,52 @@ Known 2D point: rows $e,n$ only; benchmark: F.9.
 
 ## F.12 The same model in named programs
 
-**Purpose.** What to expect when results are compared.
+**Purpose.** Shows that F.4 to F.7 are the model of the known programs, and where they differ, so that results can be compared.
 
-| Program or book | Model as far as read |
-|---|---|
-| DynAdjust [DYN] | Adjusts Earth-centred coordinates $X,Y,Z$; computed values in the local frame of the instrument station; deflections by reducing zenith distances and astronomic azimuths beforehand; direction sets become angles |
-| Middle Harbour paper [UNSW] | $\phi,\lambda,h$ as unknowns; the partials above |
-| STAR\*NET [SN6] | local or grid jobs; geoid height and vertical deflection can be given per point or taken from models; the equations themselves are not printed |
-| JAG3D, Leick, Burkholder's GSDM | not read: "Not confirmed" |
+**In/out.** In: a point pair, $\xi,\eta$, heights, $k$. Out: the computed observation each program would form (m, rad).
 
-**In/out, formulas, constants, numerical care.** Those of F.4. **Accuracy and limits.** Two correct programs agree to rounding only when $k$, deflections, geoid and weights are the same. **Example.** A test case for comparison: the network of `03-adjustment.md` D.7.
+**Symbols.** As F.4; JAG3D: $r_x,r_y$ tilts of the point's axes about its north and east axis, $u,v,w$ the target in the tilted axes, $a$ additive constant, $m$ scale.
+
+**Comparison.**
+
+| Program or book | Model as read | Against F.4 to F.7 |
+|---|---|---|
+| JAG3D [JAG], source code | local axes $x$ north, $y$ east, $z$ up; at each point tilts for the deflection, and for the curvature on the ellipsoid; $S=(\lvert\boldsymbol\Delta\rvert-a)/m$; $z=\operatorname{atan2}(\sqrt{u^2+v^2},w)-kq/2R$; $d=\operatorname{atan2}(v,u)-o$; $\partial z/\partial k=-q/2R$, $\partial d/\partial o=-1$; on a flat projection $+q/2R$ for the curvature | the same rows; signs of $a$ and $m$ as in F.5. Its $x$ axis is not turned by $\eta\tan\phi$, see below |
+| Burkholder, GSDM [GSDM], eqs. 28–38 | $\mathbf R(\phi,\lambda)$ of E.1; $\Delta e=S\sin z\sin A$, $\Delta n=S\sin z\cos A$, $\Delta u=S\cos z$ | the inverse of F.4 with $\xi=\eta=0$: observations must be corrected for the deflection first |
+| the same, eqs. 44–65 | $\Sigma=\mathbf J\Sigma\mathbf J^T$ for each step; two points taken as uncorrelated; no least squares | covariances as in H.2; the paper is a traverse model, not an adjustment |
+| DynAdjust [DYN] | $X,Y,Z$ as unknowns; local frame of the instrument station; deflections by reducing zenith distances and astronomic azimuths beforehand; direction sets become angles | the same, other unknowns |
+| Middle Harbour paper [UNSW] | $\phi,\lambda,h$ as unknowns | published rows, F.4 |
+| STAR\*NET [SN6] | local or grid jobs; geoid height and deflection per point or from models | the equations are not printed |
+| Leick, *GPS Satellite Surveying* | 3D geodetic model, on which [GSDM] says it is built | book not read |
+
+**Formulas.** JAG3D's tilts in the symbols of F.4: with $\mathbf p=(p_e,p_n,p_u)$ the unit vector of a point's vertical, written in the axes of the station,
+$$r_x=\arcsin p_e,\qquad r_y=\operatorname{atan2}(-p_n,p_u)$$
+For the station $\mathbf p\approx(\eta,\xi,1)$, so $r_x=\eta$, $r_y=-\xi$; for the target $\mathbf p$ also holds the curvature. A JAG3D orientation differs from that of F.7 by the constant $\eta\tan\phi$, and the angles do not change.
+
+**Constants.** $R$, mean radius (6371 km class). **Accuracy and limits.** Two correct programs agree to rounding only when $k$, deflections, geoid, weights and the direction in which $h_i$ and $h_t$ are laid off are the same. GSDM's reduced height formula $0.0675\,q^2/10^6$ holds $k=0.14$ and is for the last step only.
+
+**Numerical care.** Compare angles, not directions, between programs; scale is a factor in one program and ppm in another.
+
+**Example 1 (published, recomputed)** [GSDM pp. 28–29], GRS 80, no deflection. $K=(-2490977.048,-4019738.188,4267460.384)$, $T=(-2490854.501,-4019681.242,4267591.406)$, $M=(-2491313.163,-4019556.682,4267423.420)$, $P=(-2490534.863,-4019658.196,4267850.838)$ m.
+
+| Line | Quantity | Printed | F.4 |
+|---|---|---|---|
+| $K\to T$ | $n,e,u$ (m) | 172.9328; 74.1715; 4.4965 | 172.93278; 74.17151; 4.49654 |
+| | horizontal distance; azimuth | 188.1679; 23°12′52.82″ | 188.1679; 23°12′52.823″ |
+| $T\to K$ | the same | 188.1678; 203°12′55.00″ | 188.1678; 203°12′54.999″ |
+| $K\to M$ | $S$; vertical angle; azimuth | 383.776; −1°11′44″; 263°36′56″ | 383.7761; −1°11′43.73″; 263°36′56.05″ |
+| $M\to P$ | $S$; $z$; azimuth | 893.7231; 86°56′06″; 53°14′38″ | 893.7237; 86°56′05.85″; 53°14′38.02″ |
+| $T\to P$ | $e,n,u$ | 259.5629; 318.4064; 35.3414 | 259.56288; 318.40638; 35.34144 |
+
+The 0.6 mm in the slope distance $M\to P$ is in the printed input of a traverse test with $\sigma_S=5$ mm. Forward and back azimuth differ from 180° by 2.18″: the convergence. *Covariance:* with 5 mm per axis at $K$ and 5, 5, 100 mm ($e,n,u$) at $T$: printed $\sigma_{\Delta X,\Delta Y,\Delta Z}=40,63,68$ mm, azimuth 7.8″; computed 39.6, 63.2, 67.5 mm, 7.75″.
+
+**Example 2 (derived), JAG3D's equations on the test line** with $h_i=1.6$, $h_t=1.8$ m, $\xi=5''$, $\eta=-8''$ (here $h_i$ along the plumb line): $r_x=-8.000''$, $r_y=-5.000''$; $z=86.8527461420°$ in both, difference $1\cdot10^{-8}$ ″; $S$ equal to $10^{-7}$ mm; directions differ by $+6.71299''$ on both lines ($-\eta\tan\phi=6.71280''$), the angle by $7\cdot10^{-9}$ ″.
+
+**Second route.** This entry is itself the second route of F.4 to F.7: other axes, other formulas, another author. A test network for any program: `03-adjustment.md` D.7.
 
 **Sources.** As in the table.
 
 ---
-
 # G. Tapes, chains and compass: measuring and weighing old records
 
 ## G.1 Tape corrections
@@ -1672,6 +1731,10 @@ All read on **2026-12-24**.
 | [RUN02] | E.E. Runnerstrom, L.B. Grant, J R. Arrowsmith, D.D. Rhodes, E.M. Stone, *Displacement across the Cholame segment of the San Andreas fault between 1855 and 1893 from cadastral surveys*, BSSA 92(7), 2002, 2659–2669. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/runnerstrom-et-al-2002.pdf) | copyright, free to read |
 | [HARV] | E. Harvey, *An analysis of GLO surveys using GPS and GIS*, The American Surveyor, 2006. [Page](https://amerisurv.com/2006/04/30/an-analysis-of-glo-surveys-using-gps-and-gis/) | copyright, free to read |
 | [DEN] | M.E. Denny, *The accuracy of the original GLO surveys*, slides. [Page, a mirror](https://silo.tips/download/the-accuracy-of-the-original-glo-surveys-and-their-relationship-to-modern-survey) | copyright, free to read |
+| [TAC] | Trimble, *Trimble Access calculations reference guide*, revision A, August 2019, pp. 10–11 (the table; the formula itself is a picture and was not read as text). [PDF](https://help.fieldsystems.trimble.com/trimble-access/2022.00/en/PDFs/Access-Calculations-Reference.pdf) | copyright, free to read |
+| [NPL] | Nikon NPL-322 instruction manual, printed p. 115; only the numbers of the formula are readable in the text. [Page](https://www.manualslib.com/manual/2682487/Nikon-Npl-322.html?page=129) | copyright, free to read |
+| [JAG] | M. Lösler, *JAG3D*, classes `ZenithAngle`, `SlopeDistance`, `Direction` in `org.applied_geodesy.adjustment.network.observation`, master branch, read December 2026. [Repository](https://github.com/applied-geodesy/jag3d) | GPL-3.0-or-later: read for comparison, no code copied |
+| [GSDM] | E.F. Burkholder, *Definition and description of a Global Spatial Data Model (GSDM)*, April 1997, author's site. [PDF](http://www.globalcogo.com/gsdmdefn.pdf) | copyright, free to read |
 
 # Not confirmed
 
@@ -1681,7 +1744,7 @@ All read on **2026-12-24**.
 | A.6 | One value in the scan of [TR57] (8.51″) is hard to read |
 | A.9 | Gyro torque, period and turning-point mean: textbook physics, no source read |
 | A.10 | Diurnal aberration: from general knowledge. C&GS Special Publication 247 did not load. Ghilani's textbook was not read |
-| B.2 | The atmospheric formula of Trimble. The layout of the fractions in Topcon's formula was taken from Sokkia's. The papers of Ciddor (1996), Ciddor and Hill (1999) and Pollinger (2020) and the text of the IAG resolution were read only through secondary pages. The code of GeodePy was used as second witness only (Apache-2.0) |
+| B.2 | Constants of current Trimble S, SX and R instruments: they are read from the instrument, not printed. Nikon's formula is confirmed only through its numbers. The layout of the fractions in Topcon's formula was taken from Sokkia's. The papers of Ciddor (1996), Ciddor and Hill (1999) and Pollinger (2020) and the text of the IAG resolution were read only through secondary pages. The code of GeodePy was used as second witness only (Apache-2.0) |
 | B.3 | No open source with the printed second velocity correction; derived here. The value 0.25 for microwaves is from general knowledge |
 | B.4 | The −34.4 mm of the Leica round prism; the group index 1.53 of BK7 |
 | B.5 | A worked example with cyclic terms |
@@ -1690,7 +1753,7 @@ All read on **2026-12-24**.
 | D.7 | Remarks on digital levels: general knowledge |
 | E.2 | The printed default of the factor field in STAR\*NET and of "Sigma a priori (GNSS)" in Infinity, and whether the latter is squared. Tried: help desk pages, V6 manual and demo, Leica training text, web search |
 | E.6 | NGS 92, table 4: cells for local class RTK |
-| F.12 | Leick, *GPS satellite surveying*; Burkholder, *The 3-D global spatial data model*; JAG3D: not read |
+| F.12 | Leick, *GPS Satellite Surveying*: no lawful free copy was found, only copies on file-sharing pages, which were not used. [GSDM] and [UNSW] build on the same model |
 | G.1 | A source for the tape constants (expansion, modulus, 20 °C, 10 lbf); only the 50 N was seen, in a secondary source |
 | G.2 | The Texas vara |
 | G.4 | The limits of the Manual of 1894: the free copy at BLM Arizona is a picture scan without text that could not be decoded here. The class table of 1947 is hard to read in the scan. No measured study of old *bearings* was found; Dahl (SaLIS 63(2), 2003) could not be opened. Reading a limit as a 95 % bound is an assumption |
