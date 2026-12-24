@@ -39,7 +39,7 @@ ones may stop. (5) SPCS2022 zones are not SPCS83 zones; never infer the zone set
 
 ## NGS datasheet (DSDATA text format, `.dat`, `.txt`)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested on 1 837 marks
 
 ### 1. Name, maker, versions
 "Digital Survey Data" (DSDATA), the text datasheet of the U.S. National Geodetic Survey. Written by the NGS program
@@ -55,7 +55,7 @@ tables below were measured on two live datasheets ([HV1846](https://www.ngs.noaa
 restricts a reader; no terms are stated on the pages read.
 
 ### 3. Container
-- ASCII, lines of up to 80 columns, fixed layout; lines may be shorter than 80 (trailing blanks removed).
+- ASCII, fixed layout, by the PDF 80 columns; shorter where trailing blanks are removed. **Text lines (col 8 = `.`) run up to 87 columns** in the archives: do not cut at 80.
 - One file holds one or more datasheets. Order of a file: optional metadata line `PROGRAM = datasheet95, VERSION = ...`;
   datasheets; last line `***retrieval complete.`; optional `Elapsed Time = hh:mm:ss`. Live output puts a blank before the
   asterisks (` *** retrieval complete.`): match with a pattern, not by equality. No such line means a cut-off file.
@@ -64,8 +64,8 @@ restricts a reader; no terms are stated on the pages read.
 - Marks that may not be published give a reason text instead of data. Treat text without a PID in 2-7 as a message.
 - Web pages wrap the same text in HTML with links inside the lines. Strip tags and decode entities **before** applying columns.
 - **Units:** written on each value: `(meters)`, `(feet)` (heights in U.S. survey feet: H × 39.37/12), `MT`, `sFT` (U.S. survey
-  foot), `iFT` for the international foot where a state uses it (the letters `iFT` are **[unverified]**; the PDF states that the
-  foot type is always shown). Latitudes and longitudes in degrees, minutes, seconds with `(N)`/`(S)`, `(E)`/`(W)`: **no sign**. A
+  foot), `iFT` for the international foot where a state uses it (the letters `iFT` are **[unverified]**: the PDF states only that the
+  foot type is always shown, and none of the 1 837 marks tested has a foot line, because the territories publish metres only). Latitudes and longitudes in degrees, minutes, seconds with `(N)`/`(S)`, `(E)`/`(W)`: **no sign**. A
   mark in Guam can carry a **west longitude above 180** (`215 20 36.19639(W)` in the PDF): subtract from 360 to get east.
 - **Coordinate order:** latitude, longitude; north, east; X, Y, Z.
 - **Accuracy is partly encoded in the number of digits** (see "method" below). Keep the digits as written. Missing digits
@@ -261,8 +261,9 @@ levelling. Check: h − N = −26.883 + 32.078 = 5.195 m, 9 mm from H: that is n
 s_E = 0.0019 m, s_h = 0.0035 m. Combined factor 1.00000422 × 0.99994990 = 0.99995412. Grid azimuth 86° 03' 28.5" + convergence
 (−0° 01' 22.6") = 86° 02' 05.9", which is the geodetic azimuth printed in the box for the same object.
 
-A throwaway parser written from these tables was run on both live datasheets: every line was recognised; the only lines outside
-the tables were the fixed heading of the accuracy block and the web page's own wrapper.
+**Tested.** A parser written from these tables was run on both live datasheets and on seven whole archives of 20 December 2026 (Guam, American Samoa, Virgin Islands, Micronesia and three areas with foreign marks: files GU, AS, VQ, FM, MQ, NB, HO, 1.3 MB zipped; `GU.ZIP`: section 8). Result for 1 837 marks: all position lines fit the columns, with `(N)`, `(S)` and only `(W)`;
+490 west longitudes are over 180°; 240 `NETWORK` lines have six numbers; 2 311 grid lines and 5 301 box lines fit; 4 895 superseded lines fit. No line type was unknown. `(E)` never occurred.
+249 heights read `**(meters)  **(feet)` with an empty method: height withheld. Method, unit and factor columns can be empty; that is not an error.
 
 ### 5. What is lost or ambiguous
 - **Raw observations: none.** Neither vectors nor level differences are in the sheet.
@@ -293,8 +294,9 @@ the tables were the fixed heading of the accuracy block and the web page's own w
 
 ### 8. Public samples
 - Any mark: `https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=<PID>`; HV1846 (GNSS and levelled, box score, superseded data) and KE0888 (classical, order only) cover most lines.
-- [State archives](https://geodesy.noaa.gov/pub/DS_ARCHIVE/DataSheets/): one ZIP per state (7 KB to 45 MB), regenerated monthly ([readme](https://geodesy.noaa.gov/pub/DS_ARCHIVE/readme.txt)). No terms stated.
+- [State archives](https://geodesy.noaa.gov/pub/DS_ARCHIVE/DataSheets/): one ZIP per state (3 KB to 45 MB), holding `xx.txt` (the datasheets, after a title page) and `xx.nonpub.dat` (a list of marks without a sheet, with reason codes: read it as text, it has another layout), regenerated monthly ([readme](https://geodesy.noaa.gov/pub/DS_ARCHIVE/readme.txt)). No terms stated.
 - The same directory has [shapefiles](https://geodesy.noaa.gov/pub/DS_ARCHIVE/) per state and `BETA_PRODUCTS` (contents not examined).
+- Tested archive: `GU.ZIP`, 271 114 bytes, SHA-256 `3080171f53306b5a`.
 
 ### 9. Sources
 [dsdata.pdf](https://geodesy.noaa.gov/DATASHEET/dsdata.pdf); the two live sheets; the archive pages above. Read 2026-12-24.
@@ -353,7 +355,7 @@ Geoid response: `geoidModel`, `station`, `lat`, `latDms`, `lon`, `lonDms`, `geoi
 
 ## NGS CORS coordinate files (`ssss_20.coord.txt` and the list files)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
 ### 1 to 3. Name, status, container
 Published position and velocity of each station of the NOAA CORS Network, one text sheet per station and lists per frame.
@@ -405,8 +407,9 @@ Parse by the words before `=`, not by columns.
 AB13  2010.00  56 18 26.37873 N  158 30 13.58512 W   487.039   -27.8    16.3     8.2    US      AK      Operational
 ```
 
-Velocities are millimetres per year here and metres per year in the station file. The state token can be missing for foreign stations **[unverified]**: take the last
-token as status (`Operational`, `Non-Operational`) and count from the left.
+Velocities are millimetres per year here and metres per year in the station file. In the files of 2026-12-24 every one of the 2 460 stations has all 17 (geodetic) or 11 (Cartesian) tokens. Status is
+`Operational` (1 577), `Decommissioned` (748), `Non-Operational` (105), `IGS_not_CORS` (21) or `Suspended` (9): only the first can be used for new work.
+**Tested:** `1lsu_20.coord.txt` (6 052 bytes, SHA-256 `ba9dd2be6d42827b`), `nad83_2011_geo.comp.txt` (285 916, `38506e7372899400`), `nad83_2011_xyz.comp.txt` (273 585, `9f4524f42e0c858c`). For 1LSU all three give the same position.
 
 ### 5 to 9
 **Ambiguous:** ARP and L1 phase centre are both given; use the ARP with an absolute antenna calibration. No covariance in the file. The web service gave
@@ -416,7 +419,7 @@ Terms ([registry page](https://registry.opendata.aws/noaa-ncn/)): open to the pu
 
 ## IGS site log (`ssssmrccc_ccyymmdd.log`, `ssss.log`)
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
 ### 1 to 3. Name, status, container
 Text form of the International GNSS Service that records the whole equipment history of a permanent station. Version 2.0 (nine-character station ID) replaced the
@@ -447,6 +450,8 @@ periods `start/end`. X, Y, Z in ITRF. Latitude `±DDMMSS.SS`, longitude `±DDDMM
 Reading rules: `3.x`, `4.x`, ... is the unfilled template at the end of a list: skip it. A value that is still a template text in brackets (`(A9)`, `(CCYY-MM-DDThh:mmZ)`, `(m)`) is empty.
 An open period has the template in Date Removed. Values may carry units (`30.0 m`, `0 deg`). Match labels without the bracketed hint, because real files vary (`Elevation (m)` for `Elevation (m,ellips.)`).
 To find the antenna for an observation, take the 4.n block with installed ≤ time < removed.
+
+**Tested** on two logs: NGS `1lsu.log.txt` (28 794 bytes, SHA-256 `6ea4d7f62707c2c1`) and IGS `ac2300usa_20260624.log` (13 104, `d1ce0c6162e2f35a`): labels, colon in column 31 and packed angles as above. Dates may lack the time (`2003-03-01`). The older NGS log has both IDs, the IGS one only the nine characters. **Real:** `Latitude (N is +)      : +302426.73` = 30° 24' 26.73" N; `Longitude (E is +)     : -0911048.94` = 91° 10' 48.94" W.
 
 Constructed example, from the blank form's own layout:
 
@@ -1163,7 +1168,7 @@ For an ALTA/NSPS survey (Table A item 3 asks for the flood zone **[unverified]**
 
 ## Weak spots
 
-1. **Datasheet columns** are measured on two live sheets, not stated by NGS. The `(E)` hemisphere, foreign countries, water level and tidal sheets, and `iFT` lines were not seen live. The parser was run on 2 sheets, not on a state archive.
+1. **Datasheet columns** are measured, not stated by NGS. They held on 1 837 marks of territories and foreign areas; `(E)`, tidal sheets and foot lines of a state with the international foot (`iFT`) were not seen.
 2. **NTv2** has no maker's document behind it here. Edge rules of nested grids, `GS_TYPE` other than seconds, `.gsa` widths and the unit of the accuracy values are open. No complete file was read; the check used the header of one dump.
 3. **No binary grid was downloaded** (rule of this task): layouts of `.b`, `.las/.los`, GTX, BYN are cross-read from documents and source code, and only sizes and headers were checked by arithmetic.
 4. **WKT 2 tables** give content and order, not every numeric or combination rule (allowed CS types per CRS, axis constraints). A small tree parser was run on the two WKT excerpts only; the grammar tables were not tested beyond that.
