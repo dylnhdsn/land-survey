@@ -59,7 +59,7 @@ Total station records:
 
 - `Name`, `Code`, `Description1?`, `Description2?`, `Method` (how the position arose), `SurveyMethod`, `Classification`, `Deleted`.
 - `Classification`: the role of the point or shot in the job. The schema lists names without text, so the exact meaning of each is **unknown**; `Normal` stands on ordinary shots and typed-in points. Values: None, Check, BackSight, Stakeout, Construction, Normal, MTA, Adjusted, Averaged, Control, ForeSight, SideShot, NetworkAdjusted.
-- `SurveyMethod`: KeyedIn, Autonomous, Float, Fix, Copied, Code, WAAS, Inertial, NetworkFloat, NetworkFix, SingleWireLeveling, ThreeWireLeveling, ElectronicLevel, TrigLeveling, OmniSTARHP, OmniSTARVBS, xFillFloat, xFillFix, RTK, NetworkRTK, RTKxFill, RTX, RTXFast, Leveling, xFillX.
+- `SurveyMethod`: how the point was surveyed. The schema lists the names without text. For GNSS points `Fix` and `Float` name the kind of solution, by their names; what `Fix` means on a total station shot is **unknown** (all shots read carry it). Values: KeyedIn, Autonomous, Float, Fix, Copied, Code, WAAS, Inertial, NetworkFloat, NetworkFix, SingleWireLeveling, ThreeWireLeveling, ElectronicLevel, TrigLeveling, OmniSTARHP, OmniSTARVBS, xFillFloat, xFillFix, RTK, NetworkRTK, RTKxFill, RTX, RTXFast, Leveling, xFillX.
 
 | Child of `PointRecord` | Present when | Content | Class |
 |---|---|---|---|
@@ -140,7 +140,7 @@ Azimuth 90.0002394 + 0 = 90.0002394°. Distance 281.14719 × (1 - 3.9909·10⁻�
 - TBC can export a JXL as well; Trimble recommends the `.job` itself when TBC reads it ([TBC help](https://help.fieldsystems.trimble.com/tbc/9946.htm), not opened).
 - The unit of the VCV values is not stated in the schema; the other lengths are metres, so m². **Proven** with 13 real static vectors: √(VCVxx + VCVyy + VCVzz) = √(Horizontal² + Vertical²) of `Precision`, ratio 1.000 in all (`UnitVariance` was 1 there).
 
-**6. Mapping.** StationRecord → station setup. BackBearingRecord → backsight. PointRecord with Circle → direction, zenith angle, slope distance (face, target, atmosphere by link). LevelData → level observation. ECEFDeltas + QualityControl2 → GNSS vector with covariance. ECEF/WGS84 + precision → GNSS position. Grid with Classification Control → control coordinate (no uncertainty given). Code + Features → point with code and attributes. Line, Arc, Polyline → linework. ImageRecord, ScanningRecord → image, scan (links to files). Tunnel, road, monitoring and stakeout results do not fit: keep as metadata.
+**6. Mapping.** StationRecord → station setup. BackBearingRecord → backsight. PointRecord with Circle → direction, zenith angle, slope distance (face, target, atmosphere by link). LevelData → level observation. ECEFDeltas + QualityControl2 → GNSS vector with covariance. ECEF/WGS84 + precision → GNSS position. Grid with Classification Control → proposed as control coordinate, by the name of the value; let the user confirm (no uncertainty given). Code + Features → point with code and attributes. Line, Arc, Polyline → linework. ImageRecord, ScanningRecord → image, scan (links to files). Tunnel, road, monitoring and stakeout results do not fit: keep as metadata.
 
 **7. Open readers.** [jxl2txt](https://pypi.org/project/jxl2txt/) (Python; applies Trimble stylesheets; not opened). [joddla](https://github.com/davidpettersson/joddla) (JXL points to DXF, Apache 2.0; code not opened). [KubaSzostak/JobXML](https://github.com/KubaSzostak/JobXML) (C#, MIT; code not opened). No complete open reader found.
 
@@ -1088,7 +1088,7 @@ Version 3.02 (measurement files only; the program still writes station files as 
 
 - `D`: first line has station 1 = at, station 2 = reference target, 43-62 = **number of further directions**, then the reference direction and its σ. One line per direction follows with its target in 43-62.
 - `G`: header line with the scales, frame, epoch; then three lines: X with XX; Y with YX, YY; Z with ZX, ZY, ZZ (**lower triangle**).
-- `X`, `Y`: header with the count in 43-62 (`Y`: coordinate type `XYZ`, `LLH` in 23-42, no second station). Each member has the three lines above, then for every later member three lines with the full 3 × 3 covariance. For `LLH` clusters the value is packed degrees and the variances of latitude and longitude are in **radians²**, height in m².
+- `X`, `Y`: header with the count in 43-62 (`Y`: coordinate type `XYZ`, `LLH` in 23-42, no second station). Each member has the three lines above, then for every later member three lines with the full 3 × 3 covariance. For `LLH` clusters the value is packed degrees and the variances of latitude and longitude are in **radians²**, height in m². The guide says this for the cluster as such; whether XML `LLH` clusters do the same is **unknown** (none met): the size of the numbers shows it, since a σ of 1 cm is 10⁻⁴ m² but about 2.5·10⁻¹⁸ radians².
 - `C`, `E`, `M`, `S`, `L`: linear value. `H`, `R`: linear value, one station. `P`, `Q`, `I`, `J`: packed degrees in 63-76.
 
 Real excerpts (`skye-tutorial.msr`, `urban-network.msr`, DNA 3.01):
@@ -1105,7 +1105,7 @@ Vector 302508300 → 302513640: 616.4983, -228.0147, -822.3668 m; σ 1.9, 1.4, 1
 
 **5. Lost or ambiguous.** `LLH` and `LLh` differ by one letter and by the whole geoid height. A constrained station has no σ in the file (program default 0.001 mm; free 10 m). No faces, ppm, times, setups. The figures B.4 of the guide mix the letters V and Z; its tables and real files agree with the table above.
 
-**6. Mapping.** `D` → direction set; `A`, `V`/`Z`, `S` → angle, zenith angle, slope distance; `L` → level observation; `G`, `X` → GNSS vectors with full covariance, frame and epoch; `Y` → GNSS positions with covariance; `H`, `R`, `P`, `Q`, `I`, `J`, constrained stations → control or observed position with σ; `B`, `K` → azimuth; `C`, `E`, `M` → distance reduced to the surface that the table names. With these the format fits without loss.
+**6. Mapping.** `D` → direction set; `A`, `V`/`Z`, `S` → angle, zenith angle, slope distance; `L` → level observation; `G`, `X` → GNSS vectors with full covariance, frame and epoch; `Y` → GNSS positions with covariance; `H`, `R`, `P`, `Q`, `I`, `J`, → control or observed position with σ; constrained stations → control without σ (fixed; the program itself uses 0.001 mm); `B`, `K` → azimuth; `C`, `E`, `M` → distance reduced to the surface that the table names. With these the format fits without loss.
 
 **7.** DynAdjust (C++, Apache 2.0). **8.** [`sampleData`](https://github.com/GeoscienceAustralia/DynAdjust/tree/master/sampleData) of the project (Apache 2.0); test record at the end of this file. **9.** Links above.
 
