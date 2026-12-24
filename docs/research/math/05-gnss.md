@@ -1665,16 +1665,16 @@ $$\hat L=\underbrace{|\mathbf R_3(\omega_e\tau)\mathbf r^s-\mathbf r_r|}_{1,2}-\
 | 2 | Earth rotation | B.6 | to 30 m | the vector turns by 5.6E-6 rad: 5.6 mm/km | never |
 | 3 | Satellite clock with relativity | B.4 | to 300 km; 13 m | cancels in the difference; needed for the transmission time (1 ms = 4 m of orbit, 0.2 mm/km) | relativity: yes, in double differences |
 | 4 | Troposphere | C.6, C.7 | 2.3 m zenith, 13 m at 10° | about 0.27 mm of zenith delay per metre of height difference, times about 3 in height | never, unless both ends are at the same height and under 1 km |
-| 5 | Ionosphere | C.1, E.1 | 1 to 50 m | 1 to 10 ppm, mostly scale | under 10 km (published limit of the short model, [S3]) |
+| 5 | Ionosphere | C.1, E.1 | 1 to 50 m | 1 to 10 ppm, mostly scale | under 10 km in calm conditions (sources in I.7) |
 | 6 | Receiver antenna | D.4 | 50 to 160 mm, plus 20 mm | centimetres in height for mixed types | only for equal types, equal orientation, short lines |
 | 7 | Satellite antenna | B.7 | 1 to 3 m (precise orbits) | 0.1 mm/km | with broadcast orbits: must be left out |
 | 8 | Wind-up | B.8 | to 1 cycle | under 1 mm below 100 km | yes, below some hundred km |
 | 9 | Solid tide | D.1 | to 0.4 m | up to 0.07 mm/km, 7 mm at 100 km | not above 10 km. [S3] says below 500 km, which is too generous: see D.1 |
 | 10 | Ocean loading | D.3 | to 5 cm | under 5 mm below 100 km | inland |
 | 11 | Pole tide, Shapiro | D.3, B.6 | 25 mm; 20 mm | below 0.1 mm at 100 km | yes |
-| – | Orbit error | B.1, B.5 | 1 m broadcast; 25 mm IGS | 0.05 mm/km; 0.001 mm/km | precise orbits over 100 km [S3] |
+| – | Orbit error | B.1, B.5 | 1 m broadcast; 25 mm IGS | 0.05 mm/km; 0.001 mm/km | broadcast orbits: under 100 km [S3]; NGS-58 asks for precise orbits always |
 
-The numbers of the fifth column are **derived** estimates: orbit-like errors as $\delta/\rho$ with $\rho$ = 20 000 km; rotation as $\omega_e\tau$ = 7.292E-5 × 0.0763 = 5.6E-6; the height rule as 2.277 mm/hPa × 0.12 hPa/m.
+The numbers of the fifth column are **derived** estimates: orbit-like errors as $\delta/\rho$ with $\rho$ = 20 000 km (published form: Bauersima's rule, Bernese §2.2, with 25 000 km: 2.5 m gives 0.1 ppm); rotation as $\omega_e\tau$ = 7.292E-5 × 0.0763 = 5.6E-6; the height rule as 2.277 mm/hPa × 0.12 hPa/m.
 
 **Test.** Switch each correction off, one at a time, on a 50 km line. The change must have the size of the table. This finds sign errors: a wrong sign doubles the effect.
 
@@ -1712,9 +1712,29 @@ Drop arcs shorter than 5 min or 10 epochs; they carry an ambiguity but little ge
 | 10 to 50 km | separately | **weighted** | relative $ZWD$ of the rover |
 | 50 to 100 km and more | IF, or separately | **float** | $ZWD$ at both ends, or the rover's only with the base value from a model; gradients over 4 h |
 
-The first limit is published in [S3]; the others are common practice and **not confirmed**.
+**Where the limits come from.** No source gives a sharp limit: the ionosphere of the day decides. The published values:
 
-**Ionosphere weighted.** One parameter $\nabla\Delta I_1^s$ per epoch and satellite, with a pseudo-observation of 0 (or the value of C.4) and single-difference sigma $\sigma_{\Delta I}=\kappa B$, $\kappa\approx$ 1 to 2 mm/km. $\sigma=0$ gives the fixed model, $\sigma=\infty$ the float model, which equals the IF combination for the vector. As a filter state use a random walk; RTKLIB's default is 1 mm/√s per 10 km.
+| Decision | Published limit | Source |
+|---|---|---|
+| L1 and L2 separate, ionosphere fixed to zero | under 10 km | [S3] §E.7 (short baseline model); [NGS-58](https://geodesy.noaa.gov/PUBS_LIB/NGS-58.pdf) processing rule 5: under 10 km the L1 fixed solution "may be the best choice" |
+| | "less than a few kilometers"; the limit must be found by trying both | [GAMIT manual, observations](https://geoweb.mit.edu/gg/docs/10.71/intro/gnss/obs.html) |
+| | shorter than 20 km, direct L1/L2 fixing | [Bernese 5.2 manual](https://www.bernese.unibe.ch/docs/DOCU52.pdf), processing example, option `V_BL_L12` |
+| Separate frequencies no longer give good float ambiguities without an ionosphere model | longer than about 10 km | Bernese §8.3.4.2 |
+| Ionosphere parameter per satellite and epoch, tied to zero with a few decimetres | up to 500 km | Bernese §8.3.4.2 |
+| Ionosphere-free final solution | above a few km (GAMIT); above 30 km ([NGS real-time guidelines](https://geodesy.noaa.gov/PUBS_LIB/UserGuidelinesForSingleBaseRealTimeGNSSPositioningv.3.1APR2014-1.pdf), seen in a search extract) | as named |
+| Phase-only wide-lane (L5), then narrow lane | up to about 100 km (§8.4), 200 km (`V_BL_L53`) | Bernese |
+| Fixing L1 and L2 together with weighted ionosphere (QIF) | up to 1000 to 2000 km | Bernese §8.5, Table 8.1; `V_BL_QIF` |
+| Code wide-lane (MW), then narrow lane | up to 6000 km | Bernese Table 8.1; `V_BL_AMB` |
+| Fixed integers demanded | all lines; partly fixed or float allowed over 40 km | NGS-58 rule 5 and note 4 |
+| Relative troposphere estimated | over 15 km, or with "large" height differences | NGS-58 rule 5 |
+| | medium lines from 2 to 4 h | Bernese Table 8.1 |
+| Precise orbits | always (NGS-58 rule 2); over 100 km ([S3]) | as named |
+
+So our bands are a choice inside the published ranges: 10 km (range: a few km to 20 km), 50 km for the change to a free ionosphere (range: a few km to 500 km). **The 50 km and the 100 m of height difference are our own choice.** The size of the 100 m rule is in C.6: up to 4.5 mm of zenith delay in summer. The 4 h for gradients is common practice; GAMIT's default is two gradient parameters per day and direction. The program must let the user change every limit, and must write the used model in the report.
+
+**Session length by baseline length** (NGS-58, note 1, for 2 cm ellipsoid heights, two days): 30 min under 10 km, 1 h from 10 to 15 km. Bernese Table 8.1: 1 to 5 min only under 5 to 10 km (rapid static), over 1 h without precise code on short lines, over 8 h on long lines.
+
+**Ionosphere weighted.** One parameter $\nabla\Delta I_1^s$ per epoch and satellite, with a pseudo-observation of 0 (or the value of C.4) and single-difference sigma $\sigma_{\Delta I}=\kappa B$, $\kappa\approx$ 1 to 2 mm/km (our choice; in calm conditions Bernese §13 gives a scale error of 0.10 ppm per TECU for L1, so 1 mm/km for 10 TECU). $\sigma=0$ gives the fixed model, $\sigma=\infty$ the float model, which equals the IF combination for the vector. As a filter state use a random walk; RTKLIB's default is 1 mm/√s per 10 km.
 
 **Troposphere.** $ZHD$ at both ends from C.6 with the *same* source for both; $ZWD$ as a random walk, RTKLIB default 0.1 mm/√s (6 mm/√h). Constrain to $0.1\pm0.1$ m.
 
@@ -1731,6 +1751,8 @@ The first limit is published in [S3]; the others are common practice and **not c
 4. Put the integers back: $\nabla\Delta B_C=\lambda_N(N_1+\frac{\lambda_W}{\lambda_2}N_W)$ as known.
 
 **Bootstrapped rounding probability** for one value: $P=\operatorname{erf}\big(1/(2\sqrt2\,\sigma)\big)$.
+
+**Which method for which length** (Bernese Table 8.1): short, under 20 to 40 km and over 1 h: L1 and L2 directly. Under 5 to 10 km and 1 to 5 min: search on L1 and L2, no troposphere estimate. Medium, under 100 to 200 km: phase wide-lane, then narrow lane. Up to 6000 km with good code: MW wide-lane, then narrow lane. The two thresholds of step 1 (0.25 and 0.1 cycle) are our choice. GAMIT's defaults for the narrow lane are 0.15 cycle for the deviation and 0.15 cycle for the sigma ([sestbl.](https://geoweb.mit.edu/gg/docs/10.71/intro/proc/control/sestbl.html)).
 
 **Partial resolution** (F.5): first drop satellites that are new or low, then fix the largest decorrelated subset. Report the share of fixed ambiguities.
 
