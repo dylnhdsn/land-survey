@@ -310,9 +310,14 @@ impl Angle {
         Self(if wrapped >= TAU { 0.0 } else { wrapped })
     }
 
-    /// The angle reduced to more than minus half a circle, up to and including half a circle.
+    /// The angle reduced to more than minus half a circle, up to and including half a circle. An
+    /// angle that is already in this range comes back unchanged, to the last bit.
     #[must_use]
     pub fn wrapped_signed(self) -> Self {
+        if self.0 > -PI && self.0 <= PI {
+            // The way through the full circle would cost a small negative angle its last digits.
+            return self;
+        }
         let wrapped = self.wrapped_positive().0;
         Self(if wrapped > PI { wrapped - TAU } else { wrapped })
     }
@@ -620,5 +625,26 @@ mod tests {
         close(Angle::from_degrees(190.0).wrapped_signed().degrees(), -170.0);
         assert_eq!(Angle::HALF_CIRCLE.wrapped_signed(), Angle::HALF_CIRCLE);
         close((-Angle::HALF_CIRCLE).wrapped_signed().degrees(), 180.0);
+    }
+
+    #[test]
+    fn wrapping_loses_nothing_in_range() {
+        // The way before the repair: up to a full circle and down again.
+        let through_the_circle = |radians: f64| Angle::from_radians(radians).wrapped_positive().0 - TAU;
+        let mut lost: f64 = 0.0;
+        for step in 1..1800_u32 {
+            // Every tenth of a degree west of Greenwich, and a hair off it.
+            for radians in [(-f64::from(step) / 10.0).to_radians(), -1e-9 * f64::from(step)] {
+                lost = lost.max((through_the_circle(radians) - radians).abs());
+                assert_eq!(Angle::from_radians(radians).wrapped_signed().0.to_bits(), radians.to_bits());
+            }
+        }
+        // 4.4e-16 rad are 2.8 nm on the equator.
+        assert!(lost > 4e-16 && lost < 5e-16, "{lost:e}");
+        for radians in [PI, 0.0, -0.0, -1e-300, (-PI).next_up()] {
+            assert_eq!(Angle::from_radians(radians).wrapped_signed().0.to_bits(), radians.to_bits());
+        }
+        assert_eq!(Angle::from_radians(-PI).wrapped_signed().0, PI);
+        assert!(Angle::from_radians(PI.next_up()).wrapped_signed().0 < 0.0);
     }
 }
