@@ -16,8 +16,18 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | A.8 | Resection and free station, closed form | done | 2 | – |
 | A.9 | Best-fit line | done | 1 | – |
 | A.10 | Best-fit circle | done | 1 | – |
+| B.1 | Elements of a circular curve | done | 2 | 2 |
+| B.2 | Degree of curve, arc and chord definition | done | 2 | 1 |
+| B.3 | Chord bearing, radials, tangency test | done | 1 | – |
+| B.4 | Curve from any two elements | done | 1 | – |
+| B.5 | Stationing, offsets, layout | done | 2 | 1 |
+| B.6 | Curve through three points | done | 1 | – |
+| B.7 | Curve tangent to two and three lines | done | 2 | – |
+| B.8 | Compound and reverse curves | done | 3 | – |
+| B.9 | Intersection with a curve | done | 1 | – |
+| B.10 | Sector, segment, fillet areas | done | 1 | – |
 
-10 entries, 13 worked examples, 6 of them published.
+20 entries, 29 worked examples, 10 of them published.
 
 ## 0. How to read this document
 
@@ -341,3 +351,282 @@ until $|\delta|<10^{-9}$ of the unit of length. If $\sum v^2$ grows, use $(J^TJ+
 **Second route.** At the solution the normal equations $J^Tv=0$ hold to $10^{-11}$, from a start that is a different estimator. This proves a stationary point, not the global minimum.
 
 **Sources.** [CHE] sections 1 to 4 (geometric fit, Levenberg-Marquardt, algebraic starts, no best circle for collinear points).
+
+---
+
+# B. Circular curves
+
+Points on a curve: PC start, PT end, PI intersection of the tangents. Directions run with the stationing. $\kappa=+1$ for a curve to the right.
+
+## B.1 The elements and the relations between them
+
+**Purpose.** Every length and angle of a curve on a plat or in a design, from radius and central angle.
+
+**Inputs and outputs.** $R>0$ (m or ft), $\Delta$ (rad, $0<\Delta<2\pi$). Out: $L,C,T,X_e,M$ in the unit of $R$.
+
+**Symbols.** 0.1; $x=\Delta/2$.
+
+**Formulas.**
+$$L=R\Delta,\quad C=2R\sin\tfrac\Delta2,\quad T=R\tan\tfrac\Delta2,\quad X_e=R\Big(\sec\tfrac\Delta2-1\Big)=T\tan\tfrac\Delta4,\quad M=R\Big(1-\cos\tfrac\Delta2\Big)=\tfrac C2\tan\tfrac\Delta4$$
+$$M=X_e\cos\tfrac\Delta2,\qquad C=2T\cos\tfrac\Delta2,\qquad R=\frac{C^2}{8M}+\frac M2,\qquad L-C\approx\frac{L^3}{24R^2}$$
+
+**Constants.** None.
+
+**Accuracy and limits.** $T$ and $X_e$ exist only for $\Delta<\pi$. For $\Delta>\pi$ the chord is shorter than $2R$ again and $M>R$; the formulas for $L,C,M$ still hold.
+
+**Numerical care.** For flat curves use $M=2R\sin^2(\Delta/4)$ and $X_e=T\tan(\Delta/4)$: $1-\cos$ loses digits. $L-C$ from the difference is bad below $\Delta\approx10^{-3}$; use the series.
+
+**Example 1 (published, [WSDOT] p. 11-3).** $R=500$ ft, $\Delta=86°28'$: printed $T=470.08$, $L=754.56$; PI 12+78.23, PC 8+08.15, PT 15+62.71. Reproduced: 470.078957, 754.564013. Derived with it: $C=684.971087$, $X_e=186.275619$, $M=135.714875$.
+**Example 2 (published, [WSDOT] p. 11-4).** $R=1100$ ft, $\Delta=16°30'$: $T=159.49$, $L=316.78$. Reproduced: 159.492409, 316.777259; $C=315.683768$, $X_e=11.502510$, $M=11.383474$.
+**Second route.** $X_e$ from the secant and from $T\tan(\Delta/4)$, $M$ from $1-\cos$ and from $2\sin^2$: 13 equal digits.
+
+**Sources.** [WSDOT] pp. 11-1 to 11-5; [UNSW] chapter 8, "Horizontal curves".
+
+## B.2 Degree of curve
+
+**Purpose.** Old highway and railroad plans give the sharpness as an angle.
+
+**Inputs and outputs.** $D_a$ or $D_c$ (degrees on the plan; radians in the formulas); base length $b=100$ ft. Out: $R$.
+
+**Symbols.** $D_a$: central angle of a 100 ft **arc** (highway). $D_c$: central angle of a 100 ft **chord** (railroad, some counties).
+
+**Formulas.**
+$$R=\frac{b}{D_a}=\frac{18000}{\pi D_a^\circ}\text{ ft},\qquad R=\frac{b/2}{\sin(D_c/2)}$$
+Conversion at the same radius: $D_a=2\sin(D_c/2)$ and $D_c=2\arcsin(D_a/2)$, in radians.
+Curve length. By the arc definition $L=100\,\Delta/D_a$ is the true arc. By the chord definition the **railroad length** $L_c=100\,\Delta/D_c$ counts 100 ft chords along the curve; the true arc is $R\Delta=L_c\cdot\dfrac{D_c/2}{\sin(D_c/2)}$.
+
+**Constants.** $18000/\pi=5729.57795131$ ft for 1° arc; $50/\sin30'=5729.65067401$ ft for 1° chord. Some old tables use 5730 [WSDOT p. 11-8].
+
+**Accuracy and limits.** At 1° the radii differ by 0.0727 ft and at any small degree by about $0.0727D^\circ$ ft: small in $R$, but the stationing by chords differs from the arc by 0.067 ft per mile at 1° and grows with $D^2$. $D_c\le180°$.
+Which definition was used must come from the plan or the agency. Test: compare the printed $R$, $\Delta$, $L$ with both.
+
+**Numerical care.** A degree of curve printed as 2°30′ is an angle, not 2.30. Metric plans use $R$; "degree per 30.48 m" is the same number, "degree per 20 m" is not.
+
+**Example (published, [WSDOT] p. 11-8).** 1° arc: 5729.578 ft; 1° chord: 5729.65 ft. Reproduced. [FM5] p. 3-30 uses the chord form: $D=4°$, $R=1432.69$ ft. Reproduced: 1432.685417; arc definition 1432.394488.
+**Second route (conversion, derived).** $R=1432.685417$ gives $D_a=3.999187736°$ by $b/R$; the formula $2\sin2°$ gives the same.
+
+**Sources.** [WSDOT] p. 11-8; [FM5] section IV.
+
+## B.3 Directions at a curve; tangent and non-tangent curves
+
+**Purpose.** Bearings of tangents, chord and radii; the test that a deed or plat needs.
+
+**Inputs and outputs.** Tangent azimuth $\theta_0$ at the start, $\kappa$, $\Delta$; or centre, start and end. Out: the directions below.
+
+**Symbols.** $\theta_0,\theta_1$ tangent azimuths at start and end; $\theta_C$ chord azimuth; $\theta_{r0}$, $\theta_{r1}$ azimuths from the centre to the ends.
+
+**Formulas.**
+$$\theta_1=\theta_0+\kappa\Delta,\quad\theta_C=\theta_0+\kappa\tfrac\Delta2,\quad\theta_{r0}=\theta_0-\kappa\tfrac\pi2,\quad\theta_{r1}=\theta_{r0}+\kappa\Delta\qquad(\text{all wrapped to }[0,2\pi))$$
+Centre: $\mathbf c=\mathbf p_0+\kappa R\,\mathbf r(\theta_0)$. From chord and $\kappa$ alone: $\theta_0=\theta_C-\kappa\Delta/2$.
+**Tangency test.** Incoming line $\theta_{in}$: $\varepsilon=\mathrm{wrap}_\pi(\theta_0-\theta_{in})$. The same at the end with the outgoing line, and between two curves with $\theta_1$ of the first and $\theta_0$ of the second.
+Tangent when $|\varepsilon|\le k\sigma_\varepsilon$ with
+$$\sigma_\varepsilon^2=\sigma_{\theta_{in}}^2+\sigma_{\theta_C}^2+\tfrac14\sigma_\Delta^2$$
+For rounded record values take $\sigma=\text{unit}/\sqrt{12}$ for a value rounded to that unit, and $k=3$.
+
+**Constants.** None.
+
+**Accuracy and limits.** A record curve without a radial or chord bearing is assumed tangent only when the description says so; otherwise its position is not determined. A bend $\varepsilon$ moves a point at distance $s$ sideways by $s\varepsilon$.
+
+**Numerical care.** Wrap $\varepsilon$, never compare raw azimuths. Deeds say "radial line bears": it may run to or from the centre; both differ by $\pi$. Decide by the concave side.
+
+**Example (derived).** PC (1000,1000), $\theta_0=40°$, right, $R=1100$, $\Delta=16°30'$: $\theta_1=56°30'$, $\theta_C=48°15'00''$ (N 48°15′ E), $\theta_{r0}=310°$; $\mathbf c=(1842.648887,292.933629)$; PT (1235.518204, 1210.208034).
+**Second route.** PT over PI (1102.519745, 1122.178274) plus $T$ along $\theta_1$, and by chord: the same to $10^{-9}$.
+
+**Sources.** Elementary geometry; terms as in [WSDOT] and [CLK] ("curve data with 5 parts": radius, delta, length, chord length, chord bearing).
+
+## B.4 Solving a curve from any two elements
+
+**Purpose.** Plats and deeds give different pairs. Also the check whether four or five given elements agree (F.4).
+
+**Inputs and outputs.** Any two of $R,\Delta,L,C,T,X_e,M$. Out: $R,\Delta$, then B.1.
+
+**Symbols.** $x=\Delta/2$.
+
+**Formulas.** 21 pairs. "2" marks the pairs with two solutions.
+
+| Pair | Solution | |
+|---|---|---|
+| $R,\Delta$ | direct | 1 |
+| $R,L$ | $\Delta=L/R$ | 1 |
+| $R,C$ | $x=\arcsin\frac{C}{2R}$, or $\pi$ minus this | **2** |
+| $R,T$ | $x=\operatorname{atan}\frac TR$ | 1 |
+| $R,X_e$ | $x=\arccos\frac{R}{R+X_e}=2\operatorname{atan}\sqrt{\frac{X_e}{2R+X_e}}$ | 1 |
+| $R,M$ | $x=2\arcsin\sqrt{\frac{M}{2R}}$ | 1 |
+| $\Delta$ with $L,C,T,X_e$ or $M$ | $R=\frac L\Delta,\ \frac{C}{2\sin x},\ \frac T{\tan x},\ \frac{X_e}{\sec x-1},\ \frac{M}{2\sin^2(x/2)}$ | 1 |
+| $L,C$ | $\sin x=\frac CL\,x$, iterate; then $R=\frac L{2x}$ | 1 |
+| $L,T$ | $\tan x=\frac{2T}L\,x$, iterate | 1 |
+| $L,X_e$ | $\frac{\sec x-1}{2x}=\frac{X_e}L$, iterate | 1 |
+| $L,M$ | $\frac{1-\cos x}{2x}=\frac ML$, iterate | **2** |
+| $C,T$ | $x=\arccos\frac{C}{2T}$ | 1 |
+| $C,X_e$ | $\frac{\sec x-1}{2\sin x}=\frac{X_e}C$, iterate | 1 |
+| $C,M$ | $x=2\operatorname{atan}\frac{2M}{C}$, $R=\frac{C^2}{8M}+\frac M2$ | 1 |
+| $T,X_e$ | $x=2\operatorname{atan}\frac{X_e}T$, $R=\frac{T^2-X_e^2}{2X_e}$ | 1 |
+| $T,M$ | $\cos x\tan\frac x2=\frac MT$, iterate | **2** |
+| $X_e,M$ | $x=\arccos\frac M{X_e}$, $R=\frac{M}{1-\cos x}$ | 1 |
+
+Iteration: Newton $x\leftarrow x-g/g'$ until the step is below $10^{-15}$; 3 to 5 steps.
+- $L,C$: $g=\sin x-cx$, $c=C/L$; start $x=\sqrt{6(1-c)(1+0.3(1-c))}$.
+- $L,T$: $g=\tan x-cx$, $c=2T/L$; start $\sqrt{3(c-1)}$; keep $x<\pi/2$.
+- $L,X_e$: start $4X_e/L$. $C,X_e$: start $4X_e/C$; keep $x<\pi/2$.
+- $L,M$: start $4M/L$ for the small root. $T,M$: start $2M/T$ for the small root.
+
+Two solutions exist for: $R,C$ when $C<2R$ (minor and major arc); $L,M$ when $\frac1\pi<\frac ML<0.362306$, the maximum at $x=2.331121$ ($\Delta=267.13°$); $T,M$ when $M/T<0.300283$, the maximum at $\cos x=\frac{\sqrt5-1}2$ ($\Delta=103.6546°$). For the second root, bracket above the maximum and bisect.
+
+**Constants.** The bounds above (derived).
+
+**Accuracy and limits.** Conditions: $C<L$, $2T>L$, $C<2T$, $M<X_e$, $C\le2R$, $M\le2R$; for $T,X_e$: $X_e<T$. If one is broken, the data are wrong. Small arcs from $L,C$ are hopeless: $1-C/L\approx\Delta^2/24$, so with $\Delta=16.5°$ and both rounded to 0.01 ft, $\Delta$ is uncertain by about 0.03 rad. Prefer pairs with $R$ or $\Delta$.
+
+**Numerical care.** Use the half-angle forms given; $\arccos$ near 1 loses half the digits.
+
+**Example (derived).** The curve of B.1 example 2, fed back pair by pair from full values: $L,C$: $\Delta=0.2879793266$ after 3 steps; $L,T$: the same after 4; $C,M$: $R=1100.000000000$; $T,X_e$: $R=1100.000000000$; $C,T$ and $X_e,M$: $\Delta=0.28797932659$.
+**Second route.** The known curve itself ($R=1100$, $\Delta=16.5°=0.2879793266$). The monotony of $L,X_e$; $C,X_e$; $C,M$ and the two maxima were confirmed on a grid of 200 000 values.
+
+**Sources.** Elementary geometry from B.1. No published list of the pairs was found; the count of solutions is derived here.
+
+## B.5 Stationing, offsets and layout on a curve
+
+**Purpose.** Points on or beside a curve from station and offset, and back.
+
+**Inputs and outputs.** Curve $(\mathbf p_0,\theta_0,R,\kappa,\Delta)$, station $m_0$ of the PC. Point $\leftrightarrow$ station $m$, offset $q$ (right positive).
+
+**Symbols.** $\ell=m-m_0$ arc from the PC; $\phi=\ell/R$.
+
+**Formulas.** Direction at $\ell$: $\theta=\theta_0+\kappa\phi$. Point:
+$$\mathbf p=\mathbf c-\kappa(R-\kappa q)\,\mathbf r(\theta),\qquad \mathbf c=\mathbf p_0+\kappa R\,\mathbf r(\theta_0)$$
+Back: $\rho=|\mathbf p-\mathbf c|$, $\ell=R\,\mathrm{wrap}_{2\pi}\big[\kappa(\operatorname{atan2}(\mathbf p-\mathbf c)-\theta_{r0})\big]$, $q=\kappa(R-\rho)$. If $\ell>L$, the foot is off the curve: compare the distances to both ends and to the tangents.
+Deflection angle from the tangent at the PC to the point at $\ell$: $\ell/2R$; chord $2R\sin(\ell/2R)$. Tangent offsets: $t_x=R\sin\phi$, $t_y=R(1-\cos\phi)$. Station of the PT is PC $+L$, **not** PI $+T$.
+Offset curve: B.1 with $R-\kappa q$; its length is $L(R-\kappa q)/R$.
+
+**Constants.** One station is 100 ft in US practice; 100 or 1000 m in metric plans.
+
+**Accuracy and limits.** No solution at the centre ($\rho=0$). An offset on the inside may not exceed $R$.
+
+**Numerical care.** With a tiny negative $\ell$ the wrap gives nearly $2\pi R$: if $2\pi R-\ell$ is below the tolerance, set $\ell=0$. For very flat curves use $t_y=2R\sin^2(\phi/2)$.
+
+**Example 1 (published, [WSDOT] p. 11-5).** PI 100+00, $R=1100$, $\Delta=16°30'$, PC 98+40.51. Deflections: 98+50 0°14′50″; 99+00 1°32′58″; 100+00 4°09′13″; 101+50 8°03′37″. Reproduced: 14′49.98″, 1°32′57.81″, 4°09′13.49″, 8°03′37.00″.
+**Example 2 (derived).** Curve of B.3, point (1130,1140): $\ell=190.558317$, $q=-6.973294$ (left).
+**Second route.** Foot (1134.489277, 1134.663970) plus $q\,\mathbf r(\theta)$ returns (1130, 1140).
+
+**Sources.** [WSDOT] pp. 11-3 to 11-8; vector form: elementary geometry.
+
+## B.6 Circle and curve through three points
+
+**Purpose.** A curve from PC, a point on the curve and PT, when no radius is known.
+
+**Inputs and outputs.** $\mathbf p_1,\mathbf p_2,\mathbf p_3$ in order. Out: $\mathbf c,R,\kappa,\Delta$.
+
+**Symbols.** $\mathbf a=\mathbf p_2-\mathbf p_1$, $\mathbf b=\mathbf p_3-\mathbf p_1$, $g=2\,\mathbf a\times\mathbf b$.
+
+**Formulas.**
+$$c_E=E_1+\frac{b_N|\mathbf a|^2-a_N|\mathbf b|^2}{g},\quad c_N=N_1+\frac{a_E|\mathbf b|^2-b_E|\mathbf a|^2}{g},\quad R=|\mathbf c-\mathbf p_1|=\frac{|\mathbf a|\,|\mathbf b|\,|\mathbf b-\mathbf a|}{|g|}$$
+$\kappa=-\operatorname{sign}g$; $\Delta=\mathrm{wrap}_{2\pi}\big[\kappa(\theta_{c3}-\theta_{c1})\big]$, which gives the arc through $\mathbf p_2$ for either sense.
+
+**Constants.** None.
+
+**Accuracy and limits.** $g=0$: collinear, no circle. Error of $R$ from an error $\sigma_M$ of the middle point across the chord: $\sigma_R\approx\dfrac{8R^2}{C^2}\sigma_M$. Three points give no check; use A.10 with more.
+
+**Numerical care.** The formula works from $\mathbf p_1$; do not use the expanded determinant with full coordinates.
+
+**Example (derived).** (1000,1000), (1064.8314,1070.7511), (1235.5182,1210.2080), points of the curve of B.3 rounded to 0.1 mm: $\mathbf c=(1842.646093,292.936624)$, $R=1099.995934$; the true curve has $R=1100$. Rounding by 0.05 mm costs 4 mm of radius here.
+**Second route.** $R$ from the three sides: 1099.995934.
+
+**Sources.** Elementary geometry.
+
+## B.7 Curves tangent to two and to three lines
+
+**Purpose.** Lot corner returns, cul-de-sacs, a new road curve between fixed tangents.
+
+**Inputs and outputs.** Two lines by azimuths $\theta_1,\theta_2$ in the sense of travel and their PI; one condition: $R$, $T$, $L$, $X_e$, or a point $\mathbf q$ on the curve. For three lines: azimuths $\theta_1,\theta_2,\theta_3$ and vertices $\mathbf v_{12},\mathbf v_{23}$. Out: $R$, PC, PT.
+
+**Symbols.** $\delta=\mathrm{wrap}_\pi(\theta_2-\theta_1)$, $\kappa=\operatorname{sign}\delta$, $\Delta=|\delta|$; $\psi$ angle at the PI.
+
+**Formulas.** *Two lines:* PC $=\text{PI}-T\mathbf u(\theta_1)$, PT $=\text{PI}+T\mathbf u(\theta_2)$; $R$ by B.4 from $\Delta$ and the given element.
+*Through a point* $\mathbf q$: with $h$ and $g$ the distance from PI to $\mathbf q$ measured back along the first tangent and perpendicular to it on the curve side ($h=-(\mathbf q-\text{PI})\cdot\mathbf u(\theta_1)$, $g=\kappa(\mathbf q-\text{PI})\cdot\mathbf r(\theta_1)$) and $\tau=\tan(\Delta/2)$:
+$$(R\tau-h)^2+(R-g)^2=R^2\ \Rightarrow\ \tau^2R^2-2(h\tau+g)R+h^2+g^2=0,\qquad R=\frac{(h\tau+g)+\sqrt{(h\tau+g)^2-\tau^2(h^2+g^2)}}{\tau^2}$$
+The larger root is the curve whose near arc passes $\mathbf q$; the smaller root meets $\mathbf q$ with the far side of the circle.
+*Three lines:* one curve tangent to all three, with middle side $s=|\mathbf v_{23}-\mathbf v_{12}|$ and deflections $\Delta_1,\Delta_2$ of the same sense:
+$$R=\frac{s}{\tan\frac{\Delta_1}2+\tan\frac{\Delta_2}2},\qquad T_1=R\tan\tfrac{\Delta_1}2,\quad T_2=R\tan\tfrac{\Delta_2}2$$
+The curve touches the middle line at distance $T_1$ from $\mathbf v_{12}$ and has $\Delta=\Delta_1+\Delta_2$. The circle inscribed in a triangle is the same formula with deflections $\pi-$ interior angle.
+
+**Constants.** None.
+
+**Accuracy and limits.** Parallel lines ($\Delta=\pi$) fix $R$ at half their distance and leave the position free. $\Delta=0$: no curve. Three lines with deflections of opposite sense have no common curve on the inside: use a reverse curve (B.8).
+
+**Numerical care.** Use $\tan(\Delta/2)$ from the half angle, not from slopes.
+
+**Example 1 (derived).** Lines 40° and 56°30′ with PI (1102.519745,1122.178274), curve through (1064.8314,1070.7511): $h=63.621102$, $g=4.185803$; $R=1099.996839$ and $175.789176$; the first is the near-arc solution (the curve of B.3 has $R=1100$; the point was rounded to 0.1 mm). **Second route.** The distance from each centre to the point equals $R$ to $10^{-13}$.
+**Example 2 (derived).** Lines 0°, 50°, 120°, middle side 100.000 m from (0,0): $R=85.725416$, $T_1=39.974418$, $T_2=60.025582$ (sum 100.000000), $\Delta=120°$, PC $(0,-39.974418)$, PT $(128.588123,34.265970)$, centre $(85.725416,-39.974418)$. **Second route.** Perpendicular distances from the centre to lines 2 and 3 are 85.725416.
+
+**Sources.** Elementary geometry. [UNSW] chapter 8 has the same problems as exercises (curve tangent to two lines through a point).
+
+## B.8 Compound and reverse curves
+
+**Purpose.** Two arcs with a common tangent at PCC (same sense) or PRC (opposite sense).
+
+**Inputs and outputs.** Lines $\theta_1,\theta_3$ and their PI; $R_1,R_2$; one tangent length, or $\Delta_1$. Out: $\Delta_1,\Delta_2,T_a,T_b$ (PI to PC and PI to PT) and the junction.
+
+**Symbols.** $\Delta=\Delta_1+\Delta_2$ total for a compound curve. Closed traverse of the curve in the axes of the first tangent.
+
+**Formulas.** *Compound, $\Delta_1$ given:*
+$$T_a\sin\Delta=R_2-R_1\cos\Delta+(R_1-R_2)\cos\Delta_2,\qquad T_b\sin\Delta=R_1-R_2\cos\Delta-(R_1-R_2)\cos\Delta_1$$
+*Compound, $T_a$ given:* solve the first for $\cos\Delta_2$, then $\Delta_1=\Delta-\Delta_2$.
+*Reverse between parallel lines at distance $p$:* $\Delta_1=\Delta_2$ and
+$$p=(R_1+R_2)(1-\cos\Delta_1),\qquad \text{distance along the lines }=(R_1+R_2)\sin\Delta_1=\sqrt{p\,(2(R_1+R_2)-p)}$$
+*Reverse between two fixed tangent points* $\mathbf p_1,\theta_1$ and $\mathbf p_2,\theta_2$ with one radius $R$ for both: $\mathbf c_1=\mathbf p_1+\kappa R\mathbf r_1$, $\mathbf c_2=\mathbf p_2-\kappa R\mathbf r_2$ and $|\mathbf c_1-\mathbf c_2|=2R$. With $\mathbf d=\mathbf p_1-\mathbf p_2$, $\mathbf m=\kappa(\mathbf r_1+\mathbf r_2)$:
+$$(|\mathbf m|^2-4)R^2+2(\mathbf d\cdot\mathbf m)R+|\mathbf d|^2=0$$
+take the positive root; the PRC is the midpoint of $\mathbf c_1\mathbf c_2$. With $R_1$ given and $R_2$ sought: $|\mathbf p_1+\kappa R_1\mathbf r_1-\mathbf p_2+\kappa R_2\mathbf r_2|=R_1+R_2$, linear in $R_2$ after squaring:
+$$R_2=\frac{R_1^2-|\mathbf g|^2}{2(\kappa\,\mathbf g\cdot\mathbf r_2-R_1)},\qquad\mathbf g=\mathbf p_1+\kappa R_1\mathbf r_1-\mathbf p_2$$
+
+**Constants.** None.
+
+**Accuracy and limits.** $\Delta_1,\Delta_2$ must come out between 0 and $\Delta$. Test the junction with B.3. The first formula is $0/0$ for $\Delta=\pi$.
+
+**Numerical care.** If $|\mathbf m|=2$ (parallel tangents) the quadratic becomes linear: $R=-|\mathbf d|^2/(2\,\mathbf d\cdot\mathbf m)$.
+
+**Example 1 (derived), compound.** $R_1=300$, $R_2=500$, $\Delta_1=30°$, $\Delta_2=20°$: $T_a=155.637436$, $T_b=198.175546$. With PC (0,0) and first tangent north: PCC (40.192379, 150.000000), PT (151.811276, 283.022222). **Second route.** The arcs built one after the other from their centres give the same PT and, from it, the same two tangents.
+**Example 2 (derived), reverse.** $\mathbf p_1=(0,0)$, $\theta_1=0°$ to the right, $\mathbf p_2=(200,500)$, $\theta_2=20°$: $R=576.142000$ (other root $-4173.188585$), PRC $(117.372807,348.526085)$, $\Delta_1=37.223868°$, $\Delta_2=17.223868°$. With $R_1=400$: $R_2=1583.380674$. **Second route.** Distance of the centres equals $R_1+R_2$ to $10^{-12}$; the linear formula with $R_1=576.142$ returns the same $R_2$; $37.223868°-17.223868°=20°$.
+**Example 3 (derived), parallel lines.** $R_1=R_2=300$, $\Delta_1=25°$: $p=56.215328$, length 253.570957 by both forms.
+
+**Sources.** Elementary geometry (closed traverse, equal tangents at the junction); terms PCC and PRC: [WSDOT] p. 11-1.
+
+## B.9 Intersection of a line or a curve with a curve
+
+**Purpose.** Lot lines that end on a curved street line, crossing right-of-way curves.
+
+**Inputs and outputs.** Curve as in B.5 and a line (A.4) or a second curve (A.5). Out: points with their station on each element.
+
+**Symbols.** As in A.4, A.5, B.5.
+
+**Formulas.** Intersect with the full circle (A.4 or A.5). For each point compute $\ell$ by B.5 and keep it when $0\le\ell\le L$; for a segment also $0\le t\le s$. A line **radial** to the curve through $\mathbf q$: $\mathbf p=\mathbf c+R(\mathbf q-\mathbf c)/|\mathbf q-\mathbf c|$. Tangent points from an outside point $\mathbf q$ at distance $d$ from $\mathbf c$: at angles $\pm\arccos(R/d)$ from the direction $\mathbf c\mathbf q$, tangent length $\sqrt{(d-R)(d+R)}$.
+
+**Constants.** None.
+
+**Accuracy and limits.** As A.4 and A.5. Allow a tolerance $\varepsilon$ in length at the ends, $-\varepsilon\le\ell\le L+\varepsilon$, and snap to the end point.
+
+**Numerical care.** Test $\ell$ in length, not the angle, so that the tolerance has the same meaning on every curve.
+
+**Example (derived).** Curve of B.3 and the line from (1000,1200) at azimuth 90°: $u=842.648887$, $q_c=907.066371$, $h=622.278554$; $t=220.370333$ gives (1220.370333, 1200) with $\ell=298.510634$, on the curve ($L=316.777$); $t=1464.927442$ gives $\ell=1621.35$, not on it. **Second route.** Distance of the point from the centre: 1100.000000.
+
+**Sources.** A.4, A.5, B.5; the method is [UNSW] chapter 2, "Intersection by 1 bearing + 1 distance".
+
+## B.10 Areas of sector, segment and fillet
+
+**Purpose.** Areas of lots with curved sides (D.3).
+
+**Inputs and outputs.** $R,\Delta$ (rad). Out: areas in square units.
+
+**Symbols.** $S_c$ sector, $S_g$ segment between arc and chord, $S_t$ between the tangents and the arc.
+
+**Formulas.**
+$$S_c=\tfrac12R^2\Delta=\tfrac12RL,\qquad S_g=\tfrac12R^2(\Delta-\sin\Delta),\qquad S_t=R^2\Big(\tan\tfrac\Delta2-\tfrac\Delta2\Big)$$
+
+**Constants.** None.
+
+**Accuracy and limits.** $S_g$ holds up to $\Delta<2\pi$; $S_t$ for $\Delta<\pi$. Error: $dS_g=R(\Delta-\sin\Delta)dR+\tfrac12R^2(1-\cos\Delta)d\Delta$.
+
+**Numerical care.** For $\Delta<0.1$ use $\Delta-\sin\Delta=\dfrac{\Delta^3}{6}\Big(1-\dfrac{\Delta^2}{20}+\dfrac{\Delta^4}{840}\Big)$.
+
+**Example (derived).** $R=1100$, $\Delta=16°30'$: $S_c=174227.492580$, $S_g=2398.209034$, $S_t=1214.157805$.
+**Second route.** The shoelace formula over 200 000 chords of the arc: $S_g=2398.209034$; triangle of the tangents minus $S_g$: $S_t=1214.157805$. The series gives 2398.209057 at $\Delta=0.288$, 0.01 ppm off, which shows its limit.
+
+**Sources.** [UNSW] chapter 7 (segment); the rest is elementary geometry.
