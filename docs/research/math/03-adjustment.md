@@ -1,6 +1,81 @@
 # Mathematical reference 3: least squares adjustment, statistics, error propagation
 
-<!--COVERAGE-->
+## Coverage
+
+| Group | Item | State | Worked examples | Of these published |
+|---|---|---|---|---|
+| A | Errors, normal distribution (A.1) | done | 1 | 0 |
+| A | Variance, covariance, weight, cofactor (A.2) | done | 1 | 1 |
+| A | Reference variance (A.3) | done | 1 | 1 |
+| A | Propagation law, Jacobian (A.4) | done | 1 | 0 |
+| A | Limits of the first order form (A.5) | done | 1 | 0 |
+| B | Parametric model (B.1) | done | 1 | 1 |
+| B | Conditional model (B.2) | done | 1 | 0 |
+| B | Gauss-Helmert model (B.3, example in B.6) | done | 1 | 0 |
+| B | Constraints between unknowns (B.4) | done | 1 | 0 |
+| B | Weighted constraints, observed parameters (B.5) | done | 1 | 0 |
+| B | Iteration, stop rule, Pope's trap (B.6) | done; Pope's paper itself not read | as B.3 | 0 |
+| B | Total least squares (B.7) | partial: SVD form not confirmed | 1 | 0 |
+| C | Rank defect by type (C.1) | done | 1 | 0 |
+| C | Minimal constraints (C.2) | done | in C.4 | 0 |
+| C | Free network, G, pseudo-inverse, partial trace (C.3) | done; no numbers for the partial trace | 1 | 0 |
+| C | S-transformation (C.4) | done | 1 | 0 |
+| C | Minimal first, comparison with control (C.5) | done | 1 | 0 |
+| C | Fixed or weighted control, NGS uncertainties (C.6) | done | 1 | 1 |
+| D | Distance, angle (D.1, D.4) | done | 1 | 1 |
+| D | Azimuth, direction with orientation (D.2, D.3) | done | K.3, I.6 | 1 (azimuth, K.3) |
+| D | Coordinate and height differences (D.5, D.6) | done | K.4, K.2 | 2 (K.2, K.4) |
+| D | 3D, GNSS with terrestrial, geoid, auxiliary parameters (D.7) | partial: no full numeric combined net; one cited | 1 | 0 |
+| E | Weights from standard deviations (E.1) | done | 1 | 0 |
+| E | Correlated GNSS observations (E.2) | done | 1 | as K.4 |
+| E | Centring (E.3) | done, derived; no open formula source | 1 | 0 |
+| E | Variance components: Helmert, Förstner, MINQUE (E.4) | done; MINQUE in short | 2 | 1 |
+| F | Global test (F.1) | done | 1 | 1 |
+| F | Redundancy numbers, standardised residuals (F.2) | done | 1 | 1 |
+| F | w-test (F.3) | done | 2 | 1 |
+| F | Tau test and its critical values (F.4) | done | 2 | 1 |
+| F | Multiple testing (F.5) | done | in F.4 | 0 |
+| F | Non-centrality, B-method (F.6) | done | 1 | 1 |
+| F | Internal reliability (F.7) | done | 1 | 1 |
+| F | External reliability (F.8) | done | 1 | 0 |
+| F | Robust estimation (F.9) | partial: IGG III sources differ | 1 | 0 |
+| F | One blunder at a time (F.10) | done; run-through cited | cited | 0 |
+| G | Ellipse, confidence scaling 1D/2D/3D (G.1, G.2) | done | 2 | 2 |
+| G | Ellipsoid (G.3) | done | 2 | 1 |
+| G | Relative ellipse (G.4) | done | 1 | 0 |
+| G | CEP, DRMS, NSSDA (G.5) | done | 1 | 0 |
+| G | NGS network and local accuracy (G.6) | partial: polynomial without open source | 1 | 1 |
+| G | ALTA/NSPS relative positional precision, 2026 (G.7) | done | 2 | 0 |
+| G | ASPRS 2024 (G.8) | done | 1 | 1 |
+| G | State standards: 6 states and the NSPS model (G.9) | done; currency see end | 1 | 0 |
+| H | Distance, azimuth, angle (H.1) | done; angle without numbers | 2 | 1 |
+| H | Parcel area (H.2) | done | 1 | 0 |
+| H | Height difference (H.3) | done | 1 | 1 |
+| H | Set-out point, intersected point (H.4, H.5) | done | 2 | 0 |
+| H | Transformed point: Helmert, projection (H.6, H.7) | done | 2 | 0 |
+| H | RTK mean with time correlation (H.8) | done | 1 | 0 |
+| I | Angular and linear misclosure (I.1, I.2) | done | 2 | 0 |
+| I | Compass, transit, Crandall, least squares (I.3) | done; Crandall formula derived | 1 | 0 |
+| I | Level loop (I.4) | done | 1 | 0 |
+| I | Tienstra, Collins, Cassini (I.5) | done | 1 | 0 |
+| I | Resection by least squares, free station, intersection (I.6, I.7) | done | 2 | 0 |
+| I | 2D Helmert, affine, projective (I.8, I.9) | done | 3 | 0 |
+| I | 3D Helmert (I.10) | done; closed form derived | 2 | 0 |
+| I | Site calibration (I.11) | partial: vendor practice not confirmed | 1 | 0 |
+| J | Cholesky, profile, reordering (J.1) | done | 1 | 0 |
+| J | QR, SVD, scaling (J.2, J.3) | done | 2 | 0 |
+| J | Sparse inverse (J.4) | done | 1 | 0 |
+| J | Sequential update and removal (J.5) | done | 1 | 0 |
+| J | Helmert blocking, defect detection (J.6) | done; detection limits are advice | 2 | 0 |
+| K | Table of public test data (K.1) | done | – | – |
+| K | Three full networks (K.2–K.4) | done | 3 | 3 |
+| L | Orders of design (L.1) | partial: Grafarend 1974 not read | – | – |
+| L | Simulation (L.2) | done | 1 | 0 |
+| L | Criteria, target covariance (L.3) | partial: no numbers for a target matrix | 1 | 0 |
+| L | What to add (L.4) | done; own synthesis | 2 | 0 |
+
+Total: 80 worked examples, 22 of them published (a network that serves several entries is counted once in each entry where its numbers are printed). "Derived" numbers were computed for this document by scratch scripts from the formulas and have no outside check unless the entry names one. "Partial" items are explained under "Not confirmed" at the end.
+
 
 ## 0. How to read this document
 
@@ -103,7 +178,7 @@ equations. Its file did not exist when this was written, so it is named here onl
 - **Random errors** have mean zero and a known or estimable covariance. Least squares treats these.
 - **Systematic errors** follow a law (prism constant, scale, refraction, collimation). Remove
   them by calibration, by observing procedure, by a reduction (M2 document), or model them
-  with an extra parameter (D.5). An unmodelled one biases the result and is not shown by
+  with an extra parameter (D.7). An unmodelled one biases the result and is not shown by
   the covariance matrix.
 - **Gross errors** (blunders) are found by tests (F) and removed or remeasured.
 
@@ -758,7 +833,7 @@ target, or the circular mean over the set, $\mathrm{atan2}(\sum\sin,\sum\cos)$.
 weights $p_k$, write for each the azimuth row $a_k$ and add one pseudo-observation, the row
 $\sum p_ka_k$ with reduced value $\sum p_kl_k$ and the **negative** weight $-1/\sum p_k$. The normal
 equations for the coordinates are then the same as with $o_i$. Count $u$ as if $o_i$ were there. Afterwards
-$\delta o_i=\sum p_k(a_kx-l_k)/\sum p_k$.
+$\delta o_i=\sum p_k(a_kx-l_k)/\sum p_k$. Example with directions: I.6.
 
 ## D.4 Horizontal angle
 
@@ -820,7 +895,10 @@ $$\ell+v=(1+k)\Delta+\Delta\times\omega,\qquad
 \frac{\partial}{\partial X_j}=I=-\frac{\partial}{\partial X_i},\quad \frac{\partial}{\partial k}=\Delta,\quad
 \frac{\partial}{\partial\omega}=\begin{bmatrix}0&-\Delta_Z&\Delta_Y\\ \Delta_Z&0&-\Delta_X\\-\Delta_Y&\Delta_X&0\end{bmatrix}$$
 
-The sign of $\omega$ is a convention: state it, and test it with a known rotation.
+The sign of $\omega$ is a convention: state it, and test it with a known rotation. (It is opposite to that of I.10.)
+
+**Example (derived).** Vector A-E of K.4, $\Delta=(-5321.7164,\,3634.0754,\,3173.6652)$ m, $\omega=(1,-2,3)\times10^{-6}$ rad, $k=5$ ppm:
+$\Delta\times\omega+k\Delta=(-9.359,\,37.309,\,22.878)$ mm.
 
 **Geoid and deflections.** GNSS gives ellipsoidal height $h$; levelling gives $H$; $h=H+N_g$.
 Two ways, equal if done consistently:
@@ -847,8 +925,8 @@ a deflection of 10″ in a height difference by zenith angle over 1 km costs up 
 **Test of an added parameter group $y$ of size $q$:** $T=\hat y^TQ_y^{-1}\hat y/q$ against $\sigma_0^2\chi^2_{1-\alpha;q}/q$ or
 $\hat\sigma_0^2F_{1-\alpha;q,r}$. Drop it when the test does not reject zero. For $q=1$: $|\hat y|/\sigma_y$ against $z$ or Student's $t$.
 
-**Published combined example.** UNSW, *Middle Harbour* control survey: 6 points, 38 observations (4 GNSS vectors, 14
-directions, 6 slope distances and others), with all coefficients of one line written out. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf)
+**Published combined example.** UNSW, *Middle Harbour* control survey: 6 points, 38 observations (4 GNSS vectors of 3 components, 14
+directions, 6 slope distances, 6 height differences), with all coefficients of one line written out. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf)
 
 **Sources for D.** [KR] Appendix C (all partial derivatives of D.1–D.6, with $x=E$ and $\hat e=-v$); [TN] 4.2.1; [STU] 3.3; [LN18]. The elimination of orientations is the
 classical Schreiber method, derived here by reduction of $o_i$. The auxiliary-parameter table is a synthesis; only the scale and additive constant columns are in [KR].
@@ -896,6 +974,9 @@ $$P=\mathrm{diag}(P_1,P_2,\dots),\qquad P_k=\Sigma_k^{-1}\ \text{for each block}
 
 **Whitening.** With the Cholesky factor $\Sigma_k=LL^T$, solve $L\bar A=A_k$ and $L\bar l=l_k$. The block then acts as
 uncorrelated observations of weight 1, and the inverse is never formed.
+
+**Example (derived).** Vector A-E of K.4 (cm²), $l_k=(1,2,-1)$ cm:
+$L=\begin{bmatrix}1.469013&&\\-0.014295&1.385206&\\0.014976&-0.015006&1.415822\end{bmatrix}$ cm, $\bar l=(0.680729,\,1.450854,\,-0.698127)$, $\bar l^T\bar l=3.055750=l_k^T\Sigma_k^{-1}l_k$.
 
 **Example (published).** The 13 blocks of K.4.
 
@@ -1214,7 +1295,7 @@ Standard deviation in the direction $\theta$: $\sigma_\theta^2=\sigma_E^2\sin^2\
 
 **Example (published; [KR] 3.6.1).** Point U: $a=6.57$, $b=1.45$ cm, $\phi=42.080159$ gon $=37.87214°$ (a posteriori). Reproduced from the $Q_U$ of D.4 with $\hat\sigma_0=1.818713$: 65.7203 mm, 14.4988 mm, 37.872139°.
 
-**Sources.** [OSU] 9.3.2, [OSU1] equations (10.38)–(10.45) (angle counted from the first axis, anticlockwise).
+**Sources.** [OSU] 9.3.3, [OSU1] equations (10.38) and following (angle counted from the first axis, anticlockwise).
 
 ## G.2 Confidence regions in 1D, 2D and 3D
 
@@ -1262,7 +1343,7 @@ $$\Sigma=\begin{bmatrix}242.418995&-58.572339&73.657710&-99.478773\\&350.008860&
 
 $a=19.7776$, $b=15.7976$ mm, azimuth 70.347°.
 
-**Sources.** [OSU] 9.3; propagation law A.4.
+**Sources.** Derived from the propagation law A.4 with [OSU] 9.3.3 for the ellipse.
 
 ## G.5 Circular measures: DRMS, CEP, NSSDA
 
@@ -1562,7 +1643,7 @@ least squares only under its assumption, for one traverse without angular redund
 
 **Published comparison.** J. Mahun, [Adjustment methods comparison](https://www.jerrymahun.com/index.php/home/open-access/17-trav-comps/277-5-adjustments-comparison-3?showall=1): one traverse by the three rules (seen in search extract only). [KR] 3.6.5 adjusts a traverse by least squares with three datums.
 
-**Sources.** The rules are derived above from their assumptions. The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both seen in search extract.
+**Sources.** The rules are derived above from their assumptions. The descriptions agree with [ArcGIS help](https://desktop.arcgis.com/en/arcmap/latest/manage-data/creating-new-features/about-adjusting-a-traverse.htm) (Crandall) and [NPTEL](https://archive.nptel.ac.in/content/storage2/courses/105107122/modules/module9/html/29-13.htm) (transit), both read. Neither gives the Crandall formula, so that is derived only.
 
 ## I.4 Level loop
 
@@ -1589,7 +1670,11 @@ H_2=\begin{bmatrix}E_C+(N_B-N_C)\cot\beta'\cdot q\\N_C-(E_B-E_C)\cot\beta'\cdot 
 $P$ is the foot of the perpendicular from $B$ to the line $H_1H_2$: $P=H_1+\dfrac{(B-H_1)\cdot u}{u\cdot u}u$, $u=H_2-H_1$. ($H_1,H_2$ lie opposite $B$ on the two circles.)
 
 **Collins.** The auxiliary point $Q$ is the second meeting of line $PB$ with the circle through $A,C,P$. By inscribed angles, $Q$ is found from $A$ and $C$ by intersection with the angles $\beta'$ at $A$ and $\alpha'$ at $C$; the
-line $QB$ then gives the azimuth to $P$, and $P$ follows by intersection (I.7) from $A$ and $C$. It gives nothing new for a program; use Tienstra or Cassini.
+line $QB$ then gives the azimuth to $P$, and $P$ follows by intersection (I.7) from $A$ and $C$:
+
+$$Q=\text{I.7}\big(A,\ \theta_{AC}-\beta';\ C,\ \theta_{CA}+\alpha'\big),\qquad \phi=\theta_{QB},\qquad P=\text{I.7}\big(A,\ \phi-\alpha';\ C,\ \phi+\beta'\big)$$
+
+These azimuths hold modulo 180°, so $t<0$ in I.7 is no error here. It fails when $Q=B$, which is again the danger circle. It gives nothing new for a program; use Tienstra or Cassini.
 
 **Limits.** No solution when $P$ is on the circle through $A,B,C$ (danger circle): $K_A+K_B+K_C\to0$, or $H_1=H_2$. Tienstra also fails when $A,B,C$ are on one line; Cassini does not. Cotangents fail at 0° and 180°: write
 $\cot x=\cos x/\sin x$ and treat $\alpha'=0$ apart.
@@ -1597,6 +1682,7 @@ $\cot x=\cos x/\sin x$ and treat $\alpha'=0$ apart.
 **Example (derived).** $A(1000,1000)$, $B(1500,2000)$, $C(2200,1200)$; angles at $P$: $\alpha=107.5924246°$, $\beta=143.9726266°$, $\gamma=108.4349488°$.
 $\hat A=53.9726266°$, $\hat B=67.7509763°$, $\hat C=58.2763970°$; $K=(0.957537155,\,0.560509554,\,1.050955414)$; $P=(1600.0000,\,1300.0000)$, the point from which the angles were made.
 Cassini: $H_1=(666.666667,\,1166.666667)$, $H_2=(2453.658537,\,1421.951220)$, the same $P$.
+Collins: $Q=(1892.5,\,-747.5)$, $\phi=351.8698976°$, the same $P$. All three were also run for four other positions of $P$ outside the triangle and gave the point back.
 
 **Sources.** J.M. Porta, F. Thomas, [Concise proof of Tienstra's formula](http://www.iri.upc.edu/download/scidoc/1041), J. Surv. Eng. 135(4), 2009, equations (1)–(2) (open author copy). Cassini and Collins: derived here from the inscribed angle theorem; see also [Position resection and intersection](https://en.wikipedia.org/wiki/Position_resection_and_intersection) (CC BY-SA).
 
@@ -1606,6 +1692,18 @@ Unknowns $E,N,o$, and optionally scale $k$. Rows D.3 and D.1 with the known poin
 
 **Quality figures to show:** $r$; $v$ and $w$ for each target; $\hat\sigma_0$ or the global test; error ellipse of the station; $\sigma_o$; scale in ppm; $\nabla_0$ for each target; the angle spanned by the targets.
 Minimum: 2 points with distance and direction give $r=1$. Use 3 or more, spread around the station. With an unknown scale and 2 points, $r=0$: a wrong point identity can hide in the scale.
+
+**Example (derived).** Known A (1000, 1000), B (1500, 2000), C (2200, 1200), free of error; $\sigma_{dir}=5''$, $\sigma_s=3$ mm. Start (1599.9, 1300.1), $o^0$ from the direction to A.
+
+| To | Direction (°) | Distance (m) | $v_{dir}$ (″) | $v_s$ (mm) | $r_{dir}$ | $r_s$ | $w_{dir}$ | $w_s$ |
+|---|---|---|---|---|---|---|---|---|
+| A | 206.933838 | 670.8224 | 3.5021 | −1.9486 | 0.6372 | 0.4365 | 0.877 | −0.983 |
+| B | 315.371287 | 707.1038 | −3.6824 | −1.3856 | 0.6534 | 0.2060 | −0.911 | −1.018 |
+| C | 62.962878 | 608.2803 | 0.1803 | −1.3980 | 0.6354 | 0.4316 | 0.045 | −0.709 |
+
+First design rows: direction to A $(6.66978\times10^{-4},\,-1.333289\times10^{-3},\,-1)$; distance to A $(0.894338,\,0.447392,\,0)$.
+After 3 steps: $E=1599.998002$, $N=1300.004126$ m, $o=36.49974652°$. $\Omega=1.886676$, $r=3$: accepted ($0.216$ to $9.348$).
+$\sigma_E=2.222$, $\sigma_N=2.662$ mm, $\sigma_{EN}=-0.3696$ mm², $\sigma_o=2.888''$. $\nabla_0$: directions 25.9, 25.6, 25.9″; distances 18.8, 27.3, 18.9 mm.
 **Published examples:** [KR] 3.2.1 and 3.4 (direction and distance-direction nets).
 
 ## I.7 Intersection by two azimuths
@@ -1644,6 +1742,11 @@ For scans and photos of plans, not for control.
 
 **Example (derived).** I.8 data by affine: $a=(5000.01225,\,0.999892,\,-0.010011)$, $b=(7000.0115,\,0.010002,\,0.999898)$. Residuals ±0.25 mm in $E'$, ±7.5 mm in $N'$. $\Omega_A=225.25$, $\Omega_H=285.50$ mm²; $T=(60.25/2)/(225.25/2)=0.267$: the two extra parameters are not justified.
 
+**Example, projective (derived).** Source (0,0), (100,0), (100,80), (0,80), (50,40); target (500.000, 300.002), (596.037, 299.010), (603.221, 383.502), (505.691, 385.364), (551.458, 341.622).
+Linear start $a=(500.001122,\,1.019907,\,-0.030358)$, $c=(9.9897\times10^{-5},\,-2.00693\times10^{-4})$. After 3 steps
+$a=(500.001129,\,1.019907086,\,-0.030358354)$, $b=(300.000605,\,0.019970336,\,0.989709783)$, $c=(9.9898\times10^{-5},\,-2.00693\times10^{-4})$.
+$v$ (mm): (1.129, −1.395), (0.571, 0.597), (1.122, −1.387), (0.556, 0.582), (−3.377, 1.603); $\Omega=21.7075$ mm², $r=2$.
+
 **Sources.** [STU] 5.3.4–5.3.5 (affine). Projective partials derived here.
 
 ## I.10 Three-dimensional Helmert transformation (7 parameters)
@@ -1656,6 +1759,14 @@ The coordinate frame form has the opposite sign of $\omega$. **Large angles, clo
 $1+k=\mathrm{tr}(S\,\mathrm{diag}(1,1,\det(VU^T)))/\sum p|\bar X|^2$; $t=X'_c-(1+k)RX_c$. $r=3m_p-7$. In a small area shifts and rotations are almost inseparable unless reduced to the centroid.
 
 **Check (derived).** $\omega_Z=10^{-6}$, $X=(1000,0,0)$: $dX'=(0,\ 0.001,\ 0)$ m: the point turns from $X$ towards $Y$.
+
+**Example, closed form (derived).** $X$: (0,0,0), (1000,0,50), (0,1000,−30), (800,900,120);
+$X'$: (5000.002, 6000.000, 99.997), (5766.128, 6642.291, 155.234), (4357.141, 6766.300, 78.730), (5034.502, 7202.429, 232.043) m, equal weights.
+Centroids (450, 475, 35) and (5039.44325, 6652.755, 141.501). Singular values of $H$: 1010916.711, 735668.858, 3848.882.
+
+$$R=\begin{bmatrix}0.766032253&-0.642800145&0.001600217\\0.642780793&0.765984157&-0.010056003\\0.005238260&0.008731811&0.999948157\end{bmatrix}$$
+
+$k=+19.682$ ppm, $t=(5000.002021,\,6000.000282,\,99.997171)$ m, $v^Tv=8.0488$ mm², $r=5$, $\hat\sigma_0=1.2688$ mm.
 
 **Sources.** The conventions are those of EPSG methods 1033 and 1032 (M2 document). The closed form is the known singular value solution; derived here, no open source read.
 
@@ -1702,7 +1813,7 @@ of the net, neighbours by rising degree, order reversed. *General sparse*: minim
 
 $$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.398532&369.846771\end{bmatrix}$$
 
-**Sources.** [OSU] A (Cholesky) and 3; J.A. Snay's profile ordering (Banker's algorithm, 1979) is named in [OSU]. The formulas are standard linear algebra.
+**Sources.** [OSU] 1.3 (factorisation of a positive definite matrix) and chapter 3; J.A. Snay's profile ordering (Banker's algorithm, 1979) is named in [OSU]. The formulas are standard linear algebra.
 
 ## J.2 QR and SVD for ill-conditioned cases
 
@@ -1714,6 +1825,10 @@ $$\bar A=Q_1R,\quad Rx=Q_1^T\bar l,\quad Q_x=R^{-1}R^{-T},\quad r_i=1-\|(Q_1)_{i
 Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD gives the inner constraint solution (C.3), but only in the scaling of the unknowns that was used.
 
 **Why.** The normal equations square the condition number: $\mathrm{cond}(N)=\mathrm{cond}(\bar A)^2$. The error in $x$ is about $\mathrm{cond}\times10^{-16}$. Use Cholesky while $\mathrm{cond}(N)$ after scaling is below $10^{10}$, QR to $10^{14}$, and above that question the network.
+
+**Example (derived).** B.1 whitened with $\sigma$ in mm:
+$R=\begin{bmatrix}0.390868&-0.159901&-0.159901\\&0.289614&-0.226399\\&&0.369847\end{bmatrix}$ mm$^{-1}$ (equal to $L^T$ of J.1), $Q_1^T\bar l=(0.639602,\,0.640874,\,0.593727)$, $x=(3.7117,\,3.4678,\,1.6053)$ mm.
+$1-\|(Q_1)_{i\cdot}\|^2$ gives the $r_i$ of F.2. Singular values 0.502701, 0.431035, 0.193219: $\mathrm{cond}=2.6017$, squared 6.769 (J.3).
 
 **Sources.** [OSU] 15.3 (SVD); standard linear algebra.
 
@@ -1749,7 +1864,7 @@ $Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For 
 
 **Example (derived).** Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
 
-**Sources.** [OSU] chapter 7; [TA] 6; [TN] 2.6.1.
+**Sources.** [OSU] chapter 7; [TN] 2.6.1; [LN42] chapters 3 and 4 (Kalman form). Removal is the same formula with a negative weight, derived here.
 
 ## J.6 Helmert blocking, and finding a defect
 
@@ -1758,6 +1873,10 @@ $Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For 
 $$\bar N_{22}=N_{22}-N_{21}N_{11}^{-1}N_{12},\quad \bar t_2=t_2-N_{21}N_{11}^{-1}t_1,\quad \bar\Omega=l^TPl-t_1^TN_{11}^{-1}t_1$$
 
 Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-1}(t_1-N_{12}x_2)$, $Q_{11}=N_{11}^{-1}+N_{11}^{-1}N_{12}Q_{22}N_{21}N_{11}^{-1}$. Equal to one large adjustment. DynAdjust's phased adjustment has the same aim.
+
+**Example (derived).** Net B.1 (mm), inner point B, junction points C and D. Block 1, observations 1, 3, 4, with B eliminated:
+$\bar N=\begin{bmatrix}0.036932&-0.025568\\-0.025568&0.036932\end{bmatrix}$, $\bar t=(0.102273,\,-0.147727)$. Block 2, observations 2, 5, 6:
+$N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0.222222)$. The sum gives $x_C=3.467783$, $x_D=1.605331$, then $x_B=3.711729$ mm and $Q_{BB}=12.424703$ mm²: as in B.1.
 
 **Defect detection in Cholesky.** After scaling (J.3) the pivot $g_j=L'^2_{jj}$ lies in $(0,1]$ and equals $1-R_j^2$, the share of parameter $j$ not explained by the earlier ones. Flag $g_j<10^{-8}$ to $10^{-10}$ (limit to be tuned).
 
@@ -1768,7 +1887,7 @@ Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-
 
 **Example (derived).** Quadrilateral of C.1: eigenvalues of $N$ ($10^6$ m$^{-2}$): 0, 0, 0, 0.2222 (four times), 0.4444. Three zeros and $AG=0$ for the shifts and the rotation: datum defect 3, no configuration defect.
 
-**Sources.** Blocking: [OSU] 7.5–7.6, [TN] 2.6; [LN42]. The detection recipe is a synthesis made here; the limits are advice, not sourced.
+**Sources.** Blocking: derived here by eliminating $x_1$; [LN42] chapter 4 treats adjustment in phases and its equality with the sequential form. The detection recipe is a synthesis made here; the limits are advice, not sourced.
 
 ---
 
@@ -1788,7 +1907,7 @@ Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-
 | [TN], [STU], [OSU] | [TN] 3.5.4, 4.2.3, 4.2.4, 4.4.1; [STU] chapter 5; [OSU] practice problems | analytic GPS and levelling cases, fits, transformations | CC BY 4.0 ([TN]); open to read |
 | [POPE] | Appendices II–IV | critical values of $\tau$, $t$ and normal | US government work |
 
-Names were read from the repository listings on 2026-12-24. The files themselves were not downloaded, except the first part of `gnss-network.stn` and `.msr`.
+The Gama and DynAdjust names were checked against the live listings on 2026-12-24. The SourceForge page of JAG3D refuses automated reads, so its folder names are not re-checked. The files themselves were not downloaded, except the first part of `gnss-network.stn` and `.msr`.
 
 ## K.2 Published example 1: level net
 
@@ -1840,7 +1959,7 @@ Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2. Q (1000.0000, 1000.0000) held. 
 
 $n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distances $\Omega=0.462$, $r=3.72$; angles 1.030, 8.28; azimuth $r=0$.
 **Reproduced:** R (1003.057150, 2640.005076), S (2323.062648, 2638.474204), T (2661.738609, 1096.086709), $\Omega=1.492044$, $\hat\sigma_0=0.352615$, all six standard deviations.
-(Six angles of this net are dependent on others by the geometry of the data; the source treats all as independent.)
+(At Q, R and S three angles close the horizon. They are separate observations, and the source treats them as independent.)
 
 ## K.4 Published example 3: net with GNSS vectors
 
@@ -1890,7 +2009,7 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 | Second (SOD) | $A$, target $Q_x$ | $P$ | which instrument, how many sets, how long an occupation |
 | Third (TOD) | part of $A,P$ | additions | what to add to an existing net |
 
-**Sources.** The scheme is due to Grafarend (1974), as given in the abstracts of E. Grafarend, F. Sansò (eds.), [*Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract only), and in a [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) (seen in search extract).
+**Sources.** The scheme goes back to Grafarend (1974), a paper that was not found open; it is stated here from secondary mentions. Third order design (improving, extending or densifying an existing network by new points or observations): G. Schmitt, [chapter in *Optimization and Design of Geodetic Networks*](https://link.springer.com/doi/10.1007/978-3-642-70659-2_6), Springer 1985 (paywalled, abstract read). A [2016 open paper](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-8ac391b1-778b-481a-a2fd-03543ec509b0/c/2_Optimization_of_observation_plan_based_on_the_stochastic_characteristics_of_the_geodetic_network.pdf) was seen in search extract only; its server did not answer at the final check.
 
 ## L.2 Simulation (pre-analysis)
 
@@ -1951,7 +2070,15 @@ A simple $C$ from tolerances: relative variances $\sigma_{ij}^2=c_0^2+c_1^2D_{ij
 **Second order design by weights.** For uncorrelated observations $Q_x^{-1}=\sum_ip_i\,a_i^Ta_i$ is linear in $p$. For a target $C$ solve
 $\sum p_ia_i^Ta_i\approx C^{-1}$ by least squares with $p_i\ge0$, on the elements of the upper triangle. Then round to real instruments and set counts: $m_i=\lceil p_i\sigma_{1\,\text{set}}^2\rceil$, as far as the noise falls with $\sqrt m$ (centring does not). As a convex problem: minimise the cost $\sum c_ip_i$ subject to $FQ_x(p)F^T\preceq$ limits.
 
-**Sources.** [TN] 2.7 (precision, criterion matrix) and 3.6; the Grafarend and Sansò volume (abstract). The tolerance form is derived here.
+**Example (derived, plans of L.2, $Q_x$ in mm²).**
+
+| | Plan 1 | Plan 2 | Plan 3 |
+|---|---|---|---|
+| A: trace | 111.8869 | 18.5553 | 14.5107 |
+| D: determinant | 47816.18 | 335.2052 | 95.5848 |
+| E: $\lambda_{max}$ | 63.2269 | 7.2283 | 6.4869 |
+
+**Sources.** [TN] 2.7 (precision) and 3.6; A-, D- and E-optimality are standard terms of design theory, written here from the eigenvalues of $Q_x$ without an open geodetic source read. The tolerance form is derived here.
 
 ## L.4 What to add when a tolerance is not met
 
@@ -1985,6 +2112,40 @@ Greedy is not always optimal, but it is close for monotone targets, fast, and ea
 
 **Example (derived).** Plan 1 of L.2: the relative major axis is 10.149 mm, limit $23.61/2.4477=9.644$ mm. Adding the station at K2 lowers it to 3.565 mm (factor 2.8) and all $r_i$ from 0 to at least 0.10. The distance P-Q lowers it only from 3.565 to 2.805 mm.
 
+**Example of the gain formulas (derived).** Plan 2, candidate distance P-Q: $a=(-0.832050,\,-0.554700,\,0.832050,\,0.554700)$, $q=4.0208$ mm², $aQ_xa^T=10.079689$ mm².
+$\Delta\mathrm{tr}Q_x=-4.044595$ mm² ($18.555336\to14.510741$, as in plan 3); $r_{new}=0.285153$. Along the major axis of the relative ellipse (94.558°) the variance falls by 7.068514, from 12.712329 to 5.643815 mm².
+The new ellipse turns, so its major axis (2.805 mm, variance 7.866) is larger than the root of that last value: always recompute the ellipse.
+
 **Sources.** The gain formulas are B.5 written for one observation. The algorithm and the table are a synthesis made here from C to G, not taken from a source; treat them as a design proposal.
 
 ---
+
+# Not confirmed
+
+Formulas or statements whose source is missing, indirect or in conflict. No entry rests on the source code of a library alone.
+
+| Entry | What is missing | What supports it now |
+|---|---|---|
+| B.6 | Pope 1972, *Some pitfalls to be avoided in the iterative adjustment of nonlinear problems*: not found open | the loop is in [OSU] 8.3; checked by an independent minimum (B.6) |
+| B.7 | Golub and Van Loan 1980 (SVD form of total least squares): original not read | derived line form; standard algebra |
+| D.7 | The auxiliary-parameter table is a synthesis. No published numbers for a combined net are reproduced; the Middle Harbour paper is only cited | [KR] for scale and additive constant |
+| E.3 | No open source gives the centring formulas as written | derived from D.4 |
+| E.4 | Förstner 1979 and Rao's MINQUE papers: read only through [KIT], [OSU] and an abstract. The statement that iterated MINQUE is REML is from general knowledge | [KIT] equations (3.5), (3.31), (3.32); the two methods agree numerically |
+| F.2 | The classes of $r_i$ (0.1, 0.3, 0.7) are practice; no standard was found that sets them | – |
+| F.3 | Baarda 1968: original not read | [TN], [TT], [KR] numbers |
+| F.9 | **IGG III**: two open papers print different middle branches. Yang and others 2002 not found open. The constants 1.345 and 1.5 for Huber are usual values without a primary source read | continuity of the weight function favours the form with the square |
+| G.5 | $0.5887(a+b)$ for CEP: common approximation, no primary source read | compared with the exact integral, 0.3 % at $b/a=0.75$, 1.5 % at 0.5 |
+| G.6 | The $K$ polynomial (Leenhouts 1985): no open primary source found | the exact integral (0.003) and one NGS datasheet value |
+| G.7 | The standard does not state the multiplier (2.4477 or F) nor the use of $\hat\sigma_0$ | the choice is left open in the entry |
+| G.9 | Mississippi: the text read is dated July 2005; Oklahoma: November 2020. Later changes were not excluded. All state rules need a check at the time of use | the pages linked |
+| H.2, I.3 | J. Mahun's pages refuse automated reads and were seen in search extracts only | the formulas are derived here |
+| H.8 | El-Rabbany 1994 (263 s): read only as quoted by Miller. A first order Gauss-Markov process is a model, not a proven law for RTK | Miller's report |
+| I.3 | A primary source for the Crandall formula | derived from its assumption, which the ArcGIS page confirms (directions fixed) |
+| I.5 | Collins and Cassini: no primary source read | derived; both return the known point |
+| I.10 | The closed form for three dimensions (known from Arun, Horn and others): originals not read | returns the known rotation in the example within the added noise |
+| I.11 | What each vendor's calibration does in detail: no vendor manual was read | the mathematics only |
+| J.4 | Takahashi and others 1973: not read | derived; reproduces $Q_x$ of B.1 |
+| J.6 | The pivot limits $10^{-8}$ to $10^{-10}$ and the recipe that separates the two defects: own proposal, to be tuned | – |
+| K.4 | Published $\Omega=13.5145$, recomputed 13.5414. Rounded covariances are the probable cause, not proven | coordinates agree to 0.1 mm |
+| L.1 | Grafarend 1974: not read | secondary mentions; Schmitt's abstract for the third order |
+| L.3, L.4 | Optimality criteria without a geodetic source read; the greedy algorithm and the rules of thumb are a design proposal | gain formulas checked against a full recomputation |
