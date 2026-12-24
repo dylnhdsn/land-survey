@@ -66,7 +66,7 @@ fn a1_published_constants_of_grs_80_and_wgs_84() {
 fn a1_grs_80_from_j2() {
     let found =
         Ellipsoid::from_dynamical_form_factor(6_378_137.0, GRS_80_J2, &PhysicalConstants::GRS_80).unwrap();
-    near(1.0 / found.flattening(), 298.257_222_100_882_711, 5e-12);
+    near(1.0 / found.flattening(), 298.257_222_100_882_7, 5e-12);
     // The nine printed decimals of 1/f change b by less than 0.00001 mm.
     near(found.semi_minor_axis_m(), GRS.semi_minor_axis_m(), 1e-8);
     let error = Ellipsoid::from_dynamical_form_factor(6_378_137.0, -1.0, &PhysicalConstants::GRS_80);
