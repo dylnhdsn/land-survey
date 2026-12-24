@@ -8,17 +8,17 @@ State of 2026-12-24. This page says what each document holds, what is still open
 
 | Document | What it covers | Words | How far checked, by its own account |
 |---|---|---|---|
-| [01-land-surveying.md](01-land-surveying.md) | How land surveying works in the United States: jobs, instruments, methods, datums, boundary law, the ALTA/NSPS standard, state rules, other countries | 35,319 | linked statements against the opened passage; long texts only in part. Section 9 is a conclusion; state rules need confirmation by a licensed surveyor. |
+| [01-land-surveying.md](01-land-surveying.md) | How land surveying works in the United States: jobs, instruments, methods, datums, boundary law, the ALTA/NSPS standard, state rules, other countries | 35,363 | linked statements against the opened passage; long texts only in part. Section 9 is a conclusion; state rules need confirmation by a licensed surveyor. |
 | [02-market.md](02-market.md) | The market: programs, prices, wishes and complaints of users, open source parts and their licences | 31,674 | public pages, read on one day; it holds market facts, not formulas or layouts. |
-| [formats/00-index.md](formats/00-index.md) | Index of all data formats, one row each, with verdict and traps | 7,128 | A summary of the six format files; the rows were compared with their entries and the verdicts counted by script. |
-| [formats/01-total-station-and-field-jobs.md](formats/01-total-station-and-field-jobs.md) | Files of total stations, levels, data collectors and adjustment programs | 28,654 | real files parsed by script for the formats under "Tests on real files"; others only on printed or constructed excerpts. Fresh readers checked JobXML, KOF and DynAdjust. |
-| [formats/02-gnss.md](formats/02-gnss.md) | GNSS: receiver files, orbits, corrections, vectors, processing reports | 29,874 | parsers written from the entries ran on some 70 real files; excerpts are marked real or constructed. RTCM 3, SBF, UBX, GREIS and BINEX come from open decoders. |
-| [formats/03-exchange-and-cad.md](formats/03-exchange-and-cad.md) | LandXML, DXF, DWG, DGN, IFC, GIS exchange, terrain models | 24,241 | every entry against its sources; sample files parsed by script (LandXML 19, DXF 7 and others). Most samples are small test files, not survey office files. |
+| [formats/00-index.md](formats/00-index.md) | Index of all data formats, one row each, with verdict and traps | 7,207 | A summary of the six format files; the rows were compared with their entries and the verdicts counted by script. |
+| [formats/01-total-station-and-field-jobs.md](formats/01-total-station-and-field-jobs.md) | Files of total stations, levels, data collectors and adjustment programs | 28,663 | real files parsed by script for the formats under "Tests on real files"; others only on printed or constructed excerpts. Fresh readers checked JobXML, KOF and DynAdjust. |
+| [formats/02-gnss.md](formats/02-gnss.md) | GNSS: receiver files, orbits, corrections, vectors, processing reports | 29,889 | parsers written from the entries ran on some 70 real files; excerpts are marked real or constructed. RTCM 3, SBF, UBX, GREIS and BINEX come from open decoders. |
+| [formats/03-exchange-and-cad.md](formats/03-exchange-and-cad.md) | LandXML, DXF, DWG, DGN, IFC, GIS exchange, terrain models | 24,267 | every entry against its sources; sample files parsed by script (LandXML 19, DXF 7 and others). Most samples are small test files, not survey office files. |
 | [formats/04-point-clouds-and-imagery.md](formats/04-point-clouds-and-imagery.md) | Point clouds, scanner files, drone images and rasters | 18,629 | scripts written from the entries read real files (LAS 18, E57 8, PTX 4, PTS 4, MRK 2 and others), all small. E57 rests on the open implementation. |
-| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,515 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
+| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,582 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
 | [formats/06-legal-and-records.md](formats/06-legal-and-records.md) | Deeds, plats, land descriptions, title commitments, recording files, with two grammars | 19,129 | entries against sources, some in parts; grammars run on 14 Federal Register notices and 30 land orders; PRIA tables compared with the DTDs. |
-| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 31,283 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
-| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,011 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
+| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 31,298 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
+| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,024 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
 | [math/03-adjustment.md](math/03-adjustment.md) | Least squares, tests, reliability, accuracy measures, traverses, robust and large nets, calibration to a site | 33,544 | derived examples by two routes; several published ones reproduced. No published whole combined net of GNSS, total station and levelling was found. |
 | [math/04-cogo.md](math/04-cogo.md) | Coordinate geometry, curves, spirals, areas, BLM corners, descriptions, plat tables, volumes, LandXML and DXF geometry | 21,627 | worked examples in every entry, part of them published; the rest derived. LandXML and DXF rules come from formats/03. |
 | [math/05-gnss.md](math/05-gnss.md) | GNSS from the raw signal to the vector: orbits, clocks, delays, tides, ambiguities, PPP, frames, RTK checks | 36,249 | 69 worked examples, 21 published; I.14 recomputed by a second script. No other person or program has checked the derived ones. |
@@ -48,6 +48,7 @@ Only points that matter for code: unknown, unverified or not tested. Test them o
 ### formats/01-total-station-and-field-jobs.md
 
 - JobXML: curvature and refraction, `ScaleFactor` other than 1, resections, rounds, offsets and levels were not tested; time zone of `TimeStamp` not stated.
+- JobXML: whether `ErrorScale` or `UnitVariance` must still be applied to a covariance; seen only with `UnitVariance` 1.
 - Leica GSI: whether the prism constant is already in the distance (words 51, 58, 59) is not proven.
 - Leica IDEX, DBX, Trimble `.job` and DC v10: no layout; use the maker's export.
 - Topcon GTS-7: northing first is proven only for files of Topcon Link; whether ppm and prism are applied is unknown.
@@ -56,10 +57,12 @@ Only points that matter for code: unknown, unverified or not tested. Test them o
 - Topcon DL: only unit code `8` is proven; first character of the code and some fields unknown.
 - Sokkia SDR: the checksum rule is not proven (the one real file disagrees); do not reject a file for it.
 - Sokkia SDL: two fields and the unit are unknown; SDR2X level records 60 to 65 not confirmed on a file.
-- RW5 GNSS records: degree test proven on two files, vectors on one; units of `G1` to `G3` are not stated.
+- RW5 GNSS records: degree test proven on two files, vectors on one; units of `G1` to `G3` and of the TDS `CV` record, and whether its scale `SC` is already applied, are not stated.
+- GNU Gama: unit of `cov-mat` not stated; mm² is likely.
 - Nikon raw: whether SD includes prism constant and weather is unknown; angles of the printed job do not fit its declared unit.
 - Leica digital level GSI: method digits other than 1 (BF) in the line-start word are unknown.
 - STAR*NET `.dat`: tested on printed files only; the option list may not be complete.
+- DynaML: the entry does not say what `XAxis` and `YAxis` hold; the DNA text form has easting or latitude first.
 - DynaML and DNA: `.ren` not worked out; `GPSCovariance` order from program code only; units of XML `LLH` covariances unknown.
 - FBK: no real file; the comment sign is unknown.
 - Geodimeter: labels 11 and 46, the foot used, and whether label 9 holds prism constant and ppm are unknown.
@@ -284,4 +287,3 @@ Open questions, not legal advice. The facts for 1 to 11 are in [formats/06](form
 ## Contradictions not settled
 
 1. **Interpolation of older NGS geoids.** NGS's program INTG uses a cubic spline on 6×6 nodes; the page of NGS's VDatum says biquadratic for geoids. See [formats 05](formats/05-gis-and-control.md), start of the grid part, and the rule itself in [math 01](math/01-geodesy.md), E.5. Our documents use the rule of INTG for GEOID18. In the two mountain cases of math 01 a spline (on 4×4 nodes) and the biquadratic rule were 2 to 4 mm apart.
-2. **Layout of the xGEOID binary files.** Math 01 E.5 has them as `.b`, formats 05 lists them with the 44-byte `.bin` layout. No such file was opened. The file size tells the two apart.
