@@ -822,7 +822,7 @@ For this whole chapter: contents are **meta**, plus derived coordinates where a 
 
 ## WKT 2:2019
 
-**Verdict:** specified here (enough for a parser; numeric constraints per method are in the standard)
+**Verdict:** specified here, tested (enough for a parser; numeric constraints per method are in the standard)
 
 ### 1 to 2. Name and status
 "Well-known text representation of coordinate reference systems", [OGC 18-010r7](https://docs.ogc.org/is/18-010r7/18-010r7.html), the same text as ISO 19162:2019; free to read, OGC document terms. Earlier: WKT 2:2015 (OGC 12-063r5), WKT 1 (next entry). Written by PROJ, GDAL, LAS 1.4, GeoPackage, many GIS.
@@ -849,7 +849,7 @@ Notation: `?` optional, `*` any number, `+` one or more, `|` choice. Commas betw
 | `ENGCRS` (ENGINEERINGCRS) | name EDATUM CS AXIS+ unit? SEIR: **the right type for a local site grid** |
 | `PARAMETRICCRS`, `TIMECRS` | name PDATUM or TDATUM, CS AXIS unit? SEIR |
 | `DERIVEDPROJCRS` | name BASEPROJCRS DERIVINGCONVERSION CS AXIS+ unit? SEIR: **a site calibration on top of a projection fits here** |
-| derived geographic, vertical, engineering, ... | as the plain type, with a base object (BASEGEOGCRS, BASEVERTCRS, BASEENGCRS, ...) and `DERIVINGCONVERSION` |
+| derived geographic, vertical, engineering, ... | as the plain type, with a base object (BASEGEOGCRS, BASEVERTCRS, BASEENGCRS, BASEPARAMCRS, BASETIMECRS) and `DERIVINGCONVERSION` |
 | `COMPOUNDCRS` | name CRS CRS+ SEIR: horizontal, then vertical (or time) |
 | `BOUNDCRS` | SOURCECRS[crs] TARGETCRS[crs] ABRIDGEDTRANSFORMATION SEIR (the heir of TOWGS84) |
 | `COORDINATEMETADATA` | crs EPOCH[year]?: EPOCH is required for a dynamic CRS |
@@ -861,7 +861,7 @@ Notation: `?` optional, `*` any number, `+` one or more, `|` choice. Commas betw
 | `DATUM` (GEODETICDATUM, TRF) | name ELLIPSOID ANCHOR? ID*. **PRIMEM follows as a sibling, not inside** |
 | `ENSEMBLE` | name MEMBER[name ID*]+ ELLIPSOID? `ENSEMBLEACCURACY[m]` ID* |
 | `VDATUM` (VRF, VERTICALDATUM), `EDATUM` (ENGINEERINGDATUM), `PDATUM`, `TDATUM` | name ANCHOR? ID* (TDATUM: name CALENDAR? TIMEORIGIN? ID*) |
-| `ELLIPSOID` (SPHEROID) | name semi-major inverse-flattening LENGTHUNIT? ID*. **0 means sphere** |
+| `ELLIPSOID` (SPHEROID) | name semi-major inverse-flattening LENGTHUNIT? ID*. **0 means sphere**. Other planets: `TRIAXIAL` with name, semi-major, semi-median, semi-minor axis, LENGTHUNIT? ID* |
 | `PRIMEM` (PRIMEMERIDIAN) | name longitude ANGLEUNIT? ID* |
 | `DYNAMIC` | `FRAMEEPOCH[year]` `MODEL[name ID*]?` (VELOCITYGRID) |
 | `CONVERSION` | name METHOD (PARAMETER \| PARAMETERFILE)* ID* |
@@ -904,11 +904,13 @@ Read with the tables: the ellipsoid axis is in **feet** here (20925832.164 × 0.
 
 ### 5 to 9
 **Lost:** realization and epoch only if the writer uses the right datum name, FRAMEEPOCH and EPOCH; grid files are named, not contained; combined scale factors of a project have no standard object except a derived CRS. **Mapping:** metadata. **Open readers:** PROJ (MIT, active; also GDAL, pyproj).
-**Samples:** more than 50 strings in the standard; every EPSG entry on epsg.org has a WKT form. **Sources:** the standard, read 2026-12-24.
+**Sources:** the standard, read 2026-12-24.
+**Tested.** All keywords and the order of items above were compared with the grammar of 18-010r7. A small tree parser (names, brackets, quotes, commas, as in section 3) read 52 example strings of the standard; the others hold remarks or left-out parts and are not strict WKT.
+**Real**, EPSG 2264 from the [registry](https://apps.epsg.org/api/v1/CoordRefSystem/2264/export/?format=wkt) (1 272 bytes, SHA-256 `0fab71f73f381a40`; terms: entry "EPSG codes") and from [spatialreference.org](https://spatialreference.org/ref/epsg/2264/) (1 753 bytes, `71e5085266eb77be`, written by PROJ): `PROJCRS["NAD83 / North Carolina (ftUS)", BASEGEOGCRS["NAD83", DATUM["North American Datum 1983", ELLIPSOID["GRS 1980",6378137,298.257222101,LENGTHUNIT["metre",1]]], PRIMEM["Greenwich",0,...], ID["EPSG",4269]], CONVERSION[..., METHOD["Lambert Conic Conformal (2SP)",ID["EPSG",9802]], PARAMETER["Latitude of false origin",33.75,...,ID["EPSG",8821]], ...`: ellipsoid in metres, false easting 2 000 000 US survey feet.
 
 ## WKT 1 and its dialects, Esri `.prj`
 
-**Verdict:** specified here
+**Verdict:** specified here, tested
 
 **1-2.** From OGC 99-049 and 01-009; never fully unambiguous, so dialects exist. Described from Annex C of 18-010r7 and GDAL's [list of WKT problems](https://gdal.org/en/stable/tutorials/wktproblems.html). Found in `.prj` files next to shapefiles, LAS files, GeoTIFF citations, survey software exports. **3.** Same brackets, quotes and numbers as WKT 2. A `.prj` is one line of text.
 
@@ -941,11 +943,13 @@ Read with the tables: the ellipsoid axis is in **feet** here (20925832.164 × 0.
 | axis order when AXIS is missing | east, north; in files longitude, latitude is usual even where EPSG says latitude first | east, north | AXIS required |
 | foot | `Foot_US` 0.3048006096012192, `foot` 0.3048 | same; `Foot_US` | factor |
 
-Constructed example (Esri style):
+**Real**, Esri style, the whole of [`Stacks.prj`](https://github.com/OSGeo/gdal/tree/master/autotest/ogr/data/shp) (579 bytes, SHA-256 `49fb88a4dae7583f`; GDAL test file, MIT):
 
 ```text
-PROJCS["NAD_1983_StatePlane_Example",GEOGCS["GCS_North_American_1983",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",2000000.0],PARAMETER["Standard_Parallel_1",34.3],PARAMETER["Standard_Parallel_2",36.1],UNIT["Foot_US",0.3048006096012192]]
+PROJCS["NAD_1983_StatePlane_Texas_South_Central_FIPS_4204_Feet",GEOGCS["GCS_North_American_1983",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.017453292519943295]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",1968500.0],PARAMETER["False_Northing",13123333.33333333],PARAMETER["Central_Meridian",-99.0],PARAMETER["Standard_Parallel_1",28.38333333333333],PARAMETER["Standard_Parallel_2",30.28333333333334],PARAMETER["Latitude_Of_Origin",27.83333333333333],UNIT["Foot_US",0.30480060960121924]]
 ```
+
+Reading it: two parallels, so the two-parallel Lambert (method 9802); false easting 1 968 500 US survey feet = 600 000 m; angles in degrees. The same zone type written by PROJ for EPSG 2264 (549 bytes, `80f40435dccbbe4c`) ends in `UNIT["US survey foot",0.304800609601219]`: **match units by the factor, not by the name.**
 
 An older kind of `.prj` (Arc/Info 7) is a list of lines `Projection STATEPLANE`, `Zunits NO`, `Units FEET`, `Parameters`, ... GDAL's `importFromESRI` reads geographic, UTM, state plane, Albers, Lambert, polar, Mercator and some more of them.
 **5.** `D_North_American_1983` does not say the realization (1986, HARN, 2011 differ by up to a metre); no epoch; vertical datum usually missing. **7.** PROJ, GDAL (MIT). **8.** The [EPSG registry](https://epsg.org/) exports; Esri's lists of WKIDs on GitHub (named on the [ArcGIS page](https://developers.arcgis.com/documentation/spatial-references/)). **9.** Read 2026-12-24.
@@ -970,7 +974,7 @@ An older kind of `.prj` (Arc/Info 7) is a list of lines `Projection STATEPLANE`,
 | `+axis`, `+pm`, `+lon_wrap`, `+over`, `+zone`, `+south`, `+type=crs`, `+no_defs` | others |
 | `+proj=pipeline +step ... +inv` | [chain of operations](https://proj.org/en/stable/operations/pipeline.html); angles are radians between steps |
 
-Constructed example: `+proj=lcc +lat_0=33.75 +lon_0=-79 +lat_1=36.1666666666667 +lat_2=34.3333333333333 +x_0=609601.219202438 +y_0=0 +ellps=GRS80 +units=us-ft +type=crs` (North Carolina values **[unverified]**).
+Constructed example: `+proj=lcc +lat_0=33.75 +lon_0=-79 +lat_1=36.1666666666667 +lat_2=34.3333333333333 +x_0=609601.219202438 +y_0=0 +ellps=GRS80 +units=us-ft +type=crs` (North Carolina, EPSG 2264; the values agree with the registry: 2 000 000 US survey feet = 609601.219202 m).
 
 **PROJJSON objects** (required members; from the [schema](https://proj.org/en/stable/schemas/v0.7/projjson.schema.json)):
 
@@ -994,19 +998,19 @@ Constructed example: `+proj=lcc +lat_0=33.75 +lon_0=-79 +lat_1=36.1666666666667 
 | `id` / `ids` (one of them only) | `authority`, `code` | `version`, `authority_citation`, `uri` |
 | usage | | `scope`, `area`, `bbox{south_latitude,west_longitude,north_latitude,east_longitude}`, or `usages[]` |
 
-A plain number means metre, degree or unity; otherwise `{ "value": , "unit": }`. **5.** Nothing against WKT 2. A PROJ string loses datum name, epoch, axis order, area and codes. **7.** PROJ, GDAL, pyproj (MIT). **8.** Examples in the PROJ documentation; no separate sample files. **9.** Read 2026-12-24.
+A plain number means metre, degree or unity; otherwise `{ "value": , "unit": }`. **5.** Nothing against WKT 2. A PROJ string loses datum name, epoch, axis order, area and codes. **7.** PROJ, GDAL, pyproj (MIT). **8. Tested**, from [spatialreference.org](https://spatialreference.org/ref/epsg/2264/): EPSG 2264 (2 444 bytes, SHA-256 `c80e651174835f26`): `type` = `ProjectedCRS`; **real** parameter `{"name": "Easting at false origin", "value": 2000000, "unit": {"type": "LinearUnit", "name": "US survey foot", "conversion_factor": 0.304800609601219}, "id": {"authority": "EPSG", "code": 8826}}`, while angles carry the plain word `"degree"`. EPSG 6318 (1 026 bytes, `45c0e1b254081feb`): `GeographicCRS`, datum "NAD83 (National Spatial Reference System 2011)". A `remarks` text can stand beside `id`. **9.** Read 2026-12-24.
 **Advice:** PROJJSON is a good internal form for CRSs; keep the original text beside it.
 
 ## EPSG codes and the registry
 
 **Verdict:** specified here (as a data source)
 
-**1-2.** EPSG Geodetic Parameter Dataset, IOGP, [epsg.org](https://epsg.org/), v13.112 today. Codes are integers per object type: `EPSG:6318` could name a CRS and also another kind of object, so store the type too. **3.** Web registry, downloads (Access, SQL scripts), WKT and GML exports; registration is needed for exports. PROJ ships a copy as `proj.db`.
+**1-2.** EPSG Geodetic Parameter Dataset, IOGP, [epsg.org](https://epsg.org/), v13.112 today. Codes are integers per object type: `EPSG:6318` could name a CRS and also another kind of object, so store the type too. **3.** Web registry, downloads (Access, SQL scripts), WKT and GML exports; registration is needed for the dataset downloads, but the WKT of a single object came without a login from `https://apps.epsg.org/api/v1/CoordRefSystem/<code>/export/?format=wkt`. PROJ ships a copy as `proj.db`.
 
 **Terms of use** ([text](https://epsg.org/terms-of-use.html), revised 2016-04-08), in short: no charge; use counts as acceptance; **distribution for profit is forbidden**, but the data may be part of a commercial package when the price rests on added value; ownership by IOGP must be acknowledged in any publication or transmission; the terms must be passed on to those who receive the data; changed data must not be attributed to EPSG,
 except the listed equivalent changes (units, 1SP/2SP, sign convention of rotations, file name characters); no warranty. **Action for the product:** show the acknowledgement and link the terms.
 
-**5.** Codes for "NAD83" (4269) mean the 1986 realization or "unknown": NAD 83(2011) is 6318 **[unverified codes]**. SPCS2022 codes: not checked. **6.** metadata. **7.** PROJ (MIT). **8.** Not applicable. **9.** Read 2026-12-24.
+**5.** Codes for "NAD83" (4269) mean the 1986 realization or "unknown": NAD 83(2011) is 6318 (both checked in the registry's data). SPCS2022 codes: not checked. **6.** metadata. **7.** PROJ (MIT). **8.** Not applicable. **9.** Read 2026-12-24.
 
 ## Site calibration and maker coordinate files
 
