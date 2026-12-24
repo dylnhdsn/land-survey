@@ -38,7 +38,7 @@ Exact menu names change with the version, and some are marked **[unverified]** i
 - North first or east first cannot be seen in a plain file. Even Topcon's manual contradicts itself.
 - West longitude is positive in NTv2, NADCON and HTDP files.
 - Distances may or may not already hold the prism constant and the ppm correction.
-- LandXML files use three different zero directions and senses for line directions; test them against the coordinates.
+- LandXML's schema and real LandXML files disagree about the direction of angles.
 - OPUS accuracies are ranges, CSRS-PPP sigmas are at 95 %: neither is one sigma.
 
 **Proposed order for building importers**
