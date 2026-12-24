@@ -40,36 +40,143 @@ Surveying measures positions, and it also decides where boundaries are. The firs
 
 ### 1.1 What is realistic
 
-| Method | Realistic accuracy | What limits it | Plan ahead |
-|---|---|---|---|
-| Total station traverse | Caltrans classes run from [1:50,000 (second order, class I) to 1:1,000 (general order)][caltrans5]; Washington asks for [1:10,000 in cities and 1:5,000 elsewhere][wa-090] | Centring, short backsights, refraction, prism constant, weather correction | Intervisible points, balanced leg lengths, closed loops or ties to two known points, repeated angle sets |
-| Resection (free station) | Similar to a traverse point when geometry is strong [GK] | Weak geometry, points on or near a common circle, bad control | At least three well spread known points, so that there is a check |
-| Differential levelling | Loop closure limits of [4, 5, 6, 8 and 12 mm times the square root of the loop length in km][fgcs84], from first order class I to third order | Unequal sight lengths, settling, rod errors, refraction | Loops, stable benchmarks, balanced sights (50 to 90 m maximum by order) |
-| Trigonometric levelling | Depends strongly on sight length; USGS has [published procedures][usgs-trig] | Refraction, vertical angle error, target height | Short or reciprocal sights, repeated height measurements |
-| Static GNSS | NGS control classes: [1, 1.5 or 2.5 cm horizontal and 2, 3 or 5 cm ellipsoid height at 95 percent][ngs92] | Session length, multipath, sky view, antenna height and model | Long repeated sessions, different times of day, ties to CORS |
-| Rapid static | A few cm [GK]; today's OPUS takes [15 minutes to 2 hours][opus] for this mode | Needs good geometry and continuous data; may fail in remote areas | Nearby reference stations, open sky |
-| RTK, single base | NGS classes: [RT1 0.01 to 0.02 m; RT2 0.02 to 0.04 m; RT3 0.04 to 0.06 m; RT4 0.1 to 0.2 m horizontal at 95 percent][rtk]; height is worse | Base coordinates, baseline length, wrong ambiguity fix, multipath | Check shots on known points, second occupation hours later |
-| Network RTK | About the same as RTK inside the network [GK] | Network's own frame, epoch and quality; data link | Know which frame and epoch the network broadcasts |
-| PPP | Galileo HAS study: [below 5 cm in both components, but convergence is relatively long][has26]; an earlier real-time test gave [13.1 cm horizontal and 18.6 cm vertical (95 percent), 7.5 min convergence][has23] | Convergence time; result is in a global frame at the epoch of observation | Time on point, transformation to the project frame |
-| PPP-RTK | One study reports under 2 cm horizontal, static, in [under 5 minutes][ppprtk]† | Density of the correction network | Service coverage, frame of the service |
-| Mobile lidar | TxDOT design grade: [±0.05 ft vertical RMSE on hard surfaces][txdot] | Trajectory, GNSS outages, control spacing | Ground control and check points, base stations, passes in both directions |
-| Terrestrial lidar | mm to cm at close range [GK] | Registration between scans, incidence angle, range | Scan overlap, targets tied to control |
-| UAS photogrammetry | Vertical RMSE of [2.1 cm with dense ground control and 5.5 cm with PPK alone][uas]; [5.6 cm with RTK and no ground control][uas2] | Control layout, camera model, height above ground, surface texture | Ground control, independent check points, overlap, flight height |
-| UAS lidar | Several cm, vegetation dependent [GK] | Trajectory, boresight, vegetation | Calibration lines, check points under canopy |
+Every figure below was read in the linked document. The **Kind** column says what sort of number it is. The kinds are not the same thing:
 
-These numbers come from different definitions (95 percent, RMSE, closure ratio). **They must not be compared without conversion.** The tool should store the kind of accuracy statement next to every number.
+- **ISO 17123 SD**: one standard deviation from a field test by the ISO method. It describes the instrument, not the finished point.
+- **RMS / RMSE**: root mean square error. Makers use RMS for receivers; mapping specifications use RMSE at check points.
+- **68 % / 95 %**: the share of errors that fall inside the figure.
+- **Closure**: how well a loop or traverse closes, as a ratio or as a constant times the square root of the length. It finds blunders. It is not the accuracy of a point.
+- **ppm**: the part of the error that grows with distance. 1 ppm is 1 mm per km.
+
+**They must not be compared without conversion.** NGS warns that a data collector may show the 68 % level, which is [only about half of the 95 % figure][ngs9]. The tool should store the kind next to every number.
+
+#### Instruments and ground methods
+
+| Method | Figure | Kind | Main limits |
+|---|---|---|---|
+| Total station, angle | Leica TS16: [1", 2", 3" or 5" by model][ts16] | ISO 17123-3 SD | Centring, short backsights, heat shimmer |
+| | Trimble S7: [1", 2", 3" or 5" by model][s7] | SD by DIN 18723, the older German standard | |
+| Total station, distance to prism | Leica TS16: [1 mm + 1.5 ppm][ts16] | ISO 17123-4 SD | Prism constant, temperature and pressure |
+| | Trimble S7: [1 mm + 2 ppm (ISO), but 2 mm + 2 ppm (RMSE)][s7] on the same sheet | ISO 17123-4 SD, and RMSE | |
+| Total station, distance without prism | Leica TS16: [2 mm + 2 ppm, and 4 mm + 2 ppm beyond 500 m][ts16]. Trimble S7: [2 mm + 2 ppm][s7] | ISO 17123-4 SD (Leica); RMSE (Trimble) | Surface, angle of incidence |
+| Traverse | Caltrans: [1:20,000 second order class II, 1:10,000 third order, 1:1,000 general order][ct5]. Maryland: [1:50,000 "A" and 1:20,000 "B"][mdot]. Washington, boundary surveys: [1:10,000 or 1:5,000 by land use][wa-090] | Closure ratio | Number of legs, short legs, centring |
+| Resection (free station) | No single figure exists. Caltrans accepts it for [third order work (1:10,000)][ct7]. USACE text rates three-point resection by angles as [fourth order, or third order with a strong figure][em1005a] | Class of work | Accuracy of the known points, geometry |
+| Differential levelling | Federal standard: [0.5, 0.7, 1.0, 1.3 and 2.0 mm × √km][tm11d3], first order class I to third order | Standard error of a height difference | Unequal sights, settling, refraction |
+| | Federal loop limits: [4, 5, 6, 8 and 12 mm × √km][fgcs84], same order | Closure | |
+| Trigonometric levelling | USGS estimate for one sight with a 3" instrument (2 mm + 2 ppm): about [0.002 ft at 100 ft, 0.008 ft at 500 ft, 0.015 to 0.016 ft at 1,000 ft][tm11d3] | Maximum potential uncertainty from angle and distance only. Height-measuring errors come on top | Instrument and target heights, refraction |
+| | Loop or spur limit: [TL I 0.035, TL II 0.050, TL III 0.100 ft × √miles][tm11d3]. TL IV has no closure limit | Closure | |
+
+**Resection.** One analysis found that the best place for the instrument is [in or near the centre of the known points][horemuz]. It also found that a blunder can be traced to a point, but not to one angle or one distance. Another analysis advises [more than 80 gon (72°) between the known points and distances over 30 m][cvut]. So the tool should compute the expected uncertainty for each set-up, not show a fixed number.
+
+**Trigonometric levelling, the four USGS levels.** From [Table 9 of USGS TM 11-D3][tm11d3] (2020). "Double run" means out and back; "loop" means one closed circuit.
+
+| Rule | TL I | TL II | TL III | TL IV |
+|---|---|---|---|---|
+| Longest sight | 500 ft | 500 ft | 500 ft | Range of the instrument |
+| Face 1 and face 2 sets, at least | Loop 2, double run 1 | 1 | 1 | Not required |
+| Two measurements of instrument or target height agree to | 0.005 ft | 0.005 ft | 0.005 ft | 0.030 ft |
+| Face 1 and face 2 zenith angles agree to | 10" | 15" | 25" | Not required |
+| Face 1 and face 2 slope distances agree to | 0.005 ft | 0.015 ft | 0.030 ft | Not required |
+| Section misclosure, reciprocal sights | Loop 0.005 ft, double run 0.010 ft | 0.015 ft | 0.030 ft | Not required |
+| Final closure | 0.035 ft × √miles | 0.050 ft × √miles | 0.100 ft × √miles | Not required |
+| Open traverse allowed | No | No | Yes, with 2 sets and tighter limits | Yes |
+
+The report contradicts itself on the unit of loop length. The note to Table 9 says kilometres; [the text for TL I and TL II and Table 8 say miles][tm11d3]. Miles fits the federal limits (0.035 ft × √miles is about 8 mm × √km), so use miles.
+
+#### GNSS
+
+| Method | Horizontal | Vertical | Kind |
+|---|---|---|---|
+| Static, network design | NGS 92 primary, secondary, local: [1, 1.5, 2.5 cm][ngs92] | [2, 3, 5 cm ellipsoid height; 3, 4, 6 cm orthometric height][ngs92] | 95 %, network and local accuracy |
+| Static, receiver | Trimble R12i, high-precision static: [3 mm + 0.1 ppm][r12]; static and fast static: [3 mm + 0.5 ppm][r12] | [3.5 mm + 0.4 ppm][r12]; [5 mm + 0.5 ppm][r12] | Maker's RMS |
+| Rapid static with OPUS-RS (15 min to 2 h) | About [1/3.6 of the vertical figure][opusrs], so under 1 cm at best | [2 to 3 cm where CORS are dense][opusrs]; worse on coasts and where CORS are sparse | Standard error, not 95 %. Data of 2007 to 2008 |
+| RTK, one base | RT1 [1 to 2 cm][ngs9]; RT2 [2 to 4 cm][ngs9]; RT3 [4 to 6 cm][ngs9]; RT4 [10 to 20 cm][ngs9] | RT1 [2 to 4 cm][ngs9]; RT2 [3 to 5 cm][ngs9]; RT3 [4 to 8 cm][ngs9]; RT4 [10 to 30 cm][ngs9] | 95 %, relative to the base |
+| RTK, receiver | Trimble R12i: [8 mm + 1 ppm][r12], baseline under 30 km | [15 mm + 1 ppm][r12] | Maker's RMS |
+| Network RTK | Typical [2 to 3 cm][ngs10] | Typical [3 to 5 cm ellipsoid, 5 to 7 cm orthometric][ngs10] | 95 %, relative to the network |
+| Network RTK, receiver | Trimble R12i: [8 mm + 0.5 ppm][r12], distance to the nearest real base | [15 mm + 0.5 ppm][r12] | Maker's RMS |
+| PPP, static | Galileo HAS, 34 stations: [4.5 cm (68 %), 8.5 cm (95 %)][has26] | [4.9 cm (68 %), 9.5 cm (95 %)][has26] | After the first hour of a 24 h session. Convergence 18 min horizontal, 10 min vertical, to 15 and 20 cm |
+| PPP, kinematic | Galileo HAS: [30.7 cm][has26] in one study, [13.1 cm][has23] in another | [39.2 cm][has26]; [18.6 cm][has23] | 95 %. The two studies use different software |
+| PPP with regional corrections, maker | Trimble CenterPoint RTX: [2 cm][r12] | [3 cm][r12] | Maker's RMS. Under 1 min in "Fast" regions, under 15 min elsewhere |
+| PPP-RTK | u-blox PointPerfect Flex, static: mean 2.0 cm, [4.6 cm (95 %)][pp26] | Not tested | One low-cost receiver at one open site |
+
+The maker's RMS figures look better than the NGS figures mainly because RMS is a lower confidence level than 95 %. My reading is that they also leave out errors of the base point and the set-up. A planner should start from the agency figures.
+
+#### Lidar and photogrammetry
+
+| Method | Figure | Kind |
+|---|---|---|
+| Terrestrial lidar, instrument | Leica RTC360: [1.9 mm at 10 m, 2.9 mm at 20 m, 5.3 mm at 40 m][rtc360] | 3D point, 68 % |
+| | RIEGL VZ-600i: [3 mm at 50 m, 5 mm at 100 m][riegl] | 3D position, 1 sigma, from target modelling under the maker's test conditions |
+| Terrestrial lidar, project | Caltrans Type A (hard surface): registration error up to [0.03 ft horizontal, 0.02 ft vertical][ct15]; Type B (earthwork): [0.15 ft and 0.10 ft][ct15] | Largest allowed registration error |
+| Mobile lidar, project | TxDOT design grade: [0.05 ft vertical on hard surfaces, 0.33 ft on short grass][txmob] | RMSE for hard surfaces; the soft-surface kind is not stated |
+| UAS lidar, project limit | TxDOT: [0.15 ft hard, 0.33 ft soft][txuas] | Vertical RMSE |
+| UAS lidar, measured | Painted points on roads: [2.2 cm vertical and 4.8 cm horizontal at 60 m height; 3.7 cm and 6.5 cm at 100 m][uasl]. Terrain model of the whole site, a built-up area with slopes, walls and plants: [25 to 29 cm vertical][uasl] with three standard ground filters, 15 to 18 cm with the authors' own | RMSE at 33 and 985 check points |
+| UAS photogrammetry, project limit | TxDOT: [0.16 ft hard, 0.33 ft soft][txuas] | Vertical RMSE |
+| UAS photogrammetry, measured | Nine ground control points: [1.1 cm horizontal, 2.4 cm vertical][uas]. PPK with a local base and no ground control: [about 5 cm vertical][uas]. RTK with no ground control: [5.6 cm vertical][uas2] | RMSE at check points |
+
+UAS lidar shows why one number per method is not enough. In the same flights, with standard filters, the error of the terrain model was 7 to 13 times the error on the road.
 
 ### 1.2 Rules that already say how to plan
 
-NGS Technical Memorandum 92 (October 2024) is the best public example of a machine-readable plan. It asks for:
+These manuals can be turned into rules in the tool. They differ in age. Store the manual, its date and the table number with each rule.
 
-- [repeat occupations offset by 3 to 21 hours][ngs92], so that the satellite geometry differs;
-- total static time of [20, 8 or 4 hours][ngs92] for the primary, secondary and local classes at distances up to 200 km, split over at least two sessions;
-- check points observed with both methods when real-time vectors are used.
+| Manual | Date read | Status |
+|---|---|---|
+| [NOAA TM NOS NGS 92][ngs92] | October 2024 | Current. Replaces NGS 58 and 59. For surveys sent to NGS through OPUS Projects |
+| [NOAA Manual NOS NGS 9][ngs9], single-base RTK | Version 3.1, April 2014 | Newest version found, but old. It says itself that newer equipment may do better over longer lines |
+| [NOAA Manual NOS NGS 10][ngs10], real-time networks | Version 2.2, December 2013 | Newest version found, but old |
+| [Caltrans Surveys Manual][ctidx] | Ch. 5: 2015. Ch. 6: 2006, with 2012 changes. Ch. 7 and 8: 2006. Ch. 9: 2016. Ch. 15: 2018 | In force, but chapters 6 to 8 are old |
+| TxDOT: [GNSS levels][tsla], [mobile lidar][txmob], [UAS mapping][txuas] | April 2026, June 2025, June 2025 | Current |
+| [Maryland SHA Field Procedures Manual][mdot] | 2020, updated February 2021 | Consultant version |
+| [North Dakota DOT UAS guidelines][nduas] | December 2026 | Current; construction surveys only |
+| USACE [EM 1110-1-1003][em1003], GPS | **1 July 2003** | Superseded by a 2011 edition that could not be opened. Use as history only |
+| USACE EM 1110-1-1005, topographic | January 2007, read only in a course adaptation ([part 1][em1005a], [part 2][em1005b]) | Check against the manual before use |
 
-The NGS real-time guidelines give planning limits per class. RT2, for example, uses [two or more occupations staggered by 4 hours, baselines up to 15 km, PDOP up to 3.0 and at least 6 satellites][rtk]. I read version 2.1 (2011). A [version 3.1 (2014)][rtk31]† exists and should be used for the build.
+#### Planning rules by method
 
-OPUS shows how much one entry error costs: a wrong antenna choice can cause [up to 80 cm of height error][opus]. Signs of a good static solution are an overall RMS below 3 cm and peak-to-peak errors below 5 cm.
+| Method | Control and spacing | Shape and redundancy | Occupation or observation | Closure and checks |
+|---|---|---|---|---|
+| **Project control** | Caltrans: tie to [three or more][ct9] state or national stations; consider more stations if the tie is over [12 miles][ct9]. Primary marks [4 to 10 miles][ct9] apart | RTK projects: [at least four marks, one per quadrant, project inside them][ct9]. Total station projects: azimuth pairs at both ends and at most [3 miles][ct9] apart | By method, below | At least [2 cm network accuracy (95 %)][ct9]; heights third order, from [two or more][ct9] benchmarks (ch. 9) |
+| **Traverse** | Caltrans second order: marks typically [900 to 1,800 ft apart, never under 450 ft][ct9]. Maryland: [300 ft or more][mdot]. USACE text: permanent points [a mile or less][em1005a] apart | Caltrans: start and end on known points with azimuths, [no more than 15 legs][ct9], cross-ties, each mark sees two others | Caltrans Tables 7-1 and 7-3: [3 direct and 3 reverse, 3 distances][ct7]. Maryland: [6 sets for "A", 4 for "B"][mdot] | Caltrans: angle residual up to [5"][ct7]. Maryland: reject at [10" horizontal, 15" vertical][mdot]. Washington: angles close to [10"√n or 30"√n][wa-090] |
+| **Resection** | Caltrans: [three known points][ct7] of third order or better | Two points only if the angle between them is [under 135° or over 225°][ct7]. USACE text: angles [60° to 120°][em1005a], extra points if visible | As third order traverse (§7.4) | Adjust by [least squares before use][ct7] |
+| **Differential levelling** | Benchmarks normally [1,000 to 2,600 ft apart][ct8] (§8.2) | Loops or runs between known benchmarks; least squares if loops connect | Sights up to [230 ft second order, 300 ft third order][ct8]; balance to [16 or 33 ft per set-up, 33 ft per loop][ct8] | Second order [0.04 ft × √miles][ct8]; third order [0.06, or 0.04 with a digital level][ct8] (Tables 8-1, 8-2). [Two-peg test daily][ct8]. Maryland: [0.035 "A", 0.050 "B"][mdot] |
+| **Trigonometric levelling** | See the USGS table in 1.1 | Closed for TL I and TL II | Caltrans second order: sights up to [230 ft, 2 direct and 2 reverse, balanced to 30 ft][ct7] (Table 7-2) | Caltrans: two height differences per set-up agree to [0.005 ft][ct7]. Maryland does [not accept it alone][mdot] for control heights |
+| **Static GNSS** | NGS 92: hubs [100 to 400 km apart][ngs92]; at least three CORS, near, middle and [400 to 800 km][ngs92]; marks at least [1,000, 500 or 100 m][ngs92] apart by class (Table 5). TxDOT: baseline to CORS up to [40 miles (level 1) or 30 miles (2A)][tsla] | NGS 92: at most [two vectors][ngs92] from a CORS to a mark. Caltrans: [three reference stations in three quadrants, all baselines in loops, 5 % repeated][ct6]. USACE 2003: [two or three ties to existing control, loops of at most 10 baselines and 100 km for first order][em1003] (Table 8-2) | NGS 92: [20, 8 or 4 h in total][ngs92] up to 200 km (Table 4). TxDOT: [2 h + 1 min/km, or 1 h + 1 min/km, twice][tsla] | NGS 92: peak-to-peak [3, 4, 5 cm horizontal and 6, 8, 10 cm up][ngs92] (Table 7). Caltrans first order loop: [10 ppm, 0.15 ft per component][ct6] (Table 6A-1) |
+| **Fast static** | Caltrans: project edge within [30 miles][ct6] of the reference stations | As static; every station occupied [twice, 10 % three times][ct6] for first and second order | Caltrans: [15, 10 or 5 min][ct6] for first, second, third order; repeats at least [60, 45 or 20 min][ct6] later. NGS 92: [three sessions of 15 to 90 min][ngs92] by class and length, up to 50 km | Third order loop: [100 ppm, 0.33 ft per component][ct6] (Table 6A-3) |
+| **RTK, one base** | NGS 9: baseline up to [10, 15 or 20 km][ngs9] for RT1, RT2, RT3. NGS 92: [10 km secondary, 20 km local, not allowed for primary][ngs92]. TxDOT level 3: [5 miles][tsla]. Caltrans: [6 miles][ct6] | NGS 9: [four horizontal and four vertical marks][ngs9] around the site for a localization. Caltrans third order: [every new point twice, second time from another base][ct6] (Table 6B-1) | See the class table below. NGS 92: [five (secondary) or four (local) times 5 min][ngs92]. Maryland control: [three times 180 epochs][mdot]. TxDOT: [two occupations of 180 epochs][tsla] | NGS 9: known points [before, during and after][ngs9]. Caltrans: second position within [0.07 ft horizontal, 0.13 ft vertical][ct6] |
+| **Network RTK** | NGS 92: vector up to [40 km][ngs92]. TxDOT 2B: up to [30 miles, inside the network][tsla] | NGS 10: [four benchmarks around the site][ngs10] for best heights. Maryland: [five horizontal and five vertical][mdot] | NGS 10, important points: [1 min, twice, 4 h apart, PDOP 2.5, 7 GPS satellites][ngs10]. NGS 92: [six, three or three times 5 min][ngs92] | NGS 10: known point before, during, after, and [about every 3 h][ngs10] or after a lost fix |
+| **Terrestrial lidar** | Caltrans: targets as the maker says; angle between targets [60° to 120° (Type A) or 40° to 140° (Type B)][ct15] | Overlap [5 % to 20 %][ct15] of scan distance; up to 75 % for cloud-to-cloud | Check the plummet at the start and end of each set-up | Independent points: [three per mile (A), two per mile (B)][ct15] (Table 15-1) |
+| **Mobile lidar** | Caltrans: painted control every [1,500 ft (A) or 3,000 ft (B)][ct15], both sides. TxDOT: every [1,000 ft][txmob] | Caltrans: [25 % sidelap][ct15], more than one pass. Base within [12.5 miles][ct15]; two bases advised | GNSS loss at most [60 s or 0.6 mile][ct15] | Caltrans: check points every [500 or 1,500 ft][ct15] (Table 15-2). TxDOT: [30 check shots; over 2 miles, 10 per mile][txmob] |
+| **UAS photogrammetry** | North Dakota, areas: [four points, at most 600 ft apart][nduas]. Roads where height matters: [every 1,000 ft, alternating sides][nduas]. TxDOT: spacing [set by the certified photogrammetrist][txuas] | North Dakota: [75 % overlap both ways][nduas], each point in three images | None found | North Dakota: [four check points, then one per 10 acres; on roads every half mile][nduas], away from control |
+| **UAS lidar** | TxDOT: [same control as photogrammetry][txuas] | TxDOT: at least [35 % swath overlap][txuas] | None found | TxDOT asks for a [ground-truthing RMSE report][txuas] |
+
+I found no agency planning table for PPP or PPP-RTK. Until there is one, the tool should treat them as unproven for control and ask for a check on known points.
+
+#### RTK classes in NGS 9, version 3.1
+
+| | RT1 | RT2 | RT3 | RT4 |
+|---|---|---|---|---|
+| Baseline, at most | 10 km | 15 km | 20 km | Any, if fixed |
+| Locations | 2 or more, 4 h apart, different bases | 2 or more, 4 h apart, different bases advised | 1 for typical points | 1 for typical points |
+| Data per location | 3 min at 1 s | 1 min at 5 s | 15 s at 1 s | 10 s at 1 s |
+| PDOP, at most | 2.0 | 3.0 | 4.0 | 6.0 |
+| Satellites, at least | 7 | 6 | 5 | 5 |
+| Solution RMS, at most | 0.01 m | 0.015 m | 0.03 m | 0.05 m |
+
+Source: [NOAA Manual NOS NGS 9][ngs9], accuracy classes in the field-work chapter. The class figures are the same as in version 2.1 (2011). NGS says they come from [best practice, not from controlled tests][ngs9].
+
+#### Where the manuals disagree
+
+- **Time between repeats.** NGS 92 asks for [3 to 21 hours][ngs92], but no offset when an occupation is 5 hours or longer. NGS 9 and 10 ask for [4 hours][ngs9]. TxDOT asks for [2 hours][tsla]. Caltrans accepts [20 to 60 minutes][ct6].
+- **RTK distance.** The limit runs from 5 miles (TxDOT) to 20 km (NGS 92, local class).
+- **Closure or position.** Caltrans and Maryland still use closure ratios for traverses. NGS 92 and TxDOT use 95 % positional accuracy for GNSS. The planner needs both.
+
+So the tool needs one rule set per agency, not one average rule set.
+
+#### Two more points for the planner
+
+- **Check points under NGS 92.** If GNSS vectors from other software are uploaded, post-processed or real-time, the project needs [at least one check point observed with both methods][ngs92].
+- **Entry errors.** In OPUS, a wrong antenna choice can cause [up to 80 cm of height error][opus]. Signs of a good static solution are [an overall RMS below 3 cm and peak-to-peak errors below 5 cm][opus].
 
 For airborne lidar, the current federal contract standard is the USGS [Lidar Base Specification 2025 rev. A][lbs] (June 2025).
 
@@ -85,7 +192,7 @@ For airborne lidar, the current federal contract standard is the USGS [Lidar Bas
 8. **Checks.** A list of daily checks: known-point shots, height re-measurement, level peg test, prism constant.
 9. **The evidence search.** Search areas for each record monument, computed from the deeds. This is often the main reason for the visit.
 
-**Sources, section 1:** [Caltrans Surveys Manual ch. 5][caltrans5] · [WAC 332-130-090][wa-090] · [FGCC 1984 standards][fgcs84] · [USGS trigonometric levelling][usgs-trig] · [NOAA TM NOS NGS 92][ngs92] · [About OPUS][opus] · [NGS real-time guidelines 2.1][rtk] · [version 3.1][rtk31]† · [HAS evaluation 2026][has26] · [HAS validation 2023][has23] · [PPP-RTK release][ppprtk]† · [TxDOT mobile lidar][txdot] · [UAS review][uas] · [UAS RTK study][uas2] · [USGS Lidar Base Specification][lbs]
+**Sources, section 1:** [Leica TS16 data sheet][ts16] · [Trimble S7 data sheet (reseller copy)][s7] · [Trimble R12i data sheet (reseller copy)][r12] · [Leica RTC360 data sheet (university copy)][rtc360] · [RIEGL FAQ][riegl] · Caltrans Surveys Manual [index][ctidx], [ch. 5][ct5], [ch. 6][ct6], [ch. 7][ct7], [ch. 8][ct8], [ch. 9][ct9], [ch. 15][ct15] · [Maryland SHA manual][mdot] · [WAC 332-130-090][wa-090] · [FGCC 1984][fgcs84] · [USGS TM 11-D3][tm11d3] · [NGS 9][ngs9] · [NGS 10][ngs10] · [NGS 92][ngs92] · [About OPUS][opus] · [OPUS-RS accuracy, 2009][opusrs] · TxDOT [GNSS levels][tsla], [mobile lidar][txmob], [UAS][txuas] · [North Dakota UAS][nduas] · [USACE EM 1110-1-1003, 2003][em1003] · USACE EM 1110-1-1005, course adaptation [part 1][em1005a], [part 2][em1005b] · [Free station, FIG 2017][horemuz] · [Free station, CEJ 2021][cvut] · [HAS 2026][has26] · [HAS 2023][has23] · [PointPerfect Flex][pp26] · [UAS lidar study][uasl] · [UAS photogrammetry, PPK][uas] · [UAS photogrammetry, RTK][uas2] · [USGS Lidar Base Specification][lbs].
 
 ---
 
@@ -1008,17 +1115,11 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [lunan]: https://lunan.ai/ai-for-engineering-firms/pe-seal-ai-responsible-charge
 [id-ai]: https://dopl.idaho.gov/wp-content/uploads/2026/01/IPELS-AI-Statement.pdf
 [ny-ai]: https://www.op.nysed.gov/sites/op/files/2025-09/2025-09-04_PE-LS-PG_Open%20Session_Agenda_and_Packet.pdf
-[caltrans5]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/05-surveys-a11y.pdf
 [fgcs84]: https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf
-[usgs-trig]: https://www.usgs.gov/publications/procedures-and-best-practices-trigonometric-leveling-us-geological-survey
 [ngs92]: https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf
 [opus]: https://geodesy.noaa.gov/OPUS/about.jsp
-[rtk]: https://www.ngs.noaa.gov/PUBS_LIB/NGSRealTimeUserGuidelines.v2.1.pdf
-[rtk31]: https://repository.library.noaa.gov/view/noaa/55546
 [has26]: https://www.mdpi.com/2673-4591/126/1/47
 [has23]: https://link.springer.com/article/10.1007/s10291-023-01410-y
-[ppprtk]: https://www.eurekalert.org/news-releases/1090255
-[txdot]: https://www.txdot.gov/content/dam/docs/division/row/survey/mobile-lidar-for-design.pdf
 [uas]: https://mdpi.com/2504-446X/5/2/50
 [uas2]: https://isprs-annals.copernicus.org/articles/X-1-2024/169/2024/isprs-annals-X-1-2024-169-2024.pdf
 [lbs]: https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-online
@@ -1143,3 +1244,31 @@ Uncertainty is part of the value. An unknown uncertainty is stored as unknown, n
 [sp13]: https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf
 [projlic]: https://raw.githubusercontent.com/OSGeo/PROJ/master/COPYING
 [geoid96]: https://www.ngs.noaa.gov/PUBS_LIB/GEOID96_PAPER/geoid96_paper.html
+[ts16]: https://cm.leica-geosystems.com/-/media/files/leicageosystems/products/datasheets/leica-ts16/leica%20ts16%20ds%20929657%201120%20en%20lr.ashx
+[s7]: https://cdn.shopify.com/s/files/1/0313/7382/0039/files/Trimble_S7_Datasheet.pdf
+[r12]: https://frontierprecision.com/wp-content/uploads/2025/09/Frontier-Precision-Trimble-R12i-GNSS-System-Spec-Sheet.pdf
+[rtc360]: https://infrabooking.aalto.fi/kokvar/tilakuvat/aaltoinfra/210907101508_leicartc360ds.pdf
+[riegl]: https://www.riegl.com/en-uk/faq
+[ctidx]: https://dot.ca.gov/programs/right-of-way/surveys-manual-and-interim-guidelines
+[ct5]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/05-surveys-a11y.pdf
+[ct6]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/06-surveys-a11y.pdf
+[ct7]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/07-surveys-a11y.pdf
+[ct8]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/08-surveys-a11y.pdf
+[ct9]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/09-surveys-a11y.pdf
+[ct15]: https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/15-surveys-a11y.pdf
+[mdot]: https://www.roads.maryland.gov/OHD/MDOT%20SHA%20PSD%20Field%20Procedures%20Manual%202020.1%20-%20Consultant-Version.pdf
+[tm11d3]: https://pubs.usgs.gov/tm/11d3/tm11d3.pdf
+[ngs9]: https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0009.pdf
+[ngs10]: https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0010.pdf
+[opusrs]: https://geodesy.noaa.gov/CORS/Articles/SchwarzetalGPSSOL09.pdf
+[tsla]: https://www.txdot.gov/content/dam/docs/division/row/survey/tsla.pdf
+[txmob]: https://www.txdot.gov/content/dam/docs/division/row/survey/mobile-lidar-for-design.pdf
+[txuas]: https://www.txdot.gov/content/dam/docs/division/des/remote-sensing/uas-aerial-mapping-for-design.pdf
+[nduas]: https://www.dot.nd.gov/sites/www/files/documents/Surveying-UAS-Guidelines.pdf
+[em1003]: https://www.discountpdh.com/wp-content/themes/discountpdh/pdf-course/navstar-global-positioning-system-surveying.pdf
+[em1005a]: https://www.cedengineering.com/userfiles/L04-301%20-%20Course%20Handout.pdf
+[em1005b]: https://www.cedengineering.com/userfiles/L03-305%20-%20Handout.pdf
+[horemuz]: https://fig.net/resources/proceedings/fig_proceedings/fig2017/papers/ts06c/TS06C_horemuz_patric_8846.pdf
+[cvut]: https://ojs.cvut.cz/ojs/index.php/cej/article/download/7518/6068/25908
+[pp26]: https://www.mdpi.com/2076-3417/16/1/27
+[uasl]: https://mdpi.com/2072-4292/16/1/78
