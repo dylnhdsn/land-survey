@@ -272,7 +272,7 @@ This file writes the time system in columns 48-50 instead of 49-51: read columns
   height to the phase centre, or 0 with the true value only in a comment. Nothing in the file shows which. Ask, or compare with the field log.
 - **Antenna type** may be the maker's own name instead of the IGS name, the radome may be missing, and column 37 may be shifted. Without an exact IGS name no
   ANTEX model can be chosen; the error in height reaches centimetres.
-- `P2` can be true P code, Z-tracking, or cross-correlation; the tracking mode is lost. `C2` and `P2` differ by satellite code biases (nanosecond level **[unverified]**).
+- `P2` can be true P code, Z-tracking, or cross-correlation; the tracking mode is lost. `C2` and `P2` differ by satellite code biases (nanoseconds: P1 - C1 of G01 is 0.956 ns in the CODE file below).
 - BeiDou, QZSS and NavIC have no codes in 2.11. Some makers write "2.12" or private codes. Treat those as dialects, not as the standard.
 - Quarter-cycle alignment between L2C and L2W phase is not declared in version 2.
 - Kinematic files hold several sites, separated only by flags 2 and 3; the antenna height may change in an event record.
@@ -806,7 +806,7 @@ As RINEX 3. STO, EOP and ION have no neutral type; keep them as auxiliary broadc
 
 ### 7. Open readers and writers
 [georinex](https://github.com/geospace-code/georinex) (states 4.x support), [nav-solutions/rinex](https://github.com/nav-solutions/rinex), [GFZRNX](https://gnss.gfz.de/services/gfzrnx).
-RTKLIB 2.4.3's original does not implement the 4.x record headers **[unverified]**; the rtklibexplorer fork is the one to check.
+RTKLIB 2.4.3's original (`rinex.c`, searched 2026-12-24) has no code for the `> EPH` record headers of 4.x; the rtklibexplorer fork is the one to check.
 
 ### 8. Public sample files
 The specification's own appendix holds examples of every navigation type (tables A12, A14, A18, A22, A27, A29, A32, A41). Whole files: DLR's daily merged version 4 file `BRD400DLR_S_YYYYDDD0000_01D_MN.rnx.gz` at [BKG](https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/), no login (DOI 10.57677/BRD400DLR; no licence line in its header).
@@ -949,7 +949,7 @@ Vaisala             wxt536                        0.5    PR SENSOR MOD/TYPE/ACC
    No hail, 78.9 %, 1007.2 mbar, no rain, 27.9 °C, wind from 237.5° at 0.3 m/s; barometer at 83.391 m, X, Y, Z not given.
 5. *Ambiguity:* pressure refers to the **sensor height**, not the antenna, and is station pressure, not sea-level pressure. Codes not in the table occur; skip by width.
    The specification names no code for "missing"; this file writes **-999.9** and says so only in a comment. Header labels outside the table occur (`OBSERVER / AGENCY` here).
-6. *Mapping:* metadata (weather, time series). 7. *Open readers:* few; RTKLIB does not read them **[unverified]**. 8. *Samples:* [NOAA CORS on AWS](https://registry.opendata.aws/noaa-ncn/) holds meteorological files for some sites; the specification's own examples.
+6. *Mapping:* metadata (weather, time series). 7. *Open readers:* few; RTKLIB does not (`rinex.c` knows the file types `O N G H J L` and clock `C`). 8. *Samples:* [NOAA CORS on AWS](https://registry.opendata.aws/noaa-ncn/) holds meteorological files for some sites; the specification's own examples.
 
 ---
 
@@ -1248,17 +1248,27 @@ Excerpt ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5
 
 | Sentence | Content |
 |---|---|
-| `GSA` | mode, fix type 1/2/3, 12 satellite ids, PDOP, HDOP, VDOP; from 4.10 a system id **[unverified]** |
-| `GSV` | messages, message number, satellites in view, then per satellite id, elevation, azimuth, SNR |
-| `RMC` | time, status `A`/`V`, latitude, longitude, speed (knots), course, date **ddmmyy**, magnetic variation, mode |
-| `ZDA` | UTC time, day, month, 4-digit year, local zone hours, minutes **[unverified]** |
+| `GSA` | mode `M`/`A`, fix type 1 none, 2 2D, 3 3D, 12 satellite ids, PDOP, HDOP, VDOP; from 4.10 a system id: 1 GPS, 2 GLONASS, 3 Galileo, 4 BeiDou (QZSS: 0 by Trimble) |
+| `GSV` | number of sentences, this one, satellites in view, then up to four times id, elevation, azimuth, SNR (dB); from 4.10 a signal id at the end |
+| `RMC` | time, status `A` valid / `V` warning, latitude, `N`/`S`, longitude, `E`/`W`, speed (knots), course (true), date **ddmmyy**, magnetic variation, `E`/`W`, mode `A D E F M N R S`; from 4.10 a navigation status |
+| `ZDA` | UTC time, day, month, 4-digit year, local zone hours (sign as printed), local zone minutes (same sign) |
+| `GNS` | as GGA, but the quality is one letter for each system (`AANN`), then satellites, HDOP, height, separation, age, station |
 | `PTNL,PJK` | projected northing, easting and height: see [PTNL,PJK](#ptnlpjk) below |
 
 5. **Traps.** The number of decimals of the minutes decides the resolution: 0.0001' = 0.19 m; survey use needs 7 or more. Height is that of the *antenna* unless the receiver has subtracted a pole height, which is not flagged. A fix value of 4 means RTK in GGA and DGPS in GGK.
+   Real receivers disagree on `GST`: in the u-blox log below (`$GNGST,103607.00,38,60,38,89,15,24,31*63`) the axes 60 and 38 m are 2.5 times the sigmas 24 and 15 m, as for a 95 % ellipse. Take fields 6 to 8 as the sigmas, and use the ellipse only for its direction. The Unicore UM981 writes `GLL` with a minus sign **and** `W` (`-0214.41467156,W`): the letter decides.
 6. **Mapping.** GGA + GST → GNSS position with covariance (partial); frame must be asked of the user. Raw observations: none.
 7. **Open readers.** [pynmeagps](https://github.com/semuconsulting/pynmeagps) (Python, BSD 3-clause, active), [pynmea2](https://github.com/Knio/pynmea2) (Python, MIT), gpsd, RTKLIB.
-8. **Samples.** None opened beyond the examples in the pages above.
-9. **Sources.** gpsd page, Trimble page; read 2026-12-24.
+8. **Samples, tested 2026-12-24** ([pynmeagps](https://github.com/semuconsulting/pynmeagps/tree/master/tests), BSD 3-clause):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `pygpsdata-nmea4.log` | 3 620 | `05ba932acc9266f8f6e7659be80cce7b07e9f51d173bc239daa7c48a25007767` | 58 sentences, NMEA 4.1 (u-blox), all checksums right, system and signal ids present |
+   | `pygpsdata-um981.log` | 373 | `b52dc5e32e1ca3145dbb2899e99c60b3b011da43077e62e1ba6fe6a8abad06f8` | 5 sentences, 8 decimals of the minute |
+   | `trimble_nmea.log` | 1 379 | `b8b68a6fda914c05112f72577617c9acfa53f8f39cc113dd7ddea2e17607a875` | 21 sentences: `PTNL` `AVR BPQ DG EVT GGK PJK PJT VHD VGK`, `PASHR`; examples from manuals |
+
+   **Real** (`pygpsdata-um981.log`): `$GNGGA,130058.00,5327.03598945,N,00214.41467156,W,1,08,7.5,36.3017,M,51.6775,M,,*5B`: 13:00:58 UTC; 53°27.03598945' N; 2°14.41467156' W; autonomous; 8 satellites; HDOP 7.5; 36.3017 m above the geoid; geoid 51.6775 m above the ellipsoid, so the ellipsoid height is 87.9792 m.
+9. **Sources.** gpsd page; Trimble pages for `GGK`, `PJK`, `GSA`, `ZDA`; the logs; read 2026-12-24.
 
 ---
 
@@ -1269,7 +1279,7 @@ Excerpt ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5
 **Verdict:** specified here for `RXM-RAWX`; other messages: public manual
 
 Maker u-blox; `.ubx`. Public interface manuals, e.g. [ZED-F9P HPG 1.32](https://content.u-blox.com/sites/default/files/documents/u-blox-F9-HPG-1.32_InterfaceDescription_UBX-22008968.pdf) (opened; layout below taken from the decoders). Binary, little-endian.
-Frame **[unverified in the manual]**: `B5 62`, class, id, length `U2`, payload, 2 checksum bytes (8-bit Fletcher over class to payload). `RXM-RAWX` = class 02, id 15.
+Frame (tested): `B5 62`, class, id, length `U2`, payload, 2 checksum bytes (8-bit Fletcher over class to payload). `RXM-RAWX` = class 02, id 15.
 
 | Payload offset | Type | Field | Class |
 |---|---|---|---|
@@ -1289,8 +1299,10 @@ Frame **[unverified in the manual]**: `B5 62`, class, id, length `U2`, payload, 
 | 46 + 32n | X1 | bit 0 range valid, 1 phase valid, 2 half cycle resolved, 3 half cycle subtracted | raw |
 
 Position messages: `NAV-PVT` (1e-7°, mm), `NAV-HPPOSLLH` (adds 1e-9° and 0.1 mm parts), `NAV-COV` (NED covariance, m²: NN, NE, ND, EE, ED, DD), `NAV-RELPOSNED` (vector N, E, D), `TIM-TM2` (event marks). Antenna height and type are **not** in the file.
-Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, active), RTKLIB. Samples: RTKLIB `rcvraw/ubx_20080526.ubx` (old RXM-RAW message). Sources: [pyubx2 definitions](https://raw.githubusercontent.com/semuconsulting/pyubx2/master/src/pyubx2/ubxtypes_get.py), [ublox.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/ublox.c).
-**Emlid** Reach logs raw data as UBX, RTCM3 or RINEX and solutions as `.LLH`, which follows RTKLIB's `.pos` layout **[unverified]**; Emlid's page answered 404.
+Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, active), RTKLIB. Samples: RTKLIB `rcvraw/ubx_20080526.ubx` (old RXM-RAW message).
+**Tested 2026-12-24:** [`pygpsdata-RXMRAWX.log`](https://github.com/semuconsulting/pyubx2/tree/master/tests) (10 384 bytes, SHA-256 `6aecebce87c8656a084f16da0120ca641a28bf56e9329fdbae8a040f881a5b61`): 14 messages, all checksums right, length = 16 + 32n. **Real,** first measurement: time of week 223793.0, week 2327, leap 18; range 21 431 659.961 m, phase 112 624 126.092 cycles, Doppler 366.0 Hz, gnssId 0, svId 11 (GPS G11), sigId 0 (L1 C/A), lock 64500 ms (the maximum), 43 dB-Hz, status 7. Phase × wavelength is 1.36 m short of the range, as it should be. gnssId: 0 GPS, 1 SBAS, 2 Galileo, 3 BeiDou, 5 QZSS, 6 GLONASS.
+ Sources: [pyubx2 definitions](https://raw.githubusercontent.com/semuconsulting/pyubx2/master/src/pyubx2/ubxtypes_get.py), [ublox.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/ublox.c).
+**Emlid** Reach logs raw data as UBX, RTCM3 or RINEX. For its solutions [Emlid's guide](https://docs.emlid.com/reach/common/tutorials/analyzing-logs/) names RTKLIB `.pos` files with the same Q codes; for the `.LLH` export no column list was found (one search; the page on data formats answers 404). Read it only if the `%` title line of RTKLIB is present.
 
 ### Septentrio SBF
 
@@ -1312,7 +1324,9 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 
 Type 2 (other signals of the satellite): signal, lock, C/N0, MSBs (bits 0-2 range, 3-7 Doppler), phase MSB, info, then range, phase, Doppler LSB `U2` at 6, 8, 10; range = range1 + MSB·65.536 + LSB·0.001.
 Survey blocks: `PVTGeodetic` (radians, ellipsoidal height, undulation, datum code), `PosCovGeodetic` (latitude, longitude, height variances m² and covariances), `BaseVectorCart` (ΔX, ΔY, ΔZ), `ReceiverSetup` (marker, antenna type, ΔH/E/N).
-`Misc` bits in the position blocks say whether the base ARP and phase centre offsets were compensated. Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause). Samples: none found.
+`Misc` bits in the position blocks say whether the base ARP and phase centre offsets were compensated. Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause). **Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), BSD 3-clause; mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 satellites, sub-blocks of 20 and 12 bytes; read as above it ends exactly at the block length 1572, ranges 22 451 367.994 m (GPS 17) and so on, second signals within 6 m of the first. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): `PVTGeodetic` mode 6, 53.3440525° N, 2.2466860° W, 131.186 m, undulation 48.478 m.
+"Do not use" values must be tested first: the phase -8388.608 (MSB -128, LSB 0), lock time 65535.
+`PVTGeodetic` (4007) body: mode `U1` (bits 0-3: 0 none, 1 stand-alone, 2 DGPS, 4 RTK fixed, 5 RTK float, 6 SBAS, 10 PPP), error `U1`, latitude, longitude `R8` (radians), ellipsoid height `R8` (m), undulation `R4`.
 Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py).
 
 ### NovAtel OEM4/6/7 logs (also ComNav, Unicore variants)
@@ -1330,7 +1344,7 @@ Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rt
 | 28, 32, 36 | R4 | Doppler Hz; C/N0; lock time s |
 | 40 | U4 | tracking status (lock flags, signal type) |
 
-`RANGECMP` (140) is the 24-byte form. Reader: RTKLIB [novatel.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/novatel.c). Samples: RTKLIB `rcvraw/oemv_200911218.gps`, `oem3_20090410.gps`. ComNav: NovAtel-like binary **[unverified]**.
+`RANGECMP` (140) is the 24-byte form. Reader: RTKLIB [novatel.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/novatel.c). Samples: RTKLIB `rcvraw/oemv_200911218.gps`, `oem3_20090410.gps`. The layout agrees with NovAtel's [RANGE page](https://docs.novatel.com/OEM7/Content/Logs/RANGE.htm) (message 43, 44 bytes an observation) and [binary header page](https://docs.novatel.com/OEM7/Content/Messages/Binary.htm), both read 2026-12-24. The header length can grow: take it from byte 3. ComNav: no public description found (one search); use its RINEX.
 
 ### Javad and Topcon (GREIS: `.jps`, `.tps`)
 
@@ -1348,7 +1362,7 @@ Reader: RTKLIB [binex.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/r
 
 | Format | Verdict and what is known |
 |---|---|
-| Trimble `.T01 .T02 .T04`, `.DAT` | **closed: use export RINEX.** Compressed logs. Trimble's free Convert to RINEX reads DAT, T00-T04, RT17, RT27 and writes RINEX 2.10 to 3.05 ([page](https://help.fieldsystems.trimble.com/tbc/17261.htm), not opened) |
+| Trimble `.T01 .T02 .T04`, `.DAT` | **closed: use export RINEX.** Compressed logs. Trimble's free Convert to RINEX reads DAT, T00-T04, RT17, RT27 and writes RINEX 2.10, 2.11, 3.02 to 3.05, 4.01, 4.02 ([page](https://help.fieldsystems.trimble.com/tbc/17261.htm), read 2026-12-24) |
 | Trimble RT17/RT27 | **partly specified**: no public Trimble document found; RTKLIB's [rt17.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/rt17.c) decodes RT17 packets |
 | Leica MDB (`.m00`), LB2 | **closed: use export RINEX** (Infinity, Leica converter). The unmaintained teqc translates both ([teqc](https://www.unavco.org/software/data-processing/teqc/teqc.html), not opened) |
 | CHC `.HCN` | **closed: use export RINEX** with CHC's converter ([Phoenix LiDAR note](https://docs-6.phoenixlidar.com/rover/theory-and-workflow/download-data/gnss-reference-station-data), not opened) |
@@ -1359,23 +1373,43 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 
 ## RTCM 2.x, RTCM 3.x, NTRIP
 
-**Verdict:** partly specified: use the open decoders; do not reimplement from memory
+**Verdict:** RTCM 3 partly specified: frame, station messages and MSM header here; the observation cells through the open decoders. NTRIP 1 specified here
 
-The standards (10402, 10403) are sold by RTCM; not bought. What is open: decoders [rtcm3.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm3.c), [rtcm2.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm2.c) (BSD 2-clause) and
-[pyrtcm](https://raw.githubusercontent.com/semuconsulting/pyrtcm/main/src/pyrtcm/rtcmtypes_get.py) (BSD 3-clause, active).
-RTCM 3 frame **[unverified]**: `D3`, 6 zero bits, 10-bit length, message, CRC-24Q; big-endian bit fields.
+1. **Name and use.** RTCM Special Committee 104: 10402 (version 2), 10403 (version 3). Correction streams of base stations and networks; also logged to `.rtcm3`, `.rtcm`. NTRIP: transport over the internet, BKG, 2003; version 2 is RTCM 10410.
+2. **Status.** The RTCM standards are sold; not bought, not read. **All below is from open decoders and tested on real streams**, not from the standard. NTRIP 1: free [BKG document](https://igs.bkg.bund.de/root_ftp/NTRIP/documentation/NtripDocumentation.pdf), which leaves out the message examples.
+3. **Container.** Binary, big-endian bit fields. Frame: byte `D3`; 6 zero bits; 10 bits length n; n bytes of message; 3 bytes CRC-24Q (polynomial 1864CFB hexadecimal, start 0) over everything before it. The message begins with its number in 12 bits.
+4. **Messages** (names as the decoders use them)
 
-| Message | Content (names **[unverified]** against the standard) |
+| Message | Content |
 |---|---|
 | 1001-1004, 1009-1012 | legacy GPS, GLONASS observations |
-| 1005, 1006 | reference station **ARP** in ECEF, 0.1 mm; 1006 adds antenna height above the marker |
-| 1007, 1008, 1033 | antenna, receiver descriptors |
+| 1005, 1006 | reference station **ARP** in ECEF, 0.1 mm; 1006 adds the antenna height above the marker |
+| 1007, 1008, 1033 | antenna; antenna and serial; antenna, serial, receiver, firmware, serial |
 | 1013, 1230 | system parameters; GLONASS code-phase biases |
-| 1019, 1020, 1042, 1044-1046 | ephemerides |
-| 107x, 108x, 109x, 110x, 111x, 112x, 113x | MSM1-7 observations: GPS, GLONASS, Galileo, SBAS, QZSS, BeiDou, NavIC |
+| 1019, 1020, 1042, 1044-1046 | ephemerides GPS, GLONASS, BeiDou, QZSS, Galileo F/NAV and I/NAV |
+| 107x, 108x, 109x, 110x, 111x, 112x, 113x | MSM1-7 observations: GPS, GLONASS, Galileo, SBAS, QZSS, BeiDou, NavIC. MSM4 and 6: code, phase, C/N0; 5 and 7 add Doppler; 6 and 7 finer |
 
-Trap: the stream names no datum in 1005/1006 beyond a reserved ITRF year; ask the network. **NTRIP** is HTTP-like transport: [version 1](https://igs.bkg.bund.de/root_ftp/NTRIP/documentation/NtripDocumentation.pdf) and [version 2](https://software.rtcm-ntrip.org/wiki/NtripRev2) pages opened. It carries RTCM and is not a file format.
-Samples: RTKLIB `rcvraw/testglo.rtcm3`, `testglo.rtcm2`, `GMSD7_20121014.rtcm3`.
+   *1005:* number 12 bits; station 12; ITRF year 6; GPS, GLONASS, Galileo, reference-station flags 1 each; X 38 signed; oscillator 1; reserved 1; Y 38; quarter cycle 2; Z 38. *1006:* then antenna height 16 bits. All lengths × 0.0001 m.
+   *MSM header:* number 12; station 12; epoch 30; "more follow" 1; issue 3; reserved 7; clock steering 2; external clock 2; smoothing 1; interval 3; satellite mask 64 (first bit = satellite 1); signal mask 32; then the cell mask (satellites × signals).
+   Epoch: milliseconds of the week, in **BeiDou time** for BeiDou (14 s behind GPS), for GLONASS 3 bits day and 27 bits milliseconds of the day in Moscow time.
+
+   **Real** message 1006 (hexadecimal): `3ee00003841a8692bfb44b4bf4fab7dc37628a0157` = 1006, station 0, ITRF year 0, GPS + GLONASS + Galileo, X 1 762 489.6191, Y -5 027 633.8438, Z -3 496 008.8438 m (Santiago de Chile, 570.769 m), antenna height 0.0343 m.
+5. **Traps.** The frame of the station is not named: the ITRF year is 0 in both logs. Ask the network. 1005 gives the ARP, not the marker; when 1006 has a height, marker = ARP - height along the vertical. A network (VRS) station is not a real point. Message 1013 and the week are often missing: the date must come from elsewhere.
+6. **Mapping.** Observations to raw GNSS epoch data; 1005/1006/1033 to station metadata. For files the safe route is conversion to RINEX by RTKLIB `convbin`.
+7. **Open readers.** RTKLIB [rtcm3.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm3.c), [rtcm2.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm2.c) (BSD 2-clause); [pyrtcm](https://github.com/semuconsulting/pyrtcm) (BSD 3-clause).
+8. **Samples, tested 2026-12-24** ([pyrtcm tests](https://github.com/semuconsulting/pyrtcm/tree/main/tests)):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `pygpsdata-RTCM3.log` | 2 387 | `06e1285a489da02d822d2ee240b9fe4aec62bbdaf17e7d61bbf91e12a103ad0e` | 11 messages, all CRC right; GPS and BeiDou epochs differ by 14.000 s |
+   | `pygpsdata-NTRIP-USCL00CHL0.log` | 4 606 | `22d80aa368978c5e5622a1e328d4f340090102788727b6a3b14c5b5ccfa0bad8` | 35 different messages, all CRC right; 1033 = `SEPCHOKE_B3E6   SPKE`, 5856, `SEPT POLARX5`, 5.5.0 |
+
+   The observation cells of the MSM messages were not decoded here. RTCM 2 was not tested. RTKLIB also has `rcvraw/testglo.rtcm3`, `testglo.rtcm2`, `GMSD7_20121014.rtcm3`.
+9. **Sources.** Decoders, BKG document, logs; read 2026-12-24.
+
+**NTRIP 1.** The client asks a caster by HTTP for a *mountpoint*, `User-Agent` begins with `NTRIP`, password in Basic form (readable by anyone on the way). Without a mountpoint, or with a wrong one, it gets the source table: `SOURCETABLE 200 OK`, lines with `;` between the fields, end `ENDSOURCETABLE`.
+`STR` line: 1 type, 2 mountpoint, 3 identifier, 4 format, 5 message types with interval in brackets, 6 carrier (0 no, 1 L1, 2 L1 and L2), 7 systems, 8 network, 9 country, 10 latitude, 11 longitude (east, 0-360 allowed), 12 NMEA needed (1 = send GGA: a virtual station), 13 solution (0 single base, 1 network), 14 generator, 15 compression, 16 access (`N B D`), 17 fee, 18 bit rate, last: free text. `CAS` = other casters, `NET` = networks.
+**Real** (BKG document): `STR;CONZ0;Concepcion-TIGO;RAW;Compact(1);2;GPS+GLO;IGS;CHL;-36.84;286.98;0;0;Javad Legacy E;none;B;N;3600;none`. The table names no reference frame. NTRIP is not a file format.
 
 ---
 
@@ -1383,16 +1417,67 @@ Samples: RTKLIB `rcvraw/testglo.rtcm3`, `testglo.rtcm2`, `GMSD7_20121014.rtcm3`.
 
 ### RTKLIB `.pos` and `.stat`
 
-**Verdict:** partly specified
-Text; header lines start with `%`. A line holds time, position, then `Q ns sdn sde sdu sdne sdeu sdun age ratio`; formats in [solution.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/master/src/solution.c): position `lat lon h` `F14.9,F14.9,F10.4`; `X Y Z` or `E N U` baseline `3 F14.4`; then `I3,I3`, six `F8.4`, `F6.2`, `F6.1`. With X, Y, Z the sigmas are `sdx sdy sdz sdxy sdyz sdzx`.
-Order traps: for latitude/longitude output the order is N, E, U; for the ENU baseline it is E, N, U. The cross terms are signed square roots of covariances (m), not correlations. Q: 1 fix, 2 float, 3 SBAS, 4 DGPS, 5 single, 6 PPP.
-`.stat`: `$POS,week,tow,stat,x,y,z,xf,yf,zf`; `$VELACC`; `$CLK`; `$SAT,week,tow,sat,frq,az,el,resp,resc,vsat,snr,fix,slip,lock,outc,slipc,rejc`. Maps to GNSS position (or vector) with covariance.
+**Verdict:** specified here
+
+1. **Name and use.** Solution and status files of RTKLIB (T. Takasu) and its forks (rtklibexplorer "demo5"), RTKPOST, RTKRCV, Emlid Studio. `.pos`, `.pos.stat`.
+2. **Status.** No document apart from the RTKLIB manual (appendix B.1, not opened); the writer is open: [solution.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/solution.c), [rtkpos.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtkpos.c) (BSD 2-clause).
+3. **Container.** ASCII. Lines with `%` = header (options, optional). Separator is a blank by default but can be set. Metres, degrees.
+4. **Records, `.pos`:** one line an epoch.
+
+| Field | Format | Content |
+|---|---|---|
+| time | `yyyy/mm/dd hh:mm:ss.sss`, or week and seconds | GPS time, UTC or JST: **see the title line** (`GPST`, `UTC`, `JST`) |
+| position | `F14.9 F14.9 F10.4` | latitude, longitude, height; or both angles as degrees, minutes, seconds in three fields each |
+| | `3F14.4` | X, Y, Z; or **E, N, U of the baseline** from the reference position |
+| Q | `I3` | 1 fixed, 2 float, 3 SBAS, 4 DGPS, 5 single, 6 PPP |
+| ns | `I3` | satellites |
+| three sigmas | `F8.4` | with latitude and longitude: **north, east, up**; X, Y, Z; or east, north, up |
+| three cross terms | `F8.4` | with latitude and longitude: ne, eu, un; X, Y, Z: xy, yz, zx; baseline: en, nu, ue. **Signed roots of the covariances**: covariance = sign(v)·v² |
+| age, ratio | `F6.2`, `F6.1` | age of the corrections in s; ratio of the ambiguity test |
+| optional | | velocity (three values, sigmas, cross terms) |
+
+   Header: `% ref pos` = position of the base; `% antenna1`, `% antenna2` = type and delta (E, N, U); `% (lat/lon/height=WGS84/ellipsoidal,...)` = datum and kind of height.
+
+   **Real**, from JOSM's `rtklib_example.pos`:
+
+```
+% ref pos   : 47.060027749  -1.350495019   84.8600
+% (lat/lon/height=WGS84/ellipsoidal,Q=1:fix,2:float,3:sbas,4:dgps,5:single,6:ppp,ns=# of satellites)
+%  GPST                  latitude(deg) longitude(deg)  height(m)   Q  ns   sdn(m)   sde(m)   sdu(m)  sdne(m)  sdeu(m)  sdun(m) age(s)  ratio
+2019/06/08 08:23:20.400   46.948018473   -1.486853406    95.6833   1   8   0.0337   0.0077   0.0232  -0.0093   0.0056   0.0195  -0.60  137.6
+```
+
+   08:23:20.4 GPS time; ellipsoid height 95.6833 m; fixed, 8 satellites; sigma north 33.7 mm, east 7.7, up 23.2; covariance north-east = -(0.0093)² = -8.6·10^-5 m²; base observation 0.6 s later; ratio 137.6.
+
+   **`.stat`:** comma separated, week and time of week first:
+
+| Line | Fields after `week,tow` |
+|---|---|
+| `$POS` | stat, X, Y, Z float, X, Y, Z fixed (m) |
+| `$VELACC` | stat, velocity E, N, U, acceleration E, N, U, both float, then the same fixed |
+| `$CLK` | stat, one more number, then clock GPS, GLONASS-GPS, Galileo-GPS, BeiDou-GPS (ns) |
+| `$ION` | stat, satellite, azimuth, elevation, vertical delay L1 float, fixed (m) |
+| `$TROP` | stat, receiver (1 rover, 2 base), zenith delay float, fixed (m) |
+| `$HWBIAS` | stat, frequency, bias float, fixed (m/MHz) |
+| `$SAT` | satellite, frequency, azimuth, elevation, code residual, phase residual (m), valid, C/N0, ambiguity flag (1 float, 2 fixed, 3 hold), slip, lock, outage, slip count, reject count |
+5. **Traps.** `geodetic` in the header means the **height above the geoid**, not the ellipsoid. The cross terms are neither covariances nor correlations. RTKLIB 2.4.3 prints the last title as `sdue`; the order is the one above. The time may be cut to whole seconds, so that two lines have the same time. The frame is that of the base coordinates, whatever "WGS84" says. In degree-minute-second form the sign is only on the degrees.
+6. **Mapping.** GNSS position with covariance; the baseline form = vector with covariance (turn it by the reference position).
+7. **Open readers.** RTKLIB `readsol`; JOSM `RtkLibPosReader` (GPL).
+8. **Samples, tested 2026-12-24** ([JOSM test data](https://github.com/JOSM/josm/tree/master/nodist/data), GPL project):
+
+   | File | Bytes | SHA-256 | Result |
+   |---|---|---|---|
+   | `rtklib_example.pos` | 20 503 | `b406200ff53880711ea0efe56677d0ed7017023925873eae86a86b2ea7d585e4` | 137 epochs (109 fixed); every covariance matrix built as above is positive definite; with the last two cross terms exchanged 42 are not, which proves the order |
+   | `rtklib_example2.pos` | 1 721 | `f7e5a2d57988d6e60429eceb9cbb7aeed549741ff82e76d5525a8cac118e2e16` | 6 epochs, times cut to seconds |
+
+   No real `.stat`, baseline or X, Y, Z file was tested: those come from the source code.
+9. **Sources.** solution.c, rtkpos.c, samples; read 2026-12-24.
 
 ### GVX 1.0: GNSS Vector Exchange (NGS, also Trimble export)
 
 **Verdict:** specified here
 
-1. **Name and use.** GNSS Vector Exchange format, D. Gillins and I. Sellars, NOAA National Geodetic Survey; 1.0 of 4 February 2021. `.gvx`, `.xml`. Made to carry RTK, network RTK and post-processed vectors with covariance into a network adjustment. Written by Trimble Access through the stylesheet [GNSS Vector Exchange.xsl](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/GNSS%20Vector%20Exchange.xsl); read by OPUS-Projects. **The best open route for GNSS vectors, and the best Trimble route.**
+1. **Name and use.** GNSS Vector Exchange format, D. Gillins and I. Sellars, NOAA National Geodetic Survey; 1.0 of 4 February 2021. `.gvx`, `.xml`. Made to carry RTK, network RTK and post-processed vectors with covariance into a network adjustment. Written by Trimble Access through the stylesheet [GNSS Vector Exchange.xsl](https://help.fieldsystems.trimble.com/trimble-access-downloads/Stylesheets/GeneralSurvey/GNSS%20Vector%20Exchange.xsl); read by [OPUS-Projects](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section9.html); [exported by Trimble Business Center](https://help.fieldsystems.trimble.com/tbc/26412.htm). **The best open route for GNSS vectors, and the best Trimble route.**
 2. **Status.** Public: [description](https://nweb.ngs.noaa.gov/data/formats/GVX/gvx_documentation.pdf), [schema](https://geodesy.noaa.gov/data/formats/GVX/schema_gvx.xml), [page](https://geodesy.noaa.gov/data/formats/GVX/). Work of the US government.
 3. **Container.** XML, UTF-8, root `GVX VERSION="1.0"`, no namespace. Metres and decimal degrees only; `Datetime` in **GPS time**, `YYYY-MM-DDThh:mm:ss.ss`.
 4. **Elements** (o = optional; `ID` values link the records)
@@ -1451,9 +1536,50 @@ Order traps: for latitude/longitude output the order is N, E, U; for the ENU bas
 | Trimble `.asc` (Data Exchange Format), TDEF | see [01, Trimble other exports](01-total-station-and-field-jobs.md#trimble-job-dc-v10-other-access-exports-tdef) |
 | LandXML `GPSVector`, `GPSPosition`, `GPSQCInfoLevel1/2` | see the LandXML tables in [03](03-exchange-and-cad.md) |
 | GeoLab `.iob` | no public description found (two searches) |
-| Leica SKI ASCII (`.asc`) | partly specified: Leica Geo Office and Infinity write baselines as text with keyword lines starting `@`; the record grammar was not found in public. Export with coordinates **WGS 84 Cartesian** and **covariance on**, antenna heights and offsets on, as [MicroSurvey advises](https://helpdesk.microsurvey.com/article/1344-importing-post-processed-vectors-from-infinity) (search extract, 2026-12-24). Infinity 2.3 has an extended-precision form. Ask for one real file before writing the reader |
+| Leica SKI ASCII (`.asc`) | own section below |
 | OPUS report, OPUS-Projects | below |
 | CSRS-PPP, AUSPOS | below |
+
+### Leica SKI ASCII (`.asc`): points and baselines
+
+**Verdict:** partly specified: baseline lines read from a published example; no Leica document found
+
+1. **Name and use.** SKI ASCII, from Leica SKI, SKI-Pro, Leica Geo Office and Infinity. "Baseline vector" is the point format plus baseline lines. Read by STAR*NET, Columbus, SurvNET.
+2. **Status.** No public Leica description found. Tried on 2026-12-24: four web searches; Leica Infinity help (says only that vectors are always WGS 84); SurvNET manual, Columbus manual, MicroSurvey help desk. The table below is from an [example shown by Surveying Made Easy](https://easysurveying.wordpress.com/2017/03/03/extracting-variance-covariance-matrix-information-from-ski-pro-leica-geo-office-ascii-files-and-adjust-gps-baselines-in-linz-snap/) (2017), whose author labelled the matrix line.
+3. **Container.** ASCII lines; the first two characters are the record type; values apart by blanks. Metres, WGS 84 Cartesian (when exported so).
+4. **Records**
+
+| Start | Content |
+|---|---|
+| `@%Unit:`, `@%Coordinate type:`, `@%Reference ellipsoid:` | header: `m`, `Cartesian`, `WGS 1984` |
+| `@#` | point: name, X, Y, Z, an integer (12 in the example; meaning **unknown**) |
+| `@+` | start of a baseline: reference point, X, Y, Z |
+| `@-` | rover point, **dX, dY, dZ** |
+| `@=` | **m0, then the cofactors qxx, qxy, qxz, qyy, qyz, qzz** |
+| `@:`, `@;` | two numbers each; by value and place the antenna height and offset of the reference and of the rover (**our reading, not confirmed**) |
+| `@*` | date and time `dd.mm.yyyy hh:mm:ss` (start or end: **unknown**) |
+| `@E` | four numbers, all zero in the example: **unknown** |
+
+   **Real** (read from the picture on that page):
+
+```
+@%Unit:               m
+@%Coordinate type:    Cartesian
+@%Reference ellipsoid: WGS 1984
+@#JR18           -2929048.6785   5075284.3839  -2511418.2153              12
+@+ROB23          -2933695.3479  5071128.2577 -2514423.3421
+@-JR20              5694.3801     4918.5968     3321.9881
+@=     1.6353  0.00000021 -0.00000021  0.00000009  0.00000044 -0.00000015  0.00000015
+@;       1.6310         0.0000
+@*18.11.2011 13:39:05
+```
+
+   Baseline ROB23 to JR20. **Covariance = m0² × cofactor:** variance of dX = 1.6353² × 0.21·10^-6 = 0.5616·10^-6 m², sigma 0.75 mm; dY 1.08 mm; dZ 0.63 mm. The page's own results are the same.
+5. **Traps.** The matrix is **not** a covariance matrix: without m0² the sigmas here are 1.6 times too small. Even with it they are far too optimistic (the author scales by 5 and more). Only two digits are left of the cofactors; Infinity 2.3 has a form with more. Export with Cartesian WGS 84, covariance and antenna heights on, as [MicroSurvey advises](https://helpdesk.microsurvey.com/article/1344-importing-post-processed-vectors-from-infinity).
+6. **Mapping.** `@+`, `@-`, `@=` to a GNSS vector with covariance; `@#` to approximate points.
+7. **Open readers.** None found.
+8. **Sample.** Only the picture (`untitled5.png`, 29 912 bytes, SHA-256 `57ff639256582ff9b8791821812c770841b481ce95ac50a1a54d95579ecb6875`). Test: ROB23 + vector = point JR18 to 0.1 mm; for JR20 the `@#` coordinates differ from it by 3.2, 3.9 and 6.0 m, so **`@#` lines are not always the end of the vector**. **Ask for one real file with known antenna heights before the reader is trusted.**
+9. **Sources.** As named; read 2026-12-24.
 
 ### OPUS solution report: text, extended text, XML
 
@@ -1616,7 +1742,9 @@ SCA NAD83 Samp   50.125000 2025-02-19 03:00:00.00   0  0.0   0.000  0.0000      
 
 ### AUSPOS
 
-**Verdict:** partly specified: Geoscience Australia; result by e-mail as a PDF report, with SINEX available **[unverified]**. The [service page](https://gnss.ga.gov.au/auspos) gave no text to a plain request. Use the SINEX file; do not parse the PDF.
+**Verdict:** the PDF report is not a data format; the SINEX file is specified here (above)
+
+Geoscience Australia; GPS network solution with the Bernese software; version 3.1 since 20 October 2026. [Service page and questions](https://www.ga.gov.au/geodesy/sgc/wwwgps/) (read 2026-12-24): the result comes by e-mail as a PDF; quality figures are in sections 3 to 5; uncertainties are **95 %**; coordinates in ITRF, GDA2020 and GDA94; the antenna height is vertical, mark to ARP. A paper by NSW Spatial Services says that the user also gets SINEX files (search extract only: their server gave no PDF to a plain request). **Use the SINEX file; do not parse the PDF.** Divide sigmas typed from the PDF by 1.96. No sample: a report belongs to a user, and none is published by the agency.
 
 ### PTNL,PJK
 
@@ -1628,7 +1756,7 @@ Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](htt
 $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 ```
 
-   UTC 20:28:31.50; date 01/11/12 (mmddyy); northing 805083.350 m; easting 388997.346 m; quality 10 (same list as GGK: 3 = RTK fixed, 2 = float); 9 satellites; DOP 1.5; height 25.478, `GHT` = with a geoid model, `EHT` = ellipsoid height **[reading of the prefix unverified]**; unit M. The checksum 77 was recomputed and is right. The zone, datum and geoid are not in the sentence.
+   UTC 20:28:31.50; date 01/11/12 (mmddyy); northing 805083.350 m; easting 388997.346 m; quality 10 (same list as GGK: 3 = RTK fixed, 2 = float); 9 satellites; DOP 1.5; height 25.478, `GHT` = with a geoid model, `EHT` = ellipsoid height ([Trimble](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html): with a geoid model or inclined plane loaded it is always the orthometric height, `GHT`); unit M. The checksum 77 was recomputed and is right. The zone, datum and geoid are not in the sentence.
 
 ---
 
@@ -1925,7 +2053,7 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | RINEX clock | specified here | own section after SP3 |
 | IONEX 1.0, ERP 2, Bias-SINEX 1.00 | specified here | own sections before this table |
 | BLQ ocean loading, SINEX 2.02 | specified here | own sections before this table |
-| YUMA, SEM almanacs | partly specified | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN, SVN, URA, eccentricity, inclination **offset**, rate, root of A, longitude of the plane, perigee, anomaly, clock terms, health, configuration. SEM angles are in semicircles **[unverified]**, YUMA in radians. Only for planning |
+| YUMA, SEM almanacs | specified here | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN; SVN; URA; eccentricity, inclination **offset**, rate; root of A, longitude of the plane, perigee; anomaly, Af0, Af1; health; configuration. SEM angles are in **semicircles** and the inclination is the offset from 0.30; YUMA angles are in radians. Tested on the two CelesTrak files of the same week (`almanac.sem.txt`, 7 091 bytes, SHA-256 `c24346d349191fe48a0f59ed71b009899d390de804e30150cb984b64517a2a37`; `almanac.yuma.txt`, 19 008 bytes, `09516484253175725320ddcc9eb7c5471b179ed0a86c584d8f84f80c7fd9fd21`): for PRN 1 π × (0.30 + 0.0041676) = 0.95557 = YUMA, and so for the other angles. Only for planning |
 
 ---
 
