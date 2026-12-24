@@ -11,8 +11,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+faer.workspace = true
 landsurvey-core.workspace = true
 
 [dev-dependencies]
-faer.workspace = true
 landsurvey-testkit.workspace = true
