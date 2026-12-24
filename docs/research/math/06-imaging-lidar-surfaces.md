@@ -1551,7 +1551,8 @@ then pull neighbours together by a part of their height difference (more for sti
 $$\text{LAS and E57 ScaledInteger: }X=I\,s+o;\qquad I=\operatorname{round}\Big(\frac{X-o}s\Big),\quad|I|<2^{31}\text{ in LAS}$$
 Rounding error $s/\sqrt{12}$ (standard deviation). Choose $s\le\sigma/3$, for survey work 0.001 m or 0.0001 m, and $o$ = rounded centre of the data.
 E57: a scan has its own pose, unit quaternion $(w,x,y,z)$ and translation: $\mathbf X=R(q)\mathbf s+\mathbf t$ with A.3. Spherical data: $\mathbf s=\rho(\cos\alpha\cos\theta,\cos\alpha\sin\theta,\sin\alpha)$.
-A reader must: use the legacy counts only when the 64-bit counts are absent; read WKT when the global encoding bit 4 is set; tell horizontal and vertical units apart; keep the flags "withheld", "synthetic", "overlap"; treat GPS time by its bit (week time or adjusted standard time $=\text{GPS time}-10^9$ s); never guess a missing coordinate system.
+E57 angles are in rad: $\theta$ azimuth, anticlockwise from $+x$; $\alpha$ elevation above the $xy$ plane, so the zenith angle is $\frac\pi2-\alpha$. A missing pose means identity.
+A reader must: take the 64-bit counts of LAS 1.4; when a **non-zero** legacy count differs from them, the specification (1.4 R16) says to use the legacy value and to report the error; versions 1.0 to 1.3 have only the legacy counts, and stale counts occur in real files, so compare with the file size too; read WKT when the global encoding bit 4 (value 16) is set, else GeoTIFF keys; tell horizontal and vertical units apart; keep the flags "withheld", "synthetic", "overlap"; treat GPS time by bit 0 (clear: seconds of the GPS week; set: adjusted standard time $=\text{GPS time}-10^9$ s; in LAS 1.5 bit 6 set as well: GPS time $-\,10^6\times$ the Time Offset of the header); never guess a missing coordinate system.
 
 **Constants.** $10^9$ s.
 
