@@ -162,7 +162,7 @@ The azimuth is 95.25 + 34.5 = 129.75°; the distance to adjust is 152.337 - 0.03
 
 **2. Specification.** Public: Leica *GSI Online* manual for TPS and DNA ([mirror, Univ. Lisbon](https://fenix.ciencias.ulisboa.pt/downloadFile/281612415671916/gsi_manual.pdf)) and the [word table of Total Open Station](https://totalopenstation-beta-doc.readthedocs.io/en/latest/_sources/input_formats/if_leica_gsi.rst.txt) (both read 2026-12-24). No restriction on readers found.
 
-**3. Container.** ASCII, one block per line, CR or CR LF. A block is a run of words separated by one blank. A GSI-16 line usually begins with `*`: strip it **[the asterisk is unverified in the sources read]**; decide the width by the word length, not by the asterisk.
+**3. Container.** ASCII, one block per line; CR, CR LF and LF alone all occur in real files, also several CR in a row. A block is a run of words separated by one blank. A GSI-16 line usually begins with `*`: strip it (all 343 lines of a real GSI-16 file have it); decide the width by the word length, not by the asterisk.
 
 | Position | GSI-8 | GSI-16 | Meaning |
 |---|---|---|---|
@@ -195,7 +195,7 @@ The azimuth is 95.25 + 34.5 = 129.75°; the distance to adjust is 152.337 - 0.03
 | 32, 33 | Horizontal distance, height difference | reduced |
 | 41 | Code number (block type "code") | code |
 | 42-49 | Information 1-8 of the code block | attributes |
-| 51 | ppm and prism constant in mm: two signed values in one data field (`+0220+002`) | meta |
+| 51 | ppm and prism constant in mm: two signed values in one data field (`+0220+002`; in GSI-16 `+000000000017+000`, so take the last four characters as sign and constant) | meta |
 | 52, 53 | Number of measurements and standard deviation; signal strength | quality |
 | 58 | Prism constant, last digit 1/10 mm (`58..16+00000020` = 2 mm) | meta |
 | 59 | ppm (`59..16+02200000` = 220) | meta |
@@ -226,14 +226,15 @@ Excerpt ([Carlson manual](https://files.carlsonsw.com/mirror/manuals/Carlson_202
 - Slope distance word 31 is what the instrument displays, that is with ppm and prism constant applied **[unverified in the sources read; confirmed practice]**. Words 51, 58, 59 are then a record, not an instruction.
 - The recording mask decides what exists: a file with only 11, 81, 82, 83 has no observations.
 - Station setup is not a record of its own. Station data comes from 84-88, from word 16, or from code blocks by the user's own convention. The importer must let the user map code numbers.
-- Which shot is the backsight is not marked. Face 2 is seen only from a zenith angle above 180° (200 gon).
+- Which shot is the backsight is not marked. Face 2 is seen only from a zenith angle above 180° (200 gon); word 32 stays positive there (nine such shots in a real file).
+- A station can also appear as a line of its own: point name of the station in 11, orientation in 25, coordinates in 84-86, heights in 87, 88, without 21, 22, 31 (real file, `STAZLIB3`).
 - 8 characters cut long point names.
 
 **6. Mapping.** 11 + 21, 22, 31 → direction, zenith angle, slope distance. 84-86, 88 → station setup. 87 → target height. 81-83 → point; 41-49 and 71-79 → code, attributes, linework commands. 51, 58, 59, 531, 538 → metadata. Backsight: by rule or question.
 
 **7. Open readers.** [Total Open Station](https://github.com/totalopenstation/totalopenstation) (Python, GPL; reads and documents GSI). [mjf2gsi8](https://github.com/pas-by/mjf2gsi8) writes GSI-8 (Java).
 
-**8. Samples.** Total Open Station carries GSI samples in its `sample_data` folder (GPL project; folder not opened). The Leica manual prints blocks.
+**8. Samples.** Total Open Station carries GSI samples in its `sample_data` folder (GPL project); three were parsed, see [tests](#tests-on-real-files). The Leica manual prints blocks.
 
 **9. Sources.** Links above, read 2026-12-24.
 
@@ -319,7 +320,7 @@ Station `ST1-1`, instrument height 1.520, code `STAT`. Backsight `MARK1`, bearin
 
 **Verdict:** partly specified
 
-**1-2.** Older Topcon string format from GTS-6 instruments and FC-4/FC-5 collectors. The Topcon Link manual prints a sample (p. C-5) and refers to a "GTS-6 interface manual" that was not found in public. **3.** ASCII without fixed lines: records run on, are marked by a lead character and `_` separators, and are wrapped with a block check in serial transfer (the check rule is **unknown** from the sources read).
+**1-2.** Older Topcon string format from GTS-6 instruments and FC-4/FC-5 collectors. The Topcon Link manual prints a sample (p. C-5) and refers to a "GTS-6 interface manual" that was not found in public. **3.** ASCII without fixed lines: records run on, are marked by a lead character and `_` separators, and are wrapped in serial transfer into blocks: STX, 128 characters, one digit block number (0-9, repeating), three digits block check, ETX. **The check is the XOR of the 128 characters and the block digit, written in decimal** (worked out from a real GTS-229 file: right for the 7 blocks tested). Remove the frame and join the 128-character parts before parsing: records run across blocks.
 
 **4.** From the printed sample:
 
@@ -334,12 +335,14 @@ _+1_ ?+00003448m0781803+0910223d+00003376***+00+00000_*TREE_,1.60000
 | `(` | station code |
 | `)` | instrument height |
 | `+` after `_` | observed point name |
-| `?` | reading: slope distance ±8 digits in 1/1000 (`+00003448` = 3.448), `m` unit, zenith DDDMMSS (`0781803` = 78°18'03"), horizontal ±DDDMMSS (`+0910223` = 91°02'23"), `d` unit, horizontal distance ±8 digits (3.376), `***`, two signed groups, meaning **unknown** |
+| `?` | reading: slope distance ±8 digits in 1/1000 (`+00003448` = 3.448), `m` unit, zenith DDDMMSS (`0781803` = 78°18'03"), horizontal ±DDDMMSS (`+0910223` = 91°02'23"), `d` unit, horizontal distance ±8 digits (3.376), one character (`d` in this print, `t` in a real file), `**`, two signed groups, meaning **unknown**. The horizontal unit `g` means gon with four decimals (`m0970930+1317260g` = 97.0930, 131.7260); zenith and horizontal then have no sexagesimal digits |
 | `W` | the same with more digits: distance ±9 digits in 1/10000 (`+000049020` = 4.9020), zenith and horizontal with tenths of seconds, horizontal and vertical distance ±10 digits in 1/10000 |
 | `*` | point code |
 | `,` | target height |
 
-Slope distance and angles are raw; horizontal and vertical distance reduced. **5.** Other lead characters exist and are unknown here. **6.** As GTS-7. **7-8.** None confirmed. **Better way:** export GTS-7 or LandXML from Topcon Link or MAGNET. **9.** As above.
+Slope distance and angles are raw; horizontal and vertical distance reduced. Real excerpt (GTS-229, frame removed): `_+1_ ?+00043575m0970930+1317260g+00043530t**+00+00111_*_,1.500`: point 1, slope 43.575 m, zenith 97.0930 gon, circle 131.7260 gon, horizontal 43.530 m (= 43.575 × sin 97.0930 gon), no code, target 1.500. The last group changes from shot to shot between 99 and 111, so it is not a ppm setting.
+
+**5.** Other lead characters exist and are unknown here. **6.** As GTS-7. **7.** None confirmed. **8.** `topcon_gts_229` of Total Open Station, see [tests](#tests-on-real-files). **Better way:** export GTS-7 or LandXML from Topcon Link or MAGNET. **9.** As above.
 
 ## Topcon TopSURV .tsj, MAGNET .mjf, Topcon XML
 
@@ -359,7 +362,7 @@ Slope distance and angles are raw; horizontal and vertical distance reduced. **5
 
 **2. Specification.** Public in effect: *Interfacing with the SOKKIA SDR Electronic Field Book, Software Version 04-04.xx*, Sokkia Technology, October 1999, mirrored in an [open project](https://github.com/Geo-Linux-Calculations/sokkia_sdr33_manual) (read 2026-12-24). The document exists to let others write receiving programs; it states no licence restriction, only that Sokkia may change the layout. No patent or SDK terms found. The Nikon variant is in the [NPL-322+ manual, pp. 165-171](https://shop.frontierprecision.com/wp-content/uploads/2025/07/C273_En5_TotalStationNPL-322.pdf).
 
-**3. Container.** ASCII 0x20-0x7F, fixed columns, one record per line, CR LF. A serial capture may start with a line `STX` (0x02) and end with `ETX` (0x03) + 5 digits: the sum of all data bytes including trailing spaces, without CR, LF, STX and ETX, modulo 65536; `00000` means "not checked". Files saved to disk often lack both. Trailing spaces may be cut: pad every line to its full length before slicing.
+**3. Container.** ASCII 0x20-0x7F, fixed columns, one record per line, CR LF. A serial capture may start with a line `STX` (0x02) and end with `ETX` (0x03) + 5 digits: the sum of all data bytes including trailing spaces, without CR, LF, STX and ETX, modulo 65536; `00000` means "not checked". This rule is **not proven**: the one real file with an ETX line stores 58903, but its bytes give 52909 (it was probably trimmed later). Do not reject a file for a wrong sum. Files saved to disk often lack both. Trailing spaces may be cut: pad every line to its full length before slicing.
 
 - Columns 1-2: type code. Columns 3-4: derivation code (where the value came from).
 - Integer field: digits with leading zeros; all spaces = null. Real field: left-justified, optional minus, padded with spaces; all spaces = null (Nikon also writes the literal `<null>`); all `9` without a point = infinite, grades only. Text field: left-justified; all spaces = empty.
@@ -578,6 +581,9 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 - **Prism constant and ppm** have no field. Trimble's export adds the comments `--P.C. mm Applied: -34.0` and `--Atmosphere Correction Applied: 12.0ppm`. Without such a comment take the distance as corrected in the collector and tell the user.
 - `EC1` states a setting of the reduction, not that the zenith angle was changed.
 - **GPS heights** may refer to the phase centre or to the antenna reference point, depending on the receiver make (Carlson's own note). HR is then the antenna height.
+- **A record behind `--` may be data that the writer switched off**: a real file holds `--SS`, `--LS`, `--SP` and `--JB` lines, and `--SP104` repeats a point with other elevations. Keep them as comments, never import them silently.
+- `BS` may be empty (`BK,OP104,BP103,BS,BC0.0000`): compute the azimuth from the coordinates.
+- Leica's converter writes `N 16556174.237` and `EL 16.404` with a blank after the header: trim every value. Blank lines occur.
 - `BR` is a record type (backsight reverse), a field header (bearing) and, in older files, both on one line. `SD`, `DE`, `DT`, `BP`, `OF` are likewise both record types and headers: decide by position.
 - The BP record is the base receiver, but the `BP` header is the back point.
 - Carlson keeps localisation, geoid and projection in comments: preserve every comment line in order.
@@ -588,7 +594,7 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 
 **7. Open readers.** [Total Open Station](https://github.com/totalopenstation/totalopenstation) (Python, GPL): OC, BP, LS, SS and sets, incomplete by its own account. Trimble's stylesheets are exact open *writers* (free use with notice).
 
-**8. Samples.** Total Open Station's `sample_data/carlson_rw5` (GPL project; not opened). Printed examples in the Carlson and FieldGenius pages.
+**8. Samples.** Total Open Station's `sample_data/carlson_rw5` (GPL project), both files parsed, see [tests](#tests-on-real-files). Printed examples in the Carlson and FieldGenius pages.
 
 **9. Sources.** Links above, read 2026-12-24.
 
@@ -611,7 +617,8 @@ Point 1 at N 5000, E 5000, elevation 100. Backsight 2 at azimuth 315°00'00", ci
 | `MC` | as `MP`; used for the station in the manual's sample, not in its table | coordinate |
 | `ST` | station pt, (id), backsight pt, (id), instrument height, backsight azimuth, backsight circle reading | height raw, azimuth reduced, circle raw |
 | `CP` | pt, (id), target height, SD, HA, VA, time, code: control or backsight shot | **raw** |
-| `SS` | pt, target height, SD, HA, VA, time, code: side shot | **raw** |
+| `SS` | pt, target height, SD, HA, VA, time, code: side shot. **The time can be missing with its comma** (`SS,1002,3.610,7.34,69.3716,102.932,SPIGOLO`): recognise it by its colons | **raw** |
+| `*SS` | as `SS`; in a real file point 2 appears as `*SS` without distance and again as `SS`: taken as a record deleted or replaced on the instrument (our reading, no source). Do not import, report it | - |
 | `SO` | pt, (staked pt), target height, SD, HA, VA, time: stakeout | raw |
 | `F1`, `F2` | pt, target height, SD, HA, VA, time: face 1, face 2 | **raw** |
 
@@ -631,17 +638,17 @@ SO,1003,,1.240,331.220,326.783,19.998,07:18:17,
 Point 1 at N 100, E 200, Z 10. 20 °C, 760 mmHg, prism 0. Station 1, height 1.400, no backsight point, azimuth and circle 55.4500. Face 1 zero check without target or distance. Side shot 3: target 1.200, slope distance 330.706, HA 326.027, VA 20.320, 07:13:46, code SIGN. Stakeout record 1003.
 
 **5. Lost or ambiguous.**
-- **The manual's sample contradicts its own header.** It says `DDDMMSS`, but `19.998` has 99 in the minutes place, so those angles must be decimal. Other examples in the same manual (`90.30150`) are packed. Test every angle: minutes or seconds of 60 or more prove that packed reading is wrong, and then stop and ask.
+- **The manual's sample contradicts its own header.** It says `DDDMMSS`, but `19.998` has 99 in the minutes place, so those angles must be decimal. Other examples in the same manual (`90.30150`) are packed. Test every angle: minutes or seconds of 60 or more prove that packed reading is wrong, and then stop and ask. In a real DTM-330 file with `DDDMMSS` all angles are packed `DDD.MMSS`, and in three files with `Gons` they are decimal, so the header can be trusted there.
 - With `HA Raw data: Azimuth` the HA is already oriented; otherwise subtract the backsight circle and add the azimuth.
 - `Zero VA` decides whether VA is a zenith angle or an elevation angle.
 - Prism constant and weather sit only in `CO` text. Whether SD includes them is not stated: **unknown**; the instrument normally applies them.
 - Height changes within a station may be only a `CO` line (`HI changed at ST:9012 Old HI= 1.345m`).
-- Two-prism and offset shots store a computed SS; the real readings follow in `CO` lines. Keep those lines.
+- Two-prism and offset shots store a computed SS; the real readings follow in `CO` lines. Keep those lines (real: `CO,O/S MSR:3 29.613 329.1444 89.1807` under `SS,3,1.800,29.613,329.1428,…`). A height changed later gives `CO,HT changed at PT=56 Old HT=1.500m` and `CO,OLD=56 X… Y… Z…`. A file may end with the byte 0x1A.
 - No standard deviations.
 
 **6. Mapping.** ST → station setup and backsight; F1/F2, CP → direction set by face; SS → direction, zenith angle, slope distance; UP/MP → control or point; CC/RE → computed coordinate; CO → metadata.
 
-**7.** Total Open Station (Python, GPL) reads ST and SS. **8.** Its repository has Nikon samples (GPL project; not opened); the manual prints one job. **9.** Links above.
+**7.** Total Open Station (Python, GPL) reads ST and SS. **8.** Its repository has Nikon samples (GPL project), four parsed, see [tests](#tests-on-real-files); the manual prints one job. **9.** Links above.
 
 ## Digital level files
 
@@ -1428,7 +1435,19 @@ Files fetched 2026-12-24 from public repositories, not committed. DynAdjust: `ht
 | `zeiss_elta_r55/zeiss_elta_r55-R_E.tops` | 18001 | `bc1069365c951bde73d3bcdc35c4bd66fbce2da3a42024c701c0e7070f5bf8ad` | M5: 149 lines, all blocks at the columns given; last line is `END` |
 | `zeiss_elta_r55/zeiss_elta_r55-REC_500.tops` | 10449 | `a550730ac85fcb7df2cfad1d86eb84f6af91023c34a4d1f8c5109ed80a176b18` | Rec 500: 128 lines, all values at the columns given; last line is `END`; lines have 79 characters before the line end |
 
-No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
+| `leica_gsi/RILIEVO.gsi` | 1910 | `0691068b213ac6264d8ec7e76a922c71a8c3fbe6d1b0e0646f8cc2a4bd345fb4` | GSI-8, gon: 115 words, none left over; word 32 = word 31 × sin(word 22) within 0.5 mm |
+| `leica_gsi/leica_gsi8_ertola.gsi` | 123766 | `8c89be16827e0766139aec55e5a2cfeed6796586ab5051ff7328ce62ea710ea5` | GSI-8: 7648 words, none left over; the same distance check; 81 and 82 minus the ray (word 21, 32) give one station for 483 shots, which proves **81 = east, 82 = north** |
+| `leica_gsi/leica_gsi16_gurob.gsi` | 58311 | `d1975b21c02576b0a437a4cffe532d09b2d5b961de4fc033df754ff4474ac949` | GSI-16, sexagesimal: 2401 words, none left over |
+| `carlson_rw5/Trav_19leg.rw5` | 58920 | `b72b8009c1079d9a38e741d2cc4a428705258f266eedbc51fd1a26476833ecca` | 899 records; all angles valid as `DDD.MMSS`; SD × sin(ZE) equals the 42 horizontal distances that SurvCE wrote as comments, within 0.5 mm |
+| `carlson_rw5/Leica1200.rw5` | 1171 | `dbabb598bb8fc9ed5f5a39725237e0e298e30cbe0868b3ef5baba3c903f970b7` | 24 records read; its values are not a plausible survey (zenith 0.0001), layout test only |
+| `sokkia_sdr33.tops` | 1425 | `e8c948a037396096e9a6133eebc66c93c5734f3c89ece02949a42cb190faf66b` | 18 records, coordinates only; lines have the lengths of the table; check sum differs |
+| `nikon_raw_v200/nikon_raw_v200.tops` | 4561 | `2dc0fc251f8749cc8f84e94354dd4a608dccce79e9549f06b659f0999c24e5d2` | 85 records, all explained |
+| `nikon_raw_v200/nikon_dtm.tops` | 1214 | `c9378ed9d2ec730f7f133788c9bc52e550830804de5c3bdaf627fd0104f99161` | 11 records, packed angles; `*SS` twice |
+| `nikon_raw_v200/nikon_npl_350` | 1270 | `fd161d0df661f47017306a82a919643c5f4a622dac81eacabb7612e24aaa8c0a` | 14 records, one without time |
+| `trimble/051012-1.RAW` | 9711 | `d0ddc8c452559e5894a1f420b1251e8f8449e6d16bd22cc62fbef64429f45b1a` | Nikon V2.00 written by a Trimble M3: 177 `SS`, no `ST` at all: a file can lack its station |
+| `topcon_gts_229` | 3650 | `15139c37aca49b119e2d59c6a72fbe647f7335037ceca569c0663c010ccb43d2` | GTS-6 string: 53 of 53 readings; horizontal distance within 0.5 mm; block check 7 of 7 |
+
+GTS-6 has two groups whose meaning stays unknown. SDR33 `09` observation records were not met in a real file. No types C, E, I, J, P, Q, R of DNA occurred. The M5 and Rec 500 files come from a total station: no real level file (`Rb`, `Rf`) was tested.
 
 ## Weak spots
 
