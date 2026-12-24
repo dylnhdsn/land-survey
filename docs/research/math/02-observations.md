@@ -995,6 +995,251 @@ Add to the vector: E.2 step 3.
 
 ---
 
+# F. From the observation to the computation surface, and the 3D model
+
+There are two consistent ways. **Way 1** (F.1 to F.3) reduces each observation to the ellipsoid or the grid and adjusts in 2D; heights are treated apart. **Way 2** (F.4 to F.11) leaves the observations as they are and puts the geometry into the observation equations. Way 2 needs no reduction for height, skew normal, geodesic, arc-to-chord or scale. Never mix them for one observation.
+
+**Test line of this group** (GRS 80): point 1: 40°N, 105°W, $h=1650$ m; point 2: 40.03°N, 104.95°W, $h=1950$ m; at point 1 $\xi=+5''$, $\eta=-8''$. Heights are those of the optical centres. "Observed" values were computed from Earth-centred coordinates with the plumb-line axes, so that each result has an independent check.
+
+## F.1 Horizontal direction or azimuth: instrument to ellipsoid
+
+**Purpose.** From the direction measured against the plumb line to the azimuth of the geodesic.
+
+**In/out.** In: astronomic azimuth $A$, or a direction $d$ with orientation $o$ ($A=d+o$), rad; $z$; $\xi,\eta$ (rad); $\phi_1,\phi_2$; $h_2$ of the **target** (m); $s$ (m). Out: $\alpha$ (rad), clockwise from geodetic north.
+
+**Formulas**, in order:
+
+1. Laplace and deflection (`01-geodesy.md` A.7): $\ \alpha_1=A-\eta\tan\phi_1-(\xi\sin A-\eta\cos A)\cot z$
+2. Skew normal, for the height of the target (`01-geodesy.md` B.7): $\ \alpha_2=\alpha_1+\dfrac{h_2}{M_m}e^2\sin\alpha\cos\alpha\cos^2\phi_2$
+3. Normal section to geodesic: $\ \alpha=\alpha_2-\dfrac{e^2s^2\cos^2\phi_m\sin2\alpha}{12N_m^2}$
+
+For **directions** the term $\eta\tan\phi_1$ is the same for the whole set and goes into $o$; the term with $\cot z$ does not. For an **angle** subtract two reduced directions.
+Inverse: the same terms with opposite sign, evaluated at the same $\alpha$.
+
+**Constants.** GRS 80: $e^2=0.00669438002290$.
+
+**Accuracy and limits.** First order in the deflection: 0.0002″ in the example. Sizes: step 1 up to $\varepsilon\cot z$, 1″ for a 10″ deflection and a 6° slope; step 2 0.1″ per 1000 m at mid latitudes; step 3 below 0.001″ under 25 km.
+
+**Numerical care.** Wrap to $[0,2\pi)$ at the end only.
+
+**Example (derived, second route).** $A=52.0161186677°$, astronomic zenith angle $86.8548545447°$. Step 1: $+6.225572''$, $\alpha_1=52.0178479932°$ (exact from coordinates 52.0178480409°). Step 2: $+0.120371''$. Step 3: $-0.000047''$. $\alpha=52.0178814164°$. Geodesic azimuth by Vincenty's inverse: 52.0178815567°. Difference 0.0005″.
+
+**Sources.** `01-geodesy.md` A.7, B.7 with their sources; [DYN] eqs. 7.41, 7.42 use the same Laplace form.
+
+## F.2 Zenith angle and distance: instrument to ellipsoid
+
+**Purpose.** Reduces the vertical part and the length.
+
+**In/out.** In: $S$, $z_{obs}$, $k$, $\xi,\eta$, $\alpha$, $h_1$ of the optical centre, $R_\alpha$. Out: $h_2$, $s$ (m).
+
+**Formulas**, in order:
+
+1. Air and constants: B.2, B.4 give $S$.
+2. Refraction: $z_a=z_{obs}+\dfrac{kS\sin z}{2R}$
+3. Deflection: $z_g=z_a+\xi\cos\alpha+\eta\sin\alpha$
+4. $h_2$ and $s$ by B.6 form 2 with $H_0=0$; or, when $h_2$ is known, $s$ by B.7.
+5. $H=h-N_g$.
+
+Without step 3 the height from step 4 is an approximate **orthometric** difference: C.4.
+
+**Constants.** $k=0.13$.
+
+**Accuracy and limits.** Length: B.7. Height: C.3. **Numerical care.** $R_\alpha$ from the azimuth of the line.
+
+**Example (derived, second route).** $z_a=86.8548545447°$, step 3: $z_g=86.8539577280°$ (exact 86.8539577829°). Step 4 gives $h_2=1950.0000$ and $s=5414.6260$ m, as in B.7 (geodesic 5414.626044 m).
+
+**Sources.** B.6, B.7, C.4.
+
+## F.3 Ellipsoid to grid
+
+**Purpose.** Plane observations for a 2D adjustment in a map projection.
+
+**In/out.** In: $\alpha$, $s$; at both ends approximate $E,N$, $\gamma$, $k$. Out: grid azimuth $t$ (rad), grid length $D_{grid}$ (m).
+
+**Formulas** (`01-geodesy.md` C.4, with $\delta_{12}=t-T$):
+$$t=\alpha-\gamma_1+\delta_{12},\qquad D_{grid}=k_{12}\,s,\qquad k_{12}=\tfrac16(k_1+4k_m+k_2)$$
+Direction: add $\delta_{12}$; $\gamma_1$ goes into the orientation. Angle $j\to k$ at $i$: $\ \beta_{grid}=\beta+\delta_{ik}-\delta_{ij}$. Inverse: solve for $\alpha$ and $s$.
+
+**Constants.** Of the projection. **Accuracy and limits.** 0.0005″ and 0.001 mm in the example. $\delta$ can stay out when $|\Delta N\cdot E_3/6r^2|$ is far below $\sigma$: 60 km from the axis, 0.1″ is reached at 0.66 km of northing difference.
+
+**Numerical care.** Iterate once if the approximate coordinates are off by more than some metres; $\delta$ needs them to 10 m only.
+
+**Example (derived, second route).** Transverse Mercator made for this test: central meridian 106°W, $k_0=0.9999$, $E_0=500000$, $N_0=0$ at the equator. Point 1: $E=585386.0802$, $N=4429565.0669$; point 2: $E=589616.2137$, $N=4432944.9795$ m. $\gamma_1=+0.6428263683°$, $\delta_{12}=-0.744703''$, $k_1=0.9999897259$, $k_2=0.9999988357$, $k_{12}=0.9999942442$.
+$t=52.0178814164°-0.6428263683°-0.0002068619°=51.3748481862°$; from the grid coordinates 51.3748483035°, difference 0.0004″. $D_{grid}=5414.594878$ m; from the coordinates 5414.594878 m.
+
+**Sources.** `01-geodesy.md` C.4 and [STEM] ch. 4.
+
+## F.4 The 3D model: geometry and all partial derivatives
+
+**Purpose.** One geometry from which every terrestrial observation follows, without reductions.
+
+**In/out.** In: approximate $\mathbf X_i,\mathbf X_j$ (m), $\xi_i,\eta_i$, $h_i,h_t$. Out: computed values and rows of $\mathbf A$, in m/m and rad/m.
+
+**Unknowns.** Shifts $(e,n,u)$ in metres of each point along its **own** ellipsoidal east, north and up. After each step:
+$$\phi\leftarrow\phi+\frac{n}{M+h},\qquad \lambda\leftarrow\lambda+\frac{e}{(N+h)\cos\phi},\qquad h\leftarrow h+u$$
+
+**Geometry.** $\mathbf R(\phi,\lambda)$ as in E.1. Plumb-line axes at the station and the vector between the optical centres:
+$$\Phi=\phi_i+\xi_i,\quad\Lambda=\lambda_i+\frac{\eta_i}{\cos\phi_i},\quad\mathbf M=\mathbf R(\Phi,\Lambda),\quad \boldsymbol\Delta=(\mathbf X_j+h_t\mathbf u_j)-(\mathbf X_i+h_i\mathbf u_i),\quad(\epsilon,\nu,\upsilon)^T=\mathbf M\boldsymbol\Delta$$
+$$q=\sqrt{\epsilon^2+\nu^2},\quad S=\sqrt{q^2+\upsilon^2},\quad A=\operatorname{atan2}(\epsilon,\nu),\quad z=\operatorname{atan2}(q,\upsilon)$$
+
+**Row vectors** $\mathbf g$ with $d(\cdot)=\mathbf g\,(d\mathbf X_j-d\mathbf X_i)$:
+$$\mathbf g_S=\frac{\boldsymbol\Delta^T}{S},\qquad \mathbf g_A=\frac1{q^2}(\nu,\,-\epsilon,\,0)\,\mathbf M,\qquad \mathbf g_z=\frac1{S^2}\Big(\frac{\epsilon\upsilon}q,\,\frac{\nu\upsilon}q,\,-q\Big)\mathbf M$$
+
+**Rows in $(e,n,u)$.** Target: $\mathbf g\,\mathbf R(\phi_j,\lambda_j)^T$. Station: $-\mathbf g\,\mathbf R(\phi_i,\lambda_i)^T+\mathbf r$, where $\mathbf r$ is the **turning of the axes** when the station moves over the curved Earth:
+$$\frac{\partial A}{\partial\Phi}=\sin A\cot z,\quad\frac{\partial A}{\partial\Lambda}=\sin\Phi-\cos\Phi\cos A\cot z,\quad\frac{\partial z}{\partial\Phi}=-\cos A,\quad\frac{\partial z}{\partial\Lambda}=-\cos\Phi\sin A$$
+$$\mathbf r_A=\Big(\frac{\partial A/\partial\Lambda}{(N+h)\cos\phi},\ \frac{\partial A/\partial\Phi}{M+h},\ 0\Big),\quad \mathbf r_z=\Big(\frac{\partial z/\partial\Lambda}{(N+h)\cos\phi},\ \frac{\partial z/\partial\Phi}{M+h},\ 0\Big),\quad\mathbf r_S=\mathbf 0$$
+
+**With zero deflection and in the station's axes**, the station part and, on short lines, the target part (opposite sign) are:
+
+| | $\partial/\partial e_i$ | $\partial/\partial n_i$ | $\partial/\partial u_i$ |
+|---|---|---|---|
+| $S$ | $-\sin A\sin z$ | $-\cos A\sin z$ | $-\cos z$ |
+| $A$ | $-\dfrac{\cos A}{S\sin z}$ | $\dfrac{\sin A}{S\sin z}$ | 0 |
+| $z$ | $-\dfrac{\sin A\cos z}S$ | $-\dfrac{\cos A\cos z}S$ | $\dfrac{\sin z}S$ |
+
+**Deflections as unknowns:** $\partial A/\partial\xi=\partial A/\partial\Phi$, $\ \partial A/\partial\eta=\dfrac1{\cos\phi}\dfrac{\partial A}{\partial\Lambda}$, the same for $z$.
+
+**Other sets of unknowns.** For $(\phi,\lambda,h)$ in radians multiply the $n$ column by $M+h$ and the $e$ column by $(N+h)\cos\phi$. For $(X,Y,Z)$ use $\mathbf g$ itself, and for the station $-\mathbf g+\mathbf r\,\mathbf R(\phi_i,\lambda_i)$.
+
+**Constants.** The ellipsoid.
+
+**Accuracy and limits.** Exact geometry. The pole is taken along the ellipsoid normal; along the plumb line it differs by $h_t\varepsilon$, 0.06 mm for 1.5 m and 8″. $\mathbf r$ is of relative size $S/R$; leaving it out changes the speed of convergence, not the result, provided the computed values are exact.
+
+**Numerical care.** Differences of $\mathbf X$ lose 4 digits of 16: harmless. $A$ is undefined at the zenith ($q=0$).
+
+**Example 1 (derived).** Test line, plumb-line axes: $(\epsilon,\nu,\upsilon)=(4269.029275,\ 3333.397570,\ 297.615938)$ m. Rows, m/m and ″/m:
+
+| | $e_1$ | $n_1$ | $u_1$ | $e_2$ | $n_2$ | $u_2$ |
+|---|---|---|---|---|---|---|
+| $S$ | −0.787015 | −0.614488 | −0.054881 | 0.787322 | 0.614018 | 0.055729 |
+| $A$ | −23.410406 | 30.018051 | −0.001637 | 23.419559 | −30.029794 | 0.001575 |
+| $z$ | −1.671320 | −1.302944 | 37.967666 | 1.671973 | 1.301943 | −37.965880 |
+
+Share of $\mathbf r$: $A$ (0.026000, 0.001404, 0), $z$ (−0.025447, −0.019949, 0). Central differences with a step of ±0.5 m give the same numbers to all six decimals. Deflections: $\partial A/\partial(\xi,\eta)=(0.043309,\ 0.805307)$, $\partial z/\partial(\xi,\eta)=(-0.615440,\ -0.788168)$.
+
+**Example 2 (published, recomputed), Middle Harbour, line 3 to 4** [UNSW]. $\mathbf X_3=(-4650757.588,\ 2552444.958,\ -3528808.412)$, $\mathbf X_4=(-4650746.584,\ 2552994.855,\ -3528433.419)$ m, no deflection. Unknowns $\phi,\lambda$ in arc-seconds, distances in mm:
+
+| | published | recomputed |
+|---|---|---|
+| Azimuth; slope distance; vertical angle | 312.93°; 665.678 m; 0.272° | 312.93416°; 665.67826 m; 0.27242° |
+| $\partial S/\partial(\phi_3,\lambda_3)$, mm/″ | −20987; 18831 | −20986.86; 18830.38 |
+| $\partial S/\partial(\phi_4,\lambda_4)$, mm/″ | 20988; −18830 | 20988.00; −18830.38 |
+| $\partial A/\partial(\phi_3,\lambda_3)$, ″/″ | −6990; −5429 | −6989.77; −5428.56 |
+| $\partial A/\partial(\phi_4,\lambda_4)$, ″/″ | 6989; 5429 | 6989.43; 5429.12 |
+
+The published rows leave out $\mathbf r$ (below 1 in these units).
+
+**Sources.** Derived here from the geometry and checked numerically; [UNSW] for a published case, which cites Vaníček and Krakiwsky, *Geodesy: the concepts*, 1986; [DYN] ch. 7 for the same model in use; `03-adjustment.md` D.7 for a whole network computed with it (there without $\mathbf r$).
+
+## F.5 Slope distance in 3D
+
+**Purpose.** Observation equation. **In/out.** In: $S_{obs}$ after B.2, B.3, B.4 (m), $\sigma_S$. Out: row and $l$.
+
+**Formulas.**
+$$S_{obs}+v=(1+\kappa)^{-1}\big(|\boldsymbol\Delta|-C_0\big),\qquad l=S_{obs}-S,\qquad \frac{\partial S_{obs}}{\partial C_0}=-1,\quad\frac{\partial S_{obs}}{\partial\kappa}=-S$$
+$C_0,\kappa$ with the signs of B.1 (corrections to the reading); coordinates by row $S$ of F.4.
+*Set-up error.* $\sigma^2=\sigma_S^2+\sin^2z\,(\sigma_{ci}^2+\sigma_{ct}^2)+\cos^2z\,(\sigma_{hi}^2+\sigma_{ht}^2)$, $\sigma_c$ per axis.
+
+**Constants.** None. **Accuracy and limits.** Unknown $C_0$ and $\kappa$ together need a wide range of lengths.
+**Numerical care.** Do not reduce $S$ to the horizontal or the marks first.
+**Example (derived).** Test line, observed 5424.4600 m: $l=5424.4600-5424.456246=+3.754$ mm. $\sigma_S=9.14$ mm (1 mm + 1.5 ppm), centring 1.5 mm, heights 2 mm at each end: $\sigma=9.38$ mm.
+**Sources.** F.4; [DYN] eq. 7.1.
+
+## F.6 Zenith angle in 3D
+
+**Purpose, in/out.** In: $z_{obs}$ (rad, two faces), $\sigma_z$, $k$. Out: row and $l$.
+
+**Formulas.**
+$$z_{obs}+v=z-\frac{k\,q}{2R},\qquad l=z_{obs}-\Big(z-\frac{kq}{2R}\Big),\qquad\frac{\partial z_{obs}}{\partial k}=-\frac q{2R}$$
+Coordinates by row $z$ of F.4 (the derivative of the small refraction term is left out).
+Set-up error: $\sigma^2=\sigma_z^2+\Big(\dfrac{q}{2R}\sigma_k\Big)^2+\dfrac{\cos^2z(\sigma_{ci}^2+\sigma_{ct}^2)+\sin^2z(\sigma_{hi}^2+\sigma_{ht}^2)}{S^2}$.
+
+**Constants.** $k=0.13$ as start value. **Accuracy and limits.** One $k$ per station and session, and only with reciprocal lines or known heights; else hold $k$ and carry $\sigma_k$.
+**Numerical care.** $k$ and $u$ separate badly when all lines are equally long.
+**Example (derived).** Test line: $z=86.854854545°$, refraction $-0.13\cdot87.589247''=-11.386602''$, computed reading $86.851691600°$. $\sigma_z=1.5''$, $\sigma_k=0.05$: refraction part 4.38″, total with the set-up errors of F.5 4.63″.
+**Sources.** F.4; [DYN] eq. 7.35.
+
+## F.7 Horizontal direction and azimuth in 3D
+
+**Purpose, in/out.** In: $d$ (rad) of a set with orientation $o$; or an azimuth $A_{obs}$. Out: row and $l$.
+
+**Formulas.**
+$$d+v=A-o,\qquad l=\operatorname{wrap}(d-A+o),\qquad\frac{\partial d}{\partial o}=-1$$
+Start value: $o=$ circular mean of $A-d$ over the set. **Astronomic** azimuth: the same row without $o$. **Geodetic** azimuth (between coordinates): $\mathbf M$ with $\xi=\eta=0$. An azimuth from two GNSS points is not an observation: enter the vector (F.10).
+Set-up error: $\sigma^2=\sigma_d^2+(\sigma_{ci}^2+\sigma_{ct}^2)/q^2$; the instrument part correlates the directions of a set: `03-adjustment.md` E.3.
+
+**Constants.** None. **Accuracy and limits.** Deflection enters by $\cot z$: needed on steep lines. **Numerical care.** wrap to $(-\pi,\pi]$.
+**Example (published, recomputed).** [UNSW], direction 3 to 4: $d=236°45'34.0''$, orientation $o=74°48'17.2''$ ($A=d+o$ gives $311°33'51.2''$), computed $A=312°56'02.9''$ (recomputed $312.934161°=312°56'02.98''$): $l=-4931.7''$, printed $-4932''$. The large value comes from the poor start coordinates.
+**Sources.** F.4; [UNSW]; [DYN] section 7.2.11, which turns direction sets into angles with full covariance instead of carrying $o$: the result is the same.
+
+## F.8 Horizontal angle in 3D
+
+**Purpose, in/out.** In: $\beta$ (rad) at $i$, clockwise from $j$ to $k$. Out: row and $l$.
+
+**Formulas.**
+$$\beta+v=\operatorname{wrap}_{2\pi}(A_{ik}-A_{ij}),\qquad \mathbf a_\beta=\mathbf a_{A,ik}-\mathbf a_{A,ij}$$
+that is $+\mathbf g_{A,ik}\mathbf R_k^T$ at $k$, $-\mathbf g_{A,ij}\mathbf R_j^T$ at $j$, and the difference of the two station parts at $i$.
+
+**Constants.** None. **Accuracy and limits.** Angles from one set are correlated ($-\sigma_d^2$ between neighbours). Centring: `03-adjustment.md` E.3. **Numerical care.** As F.7.
+**Example (derived).** $k$: 39.98°N, 104.97°W, 1700 m. $A_{ik}=130.9044941526°$, $A_{ij}=52.0161186677°$, $\beta=78.8883754849°$. Row, ″/m: $k$ (−39.840449, −45.951507, −0.000367), $j$ (−23.419559, 30.029794, −0.001575).
+**Sources.** F.4.
+
+## F.9 Height difference in 3D
+
+**Purpose, in/out.** In: levelled $\Delta H$ (m, corrected by group D), geoid heights $N_{g}$, or none. Out: row and $l$.
+
+**Formulas.**
+$$\Delta H+v=(h_j-N_{g,j})-(h_i-N_{g,i}),\qquad\frac{\partial}{\partial u_j}=1,\quad\frac{\partial}{\partial u_i}=-1$$
+With a corrector surface $c_0+c_1\Delta E+c_2\Delta N$ for the geoid model subtract its difference; $c_0$ drops out of height differences and needs a benchmark with $H$ as observation: $H+v=h-N_g-c_0-\dots$
+
+**Constants.** Geoid model, `01-geodesy.md` E.4. **Accuracy and limits.** $\sigma^2=\sigma_{lev}^2+\sigma_{\Delta N_g}^2$; the geoid part is correlated between lines, so give it its own parameters or covariance when it matters.
+**Numerical care.** None.
+**Example (derived).** $h_i=1650$, $h_j=1950$, $N_g=-16.800$ and $-16.755$ m: computed $\Delta H=299.955$ m. Observed 299.9581: $l=+3.1$ mm.
+**Sources.** Definition $h=H+N_g$; `03-adjustment.md` D.6, D.7.
+
+## F.10 GNSS vector in 3D
+
+**Purpose, in/out.** In: $\mathbf d$ mark to mark (E.3), $\Sigma'_d$ (E.2). Out: three rows, a 3×3 weight block.
+
+**Formulas.**
+$$\mathbf d+\mathbf v=\mathbf X_j-\mathbf X_i,\qquad \mathbf A_j=\mathbf R(\phi_j,\lambda_j)^T,\quad\mathbf A_i=-\mathbf R(\phi_i,\lambda_i)^T,\qquad\mathbf P=\Sigma_d'^{-1}$$
+(identity and minus identity for unknowns $X,Y,Z$). Scale and rotation of a vector set: `03-adjustment.md` D.7. In $(\phi,\lambda,h)$ the columns of $\mathbf R^T$ are multiplied as in F.4.
+
+**Constants.** None. **Accuracy and limits.** Frame and epoch of all vectors must be one. **Numerical care.** Build $\mathbf P$ by Cholesky, not by an explicit inverse of a nearly singular block.
+**Example (published, recomputed).** [UNSW] line 3 to 4, $\mathbf d=(11.369,\ 550.763,\ 375.141)$ m: $l=(365,\ 866,\ 148)$ mm. The paper prints 395 for $X$, although its own difference $11.369-11.004$ is 0.365: a misprint. Partials for $\phi_3,\lambda_3$ (mm/″) and $h_3$: $X$: 15029, 12375, 0.728; $Y$: −8248, 22548, −0.400; $Z$: −25601, 0, 0.556. Recomputed: 15029.02, 12374.60, 0.72841; −8248.28, 22547.51, −0.39977; −25600.93, 0, 0.55642.
+**Sources.** [UNSW]; E.1.
+
+## F.11 Position observation
+
+**Purpose, in/out.** A control point, an OPUS or PPP position, or a virtual-base RTK point. In: $\mathbf X_{obs}$ or $(\phi,\lambda,h)_{obs}$, $\Sigma$ in m². Out: three rows.
+
+**Formulas.**
+$$l=\mathbf R(\phi,\lambda)(\mathbf X_{obs}-\mathbf X_0),\qquad\mathbf A=\mathbf I_3\ \text{for }(e,n,u),\qquad\mathbf P=(\mathbf R\,\Sigma_X\mathbf R^T)^{-1}$$
+From latitude and longitude: $l_e=(\lambda_{obs}-\lambda_0)(N+h)\cos\phi$, $l_n=(\phi_{obs}-\phi_0)(M+h)$, $l_u=h_{obs}-h_0$.
+Known 2D point: rows $e,n$ only; benchmark: F.9.
+
+**Constants.** None. **Accuracy and limits.** Bring frame and epoch to the network first (E.5). Positions from one reference network are correlated; ignoring this makes the datum look too good. A held point is the limit $\Sigma\to0$: better a small real $\sigma$ than $10^{-9}$.
+**Numerical care.** Weights that differ by more than $10^{10}$ cost digits in the normal equations.
+**Example (derived).** At 40°, $h=1650$ m: $\phi_{obs}-\phi_0=0.00010''$ gives $l_n=0.00010/206264.806\cdot(6361815.826+1650)$ m $=3.085$ mm; the same in longitude: $l_e=2.373$ mm.
+**Sources.** F.4.
+
+## F.12 The same model in named programs
+
+**Purpose.** What to expect when results are compared.
+
+| Program or book | Model as far as read |
+|---|---|
+| DynAdjust [DYN] | Adjusts Earth-centred coordinates $X,Y,Z$; computed values in the local frame of the instrument station; deflections by reducing zenith distances and astronomic azimuths beforehand; direction sets become angles |
+| Middle Harbour paper [UNSW] | $\phi,\lambda,h$ as unknowns; the partials above |
+| STAR\*NET [SN6] | local or grid jobs; geoid height and vertical deflection can be given per point or taken from models; the equations themselves are not printed |
+| JAG3D, Leick, Burkholder's GSDM | not read: "Not confirmed" |
+
+**In/out, formulas, constants, numerical care.** Those of F.4. **Accuracy and limits.** Two correct programs agree to rounding only when $k$, deflections, geoid and weights are the same. **Example.** A test case for comparison: the network of `03-adjustment.md` D.7.
+
+**Sources.** As in the table.
+
+---
+
 # Sources
 
 All read on **2026-12-24**.
@@ -1021,3 +1266,6 @@ All read on **2026-12-24**.
 | [NGS34] | E.I. Balazs, G.M. Young, *Corrections applied by the National Geodetic Survey to precise leveling observations*, NOAA Technical Memorandum NOS NGS 34, 1982. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0034.pdf) | US government work |
 | [TVD] | R. Snay, T. Soler, M. Eckl, *GPS precision with carrier phase observations: does distance and/or time matter?*, Professional Surveyor, October 2002, copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) | copyright of the magazine, free to read |
 | [NGS92] | NOAA Technical Memorandum NOS NGS 92, classifications, standards and specifications for GNSS control surveys with OPUS Projects, 23 October 2024. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf) | US government work |
+| [DYN] | R. Fraser, F. Leahy, P. Collier, *DynAdjust User's Guide*, version 1.3, February 2026. [PDF](https://github.com/GeoscienceAustralia/DynAdjust/raw/master/resources/DynAdjust%20Users%20Guide.pdf) | CC BY 4.0 |
+| [UNSW] | B. Harvey, *Calculation of control surveys on the Map Grid of Australia and new Geocentric Datum* (Middle Harbour network), UNSW, version of August 2003. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf) | free to read, no licence seen |
+| [STEM] | J.E. Stem, *State Plane Coordinate System of 1983*, NOAA Manual NOS NGS 5, 1989. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_Manual_NOS_NGS_0005.pdf) | US government work |
