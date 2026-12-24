@@ -301,7 +301,7 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 
 **Second route.** Simulation of 400 000 angles with random centring in the plane and 1″ of pointing noise: 8.030″ against 8.026″, within the 0.01″ that the simulation can resolve.
 
-**Sources.** [TR57] sections 2.1, 2.2, 2.4; [SN6] appendix C.4. Ghilani, *Adjustment Computations*, chapter "Error propagation in angle and distance observations" (not read; the equivalence above is with the form widely quoted from it).
+**Sources.** [TR57] sections 2.1, 2.2, 2.4; [SN6] appendix C.4. Ghilani, *Adjustment Computations*, chapter "Error propagation in angle and distance observations" (not read; the equivalence above is with the form widely quoted from it). Not checked against the publisher's copy: [SN6].
 
 ## A.7 Centring error as a function of sight length
 
@@ -457,7 +457,7 @@ $C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale c
 
 **Second route.** By time: the reading belongs to a travel time of 825.1282 ns, which is 82.4321 periods of the modulation (so $m=82$, $\theta/2\pi=0.4321$), and the pulse formula turns it back to 123.6482 m.
 
-**Sources.** [WA] eqs. 3.1, 4.5; [TR57] section 3.1; [VIC] section 3.1.3.
+**Sources.** [WA] eqs. 3.1, 4.5; [TR57] section 3.1; [VIC] section 3.1.3. Not checked against the publisher's copy: [SN6].
 
 ## B.2 First velocity correction: group refractive index of air
 
@@ -556,7 +556,7 @@ Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}
 
 **Second route.** Example 1 is published. Example 2: the closed form (b) and the makers' formulas in (e) are other formulas for the same quantity; they agree with (a) within the 0.3 ppm stated there.
 
-**Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK], [TAC], [NPL].
+**Sources.** [NIST] (all constants of (a), Edlén); [WA] (closed form, Resolution 3); [EUR] and F. Pollinger, *Appl. Opt.* 59, 2020, 9771–9772, [doi](https://doi.org/10.1364/AO.400796) (paywalled, abstract only); P.E. Ciddor, *Appl. Opt.* 35, 1996, 1566; P.E. Ciddor and R.J. Hill, *Appl. Opt.* 38, 1999, 1663 (both paywalled, not read). Second witness for the group factors: GeodePy, `survey.py`, Geoscience Australia, Apache-2.0. [NGS10]; [RUE]; [LTS13], [LTS11], [TOP], [SOK], [TAC], [NPL]. Not checked against the publisher's copy: [LTS13], [LTS11], [TOP], [NPL], [SOK].
 
 ## B.3 Second velocity correction and curvature of the ray
 
@@ -688,7 +688,7 @@ $D_1$ refers to the height of the **instrument station**.
 
 **Second route.** The three forms against each other, at 1650 m: form 2 5416.02694 m and $\Delta H=300.00000$ m; form 1 5416.02678 m; form 3 5416.02792 m and 300.00069 m. The instrument series is 1 mm off on this line of 5.4 km with 300 m of height.
 
-**Sources.** [WA]; [LTS11]; form 2 derived here.
+**Sources.** [WA]; [LTS11]; form 2 derived here. Not checked against the publisher's copy: [LTS11].
 
 ## B.7 Reduction to the ellipsoid and to the grid
 
@@ -770,7 +770,7 @@ $\partial\Delta H/\partial S=\cos z$; $\ \partial/\partial z=-S\sin z$; $\ \part
 
 **Example (derived, second route).** The pair of B.7 seen from 1: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$: $S\cos z=297.99971$, curvature and refraction $+2.00099$, $\Delta h=300.00070$ m against the true 300.00000 m of the Earth-centred coordinates. Curvature and refraction alone: 0.68 mm at 100 m, 17.05 mm at 500 m, 68.21 mm at 1 km.
 
-**Sources.** [LTS11] p. 207 (same formula with $k=0.13$); [SN6] C.2 for the angle form.
+**Sources.** [LTS11] p. 207 (same formula with $k=0.13$); [SN6] C.2 for the angle form. Not checked against the publisher's copy: [SN6], [LTS11].
 
 ## C.2 The coefficient of refraction
 
@@ -796,7 +796,7 @@ $$k=503\,\frac p{T^2}\,(0.0343+\tau)\,\sin z,\qquad \sigma_\varepsilon=\frac{D}{
 
 **Second route.** $k=-R\,dn/dh$ from the full Ciddor index 0.5 m above and below the line, dry air: 0.1696, $-1.281$, $+0.854$, against 0.1694, $-1.279$, $+0.852$ with the factor 0.0341: 0.3 % or better.
 
-**Sources.** [HIRT]; [TR57] section 2.2.1; [SN6] C.2.
+**Sources.** [HIRT]; [TR57] section 2.2.1; [SN6] C.2. Not checked against the publisher's copy: [SN6].
 
 ## C.3 Reciprocal, leap-frog, and the error budget
 
@@ -1170,7 +1170,7 @@ They run from 1.5 to 10: **no default can replace the estimate**. Rule for our l
 
 **Second route.** Direct search for the maximum of the restricted likelihood: 2.170725, 2.235917. All digits agree.
 
-**Sources.** [NGSC] sections 4 and 5; [BB4]; [OPUG] section 12.6; [SN1120], [SNOP], [SND]; [TBC]; [LINF] pp. 6–8; [SBC]. The same method in `05-gnss.md` G.4 and `03-adjustment.md` E.2, E.4. Not found: the printed defaults of STAR\*NET's factor field and of Infinity's sigma; the STAR\*NET-PRO supplement is only on sites that are not the maker's.
+**Sources.** [NGSC] sections 4 and 5; [BB4]; [OPUG] section 12.6; [SN1120], [SNOP], [SND]; [TBC]; [LINF] pp. 6–8; [SBC]. The same method in `05-gnss.md` G.4 and `03-adjustment.md` E.2, E.4. Not found: the printed defaults of STAR\*NET's factor field and of Infinity's sigma; the STAR\*NET-PRO supplement is only on sites that are not the maker's. Not checked against the publisher's copy: [SND].
 
 ## E.3 Antenna height, ARP and mark-to-mark vectors
 
@@ -1258,7 +1258,7 @@ Use the larger. PPP formal sigmas are scaled as in E.2. Bring frame and epoch to
 
 **Second route.** The factor is $3/\sqrt\pi=1.692569$ in closed form and 1.6931 in a simulation of 300 000 triples. The session formula against the published RMS values: next to them in the table.
 
-**Sources.** [ECKL] eqs. 3, 4, table 5; [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3.
+**Sources.** [ECKL] eqs. 3, 4, table 5; [TVD]; the factor 1.6926 is the mean range of three normal values, checked by simulation here; `05-gnss.md` H.3. Not checked against the publisher's copy: [TVD].
 
 ## E.6 Occupation time and redundancy: the rules in force
 
@@ -1318,7 +1318,7 @@ Add to the vector: E.2 step 3.
 
 **Second route.** Simulation with a tilt of 8′ in random directions, 300 000 cases: 3.292 mm per axis, against $4.654/\sqrt2=3.291$ mm.
 
-**Sources.** Geometry, derived; [SN6].
+**Sources.** Geometry, derived; [SN6]. Not checked against the publisher's copy: [SN6].
 
 ---
 
@@ -1691,7 +1691,7 @@ The 0.6 mm in the slope distance $M\to P$ is in the printed input of a traverse 
 
 **Second route.** This entry is itself the second route of F.4 to F.7: other axes, other formulas, another author. A test network for any program: `03-adjustment.md` D.7.
 
-**Sources.** As in the table.
+**Sources.** As in the table. Not checked against the publisher's copy: [SN6].
 
 ---
 # G. Tapes, chains and compass: measuring and weighing old records
@@ -1879,7 +1879,7 @@ Fraud, stubbed lines and blunders are in no table.
 
 **Second route.** 400 000 simulated sections with $\sigma=1.283$ m along and across: 95.07 % close in latitude within 25 lk. *Published check:* 80.00 ch at 0.105 % and 0.16 % gives 1607.7 to 1611.0 m and 1606.8 to 1611.9 m; [RUN02] prints 1607.7 to 1611.1 and 1606.8 to 1612.0.
 
-**Sources.** In the tables.
+**Sources.** In the tables. Not checked against the publisher's copy: [GRA94], [RUN02], [DEN].
 
 ## G.5 Weights for record bearings and distances
 
@@ -1928,7 +1928,7 @@ The choice of the a priori value moves the corner by 3.9 m. Begin with the limit
 
 **Second route.** Least squares with unknowns $x$ and the scale $k$ and rows $S_1=kx$, $S_2=k(D-x)$, $x_2=x$, iterated: 1616.6095 and 1620.4849 m, the same to 0.1 mm; $k=0.99275$ and $0.99276$.
 
-**Sources.** Propagation law, derived; [RUN02], [GRA94]; [BLM] ch. 5 to 7 for the rank of evidence (searched, not read through).
+**Sources.** Propagation law, derived; [RUN02], [GRA94]; [BLM] ch. 5 to 7 for the rank of evidence (searched, not read through). Not checked against the publisher's copy: [GRA94], [RUN02].
 
 ---
 
@@ -2058,7 +2058,7 @@ All read on **2026-12-24**.
 |---|---|---|
 | [TR57] | B.G. Nickerson, *A priori estimation of variance for surveying observables*, UNB Technical Report 57, 1978. [PDF](https://gge.ext.unb.ca/Pubs/TR57.pdf) | open to read, copyright kept |
 | [LN49] | D.B. Thomson, *Introduction to geodetic astronomy*, UNB Lecture Notes 49. [PDF](https://gge.ext.unb.ca/Pubs/LN49.pdf) | open to read, copyright kept |
-| [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read |
+| [SN6] | *STAR\*NET V6 Reference Manual*, Starplus Software, 2004, copy at the Montana DOT. [PDF](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [USNO1] | US Naval Observatory, *Approximate Solar Coordinates*. [Page](https://aa.usno.navy.mil/faq/sun_approx) | US government work |
 | [USNO2] | US Naval Observatory, *Approximate Sidereal Time*. [Page](https://aa.usno.navy.mil/faq/GAST) | US government work |
 | [NIST] | J.A. Stone, J.H. Zimmerman, *Index of refraction of air*, NIST Engineering Metrology Toolbox, documentation, 2001, page updated 2019. [Page](https://emtoolbox.nist.gov/wavelength/documentation.asp) | US government work |
@@ -2068,13 +2068,13 @@ All read on **2026-12-24**.
 | [RUE] | J.M. Rüeger, *Refractive index formulae for radio waves*, FIG Congress, Washington, 2002. [PDF](https://www.fig.net/resources/proceedings/fig_proceedings/fig_2002/Js28/JS28_rueger.pdf) | open to read, copyright kept |
 | [ACT] | ACT Surveyor-General, *EDM calibration handbook*, version 21, 2026. [PDF](https://www.planning.act.gov.au/__data/assets/pdf_file/0004/2320384/edm-calibration-handbook-v21.pdf) | open to read, copyright kept |
 | [VIC] | Surveyor-General Victoria, *EDM calibration handbook*, edition 18, July 2024. [DOCX](https://land.vic.gov.au/__data/assets/word_doc/0035/709793/edm-calibration-handbook-july-2024.docx) | open to read, terms not checked |
-| [LTS13] | Leica TS13 user manual, p. 75, copy at ManualsLib. [Page](https://www.manualslib.com/manual/1485224/Leica-Ts13.html?page=75) | copyright, free to read |
-| [LTS11] | Leica TS11/TS15 user manual, pp. 202 and 207. [Page](https://www.manualslib.com/manual/1770908/Leica-Ts11.html?page=207) | copyright, free to read |
-| [TOP] | Topcon GM-50 manual, p. 158 (constants read, layout of the fractions taken from [SOK]). [Page](https://manualslib.com/manual/1518013/Topcon-Synergy-Gm-50-Series.html?page=158) | copyright, free to read |
-| [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen |
+| [LTS13] | Leica TS13 user manual, p. 75, copy at ManualsLib. [Page](https://www.manualslib.com/manual/1485224/Leica-Ts13.html?page=75) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
+| [LTS11] | Leica TS11/TS15 user manual, pp. 202 and 207. [Page](https://www.manualslib.com/manual/1770908/Leica-Ts11.html?page=207) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
+| [TOP] | Topcon GM-50 manual, p. 158 (constants read, layout of the fractions taken from [SOK]). [Page](https://manualslib.com/manual/1518013/Topcon-Synergy-Gm-50-Series.html?page=158) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
+| [SOK] | *Sokkia EDM distance parameters*, copy at the University of Lisbon. [PDF](https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275936910/SOKKIA%20%20EDM%20distance%20parameters.pdf) | free to read, no licence seen; **read in a copy that is not the publisher's or issuer's** |
 | [HIRT] | C. Hirt, S. Guillaume, A. Wisbar, B. Bürki, H. Sternberg, *Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements*, J. Geophys. Res. 115, 2010, D21102. [Author copy](https://ddfe.curtin.edu.au/models/ERTM2160/pdf/Hirt2010_JGR_D21102_refraction_av.pdf) | author copy, copyright AGU |
 | [NGS34] | E.I. Balazs, G.M. Young, *Corrections applied by the National Geodetic Survey to precise leveling observations*, NOAA Technical Memorandum NOS NGS 34, 1982. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0034.pdf) | US government work |
-| [TVD] | R. Snay, T. Soler, M. Eckl, *GPS precision with carrier phase observations: does distance and/or time matter?*, Professional Surveyor, October 2002, copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) | copyright of the magazine, free to read |
+| [TVD] | R. Snay, T. Soler, M. Eckl, *GPS precision with carrier phase observations: does distance and/or time matter?*, Professional Surveyor, October 2002, copy at NGS. [PDF](https://www.ngs.noaa.gov/CORS/Articles/Time_v_Distance.pdf) | copyright of the magazine, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [NGS92] | NOAA Technical Memorandum NOS NGS 92, classifications, standards and specifications for GNSS control surveys with OPUS Projects, 23 October 2024. [PDF](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf) | US government work |
 | [DYN] | R. Fraser, F. Leahy, P. Collier, *DynAdjust User's Guide*, version 1.3, February 2026. [PDF](https://github.com/GeoscienceAustralia/DynAdjust/raw/master/resources/DynAdjust%20Users%20Guide.pdf) | CC BY 4.0 |
 | [UNSW] | B. Harvey, *Calculation of control surveys on the Map Grid of Australia and new Geocentric Datum* (Middle Harbour network), UNSW, version of August 2003. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/MiddleHarbour.pdf) | free to read, no licence seen |
@@ -2086,7 +2086,7 @@ All read on **2026-12-24**.
 | [OPUG] | NGS, *OPUS Projects user guide*, section 12.6. [Page](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section12.6.html) | US government work |
 | [SN1120] | MicroSurvey, *Summary of STAR\*NET input data types and inline options*. [Page](https://helpdesk.microsurvey.com/en-us/article/1120-summary-of-star-net-input-data-types-and-inline-options) | copyright, free to read |
 | [SNOP] | MicroSurvey, *OPUS importer* (STAR\*NET note). [PDF](https://s3.microsurvey.com/support/Knowledgebase/SN_Troubleshooter/Opus.pdf) | copyright, free to read |
-| [SND] | Starplus Software, *STAR\*NET V6 demonstration*, p. 29; mirror at Purdue University, not from the maker. [PDF](https://engineering.purdue.edu/~bethel/sn6.pdf) | copyright, free to read |
+| [SND] | Starplus Software, *STAR\*NET V6 demonstration*, p. 29; mirror at Purdue University, not from the maker. [PDF](https://engineering.purdue.edu/~bethel/sn6.pdf) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [TBC] | Trimble Business Center help, *Network adjustment options* and *Adjust a network*. [Page](https://help.fieldsystems.trimble.com/tbc/3338.htm), [page](https://help.fieldsystems.trimble.com/tbc/396.htm). The tutorial with 0.005 and 0.002 m was seen only as a search extract | copyright, free to read |
 | [LINF] | Leica Geosystems, *Leica Infinity, advanced adjustment concepts*. [PDF](https://leica-geosystems.com/-/media/80026c2d4e22481fb05a0df1fd2224f8.ashx) | copyright, free to read |
 | [SBC] | County of Santa Barbara, *Montecito 2018 HPGN*, final report, appendix D, STAR\*NET listing, project option settings at the start of the listing. [PDF, 8 MB](http://surveyor.countyofsb.org/downloads/Montecito2018HPGN/FinalReport/06_APX_D-01-60_LST-files.pdf) | public record, no licence seen |
@@ -2098,12 +2098,12 @@ All read on **2026-12-24**.
 | [GLO02] | General Land Office, *Manual of surveying instructions*, 1902. [PDF, 27 MB](https://www.az.blm.gov/surveys/Library/1902_Manual.pdf) | US government work |
 | [BLM30] | General Land Office, *Manual of instructions for the survey of the public lands*, 1930. [PDF, 30 MB](https://www.az.blm.gov/surveys/Library/1930%20Manual.pdf) | US government work |
 | [BLM47] | Bureau of Land Management, *Manual of instructions for the survey of the public lands*, 1947. [PDF, 33 MB](https://www.az.blm.gov/surveys/Library/1947-Manual_searchable.pdf) | US government work |
-| [GRA94] | L.B. Grant, A. Donnellan, *1855 and 1991 surveys of the San Andreas fault: implications for fault mechanics*, BSSA 84(2), 1994, 241–246. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/grant-donnellan-1994.pdf) | copyright, free to read |
-| [RUN02] | E.E. Runnerstrom, L.B. Grant, J R. Arrowsmith, D.D. Rhodes, E.M. Stone, *Displacement across the Cholame segment of the San Andreas fault between 1855 and 1893 from cadastral surveys*, BSSA 92(7), 2002, 2659–2669. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/runnerstrom-et-al-2002.pdf) | copyright, free to read |
+| [GRA94] | L.B. Grant, A. Donnellan, *1855 and 1991 surveys of the San Andreas fault: implications for fault mechanics*, BSSA 84(2), 1994, 241–246. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/grant-donnellan-1994.pdf) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
+| [RUN02] | E.E. Runnerstrom, L.B. Grant, J R. Arrowsmith, D.D. Rhodes, E.M. Stone, *Displacement across the Cholame segment of the San Andreas fault between 1855 and 1893 from cadastral surveys*, BSSA 92(7), 2002, 2659–2669. [Copy, not from the publisher](https://www.resolutionmineeis.us/sites/default/files/references/runnerstrom-et-al-2002.pdf) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [HARV] | E. Harvey, *An analysis of GLO surveys using GPS and GIS*, The American Surveyor, 2006. [Page](https://amerisurv.com/2006/04/30/an-analysis-of-glo-surveys-using-gps-and-gis/) | copyright, free to read |
-| [DEN] | M.E. Denny, *The accuracy of the original GLO surveys*, slides. [Page, a mirror](https://silo.tips/download/the-accuracy-of-the-original-glo-surveys-and-their-relationship-to-modern-survey) | copyright, free to read |
+| [DEN] | M.E. Denny, *The accuracy of the original GLO surveys*, slides. [Page, a mirror](https://silo.tips/download/the-accuracy-of-the-original-glo-surveys-and-their-relationship-to-modern-survey) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [TAC] | Trimble, *Trimble Access calculations reference guide*, revision A, August 2019, pp. 10–11 (the table; the formula itself is a picture and was not read as text). [PDF](https://help.fieldsystems.trimble.com/trimble-access/2022.00/en/PDFs/Access-Calculations-Reference.pdf) | copyright, free to read |
-| [NPL] | Nikon NPL-322 instruction manual, printed p. 115; only the numbers of the formula are readable in the text. [Page](https://www.manualslib.com/manual/2682487/Nikon-Npl-322.html?page=129) | copyright, free to read |
+| [NPL] | Nikon NPL-322 instruction manual, printed p. 115; only the numbers of the formula are readable in the text. [Page](https://www.manualslib.com/manual/2682487/Nikon-Npl-322.html?page=129) | copyright, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [PRC] | UNSW, *Prism constants*, instrument operations guide, revision 3. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/instrument-operations-guide/PrismConstantsR3.pdf) | copyright, free to read |
 | [C328] | National Bureau of Standards, *Circular 328* on the testing of steel tapes. [PDF](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular328.pdf) | US government work |
 | [N451] | National Bureau of Standards, *NBSIR 74-451*, tension of surveying tapes. [PDF](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir74-451.pdf) | US government work |

@@ -115,7 +115,7 @@ All were read on **2026-12-24**. Entries cite the short name. Pages and manuals 
 | [PXR] | Pix4D, *Yaw, Pitch, Roll and Omega, Phi, Kappa angles and conversion*, January 2021. [PDF](https://data.pix4d.com/misc/KB/documents/Pix4D_Yaw_Pitch_Roll_Omega_to_Phi_Kappa_angles_and_conversion.pdf) | free to read, copyright kept |
 | [PXI] | Pix4D, *How are the Internal and External Camera Parameters defined?*, equations 1–12 (images on the page), copyright line 2026. [Page](https://support.pix4d.com/hc/en-us/articles/202559089) | free to read, copyright kept |
 | [OPF] | *Open Photogrammetry Format specification* 1.0.5, February 2024. [Calibrated cameras](https://pix4d.github.io/opf-spec/specification/calibrated_cameras.html), [input cameras](https://pix4d.github.io/opf-spec/specification/input_cameras.html) | public specification |
-| [BH] | M. Bäumker, F.J. Heimes, *New calibration and computing method for direct georeferencing of image and scanner data using the position and angular data of an hybrid inertial navigation system*, OEEPE workshop, 2002. [Copy at Pix4D](https://data.pix4d.com/misc/KB/documents/New+Calibration+and+Computing+Method+for+Direct+Georeferencing+of+Image+and+Scanner+Data+Using.pdf) | free to read, copyright kept |
+| [BH] | M. Bäumker, F.J. Heimes, *New calibration and computing method for direct georeferencing of image and scanner data using the position and angular data of an hybrid inertial navigation system*, OEEPE workshop, 2002. [Copy at Pix4D](https://data.pix4d.com/misc/KB/documents/New+Calibration+and+Computing+Method+for+Direct+Georeferencing+of+Image+and+Scanner+Data+Using.pdf) | free to read, copyright kept; **read in a copy that is not the publisher's or issuer's** |
 | [MS] | Agisoft, *Metashape User Manual, Standard Edition, Version 2.2*, Appendix D, pp. 115–116. [PDF](https://www.agisoft.com/pdf/metashape_2_2_en.pdf) | free to read, copyright kept |
 | [MSX] | *Metashape Expert Manual*, community project. Pages on [angles](https://photogrammetrycommunity.github.io/metashape-expert-manual/topics/scripting/ypr-rotation-conventions/) and [distortion](https://photogrammetrycommunity.github.io/metashape-expert-manual/workflow/camera-calibration/distortion-model-opencv-colmap/), both marked "unverified" by their authors | secondary witness only |
 | [CV] | OpenCV 4.x documentation of module calib3d, read in its [source text](https://raw.githubusercontent.com/opencv/opencv/4.x/modules/calib3d/include/opencv2/calib3d.hpp) | Apache 2.0 |
@@ -131,11 +131,11 @@ All were read on **2026-12-24**. Entries cite the short name. Pages and manuals 
 | [HRT] | R.I. Hartley, *In defence of the 8-point algorithm*, conference version (ICCV), undated copy. [Author copy](https://users.cecs.anu.edu.au/~hartley/Papers/fundamental/ICCV-final/fundamental.pdf) | author copy, copyright kept |
 | [HZ] | R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, sample chapter on epipolar geometry, edition not named on the chapter. [Authors' site](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook1/HZepipolar.pdf) | free sample chapter, copyright kept |
 | [MAR] | E. Martyushev, *An algorithmic solution to the five-point pose problem based on the Cayley representation of rotations*, arXiv 1105.3828, 2011. [PDF](https://arxiv.org/pdf/1105.3828) | open to read on arXiv |
-| [TRI] | B. Triggs, P. McLauchlan, R. Hartley, A. Fitzgibbon, *Bundle adjustment: a modern synthesis*, 2000. [Record](https://inria.hal.science/inria-00548290v1); read in the [copy at Johns Hopkins](https://www.cs.jhu.edu/~misha/ReadingSeminar/Papers/Triggs00.pdf) | copyright kept; open deposit at HAL |
-| [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read |
+| [TRI] | B. Triggs, P. McLauchlan, R. Hartley, A. Fitzgibbon, *Bundle adjustment: a modern synthesis*, 2000. [Record](https://inria.hal.science/inria-00548290v1); read in the [copy at Johns Hopkins](https://www.cs.jhu.edu/~misha/ReadingSeminar/Papers/Triggs00.pdf) | copyright kept; open deposit at HAL; **read in a copy that is not the publisher's or issuer's** |
+| [ASPRS] | *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2, Version 2, 2024. [Copy, not from the issuer](https://cnig.gouv.fr/IMG/pdf/251007_gt_cnig_quadogeo_251007_2024_asprs_positional_accuracy_standards_edition2_version2.pdf) | copyright ASPRS, free to read; **read in a copy that is not the publisher's or issuer's** |
 | [SAN] | E. Sanz-Ablanedo and others, *Accuracy of UAV and SfM photogrammetry survey as a function of the number and location of ground control points used*, Remote Sensing 10(10), 2018, 1606. [Abstract](https://doaj.org/article/cd53e85a2e5c478784ad7a4489f44d0d) | open access; only the abstract was readable |
 | [SGM] | H. Hirschmüller, *Semi-Global Matching – Motivation, Developments and Applications*, Photogrammetric Week 2011, 173–184. [PDF](https://elib.dlr.de/73119/1/180Hirschmueller.pdf) | author's institute, copyright kept |
-| [GLE] | C. Glennie, *Rigorous 3D error analysis of kinematic scanning LIDAR systems*, J. Applied Geodesy 1, 2007, 147–157. [Copy at OpenTopography](https://cloud.sdsc.edu/v1/AUTH_opentopography/www/shortcourses/09SCEC_course/reprints/Glennie_JAG_1-3_147-157.pdf) | course reprint, copyright kept |
+| [GLE] | C. Glennie, *Rigorous 3D error analysis of kinematic scanning LIDAR systems*, J. Applied Geodesy 1, 2007, 147–157. [Copy at OpenTopography](https://cloud.sdsc.edu/v1/AUTH_opentopography/www/shortcourses/09SCEC_course/reprints/Glennie_JAG_1-3_147-157.pdf) | course reprint, copyright kept; **read in a copy that is not the publisher's or issuer's** |
 | [LI6] | D. Lichti, M. Licht, *Experiences with terrestrial laser scanner modelling and accuracy assessment*, ISPRS Commission V Symposium, Dresden 2006. [PDF](https://www.isprs.org/proceedings/XXXVI/part5/paper/LICH_614.pdf) | ISPRS archives, free to read |
 | [LI9] | D. Lichti, *The impact of angle parameterisation on terrestrial laser scanner self-calibration*, ISPRS Laser Scanning 2009, 171–176. [PDF](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/171_laserscanning09.pdf) | ISPRS archives, free to read |
 | [LOW] | K.-L. Low, *Linear least-squares optimization for point-to-plane ICP surface registration*, University of North Carolina TR04-004, 2004. [Author copy](https://comp.nus.edu.sg/~lowkl/publications/lowk_point-to-plane_icp_techrep.pdf) | author copy, copyright kept |
@@ -160,7 +160,7 @@ All were read on **2026-12-24**. Entries cite the short name. Pages and manuals 
 | [HH8] | H. Hirschmüller, *Stereo processing by semi-global matching and mutual information*, accepted 2007 for IEEE PAMI (30(2), 2008, 328–341). [Author's institute](https://elib.dlr.de/55367/1/Stereo_Processing-Hirschm%C3%BCller.pdf) | accepted version, copyright IEEE |
 | [JR] | M. James, S. Robson, *Mitigating systematic error in topographic models derived from UAV and ground-based image networks*, Earth Surface Processes and Landforms 39, 2014, 1413–1420. [UCL repository](https://discovery.ucl.ac.uk/id/eprint/1443475/1/esp3609.pdf) | open access, copyright the authors |
 | [SKA] | J. Skaloud, P. Schaer, *Towards automated lidar boresight self-calibration*, ISPRS Mobile Mapping Technology, Padua 2007. [PDF](https://www.isprs.org/proceedings/XXXVI/5-C55/papers/skaloud_jan.pdf) | ISPRS archives, free to read |
-| [BMK] | P. Besl, N. McKay, *A method for registration of 3-D shapes*, IEEE PAMI 14(2), 1992, 239–256. [Course copy at Stanford](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_icp.pdf), not from the issuer | copyright IEEE; no free copy from authors or publisher found |
+| [BMK] | P. Besl, N. McKay, *A method for registration of 3-D shapes*, IEEE PAMI 14(2), 1992, 239–256. [Course copy at Stanford](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_icp.pdf), not from the issuer | copyright IEEE; no free copy from authors or publisher found; **read in a copy that is not the publisher's or issuer's** |
 | [GRI] | G. Grisetti and others, *A tutorial on graph-based SLAM*, IEEE Intelligent Transportation Systems Magazine 2(4), 2010. [Authors' institute](https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/grisetti10titsmag.pdf) | author copy, copyright IEEE |
 | [SHB] | J.R. Shewchuk, B. Brown, *Fast segment insertion and incremental construction of constrained Delaunay triangulations*, preprint of 4 May 2015 for Computational Geometry. [Author copy](https://people.eecs.berkeley.edu/~jrs/papers/inccdtj.pdf) | author copy, copyright kept |
 | [RSB] | F. Rottensteiner and others, *The ISPRS benchmark on urban object classification and 3D building reconstruction*, ISPRS Annals I-3, 2012, 293–298. [PDF](https://isprs-annals.copernicus.org/articles/I-3/293/2012/isprsannals-I-3-293-2012.pdf) | publisher's copy, free to read |
@@ -205,7 +205,7 @@ $$M=\begin{bmatrix}0.5000&-0.8660&0\\0.7849&0.4532&0.4226\\-0.3660&-0.2113&0.906
 Row 2 by hand: $\cos25°\sin60°=0.90631\cdot0.86603=0.7849$; $\cos25°\cos60°=0.4532$; $\sin25°=0.4226$.
 **Second route.** The angle of the whole rotation, from the trace: $\cos\theta=(0.5+0.453154+0.906308-1)/2=0.429731$; from the two half angles (axes at right angles): $2(\cos12.5°\cos30°)^2-1=0.429731$.
 
-**Sources.** [PXR] equations 1 and 4; [BH] section 2; [ROT].
+**Sources.** [PXR] equations 1 and 4; [BH] section 2; [ROT]. Not checked against the publisher's copy: [BH].
 
 ## A.2 Omega, phi, kappa: matrix, angles, derivatives
 
@@ -245,7 +245,7 @@ $$R=\begin{bmatrix}0.764994606&-0.641906692&-0.052335956\\0.640996862&0.76675184
 In the other order the same $R$ is $\varphi'=-3.001825289°$, $\omega'=1.997257958°$, $\kappa'=39.895285670°$. Taking one triple for the other here turns the image by 0.105° and moves its corners by about 9 pixels in 5000.
 **Second route.** Both triples put back into their products give the same matrix to $10^{-16}$; the three derivatives agree with central differences (step $10^{-6}$) to $10^{-10}$.
 
-**Sources.** [PXR] equations 4 and 10; [PXI] equation 1; [BH] section 3 and table 1; [ESR]; derivatives: derivation.
+**Sources.** [PXR] equations 4 and 10; [PXI] equation 1; [BH] section 3 and table 1; [ESR]; derivatives: derivation. Not checked against the publisher's copy: [BH].
 
 ## A.3 Quaternion, axis and angle
 
@@ -311,7 +311,7 @@ $$R=\begin{bmatrix}0.497061231&0.862729916&-0.092882856\\-0.867018690&0.49809734
 $\omega=0.766946302°$, $\varphi=-5.329477544°$, $\kappa=-60.051634969°$. With $\gamma=+1.2°$: $\omega=0.878700200°$, $\varphi=-5.312244328°$, $\kappa=-58.846565882°$. All three angles change, not only $\kappa$.
 **Second route.** $R_z(-60°)R_x(5°)R_y(-2°)$ gives the same matrix to $10^{-16}$. Plain check: $\psi=90°$, no tilt gives $\kappa=-90°$: top of the image to the east, as [PXR]'s maker states for this case.
 
-**Sources.** [PXR] equations 1–11; [BH] sections 2 and 4; [OPF] (same product for yaw, pitch, roll); short form with $R_z(-\psi)$: derivation.
+**Sources.** [PXR] equations 1–11; [BH] sections 2 and 4; [OPF] (same product for yaw, pitch, roll); short form with $R_z(-\psi)$: derivation. Not checked against the publisher's copy: [BH].
 
 ## A.5 Conventions of Pix4D, Metashape, OpenCV
 
@@ -870,7 +870,7 @@ To test the projection: image 1, point 8 at $(30,10,1)$: exact $x=10.551954$, $y
 Start $\mathbf X_0$ wrong by (0.5, −0.5, 0.5) m, angles by 0.005 rad, points by (0.3, 0.3, −0.3) m, $c=35.2$, $k_1=0$: the changes fall to $6\cdot10^{-9}$ in five steps.
 **Second route.** A second program with partials by central differences, solved by QR from other start values: $v^TPv$, $c$, $k_1$ and the coordinates agree to all digits given.
 
-**Sources.** Structure: [TRI] sections 6.1–6.3 and 9; rows: derivation from A.6.
+**Sources.** Structure: [TRI] sections 6.1–6.3 and 9; rows: derivation from A.6. Not checked against the publisher's copy: [TRI].
 
 ## B.8 Schur complement and Levenberg-Marquardt
 
@@ -897,7 +897,7 @@ Inverse blocks: $Q_{ss}=S^{-1}$, $Q_{pp,j}=V_j^{-1}+V_j^{-1}W_j^TS^{-1}W_jV_j^{-
 **Example (derived).** $U=\begin{bmatrix}6&1\\1&5\end{bmatrix}$, $V=\operatorname{diag}(4,2)$, $W=\begin{bmatrix}1&1\\2&1\end{bmatrix}$, $\mathbf e_s=(3,4)$, $\mathbf e_p=(2,1)$. $S=\begin{bmatrix}5.25&0\\0&3.5\end{bmatrix}$, $\bar{\mathbf e}=(2,2.5)$, $\mathbf s=(0.380952381,\,0.714285714)$, $\mathbf p=(0.047619048,\,-0.047619048)$. $Q_{pp,1}=\frac14+\frac1{16}\big(\frac1{5.25}+\frac4{3.5}\big)=0.333333333$.
 **Second route.** Back into row 1 of the full system: $6\cdot0.380952+0.714286+0.047619-0.047619=3.000$; row 4: $0.380952+0.714286-2\cdot0.047619=1.000$.
 
-**Sources.** [TRI] section 6.1 (Schur complement), 6.3 (order of elimination), and its glossary for damping; predicted decrease: derivation.
+**Sources.** [TRI] section 6.1 (Schur complement), 6.3 (order of elimination), and its glossary for damping; predicted decrease: derivation. Not checked against the publisher's copy: [TRI].
 
 ## B.9 Gauge freedom: the datum of a block
 
@@ -927,7 +927,7 @@ Independent of the datum: image residuals, $\hat\sigma_0$, angles, ratios of dis
 **Example (derived).** One point $\mathbf X=(10,20,0)$, one image $\mathbf X_0=(0,0,100)$, $R=I$. Turning all by $\omega_X=10^{-3}$: $d\mathbf X=\boldsymbol\omega\times\mathbf X=(0,0,0.020)$, $d\mathbf X_0=(0,-0.100,0)$, $\boldsymbol\delta=(10^{-3},0,0)$. In the camera: $d\mathbf u=R^T(d\mathbf X-d\mathbf X_0)+\mathbf u\times\boldsymbol\delta$, $\mathbf u=(10,20,-100)$: $(0,0.100,0.020)+(0,-0.100,-0.020)=0$.
 **Second route.** The zero is the check itself: the image does not notice the movement.
 
-**Sources.** [TRI] section 9; matrix $G$: derivation.
+**Sources.** [TRI] section 9; matrix $G$: derivation. Not checked against the publisher's copy: [TRI].
 
 ## B.10 Self-calibration and its correlations
 
@@ -1030,7 +1030,7 @@ Assisted: put $\mathbf X_A$ into B.7 as observation with its $\Sigma$; unknown s
 **Second route.** Distance $|\mathbf X_0-\mathbf X_A|=0.466690=|\mathbf a^b|$.
 In the test block of B.7, camera positions with $\sigma=(20,20,30)$ mm: without any control $\sigma_Z=227$ mm (nearly one common shift of all heights, from $c$), with one control point in the centre 32 mm in height and 59, 47 mm in plan.
 
-**Sources.** Transformation chain: [BH] section 4, [PXR]; control pattern: [ASPRS] addendum III, F.4; error budget: derivation.
+**Sources.** Transformation chain: [BH] section 4, [PXR]; control pattern: [ASPRS] addendum III, F.4; error budget: derivation. Not checked against the publisher's copy: [BH], [ASPRS].
 
 ## B.13 Covariance of the tie points
 
@@ -1055,7 +1055,7 @@ Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
 **Example (derived).** The small system of B.8: $\Sigma_{p_1}=\frac14+\frac1{12}=0.333333$: a quarter of the variance comes from the poses. Test block: rays only 12 mm, complete 69, 29, 21 mm (table in B.10).
 **Second route.** $K_1=\frac14(1,2)$; $K_1S^{-1}K_1^T=\frac1{16}\big(\frac1{5.25}+\frac4{3.5}\big)=0.083333$.
 
-**Sources.** Derivation from B.8; block inverse also in [TRI] section 6.1.
+**Sources.** Derivation from B.8; block inverse also in [TRI] section 6.1. Not checked against the publisher's copy: [TRI].
 
 ## B.14 How many control points, and where
 
@@ -1081,7 +1081,7 @@ Error ellipse and ellipsoid: `03-adjustment.md` G.1, G.3.
 **Example (derived).** Table in B.10: a fifth point in the centre lowers $\sigma_Z$ from 69 to 29 mm.
 **Second route.** The errors of the simulated heights fall from 158 to 25 mm.
 
-**Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN] and [VIL] (abstracts); [KER].
+**Sources.** [ASPRS] sections 7.9, 7.10, tables B.1, B.2, addendum III; [SAN] and [VIL] (abstracts); [KER]. Not checked against the publisher's copy: [ASPRS].
 
 ## B.15 Accuracy assessment with check points
 
@@ -1109,7 +1109,7 @@ Blunder in [ASPRS] addendum III: a difference above three times the required RMS
 **Example (derived).** $n=30$, RMSE 30 mm: 95 % limits of $\sigma$: $30\sqrt{30/46.979}=23.97$ mm and $30\sqrt{30/16.791}=40.10$ mm. Area 2500 km²: 50 points, as in the table.
 **Second route.** Wilson and Hilferty: $\chi^2_p\approx n\big(1-\frac2{9n}+z_p\sqrt{\frac2{9n}}\big)^3$ gives 46.98 and 16.78 for $n=30$.
 
-**Sources.** [ASPRS] 7.12, 7.16, C.3, C.7, addendum III; confidence limits: `03-adjustment.md` A.3, F.1.
+**Sources.** [ASPRS] 7.12, 7.16, C.3, C.7, addendum III; confidence limits: `03-adjustment.md` A.3, F.1. Not checked against the publisher's copy: [ASPRS].
 
 ---
 
@@ -1192,7 +1192,7 @@ $$\sigma_{XY}^2=\Big(\frac Hc\sigma_x\Big)^2+(\tan\tau\,\sigma_Z)^2+\sigma_{\tex
 **Example (derived).** Cell (1080,2050), $Z=110$, pose of A.6: pixel $C=5046.389793$, $W=2881.351357$ (A.7); $j=5045$, $i=2880$, $f_c=0.889793$, $f_r=0.851357$; values 100, 110 / 120, 140: $g=133.5004$. Height wrong by 0.5 m: $\tan\tau=\sqrt{80^2+50^2}/510=0.184981$, shift 0.0925 m.
 **Second route.** The ray from $\mathbf X_0$ to $(1080,2050,110.5)$ cut with $Z=110$ gives a point 0.09258 m away from $(1080,2050)$. The small difference to 0.0925 is of second order: the denominator is 509.5 m instead of 510 m.
 
-**Sources.** Derivation from A.6; [ASPRS] section 7.3 for the accuracy classes of orthophotos.
+**Sources.** Derivation from A.6; [ASPRS] section 7.3 for the accuracy classes of orthophotos. Not checked against the publisher's copy: [ASPRS].
 
 ## C.4 Digital surface model and terrain model
 
@@ -1284,7 +1284,7 @@ Inverse (for simulation): $\mathbf r^s=B^T\big(C^T(\mathbf X-\mathbf X_G)-\mathb
 **Example (derived).** $\mathbf X_G=(500,700,150)$; roll 1.5°, pitch −2°, yaw 60°; $\boldsymbol\beta=(0.05°,-0.03°,0.1°)$; $\mathbf l^b=(0.10,0.02,0.25)$ m; $\rho=130$ m, $\theta=25°$: $\mathbf X=(522.211433,\,653.071973,\,30.561391)$.
 **Second route.** $\partial\mathbf X/\partial\phi_r=(-61.320690,\,102.598691,\,-51.715058)$ m/rad by the table and by central differences.
 
-**Sources.** [GLE] equation 1.1 (same structure; there the lever arm is described as running from the scanner to the navigation centre, but it is added; test the sign on real data); partials: derivation.
+**Sources.** [GLE] equation 1.1 (same structure; there the lever arm is described as running from the scanner to the navigation centre, but it is added; test the sign on real data); partials: derivation. Not checked against the publisher's copy: [GLE].
 
 ## D.2 Error budget of lidar points
 
@@ -1331,7 +1331,7 @@ $$\mathrm{RMSE}_H=\sqrt{\sigma_{GNSS}^2+\left(\frac{\tan\sigma_{\text{roll/pitch
 
 **Second route.** Short form for roll: $119.44\cdot0.015°=31.3$ mm across; table: $\sqrt{16.1^2+26.9^2}=31.3$ mm.
 
-**Sources.** [GLE] sections 2–3, tables 1–3; [ASPRS] 7.6 (p. 21), B.8 (pp. 49–50), formula and table read from the page image; derivation.
+**Sources.** [GLE] sections 2–3, tables 1–3; [ASPRS] 7.6 (p. 21), B.8 (pp. 49–50), formula and table read from the page image; derivation. Not checked against the publisher's copy: [ASPRS], [GLE].
 
 ## D.3 Boresight calibration and strip adjustment
 
@@ -1367,7 +1367,7 @@ Result after 3 steps: $\boldsymbol\beta=(0.00139672,-0.00089863,0.00202829)$ rad
 **Second route.** Normals written with two angles each instead of the constraint, partials by central differences: the same $\boldsymbol\beta$ and $\hat\sigma_0$ in all digits.
 By eye: $\beta_x=0.05°$, $D=40$ m: 69.8 mm; $\beta_y=0.05°$, $H=100$ m: 174.5 mm.
 
-**Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. Plane method: [SKA] equations 1 to 3. Compared: the same condition $\mathbf n_j\cdot\mathbf X_i-d_j=0$ with trajectory, attitude, boresight and lever arm in it, the same unit constraint on the normal. Differences: [SKA] writes the boresight as $I$ plus a skew matrix (small angles, start value close), here it is updated exactly; [SKA] adds the range offset as a fourth unknown and gives residuals to all measured quantities (Gauss-Helmert, `03-adjustment.md`), here one weight per condition, which is the same to first order. Advice there: roofs of different slope and direction, two flying heights.
+**Sources.** Derivation from D.1; the two ways, by hand and by least squares, and their accuracy: [GLE] section 2. Plane method: [SKA] equations 1 to 3. Compared: the same condition $\mathbf n_j\cdot\mathbf X_i-d_j=0$ with trajectory, attitude, boresight and lever arm in it, the same unit constraint on the normal. Differences: [SKA] writes the boresight as $I$ plus a skew matrix (small angles, start value close), here it is updated exactly; [SKA] adds the range offset as a fourth unknown and gives residuals to all measured quantities (Gauss-Helmert, `03-adjustment.md`), here one weight per condition, which is the same to first order. Advice there: roofs of different slope and direction, two flying heights. Not checked against the publisher's copy: [GLE].
 
 ## D.4 Terrestrial laser scanner: observations and instrument errors
 
@@ -1449,7 +1449,7 @@ Covariance: $\hat\sigma_0^2(A^TA)^{-1}$ is far too small, because pairs are not 
 **Example (derived).** Points (1,0,0), (0,1,0), (2,2,0), (0.5,0.5,0) with normal $z$; (0,1,1), (0,2,2) with $x$; (1,0,1), (2,0,2) with $y$. Moved by $\boldsymbol\omega=(0.002,-0.001,0.003)$, $\mathbf t=(0.010,-0.020,0.005)$; the $\mathbf q_i$ are other points of the moved planes. Step 1: (0.001998431, −0.001002933, 0.002995493; 0.010000653, −0.019999347, 0.005000113). Step 2 adds at most $4.5\cdot10^{-6}$, step 3 nothing.
 **Second route.** The sum is the given movement; the quaternion of the result is (0.99999825, 0.001, −0.0005, 0.0015), half of $\boldsymbol\omega$.
 
-**Sources.** [LOW] equations 1, 7–13 (its order of angles $R_zR_yR_x$; equal in first order). Point to point: [BMK] p. 243, equations 22 to 30: the same sum of squares and the same loop. It takes the rotation as the eigenvector of a $4\times4$ matrix (unit quaternion) instead of the singular value decomposition; both give the same minimum, `03-adjustment.md` I.10 has both.
+**Sources.** [LOW] equations 1, 7–13 (its order of angles $R_zR_yR_x$; equal in first order). Point to point: [BMK] p. 243, equations 22 to 30: the same sum of squares and the same loop. It takes the rotation as the eigenvector of a $4\times4$ matrix (unit quaternion) instead of the singular value decomposition; both give the same minimum, `03-adjustment.md` I.10 has both. Not checked against the publisher's copy: [BMK].
 
 ## D.7 Error through a chain of scans; network of stations
 
@@ -1587,7 +1587,7 @@ Mean difference: to be explained above 25 % of the wanted RMSE. Blunder: above 3
 **Example (published rule, derived numbers) [ASPRS] table 7.2.** Class 10 cm: within swath 6 cm, swath to swath 8 cm RMSD, largest 16 cm; check survey 5 cm or better. A fit of 6.0 cm with check points of 2.0 cm: $\sqrt{36+4}=6.32$ cm: passes.
 **Second route.** $6.32^2=40$.
 
-**Sources.** [ASPRS] 7.2, 7.4 with table 7.2, 7.8, 7.11, 7.15. The values of Edition 1 are quoted in the text of Edition 2.
+**Sources.** [ASPRS] 7.2, 7.4 with table 7.2, 7.8, 7.11, 7.15. The values of Edition 1 are quoted in the text of Edition 2. Not checked against the publisher's copy: [ASPRS].
 
 ---
 

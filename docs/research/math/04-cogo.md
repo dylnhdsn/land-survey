@@ -132,7 +132,7 @@ All were read on **2026-12-24**. Entries cite the short name.
 | [BLME] | *Errata* to [BLM], entries dated 27 October 2010 to 27 May 2014. [PDF](https://www.blm.gov/sites/blm.gov/files/Errata.pdf) | US government work |
 | [UNSW] | B.R. Harvey (ed.), *Survey Computations*, UNSW Sydney, version 20 July 2023. [PDF](https://www.unsw.edu.au/content/dam/pdfs/engineering/civil-environmental/sage/teaching-and-learning/textbook-and-theses/BRH_Survey_Comps_Textbook.pdf) | free to copy with credit, not for sale; derivatives keep the same terms |
 | [WSDOT] | Washington State DOT, *Highway Surveying Manual* M 22-97, chapter 11, January 2005. [PDF](https://wsdot.wa.gov/publications/manuals/fulltext/M22-97/Chapter11.pdf) | state publication, free to read, no licence stated |
-| [FM5] | US Army, *FM 5-233 Construction Surveying*, chapter 3. [Copy](https://static1.squarespace.com/static/6442dfbbdb47706856ddf4ec/t/66c793179b1fcf7e6c69235b/1724355375102/FM%2B5-233.pdf) | US government work |
+| [FM5] | US Army, *FM 5-233 Construction Surveying*, chapter 3. [Copy](https://static1.squarespace.com/static/6442dfbbdb47706856ddf4ec/t/66c793179b1fcf7e6c69235b/1724355375102/FM%2B5-233.pdf) | US government work; **read in a copy that is not the publisher's or issuer's** |
 | [TAL] | A.N. Talbot, *The Railway Transition Spiral*, 5th ed., copyright 1901. [Text](https://distantreader.org/stacks/trust/uc2/uc2_ark+=13960=t4dn4175n.txt) | public domain by age |
 | [SEA] | W.H. Searles, *The Railroad Spiral*. [Text](https://archive.org/download/railroadspiralth00searrich/railroadspiralth00searrich_djvu.txt) | public domain by age |
 | [AREA] | *Standard 10 Chord Instrument Spiral*, formulas transcribed by D. Muir. [Page](https://dalemuir.com/area-10-chord-spiral/) | secondary transcription, no licence stated |
@@ -460,7 +460,7 @@ Which definition was used must come from the plan or the agency. Test: compare t
 **Example (published, [WSDOT] p. 11-8).** 1° arc: 5729.578 ft; 1° chord: 5729.65 ft. Reproduced. [FM5] p. 3-30 uses the chord form: $D=4°$, $R=1432.69$ ft. Reproduced: 1432.685417; arc definition 1432.394488.
 **Second route (conversion, derived).** $R=1432.685417$ gives $D_a=3.999187736°$ by $b/R$; the formula $2\sin2°$ gives the same.
 
-**Sources.** [WSDOT] p. 11-8; [FM5] section IV.
+**Sources.** [WSDOT] p. 11-8; [FM5] section IV. Not checked against the publisher's copy: [FM5].
 
 ## B.3 Directions at a curve; tangent and non-tangent curves
 
@@ -752,7 +752,7 @@ With the formulas above and $\Delta=5°$ exactly: $X_s=249.80968$, $p=1.81645$, 
 
 **Example 3 (derived), unequal spirals.** $R=300$, $I=40°$, spirals 80 and 50 m: $T_{s1}=148.648762$, $T_{s2}=135.153572$ m. **Second route.** The curve built up point by point from TS to ST gives the same two lengths.
 
-**Sources.** [TAL] secs. 18–25, eqs. (13)–(23), including unequal spirals (19); [FM5] pp. 3-26 to 3-31.
+**Sources.** [TAL] secs. 18–25, eqs. (13)–(23), including unequal spirals (19); [FM5] pp. 3-26 to 3-31. Not checked against the publisher's copy: [FM5].
 
 ## C.3 Railroad spirals: AREA ten-chord, Talbot, Searles; difference to the clothoid
 
@@ -794,7 +794,7 @@ For $L=250$ ft the difference is 0.001 ft at 5° and 0.036 ft at 30°. It matter
 **Example 3 (published, [SEA] table).** $c=100$: $X_1=99.99989423$, $X_2=199.99820192$, $X_3=299.98963467$. Reproduced; $Y_4=4.363$. Derived: $X_4=399.962559$, $Y_{10}=55.894611$.
 **Second route.** The table above compares the chord sum with the empirical formulas: at 30° they differ by $4\cdot10^{-6}L$ in $X$ and $2\cdot10^{-6}L$ in $Y$.
 
-**Sources.** [AREA] eqs. (10)–(22), transcription of the railway association's booklet; [FM5] pp. 3-25 to 3-31; [TAL] arts. 6–25; [SEA] chapter II. The chord direction formula is derived here from $\delta=\frac12k_rs^2$ and is confirmed by the table value.
+**Sources.** [AREA] eqs. (10)–(22), transcription of the railway association's booklet; [FM5] pp. 3-25 to 3-31; [TAL] arts. 6–25; [SEA] chapter II. The chord direction formula is derived here from $\delta=\frac12k_rs^2$ and is confirmed by the table value. Not checked against the publisher's copy: [FM5].
 
 ## C.4 Points beside a spiral: parallel offset and projection
 

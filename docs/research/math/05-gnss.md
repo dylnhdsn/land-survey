@@ -153,7 +153,7 @@ A covariance matrix is moved with the same matrix: $Q_{ENU}=\mathbf R_L Q_{XYZ}\
 | S2b | [Vol. II, TM-23/2, laboratory exercises](https://gssc.esa.int/navipedia/GNSS_Book/ESA_GNSS-Book_TM-23_Vol_II.pdf), 2013 | Open access, ESA copyright |
 | S3 | [RTKLIB 2.4.2 manual](https://github.com/tomojitakasu/RTKLIB/blob/master/doc/manual_2.4.2.pdf), Appendix E, 2013 | Published with the BSD-2-Clause library |
 | S4 | [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf); the copy read has page date 1 Sep 2025. [RINEX 2.11](https://files.igs.org/pub/data/format/rinex211.txt) | Open IGS/RTCM document |
-| S5 | [GLONASS ICD L1/L2, edition 5.1](https://gge.ext.unb.ca/Resources/GLONASS%20ICD_2008_51en.pdf), 2008 | Public document, copyright of the institute |
+| S5 | [GLONASS ICD L1/L2, edition 5.1](https://gge.ext.unb.ca/Resources/GLONASS%20ICD_2008_51en.pdf), 2008 | Public document, copyright of the institute; **read in a copy that is not the publisher's or issuer's** |
 | S6 | [BeiDou SIS ICD 2.0](https://gge.ext.unb.ca/Resources/beidou_icd_english_ver2.0.pdf), Dec 2013 (superseded for B1I by 3.0) | Public document |
 | S7 | [RTKLIB unit tests](https://github.com/tomojitakasu/RTKLIB/tree/master/test/utest) (t_atmos.c, t_lambda.c, t_ppp.c, t_coord.c), used for their printed test values only | BSD-2-Clause |
 | S8 | [P. J. de Jonge, A processing strategy for the application of the GPS in networks](https://repository.tudelft.nl/file/File_c0822748-c66b-4471-98d8-02606e4af1b9), TU Delft thesis, 1998 | Open repository, author's copyright |
@@ -212,7 +212,7 @@ Compute $tow$ from the integer day number and the seconds separately, not from a
 **Example (published, [S2b] 5.2 ex. 5):** 2005-05-29 00:00:18 GPST is week 1325, second 18.
 **Example (derived):** GLONASS $k=-4$: $f_1$ = 1599.750 MHz, $\lambda_1$ = 0.187 399 6 m; $f_2$ = 1244.250 MHz, $\lambda_2$ = 0.240 942 3 m.
 
-**Sources.** [S4] §4.1, Tables 1–3, 10–16; [S3] E.1. Second witness: RTKLIB (BSD-2-Clause).
+**Sources.** [S4] §4.1, Tables 1–3, 10–16; [S3] E.1. Second witness: RTKLIB (BSD-2-Clause). Not checked against the publisher's copy: [S5].
 
 ## A.2 Observation equations
 
@@ -340,7 +340,7 @@ GLONASS record: line 0 has $-\tau_n$, $+\gamma_n$ and the message frame time; li
 
 **Example (published):** the PRN 25 record in B.1.
 
-**Sources.** [S4] §5.4, Tables A9–A26. Second witness: RTKLIB.
+**Sources.** [S4] §5.4, Tables A9–A26. Second witness: RTKLIB. Not checked against the publisher's copy: [S5].
 
 ## A.5 Other formats, in outline
 
@@ -508,7 +508,7 @@ Use $|h|$ = 60 s and make the last step the remainder.
 - After 900 s with $h$ = 60 s: (7 820 583.6246, −9 648 082.0330, 22 287 577.3536) m; velocity (1032.41734, 2868.77452, 881.23393) m/s.
 - Step control: $h$ = 1 s changes the result by less than 0.6 mm, $h$ = 300 s by 0.38 m, one step of 900 s by 31 m.
 
-**Sources.** [S5] A.3.1; [S2] §3.3.2. Second witness: RTKLIB; ESA program GLOeph2sp3.f [S2b].
+**Sources.** [S5] A.3.1; [S2] §3.3.2. Second witness: RTKLIB; ESA program GLOeph2sp3.f [S2b]. Not checked against the publisher's copy: [S5].
 
 ## B.4 Satellite clock, relativity and group delay
 
