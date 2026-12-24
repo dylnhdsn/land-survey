@@ -35,7 +35,7 @@ Coordinates need 64-bit floats. A 32-bit float has 24 significant bits, so at 5,
 
 ## LAS 1.0, 1.1, 1.2, 1.3, 1.4 (and 1.5)
 
-**Verdict:** specified here (1.4 in full; 1.0 to 1.3 and 1.5 as differences)
+**Verdict:** specified here, tested on 18 real files of versions 1.0 to 1.4 (1.4 in full; 1.0 to 1.3 and 1.5 as differences)
 
 ### 1. Name, maker, versions
 
@@ -49,7 +49,7 @@ REGISTER 360 PLUS writes LAS 1.2 only, [Leica help](https://rcdocs.leica-geosyst
 | 1.1 | 2005-03-07 | 227 | 0, 1 | File Source ID; Point Source ID; standard classes; signatures removed |
 | 1.2 | 2008 | 227 | 0 to 3 | Global Encoding with GPS time type; RGB |
 | 1.3 | 2010-10-24 (R11) | 235 | 0 to 5 | waveform packets |
-| 1.4 | first published 2011 **[unverified]**; read: R16, 2025-08 | 375 | 0 to 10 | 64-bit counts, EVLR, WKT, 15 returns, 256 classes, Extra Bytes |
+| 1.4 | approved November 2011 (R11); read: R16, 2025-08-27 | 375 | 0 to 10 | 64-bit counts, EVLR, WKT, 15 returns, 256 classes, Extra Bytes |
 | 1.5 | R00 2025-08 | 393 | 6 to 10 only | GPS time min/max, time offset, any OGC WKT, no GeoTIFF |
 
 LAS 1.5 is new and is not in most checklists. A reader should accept it: its first 375 bytes equal LAS 1.4.
@@ -138,13 +138,13 @@ If a non-zero legacy count differs from the 64-bit count, the specification says
 | 6 | 1.5 | Offset GPS Time: standard GPS time minus 1,000,000 times the header's Time Offset. Bit 0 must be set too |
 | 7 to 15 | | reserved |
 
-The bit descriptions are from the 1.4 and 1.5 texts. The "since" value 1.3 for bits 1 to 3 is **[unverified]**; the 1.2 text defines bit 0 only.
+The bit descriptions are from the 1.4 and 1.5 texts. The 1.2 text defines bit 0 only; bit 1 is set in a real 1.3 file (`simple1_3.las`); that bits 2 and 3 also began with 1.3 is **[unverified]**, because the 1.3 text could not be had.
 
 #### 4.3 VLR and EVLR headers
 
 | VLR offset | EVLR offset | Type | Field |
 |---|---|---|---|
-| 0 | 0 | uint16 | Reserved (0; in 1.0 the record signature 0xAABB) |
+| 0 | 0 | uint16 | Reserved (0; in 1.0 the record signature 0xAABB). **Ignore the value:** real files of 1.2, 1.3 and 1.4 still hold `BB AA`, and 1.0 files of libLAS hold 0 |
 | 2 | 2 | char[16] | User ID |
 | 18 | 18 | uint16 | Record ID |
 | 20 | 20 | uint16 in VLR, **uint64 in EVLR** | Record Length After Header |
@@ -168,7 +168,7 @@ should be kept on rewriting. All fields are **meta**, except the CRS payloads (*
 | `LASF_Spec` | 4 | Extra Bytes: n descriptors of 192 bytes |
 | `LASF_Spec` | 7 | Superseded: ignore this record |
 | `LASF_Spec` | 100 to 354 | Waveform Packet Descriptor |
-| `LASF_Spec` | 65535 | Waveform Data Packets |
+| `LASF_Spec` | 65535 | Waveform Data Packets (a real Leica file spells the user ID `LAS_Spec`: find the record by the header's offset, not by name) |
 | `laszip encoded` | 22204 | LAZ parameters (not LAS), see LAZ |
 | `copc` | 1, 1000 | COPC, see COPC |
 
@@ -236,7 +236,7 @@ First 30 bytes, common to formats 6 to 10 (R16 Table 15):
 | **Minimum record length** | | **30** | **36** | **38** | **59** | **67** |
 
 Colours are to be normalised to 16 bits: an 8-bit value is multiplied by 256. Many files break this rule; if all values are at most 255,
-treat them as 8-bit **[unverified heuristic]**.
+treat them as 8-bit (a rule of thumb of this study, not of the specification).
 
 **Standard classes.**
 
@@ -269,8 +269,11 @@ The 29-byte block in formats 4, 5, 9, 10. Offsets are inside the block; class **
 | 21 | float | Parametric dy |
 | 25 | float | Parametric dz |
 
-Anchor point: `X0 = Xpoint + location * dx`, likewise Y and Z. A sample at time t lies at `X = X0 + t * dx`. This plus sign is what the
-text states; the sign of dx differs among writers, so test it with a known return **[unverified warning]**.
+Anchor point (start of the waveform): `X0 = Xpoint + location * dx`, likewise Y and Z. **A sample at time t lies at `X = X0 - t * dx`**, that is `Xpoint + (location - t) * dx`.
+The specification (1.4 and 1.5) and the wiki print a plus sign, `X = X0 + t * dx`; that cannot be right together with the first formula, because t = location would then not give the point itself. The
+[official wiki](https://github.com/ASPRSorg/LAS/wiki/Waveform-Data-Packet-Descriptors-Explained) states that the vector "points toward the origin, not toward the returns" and that dz is almost always positive for airborne data.
+Real: in `simple1_3.las` all 999 vectors point up, with length 0.00014986 m/ps = half the speed of light. In refracted (bathymetric) data each return has its own vector: go from return to return.
+Reprojected files may have kept the old vectors: check the length against 0.00014990 m/ps in the unit of the CRS.
 
 Descriptor payload, 26 bytes: uint8 bits per sample (2 to 32); uint8 compression type (0 only); uint32 number of samples; uint32 sample
 spacing in ps; double digitizer gain; double digitizer offset. Voltage = offset + gain * raw value.
@@ -301,6 +304,8 @@ spacing in ps; double digitizer gain; double digitizer offset. Voltage = offset 
 [PDAL](https://raw.githubusercontent.com/PDAL/PDAL/master/doc/stages/readers.las.md) reads them; the three value slots of the deprecated
 fields then hold the other members). `no_data`, `min` and `max` are widened to uint64, int64 or double. Value = raw * scale + offset.
 The descriptors apply in order from the first byte after the standard record. If they describe more bytes than exist, the record is invalid.
+Real (`extrabytes.las`, format 3, 27 extra bytes): types 23, 0 (7 bytes), 12, 5, 7 = `Colors` (3 x uint16), `Reserved`, `Flags` (2 x int8), `Intensity`, `Time`; 6 + 7 + 2 + 4 + 8 = 27.
+Agreed names ([registry](https://github.com/ASPRSorg/LAS/wiki/Standard-ExtraByte-Definitions)): published `echo width` (uint16, ns), `height above ground` (int16), `beam id` (uint8); drafts **`sigma xy`, `sigma z`** (uint8, coordinate uncertainty: the only place for an accuracy per point), `reflectance`, `refracted range`, `groupid`.
 
 #### 4.8 CRS as GeoTIFF keys
 
@@ -316,20 +321,30 @@ Payload of 34735 is an array of uint16. The first four are: version (1), revisio
 Keys a surveyor meets: 1024 model type (1 projected, 2 geographic), 1025 raster type, 1026 citation, 2048 geographic CRS, 2049 its citation,
 2054 angular unit, 3072 projected CRS, 3073 its citation, 3076 projected linear unit, 4096 vertical CRS, 4097 its citation, 4099 vertical unit.
 Unit codes: 9001 metre, 9002 international foot, 9003 US survey foot. Value 32767 means user-defined, 0 undefined. The key numbers and unit
-9001 were checked in the GeoTIFF standard, covered in family 3; units 9002 and 9003, the model type values and the value 32767 are **[unverified]**.
+9001 were checked in the GeoTIFF standard, covered in family 3; 9003 in the EPSG text of system 2264; 9002, the model types and 32767 agree with the real files below.
+
+| Real file | Keys (decoded with this table) | Reading |
+|---|---|---|
+| `autzen_geo_proj.las` | 1024=1, 1025=1, 1026=`NAD83(HARN) / Oregon Lambert (ft)`, 2048=4152, 2054=9102, 3072=2994, 3076=9002 | projected, international feet, no vertical CRS |
+| `certainty3d-color-utm-feet-navd88.las` | 1024=1, 1025=2, 3072=2229, 4097=`NAVD88 via Geoid09; ...`, 4099=9003 | the geoid stands only in the citation text: show it to the user |
+| `file_with_both_wkt_and_geotiff_vlrs.las` | 3072=**32104**, 3073=`NAD83_2011 / Nebraska (ft)`, 3076=**9003**, 2048=6318, no 1025 | **conflict in one file**: 32104 is the metre system of Nebraska, the unit key says US survey feet. The unit key and the WKT (`Foot_US`) agree, so the coordinates are feet |
+| `simple1_3.las` | 1025=2, 3076=**32632**, 2052=9001, 4096=5030 | a CRS code (UTM 32N) written into the unit key: reject a unit that is no unit |
+| `plane.laz` | 3072=32767, 3074=32767, 3075=8, 3078=44.25, 3079=45.75, 3084=3, 3085=45, 3086=1700000, 3087=4200000 | user-defined Lambert: build it from its parameters |
+
+The ASCII values end in `|`. The payload may be longer than the key count says, and record 34736 may be empty.
 The 1.0 text misprints 34737 as 34767 in one place; real files use 34737.
 
 #### 4.9 CRS as WKT
 
 Record 2112. LAS 1.4 prescribes the WKT of OGC 01-009 (WKT 1) and explicitly not the Esri dialect. LAS 1.5 allows any published OGC WKT,
-which includes WKT 2 with a coordinate epoch. In practice expect WKT 2 and Esri WKT in 1.4 files too **[unverified]**. A horizontal and a
+which includes WKT 2 with a coordinate epoch. Real 1.4 files hold all three: `test1_4.las` a mixture (WKT 1 `PROJCS` with a `VERTCS` nested **inside** it, whose unit reads `UNIT["US survey foot",1.0]` with the metre code 5703: the vertical unit contradicts itself, so ask), `simple_with_page.copc.laz` a proper WKT 1 `COMPD_CS`, `file_with_both...las` Esri WKT (`GCS_NAD_1983_2011`, `Foot_US`), `fullwave.laz` WKT 2 (`PROJCRS[..., ENSEMBLE[...`). The null at the end can be missing (`simple_with_page.copc.laz`). A horizontal and a
 vertical CRS come together as `COMPD_CS`. If a file has both GeoTIFF and WKT records, bit 4 decides.
 
 #### 4.10 Differences from 1.4
 
 **LAS 1.3**: header ends after offset 227 + 8 = 235 bytes (the waveform offset is its last field); no EVLR fields, no 64-bit counts. The
 counts at 107 and 111 are the only counts. Formats 0 to 5. The waveform record uses the 60-byte EVLR header. Header length and field:
-[laspy header.py](https://raw.githubusercontent.com/laspy/laspy/master/laspy/header.py); the 1.3 document itself could not be opened.
+[laspy header.py](https://raw.githubusercontent.com/laspy/laspy/master/laspy/header.py); the 1.3 document itself could not be opened. Checked on the real `simple1_3.las`: header size 235, waveform offset at 227, 60-byte record header there.
 
 **LAS 1.2** ([PDF](https://liblas.org/_static/files/specifications/asprs_las_format_v12.pdf)): header ends at 227. Formats 0 to 3. Global Encoding has bit 0 only.
 
@@ -341,13 +356,17 @@ time is always seconds of week. Formats 0 and 1.
 - Bytes 4 to 7 are one reserved uint32.
 - Bytes 90 to 93 are the **flight** day and year, not the file creation date.
 - Each VLR header begins with 0xAABB instead of the reserved word.
-- Two bytes 0xCCDD (stored DD CC) stand before the first point. `Offset to data` is described as including these two bytes; writers disagreed.
-  Rule for a reader: if the two bytes at the offset are DD CC, skip them.
+- Two bytes 0xCCDD stand before the first point; the real libLAS files store them as `CC DD`, a strict little-endian writer as `DD CC`. `Offset to data` is described as including these two bytes; writers disagreed.
+  Rule for a reader: if the two bytes at the offset are CC DD or DD CC, skip them. In the real files the offset points **behind** them, against the text.
 - In the point record, byte 15 is a plain user-defined class; byte 17 is File Marker and bytes 18-19 a user bit field.
 
 **LAS 1.5**: after byte 375 come double Max GPS Time (375), double Min GPS Time (383), uint16 Time Offset (391). WKT bit must be set.
 
-#### 4.11 Constructed example
+#### 4.11 Examples
+
+**Real**, the only point of `1.0_1.las` (libLAS, format 1, scale 0.01, offset 0; from byte 440, after `CC DD`):
+
+`3C 38 CE 02 | 7A 73 6F 1B | 40 06 00 00 | 00 00 | 02 | 02 | F3 | 00 | 00 00 | 00 00 00 74 27 F8 D1 41` = X 470 692.44, Y 4 602 888.90, Z 16.00 (UTM 15N, m); intensity 0; return 2 of 0; class 2 ground; scan angle -13; file marker 0; user field 0; time 1 205 902 800.0. That time is neither seconds of week nor GPS standard time but **Unix time** (2008-03-19): a value over 604 800 with bit 0 clear is never a second of the week. "2 of 0" shows that the return fields are not always consistent.
 
 Constructed, not from a file. A 28-byte format 1 record in hex, with scale 0.01 and offsets 0:
 
@@ -374,7 +393,7 @@ Constructed, not from a file. A 28-byte format 1 record in hex, with scale 0.01 
 - CRS often missing, or horizontal only. Vertical datum and geoid model then exist only in the delivery report.
 - Unit traps: key 3072 names a CRS whose unit is metres while the coordinates are feet, or the reverse. Compare the extent with the CRS area.
 - Scale too fine for the extent overflows int32: limit is about 2147 km at 0.001.
-- Header min/max and counts are often stale after editing. Recompute.
+- Header min/max and counts are often stale after editing. Recompute. Real cases: `simple1_3.las` stores the box in raw integers instead of coordinates; the box of `certainty3d...las` is up to 460 ft wider than its points; `test1_4.las` has a non-zero legacy count with format 6.
 - Class 12 means overlap in formats 0 to 5 and is reserved in 6 to 10.
 - Coordinates written with scale 0.01 were rounded to that step.
 
@@ -394,12 +413,17 @@ Constructed, not from a file. A 28-byte format 1 record in hex, with scale 0.01 
 | Project | Language | Licence | State |
 |---|---|---|---|
 | [PDAL](https://github.com/PDAL/PDAL) | C++ | BSD | active in 2026; no waveform formats 4, 5, 9, 10 |
-| [laspy](https://github.com/laspy/laspy) | Python | own `LICENSE.txt`, BSD-style **[unverified]** | active in 2026; knows 1.1 to 1.5 header sizes |
+| [laspy](https://github.com/laspy/laspy) | Python | BSD 2-clause ([`LICENSE.txt`](https://github.com/laspy/laspy/blob/master/LICENSE.txt)) | active in 2026; knows 1.1 to 1.5 header sizes |
 | [las-rs](https://github.com/gadomski/las-rs) | Rust | MIT | active |
 | [LAStools / LASlib](https://github.com/LAStools/LAStools) | C++ | mixed; part closed | active |
-| [libLAS](https://github.com/libLAS/libLAS) | C++ | BSD **[unverified]** | superseded by PDAL |
+| [libLAS](https://github.com/libLAS/libLAS) | C++ | BSD 3-clause (`LICENSE.txt`) | superseded by PDAL |
 
 ### 8. Public samples
+
+**Tested** 2026-12-24 with a reader written only from the tables above (size in bytes, start of SHA-256). For every uncompressed file the points fill the file exactly and the computed box equals the header's, except where section 5 says so:
+from [libLAS test/data](https://github.com/libLAS/libLAS/tree/master/test/data) (BSD): `1.0_0.las` (460, `f422c9bdd8e7`), `1.0_1.las` (468, `6a1d81a7a6d6`), `1.1_0`, `1.1_1`, `1.2_0`, `1.2_1`, `1.2_2.las` (464, `c2642ce57d2a`), `1.2_3.las` (472, `7c577e550db0`), one point each, `srs_vertcs.las` (1 039, `e72a4e82427c`), `certainty3d-color-utm-feet-navd88.las` (344 764, `65f6f5b4f4f2`);
+from laspy: `simple1_3.las`, format 4 (62 888, `6753c0da6e89`), `vegetation_1_3.las`, format 1, no waveform (299 359, `c3e882a096b1`), `1_4_w_evlr.las`, format 6 with an EVLR (32 381, `7123dad6ee56`), `file_with_both_wkt_and_geotiff_vlrs.las` (763 642, `58bc14d3268e`), `autzen_geo_proj.las` (4 970, `55c6ed9656c1`);
+from PDAL: `extrabytes.las` (66 354, `b8daf5a96114`), `spec_3.las` (898, `d67c014ed822`), `test1_4.las` (32 305, `f4e840920885`). Formats 7 and 10 were met only inside LAZ (header and record length checked). **Not tested on a real file: formats 5, 8 and 9, and version 1.5**; their byte offsets were compared with the tables of R16.
 
 - [laspy tests/data](https://github.com/laspy/laspy/tree/master/tests/data): `simple.las`, `simple1_1.las`, `simple1_3.las`, `simple1_4.las`,
   `vegetation_1_3.las`, `extrabytes.las`, `1_4_w_evlr.las`, `file_with_both_wkt_and_geotiff_vlrs.las`, `fullwave.laz` with `fullwave.wdp`. Repository licence.
@@ -409,7 +433,7 @@ Constructed, not from a file. A 28-byte format 1 record in hex, with scale 0.01 
 ### 9. Sources
 
 The PDFs linked above; [laspy header.py](https://raw.githubusercontent.com/laspy/laspy/master/laspy/header.py);
-[LAS wiki](https://github.com/ASPRSorg/LAS/wiki). Read 2026-12-24. The LAS 1.3 document was not opened: the ASPRS address returned 404 and a mirror asked for a bot check.
+[LAS wiki](https://github.com/ASPRSorg/LAS/wiki), its pages on waveforms, extra bytes and project IDs. The Project ID is a GUID: parts 1 to 3 little-endian, part 4 as eight plain bytes. Read 2026-12-24. The LAS 1.3 document was not opened: the ASPRS address returned 404 and a mirror asked for a bot check.
 
 ---
 
