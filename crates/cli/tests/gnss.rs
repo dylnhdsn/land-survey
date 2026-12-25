@@ -75,7 +75,7 @@ fn navigation() -> String {
     text
 }
 
-const RECEIVER: [f64; 3] = [4_789_032.6277, 176_595.0498, 4_195_013.2503];
+const RECEIVER: [f64; 3] = [4_789_032.627_7, 176_595.049_8, 4_195_013.250_3];
 
 #[test]
 fn satellite_and_corrections_of_the_document() {
@@ -103,7 +103,7 @@ fn satellite_and_corrections_of_the_document() {
     assert!((size("troposphere") - 4.46583).abs() < 1e-5, "{answer}");
     assert!((size("group-delay") + 2.23363).abs() < 1e-5);
     // The document prints 28 181.895 51; FINDINGS.md of the crate has the reason for the last digit.
-    assert!((size("satellite-clock") + 28_181.89550).abs() < 5.1e-6, "{answer}");
+    assert!((size("satellite-clock") + 28_181.895_50).abs() < 5.1e-6, "{answer}");
     assert!(answer["warnings"].to_string().contains("ionosphere"), "{answer}");
 }
 
