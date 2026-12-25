@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4 Compare</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Steps">
+  <a href="index.html">Start</a>
+  <a href="1-ask.html">1 Ask</a>
+  <a href="2-known.html">2 Known</a>
+  <a href="3-plan.html">3 Plan</a>
+  <a href="4-compare.html" aria-current="step">4 Compare</a>
+  <a href="5-approve.html">5 Approve</a>
+  <a href="6-papers.html">6 Papers</a>
+  <a href="7-result.html">7 Result</a>
+</nav>
+<p class="always">Quarry Ridge (invented) | NAD83(2011), California zone 5 | epoch 2010.00 | heights above the ellipsoid | metres on the ground; quality in mm (30 mm = 0.10 US survey ft)</p>
+<h1>Compare</h1>
+<p>Change the plan and see at once what it buys and what it costs.</p>
+<main>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Two plans side by side</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Plan A: each mark once</th><th>Plan B: each mark twice (proposed)</th></tr>
+    <tr><td><strong>Answer</strong></td><td><strong>✕ Not passed</strong></td><td><strong>! Passed on a condition</strong></td></tr>
+    <tr><td><strong>Cause</strong></td><td><strong>P1, P2, P3 and P4 are unchecked.</strong> Each is occupied once, so nothing would show a mistake there</td><td>A wrong antenna height could stay hidden. Closed by measuring each height twice</td></tr>
+    <tr><td>How fine: weakest line, height, 95 %</td><td>✓ 26.8 of 30 mm (P1 to P3)</td><td>✓ 26.4 of 30 mm (P1 to P3)</td></tr>
+    <tr><td>How well checked: occupations of new marks</td><td>✕ 0 of 4 checked</td><td>✓ 8 of 8 checked</td></tr>
+    <tr><td>What could stay hidden at a new mark</td><td>✕ <strong>any mistake, of any size</strong></td><td>antenna height wrong by 81 mm, moves the mark by 41 mm</td></tr>
+    <tr><td>Set-ups</td><td>6, or 240 minutes</td><td>10, or 400 minutes</td></tr>
+    <tr><td>Recording</td><td>1200 minutes</td><td>1200 minutes</td></tr>
+    <tr><td>Days</td><td>2</td><td>2</td></tr>
+  </table></div>
+  <p><strong>Plan B is hardly finer. For 4 more set-ups it buys the check.</strong> The cheapest cure for plan A is a second occupation of each new mark.</p>
+  <p>The sigmas behind these numbers are partly guesses. GNSS sigmas computed by our core are not used.</p>
+  <details>
+  <summary class="button">Show the other numbers</summary>
+  <div class="scroll"><table>
+    <tr><th></th><th>Plan A</th><th>Plan B</th></tr>
+    <tr><td>How fine: weakest line, across, 95 %</td><td>✓ 10.2 of 15 mm</td><td>✓ 9.5 of 15 mm</td></tr>
+    <tr><td>How fine: against the datum, height, 95 %</td><td>✓ 19.5 of 30 mm</td><td>✓ 19.3 of 30 mm</td></tr>
+    <tr><td>Two occupations of each mark (NGS 92, 4.1)</td><td>✕ no</td><td>✓ yes</td></tr>
+    <tr><td>Sessions</td><td>2 of 10 hours</td><td>4 of 5 hours</td></tr>
+  </table></div>
+  <p><strong>About the sigmas:</strong> do not trust a GNSS sigma computed by our core yet, they come out too small (unit G3 is open). The sigmas here come from a published time law instead, and are invented for this job. Limits: our reading, not reviewed by a surveyor.</p>
+  </details>
+
+  <span class="button">Take plan B</span><span class="button">Keep both</span>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Try a change to plan B</h2>
+  <div class="scroll"><table>
+    <tr><th>Change</th><th>How fine: weakest line, height, 95 %</th><th>How well checked</th><th>Cost</th><th>Answer</th></tr>
+    <tr><td>Drop P3 from session 2</td><td>P2 to P3: ✕ 33.2 of 30 mm</td><td>✕ P3 unchecked</td><td>1 set-up less</td><td>✕ Not passed: P3 is too coarse <strong>and</strong> unchecked</td></tr>
+    <tr><td>Sessions of 4 hours, not 5</td><td>P1 to P3: 29.5 of 30 mm</td><td>height wrong by 90 mm, moves a mark by 45 mm</td><td>240 minutes of recording less</td><td>? Too near to call</td></tr>
+    <tr><td>Add a third day: P1 with P3, then P2 with P4</td><td>✓ 20.5 of 30 mm</td><td>✓ height wrong by 69 mm, moves a mark by 23 mm</td><td>4 set-ups, 600 minutes and 1 day more</td><td>✓ Passed, without a condition</td></tr>
+    <tr><td>Move P3 60 m west, away from the oaks</td><td>26.4 of 30 mm, the same</td><td>the same</td><td>none</td><td>! Passed on a condition. The forecast does not see trees: the move helps the sky, not these numbers</td></tr>
+  </table></div>
+  <span class="button">Move a mark</span><span class="button">Add an occupation</span><span class="button">Drop an occupation</span><span class="button">Undo</span>
+</section>
+
+<section class="w8">
+  <span class="not">not in the core yet</span>
+  <h2>What if something is missing on the day?</h2>
+  <div class="scroll"><table>
+    <tr><th>Missing</th><th>Then</th><th>Answer</th></tr>
+    <tr><td>Station C2</td><td>P1 to P3: 28.1 of 30 mm in height. C1 is then alone, and an error in it would go unseen</td><td>? Too near to call</td></tr>
+    <tr><td>Station C1</td><td>the same with C2 alone</td><td>? Too near to call</td></tr>
+    <tr><td>Mark M2</td><td>The four new marks keep their check. The comparison with an older mark is lost</td><td>! On the condition</td></tr>
+    <tr><td>A place for a new mark</td><td>Its spare is used (see right). Same sessions, same forecast</td><td>! On the condition</td></tr>
+  </table></div>
+</section>
+
+<section class="w4">
+  <span class="not">not in the core yet</span>
+  <h2>A spare for each mark</h2>
+  <ul>
+    <li>P1: P1s, 30 m south</li>
+    <li>P2: P2s, 40 m south, farther from the quarry</li>
+    <li>P3: P3s, 60 m west, out of the oaks</li>
+    <li>P4: P4s, 25 m east</li>
+    <li>M2: M1, if it is found. Across only</li>
+  </ul>
+  <p>All spares stay at least 500 m from the next mark.</p>
+</section>
+
+</main>
+<footer><a class="button" href="3-plan.html">Back</a><a class="button main" href="5-approve.html">Next</a></footer>
+</body>
+</html>

@@ -49,15 +49,24 @@
     <tr><th>Session</th><th>When</th><th>Who is occupied</th></tr>
     <tr><td>1</td><td>Tue 11 May, 07:00 to 12:00</td><td>P1, P2, M2</td></tr>
     <tr><td>2</td><td>Tue 11 May, 13:00 to 18:00</td><td>P2, P3</td></tr>
-    <tr><td>3</td><td>Wed 12 May, 07:00 to 12:00</td><td>P3, P4</td></tr>
+    <tr><td>3</td><td>Wed 12 May, 06:40 to 11:40</td><td>P3, P4</td></tr>
     <tr><td>4</td><td>Wed 12 May, 13:00 to 18:00</td><td>P4, P1, M2</td></tr>
   </table></div>
-  <p>10 set-ups. Each one new: the tripod comes down in between, also at P2, P3 and P4 where the next session is at the same mark.</p>
+  <p>10 set-ups. Each one is new: the tripod comes down in between, also when the same mark comes next.</p>
   <p>Counting alone the core has (<code>session plan</code>): 4 sessions are the fewest. The plan has 14 independent vectors and 27 values to spare.</p>
 </section>
 
 <section>
   <span class="not">not in the core yet</span>
+  <h2>The weakest mark and the weakest line</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>How fine, 95 %</th><th>How well checked</th><th>Answer</th></tr>
+    <tr><td><strong>Mark P3</strong>, against the datum</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>2 occupations, each checks the other.<br>A height wrong by 81 mm could stay hidden and move P3 by 41 mm</td><td>! on the condition</td></tr>
+    <tr><td><strong>Line P1 to P3</strong>, 890 m, between neighbours</td><td>9.5 of 15 mm across<br>26.4 of 30 mm in height</td><td>both ends twice, but never recorded together</td><td>! on the condition</td></tr>
+  </table></div>
+  <p>The sigmas behind these numbers are partly guesses. GNSS sigmas computed by our core are not used.</p>
+  <details>
+  <summary class="button">Show the numbers</summary>
   <h2>Each new mark: how fine, and how well checked</h2>
   <div class="scroll"><table>
     <tr><th>Mark</th><th>How fine: against the datum, 95 %</th><th>One&nbsp;sigma</th><th>How well checked</th><th>What could stay hidden</th><th>Answer</th></tr>
@@ -67,10 +76,6 @@
     <tr><td>P4</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P4 by 41 mm</td><td>! on the condition</td></tr>
   </table></div>
   <p>"Hidden" means: a mistake of this size is found with a chance of 80 %, a smaller one less often. No agency gives a limit for it. That it may move a mark by no more than the limit of the rule is <strong>our proposal</strong>, to be confirmed by a surveyor.</p>
-</section>
-
-<section>
-  <span class="not">not in the core yet</span>
   <h2>Each line between neighbours: how fine, and how well checked</h2>
   <div class="scroll"><table>
     <tr><th>Line</th><th>Length</th><th>Recorded together</th><th>How fine: across, 95 %</th><th>How fine: height, 95 %</th><th>Limit used</th><th>How well checked</th><th>Answer</th></tr>
@@ -82,10 +87,6 @@
     <tr><td><strong>P1 to P3</strong></td><td>890 m</td><td><strong>never</strong></td><td>9.5 of 15</td><td><strong>26.4 of 30</strong></td><td><strong>88 %</strong></td><td>both ends twice</td><td>! on the condition</td></tr>
   </table></div>
   <p>All six pairs are tested, not only those that are measured together.</p>
-</section>
-
-<section class="w8">
-  <span class="not">not in the core yet</span>
   <h2>Where each sigma comes from</h2>
   <div class="scroll"><table>
     <tr><th>Sigma</th><th>One sigma</th><th>Origin</th></tr>
@@ -95,9 +96,10 @@
     <tr><td>C1 and C2</td><td>held without error</td><td>a choice. Their published accuracy is left out</td></tr>
   </table></div>
   <p><strong>About the sigmas:</strong> do not trust a GNSS sigma computed by our core yet, they come out too small (unit G3 is open). The sigmas here come from a published time law instead, and are invented for this job.</p>
+  </details>
 </section>
 
-<section class="w4">
+<section>
   <span class="not">not in the core yet</span>
   <h2>How the program got here</h2>
   <ol><li>Started with each mark once, 10 hours. Fine enough, but <strong>no new mark checked</strong>: not passed</li><li>Added a second occupation of each mark and cut the sessions to 4 hours: 29.5 of 30 mm, too near to call</li><li>Made the sessions 5 hours: 26.4 of 30 mm</li></ol>
