@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 
 /// One broadcast message.
 #[derive(Debug, Clone, PartialEq)]
+#[allow(clippy::large_enum_variant)] // Nearly all messages are of the large kind; a box would save nothing.
 pub enum BroadcastEphemeris {
     /// With Kepler elements.
     Kepler(KeplerEphemeris),
