@@ -55,7 +55,7 @@ fn megabytes(path: &Path) -> f64 {
 
 fn main() -> Result<()> {
     let mut arguments = std::env::args().skip(1);
-    let folder = arguments.next().ok_or(Error::MissingField { field: "folder" })?;
+    let folder = arguments.next().ok_or(Error::MissingField { field: "folder".into() })?;
     let count: u32 = arguments.next().and_then(|count| count.parse().ok()).unwrap_or(1_000_000);
     let folder = Path::new(&folder);
     let project = Draft::new(Body::parse("{\"name\":\"Measurement\"}")?);

@@ -53,7 +53,7 @@ impl Settings {
             Some(Some("all")) => AgentAccess::All,
             _ => {
                 return Err(Error::WrongField {
-                    field: "agent_access",
+                    field: "agent_access".into(),
                     expected: "none, without-private or all",
                 });
             }
@@ -61,7 +61,7 @@ impl Settings {
         let file_limit_bytes = match field("file_limit_bytes") {
             None => FILE_LIMIT_BYTES,
             Some(value) => value.as_u64().ok_or(Error::WrongField {
-                field: "file_limit_bytes",
+                field: "file_limit_bytes".into(),
                 expected: "a whole number of bytes",
             })?,
         };
@@ -69,7 +69,7 @@ impl Settings {
             None => false,
             Some(value) => value
                 .as_bool()
-                .ok_or(Error::WrongField { field: "cloud_folder_allowed", expected: "true or false" })?,
+                .ok_or(Error::WrongField { field: "cloud_folder_allowed".into(), expected: "true or false" })?,
         };
         Ok(Self { agent_access, file_limit_bytes, cloud_folder_allowed })
     }

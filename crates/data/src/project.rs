@@ -540,7 +540,7 @@ impl<'p> Writer<'p> {
     ) -> Result<()> {
         let fields = body.without_reserved_fields()?;
         if form == 0 {
-            return Err(Error::WrongField { field: "form", expected: "a whole number from 1" });
+            return Err(Error::WrongField { field: "form".into(), expected: "a whole number from 1" });
         }
         if name.thing.kind.as_str() == FILE && !withdrawn {
             let facts = FileFacts::read(&fields)?;
