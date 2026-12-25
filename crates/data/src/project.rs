@@ -313,14 +313,15 @@ fn build_from<T>(
     let unfinished = folder.join(UNFINISHED);
     let files = Files::of_project(folder);
     let result = make(&unfinished, &files).and_then(|made| {
-        fs::write(folder.join(README), include_str!("project-readme.txt")).map_err(&refused)?;
+        fs::write(folder.join(README), include_str!("project-readme.txt").replace("\r\n", "\n"))
+            .map_err(&refused)?;
         if cloud_allowed.is_none() {
             let database = Database::open(&unfinished, false)?;
             let settings = View { session: database.read()?, files: &files }.settings()?;
             place::refuse_cloud(&place, settings.cloud_folder_allowed)?;
             database.close()?;
-            remove_side_files(folder);
         }
+        remove_side_files(folder);
         fs::File::options()
             .write(true)
             .open(&unfinished)

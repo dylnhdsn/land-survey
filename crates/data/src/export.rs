@@ -380,11 +380,12 @@ impl<R: BufRead> Parts<'_, R> {
 
 impl<R: BufRead> Read for Parts<'_, R> {
     fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
-        if self.read == self.part.len() && self.given < self.size {
-            if let Err(error) = self.next_line() {
-                self.fault = Some(error);
-                return Err(std::io::ErrorKind::InvalidData.into());
-            }
+        if self.read == self.part.len()
+            && self.given < self.size
+            && let Err(error) = self.next_line()
+        {
+            self.fault = Some(error);
+            return Err(std::io::ErrorKind::InvalidData.into());
         }
         let count = self.part.get(self.read..).unwrap_or_default().read(buffer)?;
         self.read += count;
