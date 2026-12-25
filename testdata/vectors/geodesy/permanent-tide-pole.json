@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Permanent tide in heights at 90°",
+  "operation": "permanent-tide",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.5",
+    "example": "Table"
+  },
+  "kind": "derived",
+  "source": "computed in the document from [IERS Eq. 7.14 and chapter 7]",
+  "inputs": {
+    "latitude_degrees": 90,
+    "love_number": 0.3
+  },
+  "expected": {
+    "ellipsoidal_mean_minus_free_m": -0.1205,
+    "geoid_mean_minus_zero_m": -0.19844
+  },
+  "tolerance": {
+    "ellipsoidal_mean_minus_free_m": {
+      "absolute": 5.01e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "geoid_mean_minus_zero_m": {
+      "absolute": 5.01e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

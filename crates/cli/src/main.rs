@@ -37,7 +37,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 108] = [
+const COMMANDS: [Command; 109] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -607,7 +607,7 @@ const COMMANDS: [Command; 108] = [
     },
     Command {
         name: "datum-grid shift",
-        does: "Shifts a position with an NTv2 file or a pair of NADCON 5 files.",
+        does: "Shifts a position with an NTv2 file, a GeoTIFF grid or a pair of NADCON 5 files.",
         changes: "nothing",
         fields: frames::shift_fields,
         run: frames::datum_grid_shift,
@@ -793,6 +793,13 @@ const COMMANDS: [Command; 108] = [
         changes: "nothing",
         fields: spatial::area_fields,
         run: spatial::area,
+    },
+    Command {
+        name: "magnetic declination",
+        does: "Computes the magnetic declination at a place and date from the file WMM.COF.",
+        changes: "nothing",
+        fields: frames::declination_fields,
+        run: frames::magnetic_declination,
     },
 ];
 

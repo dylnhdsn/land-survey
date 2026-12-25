@@ -1,0 +1,36 @@
+# Earthquakes whose sudden shift of the ground HTDP computes, from Table 3 of the guide. This crate knows their dates, places and reach, and does NOT compute the shifts. Fields separated by a tab.
+# Source: NGS, HTDP User Guide 3.6.0, Table 3 (US government work). Every epicentre is north and west there.
+# first and last day (UTC): the day of the table, or a range where the event has two shocks or the printed day is in doubt; see note and FINDINGS.md.
+# first	last	name	region	magnitude	latitude	longitude	radius_km	note
+1934-06-08	1934-06-08	Parkfield	California	6.0	35.800000	-120.333056	200	-
+1940-05-19	1940-05-19	El Centro	California	6.9	32.733056	-115.500000	200	-
+1942-10-21	1942-10-21	San Jacinto	California	6.6	32.966944	-116.000000	200	-
+1952-07-21	1952-07-21	Kern County	California	7.5	35.000000	-119.166944	400	-
+1954-03-19	1954-03-19	San Jacinto	California	6.4	33.283056	-116.183056	200	-
+1964-03-28	1964-03-28	Prince William Sound	Alaska	9.2	60.000000	-150.000000	1500	-
+1966-06-28	1966-06-28	Parkfield	California	5.6	35.915833	-120.533333	200	-
+1968-04-09	1968-04-09	Borrego Mtn.	California	6.5	33.190000	-116.128611	200	-
+1971-02-09	1971-02-09	San Fernando	California	6.6	34.411111	-118.400556	200	-
+1979-03-15	1979-03-15	Homestead Valley	California	5.6	34.330000	-116.440000	100	-
+1979-08-06	1979-08-06	Coyote Lake	California	5.9	37.038611	-121.500556	200	-
+1979-10-15	1979-10-15	Imperial Valley	California	6.4	32.613611	-115.318056	200	-
+1983-05-02	1983-05-02	Coalinga	California	6.4	36.221111	-120.150000	200	-
+1984-04-24	1984-04-24	Morgan Hill	California	6.2	37.203056	-121.608056	200	-
+1985-08-04	1985-08-04	Kettleman Hill	California	6.1	36.118056	-120.150000	200	-
+1986-07-08	1986-07-08	N. Palm Springs	California	5.6	33.940000	-116.640000	200	-
+1986-07-21	1986-07-21	Chalfant Valley	California	6.2	37.583333	-118.416667	200	-
+1987-10-01	1987-10-01	Whittier Narrow	California	5.9	34.030000	-118.050000	200	-
+1987-11-24	1987-11-24	Superstition Hill	California	6.6, 6.2	33.000000	-115.750000	200	-
+1989-10-18	1989-10-18	Loma Prieta	California	7.1	37.080278	-121.866667	200	-
+1992-04-22	1992-04-22	Joshua Tree	California	6.1	34.000000	-116.330000	200	-
+1992-04-25	1992-04-25	Cape Mendocino	California	7.1	40.371667	-124.400556	200	-
+1992-06-28	1992-06-28	Landers/Big Bear	California	7.5, 6.6	34.220000	-116.430000	500	-
+1994-01-17	1994-01-17	Northridge	California	6.7	34.409444	-118.560833	200	-
+1999-10-16	1999-10-16	Hector Mine	California	7.1	34.559167	-116.321944	500	-
+2002-11-03	2002-11-03	Denali	Alaska	7.9	63.520000	-147.530000	2000	HTDP also computes a slow motion after it
+2003-12-22	2003-12-22	San Simeon	California	6.5	35.706111	-121.101944	200	-
+2004-09-28	2004-10-28	Parkfield	California	6.0	35.815000	-120.373889	200	the table prints 28 October; the earthquake is commonly dated 28 September 2004, so both days count
+2010-04-04	2010-04-04	El Mayor/Cucapah	Mexico	7.2	32.130000	-115.300000	500	-
+2018-01-23	2018-01-23	Kodiak	Alaska	7.9	56.003889	-149.166111	500	-
+2018-11-30	2018-11-30	Anchorage	Alaska	7.1	61.346111	-149.955000	200	-
+2019-07-04	2019-07-06	Ridgecrest	California	6.4, 7.1	35.500000	-117.500000	300	two shocks, 4 and 6 July, one model

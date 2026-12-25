@@ -2,7 +2,7 @@
 //! real files of the samples folder, and GEOID18 against the service of NGS.
 #![allow(clippy::unwrap_used)]
 
-mod sha256;
+mod samples;
 
 use landsurvey_core::{Angle, DecimalYear, Elevation, Frame, Geodetic, Latitude, Length, Longitude};
 use landsurvey_geodesy::frames;
@@ -12,7 +12,7 @@ use landsurvey_geodesy::grid_files::{
     ByteOrder, GridFile, GridRemark, read_byn, read_egm2008, read_gtx, read_nadcon, read_ngs_b,
     read_ngs_geoid_asc, read_ngs_geoid_bin, read_ntv2,
 };
-use std::path::PathBuf;
+use samples::sample;
 
 const RULES: [Interpolation; 5] = [
     Interpolation::Bilinear,
@@ -21,27 +21,6 @@ const RULES: [Interpolation; 5] = [
     Interpolation::CubicLagrange,
     Interpolation::NaturalSpline,
 ];
-
-/// A file of the samples folder, or `None` with a message. A barred or changed one is an error.
-fn sample(path: &str) -> Option<Vec<u8>> {
-    let folder = std::env::var_os("LANDSURVEY_SAMPLES").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../land-survey-samples"),
-        PathBuf::from,
-    );
-    let path = format!("gis-control/grids/{path}");
-    let Ok(bytes) = std::fs::read(folder.join(&path)) else {
-        println!("SKIPPED: the sample {path} is not here; set LANDSURVEY_SAMPLES to the samples folder");
-        return None;
-    };
-    let index = std::fs::read_to_string(folder.join("INDEX.tsv")).unwrap();
-    let mut rows = index.lines().map(|row| row.split('\t').collect::<Vec<_>>());
-    let head = rows.next().unwrap();
-    let column = |name: &str| head.iter().position(|title| *title == name).unwrap();
-    let row = rows.find(|row| row[column("path")] == path).unwrap();
-    assert_eq!(row[column("barred")], "no", "{path} comes from a closed server");
-    assert_eq!(row[column("sha256")], sha256::hex(&bytes), "{path} was changed");
-    Some(bytes)
-}
 
 fn layout(south: f64, west: f64, step: f64, rows: usize, columns: usize) -> GridLayout {
     GridLayout {
@@ -522,7 +501,7 @@ fn geoid18_against_the_service_of_ngs() {
     };
     let bytes = std::fs::read(path).unwrap();
     let hash = "7db0339b0abfdff851e1ad0cc54a21d4e6a725df495f34344053975671a6e825";
-    assert_eq!(sha256::hex(&bytes), hash);
+    assert_eq!(samples::sha256::hex(&bytes), hash);
     let geoid = Geoid::new(GeoidModel::GEOID18, read_ngs_geoid_bin(&bytes).unwrap().content);
     for (latitude, longitude, published) in [
         (40.841_667, -123.458_333, -27.328),

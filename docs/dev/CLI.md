@@ -88,7 +88,7 @@ Errors of the command line itself, beside those of the libraries:
 | `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
 | `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
 | `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
-| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 27, SPCS 83, SPCS2022, UTM or UPS | nothing |
 | `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
 | `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
 | `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
@@ -138,10 +138,10 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 
 `last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
 | `frame list` | lists the known reference frames with ellipsoid, state and source | nothing |
-| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source | nothing |
+| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source. The motion comes from a velocity, from the files of HTDP (`velocity_model`) or from a rigid plate. Refuses when a listed earthquake reaches the place between the epochs, unless `accept_position_without_earthquake_shift` is true | nothing |
 | `frame velocity` | turns the velocity of a mark into another frame | nothing |
 | `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
-| `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |
+| `datum-grid shift` | shifts a position with an NTv2 file, a GeoTIFF grid of PROJ or a pair of NADCON 5 files, there or back | nothing |
 | `gravity normal` | computes normal gravity of GRS 80 on and above the ellipsoid | nothing |
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
@@ -168,6 +168,7 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `site calibrate` | fits GNSS positions and heights to local control, and shows what the fit can hide | nothing |
 | `line precision` | computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states | nothing |
 | `area precision` | computes the area of a parcel and its standard deviation from the covariance of its corners | nothing |
+| `magnetic declination` | computes the magnetic declination, its uncertainty and yearly change at a place and date from the file `WMM.COF` of NCEI, which the caller names | nothing |
 
 ### convert
 
@@ -223,7 +224,7 @@ Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 
 ### Grids and projections
 
-- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **`grid ...` works with named systems**: `SPCS 27`, `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
 - **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
 - `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
 - `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.

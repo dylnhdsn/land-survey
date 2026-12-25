@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Earth rotation angle on 24 December 2026, 12h UT1",
+  "operation": "earth-rotation-angle",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "mjd": 61398,
+    "day_fraction": 0.5
+  },
+  "expected": {
+    "angle_degrees": 272.6841051904
+  },
+  "tolerance": {
+    "angle_degrees": {
+      "absolute": 5.01e-11,
+      "why": "half a unit of the last printed digit of the second route"
+    }
+  },
+  "notes": "The example prints 272.684105191, which is the value without splitting the day (272.6841051914) rounded. Its second route prints 272.6841051904 with the day split, and exact fractions give 272.68410519038 (FINDINGS.md, F.3)."
+}

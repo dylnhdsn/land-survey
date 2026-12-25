@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Earth rotation angle at MJD 54388.0",
+  "operation": "earth-rotation-angle",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.3",
+    "example": "Published tests"
+  },
+  "kind": "published",
+  "source": "[ERFA], test of Era00",
+  "inputs": {
+    "mjd": 54388,
+    "day_fraction": 0
+  },
+  "expected": {
+    "angle_rad": 0.4022837240028158
+  },
+  "tolerance": {
+    "angle_rad": {
+      "absolute": 1e-15,
+      "why": "the source gives 19 digits, more than a double number holds: a few of its steps of 6e-17"
+    }
+  }
+}

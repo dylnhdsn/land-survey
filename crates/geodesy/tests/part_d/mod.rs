@@ -7,6 +7,7 @@ use landsurvey_geodesy::gravity::{NORMAL_GRAVITY_45_M_S2, NormalGravity, geoid_m
 use landsurvey_geodesy::grid::{GridLayout, Interpolation, NodeGrid};
 use landsurvey_geodesy::helmert::{Helmert, MAS, MolodenskyBadekas, RotationConvention, published};
 use landsurvey_geodesy::horizon::rotation_to_enu;
+use landsurvey_geodesy::magnetic::read_wmm;
 use landsurvey_geodesy::matrix::Matrix3;
 use landsurvey_geodesy::molodensky::{MolodenskyForm, molodensky_shift};
 use landsurvey_geodesy::path::{MarkVelocity, Motion, transform, transform_velocity};
@@ -30,6 +31,32 @@ fn latitude(v: &Vector) -> Result<Latitude, String> {
 
 fn longitude(v: &Vector) -> Result<Longitude, String> {
     Longitude::from_east_positive(angle(v, "longitude")?).map_err(say_core)
+}
+
+/// The coefficients come as g and h by degree and order, without a yearly change.
+fn magnetic_field(v: &Vector) -> Result<Actual, String> {
+    let numbers = v.inputs.get("coefficients_nt").and_then(|list| list.as_array());
+    let numbers = numbers.ok_or("coefficients_nt is no list")?;
+    let mut file = "2025.0 example 01/01/2025\n".to_owned();
+    let mut rows = numbers.chunks_exact(2);
+    for n in 1.. {
+        for m in 0..=n {
+            let Some([g, h]) = rows.next() else {
+                file.push_str("999999999999\n");
+                let model = read_wmm(file.as_bytes()).map_err(say)?;
+                let date = DecimalYear::new(2027.5).map_err(say_core)?;
+                let (phi, lambda) = (v.number("latitude_degrees")?, v.number("longitude_degrees")?);
+                let field = model.field(phi, lambda, v.number("height_m")?, date).map_err(say)?;
+                let [north, east, down] = field.north_east_down_nt;
+                return Ok(Actual::new()
+                    .number("north_nt", north)
+                    .number("east_nt", east)
+                    .number("down_nt", down));
+            };
+            file.push_str(&format!("{n} {m} {g} {h} 0 0\n"));
+        }
+    }
+    Err("too many coefficients".to_owned())
 }
 
 /// The place, given as X, Y, Z or as latitude, longitude and height.
@@ -324,6 +351,7 @@ pub(crate) fn compute(v: &Vector) -> Result<Option<Actual>, String> {
         "molodensky" => molodensky(v)?,
         "covariance-of-motion" => covariance_of_motion(v)?,
         "interpolate" => interpolate(v)?,
+        "magnetic-field" => magnetic_field(v)?,
         "normal-gravity" => {
             let phi = latitude(v)?;
             results
