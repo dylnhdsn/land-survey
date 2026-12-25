@@ -14,6 +14,7 @@ use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension as _, Params,
 
 use crate::error::{Error, Result};
 use crate::hash::Hash;
+use crate::index::{Digest, Entries, INDEX_VERSION, Placed, Search, Window, entries};
 use crate::names::{Input, Kind, RecordName, Role, Thing};
 
 /// The version of the tables. It is 0 until the first release, and nothing is promised for such
@@ -79,6 +80,41 @@ CREATE TRIGGER input_is_not_replaced BEFORE INSERT ON input
 WHEN EXISTS (SELECT 1 FROM input WHERE owner = NEW.owner AND place = NEW.place)
 BEGIN SELECT RAISE(ABORT, 'inputs are never changed'); END;
 ";
+
+/// The index tables. They are no part of the records: they can be thrown away and built again.
+const INDEX: &str = "
+CREATE TABLE index_state (
+  version INTEGER NOT NULL, -- version of the index tables
+  last INTEGER NOT NULL     -- sequence of the last record that is in them
+) STRICT;
+CREATE TABLE index_text (
+  search INTEGER NOT NULL, -- 1: name, 2: label, 3: point that the record is about
+  text TEXT NOT NULL,
+  record INTEGER NOT NULL, -- sequence of the record
+  PRIMARY KEY (search, text, record)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE index_frame (
+  number INTEGER PRIMARY KEY,
+  system INTEGER NOT NULL, -- 1: northing and easting, metres; 2: latitude and longitude, radians
+  name TEXT NOT NULL
+) STRICT;
+CREATE UNIQUE INDEX index_frame_name ON index_frame (system, name);
+CREATE TABLE index_place (
+  frame INTEGER NOT NULL,
+  north REAL NOT NULL,
+  east REAL NOT NULL,
+  record INTEGER NOT NULL, -- sequence of the coordinate
+  epoch REAL,
+  PRIMARY KEY (frame, north, east, record)
+) STRICT, WITHOUT ROWID;
+";
+
+const DROP_INDEX: &str = "DROP TABLE IF EXISTS index_state; DROP TABLE IF EXISTS index_text;
+DROP TABLE IF EXISTS index_place; DROP TABLE IF EXISTS index_frame;";
+
+/// Only records that are the newest version and not withdrawn.
+const NEWEST: &str = "r.withdrawn = 0 AND NOT EXISTS (SELECT 1 FROM record AS n WHERE n.kind = r.kind
+                      AND n.number = r.number AND n.version > r.version)";
 
 /// A query for whole records, in the order of columns that `record_row` reads.
 macro_rules! records {
@@ -215,7 +251,8 @@ impl Database {
         database
             .0
             .execute_batch(&format!(
-                "BEGIN; {TABLES} PRAGMA application_id = {APPLICATION_ID};
+                "BEGIN; {TABLES} {INDEX} INSERT INTO index_state VALUES ({INDEX_VERSION}, 0);
+                 PRAGMA application_id = {APPLICATION_ID};
                  PRAGMA user_version = {STORE_VERSION}; COMMIT;"
             ))
             .map_err(&refused)?;
@@ -243,8 +280,19 @@ impl Database {
                 return Err(Error::ProjectOlder { found, needed: STORE_VERSION });
             }
             database.write_ahead()?;
+            if !database.index_is_ready()? {
+                let session = database.write()?;
+                session.catch_up()?;
+                session.commit()?;
+            }
         }
         Ok(database)
+    }
+
+    /// Whether the index tables hold every record. It takes no lock.
+    fn index_is_ready(&self) -> Result<bool> {
+        let session = self.read()?;
+        Ok(session.indexed()? == Some(session.last_sequence()?))
     }
 
     fn set_up(&self) -> Result<()> {
@@ -585,6 +633,216 @@ impl<'c> Session<'c> {
         Ok(found.flatten().unwrap_or_default())
     }
 
+    // ---- index tables
+
+    /// Up to which record the index tables are complete; `None` when they are not there or of
+    /// another version. A store of the unit DL1 has none.
+    pub(crate) fn indexed(&self) -> Result<Option<i64>> {
+        let there = "SELECT count(*) FROM sqlite_schema
+                     WHERE name IN ('index_state', 'index_text', 'index_frame', 'index_place')";
+        if self.one("look for the index", there, [], |row| row.get::<_, i64>(0))? != Some(4) {
+            return Ok(None);
+        }
+        let state = "SELECT version, last FROM index_state";
+        let state = self.one("look for the index", state, [], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(state.filter(|(version, _): &(i64, i64)| *version == INDEX_VERSION).map(|(_, last)| last))
+    }
+
+    /// Adds what is missing, or builds the tables anew.
+    pub(crate) fn catch_up(&self) -> Result<()> {
+        let end = self.last_sequence()?;
+        let from = match self.indexed()? {
+            Some(last) if last <= end => last,
+            _ => return self.build_index(),
+        };
+        self.each_record(from, end, |row| {
+            // A record that cannot be read is named by the check, not here.
+            if let Ok(row) = row
+                && let Ok(body) = serde_json::from_str(&row.body)
+            {
+                self.add_entries(row.sequence, &entries(row.name.thing.kind.as_str(), &body))?;
+            }
+            Ok(())
+        })?;
+        self.set_indexed(end)
+    }
+
+    pub(crate) fn build_index(&self) -> Result<()> {
+        self.prepared.borrow_mut().clear();
+        self.connection
+            .execute_batch(&format!(
+                "{DROP_INDEX} {INDEX} INSERT INTO index_state VALUES ({INDEX_VERSION}, 0);"
+            ))
+            .map_err(refused("build the index"))?;
+        self.catch_up()
+    }
+
+    pub(crate) fn set_indexed(&self, last: i64) -> Result<()> {
+        self.with("write the index", "UPDATE index_state SET last = ?1", |statement| {
+            statement.execute([last])
+        })?;
+        Ok(())
+    }
+
+    pub(crate) fn add_entries(&self, record: i64, entries: &Entries<'_>) -> Result<()> {
+        let what = "write the index";
+        for (search, text) in &entries.texts {
+            let sql = "INSERT INTO index_text (search, text, record) VALUES (?1, ?2, ?3)";
+            self.with(what, sql, |statement| statement.execute(params![search.code(), text, record]))?;
+        }
+        let Some(spot) = &entries.spot else { return Ok(()) };
+        let key = params![spot.system.code(), spot.frame];
+        let find = "SELECT number FROM index_frame WHERE system = ?1 AND name = ?2";
+        let frame: i64 = match self.one(what, find, key, |row| row.get(0))? {
+            Some(frame) => frame,
+            None => {
+                let sql = "INSERT INTO index_frame (system, name) VALUES (?1, ?2)";
+                self.with(what, sql, |statement| statement.insert(key))?
+            }
+        };
+        let sql = "INSERT INTO index_place (frame, north, east, record, epoch) VALUES (?1, ?2, ?3, ?4, ?5)";
+        self.with(what, sql, |statement| {
+            statement.execute(params![frame, spot.north, spot.east, record, spot.epoch])
+        })?;
+        Ok(())
+    }
+
+    /// Reads the records behind the end of the index, which a reader cannot add to it.
+    fn not_indexed(&self, mut each: impl FnMut(&RecordName, &Entries<'_>)) -> Result<()> {
+        let (from, end) = (self.indexed()?.unwrap_or(0), self.last_sequence()?);
+        if from >= end {
+            return Ok(());
+        }
+        self.each_record(from, end, |row| {
+            let row = row.map_err(Error::damaged)?;
+            let damaged = |_| Error::damaged(format!("record {}", row.name));
+            let body = serde_json::from_str(&row.body).map_err(damaged)?;
+            each(&row.name, &entries(row.name.thing.kind.as_str(), &body));
+            Ok(())
+        })
+    }
+
+    /// Newest versions with a name, label or point, in the order in which they were written.
+    pub(crate) fn find(&self, search: Search, text: &str) -> Result<Vec<RecordName>> {
+        let what = "search the index";
+        let mut names = Vec::new();
+        if self.indexed()?.is_some() {
+            let sql = format!(
+                "SELECT r.kind, r.number, r.version FROM index_text AS i
+                 CROSS JOIN record AS r ON r.sequence = i.record
+                 WHERE i.search = ?1 AND i.text = ?2 AND {NEWEST} ORDER BY i.record"
+            );
+            let mut statement = self.connection.prepare(&sql).map_err(refused(what))?;
+            let rows = statement
+                .query_map(params![search.code(), text], |row| Ok(name(row, 0)))
+                .and_then(Iterator::collect::<rusqlite::Result<Vec<_>>>)
+                .map_err(refused(what))?;
+            for row in rows {
+                names.push(row.ok_or_else(|| Error::damaged("a name of a record"))?);
+            }
+        }
+        self.not_indexed(|name, entries| {
+            if entries.texts.contains(&(search, text)) {
+                names.push(name.clone());
+            }
+        })?;
+        self.keep_newest(names, |name| name)
+    }
+
+    /// Coordinates in a window, only the newest versions, in the order in which they were written.
+    pub(crate) fn placed(&self, window: &Window) -> Result<Vec<Placed>> {
+        let what = "search the index";
+        let mut found = Vec::new();
+        if self.indexed()?.is_some() {
+            let sql = format!(
+                "SELECT r.kind, r.number, r.version, i.north, i.east, i.epoch, i.record
+                 FROM index_frame AS f CROSS JOIN index_place AS i ON i.frame = f.number
+                 CROSS JOIN record AS r ON r.sequence = i.record
+                 WHERE f.system = ?1 AND f.name = ?2 AND i.north BETWEEN ?3 AND ?4
+                   AND i.east BETWEEN ?5 AND ?6 AND {NEWEST}"
+            );
+            let mut statement = self.connection.prepare(&sql).map_err(refused(what))?;
+            for east in &window.east {
+                let key = params![
+                    window.system.code(),
+                    window.frame,
+                    window.north.start(),
+                    window.north.end(),
+                    east.start(),
+                    east.end()
+                ];
+                let rows = statement
+                    .query_map(key, |row| {
+                        let place = (row.get(3)?, row.get(4)?, row.get(5)?);
+                        Ok((row.get::<_, i64>(6)?, name(row, 0), place))
+                    })
+                    .and_then(Iterator::collect::<rusqlite::Result<Vec<_>>>)
+                    .map_err(refused(what))?;
+                for (sequence, record, (north, east, epoch)) in rows {
+                    let record = record.ok_or_else(|| Error::damaged("a name of a record"))?;
+                    found.push((sequence, Placed { record, north, east, epoch }));
+                }
+            }
+        }
+        found.sort_by_key(|(sequence, _)| *sequence);
+        found.dedup_by_key(|(sequence, _)| *sequence);
+        let mut found: Vec<Placed> = found.into_iter().map(|(_, placed)| placed).collect();
+        self.not_indexed(|name, entries| {
+            if let Some(spot) = entries.spot.as_ref().filter(|spot| window.holds(spot)) {
+                let (north, east, epoch) = (spot.north, spot.east, spot.epoch);
+                found.push(Placed { record: name.clone(), north, east, epoch });
+            }
+        })?;
+        self.keep_newest(found, |placed| &placed.record)
+    }
+
+    /// Takes out what is replaced or withdrawn. The index did this already, unless records lie
+    /// behind its end.
+    fn keep_newest<T>(&self, mut list: Vec<T>, name_of: impl Fn(&T) -> &RecordName) -> Result<Vec<T>> {
+        if self.indexed()? == Some(self.last_sequence()?) {
+            return Ok(list);
+        }
+        let mut error = None;
+        list.retain(|one| {
+            match self.sequence_of(name_of(one)).and_then(|sequence| match sequence {
+                Some(sequence) => self.standing(sequence),
+                None => Ok(None),
+            }) {
+                Ok(standing) => matches!(standing, Some((false, false, _))),
+                Err(refusal) => {
+                    error = Some(refusal);
+                    false
+                }
+            }
+        });
+        error.map_or(Ok(list), Err)
+    }
+
+    /// The sum over all rows of the index tables, and how far they reach.
+    pub(crate) fn index_digest(&self) -> Result<Digest> {
+        let what = "read the index";
+        let mut digest = Digest::default();
+        self.with(what, "SELECT record, search, text FROM index_text", |statement| {
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                digest.text(row.get(0)?, row.get(1)?, row.get_ref(2)?.as_str()?);
+            }
+            Ok(())
+        })?;
+        // A place whose frame is missing gives other sums, too.
+        let sql = "SELECT i.record, coalesce(f.system, 0), coalesce(f.name, ''), i.north, i.east, i.epoch
+                   FROM index_place AS i LEFT JOIN index_frame AS f ON f.number = i.frame";
+        self.with(what, sql, |statement| {
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                let place = (row.get_ref(2)?.as_str()?, row.get(3)?, row.get(4)?, row.get(5)?);
+                digest.spot(row.get(0)?, row.get(1)?, place);
+            }
+            Ok(())
+        })?;
+        Ok(digest)
+    }
+
     // ---- check
 
     /// What the database itself finds wrong in its file, at most 100 lines.
@@ -594,7 +852,8 @@ impl<'c> Session<'c> {
         Ok(lines.into_iter().filter(|line| line != "ok").collect())
     }
 
-    /// The names of tables, indexes and triggers that are missing, changed or added.
+    /// The names of tables, indexes and triggers that are missing, changed or added. Missing index
+    /// tables are none of these when all are missing: a store of the unit DL1 has none.
     pub(crate) fn changed_layout(&self) -> Result<Vec<String>> {
         type Parts = std::collections::BTreeMap<String, String>;
         const SQL: &str = "SELECT type || ' ' || name, coalesce(sql, '') FROM sqlite_schema";
@@ -604,8 +863,11 @@ impl<'c> Session<'c> {
         let what = refused("read the layout of the database");
         let fresh = Connection::open_in_memory().map_err(&what)?;
         fresh.execute_batch(TABLES).map_err(&what)?;
-        let expected = parts(&fresh).map_err(&what)?;
         let found = parts(self.connection).map_err(&what)?;
+        if found.keys().any(|name| name.contains(" index_")) {
+            fresh.execute_batch(INDEX).map_err(&what)?;
+        }
+        let expected = parts(&fresh).map_err(&what)?;
         let differs = |name: &&String| expected.get(*name) != found.get(*name);
         let mut names: Vec<String> = expected.keys().chain(found.keys()).filter(differs).cloned().collect();
         names.sort();
