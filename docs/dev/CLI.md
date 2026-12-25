@@ -339,6 +339,23 @@ landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-h
 landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
 ```
 
+## Public data
+
+The work is in `landsurvey-fetch`; its README lists the data sets and the rules. These are the only commands that use the network: `data fetch`, and `data plan` with `ask_server`.
+
+- `data list` shows the catalogue. Each data set has terms and one state: `may-fetch`, `terms-to-accept` (a caller answers "yes" by name, and the answer stands in the record), `needs-account` and `closed` (no option opens these two).
+- `data plan` takes names in `sets` or one `need`. What a need cannot give stands in `left_out` with the reason. `stated_bytes` comes from the server and only with `ask_server`; `about_bytes` is what the research saw once.
+- `result.fetch` of the plan is the input of `data fetch`; add `folder`. It holds no addresses: these come from the catalogue each time.
+- `data fetch` writes `<name>.fetched.json` beside each file. Its `file_add` is an item for `file add`; put the folder before `path`.
+- A run takes time: 15 s between two requests to one server, and one more request for robots.txt and for each size.
+- `ok` is true when at least one file is there; then look at `complete` and at the `outcome` of each file. A file that is there already with the hash of its record is not asked for again.
+- A server that refused is written down in `landsurvey-refusals.json` in the folder, and later runs with that folder keep away from it.
+
+```sh
+landsurvey data plan --json '{"sets": ["cors-observations", "broadcast-gps"], "date": "2026-12-01", "stations": ["p473"]}'
+landsurvey data plan --json '{"need": "gnss-baseline", "date": "2026-12-01", "place": {"latitude_degrees": 34.1, "longitude_degrees": -117.1}, "station_list": "nad83_2011_geo.comp.txt"}'
+```
+
 ## Adding a command
 
 Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. Its errors and an example that works belong in `crates/cli/src/table.rs`; for a command on a project the whole entry is in `crates/jobs/src/table.rs`. The tests run every example, in a folder with the project `Lot-7` and the invented files of `crates/cli/tests/examples/`, and fail when an entry, an error name or the line in this document is missing. The command only translates between JSON and the libraries; the computing belongs into a library crate.

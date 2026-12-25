@@ -555,6 +555,7 @@ dependencies = [
  "landsurvey-cogo",
  "landsurvey-core",
  "landsurvey-data",
+ "landsurvey-fetch",
  "landsurvey-formats",
  "landsurvey-geodesy",
  "landsurvey-gnss",

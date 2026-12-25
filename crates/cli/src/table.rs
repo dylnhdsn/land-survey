@@ -157,7 +157,6 @@ const FETCH: &[&str] = &[
     "outside-coverage",
     "unreadable-station-list",
     "too-many-files",
-    "other-address",
     "closed",
     "needs-account",
     "terms-not-accepted",

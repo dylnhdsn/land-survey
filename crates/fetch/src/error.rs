@@ -25,7 +25,6 @@ const NAMES: &[(&str, &str)] = &[
     ("outside-coverage", "The data set does not cover this place. Choose another one."),
     ("unreadable-station-list", "Give the file of the data set cors-list-nad83 or cors-list-itrf2020."),
     ("too-many-files", "Name fewer stations, or make several runs."),
-    ("other-address", "Make the plan again: the catalogue forms another address for this file."),
     ("closed", "No option opens it. Use the source that the reason names, or let a person ask the issuer."),
     ("needs-account", "This program never logs in. A person fetches it from the issuer."),
     (
