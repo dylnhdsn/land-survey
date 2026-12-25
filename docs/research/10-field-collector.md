@@ -237,3 +237,85 @@ Take the second. Our own table (`crates/adjust/README.md`) has 0.2 s for 20 000 
 
 **Naming the mistake.** The value is in the sentence, not in the $w$. "All three heights are 0.200 m too low: is the instrument height wrong?" comes from comparing the misfits with patterns: the same $\Delta$ in all heights is the instrument height; the same in all distances is the prism; growing with length is scale; a turn is the backsight. Fit each pattern to the misfits, and offer the one that explains them, as `find_blunder` does for a deed. If two explain them equally well, show both. Correct nothing alone.
 
+# 6. A proposal
+
+## 6.1 The family to start with: Leica total stations, by GeoCOM
+
+| Reason | |
+|---|---|
+| Readable | the only complete command set of a robot that we could read, with angles, tilt, distance, prism, heights and motors |
+| Useful without a yes | the basic commands are not marked as needing the key (1.2). A person aims, the program measures and checks. That is already the part nobody sells |
+| Way to the whole | a known way to the motors: Leica's partner network, a free kit, an approval. Others have gone it and sell their programs |
+| Blunders | a total station gives angles, distance and tilt raw. A GNSS receiver gives a finished position, in which most mistakes are hidden already |
+| Testable | lines of text, one question and one answer: a simulator of our own can answer them |
+
+**Against it:** the terms for a sold program are not settled; Leica can say no, or stop later; the manual that we read is old; the authentication may exist for Windows only.
+
+**If Leica says no:** Emlid receivers over NMEA. The maker describes the way and invites apps, no key is named, and the same reader serves other makers' receivers. The product is then "guide and check", not "drive". **This reader is small and is built in any case**, since crews work with both.
+
+**Not first:** Trimble (its terms may bar a rival of Trimble Access, 1.3), Topcon and Sokkia (nothing public for motors).
+
+## 6.2 Version 1: "the set-up that cannot go wrong"
+
+For one crew with one Leica total station, on a lot of up to some 50 points. In: the plan or a list of known and wanted points, and the deed when there is one.
+
+1. **Set-up in steps.** Which mark; height of the instrument, asked twice in two ways; backsight with a distance, always; a third known point, or the words "not checked" stay on every point of the set-up.
+2. **Measure** at one press: angles, distance and tilt come over the link. Raw answers are kept word for word.
+3. **After each shot:** number, code, prism and rod height against the plan; repeat against the first; the whole job adjusted again.
+4. **Return to the backsight** when 30 minutes or 20 shots have passed (a setting) [practice].
+5. **Before you leave:** the list of part 5: what fails, what is unchecked, what could be hidden and how large, where the deed says to look.
+6. **Out:** the same record to the office, and a plain text of all raw shots.
+
+**Works without any link, too.** Readings can be typed. So the checks are worth something with every instrument from the first day, and do not hang on any maker's answer.
+
+**Left out of version 1:** motors, search and lock; imaging and scanning; roads, tunnels, machine control; staking out beyond "distance and direction to go"; base set-up of receivers; drawing linework; site calibration; correcting anything by itself; any statement that a boundary is right.
+
+## 6.3 What must be built, in order
+
+| Step | In the core | In the app | Proof without an instrument |
+|---|---|---|---|
+| 1 | record of raw shots, set-ups, heights, prisms, who and when (with the data layer) | – | round trip, nothing lost |
+| 2 | checks of a set-up in one call; patterns of mistakes with names (4.4) | – | invented set-ups with one planted mistake of each kind: found, named, no false alarm |
+| 3 | "add this shot, what changed?", whole job adjusted | – | equal to the office's answer; time on a real phone |
+| 4 | a parser and writer for GeoCOM lines and one for NMEA, without any link in them | – | examples of the manual; recorded NMEA files that we have |
+| 5 | an instrument simulator: speaks GeoCOM, stands in an invented lot, can make every mistake of part 4 | – | the program finds what the simulator does |
+| 6 | "what next?" and "enough?" (part 5) | – | plans of [09](09-control-design.md) |
+| 7 | – | screens, links by Bluetooth, typing by hand, work without a network | a test person with the simulator |
+| 8 | – | **first day with a real instrument** | 6.4 |
+| 9 | motors, search, lock | stop button, rules of 1.9 | only after Leica's yes |
+
+Steps 1 to 6 need no maker, no purchase and no phone, and all of them serve the office product as well. **The decision about an app can wait until step 6 is done.**
+
+## 6.4 What cannot be tested here
+
+| Question | Simulator | Recorded session | Real instrument |
+|---|---|---|---|
+| Are lines read and written rightly? | yes | better | – |
+| Do the checks find planted mistakes? | yes | – | – |
+| How often do they cry wolf in real work? | **no** | **yes**, whole days with raw shots | yes |
+| Which commands work without the key on a TS13, TS16, TS20? | **no** | no | **yes** |
+| Delays, lost links, range of Bluetooth | poorly | no | **yes** |
+| Searching and locking on a prism among trees and cars | **no** | no | **yes** |
+| Is it usable with gloves, in the sun, by a crew in a hurry? | no | no | **yes**, with surveyors |
+| How GNSS sigmas behave under trees | no | partly | yes, over known marks |
+
+## 6.5 What the owner must decide, ask for or buy
+
+Nothing of this was asked or bought.
+
+**Decide**
+1. Leica first, with Emlid as the way out, or the reverse.
+2. Whether the project may write to makers, and under which name. Leica's form and Trimble's address both ask for a company.
+3. Whether contracts with a maker are acceptable: confidentiality, end within 3 months, our program handed over before launch (1.2).
+
+**Ask** (one letter each)
+- *Leica:* the current GeoCOM manual; whether a sold program for Android, iPhone and Windows may use the basic commands without contract; how authentication works outside Windows; price of the robotic licence and who pays; whether the development terms cover GeoCOM; what they demand for safety.
+- *Trimble:* whether a data collector is allowed under the TPSDK contract at all.
+- *Topcon and Sokkia:* the present command manuals and their terms.
+- *Emlid:* setting height, logging and base mode from our app; RS3 and RS4 on iPhone.
+
+**Borrow or buy**
+- One Leica robot of the present series for some days, with a surveyor who owns it; better than buying. A used TS30 or TPS1200 only if its licence screen shows the robotic key, since Leica no longer sells it.
+- Two or three real days of raw data from one crew, with the notes on what went wrong. **This is worth more than an instrument** and costs only a question.
+- One Emlid receiver, one phone or tablet with Android. The standards RTCM 10403.4 and 10410.1 before we claim to follow them.
+
