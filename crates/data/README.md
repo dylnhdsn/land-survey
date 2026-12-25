@@ -150,15 +150,21 @@ Each is in one place, and another answer changes no stored record (`DATA-LAYER.m
 
 ## Measured
 
-`examples/million_points.rs`, a release build, against section 3.2 of the design:
+`examples/million_points.rs`, a release build, against section 3.2 of the design. Both runs were on 2026-12-25, each once:
 
-| What | Design, 3.2 | Measured on 2026-12-25 | |
-|---|---|---|---|
-| 1,000,000 points with one coordinate each, 2,000,002 records, one action | 58 s | 51 s | within |
-| Size of the database | 662 MB | 669 MB | **1 % over**: the hash of each record takes 64 MB, which the trial did not have |
-| One record by its name | 0.07 ms | 0.04 ms | within |
-| All coordinates in a window, without an index | 0.5 s | 8.7 s | **over**: every body is read and checked as JSON. The table of coordinates is DL2 |
-| Full check | 5 s | 17 s | **over**: ours also computes every hash and follows every link. What the check of the trial covered is not written down |
-| Export as text | 14 s, 481 MB | 6.6 s, 572 MB | time within, **size over**: each line also names its action and its inputs |
+| What | Design, 3.2 | DL1 | DL2, busy computer | |
+|---|---|---|---|---|
+| 1,000,000 points with one coordinate each, one action | 58 s | 51 s | 145 s | **over** in the run of DL2 |
+| Size of the database | 662 MB | 669 MB | 748 MB | **13 % over**: the hash of each record, and now the index tables |
+| One record by its name | 0.07 ms | 0.04 ms | 0.09 ms | over in the run of DL2 |
+| Coordinates in a window, 5,994 of a million | 0.5 s | 8.7 s | **0.03 to 0.05 s** | within, by the index |
+| Full check | 5 s | 17 s | 54 s | **over**: it computes every hash, follows every link, reads every record as its type and compares the index |
+| Export as text | 14 s, 481 MB | 6.6 s, 572 MB | 24 s, 591 MB | **over** in the run of DL2 |
+| The project again from its export | – | 55 s | 128 s | |
+| Copy | – | 3.5 s | 9.3 s | |
+| Correction that puts 1,000,000 records out of date | – | 12 s | 17 s | |
+| Largest memory of the program | – | 230 MB | 351 MB | |
 
-Not in the design: the project again from its export 55 s, a copy 3.5 s, a correction that puts 1,000,000 records out of date 12 s. Largest memory of the program: 230 MB. The trial used its own invented records; their text is not known, so sizes compare only roughly.
+**The times of the two runs cannot be compared directly.** The run of DL2 had a low priority beside other work. Export and copy, which DL2 hardly changed, took 3.6 and 2.7 times as long as before; the check took 3.2 times as long. So how much of the check is the cost of the types is not known from this run. Sizes and memory do not depend on the load.
+
+New in DL2: a window that holds all million coordinates 6.5 s, a point by its name 1 ms, the index tables built again 23 s. A project of DL1 pays that last time once, at its first opening for writing. The trial of the design used its own invented records; their text is not known, so sizes compare only roughly.
