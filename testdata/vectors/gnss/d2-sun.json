@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Place of the Sun",
+  "operation": "sun",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.2",
+    "example": "Example (published reference)"
+  },
+  "kind": "derived",
+  "source": "[S7] prints JPL DE405; expected are the values of the formulas in the document",
+  "inputs": {
+    "utc": "2010-12-31 08:09:10"
+  },
+  "expected": {
+    "x_km": 70845633.9,
+    "y_km": 115284564.0,
+    "z_km": -57702760.6
+  },
+  "tolerance": {
+    "x_km": {
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
+    },
+    "y_km": {
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
+    },
+    "z_km": {
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
+    }
+  },
+  "notes": "DE405 has (70842740.307, 115293403.265, -57704700.667) km: 9500 km or 6 parts in 100000 away."
+}

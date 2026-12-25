@@ -5,6 +5,7 @@ mod cogo;
 mod convert;
 mod frames;
 mod geodesy;
+mod gnss;
 mod gnss_files;
 mod network;
 mod observations;
@@ -34,7 +35,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 83] = [
+const COMMANDS: [Command; 86] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -615,6 +616,27 @@ const COMMANDS: [Command; 83] = [
         changes: "nothing",
         fields: frames::gravity_fields,
         run: frames::gravity_normal,
+    },
+    Command {
+        name: "gnss satellite",
+        does: "Computes position, velocity and clock of a satellite from a navigation file or an orbit file.",
+        changes: "nothing",
+        fields: gnss::satellite_fields,
+        run: gnss::satellite,
+    },
+    Command {
+        name: "gnss corrections",
+        does: "Computes every correction of one code measurement, by name and size.",
+        changes: "nothing",
+        fields: gnss::corrections_fields,
+        run: gnss::corrections,
+    },
+    Command {
+        name: "gnss position",
+        does: "Computes the position of a receiver from the codes of one epoch or of a file.",
+        changes: "nothing",
+        fields: gnss::position_fields,
+        run: gnss::position,
     },
 ];
 
