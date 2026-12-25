@@ -24,6 +24,7 @@ pub mod positioning;
 pub mod precise;
 pub mod range;
 pub mod signal;
+pub mod slips;
 pub mod time;
 pub mod troposphere;
 mod vector;
