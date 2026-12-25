@@ -233,3 +233,87 @@ Rules:
 - `private` on a file or person marks names, addresses and phone numbers. `package build` lists such records before they leave the folder.
 - **An agent is a way out.** What an agent reads through the link may go to the company that runs its model. The data layer cannot prevent that. Proposed: a setting of the project, `agent_access`, with `none`, `without-private` or `all`, and `none` as the start. Texas tells its surveyors to know how software uses and stores client data (01, section 8.2).
 - The folder is not encrypted by us; the encryption of Windows does that. Nothing can be deleted from inside a project. Deleting a client's data means deleting the folder and its copies.
+
+## 7. Worked example
+
+Everything here is invented: the lot, the persons, the numbers. Lot 7 of an old tract in Los Angeles County, record size 60.00 by 150.00 feet; one corner is missing.
+
+| Step | Command | Records it leaves |
+|---|---|---|
+| **1 Plan** | `project create` | `project-1.1`: California, `NAD83(2011) / California zone 5`, epoch 2010.00, US survey foot |
+| | `person add`, `ruleset add` | `person-1.1` A. Example, licensed surveyor; `person-2.1` crew; `ruleset-1.1`: state file and a file of the county |
+| | `file add`, `document add`, `course add` | `file-1.1` tract map, `document-1.1`, `course-1.1` to `4.1`: "N 89°58' E 60.00", north `unstated` |
+| | `plan add` | `plan-1.1`: two control stations, four corners to search for, 0.02 ft expected |
+| **2 Bring in** | `file add`, `file read` | `file-2.1` field file, `reading-1.1` (212 found, 3 concluded, 1 warning), `setup-1.1` to `4.1`, `observation-1.1` to `96.1` |
+| | `file add`, `coordinate add` | `file-3.1` data sheets, `coordinate-1.1` and `2.1`: published, with date of the sheet and accuracy |
+| | `evidence add`, `point bind` | `evidence-1.1` to `3.1` pipes found, `evidence-4.1` south-east corner `not-found`; `point-1.1` to `9.1`; `binding-1.1` to `14.1` |
+| **3 Process** | `reduction compute` | `reduction-1.1` to `96.1`, each with its corrections |
+| | `run adjust` twice | `run-1.1` free, `run-2.1` held to control; `coordinate-3.1` to `9.1` with covariances |
+| **4 Boundary** | `parcel build` twice | `parcel-1.1` from the record, `parcel-2.1` measured: 60.03 by 150.05 |
+| | `question open` | `question-1.1`: where is the south-east corner? By record distance, by the other corners, or search again; with the distance between the answers |
+| | `decision make` | `decision-1.1` by `person-1`: by the other corners, because three original pipes agree |
+| **5 Draft** | `output draft` | `output-1.1`: record of survey, "preliminary", every number with its record |
+| | `ruleset check`, `check answer` | `check-1.1` and more: `ca.ros.show.basis_of_bearings` pass; `ca.ros.duty.3` open, then answered by `person-1` |
+| **6 Hand over** | `output sign`, `package build` | `signature-1.1` with the hash of the signed file; a folder with files, reports, export and list of hashes |
+
+One record in full:
+
+```json
+{"record": "coordinate-3.1", "form": 1, "action": 21, "origin": "computed", "point": "point-3",
+ "frame": "NAD83(2011) / California zone 5", "epoch": 2010.0,
+ "easting": {"stated": null, "unit": "metre", "si": 1969286.2586},
+ "northing": {"stated": null, "unit": "metre", "si": 573970.0279},
+ "elevation": null,
+ "covariance": {"rows": ["easting", "northing"], "values": [9.0e-6, 1.0e-6, 1.0e-6, 1.6e-5],
+                "correlations_stated": true, "basis": "computed"},
+ "inputs": [{"record": "run-2.1", "role": "result-of"}]}
+```
+
+**A correction, before signing.** The crew finds that the prism constant of `setup-4` was entered as 0 mm; the sheet says −30 mm.
+
+1. `record correct` writes `setup-4.2` with the reason "field sheet, page 3". Its answer lists what became out of date.
+2. `project status` shows the chain: `setup-4.1` → `reduction-71.1` to `96.1` → `run-1.1`, `run-2.1` → the coordinates → `parcel-2.1` → `question-1.1` → `decision-1.1` → `output-1.1` → its checks. Observations stay current: what was read in the field did not change. `parcel-1.1` stays current too, because it comes from the deed alone.
+3. `reduction compute` and `run adjust` make new versions. `run compare` says how far each corner moved and whether that is more than its uncertainty.
+4. The question gets its second version with new distances. The surveyor decides again: `decision-1.2`. Only then is a new draft made.
+
+`run repeat` on `run-2.1` still gives the old numbers, because `setup-4.1` is still there.
+
+## 8. Build units
+
+**Where the code goes.** `data` and `formats` may not depend on each other, and `data` only stores. Reading a file into a project, repeating a run and checking rules need both and the mathematics as well. This belongs neither into `data` nor into `cli`, which only translates. Proposed: a new crate **`jobs`** between them and `cli`. Later screens and the agent link use `jobs`, not the program.
+
+| Unit | Content | Done means, and how to check | Needs |
+|---|---|---|---|
+| **DL1 Store** (`data`) | Folder, tables, actions, versions, links, hash chain, files by hash, states, copy, export, check | Triggers refuse change and deletion. A writer killed 100 times at random leaves only whole actions. Four readers work beside a writer. A changed byte in a record or file is found. A million points stay within the numbers of section 3.2, measured in the unit | `core`; two new crates in `DEPENDENCIES.md` |
+| **DL2 Kinds** (`data`) | All kinds of section 1 as types with their checks, to JSON and back; index tables; `form` | Each kind has a test with all fields, one with the fewest, one for each missing "must". Every number comes back to the last bit. No empty value turns into a zero | DL1; the needs of `core` below |
+| **DL3 Commands** (`jobs`, `cli`) | Commands on projects, records, files (without `file read`) and all `add` commands; the table with `who`, errors and examples | The tests of section 4.4. Two callers with the same `expected_action`: one succeeds. The same `request_id` twice writes once | DL2 |
+| **DL4 Processing** (`jobs`) | `file read`, `point bind`, reductions, runs, repeat, compare, covariance, status with next commands | The level net K.2 of `adjust` goes in as a project and gives the printed digits; `run repeat` says `same`; the correction of section 7 shows exactly the list there | DL3; `observations`; `adjust` part 2; `geodesy` part 2; a reader for at least one field file |
+| **DL5 Boundary** (`jobs`) | Documents, courses, evidence, parcels, questions, decisions, rule sets with the county layer, checks | All 128 California rules give one of the five results. An agent is refused at every P command. A county rule takes the place of the state rule it names. Misclosure equals that of `cogo` | DL3; `cogo`; the rule files |
+| **DL6 Hand over** (`jobs`) | `output draft` for reports and exchange files, `output sign`, `package build`; section 7 as one test from start to end | The example runs without a hand on it, except for the P commands, which the test plays. A signed output shows itself out of date after a correction. The export alone is enough to compute `run-2.1` again | DL4, DL5. The drawing of the map and the form of the Board need a unit of their own in `formats` |
+
+Order: DL1, DL2, DL3, then DL4 and DL5 side by side, then DL6.
+
+**What is missing in other crates** (none of it changes this design):
+
+| Crate | Need | For |
+|---|---|---|
+| `core` | build a `Covariance` again from its stored matrix with `correlations_stated` false; today only `from_deviations` gives that, and the root and square may cost the last bit | DL2 |
+| `core` | a stable text name for `Component` and back, as `LengthUnit` has | DL2 |
+| `core` | sources "entered by a person" and "record of a project" in `Provenance`; it has only file, reference and computation | DL2 |
+| `core` | `Found`, `Concluded`, their reasons and the report for all readers; today they are in the module `gnss` of `formats` | DL4 |
+| `formats` | readers of field files and data sheets; today only GNSS files are read | DL4 |
+| `adjust` | method version and all options in the result; covariance blocks for chosen pairs in terms of points | DL4 |
+
+## 9. Questions to decide
+
+| # | Question | Who | Recommendation |
+|---|---|---|---|
+| 1 | SQLite as the store, although it is C code and the project was all Rust until now? | exec | **Yes** (section 3.3) |
+| 2 | A new crate `jobs`? | exec | **Yes**. The other way is to put this work into `cli`; then the agent link and screens depend on the program |
+| 3 | May the needs of `core` be built, although its public form is fixed for now? | exec | **Yes, as one small unit before DL2.** They add and change nothing that exists |
+| 4 | Do agents see client data from the start (`agent_access`)? | owner | **Start with `none`; the surveyor opens it for each project.** Safer to sell; costs one step for each job |
+| 5 | Is a stated name enough for a decision of a person? | owner | **Yes for the first version**, with the limit of section 4.3 told openly. A password or key can come later without changing stored records. A surveyor and counsel should look at it before a sale |
+| 6 | Must a client's data be erasable inside a project? | owner | **No: delete the whole folder.** Erasing single records would break the promise that nothing is lost. Ask counsel how long California wants survey records kept; we have not looked |
+| 7 | Refuse folders that a cloud service keeps in step? | owner | **Refuse network drives. For cloud folders refuse too, unless the caller says yes in a field of `project create`.** They can damage an open database and carry client data out |
+| 8 | Several persons writing one project from several computers? | owner | **Not in the first version.** One computer, one writer at a time. It would need a server or a way to join two copies |
+| 9 | Limit above which a file stays outside the project | exec | **1 GB**, changeable for each project |
