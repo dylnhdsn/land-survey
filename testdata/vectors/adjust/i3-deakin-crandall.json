@@ -1,0 +1,89 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published traverse by Crandall's rule",
+  "operation": "traverse-rules",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.3",
+    "example": "Examples (published), tables 6.3 to 6.5"
+  },
+  "kind": "published",
+  "source": "[DEA] 6.5.3",
+  "inputs": {
+    "azimuths_degrees": [
+      42.45,
+      96.8166666667,
+      137.2666666667,
+      229.5833333333,
+      295.6666666667
+    ],
+    "lengths_m": [
+      127.47,
+      86.43,
+      162.37,
+      98.42,
+      229.6
+    ],
+    "end_minus_start_m": [
+      0,
+      0
+    ],
+    "rules": [
+      "crandall"
+    ]
+  },
+  "expected": {
+    "length_change_crandall_mm_1": -119.0,
+    "length_crandall_1": 127.351,
+    "length_change_crandall_mm_2": -32.0,
+    "length_crandall_2": 86.398,
+    "length_change_crandall_mm_3": 48.0,
+    "length_crandall_3": 162.418,
+    "length_change_crandall_mm_4": 89.0,
+    "length_crandall_4": 98.509,
+    "length_change_crandall_mm_5": 14.0,
+    "length_crandall_5": 229.614
+  },
+  "tolerance": {
+    "length_change_crandall_mm_1": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_crandall_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_2": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_crandall_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_3": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_crandall_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_4": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_crandall_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_5": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_crandall_5": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

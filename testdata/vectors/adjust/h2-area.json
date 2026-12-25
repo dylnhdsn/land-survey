@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area of a parcel with and without common errors",
+  "operation": "area",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived by differentiation of the coordinate formula",
+  "inputs": {
+    "corners": [
+      [
+        0,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        110,
+        80
+      ],
+      [
+        5,
+        75
+      ]
+    ],
+    "sigma_mm": 10,
+    "correlation": 0.5
+  },
+  "expected": {
+    "area": 7925.0,
+    "sigma": 1.2874,
+    "sigma_correlated": 0.9104
+  },
+  "tolerance": {
+    "area": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_correlated": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

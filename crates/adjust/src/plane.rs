@@ -2,7 +2,7 @@
 //! horizontal angles, coordinates and coordinate differences (`math/03-adjustment.md`, D.1 to D.5).
 //!
 //! Observations must be reduced to the grid before they come here (`math/02-observations.md`). Three
-//! dimensions and GNSS vectors (D.7) get a module of their own, after the geodesy crate.
+//! dimensions and GNSS vectors (D.7) are in [`crate::space`].
 
 use std::f64::consts::TAU;
 
@@ -66,6 +66,10 @@ pub struct DistanceGroup {
 }
 
 impl DistanceGroup {
+    pub(crate) const fn from_numbers(scale: Option<usize>, constant: Option<usize>) -> Self {
+        Self { scale, constant }
+    }
+
     /// Number of the scale unknown.
     #[must_use]
     pub const fn scale(self) -> Option<usize> {

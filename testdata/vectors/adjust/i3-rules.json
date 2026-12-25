@@ -1,0 +1,262 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A traverse adjusted by three rules and by least squares",
+  "operation": "traverse-rules",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.3",
+    "example": "Example, adjusted latitudes and departures"
+  },
+  "kind": "derived",
+  "source": "derived; second route in the document",
+  "inputs": {
+    "azimuths_degrees": [
+      45,
+      130,
+      220,
+      305.125
+    ],
+    "lengths_m": [
+      200.02,
+      150.05,
+      185.03,
+      168.05
+    ],
+    "end_minus_start_m": [
+      0,
+      0
+    ],
+    "rules": [
+      "compass",
+      "transit",
+      "crandall",
+      "least-squares"
+    ],
+    "sigma_length_m": 0.01,
+    "sigma_azimuth_seconds": 20
+  },
+  "expected": {
+    "compass_north_1": 141.4544,
+    "compass_east_1": 141.4362,
+    "compass_north_2": -96.4361,
+    "compass_east_2": 114.9455,
+    "compass_north_3": -141.7237,
+    "compass_east_3": -118.9344,
+    "compass_north_4": 96.7055,
+    "compass_east_4": -137.4473,
+    "transit_north_1": 141.4552,
+    "transit_east_1": 141.4362,
+    "transit_north_2": -96.4368,
+    "transit_east_2": 114.9455,
+    "transit_north_3": -141.7215,
+    "transit_east_3": -118.9344,
+    "transit_north_4": 96.7031,
+    "transit_east_4": -137.4472,
+    "crandall_north_1": 141.4546,
+    "crandall_east_1": 141.4546,
+    "crandall_north_2": -96.4365,
+    "crandall_east_2": 114.9285,
+    "crandall_north_3": -141.7202,
+    "crandall_east_3": -118.9174,
+    "crandall_north_4": 96.7022,
+    "crandall_east_4": -137.4657,
+    "least_squares_north_1": 141.4535,
+    "least_squares_east_1": 141.4276,
+    "least_squares_north_2": -96.4354,
+    "least_squares_east_2": 114.9519,
+    "least_squares_north_3": -141.7267,
+    "least_squares_east_3": -118.9406,
+    "least_squares_north_4": 96.7087,
+    "least_squares_east_4": -137.4389,
+    "length_change_crandall_mm_1": 26.98,
+    "length_change_crandall_mm_2": -21.44,
+    "length_change_crandall_mm_3": -27.37,
+    "length_change_crandall_mm_4": 21.81,
+    "v_length_mm_1": 7.09,
+    "v_length_mm_2": -4.23,
+    "v_length_mm_3": -7.49,
+    "v_length_mm_4": 3.58,
+    "v_azimuth_seconds_1": -18.9,
+    "v_azimuth_seconds_2": -21.8,
+    "v_azimuth_seconds_3": 15.2,
+    "v_azimuth_seconds_4": 25.5
+  },
+  "tolerance": {
+    "compass_north_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_north_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_east_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_north_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_east_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_north_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_east_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_north_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "crandall_east_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_north_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_east_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_north_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_east_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_north_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_east_3": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_north_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "least_squares_east_4": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_1": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_3": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_change_crandall_mm_4": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_length_mm_1": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_length_mm_2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_length_mm_3": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_length_mm_4": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_azimuth_seconds_1": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_azimuth_seconds_2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_azimuth_seconds_3": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_azimuth_seconds_4": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

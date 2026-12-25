@@ -336,6 +336,13 @@ fn solve_bordered(a: &SparseRows, groups: &[(Vec<usize>, Matrix)], misclosures: 
 }
 
 impl MixedSolution {
+    /// Whether every observation came with all its correlations, as
+    /// [`crate::Solution::correlations_stated`].
+    #[must_use]
+    pub fn correlations_stated(&self) -> bool {
+        self.covariance.correlations_stated()
+    }
+
     /// The adjusted unknowns.
     #[must_use]
     pub fn values(&self) -> &[f64] {

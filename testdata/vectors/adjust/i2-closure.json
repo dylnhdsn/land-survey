@@ -1,0 +1,94 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Latitudes, departures and misclosure of a traverse",
+  "operation": "traverse-closure",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "azimuths_degrees": [
+      45,
+      130,
+      220,
+      305.125
+    ],
+    "lengths_m": [
+      200.02,
+      150.05,
+      185.03,
+      168.05
+    ],
+    "end_minus_start_m": [
+      0,
+      0
+    ]
+  },
+  "expected": {
+    "misclosure_north": -0.066371,
+    "misclosure_east": -0.002409,
+    "linear": 0.066415,
+    "ratio": 10587,
+    "north_1": 141.435498,
+    "east_1": 141.435498,
+    "north_2": -96.450281,
+    "east_2": 114.944969,
+    "north_3": -141.741203,
+    "east_3": -118.934991,
+    "north_4": 96.689615,
+    "east_4": -137.447884
+  },
+  "tolerance": {
+    "misclosure_north": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure_east": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "linear": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio": {
+      "absolute": 0.51,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_3": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_3": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_4": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_4": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

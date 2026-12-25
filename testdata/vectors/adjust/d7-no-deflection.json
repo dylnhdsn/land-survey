@@ -1,0 +1,170 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The combined net with the deflection forgotten",
+  "operation": "space-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.7",
+    "example": "Without the deflection"
+  },
+  "kind": "derived",
+  "source": "derived: [KR] appendix C for the model",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "held": {
+      "A": [
+        -1266643.136051,
+        -4727176.538802,
+        4079014.032269
+      ]
+    },
+    "approximate": {
+      "B": [
+        -1265808.8,
+        -4727348.1,
+        4079128.7
+      ],
+      "C": [
+        -1266234.2,
+        -4726810.9,
+        4079542.8
+      ],
+      "P": [
+        -1266086.9,
+        -4727110.9,
+        4079336.2
+      ]
+    },
+    "geoid_heights_m": {
+      "A": -16.2,
+      "B": -16.215,
+      "C": -16.19,
+      "P": -16.203
+    },
+    "deflection_north_east_seconds": [
+      0,
+      0
+    ],
+    "vectors": [
+      [
+        "A",
+        "B",
+        834.0676,
+        -171.3748,
+        114.4176
+      ],
+      [
+        "A",
+        "C",
+        408.6109,
+        365.8474,
+        528.5169
+      ],
+      [
+        "B",
+        "C",
+        -425.4444,
+        537.2426,
+        414.0913
+      ]
+    ],
+    "vector_covariance_mm2": [
+      17.89,
+      7.04,
+      -6.12,
+      7.04,
+      42.28,
+      -22.83,
+      -6.12,
+      -22.83,
+      35.83
+    ],
+    "distances": [
+      [
+        "P",
+        "A",
+        645.8374
+      ],
+      [
+        "P",
+        "B",
+        420.3168
+      ],
+      [
+        "P",
+        "C",
+        392.9372
+      ]
+    ],
+    "sigma_distance_mm": 3,
+    "directions_degrees": [
+      [
+        "P",
+        "A",
+        213.84521
+      ],
+      [
+        "P",
+        "B",
+        108.23541
+      ],
+      [
+        "P",
+        "C",
+        305.49439
+      ]
+    ],
+    "sigma_direction_seconds": 3,
+    "zenith_angles_degrees": [
+      [
+        "P",
+        "A",
+        94.26983
+      ],
+      [
+        "P",
+        "B",
+        91.77196
+      ],
+      [
+        "P",
+        "C",
+        98.7811
+      ]
+    ],
+    "sigma_zenith_seconds": 5,
+    "levels": [
+      [
+        "A",
+        "P",
+        48.0326
+      ]
+    ],
+    "sigma_level_mm": 2
+  },
+  "expected": {
+    "omega": 10.05,
+    "moved_e_p_mm": 0.49,
+    "moved_n_p_mm": -0.39,
+    "moved_u_p_mm": -0.15
+  },
+  "tolerance": {
+    "omega": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "moved_e_p_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "moved_n_p_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "moved_u_p_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Moved: against P of the example with the deflection. The document does not name the axes of the three numbers; they are east, north and up, as its sigmas."
+}

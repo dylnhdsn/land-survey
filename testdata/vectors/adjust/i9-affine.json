@@ -1,0 +1,100 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Affine transformation of the data of I.8",
+  "operation": "fit-plane",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived; [STU] 5.3.4 for the method",
+  "inputs": {
+    "model": "affine",
+    "from": [
+      [
+        0,
+        0
+      ],
+      [
+        1000,
+        0
+      ],
+      [
+        1000,
+        1000
+      ],
+      [
+        0,
+        1000
+      ]
+    ],
+    "to": [
+      [
+        5000.012,
+        7000.004
+      ],
+      [
+        5999.905,
+        7010.021
+      ],
+      [
+        5989.893,
+        8009.904
+      ],
+      [
+        4990.001,
+        7999.917
+      ]
+    ]
+  },
+  "expected": {
+    "a0": 5000.01225,
+    "a1": 0.999892,
+    "a2": -0.010011,
+    "b0": 7000.0115,
+    "b1": 0.010002,
+    "b2": 0.999898,
+    "omega_mm2": 225.25,
+    "omega_similarity_mm2": 285.5,
+    "ratio": 0.267
+  },
+  "tolerance": {
+    "a0": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "a1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "a2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "b0": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "b1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "b2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega_mm2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega_similarity_mm2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

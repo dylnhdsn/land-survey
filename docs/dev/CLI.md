@@ -160,6 +160,14 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `baseline reduce` | reduces a GNSS vector to the marks and scales its covariance | nothing |
 | `baseline repeat` | finds the factors on the errors of a GNSS processor from repeated vectors | nothing |
 | `session plan` | counts sessions, independent vectors and redundancy of a GNSS campaign | nothing |
+| `space adjust` | adjusts a net in space: GNSS vectors, slope distances, directions, zenith angles and levelled heights over a geoid | nothing |
+| `station free` | computes the position of an instrument from directions and distances to known points, with its quality | nothing |
+| `traverse adjust` | closes a traverse and adjusts it by the compass, transit or Crandall rule or by least squares | nothing |
+| `plane fit` | fits one plane system to another from common points: shift, rigid, similarity, affine or projective | nothing |
+| `space fit` | fits one system in space to another from common points with seven parameters, for any rotation | nothing |
+| `site calibrate` | fits GNSS positions and heights to local control, and shows what the fit can hide | nothing |
+| `line precision` | computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states | nothing |
+| `area precision` | computes the area of a parcel and its standard deviation from the covariance of its corners | nothing |
 
 ### convert
 
@@ -243,6 +251,23 @@ landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
 - `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
 - `quantile find`: `probability` is that of a smaller value.
 - Own errors: `unknown-name` (no point has this name), `repeated-name`.
+
+### space adjust, station free, traverse adjust, plane fit, space fit, site calibrate, line precision, area precision
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`: D.7, G.9, H and I). Lengths are in metres, sigmas are one sigma.
+
+```
+landsurvey traverse adjust --azimuths-degrees '[45, 130, 220, 305.125]' --lengths '[200.02, 150.05, 185.03, 168.05]' --rule compass
+landsurvey plane fit --model similarity --pairs '[{"name": "1", "from": [0, 0], "to": [5000.012, 7000.004]}, {"name": "2", "from": [1000, 0], "to": [5999.905, 7010.021]}, {"name": "3", "from": [1000, 1000], "to": [5989.893, 8009.904]}]'
+landsurvey area precision --corners '[[0, 0], [100, 0], [110, 80]]' --covariance '[[1e-4,0,0,0,0,0],[0,1e-4,0,0,0,0],[0,0,1e-4,0,0,0],[0,0,0,1e-4,0,0],[0,0,0,0,1e-4,0],[0,0,0,0,0,1e-4]]'
+```
+
+- `space adjust`: observations run from mark to mark. Zenith angles are not reduced for the deflection of the vertical: give the deflection with the point. Orthometric heights need `geoid_height`; its value comes from the caller, for example from `geoid height`. Vectors are independent of each other; sessions with a joint covariance are in the library only.
+- `space adjust`, `station free`: results as for `plane adjust`.
+- `traverse adjust`: `least-squares` needs `length_sigma` and `azimuth_sigma_seconds`. `one_in` is `null` without a misclosure.
+- `plane fit`, `space fit`, `site calibrate`: all points weigh the same, residuals are adjusted minus given, `sigma` is estimated from them. `if_left_out` is the residual that a point would have if it had not been used.
+- `line precision`: `rules` tests the line against the positional rules of all states in the table. They are law and change; each names its text.
+- Own errors: `unknown-name`, `repeated-name`, `size-mismatch`.
 
 ### Observations
 
