@@ -268,15 +268,15 @@ fn the_example_of_the_blm() {
 
 #[test]
 fn a_first_course_without_thence() {
-    // Excerpt D of formats/06: numbers of an example of the MISMO viewer, in words of our own.
-    let text = "Beginning at the corner of the lot; West 105.495 feet; thence South 98 feet; thence West 60 feet; \
-         thence South 34 feet; thence East 10.03 rods; thence North 8 rods to the point of beginning.";
+    // Feet and rods in one figure, as in Excerpt D of formats/06; the numbers are our own.
+    let text = "Beginning at the corner of the lot; West 92.5 feet; thence South 70 feet; thence West 40 feet; \
+         thence South 29 feet; thence East 132.5 feet; thence North 6 rods to the point of beginning.";
     let figure = one(text);
     assert!(figure.has_leading_course);
     let all = figure.readings().unwrap().all;
     assert_eq!(all.len(), 2);
     assert!(all[0].closure.unwrap().misclosure_m < 1e-9 && all[0].area_m2.is_some());
-    near(all[1].closure.unwrap().misclosure_m, ft(105.495), 1e-9);
+    near(all[1].closure.unwrap().misclosure_m, ft(92.5), 1e-9);
 }
 
 #[test]

@@ -73,6 +73,9 @@ impl<'a> Input<'a> {
         Angle::parse_dms(self.word(name)?).map_err(text)
     }
     fn direction(&self, name: &str) -> Answer<Direction> {
+        if self.word(name)?.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            return self.bearing(name);
+        }
         self.angle(name).map(Direction::from_north_clockwise)
     }
     fn here(&self) -> Answer<Point> {
@@ -135,6 +138,15 @@ impl<'a> Input<'a> {
     fn difference(&self) -> Answer<GridDifferences> {
         let (unit, length) = (self.bearing("bearing")?.unit_vector(), self.metres("length")?);
         Ok(GridDifferences { east_m: unit.east * length, north_m: unit.north * length })
+    }
+    fn stated(&self) -> Answer<Vec<StatedCourse>> {
+        let digit = LastDigit { length_m: self.metres("length_digit")?, angle: self.angle("angle_digit")? };
+        let state = |value| {
+            let mut stated: StatedCourse = Traced { value, source: source() }.into();
+            stated.last_digit = Some(digit);
+            stated
+        };
+        Ok(self.courses()?.into_iter().map(state).collect())
     }
     fn differences(&self) -> Answer<Vec<GridDifferences>> {
         self.list("courses")?.iter().map(Self::difference).collect()
@@ -719,6 +731,105 @@ fn compute(vector: &Vector) -> Answer<Actual> {
                 let centre = made.centre().map_err(text)?;
                 out.point(["part_centre_east", "part_centre_north"], centre);
             }
+        }
+        "read-description" => {
+            let document = Arc::new(Document { kind: DocumentKind::Deed, name: "vector".to_owned() });
+            let units = description::Units { foot: landsurvey_core::Foot::UsSurvey, vara: None };
+            let figures =
+                description::read_description(input.word("text")?, units, &document).map_err(text)?;
+            let [figure] = figures.as_slice() else { return Err("not one figure".to_owned()) };
+            if !figure.unread.is_empty() {
+                return Err(format!("not read: {:?}", figure.unread));
+            }
+            let readings = figure.readings().map_err(text)?;
+            let reading = readings.all.first().ok_or("no reading")?;
+            out.count("readings", readings.all.len());
+            out.count("ties", reading.tie.len());
+            out.count("courses", reading.sides.len());
+            out.length("misclosure", reading.closure.ok_or("open")?.misclosure_m);
+            let acre = AreaUnit::AcreUsSurvey.square_metres();
+            if let (Some(printed), Some(area)) = (figure.area_m2, reading.area_m2) {
+                out.number("printed_acres", printed.value.0 / acre);
+                out.number("acres", area / acre);
+            }
+            let courses: Vec<Course> = reading.sides.iter().map(|side| side.course).collect();
+            let start = input.point("start").unwrap_or(Point::from_metres(0.0, 0.0));
+            for (i, element) in course::run(start, &courses).map_err(text)?.iter().enumerate() {
+                let end = match element {
+                    Element::Curve(curve) => {
+                        out.text(&format!("turn_{}", i + 1), curve.turn().name());
+                        out.point(["centre_east", "centre_north"], curve.centre());
+                        curve.end_tangent()
+                    }
+                    other => figure::chord(other).map_err(text)?.azimuth,
+                };
+                let end = end.north_clockwise().wrapped_positive();
+                out.degrees(&format!("end_azimuth_{}", i + 1), end);
+            }
+        }
+        "check-curve" => {
+            let (length_digit, angle_digit) = (input.metres("length_digit")?, input.angle("angle_digit")?);
+            let long = |known| checks::PrintedElement { known, last_digit: length_digit };
+            let printed = [
+                long(Known::Radius(input.metres("radius")?)),
+                checks::PrintedElement {
+                    known: Known::CentralAngle(input.angle("central_angle")?),
+                    last_digit: angle_digit.radians(),
+                },
+                long(Known::Length(input.metres("length")?)),
+                long(Known::Chord(input.metres("chord")?)),
+            ];
+            let names = ["radius", "central_angle", "length", "chord"];
+            let found = checks::check_curve(&printed).map_err(text)?;
+            for check in found.checks.iter().filter(|check| check.from == (0, 1)) {
+                out.length(&format!("{}_difference", names[check.element]), check.difference);
+                out.length(&format!("{}_allowed", names[check.element]), check.allowed);
+            }
+            let suspects: Vec<&str> = found.suspects.iter().map(|i| names[*i]).collect();
+            out.text("suspects", suspects.join(" "));
+        }
+        "find-blunder" => {
+            let courses = input.stated()?;
+            let found = blunder::find_blunder(&courses).map_err(text)?;
+            out.length("east", found.closure.east_m);
+            out.length("north", found.closure.north_m);
+            out.length("misclosure", found.closure.misclosure_m);
+            out.degrees("direction_degrees", found.closure.azimuth.ok_or("closes")?.north_clockwise());
+            let first = found.candidates.first().ok_or("no candidate")?;
+            let sigma = checks::rounding_sigma_m(courses.iter().map(|one| (one.course, one.last_digit)));
+            out.count("course", first.course + 1);
+            let only = found.only_course(sigma.ok_or("no digits")?);
+            out.text("only_this_course", if only == Some(first.course) { "yes" } else { "no" });
+            let length = found.candidates.iter().find_map(|one| match one.change {
+                blunder::Change::Length { length_m, digits_exchanged } if one.course == first.course => {
+                    Some((length_m, digits_exchanged))
+                }
+                _ => None,
+            });
+            if let Some((length_m, exchanged)) = length {
+                out.length("length", length_m);
+                out.text("digits_exchanged", if exchanged == Some(true) { "yes" } else { "no" });
+            }
+            use blunder::Change::{EastForWest, NorthForSouth, Reversed};
+            let mut letters = found
+                .candidates
+                .iter()
+                .filter(|one| matches!(one.change, EastForWest | NorthForSouth | Reversed))
+                .map(|one| one.misclosure_m);
+            out.length("letters_best", letters.next().unwrap_or(first.misclosure_m));
+            out.length("letters_second", letters.next().unwrap_or(first.misclosure_m));
+        }
+        "rounding-closure" => {
+            let courses = input.stated()?;
+            let digits = courses.iter().map(|one| (one.course, one.last_digit));
+            out.length("sigma", checks::rounding_sigma_m(digits).ok_or("no digits")?);
+            let angle = if input.angle("angle_digit")?.degrees() > 0.01 {
+                writing::AngleDigits::Minutes
+            } else {
+                writing::AngleDigits::Seconds(0)
+            };
+            let digits = writing::Digits { unit: input.unit, decimals: 2, angle };
+            out.length("longest_even", digits.longest_even_course_m());
         }
         other => return Err(format!("unknown operation {other}")),
     }

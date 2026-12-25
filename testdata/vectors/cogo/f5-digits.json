@@ -1,0 +1,71 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Two digits of a distance exchanged",
+  "operation": "find-blunder",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "N 12-30 E",
+        "length": 310.25
+      },
+      {
+        "kind": "line",
+        "azimuth": "S 78-15 E",
+        "length": 254.6
+      },
+      {
+        "kind": "line",
+        "azimuth": "S 5-40 W",
+        "length": 288.4
+      },
+      {
+        "kind": "line",
+        "azimuth": "N 83-02 W",
+        "length": 281.2
+      }
+    ],
+    "length_digit": 0.01,
+    "angle_digit": "0-1-0"
+  },
+  "expected": {
+    "misclosure": 9.004,
+    "direction_degrees": 101.758,
+    "course": 2,
+    "length": 245.6,
+    "digits_exchanged": "yes",
+    "only_this_course": "no"
+  },
+  "tolerance": {
+    "misclosure": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_degrees": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "course": {
+      "why": "text or whole number: exact"
+    },
+    "length": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "digits_exchanged": {
+      "why": "text or whole number: exact"
+    },
+    "only_this_course": {
+      "why": "text or whole number: exact"
+    }
+  },
+  "notes": "The misclosure stands almost square on course 1 too. Turned by 1.66 degrees that course closes the figure within rounding as well (9.004 squared / (2 * 310.25) = 0.13 ft, three sigma are 0.14 ft): only the exchanged digits speak for course 2."
+}
