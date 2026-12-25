@@ -34,5 +34,5 @@ The vectors have the right numbers, each with a note that names the printed one.
 ## Needed from elsewhere
 
 - `geodesy` (lane B8): transformations between the realisations of WGS 84, PZ-90, GTRF, BDCS and ITRF, to bring orbits of several systems into one frame and to compare a position with published coordinates. Until then the difference is named and not applied.
-- `formats`: no field was missing for part 1.
+- `formats`: no field was missing for part 1. A first line that writes the version as `2` is refused with `unreadable-version`, because a decimal point is demanded. As far as we know RINEX 2.00 wrote the version as an integer; the documents here do not say it and it was not looked up. If so, such old files are refused.
 - Data: a licence for the grid of GPT3, which C.6 recommends as the default, and the 3640 coefficients of VMF3.

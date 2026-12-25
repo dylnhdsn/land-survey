@@ -41,7 +41,7 @@ fn d19(value: f64) -> String {
 
 /// The first record is the published ephemeris of B.1; the others are invented around it.
 fn navigation() -> String {
-    let mut text = header("     2              NAVIGATION DATA", "RINEX VERSION / TYPE");
+    let mut text = header("     2.10           N: GPS NAV DATA", "RINEX VERSION / TYPE");
     text += &header("test                                    20050529", "PGM / RUN BY / DATE");
     text += &header("    0.1000D-07  0.0000D+00 -0.6000D-07  0.0000D+00", "ION ALPHA");
     text += &header("    0.9000D+05  0.0000D+00 -0.2000D+06  0.0000D+00", "ION BETA");

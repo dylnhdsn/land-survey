@@ -55,6 +55,7 @@ fn read_field<T>(
     let Some(mut field) = request.optional_object(name)? else { return Ok(None) };
     let place = field.place("path");
     let (path, text) = (field.optional_text("path")?, field.optional_text("text")?);
+    let place = if text.is_some() && path.is_none() { field.place("text") } else { place };
     field.finish()?;
     let bytes = match (path, text) {
         (Some(path), None) => std::fs::read(&path).map_err(|error| {
@@ -245,7 +246,6 @@ fn precise(file: &OrbitFile) -> BTreeMap<Satellite, PreciseOrbit> {
 /// The orbits of a request with everything that came with them.
 struct Sky {
     source: Box<dyn SatelliteSource>,
-    satellites: Vec<Satellite>,
     ionosphere: IonosphereModel,
     antennas: Option<SatelliteAntennas>,
     warnings: Vec<String>,
@@ -346,7 +346,7 @@ impl Sky {
             }
         };
         let antennas = antennas.map(|file| offsets(&file, &satellites, at, table));
-        Ok(Self { source, satellites, ionosphere, antennas, warnings })
+        Ok(Self { source, ionosphere, antennas, warnings })
     }
 }
 
