@@ -193,9 +193,9 @@ fn broadcast(record: &Ephemeris) -> Option<BroadcastEphemeris> {
                 reference_time: (*reference_time)?,
                 clock: ClockPolynomial {
                     reference_time: record.clock_time.epoch,
-                    bias_s: clock.bias_s.value,
-                    drift: clock.drift.value,
-                    drift_rate_per_s: clock.drift_rate_per_s.value,
+                    bias_s: value(clock.bias_s)?,
+                    drift: value(clock.drift)?,
+                    drift_rate_per_s: value(clock.drift_rate_per_s)?,
                 },
                 group_delays,
                 healthy: value(health)? == 0.0,
@@ -326,9 +326,16 @@ impl Sky {
             }
             (Some(file), None) => {
                 let wanted = Messages { modern, fnav };
-                let set = EphemerisSet::new(
-                    file.ephemerides().filter(|e| wanted.wants(e.message)).filter_map(broadcast),
-                );
+                let chosen: Vec<_> = file.ephemerides().filter(|e| wanted.wants(e.message)).collect();
+                let usable: Vec<_> = chosen.iter().filter_map(|e| broadcast(e)).collect();
+                if usable.len() < chosen.len() {
+                    warnings.push(format!(
+                        "{} of {} messages in `navigation` are not used: a value is missing, or the kind is not known here",
+                        chosen.len() - usable.len(),
+                        chosen.len()
+                    ));
+                }
+                let set = EphemerisSet::new(usable);
                 let satellites = set.satellites().collect();
                 (Box::new(set), satellites)
             }
@@ -606,6 +613,7 @@ const fn usual_codes(system: System) -> &'static [&'static str] {
         System::BeiDou => &["C2I", "C2X", "C2"],
         System::Qzss => &["C1C"],
         System::NavIc => &["C5A"],
+        _ => &[],
     }
 }
 
