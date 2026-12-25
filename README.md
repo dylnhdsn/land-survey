@@ -17,7 +17,8 @@ Dependencies point one way only. A crate may use the crates **above** it in this
 | 5 | `imaging` | photogrammetry, lidar, surfaces | `docs/research/math/06-imaging-lidar-surfaces.md` | 1 to 4 |
 | 6 | `formats` | readers and writers | `docs/research/formats/` | `core` and the math crates it needs |
 | 6 | `data` | the data layer of a project | – | `core` and the math crates it needs |
-| 7 | `cli` | the program `landsurvey`, JSON in and JSON out | `docs/dev/CLI.md` | all |
+| 7 | `jobs` | the work behind the commands on a project, and their table for agents | `docs/dev/DATA-LAYER.md` | 1 to 6 |
+| 8 | `cli` | the program `landsurvey`, JSON in and JSON out | `docs/dev/CLI.md` | all |
 | – | `testkit` | loads test vectors; only for tests | `docs/dev/TEST-VECTORS.md` | nothing |
 
 Crates with the same number do not depend on each other. Package names are `landsurvey-<crate>`.

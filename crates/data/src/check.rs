@@ -54,18 +54,20 @@ impl CheckReport {
     fn fault(&mut self, name: &'static str, place: impl Into<String>) {
         let next = match name {
             "changed-file" | "missing-file" => {
-                "Bring the file back from a copy or from its source; its hash proves that it is the same."
+                "Bring the file back from a copy or from its source with file restore; its hash proves that it is the same."
             }
             "changed-layout" => {
-                "Another program changed the tables. Go back to a copy or build the project from an export."
+                "Another program changed the tables. Go back to a copy, or build the project from an export with project import."
             }
             "changed-index" => {
-                "Build the index again. No record is changed; only searches could give wrong answers."
+                "Build the index again with project rebuild-index. No record is changed; only searches could give wrong answers."
             }
             "stated-differs" => {
                 "Find out whether the stated text or the value to compute with is right, and correct the record."
             }
-            _ => "Do not write into this project. Go back to a copy or build the project from an export.",
+            _ => {
+                "Do not write into this project. Go back to a copy, or build the project from an export with project import."
+            }
         };
         self.faults.push(Finding { name, place: place.into(), next });
     }

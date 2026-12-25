@@ -83,9 +83,13 @@ fn prepared() -> Folder {
     add("document", json!({"origin": "entered", "kind": "deed", "title": "Deed", "file": "file-1.1"}));
     let origin = json!({"kind": "found", "file": "file-1.1", "line": 1});
     let text = "N 45 E 60.00 feet";
-    add("course", json!({"origin": origin, "document": "document-1.1", "order": 1, "text": text, "kind": "line"}));
+    add(
+        "course",
+        json!({"origin": origin, "document": "document-1.1", "order": 1, "text": text, "kind": "line"}),
+    );
     add("instrument", json!({"origin": "entered", "type": "total-station"}));
     add("setup", json!({"origin": "entered", "instrument": "instrument-1", "station": "S4"}));
+    folder.good("project export", &json!({"project": "Lot-7", "to": "export.jsonl", "files": "contained"}));
     folder
 }
 
@@ -141,14 +145,25 @@ fn the_table_is_the_one_of_the_document() {
         if let ["", name, .., changes, ""] = cells.as_slice()
             && CHANGES.contains(changes)
         {
-            assert!(written.insert((name.trim_matches('`').to_owned(), (*changes).to_owned())), "twice: {name}");
+            assert!(
+                written.insert((name.trim_matches('`').to_owned(), (*changes).to_owned())),
+                "twice: {name}"
+            );
         }
     }
     let word = |entry: &Value, field: &str| entry[field].as_str().unwrap().to_owned();
     let known: BTreeSet<_> =
         table().iter().map(|entry| (word(entry, "name"), word(entry, "changes"))).collect();
-    assert_eq!(known.difference(&written).collect::<Vec<_>>(), Vec::<&(String, String)>::new(), "not in CLI.md");
-    assert_eq!(written.difference(&known).collect::<Vec<_>>(), Vec::<&(String, String)>::new(), "not in the table");
+    assert_eq!(
+        known.difference(&written).collect::<Vec<_>>(),
+        Vec::<&(String, String)>::new(),
+        "not in CLI.md"
+    );
+    assert_eq!(
+        written.difference(&known).collect::<Vec<_>>(),
+        Vec::<&(String, String)>::new(),
+        "not in the table"
+    );
 }
 
 #[test]
@@ -173,8 +188,9 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
         let old_files_are_the_same = before.iter().all(|file| after.contains(file));
         match entry["changes"].as_str().unwrap() {
             "nothing" => assert!(before == after, "{name} changed something"),
-            // An upgrade has nothing to do yet.
-            "the project" if name == "project upgrade" => assert!(before == after),
+            // An upgrade has nothing to do yet, and the file that is brought back was there.
+            "the project" if ["project upgrade", "file restore"].contains(&name) => assert!(before == after),
+            "the project" if name == "project rebuild-index" => {}
             "the project" => assert!(before != after, "{name} changed nothing"),
             "new folder" | "new file" => {
                 assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
@@ -297,4 +313,36 @@ fn the_link_offers_the_table_without_what_needs_a_person() {
         .map(|entry| entry["name"].as_str().unwrap())
         .collect();
     assert_eq!(offered, open);
+}
+
+#[test]
+fn a_project_comes_back_from_its_export_and_a_lost_file_too() {
+    let folder = prepared();
+    let show = |project: &str| folder.good("project show", &json!({"project": project}))["result"].clone();
+    folder.good("project import", &json!({"project": "again", "from": "export.jsonl"}));
+    assert_eq!(show("again"), show("Lot-7"));
+
+    folder.good("project export", &json!({"project": "Lot-7", "to": "named.jsonl", "files": "named"}));
+    let answer = folder.good("project import", &json!({"project": "bare", "from": "named.jsonl"}));
+    let result = &answer["result"];
+    assert_eq!((&result["hashes_agree"], &result["check"]["sound"]), (&json!(true), &json!(false)));
+    assert!(result["missing_files"][0].as_str().unwrap().starts_with("file-1.1, deed.txt"), "{answer}");
+    let next = result["check"]["faults"][0]["next"].as_str().unwrap();
+    assert!(next.contains("file restore"), "{next}");
+    let back = folder.good("file restore", &json!({"project": "bare", "path": "deed.txt"}));
+    assert_eq!(back["result"]["records"], json!(["file-1.1"]));
+    assert_eq!(folder.good("project check", &json!({"project": "bare"}))["result"]["sound"], true);
+
+    // Never into something that is there, and never from a changed export.
+    let before = bytes(&folder.0);
+    let into = folder.run("project import", &json!({"project": "Lot-7", "from": "export.jsonl"}));
+    assert_eq!(error_of(&into), "project-exists");
+    let wrong = folder.run("file restore", &json!({"project": "bare", "path": "export.jsonl"}));
+    assert_eq!(error_of(&wrong), "changed-file");
+    assert!(before == bytes(&folder.0));
+    let text = std::fs::read_to_string(folder.0.join("export.jsonl")).unwrap();
+    std::fs::write(folder.0.join("forged.jsonl"), text.replace("total-station", "total-statiom")).unwrap();
+    let forged = folder.run("project import", &json!({"project": "forged", "from": "forged.jsonl"}));
+    assert_eq!(error_of(&forged), "project-damaged");
+    assert!(!folder.0.join("forged").exists());
 }

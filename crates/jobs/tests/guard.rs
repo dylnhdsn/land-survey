@@ -20,7 +20,9 @@ fn the_code_names_no_network_clock_or_screen() {
         let text = std::fs::read_to_string(&path).unwrap();
         for (number, line) in text.lines().enumerate() {
             let code = line.split("//").next().unwrap();
-            for word in ["net::", "TcpStream", "UdpSocket", "SystemTime", "println!", "eprint", "process::Command"] {
+            for word in
+                ["net::", "TcpStream", "UdpSocket", "SystemTime", "println!", "eprint", "process::Command"]
+            {
                 assert!(!code.contains(word), "{}:{}: {word}", path.display(), number + 1);
             }
         }
@@ -66,8 +68,10 @@ fn names(path: &str) -> BTreeSet<String> {
 
 #[test]
 fn every_error_name_is_in_the_lists() {
-    let own: BTreeSet<String> =
-        ["crates/data/src/error.rs", "crates/jobs/src/error.rs"].iter().flat_map(|path| names(path)).collect();
+    let own: BTreeSet<String> = ["crates/data/src/error.rs", "crates/jobs/src/error.rs"]
+        .iter()
+        .flat_map(|path| names(path))
+        .collect();
     let given: BTreeSet<String> =
         COMMANDS.iter().flat_map(|entry| entry.error_names()).map(str::to_owned).collect();
     let not_given: BTreeSet<String> = NOT_GIVEN.iter().map(|(name, _)| (*name).to_owned()).collect();
@@ -79,8 +83,10 @@ fn every_error_name_is_in_the_lists() {
     let mut known = own.clone();
     known.extend(names("crates/core/src/error.rs"));
     let request = file("crates/cli/src/request.rs");
-    let invented: Vec<_> =
-        given.iter().filter(|name| !known.contains(*name) && !request.contains(&format!("\"{name}\""))).collect();
+    let invented: Vec<_> = given
+        .iter()
+        .filter(|name| !known.contains(*name) && !request.contains(&format!("\"{name}\"")))
+        .collect();
     assert!(invented.is_empty(), "no code gives {invented:?}");
 
     let design = file("docs/dev/DATA-LAYER.md");

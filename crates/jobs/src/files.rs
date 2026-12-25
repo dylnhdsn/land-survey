@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use landsurvey_data::content::Content;
-use landsurvey_data::{Body, Error as DataError, FileFacts};
+use landsurvey_data::{Access, Actor, Body, Error as DataError, FileFacts, Project, RecordName};
 
 use crate::call::{Call, Done, Item, draft, run};
 use crate::error::Result;
@@ -100,9 +100,24 @@ pub fn add(folder: &Path, call: &Call, files: &[NewFile]) -> Result<Done> {
     )
 }
 
+/// Brings back a file that is missing or damaged, from `source`. Its hash proves that it is the right
+/// one; a damaged file is put aside and not deleted. Returns the records that name it. No record
+/// changes, so nothing goes into the log.
+///
+/// DATA-LAYER.md, 3.4 and 10.
+///
+/// # Errors
+/// [`DataError::ChangedFile`] when no record names a file with this content,
+/// [`DataError::MissingFile`], [`crate::Error::ClosedToAgents`].
+pub fn restore(folder: &Path, reader: Option<&Actor>, source: &Path) -> Result<Vec<RecordName>> {
+    let project = Project::open(folder, Access::Write)?;
+    crate::rules::Sight::of(reader, project.view()?.settings()?)?.needs_all()?;
+    Ok(project.restore_file(source)?)
+}
+
 /// Takes back what a refused action had brought in. What cannot be taken back, because another
 /// writer is busy, is named by `project check`.
-fn forget(project: &landsurvey_data::Project, stored: &[FileFacts]) {
+fn forget(project: &Project, stored: &[FileFacts]) {
     for facts in stored {
         let _ = project.forget_file(facts);
     }

@@ -161,6 +161,52 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `baseline repeat` | finds the factors on the errors of a GNSS processor from repeated vectors | nothing |
 | `session plan` | counts sessions, independent vectors and redundancy of a GNSS campaign | nothing |
 
+### Projects, records and files
+
+The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is `docs/dev/DATA-LAYER.md`.
+
+| Command | Does | Changes |
+|---|---|---|
+| `project create` | makes a folder with an empty project | new folder |
+| `project show` | shows frame, epoch, zone, units, settings and counts | nothing |
+| `project status` | lists what is out of date and why, and the open questions | nothing |
+| `project check` | compares the store, the chain of hashes, all links and all files with what was written | nothing |
+| `project log` | lists the actions by number, actor or time | nothing |
+| `project copy` | makes a complete copy, safe while others read and write | new folder |
+| `project export` | writes all records as text, one JSON object on a line | new file |
+| `project upgrade` | brings an older store to the present version | the project |
+| `project import` | makes a new project from an export, computes every hash again and names the files that are missing | new folder |
+| `project rebuild-index` | builds the tables for searching again; no record changes, and nothing goes into the log | the project |
+| `record list` | lists records by kind, state, name, label, point or window of coordinates | nothing |
+| `record show` | shows one record with its state and inputs | nothing |
+| `record history` | shows all versions of a thing, with who, when and why | nothing |
+| `record trace` | shows all that a record was made from, or all that was made from it | nothing |
+| `record correct` | adds a corrected version, with a reason | the project |
+| `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
+| `file add` | copies files into the project by their hashes | the project |
+| `file restore` | brings back a missing or damaged file, proved by its hash; nothing goes into the log | the project |
+| `plan add` | adds points to find or measure, with methods | the project |
+| `person add` | adds surveyor, crew, client, county | the project |
+| `instrument add` | adds instruments | the project |
+| `setup add` | adds set-ups of an instrument over a station | the project |
+| `observation add` | adds observations as they were read in the field | the project |
+| `point add` | adds points; their positions are coordinates | the project |
+| `coordinate add` | adds coordinates of points, each with frame and epoch | the project |
+| `document add` | adds deeds, maps, corner records, field notes | the project |
+| `course add` | adds the calls of a document | the project |
+| `evidence add` | adds what was searched for in the field, found or not | the project |
+
+`landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works.
+
+- **`project`** is the folder. **`actor`** says who acts: `{"kind": "person", "name": "A. Example"}`, or `{"kind": "agent", "name": "helper", "acts_for": "A. Example"}`. Every change needs one.
+- **What an agent may read** is the setting `agent_access` of the project: `none` (the start), `without-private` or `all`. Only a person changes it. It binds a caller who says in `actor` that it is an agent. It is a guide for honest callers and no lock: a call without `actor` reads everything, and an agent that calls itself a person is not found out. A link for agents must always pass the actor.
+- **All or none.** `items` is a list, and one bad entry refuses all of it. The error names the entry: `items[3].easting`.
+- **Asking again is safe** with a `request_id` of your own. The same request writes once; the second answer holds `"repeated": true`, the first action, and under `now` the present state of its records. The same id with another request is `repeated-request`.
+- **Two callers.** Give the last action that you have seen as `expected_action`. When somebody else wrote in between, the answer is `project-changed`, and nothing is written.
+- **Nothing is overwritten.** `record correct` takes only the fields that change (`null` empties one) and adds a version. What was made from the old one is out of date; the answer names it.
+- **Numbers keep their text and unit:** `{"stated": "150.00", "unit": "foot-us-survey", "si": 45.720091440182880}`. The program compares the three.
+- The request is kept in the log, without the folders of this computer.
+
 ### convert
 
 | `kind` | Fields |

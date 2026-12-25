@@ -246,3 +246,46 @@ pub fn upgrade(folder: &Path, call: &Call) -> Result<bool> {
     Project::open(folder, landsurvey_data::Access::Read)?;
     Ok(false)
 }
+
+/// What came out of an export.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Imported {
+    /// The hash of the last action, computed again and the same as in the export.
+    pub last_hash: Hash,
+    /// The full check of the new project.
+    pub check: CheckReport,
+    /// Records of files whose content is not there: the export only names them, or they lay outside
+    /// the project. Each with its name and hash.
+    pub missing_files: Vec<String>,
+}
+
+/// Makes a new project from an export alone, with the same names, numbers, texts and hashes. It never
+/// writes into a folder that holds something.
+///
+/// DATA-LAYER.md, 3.3 and 10. Every hash is computed again; an export in which one differs is refused
+/// and leaves no folder behind.
+///
+/// # Errors
+/// [`DataError::ProjectDamaged`] with the line of the export, [`DataError::MissingFile`],
+/// [`DataError::ProjectNewer`], [`DataError::ProjectExists`], [`DataError::PlaceNotAllowed`].
+pub fn import(from: &Path, folder: &Path) -> Result<Imported> {
+    let project = Project::from_export(from, folder)?;
+    let last_hash = project.view()?.last_hash()?;
+    let check = project.check()?;
+    let missing = check.faults.iter().filter(|fault| fault.name == "missing-file");
+    let missing_files = missing.map(|fault| fault.place.clone()).collect();
+    Ok(Imported { last_hash, check, missing_files })
+}
+
+/// Builds the tables for searching again from the records. No record changes, so nothing goes into
+/// the log.
+///
+/// DATA-LAYER.md, 3.4 and 10.
+///
+/// # Errors
+/// [`crate::Error::ClosedToAgents`], [`DataError::ProjectBusy`], [`DataError::ProjectOlder`].
+pub fn rebuild_index(folder: &Path, reader: Option<&Actor>) -> Result<()> {
+    let project = Project::open(folder, landsurvey_data::Access::Write)?;
+    crate::rules::Sight::of(reader, project.view()?.settings()?)?.needs_all()?;
+    Ok(project.rebuild_index()?)
+}

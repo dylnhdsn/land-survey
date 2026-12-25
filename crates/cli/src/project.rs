@@ -43,6 +43,8 @@ pub fn commands() -> impl Iterator<Item = Command> {
             "project copy" => copy,
             "project export" => export,
             "project upgrade" => upgrade,
+            "project import" => import,
+            "project rebuild-index" => rebuild_index,
             "record list" => list,
             "record show" => record_show,
             "record history" => history,
@@ -50,6 +52,7 @@ pub fn commands() -> impl Iterator<Item = Command> {
             "record correct" => correct,
             "record withdraw" => withdraw,
             "file add" => file_add,
+            "file restore" => file_restore,
             "plan add" => |request| add_items("plan", request),
             "person add" => |request| add_items("person", request),
             "instrument add" => |request| add_items("instrument", request),
@@ -264,16 +267,18 @@ fn status(mut request: Request) -> Outcome {
 fn check(mut request: Request) -> Outcome {
     let (folder, reader) = (folder(&mut request)?, reader(&mut request)?);
     request.finish()?;
-    let report = projects::check(&folder, reader.as_ref())?;
+    Ok((checked(&projects::check(&folder, reader.as_ref())?), Vec::new()))
+}
+
+fn checked(report: &landsurvey_data::CheckReport) -> Value {
     let findings = |list: &[landsurvey_data::Finding]| -> Value {
         list.iter().map(|one| json!({"name": one.name, "place": one.place, "next": one.next})).collect()
     };
-    let result = json!({
+    json!({
         "sound": report.is_sound(), "faults": findings(&report.faults), "remarks": findings(&report.remarks),
         "not_of_form": findings(&report.not_of_form), "actions": report.actions, "records": report.records,
         "files": report.files,
-    });
-    Ok((result, Vec::new()))
+    })
 }
 
 fn log(mut request: Request) -> Outcome {
@@ -335,6 +340,27 @@ fn upgrade(mut request: Request) -> Outcome {
     request.finish()?;
     let upgraded = projects::upgrade(&folder, &call)?;
     Ok((json!({"upgraded": upgraded}), vec!["the project has the present version already".to_owned()]))
+}
+
+fn import(mut request: Request) -> Outcome {
+    let (folder, from) = (folder(&mut request)?, request.text("from")?);
+    reader(&mut request)?;
+    request.finish()?;
+    let imported = projects::import(Path::new(&from), &folder)?;
+    let count = imported.missing_files.len();
+    let warning = format!("{count} files are missing; bring them back with file restore");
+    let result = json!({
+        "hashes_agree": true, "last_hash": imported.last_hash.to_string(),
+        "missing_files": imported.missing_files, "check": checked(&imported.check),
+    });
+    Ok((result, if count == 0 { Vec::new() } else { vec![warning] }))
+}
+
+fn rebuild_index(mut request: Request) -> Outcome {
+    let (folder, reader) = (folder(&mut request)?, reader(&mut request)?);
+    request.finish()?;
+    projects::rebuild_index(&folder, reader.as_ref())?;
+    Ok((json!({"rebuilt": true}), Vec::new()))
 }
 
 // ---- records
@@ -472,6 +498,13 @@ fn file_add(mut request: Request) -> Outcome {
     let call = call(&mut request, whole)?;
     request.finish()?;
     done(&files::add(&folder, &call, &items)?)
+}
+
+fn file_restore(mut request: Request) -> Outcome {
+    let (folder, reader, path) = (folder(&mut request)?, reader(&mut request)?, request.text("path")?);
+    request.finish()?;
+    let records = files::restore(&folder, reader.as_ref(), Path::new(&path))?;
+    Ok((json!({"records": names(&records)}), Vec::new()))
 }
 
 #[cfg(test)]

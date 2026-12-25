@@ -2,7 +2,7 @@
 
 The data layer of a project: records that are only ever added, the links between them, and the files brought in, each named by its hash. The design is `docs/dev/DATA-LAYER.md`.
 
-State: units **DL1, the store**, and **DL2, the kinds**: all 26 kinds of section 1 as checked types, and the index tables. Not here yet: commands (DL3).
+State: units **DL1, the store**, and **DL2, the kinds**: all 26 kinds of section 1 as checked types, and the index tables. The commands are in `jobs` (DL3).
 
 **May depend on:** `core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`, `imaging`; DL1 and DL2 use `core` only. Tests may also use `testkit`. **Conventions:** `docs/dev/CONVENTIONS.md`. **Open points and limits:** `FINDINGS.md`.
 
@@ -44,6 +44,7 @@ Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `exp
 | 3.3, 3.4 whole actions, one writer, many readers | done | `Project::{write, view}` | P, all |
 | 3.4 layout, place, copy | done | `Project::{create, open, copy_to}` | S `a_new_project_has_one_action_and_its_own_record`, `a_cloud_folder_needs_a_yes`, `a_copy_is_complete_and_sound`; U in `place.rs` |
 | 3.4 index tables | done: names, labels, points, coordinates in a window | `View::{find, in_window}`, `Window`, `Search`, `Placed`, `Project::rebuild_index` | I `names_labels_and_points_are_found`, `a_window_has_its_borders_and_nothing_else`, `a_window_over_the_antimeridian_and_the_poles`, `an_index_that_lags_behind_is_completed`, `a_changed_index_is_named_and_built_again` |
+| 4.1 `request_id` | done | `View::answered`, `Error::{RequestDone, RepeatedRequest}` | `tests/requests.rs`, all |
 | 4.2 `project check` | the function is done | `Project::check`, `CheckReport::not_of_form` | D, all; I `a_stored_value_that_contradicts_its_text_is_a_fault` |
 | 5 versions | refusing newer and older stores is done; projects of DL1 open; an upgrade has nothing to do before version 1 | `Project::open`, `Draft::form`, `present_form` | S `a_newer_store_is_refused`; I `a_project_of_dl1_still_opens` |
 | 6 privacy | done for the store | `Settings`, `Settings::agent_may_read` | G, all; S `only_a_person_opens_a_project_to_agents` |

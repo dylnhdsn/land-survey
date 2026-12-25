@@ -162,6 +162,13 @@ fn object(fields: Vec<(&str, Value)>) -> Value {
     Value::Object(fields.into_iter().map(|(name, value)| (name.to_owned(), value)).collect::<Map<_, _>>())
 }
 
+fn with(mut object: Value, name: &str, value: Value) -> Value {
+    if let Some(fields) = object.as_object_mut() {
+        fields.insert(name.to_owned(), value);
+    }
+    object
+}
+
 fn actor() -> Value {
     field(
         "object",
@@ -177,9 +184,7 @@ fn project() -> (&'static str, Value) {
 fn reading(more: Vec<(&'static str, Value)>) -> Value {
     let mut fields = vec![project()];
     fields.extend(more);
-    let mut reader = actor();
-    reader["may_be_empty"] = json!(true);
-    reader["note"] = json!(AGENTS);
+    let reader = with(with(actor(), "may_be_empty", json!(true)), "note", json!(AGENTS));
     fields.push(("actor", reader));
     object(fields)
 }
@@ -226,8 +231,7 @@ fn inputs() -> Value {
 }
 
 fn adding(kind: &str) -> Value {
-    let mut item = of_kind(kind);
-    item["inputs"] = inputs();
+    let item = with(of_kind(kind), "inputs", inputs());
     writing(vec![("items", json!({"type": "list of objects", "may_be_empty": false, "each": item}))], false)
 }
 
@@ -258,7 +262,7 @@ macro_rules! adds {
 }
 
 /// The commands of this crate.
-pub const COMMANDS: [Entry; 25] = [
+pub const COMMANDS: [Entry; 28] = [
     Entry {
         name: "project create",
         does: "Makes a folder with an empty project.",
@@ -351,6 +355,30 @@ pub const COMMANDS: [Entry; 25] = [
         fields: || writing(vec![], false),
         errors: &[REQUEST, OPEN, WRITE],
         example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}}"#,
+    },
+    Entry {
+        name: "project import",
+        does: "Makes a new project from an export, computes every hash again and names the files that are missing.",
+        changes: "new folder",
+        who: Who::Any,
+        fields: || {
+            object(vec![
+                ("project", field("text", "the new folder", false)),
+                ("from", field("text", "the file of the export", false)),
+                ("actor", with(actor(), "may_be_empty", json!(true))),
+            ])
+        },
+        errors: &[REQUEST, OPEN, PLACE, &["missing-file"]],
+        example: r#"{"project": "Lot-7-again", "from": "export.jsonl"}"#,
+    },
+    Entry {
+        name: "project rebuild-index",
+        does: "Builds the tables for searching again from the records. No record changes, and nothing goes into the log.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || reading(vec![]),
+        errors: &[REQUEST, OPEN, READ, &["project-older"]],
+        example: r#"{"project": "Lot-7"}"#,
     },
     Entry {
         name: "record list",
@@ -460,9 +488,12 @@ pub const COMMANDS: [Entry; 25] = [
                     fields.remove(name);
                 }
             }
-            item["path"] = field("text", "where the file lies now", false);
-            item["origin"] =
-                field("as expected", "entered when it is empty: the actor brought the file", true);
+            let item = with(item, "path", field("text", "where the file lies now", false));
+            let item = with(
+                item,
+                "origin",
+                field("as expected", "entered when it is empty: the actor brought the file", true),
+            );
             writing(
                 vec![("items", json!({"type": "list of objects", "may_be_empty": false, "each": item}))],
                 false,
@@ -470,6 +501,17 @@ pub const COMMANDS: [Entry; 25] = [
         },
         errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, FILES],
         example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "items": [{"path": "deed.txt", "format": "text", "source": "county recorder"}]}"#,
+    },
+    Entry {
+        name: "file restore",
+        does: "Brings back a file of the project that is missing or damaged. Its hash proves that it is the right one. Nothing goes into the log.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            reading(vec![("path", field("text", "where a good file with the same content lies", false))])
+        },
+        errors: &[REQUEST, OPEN, READ, FILES, &["project-older"]],
+        example: r#"{"project": "Lot-7", "path": "deed.txt"}"#,
     },
     adds!(
         "plan",
@@ -526,6 +568,6 @@ pub const COMMANDS: [Entry; 25] = [
 /// The command with this name.
 #[must_use]
 pub fn find(name: &str) -> Option<&'static Entry> {
-    static TABLE: [Entry; 25] = COMMANDS;
+    static TABLE: [Entry; 28] = COMMANDS;
     TABLE.iter().find(|entry| entry.name == name)
 }
