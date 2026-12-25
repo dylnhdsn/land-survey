@@ -4,7 +4,7 @@
 use crate::Outcome;
 use crate::geodesy::{ellipsoid, place_json, point, with_ellipsoid};
 use crate::request::{Failure, Request};
-use landsurvey_core::{Angle, Azimuth, Frame, FrameAtEpoch, Latitude, Length, LengthUnit};
+use landsurvey_core::{Angle, Azimuth, Frame, FrameAtEpoch, Geodetic, Latitude, Length, LengthUnit};
 use landsurvey_geodesy::equal_area::{Albers, AzimuthalEqualArea};
 use landsurvey_geodesy::grid_reference::{RowLetters, from_place, parse};
 use landsurvey_geodesy::ground::ground_factors;
@@ -177,6 +177,8 @@ pub fn grid_from_geodetic(mut request: Request) -> Outcome {
     position.ellipsoidal_height = height.map(Length::from_metres);
     let coordinate = zone.grid.from_geodetic(&position)?;
     let factors = zone.grid.factors(&position)?;
+    let mut warnings = Vec::new();
+    warn_far_outside(&zone.grid, &position, &mut warnings)?;
     let mut result = plane_json(coordinate.plane());
     result["zone"] = json!(coordinate.zone());
     result["frame"] = json!(coordinate.frame().frame().name());
@@ -195,7 +197,14 @@ pub fn grid_from_geodetic(mut request: Request) -> Outcome {
             result["northing_ft"] = json!(coordinate.northing.in_unit(unit));
         }
     }
-    Ok((result, Vec::new()))
+    Ok((result, warnings))
+}
+
+fn warn_far_outside(grid: &GridZone, at: &Geodetic, warnings: &mut Vec<String>) -> Result<(), Failure> {
+    if grid.is_far_outside(at)? {
+        warnings.push(format!("the place lies far outside {}: check the zone and the place", grid.name()));
+    }
+    Ok(())
 }
 
 pub fn to_geodetic_fields() -> Value {
@@ -228,6 +237,7 @@ pub fn grid_to_geodetic(mut request: Request) -> Outcome {
     }
     let coordinate = zone.grid.coordinate(easting, northing, frame)?;
     let position = zone.grid.to_geodetic(&coordinate)?;
+    warn_far_outside(&zone.grid, &position, &mut warnings)?;
     let factors = zone.grid.factors(&position)?;
     let mut result = place_json(&SurfacePoint::from(&position));
     result["zone"] = json!(coordinate.zone());

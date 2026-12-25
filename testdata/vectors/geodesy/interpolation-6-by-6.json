@@ -1,0 +1,80 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The natural spline of INTG on 6 × 6 nodes",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "GEOID18 and earlier"
+  },
+  "kind": "derived",
+  "source": "computed in the document on an invented grid, by two solutions of the spline",
+  "inputs": {
+    "row": 2.6,
+    "column": 2.3,
+    "nodes": [
+      [
+        -19.93,
+        -19.889,
+        -19.862,
+        -19.845,
+        -19.829,
+        -19.806
+      ],
+      [
+        -19.869,
+        -19.85,
+        -19.884,
+        -19.952,
+        -20.024,
+        -20.071
+      ],
+      [
+        -19.895,
+        -19.887,
+        -19.954,
+        -20.066,
+        -20.184,
+        -20.266
+      ],
+      [
+        -20.042,
+        -20.031,
+        -20.088,
+        -20.187,
+        -20.292,
+        -20.365
+      ],
+      [
+        -20.3,
+        -20.272,
+        -20.283,
+        -20.317,
+        -20.355,
+        -20.375
+      ],
+      [
+        -20.62,
+        -20.568,
+        -20.511,
+        -20.451,
+        -20.391,
+        -20.334
+      ]
+    ]
+  },
+  "expected": {
+    "natural_spline": -20.0568497,
+    "bilinear": -20.06566
+  },
+  "tolerance": {
+    "natural_spline": {
+      "absolute": 1.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "bilinear": {
+      "absolute": 1.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

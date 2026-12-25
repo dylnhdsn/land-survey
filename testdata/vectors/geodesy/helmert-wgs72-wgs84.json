@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Seven parameters, WGS 72 to WGS 84",
+  "operation": "helmert",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.2",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, section 2.4.3.2.1",
+  "inputs": {
+    "from_x_m": 3657660.66,
+    "from_y_m": 255768.55,
+    "from_z_m": 5201382.11,
+    "tx_m": 0,
+    "ty_m": 0,
+    "tz_m": 4.5,
+    "rx_arcsec": 0,
+    "ry_arcsec": 0,
+    "rz_arcsec": 0.554,
+    "scale_ppm": 0.219,
+    "convention": "position-vector"
+  },
+  "expected": {
+    "x_m": 3657660.78,
+    "y_m": 255778.43,
+    "z_m": 5201387.75
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.01,
+      "why": "a unit of the last printed digit: the inputs are printed to 1 cm as well"
+    },
+    "y_m": {
+      "absolute": 0.01,
+      "why": "a unit of the last printed digit: the inputs are printed to 1 cm as well"
+    },
+    "z_m": {
+      "absolute": 0.01,
+      "why": "a unit of the last printed digit: the inputs are printed to 1 cm as well"
+    }
+  }
+}

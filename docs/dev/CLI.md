@@ -137,6 +137,12 @@ Errors of the command line itself, beside those of the libraries:
 A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figure blunder` and `description write` may have `written`: `{"document": {"kind": "deed", "name": "..."}, "place": "...", "words": "..."}`. Kinds are `deed`, `map`, `field-book` and `other`. It comes back with the course and with the side made from it; a side that a cut divides keeps it, and its `record` becomes `null`. The courses that `description read` gives can go into these commands as they are.
 
 `last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
+| `frame list` | lists the known reference frames with ellipsoid, state and source | nothing |
+| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source | nothing |
+| `frame velocity` | turns the velocity of a mark into another frame | nothing |
+| `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
+| `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |
+| `gravity normal` | computes normal gravity of GRS 80 on and above the ellipsoid | nothing |
 
 ### convert
 
@@ -236,3 +242,18 @@ landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"direct
 ## Adding a command
 
 Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.
+
+## Frames, epochs, geoid
+
+The computing is in `landsurvey-geodesy` (`docs/research/math/01-geodesy.md`, groups D and E).
+
+- **Frame and epoch are never guessed.** Give the full name with the realisation (`frame list`) and both epochs. A datum alone, such as `NAD 83`, is refused (`frame-without-realisation`).
+- A change of epoch needs `velocity` (with its frame and source) or `plate`, else `velocity-needed`. In California a rigid plate is wrong by tens of millimetres a year.
+- `steps` lists what was done, in order: the record of the parameters, their values at the epoch, their source. A warning marks what is beta or adds an error.
+- `geoid height` and `datum-grid shift` read files of the agencies. None is part of the program, and most do not say what they are: that is the word of the caller.
+- GEOID18 takes NAD 83(2011) at epoch 2010.0 only (`epoch-mismatch`, `frame-mismatch`).
+
+```sh
+landsurvey frame transform --json '{"latitude_degrees": 39, "longitude_degrees": -98, "height_m": 370, "from_frame": "NAD 83(2011)", "from_epoch": 2010, "to_frame": "ITRF2020", "to_epoch": 2010}'
+landsurvey geoid height --model GEOID18 --file g2018u5.bin --latitude-degrees 34.075 --longitude-degrees -116.925 --frame "NAD 83(2011)" --epoch 2010
+```

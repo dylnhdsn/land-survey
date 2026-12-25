@@ -5,11 +5,12 @@
 
 use crate::ellipsoid::Ellipsoid;
 use crate::error::{Error, Result};
+use crate::frames;
 use crate::lines::SurfacePoint;
 use crate::projection::{PlanePoint, Projection};
 use crate::stereographic::{PolarStereographic, Pole};
 use crate::transverse_mercator::TransverseMercator;
-use crate::zone::GridZone;
+use crate::zone::{GridZone, ZoneReach};
 use std::fmt;
 
 /// A zone of UTM, or a polar area of UPS.
@@ -104,6 +105,21 @@ impl UniversalZone {
                 )?)
             }
         };
-        Ok(GridZone::new(&self.to_string(), None, projection))
+        let reach = match self {
+            Self::Utm { .. } => ZoneReach::USUAL,
+            // The convergence is the longitude here and says nothing about the distance.
+            Self::Ups(_) => ZoneReach { scale: 0.007, convergence_rad: f64::INFINITY },
+        };
+        Ok(GridZone::new(&self.to_string(), None, projection).with_reach(reach))
+    }
+
+    /// The zone tied to a frame: on the ellipsoid of the frame, and it takes no other frame. UTM and
+    /// UPS name no datum themselves, so a coordinate without its frame says too little (C.9).
+    ///
+    /// # Errors
+    /// As [`UniversalZone::grid`], or [`Error::UnknownFrame`].
+    pub fn grid_in(self, frame: &str) -> Result<GridZone> {
+        let known = frames::find(frame)?;
+        Ok(self.grid(known.ellipsoid)?.in_frame(known.name))
     }
 }

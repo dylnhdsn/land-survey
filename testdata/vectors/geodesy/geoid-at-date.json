@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Change of the geoid of NAPGD2022 by its rate",
+  "operation": "geoid-at-date",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "Time-dependent geoid"
+  },
+  "kind": "derived",
+  "source": "computed in the document; NAPGD2022 is beta, may change",
+  "inputs": {
+    "static_m": 0,
+    "rate_m_per_year": -0.001,
+    "mjd": 61398
+  },
+  "expected": {
+    "height_mm": -6.979
+  },
+  "tolerance": {
+    "height_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

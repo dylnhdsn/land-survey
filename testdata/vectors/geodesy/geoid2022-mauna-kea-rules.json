@@ -1,0 +1,79 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GEOID2022 at Mauna Kea by five rules",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "Mauna Kea, five rules"
+  },
+  "kind": "derived",
+  "source": "computed in the document from nodes of the NGS beta grid",
+  "inputs": {
+    "row": 1.23721,
+    "column": 2.60539,
+    "nodes": [
+      [
+        27.0781,
+        27.1259,
+        27.1107,
+        27.027,
+        26.8641,
+        26.6333
+      ],
+      [
+        26.9525,
+        27.0051,
+        26.9871,
+        26.9097,
+        26.7377,
+        26.4998
+      ],
+      [
+        26.7483,
+        26.813,
+        26.7944,
+        26.7009,
+        26.529,
+        26.2946
+      ],
+      [
+        26.4769,
+        26.5282,
+        26.5097,
+        26.4161,
+        26.2495,
+        26.0111
+      ]
+    ]
+  },
+  "expected": {
+    "cubic_convolution": 26.90928,
+    "cubic_lagrange": 26.90901,
+    "biquadratic": 26.91085,
+    "natural_spline": 26.91248,
+    "bilinear": 26.8922
+  },
+  "tolerance": {
+    "cubic_convolution": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "cubic_lagrange": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "biquadratic": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "natural_spline": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "bilinear": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Dynamic height of NAPGD2022 at Mount Whitney",
+  "operation": "dynamic-from-orthometric",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.4",
+    "example": "Example 2"
+  },
+  "kind": "published",
+  "source": "NGS test points of the beta of NAPGD2022, may change",
+  "inputs": {
+    "latitude_degrees": 36.57858641,
+    "orthometric_height_m": 4418.1885,
+    "geoid_minus_quasigeoid_m": -0.7236
+  },
+  "expected": {
+    "dynamic_height_m": 4411.0141
+  },
+  "tolerance": {
+    "dynamic_height_m": {
+      "absolute": 0.0001,
+      "why": "a unit of the last printed digit: the inputs are printed to 0.1 mm as well"
+    }
+  }
+}

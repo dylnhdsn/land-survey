@@ -3,6 +3,7 @@
 mod adjust;
 mod cogo;
 mod convert;
+mod frames;
 mod geodesy;
 mod gnss_files;
 mod network;
@@ -33,7 +34,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 77] = [
+const COMMANDS: [Command; 83] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -572,6 +573,48 @@ const COMMANDS: [Command; 77] = [
         changes: "nothing",
         fields: records::part_fields,
         run: records::part,
+    },
+    Command {
+        name: "frame list",
+        does: "Lists the known reference frames with their state and source.",
+        changes: "nothing",
+        fields: frames::list_fields,
+        run: frames::frame_list,
+    },
+    Command {
+        name: "frame transform",
+        does: "Brings a position to another frame and epoch, with every step and its source.",
+        changes: "nothing",
+        fields: frames::transform_fields,
+        run: frames::frame_transform,
+    },
+    Command {
+        name: "frame velocity",
+        does: "Turns the velocity of a mark into another frame.",
+        changes: "nothing",
+        fields: frames::velocity_fields,
+        run: frames::frame_velocity,
+    },
+    Command {
+        name: "geoid height",
+        does: "Computes geoid height and orthometric height from a grid file.",
+        changes: "nothing",
+        fields: frames::geoid_fields,
+        run: frames::geoid_height,
+    },
+    Command {
+        name: "datum-grid shift",
+        does: "Shifts a position with an NTv2 file or a pair of NADCON 5 files.",
+        changes: "nothing",
+        fields: frames::shift_fields,
+        run: frames::datum_grid_shift,
+    },
+    Command {
+        name: "gravity normal",
+        does: "Computes normal gravity of GRS 80 on and above the ellipsoid.",
+        changes: "nothing",
+        fields: frames::gravity_fields,
+        run: frames::gravity_normal,
     },
 ];
 
