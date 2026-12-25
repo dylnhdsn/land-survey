@@ -75,7 +75,7 @@ impl CircleCorrection {
     /// `wrong-unit`, `applied-twice`.
     pub fn apply(&self, reading: &Reduced) -> Result<Reduced> {
         let size = self.at(reading.needs_radians()?.value());
-        Ok(reading.clone().corrected(Correction::CircleError, size)?.as_direction())
+        Ok(reading.clone().corrected(Correction::CircleError, size)?.into_direction())
     }
 
     /// Fits the terms of the given orders to known corrections at readings, all with equal weight

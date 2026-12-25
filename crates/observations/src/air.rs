@@ -186,9 +186,9 @@ pub fn ciddor_steps(air: &Air, wavelength_um: f64, co2_ppm: f64) -> Result<(Refr
 /// Saturation vapour pressure over water after IAPWS, Pa (B.2 a, step 1).
 fn saturation_iapws_pa(kelvin: f64) -> f64 {
     let omega = kelvin - 0.238_555_575_678 / (kelvin - 650.175_348_448);
-    let a = omega * omega + 1167.052_145_28 * omega - 724_213.167_032;
+    let a = omega * omega + 1_167.052_145_28 * omega - 724_213.167_032;
     let b = -17.073_846_940_1 * omega * omega + 12_020.824_702_5 * omega - 3_232_555.032_23;
-    let c = 14.915_108_613_5 * omega * omega - 4823.265_736_16 * omega + 405_113.405_421;
+    let c = 14.915_108_613_5 * omega * omega - 4_823.265_736_16 * omega + 405_113.405_421;
     1e6 * (2.0 * c / (-b + (b * b - 4.0 * a * c).sqrt())).powi(4)
 }
 

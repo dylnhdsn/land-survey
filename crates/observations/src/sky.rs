@@ -245,7 +245,7 @@ pub fn mark_azimuth(observation: &SkyObservation) -> Result<(Reduced, BodyDirect
     let azimuth = azimuth
         .corrected(Correction::HorizontalAngle, o.angle_to_mark_rad.value())?
         .with_error(0.0, variance)?
-        .as_direction();
+        .into_direction();
     Ok((azimuth, body))
 }
 

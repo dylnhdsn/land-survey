@@ -109,7 +109,7 @@ impl AxisErrors {
             .with_error(1.0, variance)?;
         // The second-order effect of both errors on the zenith angle is one number.
         upright = upright.corrected(Correction::Collimation, zenith - left)?;
-        Ok(ReducedPointing { direction: direction.as_direction(), zenith: upright })
+        Ok(ReducedPointing { direction: direction.into_direction(), zenith: upright })
     }
 
     /// The error of the angle from target 1 to target 2 observed in one face, to first order: the
@@ -150,7 +150,7 @@ pub fn two_face_direction(left_rad: Uncertain, right_rad: Uncertain) -> Result<R
     Ok(Reduced::observed(left_rad, SiUnit::Radian)
         .corrected(Correction::TwoFaceMean, delta)?
         .with_error(0.5, right_rad.part(0.5))?
-        .as_direction())
+        .into_direction())
 }
 
 /// i from one steep target when c is known: i = (δ − c / sin ζ) tan ζ (A.1).
@@ -270,7 +270,7 @@ impl AxisTilt {
                 .clone()
                 .corrected(Correction::AxisTilt, turned)?
                 .with_error(1.0, sigma.part(cos / sin))?
-                .as_direction(),
+                .into_direction(),
             zenith: pointing
                 .zenith
                 .clone()

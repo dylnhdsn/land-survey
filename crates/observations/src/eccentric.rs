@@ -72,7 +72,7 @@ pub fn to_station_mark(
         .clone()
         .corrected(Correction::EccentricStation, wrapped_signed(delta))?
         .with_error(1.0 + by_theta, others)?
-        .as_direction())
+        .into_direction())
 }
 
 /// The length from the mark C to the target from the one measured at the eccentric instrument:
@@ -112,5 +112,5 @@ pub fn to_target_mark(
         .clone()
         .corrected(Correction::EccentricTarget, delta)?
         .with_error(1.0 - by_offset_direction, others)?
-        .as_direction())
+        .into_direction())
 }

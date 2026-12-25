@@ -44,7 +44,7 @@ pub fn astronomic_azimuth(
         .corrected(Correction::GyroNorth, -north_reading_rad.value())?
         .corrected(Correction::GyroConstant, instrument_constant_rad.value())?
         .with_error(1.0, north_reading_rad.part(1.0) + instrument_constant_rad.part(1.0))?
-        .as_direction())
+        .into_direction())
 }
 
 /// The geodetic azimuth of a line from its astronomic one: the Laplace equation (A.9; the equation

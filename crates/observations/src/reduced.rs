@@ -287,7 +287,7 @@ impl Reduced {
     }
 
     /// Brings the value of a direction into 0 up to a full circle.
-    pub(crate) fn as_direction(mut self) -> Self {
+    pub(crate) fn into_direction(mut self) -> Self {
         self.value = wrapped_positive(self.value);
         self
     }
