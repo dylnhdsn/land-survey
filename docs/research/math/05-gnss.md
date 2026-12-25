@@ -152,7 +152,7 @@ A covariance matrix is moved with the same matrix: $Q_{ENU}=\mathbf R_L Q_{XYZ}\
 | S2 | [ESA GNSS Data Processing, Vol. I, TM-23/1](https://gssc.esa.int/navipedia/GNSS_Book/ESA_GNSS-Book_TM-23_Vol_I.pdf), 2013 | Open access, ESA copyright |
 | S2b | [Vol. II, TM-23/2, laboratory exercises](https://gssc.esa.int/navipedia/GNSS_Book/ESA_GNSS-Book_TM-23_Vol_II.pdf), 2013 | Open access, ESA copyright |
 | S3 | [RTKLIB 2.4.2 manual](https://github.com/tomojitakasu/RTKLIB/blob/master/doc/manual_2.4.2.pdf), Appendix E, 2013 | Published with the BSD-2-Clause library |
-| S4 | [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf); the copy read has page date 1 Sep 2025. [RINEX 2.11](https://files.igs.org/pub/data/format/rinex211.txt) | Open IGS/RTCM document |
+| S4 | [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf) (read before its robots.txt was seen); the copy read has page date 1 Sep 2025. [RINEX 2.11](https://files.igs.org/pub/data/format/rinex211.txt) | Open IGS/RTCM document |
 | S5 | [GLONASS ICD L1/L2, edition 5.1](https://gge.ext.unb.ca/Resources/GLONASS%20ICD_2008_51en.pdf), 2008 | Public document, copyright of the institute; **read in a copy that is not the publisher's or issuer's** |
 | S6 | [BeiDou SIS ICD 2.0](https://gge.ext.unb.ca/Resources/beidou_icd_english_ver2.0.pdf), Dec 2013 (superseded for B1I by 3.0) | Public document |
 | S7 | [RTKLIB unit tests](https://github.com/tomojitakasu/RTKLIB/tree/master/test/utest) (t_atmos.c, t_lambda.c, t_ppp.c, t_coord.c), used for their printed test values only | BSD-2-Clause |
@@ -357,7 +357,7 @@ GLONASS record: line 0 has $-\tau_n$, $+\gamma_n$ and the message frame time; li
 
 | Format | Content | What to take care of | Specification |
 |---|---|---|---|
-| SP3-c, SP3-d | satellite centre-of-mass position in **km**, clock in **µs**, every 5 or 15 min | 0.000000 position or 999999.999999 clock = missing; the time system is in the `%c` line; frame name in line 1 | [sp3d.pdf](https://files.igs.org/pub/data/format/sp3d.pdf) |
+| SP3-c, SP3-d | satellite centre-of-mass position in **km**, clock in **µs**, every 5 or 15 min | 0.000000 position or 999999.999999 clock = missing; the time system is in the `%c` line; frame name in line 1 | [sp3d.pdf](https://files.igs.org/pub/data/format/sp3d.pdf) (read before its robots.txt was seen) |
 | RINEX CLK | clocks in s, 30 s or 5 min, records `AS`, `AR` | must come from the same centre as the orbit | [IGS formats](https://igs.org/formats-and-standards/) |
 | IONEX | vertical TEC maps; stored value × 10^EXPONENT TECU | 9999 = missing; sun-fixed interpolation (C.4) | [ionex1.pdf](https://files.igs.org/pub/data/format/ionex1.pdf) |
 | ANTEX 1.4 | antenna offsets and variations in **mm** | order north, east, up; validity dates for satellites (B.7), receivers (D.4) | [antex14.txt](https://files.igs.org/pub/data/format/antex14.txt) |
@@ -830,7 +830,7 @@ The full model needs the data files of the European Commission document and is n
 | Numerical care | rotate the maps with the Sun; exponent in the header |
 | Sources, terms | IONEX 1.0, open IGS format |
 
-**Formulas** ([IONEX 1.0](https://files.igs.org/pub/data/format/ionex1.pdf); [S3] eq. E.5.20). Grid cell with $p,q\in[0,1]$ the fractions in longitude and latitude:
+**Formulas** ([IONEX 1.0](https://files.igs.org/pub/data/format/ionex1.pdf) (read before its robots.txt was seen); [S3] eq. E.5.20). Grid cell with $p,q\in[0,1]$ the fractions in longitude and latitude:
 $$V=(1-p)(1-q)V_{00}+p(1-q)V_{10}+(1-p)q\,V_{01}+pq\,V_{11}$$
 Between maps at $T_j$ and $T_{j+1}$, turn each map with the Sun:
 $$V(t)=\frac{(T_{j+1}-t)\,V_j(\phi,\lambda+\omega_\odot(t-T_j))+(t-T_j)\,V_{j+1}(\phi,\lambda+\omega_\odot(t-T_{j+1}))}{T_{j+1}-T_j},\quad\omega_\odot=\frac{2\pi}{86400\ \text{s}}$$
@@ -1339,7 +1339,7 @@ $$\delta\rho_i=-\mathbf d_{PCO,i}\cdot\mathbf e_{ENU}+PCV_i(z,Az),\qquad\mathbf 
 
 **Example (derived).** ANTEX G01: north 1.10, east −0.45, up 89.25 mm. $El$ = 35°, $Az$ = 60°, `NOAZI` value at $z$ = 55°: −2.30 mm. $\mathbf e$ (N, E, U) = (0.409 576, 0.709 406, 0.573 576). Offset part -51.3230 mm; total -53.6230 mm. Slant height: $s$ = 1.8320 m, $R$ = 0.1698 m, $v$ = 0.0345 m: $h_{ARP}$ = 1.789 614 m.
 
-**Sources.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt); [S2] §5.6; [S3] E.8(2). Calibrations: [NGS](https://geodesy.noaa.gov/ANTCAL/), [IGS](https://files.igs.org/pub/station/general/). Second witness: RTKLIB.
+**Sources.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt) (read before its robots.txt was seen); [S2] §5.6; [S3] E.8(2). Calibrations: [NGS](https://geodesy.noaa.gov/ANTCAL/), [IGS](https://files.igs.org/pub/station/general/). Second witness: RTKLIB.
 
 ---
 
@@ -1907,7 +1907,7 @@ Then add the centring and height errors: $Q'=k^2Q+\mathbf R_L^T\operatorname{dia
 
 | Product | Frame | Source |
 |---|---|---|
-| GPS broadcast | WGS 84 (G2296), aligned to ITRF2020; used by NGA since 2024-01-07 | [NGS frame list](https://geodesy.noaa.gov/FGCS/BlueBook/pdf/Annex_N.pdf), code 41; [IGSMAIL-8444](https://lists.igs.org/pipermail/igsmail/2024/008440.html) |
+| GPS broadcast | WGS 84 (G2296), aligned to ITRF2020; used by NGA since 2024-01-07 | [NGS frame list](https://geodesy.noaa.gov/FGCS/BlueBook/pdf/Annex_N.pdf), code 41; [IGSMAIL-8444](https://lists.igs.org/pipermail/igsmail/2024/008440.html) (read before its robots.txt was seen) |
 | IGS orbits and clocks, name `IGc20` | IGc20, "an update of IGS20" in the words of the IGS clock file. Found in line 1 of the IGS rapid SP3 of 2026-10-12; NRCan's PPP service uses it since 2026-01-11. The day IGS changed from IGb20 was not found; the NGS code list read here has no code for it | `docs/research/formats/02-gnss.md`, SP3 and RINEX clock |
 | IGS orbits and clocks from 2025-02-02, until `IGc20` | IGb20, aligned to ITRF2020-u2023 at epoch 2015.0 | same list, code 42 |
 | IGS 2022-11-27 to 2025-02-01 | IGS20 | code 40 |
@@ -2060,15 +2060,15 @@ $$\nabla\Delta L^{s1}=\nabla\Delta\rho+\dots+\lambda^s\nabla\Delta N^{s1}+(\lamb
 - The third term needs the *single-difference* ambiguity $\Delta N^1$ of the reference satellite. Take it from code minus phase: an error of 5 cycles gives 5 × 13 × 0.066 mm = 4 mm at worst.
 - $\kappa_{rb}=\kappa_r-\kappa_b$ is the inter-frequency phase bias, metres per channel.
 
-**Sign convention.** $\kappa$ is a term of the *observation equation*: $\Delta L^k=\Delta\rho+c\,\Delta t_{GLO}+k\,\kappa_{rb}+\lambda^k\Delta N^k+\dots$ (Wanninger 2012, eq. 2, written there with a delay per channel $\Delta h$ in seconds, $\kappa=c\,\Delta h$). So the observation is corrected by **subtracting** $k\,\kappa$. The same rule holds in Bias-SINEX: *true = observed − bias* ([format 1.00](https://files.igs.org/pub/data/format/sinex_bias_100.pdf), eq. 3). Only differences between receivers can be observed; the tables set Javad and Topcon to zero.
+**Sign convention.** $\kappa$ is a term of the *observation equation*: $\Delta L^k=\Delta\rho+c\,\Delta t_{GLO}+k\,\kappa_{rb}+\lambda^k\Delta N^k+\dots$ (Wanninger 2012, eq. 2, written there with a delay per channel $\Delta h$ in seconds, $\kappa=c\,\Delta h$). So the observation is corrected by **subtracting** $k\,\kappa$. The same rule holds in Bias-SINEX: *true = observed − bias* ([format 1.00](https://files.igs.org/pub/data/format/sinex_bias_100.pdf) (read before its robots.txt was seen), eq. 3). Only differences between receivers can be observed; the tables set Javad and Topcon to zero.
 
-**What is known about $\kappa$.** 133 receivers of 9 makes, EUREF and IGS stations, week 1599 ([Wanninger 2012, J. Geodesy 86:139](https://acc.igs.org/biases/glonass-phase-biases_jog11.pdf)):
+**What is known about $\kappa$.** 133 receivers of 9 makes, EUREF and IGS stations, week 1599 ([Wanninger 2012, J. Geodesy 86:139](https://acc.igs.org/biases/glonass-phase-biases_jog11.pdf) (read before its robots.txt was seen)):
 - It is linear in $k$. The values of L1 and L2 are similar in metres. So the ionosphere-free combination has a similar value.
 - Receivers of one type agree closely, with exceptions (one Leica of 44 stood out; it had an antenna not made for GLONASS).
 - It is stable over 1.5 years, without a visible temperature effect. A restart may change some types by about 2 mm.
 - Between makes it reaches 5 cm per channel, 73 cm over the whole band.
 
-| Make | cm per channel, 2012 paper (Table 2) | cm per channel, zero baselines, [IGS Workshop 2017, Macleod et al., slide 12](https://files.igs.org/pub/resource/pubs/workshop/2017/W2017-PY03-03%20-%20Macleod.pdf) |
+| Make | cm per channel, 2012 paper (Table 2) | cm per channel, zero baselines, [IGS Workshop 2017, Macleod et al., slide 12](https://files.igs.org/pub/resource/pubs/workshop/2017/W2017-PY03-03%20-%20Macleod.pdf) (read before its robots.txt was seen) |
 |---|---|---|
 | Trimble | −0.7 | −0.41 |
 | Javad, JPS | 0.0 | −0.01 |
@@ -2079,7 +2079,7 @@ $$\nabla\Delta L^{s1}=\nabla\Delta\rho+\dots+\lambda^s\nabla\Delta N^{s1}+(\lamb
 | NovAtel | 2.3 | 2.46 |
 | Septentrio | 4.9 | **0.00** |
 
-**Trap.** The Septentrio value changed from 4.9 to 0.0 between the two sources. The slide does not say why; a correction inside newer firmware is our reading (not confirmed). So the table must be keyed by receiver type **and firmware** (RINEX `REC # / TYPE / VERS`; official type names in the IGS file [rcvr_ant.tab](https://files.igs.org/pub/station/general/rcvr_ant.tab)), and must serve as a start value only.
+**Trap.** The Septentrio value changed from 4.9 to 0.0 between the two sources. The slide does not say why; a correction inside newer firmware is our reading (not confirmed). So the table must be keyed by receiver type **and firmware** (RINEX `REC # / TYPE / VERS`; official type names in the IGS file [rcvr_ant.tab](https://files.igs.org/pub/station/general/rcvr_ant.tab) (read before its robots.txt was seen)), and must serve as a start value only.
 
 **A likely cause (derived).** An offset $\tau$ between the code and phase time inside the receiver gives a phase error $c\,\tau\,(f^k-f^0)/f^0$, which is linear in $k$ and equal in metres on both bands. For 4.9 cm per channel $\tau$ = 465 ns. [Sleewaegen et al. 2012](https://www.insidegnss.com/auto/mayjune12-Sleewaegen.pdf) name the signal processing as the cause; that page refused our request, so only a search extract was seen.
 
@@ -2458,7 +2458,7 @@ with no significant growth with length. Example (derived): $T$ = 4 h gives 4.8, 
 | Data | Use | Terms |
 |---|---|---|
 | [NOAA CORS Network](https://geodesy.noaa.gov/CORS/) | lines of 1 to 500 km, published coordinates and velocities | free of charge, US government |
-| [IGS stations and products](https://igs.org/data-access/) | long lines, multi-constellation, orbits, ANTEX | open access; IGS terms of use, citation asked |
+| [IGS stations and products](https://igs.org/data-access/) (read before its robots.txt was seen) | long lines, multi-constellation, orbits, ANTEX | open access; IGS terms of use, citation asked |
 | [gAGE/UPC tutorials](https://gage.upc.edu/en/learning-materials/software-tools/glab-tool-suite-links/glab-tutorials/gnss-tutorials), Tutorial 9: files PLAN, GARR, IND1, IND2, IND3 of 2013-02-23 | the lines of I.14 with published answers: 7 m, 18 m, 15 km | free to read; no licence line, so ask gAGE before files go into our repository |
 | Two IGS or CORS receivers on one antenna or one site | zero and very short baselines, known by local tie | as above |
 | [RTKLIB test data](https://github.com/tomojitakasu/RTKLIB/tree/master/test/data), [RTKLIB-EX](https://github.com/rtklibexplorer/RTKLIB) | small files with known results | BSD-2-Clause for the first; read the licence file of the second |

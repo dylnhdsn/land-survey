@@ -1195,7 +1195,7 @@ If the wrong antenna model was used on a **short** line, both ends can be repair
 
 **Second route.** The antenna points computed as geodetic positions with heights 1651.532 and 1702.000 m: $\mathbf d_{ARP}=(999.746218,431.340679,883.180827)$ m, all digits. Slant height back from $a$: 1.832000 m.
 
-**Sources.** `05-gnss.md` D.4; IGS, ANTEX 1.4, [text](https://files.igs.org/pub/data/format/antex14.txt); NGS antenna calibrations, [page](https://geodesy.noaa.gov/ANTCAL/).
+**Sources.** `05-gnss.md` D.4; IGS, ANTEX 1.4, [text](https://files.igs.org/pub/data/format/antex14.txt) (read before its robots.txt was seen); NGS antenna calibrations, [page](https://geodesy.noaa.gov/ANTCAL/).
 
 ## E.4 RTK and network RTK as observations
 

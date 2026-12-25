@@ -58,7 +58,7 @@ Never split these files on white space. Adjacent fields touch when a value is ne
 Receiver Independent Exchange format, first proposed at the Astronomical Institute of the University of Bern; now kept by
 the IGS/RTCM RINEX Committee. 2.10 and 2.11 are the versions met in the field; 2.11 (last edited 2012-06-26) was the last
 official version 2. 2.20 was an unofficial version for spaceborne receivers
-([RINEX 4.02, section 2](https://files.igs.org/pub/data/format/rinex_4.02.pdf)). Nearly every receiver, office package and
+([RINEX 4.02, section 2](https://files.igs.org/pub/data/format/rinex_4.02.pdf) (read before its robots.txt was seen)). Nearly every receiver, office package and
 CORS archive has written it, and every processor reads it.
 
 File names `ssssdddf.yyt`: 4-character station, day of year, session (`0` = whole day, `a`..`x` = hour), 2-digit year, type:
@@ -74,7 +74,7 @@ File names `ssssdddf.yyt`: 4-character station, day of year, session (`0` = whol
 | `b`, `c`, `s` | SBAS broadcast data, clock (separate definitions); summary (no standard) | |
 
 High-rate files use `ssssdddhmm.yyo` (mm = 00, 15, 30, 45). Compressed files add `.Z`; since the
-[addendum of 2020-07-06](https://files.igs.org/pub/data/format/Addendum-rinex211.pdf) `.gz` is recommended. Old DOS names of compressed files:
+[addendum of 2020-07-06](https://files.igs.org/pub/data/format/Addendum-rinex211.pdf) (read before its robots.txt was seen) `.gz` is recommended. Old DOS names of compressed files:
 `.yyY` (observations), `.yyE` (Hatanaka), `.yyX`, `.yyV`, `.yyU`, `.yyT` (navigation GPS, GLONASS, GEO, Galileo), `.yyW` (met).
 
 **2.10 against 2.11** (both texts compared line by line on 2026-12-24):
@@ -91,7 +91,7 @@ High-rate files use `ssssdddhmm.yyo` (mm = 00, 15, 30, 45). Compressed files add
 | Met codes | no `WD WS RI HI` | has them |
 
 ### 2. Status of the specification
-Public, free: [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt),
+Public, free: [rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt) (read before its robots.txt was seen),
 [rinex210.txt](https://files.igs.org/pub/data/format/rinex210.txt). The documents state no restriction on writing a
 reader. No patents or SDK are involved in reading a text file; none are mentioned.
 
@@ -318,7 +318,7 @@ The file `demo.10o` of the program gLAB (see 8) writes the time system in column
 | RTKLIB `07590920.05o` (2.10, GPS) | 68 266 | `8474af556633e9c03293a8fb1e2c1f55180b42336b17574a84fda06eb6a02f9e` | 120 epochs, 948 satellite records, 3 events of flag 4; codes 20 311 to 26 490 km |
 
 ### 9. Sources
-[rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt), [rinex210.txt](https://files.igs.org/pub/data/format/rinex210.txt),
+[rinex211.txt](https://files.igs.org/pub/data/format/rinex211.txt) (read before its robots.txt was seen), [rinex210.txt](https://files.igs.org/pub/data/format/rinex210.txt),
 [RINEX 4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf), the sample file and project pages linked above; read 2026-12-24.
 
 ---
@@ -344,7 +344,7 @@ Long file name (from 3.02):
 | `TT` | `MO` mixed observation, `MN` mixed navigation, `MM` meteorological; first letter may be a single system `G R E J C I S` |
 
 ### 2. Status of the specification
-Public, free, no stated restriction: [3.05](https://files.igs.org/pub/data/format/rinex305.pdf),
+Public, free, no stated restriction: [3.05](https://files.igs.org/pub/data/format/rinex305.pdf) (read before its robots.txt was seen),
 [3.04](https://files.igs.org/pub/data/format/rinex304.pdf), [3.03](https://files.igs.org/pub/data/format/rinex303.pdf),
 [3.02](https://files.igs.org/pub/data/format/rinex302.pdf), [3.00](https://files.igs.org/pub/data/format/rinex300.pdf).
 
@@ -430,7 +430,7 @@ Type `X` has a blank attribute and packs up to five two-digit channel numbers in
 | | 1 = 1575.42 (4.01 on) | `D P X` |
 | SBAS `S` | 1 = 1575.42; 5 = 1176.45 | `C`; `I Q X` |
 
-Tables 14-20 of [3.05](https://files.igs.org/pub/data/format/rinex305.pdf) and 10-16 of
+Tables 14-20 of [3.05](https://files.igs.org/pub/data/format/rinex305.pdf) (read before its robots.txt was seen) and 10-16 of
 [4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf). What the attribute says: `C` C/A code (or Galileo pilot), `W` Z-tracking of encrypted P,
 `P` P code (or pilot), `L`/`S`/`X` L2C long, medium, both. Wavelength = 299 792 458 / f.
 
@@ -585,7 +585,7 @@ Those of RINEX 2 (RTKLIB, its fork, georinex, nav-solutions/rinex, GNSSTk, GFZRN
 | `qzss_nav3.14n` (3.03; J) | 918 | `dc0c6b453fb55447254eb26fd52bb70adae2ac33ffd0106b9c497afc29c1724f` | 1 record, a = 42 158 km |
 | `spare_filled_nav3.rnx` (3.03; G R E) | 5 051 | `c773c63fa415fafab117d515d5a2bc400f7ddb2598b442d97c209c937d13452a` | 8, 4 and 8 lines per record; spare fields hold numbers, so ignore them |
 
-From [BKG's IGS archive](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (no login; no licence line seen):
+From [BKG's IGS archive](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (read before its robots.txt was seen) (no login; no licence line seen):
 
 | File | Bytes | SHA-256 | Result |
 |---|---|---|---|
@@ -596,7 +596,7 @@ From [BKG's IGS archive](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (no
 SBAS and the five-line GLONASS record were tested in the RINEX 4 file (next entry); their RINEX 3 tables A10 and A16 were compared with the text.
 
 ### 9. Sources
-The specification PDFs linked above (3.05 read in full; 3.00 to 3.04 searched for differences), the release notes of [3.03](https://files.igs.org/pub/data/format/rinex303-release-notes.pdf) and
+The specification PDFs linked above (3.05 read in full; 3.00 to 3.04 searched for differences), the release notes of [3.03](https://files.igs.org/pub/data/format/rinex303-release-notes.pdf) (read before its robots.txt was seen) and
 [3.04](https://files.igs.org/pub/data/format/rinex304-release-notes.pdf), and the sample files; read 2026-12-24.
 
 ---
@@ -610,7 +610,7 @@ IGS/RTCM RINEX Committee. 4.00 (December 2021), 4.01 (July 2023), 4.02 (October 
 newer receivers and by IGS merged broadcast files. The reason for version 4 is the navigation file: several messages per satellite, each labelled.
 
 ### 2. Status
-Public, free: [4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf), [4.01](https://files.igs.org/pub/data/format/rinex_4.01.pdf), [4.00](https://files.igs.org/pub/data/format/rinex_4.00.pdf).
+Public, free: [4.02](https://files.igs.org/pub/data/format/rinex_4.02.pdf) (read before its robots.txt was seen), [4.01](https://files.igs.org/pub/data/format/rinex_4.01.pdf), [4.00](https://files.igs.org/pub/data/format/rinex_4.00.pdf).
 
 ### 3. Container
 As RINEX 3.
@@ -828,7 +828,7 @@ As RINEX 3. STO, EOP and ION have no neutral type; keep them as auxiliary broadc
 RTKLIB 2.4.3's original (`rinex.c`, searched 2026-12-24) has no code for the `> EPH` record headers of 4.x; the rtklibexplorer fork is the one to check.
 
 ### 8. Public sample files
-The specification's own appendix holds examples of every navigation type (tables A12, A14, A18, A22, A27, A29, A32, A41). Whole files: DLR's daily merged version 4 file `BRD400DLR_S_YYYYDDD0000_01D_MN.rnx.gz` at [BKG](https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/), no login (DOI 10.57677/BRD400DLR; no licence line in its header).
+The specification's own appendix holds examples of every navigation type (tables A12, A14, A18, A22, A27, A29, A32, A41). Whole files: DLR's daily merged version 4 file `BRD400DLR_S_YYYYDDD0000_01D_MN.rnx.gz` at [BKG](https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2026/300/) (read before its robots.txt was seen), no login (DOI 10.57677/BRD400DLR; no licence line in its header).
 
 **Tested on 2026-12-24:** the first 1 000 000 bytes (one range request) of `BRD400DLR_S_20263000000_01D_MN.rnx.gz` of 2026 day 300, SHA-256 of that part `7a31ee78cfee0a7fe7947b8725c74c7907c8f063b2ee378e1256fcbadcb0c4ad`, unpack to 6.7 MB of version 4.02.
 Every number in every complete record parsed at the columns above. Lines per record without the `>` line, all constant within a type:
@@ -931,7 +931,7 @@ CRINEX 1: three epochs of `york0440.15d` were decoded with a throwaway script; r
 | File | Bytes | SHA-256 | Result |
 |---|---|---|---|
 | `P43300USA_R_20190012056_17M_15S_MO.crx.bz2` (georinex) | 42 941 | `93ec1ece2109339931fc36b51a95502cc9e7991ec91d72addf389a249fd4f80e` | 70 epochs, 2 447 satellite lines, five systems; codes 19 227 to 39 968 km |
-| `BAIE00CAN_R_20263000000_01D_30S_MO.crx.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/)) | 438 686 | `b6e29c4583def7e75e85653c760a984934af1397fa3af6b6010f0df4da41e7d1` | 902 epochs, 14 189 satellite lines, one initialisation only; codes 19 077 to 25 647 km after 901 steps |
+| `BAIE00CAN_R_20263000000_01D_30S_MO.crx.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (read before its robots.txt was seen)) | 438 686 | `b6e29c4583def7e75e85653c760a984934af1397fa3af6b6010f0df4da41e7d1` | 902 epochs, 14 189 satellite lines, one initialisation only; codes 19 077 to 25 647 km after 901 steps |
 
 For the first satellite of the first file, a BeiDou one, phase times wavelength (1561.098 MHz) is 13 mm from the code. No file with a clock offset or an escape line was met.
 
@@ -969,7 +969,7 @@ Testmaker           model 2                       0.3    PR SENSOR MOD/TYPE/ACC
 ```
 
    No hail, 64.3 %, 1001.8 mbar, no rain, 21.6 °C, wind from 142.5° at 1.7 m/s; barometer at 123.456 m, X, Y, Z not given.
-   Tested on `ACRG00GHA_R_20263000000_01D_05M_MM.rnx.gz` from [BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (4 511 bytes, SHA-256 `15bfd00ebf7ba7498ef321cfed79b727e168d59cd20389b25c0ad64ddd8eca75`, version 3).
+   Tested on `ACRG00GHA_R_20263000000_01D_05M_MM.rnx.gz` from [BKG](https://igs.bkg.bund.de/root_ftp/IGS/obs/2026/300/) (read before its robots.txt was seen) (4 511 bytes, SHA-256 `15bfd00ebf7ba7498ef321cfed79b727e168d59cd20389b25c0ad64ddd8eca75`, version 3).
 5. *Ambiguity:* pressure refers to the **sensor height**, not the antenna, and is station pressure, not sea-level pressure. Codes not in the table occur; skip by width.
    The specification names no code for "missing"; the tested file writes **-999.9** and says so only in a comment. Header labels outside the table occur (`OBSERVER / AGENCY` there).
 6. *Mapping:* metadata (weather, time series). 7. *Open readers:* few; RTKLIB does not (`rinex.c` knows the file types `O N G H J L` and clock `C`). 8. *Samples:* [NOAA CORS on AWS](https://registry.opendata.aws/noaa-ncn/) holds meteorological files for some sites; the specification's own examples.
@@ -981,7 +981,7 @@ Testmaker           model 2                       0.3    PR SENSOR MOD/TYPE/ACC
 **Verdict:** specified here
 
 1. **Name and use.** Extended Standard Product 3 (origin NGS), kept by the IGS. Extensions `.sp3`, `.SP3`, usually gzipped. Written by analysis centres, read by every post-processor. Versions a, b, c, d.
-2. **Status.** Public, free: [SP3-d](https://files.igs.org/pub/data/format/sp3d.pdf), [SP3-c](https://files.igs.org/pub/data/format/sp3c.txt).
+2. **Status.** Public, free: [SP3-d](https://files.igs.org/pub/data/format/sp3d.pdf) (read before its robots.txt was seen), [SP3-c](https://files.igs.org/pub/data/format/sp3c.txt).
 3. **Container.** ASCII fixed columns, 80 characters. Kilometres, microseconds. Geocentric Earth-fixed; the frame name is in line 1 (`IGS20`, `ITR97`...), the time system in the first `%c` line. No covariance of the user's data; accuracy codes per satellite.
 4. **Records**
 
@@ -1029,7 +1029,7 @@ X = -13456.789012 km, clock -45.678901 µs; sigmas 1.25⁶ = 3.8, 1.25⁵ = 3.1,
    Writers get line 2 wrong (one test file, `minimal.sp3d`, says week 1): compute time from the epoch lines. QZSS number = PRN - 192. SP3-a identifiers have no letter (GPS).
 6. **Mapping.** Auxiliary product; metadata must keep frame, orbit type (final, rapid, ultra) and agency.
 7. **Open readers.** RTKLIB (`preceph.c`, BSD 2-clause), georinex (MIT), GNSSTk.
-8. **Samples.** georinex: `minimal.sp3d`, `minimal.sp3c`, `igs19362.sp3c`, `example1.sp3a` ([folder](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data)); RTKLIB: `sp3/igs15904.sp3`, `esa15253.sp3` ([folder](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data)). IGS products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/).
+8. **Samples.** georinex: `minimal.sp3d`, `minimal.sp3c`, `igs19362.sp3c`, `example1.sp3a` ([folder](https://github.com/geospace-code/georinex/tree/main/src/georinex/tests/data)); RTKLIB: `sp3/igs15904.sp3`, `esa15253.sp3` ([folder](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data)). IGS products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/) (read before its robots.txt was seen).
 
    **Tested on 2026-12-24** by script (columns as above, whole file):
 
@@ -1050,7 +1050,7 @@ X = -13456.789012 km, clock -45.678901 µs; sigmas 1.25⁶ = 3.8, 1.25⁵ = 3.1,
 **Verdict:** specified here
 
 1. **Name and use.** "RINEX extensions to handle clock information", IGS. Versions 2.00 (1999), 3.00 (2006), 3.02 (2010), 3.04 (2017). Written by the IGS and its analysis centres, by precise point positioning services and timing laboratories; read by PPP software. Names: `cccwwwwd.clk` (old: centre, GPS week, day 0-6, 7 = whole week), `IGS0OPSRAP_20262850000_01D_05M_CLK.CLK.gz` (new), `ssssdddf.yyC` (station calibration files).
-2. **Status.** Public, no terms printed: [3.04](https://files.igs.org/pub/data/format/rinex_clock304.txt), [3.00](https://files.igs.org/pub/data/format/rinex_clock300.txt).
+2. **Status.** Public, no terms printed: [3.04](https://files.igs.org/pub/data/format/rinex_clock304.txt) (read before its robots.txt was seen), [3.00](https://files.igs.org/pub/data/format/rinex_clock300.txt).
 3. **Container.** ASCII; seconds; station coordinates in the header in whole **millimetres**, in the frame named there. Lines of 80 columns with the label in 61-80 up to 3.02, **85 columns with the label in 66-85 in 3.04**.
 4. **Data record** (class *reduced*). Columns:
 
@@ -1133,7 +1133,7 @@ AS G05       2021 08 09 00 30  0.000000  4   -4.567969135802E-05   4.32109876543
      - Start and stop epoch of `# OF CLK REF` (finding 5): the columns are not given here. The text of the line is kept with the reference.
 6. **Mapping.** Auxiliary data: satellite, epoch, clock offset, sigma, time system, source. Header coordinates are reference values of the analysis, not observations: do not import as control without the frame and its epoch, which the file does not give.
 7. **Open readers.** RTKLIB (`rinex.c`, BSD 2-clause) reads `AS` records only, at the fixed columns of the narrow layout (time from column 9, bias from 41), whatever the version: it cannot read the wide 3.04 layout.
-8. **Samples, tested 2026-12-24.** Products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/).
+8. **Samples, tested 2026-12-24.** Products without login: [BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/) (read before its robots.txt was seen).
 
    | File | Bytes | SHA-256 | Result |
    |---|---|---|---|
@@ -1150,7 +1150,7 @@ AS G05       2021 08 09 00 30  0.000000  4   -4.567969135802E-05   4.32109876543
 **Verdict:** specified here
 
 1. **Name and use.** Antenna Exchange format, IGS. Extension `.atx` (1.4) and `.atx2` (2.0). Written by IGS, NGS and calibration institutes. ANTEX 2.0 (5 December 2025, updated 2 April 2026) is new and **not** compatible: records, axis order and column widths differ.
-2. **Status.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt) public; [ANTEX 2.0](https://files.igs.org/pub/data/format/antex20.pdf) CC BY 4.0, DOI 10.57677/antex.
+2. **Status.** [ANTEX 1.4](https://files.igs.org/pub/data/format/antex14.txt) (read before its robots.txt was seen) public; [ANTEX 2.0](https://files.igs.org/pub/data/format/antex20.pdf) CC BY 4.0, DOI 10.57677/antex.
 3. **Container.** ASCII, label in columns 61-80 as in RINEX; grid rows are longer. Millimetres, degrees.
 4. **Records of ANTEX 1.4** (columns 1-60; all *reduced* or *meta*)
 
@@ -1220,7 +1220,7 @@ Height of the L1 phase centre above the marker = ARP height + PCO up.
 5. **Traps.** Relative and absolute models must never be mixed in one project. If the exact antenna + radome pair is missing, the IGS practice of using the `NONE` radome is an approximation. Frequencies missing for a system are often copied from GPS by software, not by the file. `COPIED`/`CONVERTED` are weaker than `ROBOT`. In RINEX check `SYS / PCVS APPLIED`.
 6. **Mapping.** Metadata: instrument calibration, keyed by antenna type, radome, serial.
 7. **Open readers.** RTKLIB (1.4; BSD 2-clause). No open 2.0 reader was found.
-8. **Samples.** [IGS station/general](https://files.igs.org/pub/station/general/): `igs20.atx` (59 MB), `igs_01.atx` (113 kB), `igs20_rcv.atx2.gz`, `igs20_sat.atx2.gz`; [NGS calibrations](https://geodesy.noaa.gov/ANTCAL/). No licence text was seen on the IGS folder.
+8. **Samples.** [IGS station/general](https://files.igs.org/pub/station/general/) (read before its robots.txt was seen): `igs20.atx` (59 MB), `igs_01.atx` (113 kB), `igs20_rcv.atx2.gz`, `igs20_sat.atx2.gz`; [NGS calibrations](https://geodesy.noaa.gov/ANTCAL/). No licence text was seen on the IGS folder.
 
    **Tested 2026-12-24** by a script written from the tables: number of rows and columns, frequency count, closing labels.
 
@@ -1445,7 +1445,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 **Verdict:** RTCM 3 partly specified: frame, station messages and MSM header here; the observation cells through the open decoders. NTRIP 1 specified here
 
 1. **Name and use.** RTCM Special Committee 104: 10402 (version 2), 10403 (version 3). Correction streams of base stations and networks; also logged to `.rtcm3`, `.rtcm`. NTRIP: transport over the internet, BKG, 2003; version 2 is RTCM 10410.
-2. **Status.** The RTCM standards are sold; not bought, not read. **All below is from open decoders and tested on real streams**, not from the standard. NTRIP 1: free [BKG document](https://igs.bkg.bund.de/root_ftp/NTRIP/documentation/NtripDocumentation.pdf), which leaves out the message examples.
+2. **Status.** The RTCM standards are sold; not bought, not read. **All below is from open decoders and tested on real streams**, not from the standard. NTRIP 1: free [BKG document](https://igs.bkg.bund.de/root_ftp/NTRIP/documentation/NtripDocumentation.pdf) (read before its robots.txt was seen), which leaves out the message examples.
 3. **Container.** Binary, big-endian bit fields. Frame: byte `D3`; 6 zero bits; 10 bits length n; n bytes of message; 3 bytes CRC-24Q (polynomial 1864CFB hexadecimal, start 0) over everything before it. The message begins with its number in 12 bits.
 4. **Messages** (names as the decoders use them)
 
@@ -1834,7 +1834,7 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 **Verdict:** specified here
 
 1. **Name and use.** Ionosphere Map Exchange, S. Schaer, W. Gurtner, J. Feltens, 25 February 1998. Written by the IGS ionosphere centres; read by single-frequency and baseline software. Names: `cccedddh.yyI` (centre, `G` = global, day of year, sequence; `igrg3380.10i`), new `..._GIM.INX.gz`.
-2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/ionex1.pdf), no terms printed. Its text cannot be extracted (bitmap fonts): it was read as images.
+2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/ionex1.pdf) (read before its robots.txt was seen), no terms printed. Its text cannot be extracted (bitmap fonts): it was read as images.
 3. **Container.** ASCII, 80 columns, label in 61-80. Epochs in **UT**. Longitude positive east. Values are total electron content in units of 10^k TECU (1 TECU = 10^16 electrons/m²).
 4. **Records** (*auxiliary*)
 
@@ -1893,7 +1893,7 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 **Verdict:** specified here
 
 1. **Name and use.** IGS ERP format; version 2 since 12 July 1998. `igswwwwd.erp`, `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz`. Goes with an SP3 file: needed to turn orbits between the Earth-fixed and an inertial frame, and for the pole tide.
-2. **Status.** Public [text](https://files.igs.org/pub/data/format/erp.txt) (IGS Mail 1943); no terms.
+2. **Status.** Public [text](https://files.igs.org/pub/data/format/erp.txt) (read before its robots.txt was seen) (IGS Mail 1943); no terms.
 3. **Container.** ASCII; the first line begins `version 2` in lower case. Then free text, column titles, unit line, data lines. The columns are **not fixed**: split at blanks and take the meaning from the title line that begins with `MJD`. Time: MJD, UTC day; 0.50 = noon.
 4. **Fields** (*auxiliary*)
 
@@ -1926,7 +1926,7 @@ version 2
 
    | File | Bytes | SHA-256 | Result |
    |---|---|---|---|
-   | `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/)) | 343 | `050c78312a7c09f6a189988070957eafa98674fa0b9fbc60c688ec38d6a14e85` | one line, columns as above |
+   | `IGS0OPSRAP_20262850000_01D_01D_ERP.ERP.gz` ([BKG](https://igs.bkg.bund.de/root_ftp/IGS/products/2440/) (read before its robots.txt was seen)) | 343 | `050c78312a7c09f6a189988070957eafa98674fa0b9fbc60c688ec38d6a14e85` | one line, columns as above |
    | `IGS0OPSULT_20262870600_02D_01D_ERP.ERP.gz` (same folder) | 376 | `52d2e20d6df077ac466d64208b95f32a5697ccfd5b5d0c447a9843ebc5c23ec7` | two lines, epochs at .75: the second is predicted, and nothing marks it but its sigma |
    | RTKLIB `tle/igs17127.erp` | 1 173 | `4deced2b92ce5449bb37e71b89fc3f069d55147c15a8677364aba2fbd1f44bf6` | 7 days; two more columns `dpsi`, `deps` |
 9. **Sources.** erp.txt, the files; read 2026-12-24.
@@ -1938,7 +1938,7 @@ version 2
 **Verdict:** specified here (Bias-SINEX); DCB see point 4
 
 1. **Name and use.** Signal biases of satellites and receivers, S. Schaer, for the IGS bias committee; 1.00 of December 2016. Written by CODE, DLR, CAS, GFZ, WHU and others; read by PPP software. Name `AAAVPPPTTT_YYYYDDDHHMM_LEN_SMP_CNT.BIA[.gz]`, CNT = `OSB`, `DCB`, `REL`, `ABS`...
-2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf).
+2. **Status.** Public [PDF](https://files.igs.org/pub/data/format/sinex_bias_100.pdf) (read before its robots.txt was seen).
 3. **Container.** ASCII in SINEX style: column 1 is `%` (first and last line), `+` and `-` (start and end of a block), `*` (comment) or blank (data). Times `YYYY:DDD:SSSSS`: year, day of year, second of day; `0000:000:00000` = open end. Solution lines have up to 137 columns.
 4. **Records**
 
@@ -2009,7 +2009,7 @@ G01                           0.956       0.003
 **Verdict:** specified here (station solutions); the VLBI and satellite blocks are only named
 
 1. **Name and use.** Solution (Software/technique) INdependent EXchange format, IERS; 1.00 (1996), 2.00 (2002), 2.02 (1 December 2006). Written by IGS centres, ITRF, Bernese, GAMIT/GLOBK, AUSPOS, OPUS-Projects. **The best open carrier of a GNSS network solution**: geocentric coordinates, epoch, full covariance, antenna history.
-2. **Status.** Public: [SINEX 2.02 at the IVS/BKG server](https://ccivs.bkg.bund.de/data/sinex_v202.pdf) (69 564 bytes; found from there because the page at iers.org that the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) names answers 404). No terms printed.
+2. **Status.** Public: [SINEX 2.02 at the IVS/BKG server](https://ccivs.bkg.bund.de/data/sinex_v202.pdf) (69 564 bytes; found from there because the page at iers.org that the [IGS pointer](https://files.igs.org/pub/data/format/sinex.txt) (read before its robots.txt was seen) names answers 404). No terms printed.
 3. **Container.** ASCII, 80 columns, may be gzip. Column 1: `%` first and last line, `+NAME` and `-NAME` block limits, `*` comment, blank = data. Blocks in any order. Metres; milliseconds; milli-arc-seconds. Times `YY:DDD:SSSSS` UTC: year (00-50 = 20xx, 51-99 = 19xx), day of year, second; `00:000:00000` = open. A character field without content is filled with `-`.
 4. **Records.** First line: `%=SNX`, version 7-10, agency 12-14, creation time 16-27, data agency 29-31, first and last data 33-44, 46-57, technique 59 (`P` GNSS, `R` VLBI, `L` SLR, `D` DORIS, `C` combined), number of parameters 61-65, constraint 67 (0 fixed or tight, 1 significant, 2 free), contents from 69 (`S` stations, `O` orbits, `E` Earth rotation, `T` troposphere, `C` celestial frame, `A` antenna). Last line `%ENDSNX`.
 
@@ -2063,7 +2063,7 @@ G01                           0.956       0.003
 
    | File | Bytes | SHA-256 | Result |
    |---|---|---|---|
-   | [`IGc20.snx.gz`](https://files.igs.org/pub/station/coord/IGc20/), first 900 000 bytes of 405 MB | 900 000 | `6fb875b10961a839aee308e4aae0d87a7201188ed59c6fb2ada96c4f80b4e846` | 9 402 parameters as the first line says: 1 567 solutions (6 parameters each) of 346 stations, radius 6 357.2 to 6 381.1 km; 62 350 covariance values read; roots of the diagonal equal the printed sigmas to 0.004 % |
+   | [`IGc20.snx.gz`](https://files.igs.org/pub/station/coord/IGc20/) (read before its robots.txt was seen), first 900 000 bytes of 405 MB | 900 000 | `6fb875b10961a839aee308e4aae0d87a7201188ed59c6fb2ada96c4f80b4e846` | 9 402 parameters as the first line says: 1 567 solutions (6 parameters each) of 346 stations, radius 6 357.2 to 6 381.1 km; 62 350 covariance values read; roots of the diagonal equal the printed sigmas to 0.004 % |
    | [`igs.snx.gz`](https://files.igs.org/pub/station/general/) (template with receivers, antennas, eccentricities; no solution) | 181 652 | `640c326cc29749c18161523a868e3e226798f439bbb882cd58dfb5e7d8cfdf1e` | blocks as in the table; reissued daily |
 
    No file with `CORR`, `INFO` or `U` was tested.
@@ -2123,7 +2123,7 @@ $$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
 | RINEX clock | specified here | own section after SP3 |
 | IONEX 1.0, ERP 2, Bias-SINEX 1.00 | specified here | own sections before this table |
 | BLQ ocean loading, SINEX 2.02 | specified here | own sections before this table |
-| YUMA, SEM almanacs | specified here | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN; SVN; URA; eccentricity, inclination **offset**, rate; root of A, longitude of the plane, perigee; anomaly, Af0, Af1; health; configuration. SEM angles are in **semicircles** and the inclination is the offset from 0.30; YUMA angles are in radians. Tested on the two CelesTrak files of the same week (`almanac.sem.txt`, 7 091 bytes, SHA-256 `c24346d349191fe48a0f59ed71b009899d390de804e30150cb984b64517a2a37`; `almanac.yuma.txt`, 19 008 bytes, `09516484253175725320ddcc9eb7c5471b179ed0a86c584d8f84f80c7fd9fd21`): for PRN 1 π × (0.30 + the SEM offset) equals the YUMA inclination, and so for the other angles. Only for planning |
+| YUMA, SEM almanacs | specified here | fields from CelesTrak ([YUMA](https://celestrak.org/GPS/almanac/Yuma/definition.php) (read before its robots.txt was seen), [SEM](https://celestrak.org/GPS/almanac/SEM/definition.php), read 2026-12-24); the Coast Guard pages answered 403. YUMA: labelled lines per satellite: ID, Health (000 usable), Eccentricity, Time of Applicability (s), Orbital Inclination, Rate of Right Ascension, SQRT(A), Right Ascension, Argument of Perigee, Mean Anomaly, Af0, Af1, week (0-1023, rolls over). SEM: file line with count and title, week and time, then per satellite PRN; SVN; URA; eccentricity, inclination **offset**, rate; root of A, longitude of the plane, perigee; anomaly, Af0, Af1; health; configuration. SEM angles are in **semicircles** and the inclination is the offset from 0.30; YUMA angles are in radians. Tested on the two CelesTrak files of the same week (`almanac.sem.txt`, 7 091 bytes, SHA-256 `c24346d349191fe48a0f59ed71b009899d390de804e30150cb984b64517a2a37`; `almanac.yuma.txt`, 19 008 bytes, `09516484253175725320ddcc9eb7c5471b179ed0a86c584d8f84f80c7fd9fd21`): for PRN 1 π × (0.30 + the SEM offset) equals the YUMA inclination, and so for the other angles. Only for planning |
 
 ---
 
