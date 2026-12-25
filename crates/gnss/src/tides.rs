@@ -83,6 +83,8 @@ pub struct SolidTide {
 impl SolidTide {
     /// The whole displacement, to be **added** to the place of the mark in a frame such as ITRF, whose
     /// coordinates are free of the tide by convention.
+    ///
+    /// See the entries of the module.
     #[must_use]
     pub fn total_m(&self) -> [f64; 3] {
         [
@@ -241,6 +243,8 @@ pub fn solid_tide(
 /// The solid Earth tide at a place and a time, with the Sun and the Moon of D.2. UTC stands for UT1. The
 /// places of both change the result by at most 0.3 mm at a station (D.2).
 ///
+/// Shown: only through its parts, D.1 and D.2.
+///
 /// # Errors
 /// As [`solid_tide`], and those of the time scales.
 pub fn solid_tide_at(station_m: [f64; 3], time: Epoch, leap_seconds: &LeapSecondTable) -> Result<SolidTide> {
@@ -253,6 +257,8 @@ pub fn solid_tide_at(station_m: [f64; 3], time: Epoch, leap_seconds: &LeapSecond
 }
 
 /// The secular pole of the IERS, arc seconds, for a decimal year (D.3).
+///
+/// Shown: only inside the pole tide.
 #[must_use]
 pub fn secular_pole_arcsec(year: f64) -> (f64, f64) {
     let t = year - 2000.0;
@@ -262,6 +268,8 @@ pub fn secular_pole_arcsec(year: f64) -> (f64, f64) {
 /// The pole tide as east, north, up in metres (D.3), from the pole in arc seconds at a decimal year.
 /// Below 25 mm; it cancels in baselines under 1000 km. Uses the current radial factor of 33 mm; the
 /// first formula of the entry prints the older 32.
+///
+/// Shown: the example of D.3 to 0.05 mm.
 ///
 /// # Errors
 /// `not-finite`.

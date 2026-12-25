@@ -122,6 +122,8 @@ fn predicted(last: &[(f64, f64)], time_s: f64) -> Result<f64> {
 /// Together the tests miss only rare pairs of slips, such as (77, 60) cycles on L1 and L2. The start of
 /// the data is no slip.
 ///
+/// Shown: the list of I.5 and an invented line with noise; (1, 1) at intervals of 30 s stays unseen.
+///
 /// # Errors
 /// `outside-method` when the times do not grow; `not-finite`.
 pub fn find_slips(pair: Pair, samples: &[PhaseSample], limits: &SlipLimits) -> Result<Vec<Slip>> {

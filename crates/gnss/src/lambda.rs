@@ -237,30 +237,40 @@ impl Decorrelated {
     }
 
     /// Number of ambiguities.
+    ///
+    /// See F.3.
     #[must_use]
     pub fn count(&self) -> usize {
         self.float.len()
     }
 
     /// D: the variance of each reduced ambiguity when all after it are known, cycles squared.
+    ///
+    /// Shown: the published matrix of F.3 to half a unit of the last digit.
     #[must_use]
     pub fn conditional_variances(&self) -> &[f64] {
         &self.factor.variances
     }
 
     /// How often two neighbours were exchanged.
+    ///
+    /// Shown: 2 for the published example of F.3 with the greedy choice of pairs.
     #[must_use]
     pub const fn exchanges(&self) -> usize {
         self.exchanges
     }
 
     /// Zᵀ row by row: the reduced ambiguity i is the sum of `transformation()[i][j]`·â_j.
+    ///
+    /// Shown: `agrees_with_all_vectors_of_a_box`; order and signs are free (F.3).
     #[must_use]
     pub fn transformation(&self) -> &[Vec<i64>] {
         &self.z
     }
 
     /// ẑ = Zᵀ·â, with the whole cycles, cycles.
+    ///
+    /// Exact to the rounding of f64 for ambiguities below 1e10 cycles (F.3).
     #[must_use]
     pub fn float(&self) -> Vec<f64> {
         let whole = self
@@ -271,6 +281,8 @@ impl Decorrelated {
     }
 
     /// Q_ẑ = Lᵀ·D·L, cycles squared.
+    ///
+    /// Shown: the published variances of F.3 to 0.0005.
     #[must_use]
     pub fn covariance(&self) -> Matrix {
         let n = self.count();
@@ -289,12 +301,16 @@ impl Decorrelated {
     ///
     /// It says how strong the geometry and the assumed sigmas are, **before** the integers are looked
     /// at. It knows nothing of systematic errors.
+    ///
+    /// Shown: the two examples of F.5 to 6 digits.
     #[must_use]
     pub fn success_rate(&self, from: usize) -> f64 {
         self.factor.variances.iter().skip(from).map(|d| erf(1.0 / (8.0 * d).sqrt())).product()
     }
 
     /// ADOP, the ambiguity dilution of precision, cycles (F.5).
+    ///
+    /// It has no printed example; it is the geometric mean of the conditional sigmas.
     #[must_use]
     pub fn adop_cycles(&self) -> f64 {
         let n = self.count() as f64;
@@ -303,6 +319,8 @@ impl Decorrelated {
 
     /// The first reduced ambiguity of the largest set whose success rate reaches `least`, counted
     /// from the last one up (F.5, partial resolution). `None` when even the last one does not reach it.
+    ///
+    /// Shown: the example of F.5.
     #[must_use]
     pub fn subset_for(&self, least: f64) -> Option<usize> {
         (0..self.count()).find(|from| self.success_rate(*from) >= least)
@@ -397,6 +415,8 @@ impl Decorrelated {
     /// covariance with the ambiguities, one row for each parameter. The new covariance holds only if the
     /// integers are right.
     ///
+    /// Shown: the small baseline of F.5 to 0.01 mm.
+    ///
     /// # Errors
     /// `size-mismatch`, `not-positive-definite`.
     pub fn hold(
@@ -473,6 +493,8 @@ pub fn ratio(best: &Candidate, second: &Candidate) -> f64 {
 }
 
 /// The probability that rounding one ambiguity with this sigma gives the right integer (I.8).
+///
+/// Shown: both examples of I.8.
 ///
 /// # Errors
 /// `outside-method` for a sigma that is not positive.

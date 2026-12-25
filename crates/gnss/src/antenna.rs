@@ -38,6 +38,8 @@ fn between(row: &[f64], position: f64) -> Option<f64> {
 impl Variations {
     /// The variation in a direction, metres, linear in both angles; `None` below the calibrated zenith
     /// angles.
+    ///
+    /// (D.4) Shown: grid points and the middle between them in `rows_by_azimuth`.
     #[must_use]
     pub fn at(&self, zenith_rad: f64, azimuth_rad: f64) -> Option<f64> {
         let zenith = zenith_rad / self.zenith_step_rad;
@@ -74,6 +76,8 @@ pub struct ReceiverAntenna {
 impl ReceiverAntenna {
     /// The calibration of a band and the band from which it really is. L5 of GPS without values takes
     /// those of L2, as D.4 allows when it is said; nothing else is replaced.
+    ///
+    /// See the entries of the module.
     #[must_use]
     pub fn calibration(&self, system: System, band: u8) -> Option<(&SignalCalibration, u8)> {
         let find = |band: u8| self.signals.get(&(system, band)).map(|found| (found, band));
@@ -83,6 +87,8 @@ impl ReceiverAntenna {
     /// What is added to the modelled range of the antenna reference point, metres: variation less the
     /// offset along the direction to the satellite (D.4). `None` when the antenna has no values for the
     /// signal or the elevation.
+    ///
+    /// Shown: the example of D.4 to 0.0001 mm.
     #[must_use]
     pub fn range_correction_m(
         &self,
@@ -102,6 +108,8 @@ impl ReceiverAntenna {
 /// The vertical height of the antenna reference point above the mark, from a slant height to the edge of
 /// a ground plane with this radius, whose edge lies `edge_above_reference_m` above the reference point
 /// (D.4). All in metres.
+///
+/// Shown: the example of D.4 to 1e-6 m.
 ///
 /// # Errors
 /// `outside-method` for a slant height that is not longer than the radius; `not-finite`.

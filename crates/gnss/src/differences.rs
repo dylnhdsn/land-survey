@@ -14,6 +14,8 @@ fn needs_two(found: usize) -> Error {
 /// Double differences of the single differences of one epoch and one signal, against the satellite
 /// `reference`, which is left out (E.3).
 ///
+/// Shown: `the_reference_satellite_does_not_matter`.
+///
 /// # Errors
 /// `too-few-satellites` when `reference` is not among two or more.
 pub fn double_differences(single: &[f64], reference: usize) -> Result<Vec<f64>> {
@@ -39,6 +41,8 @@ fn checked(variances: &[f64], reference: usize) -> Result<f64> {
 /// D·S·Dᵀ: the covariance of the double differences from the variances of the single differences, each
 /// the sum of those of both receivers (E.3).
 ///
+/// Shown: the example of E.3, exactly.
+///
 /// # Errors
 /// `too-few-satellites`, `outside-method` for a variance that is not positive.
 pub fn double_difference_covariance(variances: &[f64], reference: usize) -> Result<Matrix> {
@@ -55,6 +59,8 @@ pub fn double_difference_covariance(variances: &[f64], reference: usize) -> Resu
 }
 
 /// The inverse of [`double_difference_covariance`] without inverting a matrix (E.3).
+///
+/// Shown: the example of E.3 to 1e-6, and against the inverse of the matrix.
 ///
 /// # Errors
 /// As there.
@@ -75,6 +81,8 @@ pub fn double_difference_weights(variances: &[f64], reference: usize) -> Result<
 /// The covariance of the triple differences between neighbouring epochs, from the double-difference
 /// covariances of all epochs with the same satellites in the same order (E.3). Block tridiagonal:
 /// Q(t) + Q(t+1) on the diagonal, −Q of the common epoch beside it.
+///
+/// Shown: `triple_differences`, against D·Q·Dᵀ.
 ///
 /// # Errors
 /// `size-mismatch` for matrices of different size or fewer than two epochs.

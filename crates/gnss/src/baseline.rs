@@ -494,6 +494,8 @@ pub struct Baseline {
 
 impl Baseline {
     /// Ω/r of the answer, 1 when the assumed noise is right.
+    ///
+    /// (I.9) Shown: 0.53 of I.14.
     #[must_use]
     pub fn reference_variance(&self) -> f64 {
         self.omega / self.redundancy as f64

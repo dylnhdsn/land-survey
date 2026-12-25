@@ -30,6 +30,8 @@ pub struct Combined {
 impl Pair {
     /// A pair of frequencies.
     ///
+    /// Any two frequencies in Hz; shown with six pairs of E.1.
+    ///
     /// # Errors
     /// `outside-method` when the first is not the higher one.
     pub fn new(first_hz: u32, second_hz: u32) -> Result<Self> {
@@ -48,18 +50,24 @@ impl Pair {
     }
 
     /// λ₁ and λ₂, metres.
+    ///
+    /// Exact to the rounding of f64 (E.1).
     #[must_use]
     pub fn wavelengths_m(self) -> (f64, f64) {
         (wavelength_m(self.first_hz), wavelength_m(self.second_hz))
     }
 
     /// λ_W = c/(f₁ − f₂), metres (E.1).
+    ///
+    /// Shown: six pairs to half a unit of the last digit.
     #[must_use]
     pub fn wide_lane_wavelength_m(self) -> f64 {
         SPEED_OF_LIGHT_M_PER_S / f64::from(self.first_hz - self.second_hz)
     }
 
     /// λ_N = c/(f₁ + f₂), metres (E.1).
+    ///
+    /// Shown: six pairs to half a unit of the last digit.
     #[must_use]
     pub fn narrow_lane_wavelength_m(self) -> f64 {
         let (f1, f2) = self.hz();
@@ -68,6 +76,8 @@ impl Pair {
 
     /// The noise of the wide lane and of the narrow lane, for equal noise of both measurements in
     /// metres (E.1).
+    ///
+    /// Shown: six pairs to half a unit of the last digit.
     #[must_use]
     pub fn noise_factors(self) -> (f64, f64) {
         let (f1, f2) = self.hz();
@@ -75,6 +85,8 @@ impl Pair {
     }
 
     /// (f₁L₁ − f₂L₂)/(f₁ − f₂), metres.
+    ///
+    /// (E.1) Shown: geometry stays and whole cycles come out in `what_cancels`.
     #[must_use]
     pub fn wide_lane_m(self, first_m: f64, second_m: f64) -> f64 {
         let (f1, f2) = self.hz();
@@ -83,6 +95,8 @@ impl Pair {
     }
 
     /// (f₁P₁ + f₂P₂)/(f₁ + f₂), metres.
+    ///
+    /// (E.1) Shown: the unit test `what_cancels`.
     #[must_use]
     pub fn narrow_lane_m(self, first_m: f64, second_m: f64) -> f64 {
         let (f1, f2) = self.hz();
@@ -90,6 +104,8 @@ impl Pair {
     }
 
     /// The combinations of phases L and codes P, metres (E.1).
+    ///
+    /// Shown: the unit test `what_cancels`.
     #[must_use]
     pub fn combine(self, phases_m: (f64, f64), codes_m: (f64, f64)) -> Combined {
         let wide_lane_m = self.wide_lane_m(phases_m.0, phases_m.1);
@@ -103,6 +119,8 @@ impl Pair {
     }
 
     /// The ambiguity of the ionosphere-free phase, metres: λ_N·(N₁ + λ_W/λ₂·N_W), N_W = N₁ − N₂ (E.1).
+    ///
+    /// Shown: the example of E.1 to 1e-6 m.
     #[must_use]
     pub fn ionosphere_free_ambiguity_m(self, first_cycles: f64, wide_lane_cycles: f64) -> f64 {
         let ratio = self.wide_lane_wavelength_m() / self.wavelengths_m().1;
@@ -111,6 +129,8 @@ impl Pair {
 
     /// MP₁ and MP₂: multipath and noise of both codes, metres, each with an unknown constant for each
     /// unbroken arc of the phases (G.2).
+    ///
+    /// Shown: the example of G.2 to 0.05 mm, for the first code.
     #[must_use]
     pub fn multipath_m(self, phases_m: (f64, f64), codes_m: (f64, f64)) -> (f64, f64) {
         let gamma = frequency_ratio_squared(self.first_hz, self.second_hz);
@@ -123,6 +143,8 @@ impl Pair {
     /// The slips on both frequencies, cycles, from the jumps of the Melbourne-Wübbena and of the
     /// geometry-free combination, metres (G.1, repair). `None` when one of them is more than 0.2 cycles
     /// from a whole number: start a new ambiguity then, which is always safe.
+    ///
+    /// Shown: the example of G.1.
     #[must_use]
     pub fn slip_from_jumps(self, melbourne_wuebbena_m: f64, geometry_free_m: f64) -> Option<(i64, i64)> {
         let whole = |value: f64| ((value - value.round()).abs() <= 0.2).then(|| value.round());
@@ -145,6 +167,8 @@ pub struct PhaseCombination {
 
 /// Wavelength and ionosphere of Σ jᵢ·φᵢ for up to three frequencies in Hz with their factors j; the first
 /// frequency is the one to which the ionosphere refers (E.2).
+///
+/// Shown: the example of E.2 to 1e-6 m.
 ///
 /// # Errors
 /// `outside-method` when the combined frequency is not above 0.
