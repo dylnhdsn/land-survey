@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3 Plan</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Steps">
+  <a href="index.html">Start</a>
+  <a href="1-ask.html">1 Ask</a>
+  <a href="2-known.html">2 Known</a>
+  <a href="3-plan.html" aria-current="step">3 Plan</a>
+  <a href="4-compare.html">4 Compare</a>
+  <a href="5-approve.html">5 Approve</a>
+  <a href="6-papers.html">6 Papers</a>
+  <a href="7-result.html">7 Result</a>
+</nav>
+<p class="always">Quarry Ridge (invented) | NAD83(2011), California zone 5 | epoch 2010.00 | heights above the ellipsoid | metres on the ground; quality in mm (30 mm = 0.10 US survey ft)</p>
+<h1>Plan</h1>
+<p>The proposal, as a forecast. Nothing has been measured.</p>
+<main>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>! Passed on a condition</h2>
+  <p><strong>How fine: ✓ passed.</strong> Weakest line P1 to P3: 26.4 of 30 mm in height, 12 % left. These two marks are never recorded together.</p>
+  <p><strong>How well checked: ! on a condition.</strong> Every occupation is repeated. But a wrong antenna height of up to 81 mm could still stay hidden and move a mark by 41 mm, more than the limit of 30 mm.</p>
+  <p class="refused"><strong>The condition:</strong> the crew measures every antenna height twice, in millimetres and in feet, and writes both down. Without that the plan is <strong>not passed</strong>.</p>
+  <p>NGS 92, 23 October 2024, Secondary. Limits: our reading, not reviewed by a surveyor.</p>
+</section>
+
+<section class="w6">
+  <span class="not">not in the core yet</span>
+  <h2>Sketch of the plan</h2>
+  <div class="sketch"><pre style="text-align:left; margin:0">
+        C1 and C2 record in every session
+
+    P1 ============= 1 ============= P2
+    ||                               ||
+    4         1 and 4: also M2        2
+    ||                               ||
+    P4 ============= 3 ============= P3
+
+   = recorded together, with the session number
+   P1-P3 and P2-P4: never together, so weaker</pre></div>
+</section>
+
+<section class="w6">
+  <span class="not">not in the core yet</span>
+  <h2>Sessions</h2>
+  <div class="scroll"><table>
+    <tr><th>Session</th><th>When</th><th>Who is occupied</th></tr>
+    <tr><td>1</td><td>Tue 11 May, 07:00 to 12:00</td><td>P1, P2, M2</td></tr>
+    <tr><td>2</td><td>Tue 11 May, 13:00 to 18:00</td><td>P2, P3</td></tr>
+    <tr><td>3</td><td>Wed 12 May, 07:00 to 12:00</td><td>P3, P4</td></tr>
+    <tr><td>4</td><td>Wed 12 May, 13:00 to 18:00</td><td>P4, P1, M2</td></tr>
+  </table></div>
+  <p>10 set-ups. Each one new: the tripod comes down in between, also at P2, P3 and P4 where the next session is at the same mark.</p>
+  <p>Counting alone the core has (<code>session plan</code>): 4 sessions are the fewest. The plan has 14 independent vectors and 27 values to spare.</p>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Each new mark: how fine, and how well checked</h2>
+  <div class="scroll"><table>
+    <tr><th>Mark</th><th>How fine: against the datum, 95 %</th><th>One&nbsp;sigma</th><th>How well checked</th><th>What could stay hidden</th><th>Answer</th></tr>
+    <tr><td>P1</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8 mm</td><td>2 occupations, each checks the other</td><td>height wrong by 78 mm, moves P1 by 39 mm</td><td>! on the condition</td></tr>
+    <tr><td>P2</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P2 by 41 mm</td><td>! on the condition</td></tr>
+    <tr><td>P3</td><td>6.9 of 15<br>19.3 of 30</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>81 mm, moves P3 by 41 mm</td><td>! on the condition</td></tr>
+    <tr><td>P4</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P4 by 41 mm</td><td>! on the condition</td></tr>
+  </table></div>
+  <p>"Hidden" means: a mistake of this size is found with a chance of 80 %, a smaller one less often. No agency gives a limit for it. That it may move a mark by no more than the limit of the rule is <strong>our proposal</strong>, to be confirmed by a surveyor.</p>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Each line between neighbours: how fine, and how well checked</h2>
+  <div class="scroll"><table>
+    <tr><th>Line</th><th>Length</th><th>Recorded together</th><th>How fine: across, 95 %</th><th>How fine: height, 95 %</th><th>Limit used</th><th>How well checked</th><th>Answer</th></tr>
+    <tr><td>P1 to P2</td><td>690 m</td><td>session 1</td><td>8.9 of 15 mm</td><td>24.7 of 30 mm</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td>P2 to P3</td><td>560 m</td><td>session 2</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td>P3 to P4</td><td>710 m</td><td>session 3</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td>P4 to P1</td><td>540 m</td><td>session 4</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td>P2 to P4</td><td>880 m</td><td><strong>never</strong></td><td>9.4 of 15</td><td>26.0 of 30</td><td>87 %</td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td><strong>P1 to P3</strong></td><td>890 m</td><td><strong>never</strong></td><td>9.5 of 15</td><td><strong>26.4 of 30</strong></td><td><strong>88 %</strong></td><td>both ends twice</td><td>! on the condition</td></tr>
+  </table></div>
+  <p>All six pairs are tested, not only those that are measured together.</p>
+</section>
+
+<section class="w8">
+  <span class="not">not in the core yet</span>
+  <h2>Where each sigma comes from</h2>
+  <div class="scroll"><table>
+    <tr><th>Sigma</th><th>One sigma</th><th>Origin</th></tr>
+    <tr><td>Vector, 5 hours</td><td>N 4.2, E 4.4, up 16.3 mm</td><td>time law of Eckl and others, 2001: GPS data of 1998, 4 to 24 hours, 26 to 300 km</td></tr>
+    <tr><td>Antenna over the mark</td><td>1.5 mm in N and in E</td><td>a guess. To be replaced by your own checks</td></tr>
+    <tr><td>Antenna height</td><td>2 mm</td><td>a guess. To be replaced by your own checks</td></tr>
+    <tr><td>C1 and C2</td><td>held without error</td><td>a choice. Their published accuracy is left out</td></tr>
+  </table></div>
+  <p><strong>About the sigmas:</strong> do not trust a GNSS sigma computed by our core yet, they come out too small (unit G3 is open). The sigmas here come from a published time law instead, and are invented for this job.</p>
+</section>
+
+<section class="w4">
+  <span class="not">not in the core yet</span>
+  <h2>How the program got here</h2>
+  <ol><li>Started with each mark once, 10 hours. Fine enough, but <strong>no new mark checked</strong>: not passed</li><li>Added a second occupation of each mark and cut the sessions to 4 hours: 29.5 of 30 mm, too near to call</li><li>Made the sessions 5 hours: 26.4 of 30 mm</li></ol>
+  <p>The same question always gives the same plan.</p>
+</section>
+
+</main>
+<footer><a class="button" href="2-known.html">Back</a><a class="button main" href="4-compare.html">Next</a></footer>
+</body>
+</html>

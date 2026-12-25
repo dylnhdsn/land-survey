@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Control design wireframes</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>Control for one site, from the question to the result</h1>
+<p>Wireframes for a program for land surveyors. The job: four new marks around Quarry Ridge, a subdivision in California that does not exist.</p>
+<p class="always"><strong>The site, the marks, the stations, the people and all values are invented and typed by hand. They are not results of the program.</strong></p>
+<main>
+
+<section class="w8">
+  <h2>The way through the job</h2>
+  <ol>
+    <li><a href="1-ask.html">Ask</a>: one sentence, five questions, and the steps before they run</li>
+    <li><a href="2-known.html">Known</a>: marks, stations and sky, as far as an office can tell</li>
+    <li><a href="3-plan.html">Plan</a>: the proposal, how fine it is and how well checked</li>
+    <li><a href="4-compare.html">Compare</a>: change the plan, and see why a cheaper one is not passed</li>
+    <li><a href="5-approve.html">Approve</a>: the surveyor decides</li>
+    <li><a href="6-papers.html">Papers</a>: schedule, sheets for the crew, data to fetch</li>
+    <li><a href="7-result.html">Result</a>: the plan against what was measured</li>
+  </ol>
+</section>
+
+<section class="w4">
+  <h2>How to read the boxes</h2>
+  <p><span class="has">core has it</span><br>A command of our core can do this today. The screen itself is not built.</p>
+  <p><span class="not">not in the core yet</span><br>Still to be built. Some parts exist in a library without a command; the box says so.</p>
+  <p><span class="button person">Red border</span><br>Only a person may do this.</p>
+</section>
+
+<section class="w6">
+  <h2>Four answers a plan can get</h2>
+  <ul>
+    <li><strong>✓ Passed</strong>: fine enough, and checked</li>
+    <li><strong>! Passed on a condition</strong>: something the crew must do closes a gap</li>
+    <li><strong>? Too near to call</strong>: less than 10 % of the limit is left</li>
+    <li><strong>✕ Not passed</strong>: too coarse, or something is unchecked. The cause is named</li>
+  </ul>
+</section>
+
+<section class="w6">
+  <h2>What the numbers are worth</h2>
+  <p>They fit together: they were worked out beside the program, with the method of example 2 in our research on control design, for this invented job. No outside program has checked them.</p>
+  <p>Do not trust a GNSS sigma computed by our core yet (unit G3 is open).</p>
+  <p>Limits of agencies are our reading, not reviewed by a surveyor.</p>
+</section>
+
+</main>
+<footer><span></span><a class="button main" href="1-ask.html">Start with the question</a></footer>
+</body>
+</html>
