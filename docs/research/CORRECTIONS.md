@@ -84,11 +84,11 @@ All places are in formats/02.
 
 ## Excerpts that were replaced
 
-Lines from files of the servers of the IGS, BKG and CelesTrak, from the IGS format texts, and from the test data of georinex (no licence of its own) were replaced by lines written by hand. They keep the columns of the format; their numbers are invented and are marked so. The results of tests on the real files stay.
+Lines from files of the servers of the IGS, BKG and CelesTrak, from the IGS format texts, and from the test data of georinex and RTKLIB (data files without a licence of their own) were replaced by lines written by hand. They keep the columns of the format; their numbers are invented and are marked so. The results of tests on the real files stay.
 
 | Document | Excerpts |
 |---|---|
-| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; NTRIP source table line; four places with single numbers in the text |
+| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; IONEX (from RTKLIB's test data); NTRIP source table line; four places with single numbers in the text |
 | formats/05 | the example of an IGS site log |
 | math/05 | A.3, the example of an observation line |
 

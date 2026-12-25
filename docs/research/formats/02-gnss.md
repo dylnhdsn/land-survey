@@ -19,7 +19,7 @@ but was not opened. Statements that could not be checked say so in words; the ta
 Never split these files on white space. Adjacent fields touch when a value is negative
 (`5.123456789012e-03-1.234567890123e-11`) and blank fields carry meaning.
 
-**Excerpts.** "Real" = copied from a file; "invented" = written by hand after the columns of the entry, with numbers that belong to no station, satellite or product. All excerpts of files from the IGS, BKG and CelesTrak servers, of the IGS format texts and of georinex's test data were replaced by invented ones (see [CORRECTIONS](../CORRECTIONS.md)). The tests on real files that the entries report were made before that.
+**Excerpts.** "Real" = copied from a file; "invented" = written by hand after the columns of the entry, with numbers that belong to no station, satellite or product. All excerpts of files from the IGS, BKG and CelesTrak servers, of the IGS format texts and of the test data of georinex and RTKLIB (IONEX) were replaced by invented ones (see [CORRECTIONS](../CORRECTIONS.md)). The tests on real files that the entries report were made before that.
 
 **Class of each field:** *raw* (measured by the receiver), *reduced* (computed or corrected), *coordinate*, *meta*.
 
@@ -1861,23 +1861,23 @@ $PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
 
    In the bias block: `PRN / BIAS / RMS` = `3X,A1,I2.2,2F10.3` in ns, P1 - P2 (blank system = GPS). `STATION / BIAS / RMS`: in the sample system in 4, name 7-10, DOMES number 12-20, bias 27-36, rms 37-46.
 
-   **Real**, from `igrg3380.10i`:
+   **Invented numbers** (lines left out):
 
 ```
-  7200                                                      INTERVAL
+  3600                                                      INTERVAL
   6371.0                                                    BASE RADIUS
    450.0 450.0   0.0                                        HGT1 / HGT2 / DHGT
     87.5 -87.5  -2.5                                        LAT1 / LAT2 / DLAT
   -180.0 180.0   5.0                                        LON1 / LON2 / DLON
     -1                                                      EXPONENT
-   G01     2.005     0.231                                  PRN / BIAS / RMS
+   G05    -3.217     0.148                                  PRN / BIAS / RMS
      1                                                      START OF TEC MAP
-  2010    12     4     0     0     0                        EPOCH OF CURRENT MAP
+  2021     8     9     0     0     0                        EPOCH OF CURRENT MAP
     87.5-180.0 180.0   5.0 450.0                            LAT/LON1/LON2/DLON/H
-   42   42   42   42   42   42   41   41   41   41   40   40   40   39   39   39
+   57   57   58   58   59   60   60   61   61   62   62   61   60   59   58   57
 ```
 
-   A map every 2 h on a shell at 450 km; bias of G01 = 2.005 ns; row of latitude 87.5° N with 73 values from 180° W to 180° E; the first is 42 × 10^-1 = 4.2 TECU.
+   A map every hour on a shell at 450 km; bias of G05 = -3.217 ns; row of latitude 87.5° N with 73 values from 180° W to 180° E, the first 16 shown; the first is 57 × 10^-1 = 5.7 TECU.
 
    **Use.** TEC at the pierce point: four-point interpolation in latitude and longitude; in time, linear between two maps, each turned with the Sun by λ' = λ + (t - T_map)·15°/h (the method the document recommends). Slant TEC = vertical TEC × mapping function at the shell. Delay = 40.3·10^16·TEC/f² m: 0.162 m per TECU on L1; code late, phase early. See [M5, C.4](../math/05-gnss.md).
 5. **Traps.** Do not multiply 9999 by the exponent. Rows join without blanks (`87.5-180.0`): read by columns. Longitude rows may hold -180 and +180 (equal) or end one step short. The P1-P2 biases are relative: their sum is set to zero.
