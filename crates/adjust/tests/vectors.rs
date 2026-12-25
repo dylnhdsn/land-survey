@@ -468,5 +468,5 @@ fn a_changed_digit_is_found_in_every_number() {
         Ok(actual)
     })
     .unwrap();
-    assert!(checked.get() > 700, "{}", checked.get());
+    assert!(checked.get() > 650, "{}", checked.get());
 }

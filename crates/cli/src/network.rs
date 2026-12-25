@@ -26,7 +26,13 @@ use crate::request::{Failure, Request};
 const LEVEL: f64 = 0.001;
 const POWER: f64 = 0.80;
 
-const ANGLE_UNITS: [(&str, fn(f64) -> Angle); 3] =
+/// Makes an angle from a number in some unit.
+type ToAngle = fn(f64) -> Angle;
+
+/// The motions of a net at given values of its unknowns; none when points are held.
+type FreeMotions<'a> = Option<&'a dyn Fn(&[f64]) -> Motions>;
+
+const ANGLE_UNITS: [(&str, ToAngle); 3] =
     [("degree", Angle::from_degrees), ("gon", Angle::from_gons), ("radian", Angle::from_radians)];
 
 fn arc_second(value: f64) -> Angle {
@@ -37,7 +43,7 @@ fn milligon(value: f64) -> Angle {
     Angle::from_gons(value / 1000.0)
 }
 
-const SIGMA_UNITS: [(&str, fn(f64) -> Angle); 3] =
+const SIGMA_UNITS: [(&str, ToAngle); 3] =
     [("arc-second", arc_second), ("milligon", milligon), ("radian", Angle::from_radians)];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -155,7 +161,7 @@ impl Adjusted {
         unknowns: &[Unknown],
         equations: &dyn Equations,
         covariance: &ObservationCovariance,
-        motions: Option<&dyn Fn(&[f64]) -> Motions>,
+        motions: FreeMotions,
     ) -> Computed<Self> {
         let options = Options::default();
         match motions {
@@ -298,8 +304,7 @@ pub fn plane(mut request: Request) -> Outcome {
     let azimuths = request.optional_objects("azimuths")?.unwrap_or_default();
     let angles = request.optional_objects("angles")?.unwrap_or_default();
     let sets = request.optional_objects("direction_sets")?.unwrap_or_default();
-    let (mut angle, mut small): (fn(f64) -> Angle, fn(f64) -> Angle) =
-        (Angle::from_radians, Angle::from_radians);
+    let (mut angle, mut small): (ToAngle, ToAngle) = (Angle::from_radians, Angle::from_radians);
     if !(azimuths.is_empty() && angles.is_empty() && sets.is_empty()) {
         angle = request.choice("angle_unit", &ANGLE_UNITS)?;
         small = request.choice("angle_sigma_unit", &SIGMA_UNITS)?;
@@ -337,7 +342,7 @@ pub fn plane(mut request: Request) -> Outcome {
     }
 
     let motions = |x: &[f64]| net.motions(x, &datum);
-    let motions: Option<&dyn Fn(&[f64]) -> Motions> = if datum.is_empty() { None } else { Some(&motions) };
+    let motions: FreeMotions = if datum.is_empty() { None } else { Some(&motions) };
     let unknowns = net.unknowns();
     let adjusted = Adjusted::new(&unknowns, &net, net.covariance(), motions)?;
     let mut found = Vec::new();
@@ -386,7 +391,7 @@ pub fn levels(mut request: Request) -> Outcome {
     }
     request.finish()?;
     let motions = |x: &[f64]| net.motions(x, &datum);
-    let motions: Option<&dyn Fn(&[f64]) -> Motions> = if datum.is_empty() { None } else { Some(&motions) };
+    let motions: FreeMotions = if datum.is_empty() { None } else { Some(&motions) };
     let unknowns = net.unknowns();
     let adjusted = Adjusted::new(&unknowns, &net, net.covariance(), motions)?;
     let mut found = Vec::new();

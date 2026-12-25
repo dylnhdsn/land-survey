@@ -80,7 +80,7 @@ fn detectable_bias_of_a_vector() {
     let start: Vec<Unknown> = unknowns.iter().map(|u| Unknown { approximate: 0.0, ..u.clone() }).collect();
     let mut equations = LinearEquations::new(unknowns.len());
     for i in 0..20 {
-        let bias = if i >= 12 && i < 14 { size * direction[i - 12] } else { 0.0 };
+        let bias = if (12..14).contains(&i) { size * direction[i - 12] } else { 0.0 };
         equations.push(&s.design().row(i).collect::<Vec<_>>(), bias, landsurvey_core::SiUnit::Metre).unwrap();
     }
     let biased = Adjustment::new(&start, &equations, net.covariance()).solve().unwrap();
