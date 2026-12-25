@@ -55,10 +55,14 @@ pub struct ModelFile {
     pub sha256: String,
 }
 
+/// The hash of a file, in lower-case hexadecimal digits.
+pub(crate) fn sha256_of(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 impl ModelFile {
     fn of(role: &'static str, bytes: &[u8]) -> Self {
-        let sha256 = Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect();
-        Self { role, sha256 }
+        Self { role, sha256: sha256_of(bytes) }
     }
 }
 

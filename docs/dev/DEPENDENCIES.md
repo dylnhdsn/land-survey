@@ -8,7 +8,7 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 |---|---|---|---|---|
 | `bzip2-rs` | 0.1.2 | MIT or Apache 2.0 | tests of `formats` only | unpacks one sample file; the readers refuse bzip2 |
 | `faer` | 0.24.4 | MIT, see below | `adjust`; allowed in the other math crates | linear algebra, dense and sparse |
-| `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats` | gzip, in which GNSS files are exchanged. Only the feature `rust_backend`: everything is Rust, no zlib in C |
+| `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats`, `geodesy` | gzip, in which GNSS files are exchanged, and deflate in GeoTIFF grids. Only the feature `rust_backend`: everything is Rust, no zlib in C |
 | `rusqlite` | 0.44.0, fixed | MIT; SQLite itself: public domain | `data` | the store of a project, see below |
 | `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli`, `data` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
 | `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, tests of `adjust`, `formats` and `observations` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |

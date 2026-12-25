@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Earth rotation angle on 24 December 2026, 12h UT1",
+  "operation": "earth-rotation-angle",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "mjd": 61398,
+    "day_fraction": 0.5
+  },
+  "expected": {
+    "angle_degrees": 272.684105191
+  },
+  "tolerance": {
+    "angle_degrees": {
+      "absolute": 5.01e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

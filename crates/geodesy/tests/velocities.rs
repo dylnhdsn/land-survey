@@ -234,6 +234,8 @@ fn the_day_itself_counts() {
     for epoch in [2004.75, 2004.82] {
         let found = earthquakes::check(parkfield, year(epoch), year(epoch + 0.001)).unwrap();
         assert_eq!(found.in_reach.len(), 1, "{epoch}");
+        let said = found.in_reach[0].describe();
+        assert!(said.starts_with("2004-10-28 Parkfield") && said.contains("in doubt"), "{said}");
     }
     let early = earthquakes::check(place, year(1900.0), year(1920.0)).unwrap();
     assert!(early.starts_before_the_list && early.in_reach.is_empty());

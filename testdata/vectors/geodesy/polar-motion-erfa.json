@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Polar motion matrix, the elements of first order",
+  "operation": "polar-motion",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.3",
+    "example": "Published tests"
+  },
+  "kind": "published",
+  "source": "[ERFA], test of Pom00",
+  "inputs": {
+    "x_pole_rad": 2.55060238e-07,
+    "y_pole_rad": 1.860359247e-06
+  },
+  "expected": {
+    "row_1_column_3": 2.55060238e-07,
+    "row_2_column_3": -1.860359247e-06,
+    "row_3_column_1": -2.55060238e-07,
+    "row_3_column_2": 1.860359247e-06
+  },
+  "tolerance": {
+    "row_1_column_3": {
+      "absolute": 5.01e-16,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_column_3": {
+      "absolute": 5.01e-16,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_column_1": {
+      "absolute": 5.01e-16,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_column_2": {
+      "absolute": 5.01e-16,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document says that this matrix is the transpose of its own. The numbers are those of its own matrix, sign for sign; composing the three rotations gives the same (FINDINGS.md, F.3). The locator s′ of the source changes elements that are not compared."
+}

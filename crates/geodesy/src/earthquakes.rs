@@ -165,8 +165,13 @@ impl EarthquakeInReach {
     #[must_use]
     pub fn describe(&self) -> String {
         let one = &self.earthquake;
+        let doubt = if one.first_day.mjd() + 7 < one.last_day.mjd() {
+            "; the date is in doubt, see its note"
+        } else {
+            ""
+        };
         format!(
-            "{} {} (magnitude {}, {}, {:.0} km away)",
+            "{} {} (magnitude {}, {}, {:.0} km away{doubt})",
             text(one.last_day),
             one.name,
             one.magnitude,

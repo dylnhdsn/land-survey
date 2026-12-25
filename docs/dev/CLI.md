@@ -88,7 +88,7 @@ Errors of the command line itself, beside those of the libraries:
 | `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
 | `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
 | `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
-| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 27, SPCS 83, SPCS2022, UTM or UPS | nothing |
 | `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
 | `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
 | `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
@@ -198,7 +198,7 @@ Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 
 ### Grids and projections
 
-- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **`grid ...` works with named systems**: `SPCS 27`, `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
 - **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
 - `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
 - `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.

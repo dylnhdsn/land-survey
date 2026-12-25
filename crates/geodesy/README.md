@@ -2,7 +2,7 @@
 
 Ellipsoids, geodesics, projections, frame transformations, heights, magnetic declination.
 
-State: parts 1 to 3 are here (groups A to E and G.3). Time and tides (F), the magnetic model (G.4) and spherical harmonics (E.7) are later parts.
+State: parts 1 to 4 are here (groups A to G, as far as the table says).
 
 **Implements:** `docs/research/math/01-geodesy.md`. What was wrong or unclear there: `FINDINGS.md`.
 
@@ -37,7 +37,7 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | C.5 Hotine A and B, Laborde | done | `ObliqueMercator`, `Laborde` | `factors_agree_with_differences`, vectors `hotine-*`, `laborde-madagascar` |
 | C.6 Double and polar stereographic | done | `DoubleStereographic`, `PolarStereographic` | `special_places_and_refusals`, vectors `double-stereographic-*`, `polar-stereographic-*` |
 | C.7 Albers, azimuthal equal-area | done, except the azimuthal one with a pole as origin, which the entry does not give | `Albers`, `AzimuthalEqualArea` | `equal_area_projections_keep_areas`, vectors `albers`, `azimuthal-equal-area-europe` |
-| C.8 State plane | SPCS 83 all 124 zones, SPCS2022 all 953; **SPCS 27 not**, the entry has no table. The design method of NGS is there only as far as C.10 | `state_plane::spcs83`, `spcs2022`, `GridZone`, `GridCoordinate` | all of `zones.rs`, `feet_of_the_states`, vectors `spcs2022-*` |
+| C.8 State plane | SPCS 83 all 124 zones, SPCS2022 all 953; SPCS 27 133 zones from NOAA SP NOS NGS 13, Appendix B; **not** Guam (not conformal). No published coordinate of SPCS 27 was compared. The design method of NGS is there only as far as C.10 | `state_plane::spcs27`, `spcs83`, `spcs2022`, `GridZone`, `GridCoordinate` | all of `zones.rs`, `feet_of_the_states`, vectors `spcs2022-*` |
 | C.9 UTM, UPS, MGRS, USNG | done, with the old row letters | `UniversalZone`, `grid_reference::from_place`, `parse` | `universal_zones`, `grid_references_all_over_the_earth`, `unreadable_grid_references`, vectors `grid-reference-*` |
 | C.10 Grid and ground | done; for low distortion projections the axis and the scale, not the search of step 5 and the weights of step 6 | `ground_factors`, `ScaledToGround`, `best_axis_offset_m`, `balanced_scale`, `best_distortion_of_width` | `grid_and_ground`, vectors `ground-factors`, `low-distortion-axis-*` |
 | D.1 The 2022 frames | done; **beta of NGS**, said in every answer. The sign is tested with the velocity of GODE | records `ngs-itrf2020-*` in `helmert::published`, `PlateRotation` | `a_mark_on_the_plate_stands_still_in_natrf2022`, `second_publications_agree_with_the_first`, vectors `plate-velocity-*`, `natrf2022-*` |
@@ -46,7 +46,7 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | D.4 Molodensky | done, standard and abridged, for old results only | `molodensky_shift` | vectors `molodensky-*-ed50` |
 | D.5 Published parameters | done: 32 records, each with its source. Left out: WGS 84(G1150, G1674), whose small biases the entry does not print | `helmert::published`, `frames::all`, `data/frame-parameters.tsv`, `data/frames.tsv` | `nad_83_by_its_definition`, vectors `parameters-*`, `euref-*` |
 | D.6 Motion between epochs | rigid plates, given velocities, and the velocity grids of HTDP from the files of NGS. A listed earthquake between the epochs is refused, or accepted by the caller and named. **Not:** the shifts of earthquakes, IFDM2022 (form not published), TRANS4D, the plates of HTDP | `velocity_model::read_htdp`, `VelocityModel::velocity_at`, `earthquakes::check`, `path::transform_with`, `path::Motion`, `plate::plates`, `EulerPole` | all of `velocities.rs`, `epochs_of_california`, `poles_there_and_back` |
-| D.7 Grids | five rules; readers for `.b`, geoid `.bin` and `.asc`, `.las`/`.los`, GTX, NTv2, BYN, EGM2008. **Not:** GeoTIFF, GGXF, ISG, NTv1, CTable2 | `NodeGrid`, `ShiftGrids`, `grid_files::*` | all of `grids.rs`, vectors `interpolation-*`, `biquadratic-*` |
+| D.7 Grids | five rules; readers for `.b`, geoid `.bin` and `.asc`, `.las`/`.los`, GTX, NTv2, BYN, EGM2008, GeoTIFF (GTG). **Not:** GGXF, ISG, NTv1, CTable2; "bicubic" in GeoTIFF is refused | `NodeGrid`, `ShiftGrids`, `grid_files::*`, `geotiff::read_geotiff`; between realisations of NAD 83 `nadcon::along_the_chain` (conterminous states; error grids are not read, their unit is not settled) | all of `grids.rs` and `geotiff.rs`, vectors `interpolation-*`, `biquadratic-*` |
 | D.8 NAD 83(2011) to NATRF2022 | the smooth part, through ITRF2020, **beta**. The official value needs the grid NADCON 6 | `path::transform` | `there_and_back_through_frames_and_epochs`, vector `htdp-exercise-5` |
 | D.9 Covariance | done for one point. Errors of parameters are not published, and a warning says so. **Not:** the joint covariance of many points | `path::transform`, `Helmert::propagate`, `PlateRotation::velocity_by_rotation` | `covariances_go_through`, vector `covariance-after-ten-years` |
 | E.1 Normal gravity | done | `NormalGravity` | vectors `normal-gravity-*` |
@@ -55,7 +55,13 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | E.4 H = h − N | done; the fit of an offset and tilt to bench marks is left to the adjustment | `Geoid::orthometric`, `with_ellipsoidal_height` | `a_geoid_model_takes_only_its_frame_and_epoch`, vector `gnss-height` |
 | E.5 Geoid models | GEOID18 done. For the others the readers and rules, without a ready `GeoidModel` | `Geoid`, `GeoidModel::GEOID18`, `geoid_at_date_m` | `geoid18_against_the_service_of_ngs`, vectors `geoid18-*`, `geoid2022-*` |
 | E.6 Vertical datums | tidal datums, NAVD 88 at a gauge, IGLD 85, low water datums; NGVD 29 with a VERTCON file. **Not:** the uncertainty table of VDatum | `tidal::*`, `grid_files::read_ngs_b` | vectors `tidal-*`, `igld85-corrector` |
+| E.7 Spherical harmonics | done for coefficients that the caller gives; the entry names no file format, so none is read. **No published geoid height was reproduced** | `harmonics::GravityModel`, `legendre` | all of `harmonics.rs`, vector `legendre-40-degrees` |
+| F.1, F.2 Time scales, calendar | in `crates/core` | | |
+| F.3 Celestial to terrestrial | **partly**: rotation angle and polar motion. Precession and nutation are an outline in the entry | `earth_rotation::earth_rotation_angle`, `polar_motion` | vectors `earth-rotation-angle-*`, `polar-motion-erfa` |
+| F.4 Site displacements | **partly**: solid tide of degree 2, pole tide. Not ocean loading (its arguments are not in the entry). The solid tide has **no published test** | `solid_earth_tide_m`, `pole_tide_enu_mm` | `the_tide_under_the_moon`, vector `pole-tide` |
+| F.5 Tide systems | done | `ellipsoidal_height_m`, `geoid_height_m` | vectors `permanent-tide-*` |
 | G.3 Norths | done; convergence, t − T and declination are inputs | `norths::*`, `Deflection::to_geodetic` | `norths::tests` |
+| G.4 Declination | WMM from the file `WMM.COF` that the caller names. **Not:** the IGRF and gufm1 for past dates | `magnetic::read_wmm`, `MagneticModel::field` | all of `magnetic.rs`, vector `magnetic-field-degree-2` |
 
 ## Commands
 
@@ -89,6 +95,8 @@ The constants are data, not code: `data/spcs83.tsv`, `data/spcs83-foot.tsv`, `da
 No grid of an agency is in the repository. `tests/grids.rs` makes small files in every format, and reads real ones from the samples folder; what is absent prints `SKIPPED`. For GEOID18 set `LANDSURVEY_GEOID18` to the file `g2018u5.bin` of NGS (24° to 42° N, 130° to 111° W). Ten published heights in the mountains of California agree within 1 mm, their last digit.
 
 ## Velocities
+
+**Southern California, epoch 2010.0:** coordinates of NAD 83(2011) at epoch 2010.0 are older than the El Mayor/Cucapah earthquake of 4 April 2010, so within 500 km of it (San Diego, Orange County and Los Angeles among others) the program does not move them to a later date unless you accept in the request that the shift of that earthquake is missing.
 
 `tests/velocities.rs` makes small files in the form of HTDP. For the published examples set `LANDSURVEY_HTDP` to a folder with `initvl.f` and `initbd.f` of HTDP 3.6.0 and the station files `p225_14`, `p225_20`, `p473_14`, `p473_20` (`.coord.txt`) of NGS; what is absent prints `SKIPPED`.
 

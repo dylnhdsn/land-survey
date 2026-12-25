@@ -51,6 +51,13 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - **HTDP guide, Table 3, Parkfield 2004.** It prints 10/28/2004. The earthquake is commonly dated 28 September 2004 (general knowledge, no source read here). The list counts every day from the one to the other.
 - **D.6, how HTDP measures the radius of influence** is not stated. The crate takes the geodesic and adds 1 %.
 
+- **D.7, GeoTIFF: a nested grid may leave out the sign of its longitudes.** In the test file `test_hgrid_with_subgrid.tif` of PROJ the outer grid `CAwest` says positive west; the grid `ALbanff` inside it says nothing, although its numbers have the sign of the outer one. The default of the form is east. The wrong choice turns the shift round: 7.5″, about 150 m there. The crate refuses such a grid by name.
+- **D.7, GeoTIFF: "bicubic"** is a word of the form with two readings that differ (cubic convolution and Lagrange). It is refused.
+
+- **F.3, polar motion: one sentence of the entry is wrong.** It gives W ≈ [1 0 x; 0 1 −y; −x y 1] for the step from the intermediate frame to the ITRS, which is right. Under "Published tests" it calls the matrix of ERFA's `Pom00` "Wᵀ in the row form above", going the opposite way. The four published elements are those of W itself: (1,3) = +x, (2,3) = −y, (3,1) = −x, (3,2) = +y. Second way: R₁(−y) R₂(−x) R₃(s′) multiplied out gives the same signs. Whoever follows the sentence turns the pole the wrong way, up to 0.6″ or 18 m on the ground.
+- **F.4, no published test of the solid tide.** The size under the Moon and the proportion of its level part are tested. The case of DEHANTTIDEINEL is still wanted before the tide is trusted to a centimetre.
+- **E.7, the even coefficients of the ellipsoid.** The entry needs J₄, J₆ and J₈ and gives no formula. The crate uses the closed one, J₂ₙ = (−1)ⁿ⁺¹ 3 e²ⁿ (1 − n + 5 n J₂/e²) / ((2n+1)(2n+3)), from general knowledge; it is not read in a source here. Its J₂ gives back 0.00108263 of GRS 80.
+
 ## For `crates/core` and `CONVENTIONS.md`
 
 - `Angle::wrapped_signed` sends small negative angles through 2π and back and loses up to 4.4e-16 rad (2.8 nm on the equator). Every `Longitude` west of Greenwich goes through it. A value that is already in range should come back unchanged, as in `lines::wrapped_signed` here.
