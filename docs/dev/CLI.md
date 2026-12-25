@@ -96,6 +96,11 @@ Errors of the command line itself, beside those of the libraries:
 | `grid-reference encode` | writes the grid reference of MGRS and USNG for a place | nothing |
 | `grid-reference decode` | reads a grid reference of MGRS or USNG | nothing |
 | `ground factor` | computes elevation factor and combined factor, and distances between grid and ground | nothing |
+| `plane adjust` | adjustment and tests of a plane net of distances, azimuths, angles and directions | nothing |
+| `levels adjust` | adjustment and tests of a level net | nothing |
+| `ellipse describe` | error ellipse, region of confidence and circular radius of a point | nothing |
+| `precision check` | Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026 | nothing |
+| `quantile find` | quantiles of the normal, chi-squared, Student, F and tau distributions | nothing |
 | `direction two-faces` | reduces a direction and a zenith angle observed in both faces, with the index error | nothing |
 | `direction adjust-sets` | adjusts sets of directions of one station, also incomplete ones | nothing |
 | `angle precision` | computes the standard deviation of an angle to expect, by pointing, levelling and centring | nothing |
@@ -177,6 +182,23 @@ landsurvey grid from-geodetic --system "SPCS 83" --zone 0405 --frame "NAD 83(201
 landsurvey grid zones --system SPCS2022 --find CA
 landsurvey grid-reference encode --ellipsoid "WGS 84" --latitude-degrees 40 --longitude-degrees -103.5
 ```
+
+### plane adjust, levels adjust, ellipse describe, precision check, quantile find
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`, groups C to G). Lengths are in metres, sigmas and ellipses are one sigma and a priori, azimuths in results are degrees clockwise from grid north.
+
+```
+landsurvey levels adjust --json '{"marks": [{"name": "A", "height": 100, "held": true}, {"name": "B", "height": 101}], "lines": [{"from": "A", "to": "B", "value": 1.002, "sigma": 0.002}, {"from": "B", "to": "A", "value": -1.004, "sigma": 0.002}]}'
+landsurvey ellipse describe --covariance '[[531.7e-6, 602.0e-6], [602.0e-6, 837.6e-6]]' --redundancy 3
+landsurvey precision check --covariance '[[16e-6, 3e-6, 9e-6, 2e-6], [3e-6, 25e-6, 1e-6, 12e-6], [9e-6, 1e-6, 20e-6, -4e-6], [2e-6, 12e-6, -4e-6, 30e-6]]' --east 120 --north 50
+landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
+```
+
+- `plane adjust`: grid distances, grid azimuths, angles and direction sets, reduced to the grid before. `angle_unit` (`degree`, `gon`, `radian`) and `angle_sigma_unit` (`arc-second`, `milligon`, `radian`) are needed as soon as there is an angle. Points with `"held": true` are known without error.
+- Both nets: with `"datum": true` for some points or marks the net is free, and its datum is that of their approximate coordinates. Results: `points`, `omega`, `redundancy`, `variance_factor`, `global_test` (two-sided, 5 %), `single_test` (limits at 0.001), and for each of the `observations` its `residual` (adjusted minus observed), `redundancy_number`, `w`, `tau`, `estimated_blunder`, `detectable_bias` (power 0.80) and `bias_to_noise`. Residuals and biases are in metres and radians. `null` for `w` means that the other observations do not check this one.
+- `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
+- `quantile find`: `probability` is that of a smaller value.
+- Own errors: `unknown-name` (no point has this name), `repeated-name`.
 
 ### Observations
 

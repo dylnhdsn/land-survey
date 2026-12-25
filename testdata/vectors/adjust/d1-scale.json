@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Distance with a scale and a constant",
+  "operation": "distance-model",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.1",
+    "example": "Example, second part"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "east": 173.2,
+    "north": 100.0,
+    "scale_ppm": 20,
+    "constant_mm": 2
+  },
+  "expected": {
+    "distance": 199.9956,
+    "model": 200.0016
+  },
+  "tolerance": {
+    "distance": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "model": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

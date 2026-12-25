@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Covariance from a line of an NGS datasheet",
+  "operation": "datasheet",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "C.6",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[DSD], station AC6803",
+  "inputs": {
+    "sigma_north_cm": 0.25,
+    "sigma_east_cm": 0.2,
+    "sigma_height_cm": 0.56,
+    "correlation": -0.05687389
+  },
+  "expected": {
+    "vertical_95_cm": 1.1
+  },
+  "tolerance": {
+    "vertical_95_cm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

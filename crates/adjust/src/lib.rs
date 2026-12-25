@@ -25,28 +25,45 @@
 //! ```
 
 pub mod blocking;
+pub mod datum;
 pub mod defects;
+pub mod distributions;
 pub mod equations;
 pub mod error;
+pub mod levels;
 pub mod linalg;
 pub mod mixed;
 pub mod normal;
 pub mod parametric;
+pub mod plane;
+pub mod precision;
 pub mod propagation;
+pub mod robust;
 pub mod sequential;
+pub mod snooping;
 pub mod solve;
+pub mod testing;
 pub mod total;
+pub mod variance_components;
+pub mod weighting;
 pub mod weights;
 
 pub use blocking::{JunctionSolution, ReducedBlock, solve_junctions};
+pub use datum::{
+    ConditionTest, DatumChange, DatumConditions, FreeNetwork, Motions, compare_control, solve_free_network,
+    test_conditions,
+};
 pub use defects::{DefectReport, find_defects};
+pub use distributions::Reference;
 pub use equations::{Equations, LinearEquations, StopRule, Unknown};
 pub use error::{Error, Result};
+pub use levels::LevelNet;
 pub use linalg::{Cholesky, Matrix, NormalEquations, NormalFactor, PatternInverse, SparseRows};
 pub use mixed::{
     Conditions, LinearConditions, MixedEquations, MixedSolution, adjust_conditions, adjust_mixed,
 };
 pub use parametric::{Adjustment, Checks, Damping, Options, Solution};
+pub use plane::{Coordinate, PlaneNet};
 pub use sequential::{Estimate, ObservationSet};
 pub use solve::{Method, QrSolution, SvdSolution};
 pub use total::{Line, TotalLeastSquares, fit_line, total_least_squares, total_least_squares_weighted};

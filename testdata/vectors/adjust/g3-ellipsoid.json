@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Error ellipsoid",
+  "operation": "ellipsoid",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[OSU]",
+  "inputs": {
+    "covariance_mm2": [
+      4,
+      1,
+      0.5,
+      1,
+      6,
+      -1,
+      0.5,
+      -1,
+      20
+    ]
+  },
+  "expected": {
+    "axis_mm_1": 4.4814,
+    "axis_mm_2": 2.525,
+    "axis_mm_3": 1.882,
+    "azimuth_degrees": 158.81,
+    "elevation_degrees": 85.76
+  },
+  "tolerance": {
+    "axis_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "axis_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "axis_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "elevation_degrees": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

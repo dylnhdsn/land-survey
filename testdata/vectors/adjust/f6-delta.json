@@ -1,0 +1,73 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Non-centrality of a test of one dimension",
+  "operation": "delta-table",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.6",
+    "example": "Table of delta"
+  },
+  "kind": "derived",
+  "source": "[TN] (3.52) to (3.62)",
+  "inputs": {
+    "levels": [
+      0.05,
+      0.01,
+      0.001
+    ],
+    "powers": [
+      0.8,
+      0.9,
+      0.95
+    ]
+  },
+  "expected": {
+    "delta_1_1": 2.802,
+    "delta_1_2": 3.242,
+    "delta_1_3": 3.605,
+    "delta_2_1": 3.417,
+    "delta_2_2": 3.857,
+    "delta_2_3": 4.221,
+    "delta_3_1": 4.132,
+    "delta_3_2": 4.572,
+    "delta_3_3": 4.935
+  },
+  "tolerance": {
+    "delta_1_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_1_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_1_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_2_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_2_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_2_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_3_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_3_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "delta_3_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

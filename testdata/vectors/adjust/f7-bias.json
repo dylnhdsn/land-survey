@@ -1,0 +1,94 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Minimal detectable bias of a level net",
+  "operation": "level-quality",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.7",
+    "example": "Example, reproduced"
+  },
+  "kind": "derived",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "bias_mm_1": 30.637,
+    "bias_mm_2": 52.674,
+    "bias_mm_3": 28.797,
+    "bias_mm_4": 25.129,
+    "bias_mm_5": 28.954,
+    "bias_mm_6": 28.613
+  },
+  "tolerance": {
+    "bias_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_mm_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_mm_5": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "bias_mm_6": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "[KR] prints the same in centimetres; they are in k2-level-net."
+}

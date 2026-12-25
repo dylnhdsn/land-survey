@@ -5,6 +5,7 @@ mod cogo;
 mod convert;
 mod geodesy;
 mod gnss_files;
+mod network;
 mod observations;
 mod projection;
 mod request;
@@ -31,7 +32,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 57] = [
+const COMMANDS: [Command; 62] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -327,6 +328,39 @@ const COMMANDS: [Command; 57] = [
         run: projection::ground,
     },
     Command {
+        name: "plane adjust",
+        does: "Adjusts a plane net of distances, azimuths, angles and directions, and tests every observation.",
+        changes: "nothing",
+        fields: network::plane_fields,
+        run: network::plane,
+    },
+    Command {
+        name: "levels adjust",
+        does: "Adjusts a level net and tests every observation.",
+        changes: "nothing",
+        fields: network::levels_fields,
+        run: network::levels,
+    },
+    Command {
+        name: "ellipse describe",
+        does: "Gives the error ellipse, the region of confidence and the circular radius of a point.",
+        changes: "nothing",
+        fields: network::ellipse_fields,
+        run: network::ellipse,
+    },
+    Command {
+        name: "precision check",
+        does: "Checks the Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026.",
+        changes: "nothing",
+        fields: network::precision_fields,
+        run: network::precision,
+    },
+    Command {
+        name: "quantile find",
+        does: "Gives a quantile of the normal, chi-squared, Student, F or tau distribution.",
+        changes: "nothing",
+        fields: network::quantile_fields,
+        run: network::quantile,
         name: "direction two-faces",
         does: "Reduces a direction and a zenith angle observed in both faces, with the index error.",
         changes: "nothing",

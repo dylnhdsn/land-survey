@@ -1,0 +1,124 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "IGG III without the square, 1.5 and 4",
+  "operation": "robust",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.9",
+    "example": "Table, IGG III without the square, 1.5 and 4"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "function": [
+      "igg3-without-square",
+      1.5,
+      4
+    ],
+    "scale": "residual",
+    "limit": 1e-06
+  },
+  "expected": {
+    "x_mm_1": 1.77,
+    "x_mm_2": 2.557,
+    "x_mm_3": 2.148,
+    "f_4": 0.0,
+    "f1_1": 0.9874,
+    "f1_2": 1.0,
+    "f1_3": 0.6102,
+    "f1_4": 0.4423,
+    "f1_5": 0.8317,
+    "f1_6": 0.7215,
+    "steps": 4
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "f1_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "steps": {
+      "why": "must agree exactly"
+    }
+  }
+}

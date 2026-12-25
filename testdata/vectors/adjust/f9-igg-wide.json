@@ -1,0 +1,94 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "IGG III with the square, 2 and 6",
+  "operation": "robust",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.9",
+    "example": "Table, IGG III with the square, 2 and 6"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "function": [
+      "igg3",
+      2,
+      6
+    ],
+    "scale": "residual",
+    "limit": 1e-06
+  },
+  "expected": {
+    "x_mm_1": 1.77,
+    "x_mm_2": 2.557,
+    "x_mm_3": 2.148,
+    "f_4": 0.0,
+    "steps": 4
+  },
+  "tolerance": {
+    "x_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "f_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "steps": {
+      "why": "must agree exactly"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 //! Every worked example of the reference document, from `testdata/vectors/adjust/`.
 #![allow(clippy::unwrap_used)]
 
+mod part_two;
+
 use landsurvey_adjust::defects::find_defects;
 use landsurvey_adjust::normal::{normal_cumulative, normal_quantile, probability_within};
 use landsurvey_adjust::propagation::{numerical_jacobian, propagate_matrix, propagate_second_order};
@@ -422,7 +424,7 @@ fn compute(vector: &Vector) -> std::result::Result<Found, String> {
         }
         "level-blocks" => level_blocks(vector),
         "distance-defect" => distance_defect(vector),
-        other => Err(format!("unknown operation {other}")),
+        _ => part_two::compute(vector),
     }
 }
 
@@ -443,7 +445,7 @@ fn all_vectors() {
     let summary = run_all("adjust", compute_expected).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert_eq!(summary.run, 22);
+    assert_eq!(summary.run, 82);
 }
 
 #[test]
@@ -466,5 +468,5 @@ fn a_changed_digit_is_found_in_every_number() {
         Ok(actual)
     })
     .unwrap();
-    assert!(checked.get() > 150, "{}", checked.get());
+    assert!(checked.get() > 650, "{}", checked.get());
 }

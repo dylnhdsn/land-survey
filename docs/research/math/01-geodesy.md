@@ -155,9 +155,11 @@ Derived constants for checking, GRS 80 from [M80 sec. 4], WGS 84 from [N97 Table
 | $E$ (m) | 521854.0097 | 521854.00842339 |
 | $c_p$ (m) | 6399593.6259 | 6399593.6258 |
 | $R_1$ (m) | 6371008.7714 | 6371008.7714 |
-| $R_2$ (m) | 6371007.1810 | 6371007.1809 |
+| $R_2$ (m) | 6371007.1809 | 6371007.1809 |
 | $R_3$ (m) | 6371000.7900 | 6371000.7900 |
-| $Q$ (m) | 10001965.7293 | — |
+| $Q$ (m) | 10001965.7292 | — |
+
+For GRS 80, $R_2$ was 6371007.1810 and $Q$ was 10001965.7293, corrected from geodesy finding A.1. [M80] prints the old values; the last digit of both is one too high. The closed form of $R_2$ gives 6371007.18088, the meridian arc of B.1 gives 10001965.729230.
 
 A value of $1/f$ for GRS 80 with more digits, 298.257222100882711, is in common use. It follows from the iteration above; it was not found in [M80], which prints nine decimals. The nine-decimal value changes $b$ by less than 0.00001 mm.
 
@@ -367,7 +369,9 @@ $\beta$ and $\theta$ have simple exact series: $\beta-\varphi=\sum_j\frac{(-n)^j
 
 | $\beta$ | $\theta$ | $\mu$ | $\chi$ | $\xi_a$ | $\psi$ |
 |---|---|---|---|---|---|
-| 39.905277145548° | 39.810610550999° | 39.857926283053° | 39.810697706449° | 39.873693733914° | 0.758602613572987 |
+| 39.905277145549° | 39.810610550999° | 39.857926283053° | 39.810697706449° | 39.873693733914° | 0.758602613572989 |
+
+($\beta$ was 39.905277145548° and $\psi$ was 0.758602613572987, corrected from geodesy finding A.3: 39.90527714554852° and 0.75860261357298877 in 40 digits.)
 
 [K13 Table 2] publishes $\beta=39.90527714601°$ for $\varphi=40°$ on WGS 84, which the first formula reproduces.
 
@@ -454,6 +458,8 @@ $$\varphi=\operatorname{atan2}\Big(\frac Z\kappa,\ \frac{R}{\kappa+e^2}\Big),\qq
 Recommendation: (b) with two passes or (d). Use (d) when heights are not limited. Inside about 43 km from the Earth's centre several solutions exist; (d) returns the one with the largest $h$.
 
 **Numerical care.** The textbook height $h=R/\cos\varphi-N$ fails at the poles. (c) has a separate branch for $R\lesssim10^{-16}a$: $\varphi=\pm\pi/2$, $h=|Z|-b$. In (d) with $y=0$: $\varphi=0$ outside the centre region.
+**Note (geodesy finding A.5 (d)).** Inside it, for $Z=0$ and $R\le e^2a$, (d) is $0/0$. The limit of [K11g] App. B is $\varphi=\operatorname{ph}\big(\sqrt{1-e^2}\,x+i\sqrt{e^4-x^2}\big)$, the northern of two equal answers; the code of `crates/geodesy` takes it.
+**Note (geodesy finding A.5).** A round trip to $10^{-9}$ m at every height is not possible with radians in double arithmetic: the last digit of a longitude near 180° is 2.8 nm on the equator, that of a coordinate at 20200 km is 3.7 nm. The code shows at most 3.9 nm from −10 km to 1000 km and 11.5 nm at 20200 km.
 
 **Example** (derived). The ECEF position of A.4, GRS 80. $R=4893971.573437$ m, Bowring $\beta_0=39.905326224138°$, one pass gives $\varphi=40.0000000000002°$.
 Vermeille: $x=0.76730424157$, $y=0.63739143610$, $r=0.16582980454$, $S=2.67983700400\cdot10^{-6}$, $T=0.16773561225$, $u=0.49751106735$, $v=0.49752936488$, $w=0.00396104003$, $\kappa=0.99356395819$; $\varphi=40.0000000000000°$, $h=1649.9999999987$ m.
@@ -526,7 +532,7 @@ $$\mathbf v_g=\begin{bmatrix}1&-\eta\tan\varphi&\eta\\ \eta\tan\varphi&1&\xi\\-\
 
 **Partial derivatives** for estimating $\xi,\eta$ in a 3D adjustment: $\partial z_a/\partial\xi=-\cos\alpha$, $\ \partial z_a/\partial\eta=-\sin\alpha$, $\ \partial A/\partial\xi=\sin\alpha\cot z$, $\ \partial A/\partial\eta=\tan\varphi-\cos\alpha\cot z$.
 
-**Accuracy and limits.** Second-order terms are below $0.001''$ for deflections under $30''$ at moderate latitude and $z>20°$. The formula fails near the pole ($\tan\varphi$) and near the zenith ($\cot z$); use the exact rotation there. If the axes of the two systems are not parallel, extra terms appear [J16 sec. 3.1].
+**Accuracy and limits.** Second-order terms reach $0.022''$ for a deflection of $30''$ at 45° latitude and $z$ from 20° to 120° (was "below $0.001''$", corrected from geodesy finding A.7 by the exact rotation). They grow like $\cot^2z$: use the exact rotation for steep sights. The formula fails near the pole ($\tan\varphi$) and near the zenith ($\cot z$); use the exact rotation there. If the axes of the two systems are not parallel, extra terms appear [J16 sec. 3.1].
 
 **Numerical care.** All small quantities in radians. The cotangent term is zero for horizontal sights and is the reason why steep sights in mountains need deflections: at $z=60°$ and $20''$ deflection it reaches $11.5''$.
 
@@ -621,7 +627,7 @@ $$\alpha_2=\operatorname{atan2}(\cos U_1\sin\lambda_s,\ -\sin U_1\cos U_2+\cos U
 $$ds=-M_1\cos\alpha_1\,d\varphi_1+M_2\cos\alpha_2\,d\varphi_2+N_2\cos\varphi_2\sin\alpha_2\,(d\lambda_2-d\lambda_1)$$
 $$d\alpha_1\approx\frac{1}{s}\big[M_1\sin\alpha_1\,d\varphi_1-M_2\sin\alpha_2\,d\varphi_2+N_2\cos\varphi_2\cos\alpha_2\,(d\lambda_2-d\lambda_1)\big]$$
 
-For long lines replace $1/s$ in the terms of point 2 by $1/m_{12}$ and in the term of point 1 by $M_{21}/m_{12}$, with the reduced length and geodesic scale of B.4.
+For long lines replace $1/s$ in the terms of point 2 by $1/m_{12}$ and in the term of point 1 by $M_{12}/m_{12}$, with the reduced length and geodesic scale of B.4. (Was $M_{21}/m_{12}$, corrected from geodesy finding B.3: $M_{12}$ belongs to lines that are parallel at the start, so a step of the start at right angles to the line moves the end by $M_{12}$ times the step.)
 
 **Accuracy and limits.** 0.5 mm or better where it converges. **It fails near antipodal points**, when $|\lambda_s|$ from the iteration exceeds $\pi$ [V75 sec. 4]. Trigger for a fallback: $|\lambda_s|>\pi$ or more than 20 steps. The replacement is B.4. Coincident points give $0/0$: return $s=0$ and no azimuth.
 
@@ -631,7 +637,7 @@ For long lines replace $1/s$ in the terms of point 2 by $1/m_{12}$ and in the te
 
 **In/out.** In: $\varphi_1,\lambda_1,\varphi_2,\lambda_2$ (rad). Out: $s$ (m), $\alpha_1,\alpha_2$ (rad, clockwise from north, $[0,2\pi)$).
 
-**Constants and numerical care.** $a,f$ of A.1. Stop at a change of $10^{-12}$ rad and count the steps; return an error, not a number, when the count runs out. Use `atan2` for $\sigma$ and the azimuths; handle equal points ($\sin\sigma=0$) and the equator ($\cos^2\alpha_0=0$, $c_m=0$) before dividing.
+**Constants and numerical care.** $a,f$ of A.1. Stop at a change of $10^{-12}$ rad and count the steps; return an error, not a number, when the count runs out. Use `atan2` for $\sigma$ and the azimuths; handle equal points ($\sin\sigma=0$) and the equator ($\cos^2\alpha_0=0$, $c_m=0$) before dividing. **Note (geodesy finding B.3, stop):** a stop at $10^{-12}$ rad leaves up to 2 µm on long lines along the equator; the code of `crates/geodesy` makes one more round.
 
 **Sources.** [V75]. Not checked against the publisher's copy: [V75].
 
@@ -696,7 +702,8 @@ $$\alpha_1=\operatorname{ph}z_1,\quad \alpha_2=\operatorname{ph}z_2,\quad \sigma
 4. **Start value, nearly antipodal** (Eqs. 53 to 57). With $\Delta=fa\pi\cos^2\beta_1$:
 $$x=\frac{(\lambda_{12}-\pi)\,a\cos\beta_1}{\Delta},\qquad y=\frac{(\beta_2+\beta_1)\,a}{\Delta}$$
    Find the positive root $\mu$ of $\ \mu^4+2\mu^3+(1-x^2-y^2)\mu^2-2y^2\mu-y^2=0$ (the closed form of A.5(d) solves it: it is the same quartic with $e^2=1$), then
-$$\alpha_1=\operatorname{ph}\Big(\frac y\mu-\frac{ix}{1+\mu}\Big);\quad\text{for }y=0:\ \alpha_1=\operatorname{ph}\big(\sqrt{\max(0,1-x^2)}-ix\big)$$
+$$\alpha_1=\operatorname{ph}\Big(\frac y\mu-\frac{ix}{1+\mu}\Big);\quad\text{for }y=0:\ \alpha_1=\operatorname{ph}\big(-\sqrt{\max(0,1-x^2)}-ix\big)$$
+   (The minus sign before the root was missing, corrected from geodesy finding B.4, step 4. Eq. 57 of the paper has $\pm$; in the canonical form of step 1 only $\alpha_1\ge90°$ reaches the antipodal side, so the minus sign is the right one.)
    Use this branch when the spherical estimate has $\sigma_{12}$ within about $6f\pi$ of $\pi$ (a choice for this document, not from the paper; when in doubt use this branch as well and keep the start that converges).
 5. **Newton iteration on $\alpha_1$.** For the current $\alpha_1$ solve the *hybrid problem* (given $\varphi_1,\alpha_1,\varphi_2$): $\alpha_0,\sigma_1,\omega_1$ as before; $\sin\alpha_2=\sin\alpha_0/\cos\beta_2$ and
 $$\cos\alpha_2=\frac{+\sqrt{\cos^2\alpha_1\cos^2\beta_1+(\cos^2\beta_2-\cos^2\beta_1)}}{\cos\beta_2}$$
@@ -705,6 +712,11 @@ $$\alpha_1\leftarrow\alpha_1-\frac{\lambda_{12}(\alpha_1)-\lambda_{12}}{d\lambda
    and, where that is $0/0$ ($\beta_2=\pm\beta_1$, $\alpha_1=\pi/2$): $\ \dfrac{d\lambda_{12}}{d\alpha_1}=-\dfrac{\sqrt{1-e^2\cos^2\beta_1}}{\sin\beta_1}\big(1\mp\operatorname{sign}(\cos\alpha_1)\big)$.
    Stop at $|\Delta\alpha_1|<10^{-15}$; two to four steps near the solution; allow 10. Protect it: $\lambda_{12}(\alpha_1)$ is bracketed by $\alpha_1=0$ and $\pi$, so fall back to bisection when a step leaves the bracket.
 6. $s_{12}=b\,[I_1(\sigma_2)-I_1(\sigma_1)]$.
+
+**Notes on steps 3, 5 and 6 (geodesy findings).** What the code of `crates/geodesy` does where these steps are silent:
+- *Short lines.* Subtracting $I_1(\sigma_2)-I_1(\sigma_1)$ loses about 1 nm. The code forms each term as $2C\cos\big(l(\sigma_1+\sigma_2)\big)\sin(l\sigma_{12})$. For $\sigma_{12}<2$ rad it repeats the triangle of step 3 with $\omega_{12}=\lambda_{12}+f\sin\alpha_0\,\Delta I_3$ until it stands still, instead of Newton's method.
+- *Step 5, derivative.* It is infinite or $0/0$ also at $\alpha_1=90°$ for $\beta_2=\pm\beta_1$. The code halves the bracket there. At the end it corrects the length by $-a\sin\alpha_0\,\delta\lambda$ (Clairaut) for the $\delta\lambda$ that is left.
+- *Step 5, $\cos^2\beta_2-\cos^2\beta_1$.* Formed from sines it loses half the digits when both ends are near opposite poles; the published test set showed 38 µm at the end point. The code forms it from cosines there and from sines near the equator.
 
 ### Area (Eqs. 58 to 65)
 
@@ -725,6 +737,8 @@ C_{44}&=\big(\tfrac1{124740}-\tfrac1{162162}x\big)q^4-\tfrac1{58968}q^5,\qquad C
 Never form $\alpha_2-\alpha_1$ by subtraction for a short edge. Use
 
 $$\tan\frac{\alpha_2-\alpha_1}2=\frac{\sin\frac12(\beta_2+\beta_1)}{\cos\frac12(\beta_2-\beta_1)}\tan\frac{\omega_{12}}2$$
+
+**Note (geodesy finding B.4, area).** This formula is $0/0$ near opposite places; there the code uses the difference of the azimuths.
 
 **Polygon.** Sum $S_{12}$ over the edges. With vertices taken **counter-clockwise** the area is $-\sum S_{12}$, clockwise $+\sum S_{12}$. If the polygon encircles a pole add $2\pi c^2$ to the sum. Meridional edges contribute zero.
 
@@ -755,7 +769,7 @@ Vincenty's formulas of B.2, a different series, give $41.793310205043°$, $137.8
 **Example 3, inverse, short** (published [K13 Table 3]). WGS 84, $\varphi_1=-30.12345°$, $\varphi_2=-30.12344°$, $\lambda_{12}=0.00005°$: $\bar w=0.99748847744$, $\omega_{12}=0.00005012589°$, $\sigma_{12}=0.00004452641°$, $\alpha_1=77.04353354237°$, $\alpha_2=77.04350844913°$, $s_{12}=4.944208$ m.
 
 **Example 4, area** (published, recomputed [K13 Table 7]). For the line of example 1: $I_4(\sigma_1)=0.47901814520$, $I_4(\sigma_2)=-0.46191711902$, $S_{12}=84275623.42235$ km². Recomputed: 84275623.42235 km².
-(derived) GRS 80 quadrangle with corners 40°N 105°W, 40°N 104.99°W, 40.01°N 104.99°W, 40.01°N 105°W, edges geodesics: the south edge has $|S_{12}|=4541690431.866$ m², the north edge 4542638531.103 m², area **948099.2373** m². The simple value $MN\cos\varphi\,\Delta\varphi\Delta\lambda$ for the area between *parallels* is 948099.2137 m². Check with GeographicLib's Planimeter.
+(derived) GRS 80 quadrangle with corners 40°N 105°W, 40°N 104.99°W, 40.01°N 104.99°W, 40.01°N 105°W, edges geodesics: the south edge has $|S_{12}|=4541690431.91198$ m², the north edge 4542638531.12389 m², area **948099.2119** m² (were 4541690431.866, 4542638531.103 and 948099.2373, corrected from geodesy finding B.4, example 4, by a second route: the closed form of the area under the parallel plus the bulge $L^3\tan\varphi/(12N)$ of the geodesic; the old numbers had the rounding that "Numerical care" warns of). The simple value $MN\cos\varphi\,\Delta\varphi\Delta\lambda$ for the area between *parallels* is 948099.2137 m². Check with GeographicLib's Planimeter.
 
 **Constants.** $a,f$ of A.1; series coefficients in the text.
 
@@ -895,7 +909,7 @@ Its arc is a meridian arc of an ellipsoid with axes $a,\bar b$: use B.1 with $\b
 
 **Purpose, in/out.** Two other curves between two points, met in old boundary descriptions ("along the parallel", constant bearing) and in software that takes a great ellipse for a geodesic. In: two points (rad). Out: length (m), azimuth (rad).
 
-**Numerical care.** On a parallel $\psi_2-\psi_1=0$: use $s=N\cos\varphi\,\Delta\lambda$. Take $\Delta\lambda$ in $(-\pi,\pi]$.
+**Numerical care.** On a parallel $\psi_2-\psi_1=0$: use $s=N\cos\varphi\,\Delta\lambda$. Take $\Delta\lambda$ in $(-\pi,\pi]$. **Note (geodesy finding B.8):** close to east-west the code of `crates/geodesy` does not switch to $N\cos\varphi$; it forms $\Delta\psi$ with the addition formulas of $\sinh^{-1}$ and $\tanh^{-1}$, which keep the relative accuracy.
 
 **Sources.** [K23] for $m$ and $\psi$; the plane-section formulas are elementary analytic geometry, written out for this document.
 
@@ -2287,13 +2301,14 @@ Alaska and Missouri have a law on the system that names no foot; Alabama and Haw
 **Arpent.** The word means a length and an area. The two American rows are the values of the BLM Manual of 2009, table 2-2 on p. 37 (not table 2-3, which holds the varas), as read in `04-cogo.md` D.2, where the details stand. The Manual calls both areas "very nearly" and warns that some grants used slightly different values. Side and area of the first row agree to 0.003 % only ($191.994^2/43560=0.84623$): use the side for lines and the area for areas. The French value comes from secondary web pages only: **do not ship that row as a constant without a law or a manual behind it.**
 
 **Vara.** The two [BLM09] values were read in unit R1 and are taken from `docs/research/01-land-surveying.md`. A vara value is defined in inches, and Texas law gives both 39.37 in per metre and 0.3048 m per foot (same document, section 7): store the inch with it. The difference is 2 ppm.
+**Note (core finding 3).** The metre column of the table uses the **international** foot for varas and leagues, but old deeds mean the survey foot: $5000\cdot\frac{25}9$ ft is 4233.333 m with the international foot and 4233.342 m with the survey foot. In `crates/core` the foot is part of the unit (`vara-texas-international`, `vara-texas-us-survey`), without a default.
 
 Historic chains and varas varied from their definition: retrace by the ratio record/measured between found marks, not by the table.
 
 Old deeds mean the survey foot; for a line of 1000 ft the difference is 0.6 mm, for a State Plane coordinate it is metres.
 
 **Example 1** (published [USSC], recomputed): $5000\times\frac{25}9$ ft $=13888.889$ ft; squared and divided by 43560: 4428.40 acres. $13750^2/43560=4340.278$ acres.
-**Example 2** (derived): $E=2963503.91$ survey ft $=903277.7984$ m $=2963509.837$ international ft, 5.927 ft more.
+**Example 2** (derived): $E=2963503.91$ survey ft $=903277.7983$ m $=2963509.837$ international ft, 5.927 ft more. (Metres were 903277.7984, corrected from core finding 1: in exact fractions 903277.79832….)
 
 **Accuracy and limits.** The factors for foot, rod, chain, link and acre are exact. Confusing the two feet costs 2 ppm: 0.6 mm in 1000 ft, 1.8 m at a coordinate of 900 km. Historic units are only as good as the chain or cord of the day.
 
@@ -2441,7 +2456,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 | [M80] | H. Moritz, *Geodetic Reference System 1980*, corrected reprint, J. Geodesy 74, 128–133 (2000) | https://ciencias.ulisboa.pt/sites/default/files/fcul/dep/dqb/doc/GRS80_Moritz.pdf | free copy; copyright Springer/IAG. The 1992 Handbook printing has errors, stated in the corrigendum; **read in a copy that is not the publisher's or issuer's** |
 | [N97] | NIMA TR8350.2, *Department of Defense World Geodetic System 1984*, 3rd ed. (1997, amended); superseded by NGA.STND.0036 (2014) | https://gis-lab.info/docs/nima-tr8350.2-wgs84fin.pdf | PD; read on a third-party copy because the NGA server did not answer; **read in a copy that is not the publisher's or issuer's** |
 | [ICG17] | T. Kawakami et al., *Six Years of PPP in WGS 84*, ICG-17, Oct 2023, slide 2 | https://www.unoosa.org/documents/pdf/icg/2023/ICG-17/icg17_wgd_02_02.pdf | approved for public release, NGA-U-2023-02206 |
-| [IGSM] | IGSMAIL-8444, *WGS 84 (G2296) TRF*, 8 Mar 2024 | https://lists.igs.org/pipermail/igsmail/2024/008440.html | public mail archive |
+| [IGSM] | IGSMAIL-8444, *WGS 84 (G2296) TRF*, 8 Mar 2024 | https://lists.igs.org/pipermail/igsmail/2024/008440.html (read before its robots.txt was seen) | public mail archive |
 | [P-ELL] | PROJ, `src/ellps.cpp`, master branch | https://github.com/OSGeo/PROJ/blob/master/src/ellps.cpp | MIT; used for constants only |
 | [EPSG] | OGP Publication 373-7-2, Guidance Note 7 part 2, **July 2012** edition | https://ftp.lip6.fr/pub/minix/distfiles/backup/epsg-docs-200911/G7-2.pdf | free with attribution. The current version is 75; IOGP asks for a name and e-mail before download, so it was not used; **read in a copy that is not the publisher's or issuer's** |
 | [LN39] | E. J. Krakiwsky, D. B. Thomson, *Geodetic Position Computations*, UNB Lecture Notes 39 (1974, reprinted) | http://www2.unb.ca/gge/Pubs/LN39.pdf | free to read; copyright UNB |

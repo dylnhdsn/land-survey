@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Centring of a right angle with sights of 100 ft",
+  "operation": "angle-centring",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.3",
+    "example": "Example of the article"
+  },
+  "kind": "published",
+  "source": "xyHt article, see E.3",
+  "inputs": {
+    "first": 100,
+    "second": 100,
+    "degrees": 90,
+    "instrument_radial_mm": 5,
+    "target_mm": 5,
+    "reading_arc_seconds": 3
+  },
+  "expected": {
+    "targets_arc_seconds": 14.6,
+    "instrument_arc_seconds": 10.3
+  },
+  "tolerance": {
+    "targets_arc_seconds": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "instrument_arc_seconds": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The article has feet and 0.005 ft; only ratios count, so the sights are taken as metres and the centring as 5 mm."
+}

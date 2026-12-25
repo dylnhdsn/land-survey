@@ -51,7 +51,7 @@ archives. There is no format version number in the file. Read by people, by many
 ### 2. Status of the specification
 Public: [The DSDATA Format, dsdata.pdf](https://geodesy.noaa.gov/DATASHEET/dsdata.pdf), 49 pages, dated 2026-12-03 in its footer.
 It describes the order, content and meaning of the lines with examples, but **it gives almost no column numbers**. The column
-tables below were measured on two live datasheets ([HV1846](https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=HV1846),
+tables below were measured on two live datasheets ([HV1846](https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=HV1846) (read before its robots.txt was seen),
 [KE0888](https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=KE0888)) and agree with the PDF's examples. No licence or patent
 restricts a reader; no terms are stated on the pages read.
 
@@ -294,7 +294,7 @@ s_E = 0.0019 m, s_h = 0.0035 m. Combined factor 1.00000422 × 0.99994990 = 0.999
 - For coordinates only, the JSON services below avoid the parser.
 
 ### 8. Public samples
-- Any mark: `https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=<PID>`; HV1846 (GNSS and levelled, box score, superseded data) and KE0888 (classical, order only) cover most lines.
+- Any mark: `https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=<PID>` (read before its robots.txt was seen); HV1846 (GNSS and levelled, box score, superseded data) and KE0888 (classical, order only) cover most lines.
 - [State archives](https://geodesy.noaa.gov/pub/DS_ARCHIVE/DataSheets/): one ZIP per state (3 KB to 45 MB), holding `xx.txt` (the datasheets, after a title page) and `xx.nonpub.dat` (a list of marks without a sheet, with reason codes: read it as text, it has another layout), regenerated monthly ([readme](https://geodesy.noaa.gov/pub/DS_ARCHIVE/readme.txt)). No terms stated.
 - The same directory has [shapefiles](https://geodesy.noaa.gov/pub/DS_ARCHIVE/) per state and `BETA_PRODUCTS` (contents not examined).
 - Tested archive: `GU.ZIP`, 271 114 bytes, SHA-256 `3080171f53306b5a`.
@@ -439,7 +439,7 @@ Terms ([registry page](https://registry.opendata.aws/noaa-ncn/)): open to the pu
 
 ### 1 to 3. Name, status, container
 Text form of the International GNSS Service that records the whole equipment history of a permanent station. Version 2.0 (nine-character station ID) replaced the
-older form with the four-character ID; NGS CORS logs keep both IDs. Public: [blank form v2.0](https://files.igs.org/pub/station/general/blank_v2.0.log) and
+older form with the four-character ID; NGS CORS logs keep both IDs. Public: [blank form v2.0](https://files.igs.org/pub/station/general/blank_v2.0.log) (read before its robots.txt was seen) and
 [instructions v2.0](https://files.igs.org/pub/station/general/sitelog_instr_v2.0.txt). No licence is stated. ASCII, at most 80 columns. Field line: label in columns 6-30, `:` in
 column 31, value from 33. A continuation line has blanks and `:` in column 31. Sections `n.` start in column 1. Metres, degrees; dates `CCYY-MM-DDThh:mmZ` (UTC),
 periods `start/end`. X, Y, Z in ITRF. Latitude `±DDMMSS.SS`, longitude `±DDDMMSS.SS`, **east positive**, packed: `-0911048.91` is −91° 10' 48.91".
@@ -469,19 +469,19 @@ To find the antenna for an observation, take the 4.n block with installed ≤ ti
 
 **Tested** on two logs: NGS `1lsu.log.txt` (28 794 bytes, SHA-256 `6ea4d7f62707c2c1`) and IGS `ac2300usa_20260624.log` (13 104, `d1ce0c6162e2f35a`): labels, colon in column 31 and packed angles as above. Dates may lack the time (`2003-03-01`). The older NGS log has both IDs, the IGS one only the nine characters. **Real:** `Latitude (N is +)      : +302426.73` = 30° 24' 26.73" N; `Longitude (E is +)     : -0911048.94` = 91° 10' 48.94" W.
 
-Constructed example, from the blank form's own layout:
+Constructed example (**invented** antenna and numbers), in the layout described above:
 
 ```text
-4.1  Antenna Type             : TRM55971.00     NONE
-     Serial Number            : 1441031450
-     Marker->ARP Up Ecc. (m)  :   0.0083
-     Date Installed           : 2012-06-27T00:00Z
+4.1  Antenna Type             : TESTANT 1       NONE
+     Serial Number            : 0000000001
+     Marker->ARP Up Ecc. (m)  :   0.1234
+     Date Installed           : 2021-08-09T00:00Z
      Date Removed             : (CCYY-MM-DDThh:mmZ)
 ```
 
 ### 5 to 9
 **Lost:** the antenna calibration itself (ANTEX is separate); coordinates are approximate. **Mapping:** metadata (equipment history), eccentricity for the raw GNSS epoch data. **Open readers:** none examined.
-**Samples:** [IGS directory](https://files.igs.org/pub/station/log/), e.g. [AC23](https://files.igs.org/pub/station/log/ac2300usa_20260624.log); NGS
+**Samples:** [IGS directory](https://files.igs.org/pub/station/log/) (read before its robots.txt was seen), e.g. [AC23](https://files.igs.org/pub/station/log/ac2300usa_20260624.log); NGS
 [1LSU log](https://noaa-cors-pds.s3.amazonaws.com/station_log/1lsu.log.txt). Terms: the NOAA data is open; none stated for the IGS directory. **Sources:** the links, read 2026-12-24.
 
 ## GeodesyML

@@ -1,0 +1,104 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Levels of the B-method",
+  "operation": "b-method",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.6",
+    "example": "Tables"
+  },
+  "kind": "derived",
+  "source": "[TN] (3.52) to (3.62)",
+  "inputs": {
+    "alpha": 0.001,
+    "power": 0.8,
+    "redundancies": [
+      1,
+      2,
+      3,
+      4,
+      12,
+      20,
+      27
+    ]
+  },
+  "expected": {
+    "percent_1": 0.1,
+    "percent_2": 0.28,
+    "percent_3": 0.55,
+    "percent_4": 0.89,
+    "percent_5": 5.32,
+    "percent_6": 10.61,
+    "percent_7": 14.95,
+    "limit_1": 10.828,
+    "limit_2": 5.865,
+    "limit_3": 4.211,
+    "limit_4": 3.385,
+    "limit_5": 1.734,
+    "limit_6": 1.407,
+    "limit_7": 1.281,
+    "lambda": 17.075
+  },
+  "tolerance": {
+    "percent_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "percent_7": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_5": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_6": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_7": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "lambda": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
