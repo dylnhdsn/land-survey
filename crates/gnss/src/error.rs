@@ -82,6 +82,11 @@ pub enum Error {
         /// Rounds that were made.
         rounds: usize,
     },
+    /// The search for integers was given up.
+    SearchTooLong {
+        /// Steps that were made.
+        steps: usize,
+    },
 }
 
 impl Error {
@@ -103,6 +108,7 @@ impl Error {
             Self::TooFewPositions { .. } => "too-few-positions",
             Self::WeakGeometry { .. } => "weak-geometry",
             Self::NotConverged { .. } => "not-converged",
+            Self::SearchTooLong { .. } => "search-too-long",
         }
     }
 
@@ -130,6 +136,7 @@ impl Error {
             Self::TooFewPositions { .. } => "Give two positions or more, from different epochs.",
             Self::WeakGeometry { .. } => "Use more satellites, a lower elevation mask, or another epoch.",
             Self::NotConverged { .. } => "Look for a wrong code or a wrong time, or give a start position.",
+            Self::SearchTooLong { .. } => "Use the float solution, or a longer session with more satellites.",
         }
     }
 }
@@ -160,6 +167,7 @@ impl fmt::Display for Error {
                 write!(f, "the geometry is too weak: PDOP {pdop:.1}, the limit is {limit}")
             }
             Self::NotConverged { rounds } => write!(f, "the position did not settle in {rounds} rounds"),
+            Self::SearchTooLong { steps } => write!(f, "no integers were found in {steps} steps"),
         }
     }
 }

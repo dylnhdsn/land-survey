@@ -6,6 +6,7 @@ mod convert;
 mod frames;
 mod geodesy;
 mod gnss;
+mod gnss_baseline;
 mod gnss_files;
 mod network;
 mod observations;
@@ -40,7 +41,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 109] = [
+const COMMANDS: [Command; 111] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -642,6 +643,20 @@ const COMMANDS: [Command; 109] = [
         changes: "nothing",
         fields: gnss::position_fields,
         run: gnss::position,
+    },
+    Command {
+        name: "gnss baseline",
+        does: "Computes the vector between two marks from the observation files of both receivers.",
+        changes: "nothing",
+        fields: gnss_baseline::baseline_fields,
+        run: gnss_baseline::baseline,
+    },
+    Command {
+        name: "gnss differences",
+        does: "Shows single and double differences of two observation files and the cycle slips of each.",
+        changes: "nothing",
+        fields: gnss_baseline::differences_fields,
+        run: gnss_baseline::differences,
     },
     Command {
         name: "gyro azimuth",

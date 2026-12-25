@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Covariance of double differences and its inverse",
+  "operation": "double-difference-covariance",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "E.3",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "satellites": 6,
+    "sigma_mm": 3.0
+  },
+  "expected": {
+    "diagonal_mm2": 36.0,
+    "beside_mm2": 18.0,
+    "weight_diagonal_times_18": 0.833333,
+    "weight_beside_times_18": -0.166667
+  },
+  "tolerance": {
+    "diagonal_mm2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "beside_mm2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_diagonal_times_18": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_beside_times_18": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

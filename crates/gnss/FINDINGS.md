@@ -37,3 +37,36 @@ The vectors have the right numbers, each with a note that names the printed one.
 - `adjust`: the default damping (`HalveSteps`) accepts a rise of the sum of squares of 1e-9 only. Reduced observations that are differences of numbers of 2e7 m are rounded to 4e-9 m, which moves that sum by more. Near the minimum steps are then halved for nothing, and the end is `not-converged` or `diverged`: 218 of 2879 epochs of a real station. The code here uses `Damping::None`. Other lanes with long distances can meet the same.
 - `formats`: no field was missing for part 1. A first line that writes the version as `2` is refused with `unreadable-version`, because a decimal point is demanded. As far as we know RINEX 2.00 wrote the version as an integer; the documents here do not say it and it was not looked up. If so, such old files are refused.
 - Data: a licence for the grid of GPT3, which C.6 recommends as the default, and the 3640 coefficients of VMF3.
+
+# Part 2: the static baseline
+
+## Numbers and formulas that do not agree
+
+- **D.1, degree 3.** The entry writes Δr₃ for the Moon alone. Its table and the published result of the IERS program hold the degree-3 tide of the Sun too, 0.2 µm. With the Moon alone the published 14 digits are missed by 2e-7 m. The code has both.
+- **D.1, mass ratios.** The formulas round to 332 946.0 and 0.012 300 02; the published result needs 332 946.0482 and 0.012 300 0371, which the example names. The code uses the latter always.
+- **D.1, T of the example.** T = 0.092 799 473 402 is printed to 12 digits, which leaves 2e-12 m. The test forms T from the date.
+- **D.2, Moon.** The formulas give no obliquity for the second series. The example comes out with that of the Sun formula of USNO, 23.439° − 0.000 000 36 D, not with the 23.439 291° of the first series, which moves the Moon by 1.5 km.
+- **D.3, pole tide.** The formula prints the older radial factor 32, the example uses 33. The code uses 33.
+- **F.4, second published test (n = 10).** The entry says that 1506.435 789 and 1612.811 795 are reproduced to 2e-5. Exact fractions with the printed input give 1506.435 814 7 and 1612.811 766 5, so the published values themselves are 2.6e-5 and 2.9e-5 off, because the matrix is nearly singular. The code gives 1506.435 827. The vector allows 5e-5; the integers are the same.
+- **I.14, part 2, horizon.** The simulated data take **one** horizon, at φ = 41.35° and λ = 1.95°, for both ends of a line of 15 km, whose real horizons differ by 0.13°. A processor with a horizon for each end gets another troposphere, and its float place moves by 13 mm in X. The rest of the example is right: with the troposphere of the document taken off the data, every printed number comes out. A later edition should simulate with two horizons.
+- **I.14 and I.5, slip.** The example finds the slip with triple differences of equal weight (109 mm at satellite 5 against its limit of 100 mm). With weights by elevation the same slip gives 84 to 86 mm on two satellites and stays hidden. The code gives equal weights.
+
+## Unclear or silent
+
+- **G.1, slip of (1, 1).** It changes the geometry-free phase by 54 mm. The limit of the entry is 56 mm at an interval of 30 s and 81 mm at long ones, so the test does not see it, as I.5 also says; the triple differences do.
+- **F.5, I.8, ratio.** Nothing says what holds when the integers fail one test only. Here every test must pass, else the answer is the float solution. The limits are constants.
+- **I.8 against G.4, step from the float solution.** I.8 asks for a step of at most 3.29 sigmas of the float solution, and G.4 says that formal sigmas are several times too small. Both cannot hold. On a real line of 7 km, twelve windows of two hours, the step was 4 to 12 formal sigmas in ten windows, while the vectors with integers agree to 1 to 4 mm. Proposed for a later edition: sigmas that count the time correlation. The code keeps I.8 as it stands.
+- **I.8, ratio of a whole day.** With 125 arcs the ratio was 1.19 although each two-hour window passes or nearly passes. Errors that last add to both distances, so the ratio goes to 1 with the number of arcs. The entry does not say that.
+- **I.8, halves.** Nothing says what holds when a half is too weak to give integers of its own. The answer then says that this check was not made.
+- **G.3, outliers.** "One at a time" would need hundreds of solutions for a day. The code takes the largest residual of every epoch, carrier and kind in one round, at most ten rounds, and measures it against the noise that is there when that is larger than assumed.
+- **G.4, correlation time.** No way to estimate it is given. The code takes the lag at which the mean autocorrelation of the phase residuals falls below 1/e. The factor from it is reported and never applied.
+
+## Decided here, for CONVENTIONS.md
+
+- A slip counts as **rover minus base** and is named at the first epoch after it (section on signs).
+- An antenna offset is east, north, up inside the crate; ANTEX files have north, east, up. The command turns them.
+- The correction of a receiver antenna has the sign with which it stands in the modelled range.
+
+## Steps of the adjustment
+
+- The point position uses the default damping of `adjust` since its repair. All 2879 epochs of 1LSU on 2010-07-01 converge; before the repair 218 did not. Every printed value of `gnss position` is the same as with full steps.

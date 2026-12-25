@@ -146,6 +146,8 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
 | `gnss position` | computes the position of a receiver from the codes of one epoch or of a file | nothing |
+| `gnss baseline` | computes the vector between two marks from the observation files of both receivers | nothing |
+| `gnss differences` | shows single and double differences of two observation files and the cycle slips of each | nothing |
 | `gyro azimuth` | computes the azimuth of a mark from the turning points of a gyro | nothing |
 | `star azimuth` | computes the azimuth of a mark from Polaris or another star, whose place is an input | nothing |
 | `prism correct` | corrects a distance that was recorded with the wrong prism constant | nothing |

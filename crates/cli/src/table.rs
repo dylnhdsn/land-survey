@@ -119,6 +119,7 @@ const COGO: &[&str] = &[
 ];
 /// The names of `gnss`.
 const GNSS: &[&str] = &[
+    "search-too-long",
     "not-finite",
     "outside-method",
     "unknown-signal",
@@ -554,6 +555,16 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
         "gnss position",
         GNSS_FILE,
         r#"{"known_position_m": [4789032.6277, 176595.0498, 4195013.2503], "navigation": {"path": "gps.nav"}, "observations": {"path": "station.obs"}, "pdop_limit": 50}"#,
+    ),
+    (
+        "gnss baseline",
+        GNSS_FILE,
+        r#"{"base_observations": {"path": "base.obs"}, "rover_observations": {"path": "rover.obs"}, "bands": {"G": [1]}, "navigation": {"path": "gps.nav"}, "base_position_m": [4789032.6277, 176595.0498, 4195013.2503]}"#,
+    ),
+    (
+        "gnss differences",
+        GNSS_FILE,
+        r#"{"base_observations": {"path": "base.obs"}, "rover_observations": {"path": "rover.obs"}, "bands": {"G": [1]}, "epochs": 2}"#,
     ),
     (
         "gyro azimuth",
