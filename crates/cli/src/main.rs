@@ -9,6 +9,7 @@ mod gnss_files;
 mod network;
 mod observations;
 mod projection;
+mod records;
 mod request;
 
 use landsurvey_core::LeapSecondTable;
@@ -33,7 +34,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 68] = [
+const COMMANDS: [Command; 83] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -467,6 +468,111 @@ const COMMANDS: [Command; 68] = [
         changes: "nothing",
         fields: observations::level_gravity_fields,
         run: observations::level_gravity,
+    },
+    Command {
+        name: "polyline offset",
+        does: "Computes the parallel of a line and takes out its loops.",
+        changes: "nothing",
+        fields: records::offset_fields,
+        run: records::offset,
+    },
+    Command {
+        name: "curve join",
+        does: "Finds the curve between two lines, through a point or touching three lines.",
+        changes: "nothing",
+        fields: records::join_fields,
+        run: records::join,
+    },
+    Command {
+        name: "curve check",
+        does: "Compares every printed element of a curve with the others.",
+        changes: "nothing",
+        fields: records::curve_check_fields,
+        run: records::curve_check,
+    },
+    Command {
+        name: "figure area",
+        does: "Computes the area of a figure on the grid, on the ground and on the ellipsoid.",
+        changes: "nothing",
+        fields: records::area_fields,
+        run: records::figure_area,
+    },
+    Command {
+        name: "figure check",
+        does: "Checks closure, tangency, crossings and printed area of a description.",
+        changes: "nothing",
+        fields: records::figure_check_fields,
+        run: records::figure_check,
+    },
+    Command {
+        name: "figure blunder",
+        does: "Looks for the one wrong call of a figure that does not close.",
+        changes: "nothing",
+        fields: records::blunder_fields,
+        run: records::blunder,
+    },
+    Command {
+        name: "description read",
+        does: "Reads a metes and bounds description and gives every reading.",
+        changes: "nothing",
+        fields: records::read_fields,
+        run: records::read,
+    },
+    Command {
+        name: "description write",
+        does: "Writes the sides of a figure as calls and says how the words close.",
+        changes: "nothing",
+        fields: records::write_fields,
+        run: records::write,
+    },
+    Command {
+        name: "basis compare",
+        does: "Computes the rotation between two descriptions from common lines.",
+        changes: "nothing",
+        fields: records::basis_fields,
+        run: records::basis_compare,
+    },
+    Command {
+        name: "record fit",
+        does: "Fits a record figure to found monuments, with residuals.",
+        changes: "nothing",
+        fields: records::fit_fields,
+        run: records::fit,
+    },
+    Command {
+        name: "proportion single",
+        does: "Restores points between two found ones by single proportion.",
+        changes: "nothing",
+        fields: records::single_fields,
+        run: records::single,
+    },
+    Command {
+        name: "proportion double",
+        does: "Restores a corner by double proportion, or by one or three found corners.",
+        changes: "nothing",
+        fields: records::double_fields,
+        run: records::double,
+    },
+    Command {
+        name: "proportion boundary",
+        does: "Fits record courses between two found points.",
+        changes: "nothing",
+        fields: records::boundary_fields,
+        run: records::boundary,
+    },
+    Command {
+        name: "proportion weighted",
+        does: "Joins several places of a corner by the lengths of their lines.",
+        changes: "nothing",
+        fields: records::weighted_fields,
+        run: records::weighted,
+    },
+    Command {
+        name: "section part",
+        does: "Reads aliquot parts of a section and computes them on measured corners.",
+        changes: "nothing",
+        fields: records::part_fields,
+        run: records::part,
     },
     Command {
         name: "frame list",

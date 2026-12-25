@@ -11,10 +11,15 @@
 //! and the caller names the way to choose. No answer is a named [`Error`].
 #![deny(clippy::indexing_slicing)]
 
+pub mod aliquot;
 pub mod area;
+pub mod basis;
+pub mod blunder;
+pub mod checks;
 pub mod course;
 pub mod curve;
 pub mod cut;
+pub mod description;
 pub mod elements;
 pub mod error;
 pub mod figure;
@@ -24,8 +29,12 @@ pub mod joined;
 mod numeric;
 pub mod offset;
 pub mod plane;
+pub mod proportion;
+pub mod record_fit;
 pub mod resection;
 pub mod solutions;
+pub mod stated;
+pub mod writing;
 
 pub use area::AreaUnit;
 pub use course::{Closure, Course, CurveDirection};
@@ -37,6 +46,7 @@ pub use figure::{Figure, Shape, Side, Vertex};
 pub use intersect::{Circle, Crossing, Element, Line, Place, Segment};
 pub use plane::{Direction, Plane, Point, Turn};
 pub use solutions::Solutions;
+pub use stated::{Document, DocumentKind, LastDigit, StatedCourse, Written};
 
 /// The coordinate tolerance, in metres, to use when nothing better is known: 0.001 mm. It is far
 /// below any survey and far above the rounding of plane coordinates of 10 000 km (2 nm).

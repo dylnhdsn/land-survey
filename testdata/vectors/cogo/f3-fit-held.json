@@ -1,0 +1,106 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A record figure on four found monuments, scale held",
+  "operation": "record-fit",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "03-adjustment.md I.8",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "record": [
+      {
+        "east": 0,
+        "north": 0
+      },
+      {
+        "east": 0,
+        "north": 100
+      },
+      {
+        "east": 80,
+        "north": 100
+      },
+      {
+        "east": 37.13,
+        "north": 8.07
+      }
+    ],
+    "measured": [
+      {
+        "east": 5000.02,
+        "north": 2000.01
+      },
+      {
+        "east": 5000.36,
+        "north": 2100.05
+      },
+      {
+        "east": 5080.42,
+        "north": 2099.72
+      },
+      {
+        "east": 5037.17,
+        "north": 2007.93
+      }
+    ],
+    "scale": 1
+  },
+  "expected": {
+    "redundancy": 5,
+    "sigma": 0.0258,
+    "east_1": -0.0075,
+    "north_1": 0.0117,
+    "east_2": 0.0326,
+    "north_2": -0.029,
+    "east_3": -0.028,
+    "north_3": -0.0031,
+    "east_4": 0.0029,
+    "north_4": 0.0205
+  },
+  "tolerance": {
+    "redundancy": {
+      "why": "text or whole number: exact"
+    },
+    "sigma": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Residuals are fitted minus measured."
+}

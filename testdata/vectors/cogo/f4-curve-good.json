@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Printed elements of a curve that agree",
+  "operation": "check-curve",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "radius": 120,
+    "central_angle": "50-0-0",
+    "length": 104.72,
+    "chord": 101.43,
+    "length_digit": 0.01,
+    "angle_digit": "0-0-1"
+  },
+  "expected": {
+    "length_difference": 0.0002,
+    "length_allowed": 0.0097,
+    "chord_difference": 0.0016,
+    "chord_allowed": 0.0095,
+    "suspects": ""
+  },
+  "tolerance": {
+    "length_difference": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_allowed": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_difference": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_allowed": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "suspects": {
+      "why": "text or whole number: exact"
+    }
+  }
+}

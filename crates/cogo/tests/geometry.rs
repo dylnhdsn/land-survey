@@ -610,10 +610,69 @@ fn vanishing_segments_and_loops() {
     let inner = offset_polyline(&step, &[-30.0], 4.0, LongMitre::Bevel).unwrap();
     assert_eq!(inner.vanished, vec![1]);
     near_point(inner.vertices[1], p(80.0, 30.0), 1e-10);
-    assert!(inner.crossings.is_empty());
+    assert!(inner.loops.is_empty() && inner.too_close.is_empty());
     let end = offset_polyline(&step, &[-120.0], 4.0, LongMitre::Bevel);
     assert_eq!(end.unwrap_err().name(), "offset-vanishes");
-    // A line that crosses itself keeps its crossing and says so.
+    // The parallel of a line that crosses itself has no clear course.
     let looped = [p(0.0, 0.0), p(100.0, 0.0), p(100.0, 50.0), p(50.0, 50.0), p(50.0, -50.0)];
-    assert_eq!(offset_polyline(&looped, &[1.0], 4.0, LongMitre::Bevel).unwrap().crossings, vec![(0, 3)]);
+    let crossed = offset_polyline(&looped, &[1.0], 4.0, LongMitre::Bevel).unwrap_err();
+    assert_eq!(crossed, Error::SelfCrossing { sides: (0, 3) });
+}
+
+/// A bay behind an entrance 6 m wide.
+const BAY: [(f64, f64); 10] = [
+    (0.0, 0.0),
+    (50.0, 0.0),
+    (50.0, -20.0),
+    (20.0, -20.0),
+    (20.0, -60.0),
+    (90.0, -60.0),
+    (90.0, -20.0),
+    (56.0, -20.0),
+    (56.0, 0.0),
+    (110.0, 0.0),
+];
+
+#[test]
+fn loops_of_a_parallel_are_removed() {
+    let bay = BAY.map(|(e, n)| p(e, n));
+    // 5 m does not pass the entrance: the line runs straight on, and the bay becomes an island.
+    let shut = offset_polyline(&bay, &[-5.0], 4.0, LongMitre::Bevel).unwrap();
+    near_point(shut.vertices[0], p(0.0, 5.0), 1e-9);
+    near_point(*shut.vertices.last().unwrap(), p(110.0, 5.0), 1e-9);
+    assert!(shut.vertices.iter().all(|v| (v.north_m - 5.0).abs() < 1e-9), "{:?}", shut.vertices);
+    assert!(shut.too_close.is_empty());
+    let islands: Vec<_> = shut.loops.iter().filter(|one| one.is_island).collect();
+    assert_eq!(islands.len(), 1, "{:?}", shut.loops);
+    near(islands[0].length_m, 2.0 * (60.0 + 30.0), 1e-9);
+    assert!(shut.loops.len() > 1, "the entrance leaves a loop without meaning");
+    // 2 m passes, and nothing is taken out.
+    let open = offset_polyline(&bay, &[-2.0], 4.0, LongMitre::Bevel).unwrap();
+    assert!(open.loops.is_empty() && open.vertices.len() == bay.len());
+
+    // Every side of a result keeps the offset, whatever the finish, and no two of them cross.
+    let zigzag = [(0.0, 0.0), (40.0, 3.0), (43.0, 30.0), (52.0, 31.0), (50.0, 6.0), (90.0, 0.0)];
+    for width in [4.0, -4.0, 9.0, -9.0, -12.0] {
+        let old = zigzag.map(|(e, n)| p(e, n));
+        let made = offset_polyline(&old, &[width], 1.5, LongMitre::Round).unwrap();
+        assert!(made.too_close.is_empty(), "{width}: {made:?}");
+        for (i, pair) in made.vertices.windows(2).enumerate() {
+            assert!(pair[0].distance_m(pair[1]) > 1e-9);
+            if made.sides[i] != Shape::Straight {
+                continue;
+            }
+            for k in 0..=50 {
+                let share = f64::from(k) / 50.0;
+                let q = p(
+                    pair[0].east_m + share * (pair[1].east_m - pair[0].east_m),
+                    pair[0].north_m + share * (pair[1].north_m - pair[0].north_m),
+                );
+                let nearest = old
+                    .windows(2)
+                    .map(|s| Segment { from: s[0], to: s[1] }.nearest(q).1)
+                    .fold(f64::INFINITY, f64::min);
+                assert!(nearest > width.abs() - 1e-6, "{width}: {q:?} is {nearest} away");
+            }
+        }
+    }
 }

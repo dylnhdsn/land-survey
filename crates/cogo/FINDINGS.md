@@ -1,6 +1,6 @@
 # Findings about `docs/research/math/04-cogo.md`
 
-What the work on A.1 to A.10, B.1 to B.10 and D.1 to D.6 found in the reference document. The document itself is corrected by others.
+What the work on A, B, D and F found in the reference document; 13 to 15 are about `docs/research/formats/06-legal-and-records.md`. The document itself is corrected by others.
 
 | No. | Entry | What | Evidence | What the code does |
 |---|---|---|---|---|
@@ -13,7 +13,13 @@ What the work on A.1 to A.10, B.1 to B.10 and D.1 to D.6 found in the reference 
 | 7 | D.5 | A scan in steps of 5° for a change of sign misses two solutions inside one step, close to the least or greatest area. | Test `cuts_through_a_point`: 400.01 m² with a least area of 400 m² | Also looks for the turning points of the area between the steps and at every corner. |
 | 8 | D.5, D.6 | Fan, strips and hinge are written for convex figures. | – | One method for all: the area left of the line is ∮ min(q, x) dt, in closed form for lines and arcs. The strip formula is a function of its own and proves the method in a test. |
 | 9 | A.9 | The example prints σ̂ = 0.030985. Its own sum gives √(0.0028801150/3) = 0.0309845, rounded 0.030984. | Computed with 40 digits outside the crate | The vector has 0.030984. |
+| 10 | F.4, no. 3 | "With three elements, find the odd one" cannot work: any two of three agree with each other, so each of the three may be the wrong one. The example has four elements, and there it works. | Test `printed_curve_elements_are_compared` | Names one element only when leaving it out ends every contradiction; with three elements it names all three. |
+| 11 | F.5 | "Accept a candidate only when no other does so" is too strict by changes: a wrong letter can also be mended by a turned bearing of the same course. And in the second example another course does so too: course 1 turned by 1.66° leaves about 0.13 ft, within three sigma of rounding to minutes. | Tests `one_blunder_is_found`, vector f5-digits | Counts by courses: `only_course` is the one course that can explain the misclosure, and `None` in the second example. The exchanged digits are reported beside the length. |
+| 12 | F.7 | "Each half by the line between the midpoints of opposite sides" leaves open what N½ N½ is when the section is irregular. | Test `parts_of_a_section_add_up` | A half of a half is made of the halves of its quarters, so N½ N½ equals N½ NE¼ and N½ NW¼. |
+| 13 | formats/06, `dms` | The mark of the seconds may be missing. Then `azimuth 200°30' 50 feet` reads 50 as seconds and loses the distance. | Test `ways_to_write_a_line` | A number without a mark is not seconds when a unit follows. |
+| 14 | formats/06, steps 3, 11, 12, 17 | The steps settle an open question by a rule or by closure. math/04 F.1 asks for two results, not one guess. | The two documents | All readings, the one by the rules first; closure stands beside each and decides nothing. |
+| 15 | formats/06, step 12 | A radial bearing: "take the tangent nearer to the general direction". When the words do not say whether it runs to the centre or from it, both curves are possible. | Test `two_meanings_give_two_readings` | Both readings, the nearer one first. |
 
 Entry D.2, example 1 (table 9-2 of the Manual) is not a vector: the document gives only the sums, and halving them would test nothing.
 
-Example 1 of D.5 prints the second point as 2103.036; computed is 2103.036839. The vector has the computed value and says so.
+**Numbers of a textbook.** The examples of A.2 to A.5, A.7 (example 1), D.4 and D.5 in the document use numbers of [UNSW], a textbook that is not for sale. The vectors named after them hold numbers of our own instead, computed a second time with 60 digits outside the crate; `source` in each vector names the way. The vectors of B.10 and D.2 cited the same book for the method; they have new numbers too.

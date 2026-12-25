@@ -5,31 +5,31 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "B.10",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 7 and elementary geometry",
+  "source": "our own numbers; second route, 60 digits outside the crate: segment as sector minus the triangle of the chord, fillet as the kite of radii and tangents minus the sector",
   "inputs": {
-    "radius": 1100,
-    "central_angle": "16-30-00"
+    "radius": 865,
+    "central_angle": "23-40-00"
   },
   "expected": {
-    "sector": 174227.49258,
-    "segment": 2398.209034,
-    "fillet": 1214.157805
+    "sector": 154531.37925,
+    "segment": 4357.0109,
+    "fillet": 2235.320235
   },
   "tolerance": {
     "sector": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "segment": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "fillet": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   }
 }
