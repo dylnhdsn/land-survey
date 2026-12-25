@@ -1,0 +1,79 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "One coordinate in full",
+  "operation": "coordinate-in-full",
+  "reference": {
+    "document": "docs/dev/DATA-LAYER.md",
+    "entry": "1.2, 7",
+    "example": "One record in full"
+  },
+  "kind": "derived",
+  "source": "the design itself",
+  "inputs": {
+    "body": {
+      "origin": "computed",
+      "point": "point-3",
+      "frame": "NAD83(2011) / California zone 5",
+      "epoch": 2010.0,
+      "frame_moves": false,
+      "easting": {
+        "stated": null,
+        "unit": "metre",
+        "si": 1969286.2586
+      },
+      "northing": {
+        "stated": null,
+        "unit": "metre",
+        "si": 573970.0279
+      },
+      "elevation": null,
+      "covariance": {
+        "rows": [
+          "easting",
+          "northing"
+        ],
+        "values": [
+          9e-06,
+          1e-06,
+          1e-06,
+          1.6e-05
+        ],
+        "correlations_stated": true,
+        "basis": "computed"
+      }
+    }
+  },
+  "expected": {
+    "easting": 1969286.2586,
+    "northing": 573970.0279,
+    "variance_easting": 9e-06,
+    "covariance": 1e-06,
+    "variance_northing": 1.6e-05,
+    "correlations": "stated",
+    "elevation": "empty-value"
+  },
+  "tolerance": {
+    "easting": {
+      "why": "every number comes back to the last bit"
+    },
+    "northing": {
+      "why": "every number comes back to the last bit"
+    },
+    "variance_easting": {
+      "why": "every number comes back to the last bit"
+    },
+    "covariance": {
+      "why": "every number comes back to the last bit"
+    },
+    "variance_northing": {
+      "why": "every number comes back to the last bit"
+    },
+    "correlations": {
+      "why": "text must agree exactly"
+    },
+    "elevation": {
+      "why": "text must agree exactly"
+    }
+  },
+  "notes": "The design leaves `frame_moves` out; it is added here because the position is computed with (section 10). Record, form, action and inputs of the printed record stand beside the body."
+}

@@ -7,8 +7,8 @@ use std::path::Path;
 use std::time::Instant;
 
 use landsurvey_data::{
-    Access, Actor, Body, Draft, Error, FilesInExport, Kind, NewAction, Program, Project, RecordName, Result,
-    State,
+    Access, Actor, Body, Draft, Error, FilesInExport, NewAction, Program, Project, RecordName, Result,
+    Search, State, Window,
 };
 
 fn action(command: &str) -> NewAction {
@@ -22,6 +22,19 @@ fn action(command: &str) -> NewAction {
         inputs: Vec::new(),
         expected_action: None,
     }
+}
+
+const PROJECT: &str = r#"{"origin":"entered","name":"Measurement","state":"California",
+"frame":"NAD83(2011) / California zone 5","epoch":2010.0,"frame_moves":false,"zone":"California zone 5",
+"display_unit":"foot-us-survey","display_distances":"ground"}"#;
+
+const RUN: &str = r#"{"origin":"computed","model":"plane net",
+"control":[{"coordinate":"coordinate-1.1","use":"held"}],"weights":[],"options":{},
+"method":{"name":"least squares","version":"1"},"result":{"redundancy":0,"observations":[]}}"#;
+
+fn point(name: u32) -> Result<Draft> {
+    let body = format!("{{\"origin\":\"entered\",\"name\":\"{name}\",\"role\":\"topographic\"}}");
+    Ok(Draft::new(Body::parse(&body)?))
 }
 
 /// The record that DATA-LAYER.md, section 7, prints in full, with other numbers.
@@ -55,18 +68,24 @@ fn megabytes(path: &Path) -> f64 {
 
 fn main() -> Result<()> {
     let mut arguments = std::env::args().skip(1);
-    let folder = arguments.next().ok_or(Error::MissingField { field: "folder" })?;
+    let folder = arguments.next().ok_or(Error::MissingField { field: "folder".into() })?;
     let count: u32 = arguments.next().and_then(|count| count.parse().ok()).unwrap_or(1_000_000);
     let folder = Path::new(&folder);
-    let project = Draft::new(Body::parse("{\"name\":\"Measurement\"}")?);
+    let project = Draft::new(Body::parse(PROJECT)?);
     let (project, _) = Project::create(&folder.join("p"), &action("project create"), project)?;
+    // One held point, so that the run was computed from something.
+    let (held, _) = project.write(&action("coordinate add"), |writer| {
+        let held = writer.add("point", &point(0)?)?;
+        let text = coordinate(&held, 0)?.as_str().replace("\"computed\",\"point\"", "\"entered\",\"point\"");
+        writer.add("coordinate", &Draft::new(Body::parse(&text)?))
+    })?;
+    let run_draft = Draft::new(Body::parse(RUN)?).with_input(&held, "control")?;
 
     let run = step(&format!("{count} points with one coordinate each, one action"), || {
         let (run, _) = project.write(&action("run adjust"), |writer| {
-            let run = writer.add("run", &Draft::new(Body::empty()))?;
+            let run = writer.add("run", &run_draft)?;
             for number in 0..count {
-                let body = format!("{{\"name\":\"{}\",\"role\":\"topographic\"}}", number + 1);
-                let point = writer.add("point", &Draft::new(Body::parse(&body)?))?;
+                let point = writer.add("point", &point(number + 1)?)?;
                 let body = coordinate(&point, number)?;
                 writer.add("coordinate", &Draft::new(body).with_input(&run, "result-of")?)?;
             }
@@ -88,28 +107,20 @@ fn main() -> Result<()> {
     let one: RecordName = "coordinate-1.1".parse()?;
     let state = step("state of one record", || view.state(&one))?;
     assert_eq!(state, State::Current);
-    step("coordinates in a window, every body read, no index", || {
-        let kind = Kind::new("coordinate")?;
-        let (mut after, mut inside) = (None, 0);
-        loop {
-            let part = view.records(&kind, after.as_ref(), 10_000)?;
-            let Some(last) = part.last() else { break };
-            after = Some(last.name.clone());
-            for record in &part {
-                let si = |name: &str| {
-                    let text = record.body.as_str().split_once(&format!("\"{name}\":{{"))?.1;
-                    text.split_once("\"si\":")?.1.split_once('}')?.0.parse::<f64>().ok()
-                };
-                let (Some(easting), Some(northing)) = (si("easting"), si("northing")) else { continue };
-                inside += u32::from((1_969_100.0..1_969_200.0).contains(&easting) && northing < 573_100.0);
-            }
-        }
-        println!("  {inside} points in the window");
-        Ok(())
-    })?;
+    let window =
+        Window::grid("NAD83(2011) / California zone 5", 1_969_100.0..=1_969_200.0, 573_000.0..=573_100.0)?;
+    for _ in 0..3 {
+        let found = step("coordinates in a window", || view.in_window(&window))?;
+        println!("  {} points in the window", found.len());
+    }
+    let everything = Window::grid("NAD83(2011) / California zone 5", 0.0..=1e7, 0.0..=1e7)?;
+    let found = step("coordinates in a window that holds all", || view.in_window(&everything))?;
+    println!("  {} points in the window", found.len());
+    step("a point by its name", || view.find(Search::Name, "4711"))?;
     drop(view);
     let report = step("full check with all hashes", || project.check())?;
     println!("  {} records, faults: {:?}", report.records, report.faults);
+    step("the index tables built again", || project.rebuild_index())?;
     let text = folder.join("export.jsonl");
     step("export as text", || project.export(&text, FilesInExport::Named))?;
     println!("  {:.0} MB", megabytes(&text));
@@ -117,7 +128,7 @@ fn main() -> Result<()> {
     assert_eq!(again.view()?.last_hash()?, project.view()?.last_hash()?);
     step("copy", || project.copy_to(&folder.join("copy")))?;
     let (_, receipt) = step("correction of the run with everything that depends on it", || {
-        project.write(&action("record correct"), |writer| writer.correct(&run, &Draft::new(Body::empty())))
+        project.write(&action("record correct"), |writer| writer.correct(&run, &run_draft))
     })?;
     println!("  {} records out of date", receipt.out_of_date.len());
     Ok(())

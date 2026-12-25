@@ -6,7 +6,9 @@ mod common;
 use std::collections::HashMap;
 
 use common::{Folder, because, draft};
-use landsurvey_data::{Actor, Body, Draft, Input, NewAction, Program, Project, RecordName};
+use landsurvey_data::kinds::Position;
+use landsurvey_data::values::{OfAny, Quantity, Unit};
+use landsurvey_data::{Actor, Body, Content, Draft, Input, NewAction, OfKind, Program, Project, RecordName};
 use landsurvey_testkit::{Actual, Vector, folder_of, load, run_all};
 use serde_json::json;
 
@@ -25,6 +27,33 @@ fn plain(reason: Option<&str>, inputs: Vec<Input>) -> NewAction {
         inputs,
         expected_action: None,
     }
+}
+
+fn stated_quantity(v: &Vector) -> Result<Actual, String> {
+    let mut out = Actual::new();
+    for (name, input) in &v.inputs {
+        let part = |field: &str| input[field].as_str().ok_or("a text is missing");
+        let unit = Unit::from_name(part("unit")?).map_err(|error| error.to_string())?;
+        out = out.number(name, Quantity::<OfAny>::stated(part("stated")?, unit).map_err(say)?.value());
+    }
+    Ok(out)
+}
+
+fn coordinate_in_full(v: &Vector) -> Result<Actual, String> {
+    let body = Body::from_value(&v.inputs["body"]).map_err(say)?;
+    let content = Content::read("coordinate", 1, &body).map_err(say)?;
+    let OfKind::Coordinate(coordinate) = content.fields else { return Err("another kind".into()) };
+    let Position::Grid(grid) = coordinate.position().map_err(say)? else { return Err("no grid".into()) };
+    let covariance = coordinate.needed_covariance().map_err(say)?;
+    let [east, both, _, north] = covariance.values_by_row() else { return Err("not two rows".into()) };
+    Ok(Actual::new()
+        .number("easting", grid.easting.metres())
+        .number("northing", grid.northing.metres())
+        .number("variance_easting", *east)
+        .number("covariance", *both)
+        .number("variance_northing", *north)
+        .text("correlations", if covariance.correlations_stated() { "stated" } else { "unknown" })
+        .text("elevation", coordinate.elevation().map_or_else(|error| error.name(), |_| "there")))
 }
 
 /// The store numbers the things of a kind without gaps, the example does not: translate.
@@ -75,16 +104,18 @@ fn compute(v: &Vector) -> Result<Actual, String> {
             let project = common::create(&folder.join("p"));
             states_after_correction(v, &project)
         }
+        "stated-quantity" => stated_quantity(v),
+        "coordinate-in-full" => coordinate_in_full(v),
         "hash-chain" => {
-            let first = Draft::new(body("project")?);
+            let first = Draft::unchecked(body("project")?);
             let (project, _) =
                 Project::create(&folder.join("p"), &plain(None, Vec::new()), first).map_err(say)?;
             let name = |text: &str| text.parse::<RecordName>().map_err(say);
             let used = Input::new(&name("project-1.1")?, "project").map_err(say)?;
-            let coordinate = Draft::new(body("coordinate")?);
+            let coordinate = Draft::unchecked(body("coordinate")?);
             project
                 .write(&plain(None, vec![used]), |writer| {
-                    let run = writer.add("run", &Draft::new(Body::empty()))?;
+                    let run = writer.add("run", &Draft::unchecked(Body::empty()))?;
                     writer.add("coordinate", &coordinate.with_input(&run, "result-of")?)
                 })
                 .map_err(say)?;
@@ -124,6 +155,16 @@ fn a_changed_expected_value_is_found() {
         let last = text.pop().unwrap();
         text.push(if last == '0' { '1' } else { '0' });
         *expected = text.into();
+        assert_eq!(vector.differences(&actual).len(), 1, "{file}");
+    }
+    // Numbers: a change of three times the tolerance, or of the last bit where it is zero.
+    for (file, name) in [("stated-quantity", "us_feet"), ("coordinate-in-full", "covariance")] {
+        let mut vector = load(&folder_of("data").join(format!("{file}.json"))).unwrap();
+        let actual = compute(&vector).unwrap();
+        assert!(vector.differences(&actual).is_empty());
+        let value = vector.expected[name].as_f64().unwrap();
+        let changed = (value + 3.0 * vector.tolerance[name].absolute).max(value.next_up());
+        vector.expected.insert(name.into(), changed.into());
         assert_eq!(vector.differences(&actual).len(), 1, "{file}");
     }
 }

@@ -293,6 +293,12 @@ Rules:
 5. For each released version a small project lies in `testdata/`. A test opens, upgrades, checks and repeats a run in each.
 6. Before the first release the version is 0, and nothing is promised for such projects.
 
+**Projects from before the kinds had types** (unit DL1; added with DL2). They have the version 0 as well, no index tables, and fields that nobody checked.
+
+- Opening for reading works and changes nothing in the file. Searches then read the records one by one.
+- Opening for **writing** builds the missing index tables, or adds what is missing in them. This differs from rule 3, which asks for `project upgrade`. Rule 6 allows it before the first release, and it ends with that release.
+- No record is changed. New records are checked when they are written. An old one keeps its text and its hash, can be shown and exported, and gives a named error when it is read as a type. `project check` lists such records apart from faults.
+
 ## 6. Privacy
 
 - The data layer opens no connection: no download, no update check, no report of errors. Lists and files from the web come in through `file add`, fetched by another program or a person. Two tests guard it: the crates `data` and `jobs` (section 8) have no network crate in their tree, and their code does not name `std::net`.
@@ -396,6 +402,11 @@ Decided by the exec on 2026-12-25, for the unit DL1 and those after it.
 | 2 | **Yes:** a new crate `jobs` between `data`/`formats` and `cli`. DL3 makes it |
 | 3 | **Yes:** the additions to `core` are a small unit of their own beside DL1 |
 | 9 | **Yes:** a file over 1 GB may stay outside the project; the limit can be changed for each project |
+
+Decided by the exec on 2026-12-25, for the unit DL2 and those after it:
+
+- **Links between records.** A field that says what a record is **about** names the thing, `point-12`. A field that says what it was **made from** names the version, `setup-4.1`, and that version must be among the inputs. This replaces "References always name the version" of section 1.1. Otherwise a correction of a set-up would put its observations out of date, against section 7.
+- **`frame_moves` may be empty** when nobody said whether the frame moves with the plate. A computation with such a position stops with a named error; empty is never taken for "no". DL3 compares `frame_moves` with the frames that `geodesy` knows.
 
 Questions 4 to 8 are with the owner and **not answered yet**. Until they are, the code follows the recommendations of section 9, each as one setting or one check that can be changed without changing stored records:
 
