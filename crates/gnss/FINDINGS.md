@@ -19,7 +19,7 @@ The vectors have the right numbers, each with a note that names the printed one.
 - **A.4, limits.** Only GPS (2 h) and GLONASS (15 min) are given. The code uses 2 h for the other systems.
 - **B.2, GEO.** The numbers C01 to C05 and C59 and up are for D2. Whether CNAV messages of these satellites need the tilted plane is not said; the command leaves them out.
 - **B.4, precise clocks.** To which pair of codes the clocks of an SP3 or CLK file refer is not said. The code takes bands 1 and 2 for GPS and GLONASS, and E1 and E5a for Galileo, which is the custom of the analysis centres and is **not confirmed** here. A single code with precise clocks is refused, because its bias is missing.
-- **B.6, partial derivative.** ∂ρ/∂r = −e leaves out that a longer way turns the Earth further, up to 7e-6 of it. The result does not change, but an adjustment that checks its sum of squares can stop without converging: this happened with the data of I.14. The code uses the exact derivative.
+- **B.6, partial derivative.** ∂ρ/∂r = −e leaves out that a longer way turns the Earth further, up to 7e-6 of it. The result does not change. The code uses the exact derivative.
 - **C.6, kelvin.** The standard atmosphere uses 273.16 for the published values. The code does the same in that model only.
 - **C.7, VMF3 grid, step 2.** The formula has φ without saying of which place. The example comes out with the latitude of the station (989.985 hPa), not with that of the grid point (990.031 hPa).
 - **D.2, Sun.** The example takes the place of the Sun at TT and the rotation of the Earth at UTC. The entry says "TT or UT1". The difference of 66 s is 2.7″, without effect on an antenna offset.
@@ -34,5 +34,6 @@ The vectors have the right numbers, each with a note that names the printed one.
 ## Needed from elsewhere
 
 - `geodesy` (lane B8): transformations between the realisations of WGS 84, PZ-90, GTRF, BDCS and ITRF, to bring orbits of several systems into one frame and to compare a position with published coordinates. Until then the difference is named and not applied.
+- `adjust`: the default damping (`HalveSteps`) accepts a rise of the sum of squares of 1e-9 only. Reduced observations that are differences of numbers of 2e7 m are rounded to 4e-9 m, which moves that sum by more. Near the minimum steps are then halved for nothing, and the end is `not-converged` or `diverged`: 219 of 2880 epochs of a real station. The code here uses `Damping::None`. Other lanes with long distances can meet the same.
 - `formats`: no field was missing for part 1. A first line that writes the version as `2` is refused with `unreadable-version`, because a decimal point is demanded. As far as we know RINEX 2.00 wrote the version as an integer; the documents here do not say it and it was not looked up. If so, such old files are refused.
 - Data: a licence for the grid of GPT3, which C.6 recommends as the default, and the 3640 coefficients of VMF3.

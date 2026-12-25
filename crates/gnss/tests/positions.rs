@@ -240,6 +240,28 @@ fn position_clock_and_system_offset_come_back() {
     }
 }
 
+/// Codes with noise converge at every epoch: rounding of the long ranges must not stop the adjustment.
+#[test]
+fn noisy_codes_always_converge() {
+    let (source, options) = (constellation(), with_ionosphere());
+    let truth = place(-2_493_300.0, -4_655_200.0, 3_565_500.0);
+    let tag = gps(6000.0 + CLOCK_S);
+    let exact = simulated(&source, &truth, &options);
+    let mut seed = 1_u64;
+    for _ in 0..300 {
+        let mut codes = exact.clone();
+        for observation in &mut codes {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            let noise_m = ((seed >> 40) as f64 / f64::from(1 << 24) - 0.5) * 4.0;
+            if let Code::Single { code_m, .. } = &mut observation.code {
+                *code_m += noise_m;
+            }
+        }
+        let found = point_position(&source, &codes, tag, None, &options).unwrap();
+        assert!(distance(&found.position, &truth) < 10.0);
+    }
+}
+
 /// A wrong code fails the global test and has the largest w; it is reported and not removed.
 #[test]
 fn a_wrong_code_is_reported() {

@@ -86,8 +86,7 @@ impl GeometricRange {
     }
 
     /// Derivative of ρ by the place of the receiver. B.6 gives −e; a longer way also turns the Earth
-    /// further, which adds some 1e-6 of it. Without that part the last steps of an adjustment do not
-    /// lower the sum of squares.
+    /// further, which adds some 1e-6 of it. The position is the same without that part.
     pub(crate) fn by_receiver(&self, rotation_rad_per_s: f64) -> Row {
         let turn = self.direction_x * self.satellite_y_m - self.direction_y * self.satellite_x_m;
         times(self.direction(), -1.0 / (1.0 - rotation_rad_per_s / SPEED_OF_LIGHT_M_PER_S * turn))
