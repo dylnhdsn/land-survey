@@ -1,0 +1,136 @@
+{
+ "schema": "state-rules",
+ "schema_version": 1,
+ "state": "XA",
+ "state_name": "Examplia",
+ "compiled": "2026-12-20",
+ "notice": "Invented for tests. There is no such state, county or law.",
+ "sources": {
+  "INV": {
+   "title": "Invented Survey Code",
+   "url": "https://example.invalid/",
+   "kind": "invented",
+   "version": "1",
+   "read": "2026-12-25"
+  }
+ },
+ "order_of_calls": {
+  "precondition": {
+   "text": "when nothing else decides",
+   "source": "INV",
+   "section": "9"
+  },
+  "ranks": [
+   {
+    "rank": 1,
+    "element": "Marks",
+    "source": "INV",
+    "section": "9, 1"
+   },
+   {
+    "rank": 2,
+    "element": "Bearings",
+    "source": "INV",
+    "section": "9, 2"
+   }
+  ]
+ },
+ "rules": [
+  {
+   "id": "xa.map.closure",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "Loops close within 0.05 meters or 1/5,000",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "1",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.map.curves",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "Curves have radius and arc",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "INV",
+   "section": "2",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.map.reference",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "Each found mark names the call it answers",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "3",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.map.bearings",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "The basis of bearings is printed",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "4",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.map.scale",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "The scale is printed",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "5",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.map.witness",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "Witness marks are shown",
+   "applies_when": "such marks exist",
+   "check": "assist",
+   "status": "law",
+   "source": "INV",
+   "section": "6",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.corner.form",
+   "document": "corner_record",
+   "topic": "test",
+   "requirement": "The form of the office is used",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "7",
+   "source_url": "https://example.invalid/"
+  },
+  {
+   "id": "xa.duty",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "A map is filed when old and new differ",
+   "applies_when": "field survey",
+   "check": "person",
+   "status": "law",
+   "source": "INV",
+   "section": "8",
+   "source_url": "https://example.invalid/"
+  }
+ ]
+}

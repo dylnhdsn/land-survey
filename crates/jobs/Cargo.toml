@@ -11,6 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+landsurvey-cogo.workspace = true
 landsurvey-core.workspace = true
 landsurvey-data.workspace = true
 landsurvey-geodesy.workspace = true

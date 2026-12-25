@@ -13,7 +13,7 @@ use landsurvey_jobs::{Call, Done, Item, Listed, Page, Remark, add, files, projec
 use serde_json::{Map, Value, json};
 
 use crate::request::{Failure, Request};
-use crate::{Command, Outcome};
+use crate::{Command, Outcome, boundary};
 
 impl From<landsurvey_jobs::Error> for Failure {
     fn from(error: landsurvey_jobs::Error) -> Self {
@@ -63,6 +63,12 @@ pub fn commands() -> impl Iterator<Item = Command> {
             "document add" => |request| add_items("document", request),
             "course add" => |request| add_items("course", request),
             "evidence add" => |request| add_items("evidence", request),
+            "parcel build" => boundary::parcel_build,
+            "question open" => boundary::question_open,
+            "decision make" => boundary::decision_make,
+            "ruleset add" => boundary::ruleset_add,
+            "ruleset check" => boundary::ruleset_check,
+            "check answer" => boundary::check_answer,
             // A test runs every command of the table, so this is never reached.
             _ => |_| Err(Failure::new("unknown-command", "not connected".to_owned(), "Report this fault.")),
         },
@@ -71,7 +77,7 @@ pub fn commands() -> impl Iterator<Item = Command> {
 
 // ---- what callers give
 
-fn folder(request: &mut Request) -> Result<PathBuf, Failure> {
+pub(crate) fn folder(request: &mut Request) -> Result<PathBuf, Failure> {
     request.text("project").map(PathBuf::from)
 }
 
@@ -109,7 +115,7 @@ fn now() -> String {
     format!("{year:04}-{month:02}-{date:02}T{:02}:{:02}:{:02}Z", rest / 3600, rest / 60 % 60, rest % 60)
 }
 
-fn call(request: &mut Request, whole: Value) -> Result<Call, Failure> {
+pub(crate) fn call(request: &mut Request, whole: Value) -> Result<Call, Failure> {
     let Some(actor) = request.optional_object("actor")? else {
         return Err(Failure::new(
             "missing-actor",
@@ -132,7 +138,7 @@ fn call(request: &mut Request, whole: Value) -> Result<Call, Failure> {
     })
 }
 
-fn inputs(given: Option<Vec<Request>>) -> Result<Option<Vec<Input>>, Failure> {
+pub(crate) fn inputs(given: Option<Vec<Request>>) -> Result<Option<Vec<Input>>, Failure> {
     let read = |mut one: Request| -> Result<Input, Failure> {
         let record: RecordName = one.text("record")?.parse()?;
         let input = Input::new(&record, &one.text("role")?)?;
@@ -172,7 +178,7 @@ fn warnings(remarks: &[Remark]) -> Vec<String> {
     remarks.iter().map(text).collect()
 }
 
-fn done(done: &Done) -> Outcome {
+pub(crate) fn done(done: &Done) -> Outcome {
     let mut result = json!({"action": done.action, "records": listed(&done.records)});
     let mut warnings = warnings(&done.remarks);
     if let Some(now) = &done.repeated {
@@ -203,7 +209,7 @@ fn done(done: &Done) -> Outcome {
     Ok((result, warnings))
 }
 
-fn shown(one: &Shown) -> Value {
+pub(crate) fn shown(one: &Shown) -> Value {
     let inputs: Vec<Value> = one
         .inputs
         .iter()

@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 845 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 850 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|
@@ -17,12 +17,12 @@ The full table is `licences.tsv` in this folder: 845 rows, tab separated, one ro
 |---|---|---|---|---|---|
 | Libraries | 0 | 131 | 0 | 1 | 132 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
-| Test data in the repository | 0 | 16 | 129 | 363 | 508 |
-| Data built into the program | 0 | 0 | 3 | 5 | 8 |
+| Test data in the repository | 0 | 16 | 129 | 367 | 512 |
+| Data built into the program | 0 | 0 | 3 | 6 | 9 |
 | Data that the caller names | 0 | 2 | 0 | 0 | 2 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 6 | 67 |
 | Standards and specifications | 2 | 32 | 14 | 3 | 51 |
-| **All** | **21** | **249** | **194** | **381** | **845** |
+| **All** | **21** | **249** | **194** | **386** | **850** |
 
 ## What matters most
 
@@ -52,7 +52,7 @@ New for the list of closed servers: `www.buildingsmart.org` and `technical.build
 
 ## 3. Test data in the repository
 
-The table has rows for 499 vectors and 3 files of points of `testdata/`, and for tests and examples in source files and documents (6 rows). 360 vectors are our own numbers or come from US government works, or come from a test set under CC0 (20). 4 come from ERFA and 12 from the unit tests of RTKLIB (both BSD). 123 vectors and those 6 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. None comes from the UNSW textbook any more. A product does not contain any of them.
+The table has rows for 499 vectors and 3 files of points of `testdata/`, for 4 files with invented rules, and for tests and examples in source files and documents (6 rows). 360 vectors are our own numbers or come from US government works, or come from a test set under CC0 (20). 4 come from ERFA and 12 from the unit tests of RTKLIB (both BSD). 123 vectors and those 6 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. None comes from the UNSW textbook any more. A product does not contain any of them.
 
 ## 4. Samples outside the repository
 
@@ -96,7 +96,7 @@ Also not allowed, inside services that count elsewhere: current forecasts of VMF
 - **Samples (18 sources):** www.federalregister.gov (44), landxml.org (22), github.com/geospace-code/georinex (20), github.com/buildingSMART/IFC4.x-IF (18), webapp.csrs-scrs.nrcan-rncan.gc.ca (10), github.com/International-GNSS-Service/GeodesyML (8), github.com/tomojitakasu/RTKLIB (8), easysurveying.wordpress.com (5), spatialreference.org (4), www.aiub.unibe.ch (4), gis.idwr.idaho.gov (3), gismaps.kingcounty.gov (2), vdatum.noaa.gov (2), ww2.trimble.com (1), services.arcgis.com (1), holt.oso.chalmers.se (1), maia.usno.navy.mil (1), www.denvergov.org (1).
 - **Standards (14):** NMEA 0183; RTCM 2, 3 and NTRIP; UBX, SBF, NovAtel OEM, GREIS, BINEX; Leica SKI ASCII, GSI, DBX, HeXML; AASHTO SDMS; LandXML 1.0 to 2.0; DWG; DGN; IFC 4.3; GeodesyML, IGS site log; MISMO reference model; ALTA/NSPS survey standards 2026; the makers' ppm constants, formulas of ISO 17123-2, -3 and -4 and centring formulas of STAR*NET in the code of crates/observations; the tables of GMF, Niell and MOPS in the code of crates/gnss. Unlike test data, these are part of the product.
 
-The other 381 rows are free: SQLite, 3 data services, 360 test vectors, 3 files of points, 5 tables built into the program, 6 sources of samples and 3 groups of standards.
+The other 386 rows are free: SQLite, 3 data services, 360 test vectors, 3 files of points, 4 files with invented rules, 5 tables built into the program, our file of methods for the rules of California, 6 sources of samples and 3 groups of standards.
 
 ## Whom to ask first
 

@@ -138,6 +138,23 @@ const FIELDS: &[&str] = &[
 ];
 const FILES: &[&str] = &["missing-file", "changed-file"];
 const VERSIONS: &[&str] = &["not-current"];
+const CURRENT: &[&str] = &["not-current", "missing-file", "changed-file"];
+/// What `cogo` and `core` can say about the courses and corners of a parcel.
+const FIGURE: &[&str] = &[
+    "open-question",
+    "empty-value",
+    "zero-length",
+    "ambiguous",
+    "none-chosen",
+    "elements-contradict",
+    "no-curve",
+    "too-few",
+    "count-mismatch",
+    "no-previous-course",
+    "self-crossing",
+    "frame-mismatch",
+    "epoch-mismatch",
+];
 const PLACE: &[&str] = &["project-exists", "place-not-allowed"];
 
 /// Error names of the crates `data` and `jobs` that no command of the table can give yet, with the
@@ -146,10 +163,8 @@ pub const NOT_GIVEN: &[(&str, &str)] = &[
     ("opened-for-reading", "the commands open a project for what they need"),
     ("view-open", "each command opens the project for itself"),
     ("request-done", "becomes the repeated answer"),
-    ("empty-value", "computations, unit DL4"),
     ("unknown-uncertainty", "computations, unit DL4"),
     ("missing-covariance", "computations, unit DL4"),
-    ("licence-needed", "decisions, unit DL5"),
 ];
 
 // ---- fields
@@ -239,6 +254,17 @@ fn record(expected: &str) -> (&'static str, Value) {
     ("record", field("text", expected, false))
 }
 
+fn text(expected: &str, may_be_empty: bool) -> Value {
+    field("text", expected, may_be_empty)
+}
+
+fn replaces() -> (&'static str, Value) {
+    (
+        "replaces",
+        text("the newest version of the record that this one takes the place of; empty for a new one", true),
+    )
+}
+
 const ADD: &[&[&str]] = &[REQUEST, OPEN, NAMES, WRITE, FIELDS];
 const LOOK: &[&[&str]] = &[REQUEST, OPEN, READ];
 const LOOK_AT_RECORD: &[&[&str]] = &[REQUEST, OPEN, READ, NAMES];
@@ -262,7 +288,7 @@ macro_rules! adds {
 }
 
 /// The commands of this crate.
-pub const COMMANDS: [Entry; 28] = [
+pub const COMMANDS: [Entry; 34] = [
     Entry {
         name: "project create",
         does: "Makes a folder with an empty project.",
@@ -563,11 +589,205 @@ pub const COMMANDS: [Entry; 28] = [
         "Adds what was searched for in the field, found or not.",
         r#"{"origin": "entered", "searched_for": "south-east corner", "result": "not-found", "date": "2026-12-28"}"#
     ),
+    Entry {
+        name: "parcel build",
+        does: "Makes lines and a parcel from courses or from coordinates, with misclosure and area. It corrects nothing.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            writing(
+                vec![
+                    ("name", text("the name of the parcel", false)),
+                    (
+                        "source",
+                        text(
+                            "record, measured or decided. A decided parcel needs a valid decision for every question about its points, courses and documents",
+                            false,
+                        ),
+                    ),
+                    (
+                        "courses",
+                        field(
+                            "list of objects",
+                            "either this: [{\"course\": \"course-1.1\", \"bearing_of\"?}] in order. bearing_of says what the bearing of a curve without chord_bearing is: tangent, radial-from-centre, radial-to-centre or tangent-to-previous",
+                            true,
+                        ),
+                    ),
+                    (
+                        "points",
+                        field(
+                            "list of texts",
+                            "with courses: the point where each one begins, such as point-1",
+                            true,
+                        ),
+                    ),
+                    (
+                        "allowed_misclosure_m",
+                        field(
+                            "number",
+                            "with courses: up to this, in metres, the area is computed, with the misclosure in the last side",
+                            true,
+                        ),
+                    ),
+                    (
+                        "corners",
+                        field(
+                            "list of objects",
+                            "or this: [{\"coordinate\": \"coordinate-1.1\", \"curve\"?: {\"turn\", \"central_angle\"}, \"course\"?: \"course-1\"}] in order, each with the side that leaves it",
+                            true,
+                        ),
+                    ),
+                    (
+                        "decisions",
+                        field("list of texts", "decisions it rests on, beside those that are found", true),
+                    ),
+                    replaces(),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, READ, NAMES, WRITE, FIELDS, VERSIONS, FIGURE],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "name": "Lot 7, record", "source": "record", "courses": [{"course": "course-2.1"}, {"course": "course-3.1"}, {"course": "course-4.1"}, {"course": "course-5.1"}], "points": ["point-1", "point-2", "point-3", "point-4"], "allowed_misclosure_m": 0.01}"#,
+    },
+    Entry {
+        name: "question open",
+        does: "Writes down a question with its options, their effects and evidence. While it is open, nothing is decided about the things in `about`.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            writing(
+                vec![
+                    (
+                        "fields",
+                        json!({"type": "object", "may_be_empty": false, "fields": of_kind("question")}),
+                    ),
+                    (
+                        "ruleset",
+                        text(
+                            "copies the order of calls of these rules into default_order, such as ruleset-1.1",
+                            true,
+                        ),
+                    ),
+                    ("inputs", inputs()),
+                    replaces(),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, CURRENT],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "agent", "name": "helper", "acts_for": "A. Example"}, "fields": {"origin": "entered", "question": "Where is the south-east corner?", "options": [{"name": "by record distance", "effect": "0.03 ft south of the other one", "evidence": ["course-2.1"]}, {"name": "search again", "effect": "another day in the field", "evidence": []}], "who_may_answer": "licensed-person", "about": ["point-3"]}}"#,
+    },
+    Entry {
+        name: "decision make",
+        does: "Writes down the answer of a person to a question, with the reason in the person's own words.",
+        changes: "the project",
+        who: Who::Person,
+        fields: || {
+            writing(
+                vec![
+                    ("question", text("the newest version, such as question-1.1", false)),
+                    ("choice", text("the name of one of its options", false)),
+                    ("person", text("the record of the person who acts, such as person-1", false)),
+                    (
+                        "licence",
+                        text("the licence, when it is stated; it must be that of the person's record", true),
+                    ),
+                    (
+                        "spoken",
+                        field(
+                            "object",
+                            "{\"stated\": \"2026-12-29T09:00:00\", \"scale\"?: \"UTC\"} when it was spoken at another time",
+                            true,
+                        ),
+                    ),
+                    ("inputs", inputs()),
+                    replaces(),
+                ],
+                true,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, VERSIONS, &["licence-needed"]],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "question": "question-1.1", "choice": "by the other corners", "person": "person-1", "reason": "three pipes agree with each other"}"#,
+    },
+    Entry {
+        name: "ruleset add",
+        does: "Takes the rules of a state into the project, with those of a county over them. The files come in with `file add` first.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            writing(
+                vec![
+                    ("file", text("the rule file of the state, such as file-2.1", false)),
+                    (
+                        "county_file",
+                        text(
+                            "the rule file of the county. Its rules take the place of those they name in in_place_of",
+                            true,
+                        ),
+                    ),
+                    (
+                        "methods_file",
+                        text(
+                            "the file that says how a program can judge the rules. Without it every rule is open",
+                            true,
+                        ),
+                    ),
+                    replaces(),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, CURRENT],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "file": "file-2.1", "county_file": "file-3.1"}"#,
+    },
+    Entry {
+        name: "ruleset check",
+        does: "Checks parcels or outputs against the rules, one check for each rule: pass, fail, not-applicable, prepared or open. What cannot be judged is open and says what is missing. No advice of law.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            writing(
+                vec![
+                    ("ruleset", text("such as ruleset-1.1", false)),
+                    ("checked", field("list of texts", "what to check, such as parcel-1.1", false)),
+                    (
+                        "again",
+                        field(
+                            "true or false",
+                            "true: the checks of the same rules and things get their next version, and answers of persons that still hold stay",
+                            true,
+                        ),
+                    ),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, READ, NAMES, WRITE, FIELDS, CURRENT],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "ruleset": "ruleset-1.1", "checked": ["parcel-1.1"]}"#,
+    },
+    Entry {
+        name: "check answer",
+        does: "Writes down the answer of a person to a rule that is open or prepared, with the reason in the person's own words.",
+        changes: "the project",
+        who: Who::Person,
+        fields: || {
+            writing(
+                vec![
+                    ("check", text("the newest version, such as check-1.1", false)),
+                    ("result", text("pass, fail or not-applicable", false)),
+                    ("person", text("the record of the person who acts, such as person-1", false)),
+                ],
+                true,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, VERSIONS],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "check": "check-1.1", "result": "pass", "person": "person-1", "reason": "seen on the draft"}"#,
+    },
 ];
 
 /// The command with this name.
 #[must_use]
 pub fn find(name: &str) -> Option<&'static Entry> {
-    static TABLE: [Entry; 28] = COMMANDS;
+    static TABLE: [Entry; 34] = COMMANDS;
     TABLE.iter().find(|entry| entry.name == name)
 }

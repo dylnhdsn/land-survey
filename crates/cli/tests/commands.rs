@@ -197,6 +197,12 @@ fn version_and_help() {
             "document add",
             "course add",
             "evidence add",
+            "parcel build",
+            "question open",
+            "decision make",
+            "ruleset add",
+            "ruleset check",
+            "check answer",
         ]
     );
 }

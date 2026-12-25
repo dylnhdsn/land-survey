@@ -1,0 +1,44 @@
+{
+ "schema": "state-rules",
+ "schema_version": 1,
+ "state": "XA",
+ "state_name": "Examplia",
+ "county": "North Example",
+ "compiled": "2026-12-21",
+ "notice": "Invented for tests. There is no such state, county or law.",
+ "sources": {
+  "INV": {
+   "title": "Invented Survey Code",
+   "url": "https://example.invalid/",
+   "kind": "invented",
+   "version": "1",
+   "read": "2026-12-25"
+  }
+ },
+ "rules": [
+  {
+   "id": "xa.north.closure",
+   "document": "record_of_survey",
+   "topic": "test",
+   "requirement": "Loops close within 0.001 meters",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "INV",
+   "section": "N 1",
+   "source_url": "https://example.invalid/",
+   "in_place_of": "xa.map.closure",
+   "method": {
+    "section": "N 1",
+    "reviewed": false,
+    "method": "closure",
+    "largest": {
+     "stated": "0.001",
+     "unit": "metre"
+    },
+    "below": false,
+    "condition_known": true
+   }
+  }
+ ]
+}

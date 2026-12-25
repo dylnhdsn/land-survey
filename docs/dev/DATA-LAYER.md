@@ -58,7 +58,7 @@ The `time` comes from the program `landsurvey`, because the libraries do not rea
 | `evidence` | what was searched for, result (`found`, `not-found`, `not-searched`), date | point, physical description, marks and tags, photos, record calls it may answer |
 | `line` | from and to points, source: record, measured or decided | curve, course it answers |
 | `parcel` | name, lines in order, source: record, measured or decided | area, misclosure (computed by an action, so also in `inputs`) |
-| `question` | what is asked, options with their effect, evidence for each, who may answer | default order of the state for deed calls, deadline |
+| `question` | what is asked, options with their effect, evidence for each, who may answer | the things it is about; default order of the state for deed calls, deadline |
 | `decision` | question, choice, reason, person, licence if the question needs one | time spoken, when it differs from the time of the action |
 | `ruleset` | state file, its compile date and hash | file of the county (section 1.5) |
 | `check` | rule id, rule set, what was checked, result | measured value, limit, records at fault, who answered |
@@ -259,6 +259,7 @@ Lot-7/
 | `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist; is of another kind, or of one that was computed or decided and that nobody corrects by hand; or is out of date, replaced or withdrawn |
 | `missing-reason`, `missing-actor` | a correction, withdrawal, exclusion or decision without a reason; a change without an actor |
 | `person-needed`, `licence-needed` | an agent or program tried what only a person, or a licensed one, may do |
+| `open-question` | a question has no valid decision, and what was asked for depends on it |
 | `unknown-uncertainty`, `missing-covariance` | a needed uncertainty or block is empty |
 | `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
 | `no-reader` | no reader for this kind of file |
