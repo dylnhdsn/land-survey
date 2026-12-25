@@ -82,6 +82,12 @@ fn version_and_help() {
             "figure closure",
             "figure cut",
             "station resection",
+            "gnss-file summary",
+            "rinex epoch",
+            "rinex ephemeris",
+            "sp3 satellite",
+            "rinex-clock values",
+            "antex antenna",
         ]
     );
 }

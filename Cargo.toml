@@ -23,6 +23,8 @@ landsurvey-observations = { path = "crates/observations" }
 landsurvey-testkit = { path = "crates/testkit" }
 
 # Every line below is explained in docs/dev/DEPENDENCIES.md.
+bzip2-rs = "0.1.2"
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 faer = { version = "0.24.4", default-features = false, features = ["std", "sparse-linalg"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

@@ -81,6 +81,12 @@ Errors of the command line itself, beside those of the libraries:
 | `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
 | `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
 | `station resection` | a station from directions to three known points | nothing |
+| `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
+| `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
+| `rinex ephemeris` | reads the broadcast messages of one satellite from a RINEX navigation file | nothing |
+| `sp3 satellite` | reads the positions and clocks of one satellite from an SP3 file | nothing |
+| `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
+| `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
 
 ### convert
 
@@ -118,6 +124,21 @@ landsurvey line fit --x '[0, 1, 2, 3, 4]' --y '[0.1, 0.9, 2.2, 2.9, 4.1]'
 landsurvey geodesic inverse --ellipsoid "GRS 80" --from-latitude-degrees 40 --from-longitude-degrees -105 --to-latitude-degrees 40.01 --to-longitude-degrees -104.99
 landsurvey geodesic area --json '{"ellipsoid": "GRS 80", "points": [{"latitude_degrees": 40, "longitude_degrees": -105}, {"latitude_degrees": 40, "longitude_degrees": -104.99}, {"latitude_degrees": 40.01, "longitude_degrees": -104.99}]}'
 ```
+
+### Commands for GNSS files
+
+All six take `path`, or `text` with the content of the file, and `time_scale` for a file that does not state its own clearly. gzip and Hatanaka compression are undone. Answers name the file without its folders.
+
+| Command | More fields |
+|---|---|
+| `gnss-file summary` | none. `report` lists problems, repairs and warnings with line, column and next step: the first 50 of each, and the count of all |
+| `rinex epoch` | `epoch`: as the file writes it, in its own scale; `satellite`: optional |
+| `rinex ephemeris` | `satellite`. Blank fields are left out of `values` |
+| `sp3 satellite` | `satellite`. A missing position or clock is `null` |
+| `rinex-clock values` | `name`: satellite or station |
+| `antex antenna` | `antenna`, `radome`, `serial` (optional); for the correction in one direction `system`, `band`, `zenith_degrees`, `azimuth_degrees` |
+
+Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 
 ## Adding a command
 
