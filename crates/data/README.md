@@ -56,4 +56,13 @@ Each is in one place, and another answer changes no stored record (`DATA-LAYER.m
 
 `examples/million_points.rs`, a release build, against section 3.2 of the design:
 
-MEASURED
+| What | Design, 3.2 | Measured on 2026-12-25 | |
+|---|---|---|---|
+| 1,000,000 points with one coordinate each, 2,000,002 records, one action | 58 s | 51 s | within |
+| Size of the database | 662 MB | 669 MB | **1 % over**: the hash of each record takes 64 MB, which the trial did not have |
+| One record by its name | 0.07 ms | 0.04 ms | within |
+| All coordinates in a window, without an index | 0.5 s | 8.7 s | **over**: every body is read and checked as JSON. The table of coordinates is DL2 |
+| Full check | 5 s | 17 s | **over**: ours also computes every hash and follows every link. What the check of the trial covered is not written down |
+| Export as text | 14 s, 481 MB | 6.6 s, 572 MB | time within, **size over**: each line also names its action and its inputs |
+
+Not in the design: the project again from its export 55 s, a copy 3.5 s, a correction that puts 1,000,000 records out of date 12 s. Largest memory of the program: 230 MB. The trial used its own invented records; their text is not known, so sizes compare only roughly.
