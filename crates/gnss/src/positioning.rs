@@ -171,7 +171,7 @@ fn as_geometry(error: landsurvey_adjust::Error, limit: f64) -> Error {
 /// receiver.
 pub fn dilution(directions: &[Direction]) -> Result<Dilution> {
     let systems = systems_of(directions.iter().map(|d| d.system));
-    check_count(directions.len(), systems.len())?;
+    check_count(directions.len(), systems.len(), &[])?;
     let names = ["east", "north", "up", "clock"].map(str::to_owned).into_iter();
     let unknowns: Vec<Unknown> = names
         .chain(systems.iter().skip(1).map(|s| format!("clock of {s}")))
