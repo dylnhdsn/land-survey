@@ -194,7 +194,7 @@ pub fn mops_zenith(latitude_rad: f64, height_m: f64, day_of_year: f64) -> Result
 /// `outside-method` below 5°.
 pub fn mops_factor(elevation_rad: f64) -> Result<f64> {
     let least = 5f64.to_radians();
-    let sin = within(elevation_rad, least..=FRAC_PI_2, "elevation for the MOPS factor, radians", "5 to 90°")?
-        .sin();
+    let sin =
+        within(elevation_rad, least..=FRAC_PI_2, "elevation for the MOPS factor, radians", "5 to 90°")?.sin();
     Ok(1.001 / (0.002_001 + sin * sin).sqrt())
 }

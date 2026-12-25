@@ -61,6 +61,11 @@ pub enum Error {
         /// Number that could be used.
         found: usize,
     },
+    /// A mean needs two positions.
+    TooFewPositions {
+        /// Number given.
+        found: usize,
+    },
     /// The satellites stand so that the position is not determined well enough.
     WeakGeometry {
         /// PDOP; infinite when the position is not determined at all.
@@ -90,6 +95,7 @@ impl Error {
             Self::NoOrbit { .. } => "no-orbit",
             Self::NoClock { .. } => "no-clock",
             Self::TooFewSatellites { .. } => "too-few-satellites",
+            Self::TooFewPositions { .. } => "too-few-positions",
             Self::WeakGeometry { .. } => "weak-geometry",
             Self::NotConverged { .. } => "not-converged",
         }
@@ -115,6 +121,7 @@ impl Error {
             Self::TooFewSatellites { .. } => {
                 "Use more satellites or systems, a lower elevation mask, or another epoch."
             }
+            Self::TooFewPositions { .. } => "Give two positions or more, from different epochs.",
             Self::WeakGeometry { .. } => "Use more satellites, a lower elevation mask, or another epoch.",
             Self::NotConverged { .. } => "Look for a wrong code or a wrong time, or give a start position.",
         }
@@ -140,6 +147,7 @@ impl fmt::Display for Error {
             Self::TooFewSatellites { needed, found } => {
                 write!(f, "{needed} satellites are needed, {found} can be used")
             }
+            Self::TooFewPositions { found } => write!(f, "a mean needs 2 positions, {found} given"),
             Self::WeakGeometry { pdop, limit } => {
                 write!(f, "the geometry is too weak: PDOP {pdop:.1}, the limit is {limit}")
             }

@@ -29,7 +29,8 @@ impl MappingFactors {
 fn checked_sine(elevation_rad: f64) -> Result<f64> {
     // A tiny slack, so that 3° typed in degrees passes.
     let least = LEAST_ELEVATION_DEGREES.to_radians() - 1e-12;
-    let e = within(elevation_rad, least..=FRAC_PI_2, "elevation for a mapping function, radians", "3 to 90°")?;
+    let e =
+        within(elevation_rad, least..=FRAC_PI_2, "elevation for a mapping function, radians", "3 to 90°")?;
     Ok(e.sin())
 }
 
@@ -55,24 +56,59 @@ fn checked_latitude(latitude_rad: f64) -> Result<f64> {
 /// 60 and 75° of latitude.
 const NIELL: [[f64; 9]; 5] = [
     [
-        1.276_993_4e-3, 2.915_369_5e-3, 62.610_505e-3, 0.0, 0.0, 0.0, 5.802_189_7e-4, 1.427_526_8e-3,
+        1.276_993_4e-3,
+        2.915_369_5e-3,
+        62.610_505e-3,
+        0.0,
+        0.0,
+        0.0,
+        5.802_189_7e-4,
+        1.427_526_8e-3,
         4.347_296_1e-2,
     ],
     [
-        1.268_323_0e-3, 2.915_229_9e-3, 62.837_393e-3, 1.270_962_6e-5, 2.141_497_9e-5, 9.012_840_0e-5,
-        5.679_484_7e-4, 1.513_862_5e-3, 4.672_951_0e-2,
+        1.268_323_0e-3,
+        2.915_229_9e-3,
+        62.837_393e-3,
+        1.270_962_6e-5,
+        2.141_497_9e-5,
+        9.012_840_0e-5,
+        5.679_484_7e-4,
+        1.513_862_5e-3,
+        4.672_951_0e-2,
     ],
     [
-        1.246_539_7e-3, 2.928_844_5e-3, 63.721_774e-3, 2.652_366_2e-5, 3.016_077_9e-5, 4.349_703_7e-5,
-        5.811_801_9e-4, 1.457_275_2e-3, 4.390_893_1e-2,
+        1.246_539_7e-3,
+        2.928_844_5e-3,
+        63.721_774e-3,
+        2.652_366_2e-5,
+        3.016_077_9e-5,
+        4.349_703_7e-5,
+        5.811_801_9e-4,
+        1.457_275_2e-3,
+        4.390_893_1e-2,
     ],
     [
-        1.219_604_9e-3, 2.902_256_5e-3, 63.824_265e-3, 3.400_045_2e-5, 7.256_272_2e-5, 84.795_348e-5,
-        5.972_754_2e-4, 1.500_742_8e-3, 4.462_698_2e-2,
+        1.219_604_9e-3,
+        2.902_256_5e-3,
+        63.824_265e-3,
+        3.400_045_2e-5,
+        7.256_272_2e-5,
+        84.795_348e-5,
+        5.972_754_2e-4,
+        1.500_742_8e-3,
+        4.462_698_2e-2,
     ],
     [
-        1.204_599_6e-3, 2.902_491_2e-3, 64.258_455e-3, 4.120_219_1e-5, 11.723_375e-5, 170.372_06e-5,
-        6.164_169_3e-4, 1.759_908_2e-3, 5.473_603_8e-2,
+        1.204_599_6e-3,
+        2.902_491_2e-3,
+        64.258_455e-3,
+        4.120_219_1e-5,
+        11.723_375e-5,
+        170.372_06e-5,
+        6.164_169_3e-4,
+        1.759_908_2e-3,
+        5.473_603_8e-2,
     ],
 ];
 
@@ -83,7 +119,12 @@ const NIELL: [[f64; 9]; 5] = [
 ///
 /// # Errors
 /// `outside-method` below 3°, outside −500 to 10 000 m and days 0 to 367.
-pub fn niell(elevation_rad: f64, latitude_rad: f64, height_m: f64, day_of_year: f64) -> Result<MappingFactors> {
+pub fn niell(
+    elevation_rad: f64,
+    latitude_rad: f64,
+    height_m: f64,
+    day_of_year: f64,
+) -> Result<MappingFactors> {
     let sine = checked_sine(elevation_rad)?;
     let latitude = checked_latitude(latitude_rad)?;
     let height = checked_height(height_m)?;
@@ -232,14 +273,9 @@ pub fn vienna_1(
     let latitude = checked_latitude(latitude_rad)?;
     let date = within(mjd, 0.0..=100_000.0, "modified Julian date", "0 to 100000")?;
     let (half_year, c10, c11) = if latitude < 0.0 { (PI, 0.002, 0.007) } else { (0.0, 0.001, 0.005) };
-    let c_h = 0.062
-        + (((phase_of_year(date) + half_year).cos() + 1.0) * c11 / 2.0 + c10) * (1.0 - latitude.cos());
-    from_coefficients(
-        elevation_rad,
-        height_m,
-        [a_hydrostatic, 0.0029, c_h],
-        [a_wet, 0.001_46, 0.043_91],
-    )
+    let c_h =
+        0.062 + (((phase_of_year(date) + half_year).cos() + 1.0) * c11 / 2.0 + c10) * (1.0 - latitude.cos());
+    from_coefficients(elevation_rad, height_m, [a_hydrostatic, 0.0029, c_h], [a_wet, 0.001_46, 0.043_91])
 }
 
 /// The common form of all these functions with coefficients a, b, c from elsewhere, and with the height

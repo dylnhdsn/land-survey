@@ -69,9 +69,7 @@ fn step(position: Row, velocity: Row, sun_moon: Row, h: f64) -> (Row, Row) {
     let k3 = rate(p, v);
     let (p, v) = ahead(k3, h);
     let k4 = rate(p, v);
-    let mean = |a: Row, b: Row, c: Row, d: Row| {
-        times(plus(plus(a, d), times(plus(b, c), 2.0)), h / 6.0)
-    };
+    let mean = |a: Row, b: Row, c: Row, d: Row| times(plus(plus(a, d), times(plus(b, c), 2.0)), h / 6.0);
     (plus(position, mean(k1.0, k2.0, k3.0, k4.0)), plus(velocity, mean(k1.1, k2.1, k3.1, k4.1)))
 }
 

@@ -94,7 +94,10 @@ impl PreciseOrbit {
             return Err(self.refuse("a manoeuvre lies between the epochs"));
         }
         let times_s: Vec<f64> = nodes.iter().map(|node| node.time.since(time).seconds()).collect();
-        let steps: Vec<f64> = times_s.windows(2).map(|pair| pair.iter().rev().copied().reduce(|a, b| a - b).unwrap_or(0.0)).collect();
+        let steps: Vec<f64> = times_s
+            .windows(2)
+            .map(|pair| pair.iter().rev().copied().reduce(|a, b| a - b).unwrap_or(0.0))
+            .collect();
         let shortest = steps.iter().copied().fold(f64::INFINITY, f64::min);
         if shortest <= 0.0 || steps.iter().any(|step| *step > 1.5 * shortest) {
             return Err(self.refuse("an epoch is missing or out of order"));

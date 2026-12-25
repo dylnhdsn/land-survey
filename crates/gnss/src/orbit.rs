@@ -289,8 +289,9 @@ mod tests {
             }
         }
         assert_eq!(eccentric_anomaly_rad(1.0, 0.9).unwrap_err().name(), "outside-method");
-        assert_eq!(eccentric_anomaly_rad(f64::NAN, 0.1).unwrap_err(), Error::NotFinite {
-            what: "the mean anomaly"
-        });
+        assert_eq!(
+            eccentric_anomaly_rad(f64::NAN, 0.1).unwrap_err(),
+            Error::NotFinite { what: "the mean anomaly" }
+        );
     }
 }

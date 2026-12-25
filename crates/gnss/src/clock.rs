@@ -133,18 +133,28 @@ impl GroupDelays {
         let found = match (*self, signal.band, signal.tracking) {
             (Self::GpsLnav { tgd_s }, 1, _) => tgd_s.map(|t| -t),
             (Self::GpsLnav { tgd_s: Some(t) }, 2, _) => Some(-t * ratio(System::Gps, 2)?),
-            (Self::GpsCnav { tgd_s: Some(t), isc_l1ca_s, isc_l2c_s, isc_l5i5_s, isc_l5q5_s, isc_l1cd_s, isc_l1cp_s }, band, tracking) => {
-                match (band, tracking) {
-                    (1, Some('C')) => isc_l1ca_s,
-                    (1, Some('S')) => isc_l1cd_s,
-                    (1, Some('L')) => isc_l1cp_s,
-                    (2, Some('S' | 'L' | 'X')) => isc_l2c_s,
-                    (5, Some('I')) => isc_l5i5_s,
-                    (5, Some('Q')) => isc_l5q5_s,
-                    _ => None,
-                }
-                .map(|isc| isc - t)
+            (
+                Self::GpsCnav {
+                    tgd_s: Some(t),
+                    isc_l1ca_s,
+                    isc_l2c_s,
+                    isc_l5i5_s,
+                    isc_l5q5_s,
+                    isc_l1cd_s,
+                    isc_l1cp_s,
+                },
+                band,
+                tracking,
+            ) => match (band, tracking) {
+                (1, Some('C')) => isc_l1ca_s,
+                (1, Some('S')) => isc_l1cd_s,
+                (1, Some('L')) => isc_l1cp_s,
+                (2, Some('S' | 'L' | 'X')) => isc_l2c_s,
+                (5, Some('I')) => isc_l5i5_s,
+                (5, Some('Q')) => isc_l5q5_s,
+                _ => None,
             }
+            .map(|isc| isc - t),
             (Self::GalileoFnav { bgd_e5a_e1_s: b }, 1, _) | (Self::GalileoInav { bgd_e5b_e1_s: b }, 1, _) => {
                 b.map(|b| -b)
             }
@@ -162,10 +172,8 @@ impl GroupDelays {
             (Self::Glonass, 1 | 2, _) => Some(0.0),
             _ => None,
         };
-        let value = found.ok_or_else(|| Error::NoGroupDelay {
-            signal: signal.to_string(),
-            message: self.message(),
-        })?;
+        let value = found
+            .ok_or_else(|| Error::NoGroupDelay { signal: signal.to_string(), message: self.message() })?;
         finite(value, "a group delay")
     }
 

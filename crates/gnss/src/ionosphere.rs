@@ -62,8 +62,7 @@ pub fn pierce_point(
     let at_shell = (radius * z.sin() / (radius + height)).asin();
     let (sin_psi, cos_psi) = (z - at_shell).sin_cos();
     let ((sin_lat, cos_lat), (sin_az, cos_az)) = (latitude_rad.sin_cos(), azimuth_rad.sin_cos());
-    let longitude =
-        longitude_rad + (sin_psi * sin_az).atan2(cos_lat * cos_psi - sin_lat * sin_psi * cos_az);
+    let longitude = longitude_rad + (sin_psi * sin_az).atan2(cos_lat * cos_psi - sin_lat * sin_psi * cos_az);
     Ok(PiercePoint {
         latitude_rad: finite((sin_lat * cos_psi + cos_lat * sin_psi * cos_az).asin(), "a latitude")?,
         longitude_rad: finite(longitude - TAU * (longitude / TAU).round(), "a longitude")?,
@@ -136,8 +135,7 @@ impl Klobuchar {
             });
         }
         let l1 = carrier_frequency_hz(System::Gps, 1, None)?;
-        let delay =
-            self.l1_delay_m(latitude_rad, longitude_rad, azimuth_rad, elevation_rad, gps_seconds)?;
+        let delay = self.l1_delay_m(latitude_rad, longitude_rad, azimuth_rad, elevation_rad, gps_seconds)?;
         Ok(delay * frequency_ratio_squared(l1, frequency_hz))
     }
 }
