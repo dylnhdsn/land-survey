@@ -28,10 +28,10 @@
     "northing_1_m": 4429565.0669,
     "easting_2_m": 589616.2137,
     "northing_2_m": 4432944.9795,
-    "convergence_degrees": 0.6428263683,
-    "arc_to_chord_arcsec": -0.744703,
-    "scale": 0.9999942442,
-    "grid_azimuth_degrees": 51.3748481862,
+    "convergence_degrees": 0.642826368,
+    "arc_to_chord_arcsec": -0.74479,
+    "scale": 0.9999942441,
+    "grid_azimuth_degrees": 51.374848163,
     "from_coordinates_degrees": 51.3748483035,
     "grid_length_m": 5414.594878,
     "length_from_coordinates_m": 5414.594878
@@ -58,7 +58,7 @@
       "why": "half a unit of the last printed digit"
     },
     "arc_to_chord_arcsec": {
-      "absolute": 5e-07,
+      "absolute": 5e-06,
       "why": "half a unit of the last printed digit"
     },
     "scale": {
@@ -81,5 +81,6 @@
       "absolute": 5e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "Convergence, arc to chord, scale and grid azimuth are recomputed outside the crate, by the series of Krueger to the sixth order with complex numbers; the entry prints 0.6428263683, -0.744703, 0.9999942442 and 51.3748481862 (FINDINGS.md)."
 }

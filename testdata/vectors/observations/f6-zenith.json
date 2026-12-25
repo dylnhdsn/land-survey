@@ -29,7 +29,7 @@
   },
   "expected": {
     "geometric_degrees": 86.854854545,
-    "refraction_arcsec": -11.386602,
+    "refraction_arcsec": -11.386601,
     "computed_degrees": 86.8516916,
     "refraction_sigma_arcsec": 4.38,
     "sigma_arcsec": 4.63
@@ -55,5 +55,6 @@
       "absolute": 0.005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The refraction is -11.3866015 arcsec to seven digits; the entry rounds it to -11.386602, the exact value -11.38660149 rounds to -11.386601."
 }

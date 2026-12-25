@@ -20,6 +20,7 @@
     "xi_arcsec": 5,
     "eta_arcsec": -8,
     "zenith_degrees": 86.8548545447,
+    "azimuth_degrees": 52.0178480409,
     "slope_m": 5424.456246
   },
   "expected": {
@@ -40,5 +41,6 @@
       "absolute": 5e-05,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The azimuth is that of the target seen from the station, from the ellipsoid normal, before the skew normal."
 }

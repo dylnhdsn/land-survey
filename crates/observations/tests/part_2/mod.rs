@@ -268,7 +268,7 @@ pub fn part_f(v: &Vector) -> Answer<Option<Actual>> {
         "geodesic-azimuth" => geodesic_azimuth(v)?,
         "ellipsoid-line" => {
             let (e, from, to) = (ellipsoid(v)?, surface(v, 1)?, surface(v, 2)?);
-            let azimuth = geodesic(&e, from, to);
+            let azimuth = Azimuth::from_north_clockwise(Angle::from_radians(degrees(v, "azimuth")?));
             let middle = f64::midpoint(from.latitude_rad(), to.latitude_rad());
             let sight = SlopeSight {
                 zenith_rad: exact(degrees(v, "zenith")?),

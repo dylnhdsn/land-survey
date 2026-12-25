@@ -5,8 +5,8 @@
 
 use landsurvey_core::coordinates::EcefDifferences;
 use landsurvey_core::{
-    Angle, Azimuth, Component, Confidence, Covariance, DecimalYear, Ecef, Frame, FrameAtEpoch, Geodetic, Length,
-    SiUnit,
+    Angle, Azimuth, Component, Confidence, Covariance, DecimalYear, Ecef, Frame, FrameAtEpoch, Geodetic,
+    Length, SiUnit,
 };
 use landsurvey_geodesy::matrix::{Matrix3, Row};
 use landsurvey_geodesy::transverse_mercator::TransverseMercator;
@@ -62,7 +62,8 @@ fn step(shift: LocalShift, by: f64) -> LocalShift {
 /// over the Earth, for lines of all slopes and with heights above the marks.
 #[test]
 fn f4_to_f8_rows_against_differences() {
-    const H: f64 = 0.5;
+    // Metres. At 0.5 the third derivative of the azimuth at 600 m is as large as the tolerance.
+    const H: f64 = 0.1;
     let above = AboveMarks { instrument_m: 1.6, target_m: 1.8 };
     let refraction = Refraction::from_k(exact(0.2));
     let instrument = DistanceUnknowns { additive_m: 0.05, scale: 2e-5 };
@@ -87,8 +88,7 @@ fn f4_to_f8_rows_against_differences() {
             let station = [of(&moved(&from, H), &to), of(&moved(&from, -H), &to)];
             let target = [of(&from, &moved(&to, H)), of(&from, &moved(&to, -H))];
             for quantity in 0..4 {
-                let slope =
-                    |[a, b]: &[[Computed; 4]; 2]| (a[quantity].value - b[quantity].value) / (2.0 * H);
+                let slope = |[a, b]: &[[Computed; 4]; 2]| (a[quantity].value - b[quantity].value) / (2.0 * H);
                 // 0.0001″ for a metre, 1e-6 m for a metre.
                 let tolerance = if quantity == 0 { 1e-6 } else { 1e-4 / RHO };
                 close(here[quantity].by_station[place], slope(&station), tolerance);
@@ -121,7 +121,11 @@ fn f4_to_f6_other_partials() {
     let read = |additive_m, scale| line.observed_distance(DistanceUnknowns { additive_m, scale }).unwrap();
     let at = read(0.03, 1e-4);
     close(at.by_additive, read(0.53, 1e-4).computed.value - read(-0.47, 1e-4).computed.value, 1e-9);
-    close(at.by_scale, (read(0.03, 1.01e-4).computed.value - read(0.03, 0.99e-4).computed.value) / 2e-6, 1e-4);
+    close(
+        at.by_scale,
+        (read(0.03, 1.01e-4).computed.value - read(0.03, 0.99e-4).computed.value) / 2e-6,
+        1e-4,
+    );
     // The corrections of B.1 lead back to the distance: (1 + κ) reading + C₀ = S.
     close(at.computed.value * (1.0 + 1e-4) + 0.03, line.slope_distance().value, 1e-9);
     let seen = |k: f64| line.observed_zenith(Refraction::from_k(exact(k)), 6.38e6).unwrap();
@@ -154,7 +158,10 @@ fn f7_and_f8_angles_and_orientation() {
     }
     assert_eq!(spatial::orientation_rad(&[0.0, 3.1], &[0.0, 0.0]).unwrap_err().name(), "undefined");
     assert_eq!(spatial::orientation_rad(&[], &[]).unwrap_err().name(), "too-few");
-    let other = SpatialLine::between(&from, &from, AboveMarks { instrument_m: 1.0, target_m: 3.0 }).unwrap();
+    // Straight up, with the plumb line along the normal.
+    let level = mark(40.0, -105.0, 1650.0, (0.0, 0.0));
+    let other =
+        SpatialLine::between(&level, &level, AboveMarks { instrument_m: 1.0, target_m: 3.0 }).unwrap();
     assert_eq!(other.azimuth().unwrap_err().name(), "undefined");
     close(other.slope_distance().value, 2.0, 1e-9);
     assert_eq!(SpatialLine::between(&from, &from, AboveMarks::NONE).unwrap_err().name(), "undefined");
@@ -273,7 +280,8 @@ fn e2_and_e3_steps_are_taken_once() {
 /// σ² / n + σ_b².
 #[test]
 fn e4_to_e7_small_checks() {
-    let own = Covariance::from_one_sigma(&Component::ECEF, &[1e-4, 0., 0., 0., 1e-4, 0., 0., 0., 1e-4]).unwrap();
+    let own =
+        Covariance::from_one_sigma(&Component::ECEF, &[1e-4, 0., 0., 0., 1e-4, 0., 0., 0., 1e-4]).unwrap();
     let base =
         Covariance::from_one_sigma(&Component::ECEF, &[16e-6, 0., 0., 0., 16e-6, 0., 0., 0., 16e-6]).unwrap();
     let joint = gnss_weights::shared_base_covariance(&[own.clone(), own], &base).unwrap();
@@ -364,7 +372,8 @@ fn f1_variance() {
     let one = leg((46.5, 8.0, 600.0), (46.47, 8.02, 3400.0), (-15.0, 25.0));
     let with = |north: f64, east: f64| {
         let mut line = one.line;
-        line.deflection.deflection.north = line.deflection.deflection.north + Angle::from_radians(north / RHO);
+        line.deflection.deflection.north =
+            line.deflection.deflection.north + Angle::from_radians(north / RHO);
         line.deflection.deflection.east = line.deflection.deflection.east + Angle::from_radians(east / RHO);
         line.geodesic_azimuth(&one.astronomic).unwrap().value()
     };

@@ -23,11 +23,11 @@
     "zenith_degrees": 86.8548545447
   },
   "expected": {
-    "first_order_step_1_arcsec": 6.225572,
+    "first_order_step_1_arcsec": 6.225711,
     "exact_azimuth_degrees": 52.0178480409,
     "skew_normal_arcsec": 0.120371,
     "section_arcsec": -4.7e-05,
-    "first_order_degrees": 52.0178814164,
+    "first_order_degrees": 52.017881455,
     "geodesic_degrees": 52.0178815567
   },
   "tolerance": {
@@ -52,9 +52,9 @@
       "why": "the entry adds rounded steps in arc seconds, each good to 5e-7 arcsec, 1.4e-10 degrees; three of them"
     },
     "geodesic_degrees": {
-      "absolute": 5e-11,
-      "why": "half a unit of the last printed digit"
+      "absolute": 1.5e-10,
+      "why": "the value is by the inverse of Vincenty, whose series ends at f squared; the code uses the longer series of Karney. 1e-10 degrees is 0.01 micrometres across at 5.4 km"
     }
   },
-  "notes": "The entry takes step 1 to first order; the code turns exactly and meets the exact value that the entry prints beside it. Both are here."
+  "notes": "The entry prints 6.225572 arcsec for step 1, which belongs to the geodetic zenith angle and not to the astronomic one that its formula names; 6.225711 and the sum are recomputed outside the crate (FINDINGS.md). The code turns exactly and meets the exact value that the entry prints beside it."
 }

@@ -2,7 +2,7 @@
 
 Corrections and reductions of field observations.
 
-State: part 1 is here (groups A to D: angles, distances, trigonometric heights, levelling). GNSS observations (E), reductions for the 3D model (F), old measurements (G) and specifications (H) are later parts.
+State: groups A to F are here: angles, distances, trigonometric heights, levelling, GNSS vectors, reductions to the ellipsoid and the grid, the model in three dimensions. Old measurements (G) and specifications (H) are later parts.
 
 **Implements:** `docs/research/math/02-observations.md`. What was wrong or unclear there: `FINDINGS.md`.
 
@@ -16,7 +16,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 
 ## Entries
 
-"Vectors" are the files `testdata/vectors/observations/<entry>-*.json`. Tests named `a1_*` to `d7_*` are in `tests/second_routes.rs`: second routes, round trips, variances against numerical partials, edges.
+"Vectors" are the files `testdata/vectors/observations/<entry>-*.json`. Tests named `a1_*` to `d7_*` are in `tests/second_routes.rs`, those named `e*` and `f*` in `tests/second_routes_e_f.rs`: second routes, round trips, variances against numerical partials, edges.
 
 | Entry | State | Functions | Tests |
 |---|---|---|---|
@@ -36,7 +36,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 | B.4 Prism constant | done | `distance::PrismConstant`, `symmetry_point_m` | vectors, `b3_and_b4_edges` |
 | B.5 Calibration | done for equal weights; missing: weights, covariances of the published lengths, critical values for other sizes than the document prints | `baseline::*`, `distance::DistanceCalibration` | vectors (1 published), `b5_*` |
 | B.6 Horizontal length | done, all three forms | `slope::horizontal_*`, `slope_from_horizontal_m`, `mark_to_mark_m` | vectors, `b6_*` |
-| B.7 Ellipsoid | **partly**: the grid part is a later unit, on the projections of `geodesy` | `slope::ellipsoid_length`, `slope_from_ellipsoid_m`, `ellipsoid_from_horizontal_m`, `radius_in_azimuth_m` | vectors, `b6_and_b7_*` |
+| B.7 Ellipsoid and grid | done | `slope::ellipsoid_length`, `slope_from_ellipsoid_m`, `ellipsoid_from_horizontal_m`, `radius_in_azimuth_m`, `reductions::by_elevation_factor`, `GridReduction::length` | vectors, `b6_and_b7_*`, `f3_and_b7_*` |
 | B.8 Footprint | done | `distance::footprint` | vectors |
 | C.1 Height from one zenith angle | done | `heighting::height_difference`, `height_difference_from_horizontal` | vectors, `c1_*` |
 | C.2 Refraction | done | `refraction::*` | vectors, `c2_*` |
@@ -49,6 +49,41 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 | D.5 Gravity | done; the mean normal gravity is an input | `gravity::*` | vectors, `d5_*` |
 | D.6 Misclosures, classes, weights | done as far as the entry goes: it read two columns of the FGCS table from a cut scan, and ISO 17123-2 from a preview | `level_runs::*` | vectors, `d6_*` |
 | D.7 Three wires, digital levels | done for the arithmetic; the remarks on digital levels have no source in the entry | `levelling::three_wire`, `double_scale`, `repeated_readings` | vectors, `d7_*` |
+| E.1 Vector and covariance | done | `gnss_vector::GnssVector`, `to_enu` | vectors, `e1_*`, `e_missing_*` |
+| E.2 Scaling, set-up errors | done | `gnss_weights::factor_from_repeats`, `ComponentSum`, `factors_from_occupations`, `GnssVector::weighted`, `star_net_covariance` | vectors, `e2_*` |
+| E.3 Antenna heights | done; antenna patterns belong to `gnss` | `gnss_vector::vertical_antenna_height_m`, `GnssVector::to_marks` | vectors, `e2_and_e3_*` |
+| E.4 RTK | done | `gnss_weights::sigma_of_occupations_m`, `check_repeat`, `shared_base_covariance` | vectors, `e4_*` |
+| E.5 OPUS, length of a session | done | `gnss_weights::sigma_from_range_m`, `session_sigmas`, `opus_sigma_m` | vectors, `e4_to_e7_*` |
+| E.6 Campaign | done for the counts, limits and times that the entry prints | `campaign::*` | vectors, `e4_to_e7_*` |
+| E.7 Pole | done | `gnss_vector::pole_tilt` | vectors, `e4_to_e7_*` |
+| F.1 Direction to the ellipsoid | done, with the exact rotation; the formula of first order stands beside it | `reductions::DirectionLine`, `deflection_first_order_rad`, `angle_between` | vectors, `f1_*` |
+| F.2 Zenith angle and length | done | `reductions::ellipsoid_line` | vectors |
+| F.3 Grid | done for every projection of `geodesy` | `reductions::GridReduction` | vectors, `f3_and_b7_*` |
+| F.4 Geometry and rows in 3D | done | `spatial::Mark`, `SpatialLine` | vectors, `f4_*` |
+| F.5 Slope distance | done | `SpatialLine::observed_distance`, `SetUpErrors::distance_variance_m2` | vectors, `f4_*` |
+| F.6 Zenith angle | done, with the derivative of the refraction term, which the entry leaves out | `SpatialLine::observed_zenith`, `SetUpErrors::zenith_variance_rad2` | vectors, `f4_*` |
+| F.7 Direction, azimuth | done | `spatial::direction_rad`, `orientation_rad`, `misfit_rad` | vectors, `f7_*` |
+| F.8 Angle | done | `spatial::horizontal_angle` | vectors, `f7_and_f8_*` |
+| F.9 Levelled difference | done | `spatial::levelled_difference_m`, `CorrectorSurface` | vectors |
+| F.10 GNSS vector | done | `spatial::vector_equation` | vectors, `f10_*` |
+| F.11 Position | done | `spatial::position_equation` | vectors, `f10_and_f11_*` |
+| F.12 Named programs | done for the two examples: GSDM and the axes of JAG3D | `spatial::axis_tilts` | vectors (1 published) |
+
+## A GNSS vector as an observation
+
+`gnss_vector::GnssVector` is the form in which a baseline comes in, from a file or from a processor:
+
+`GnssVector::new(differences, covariance, frame, epoch, ends)`
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `differences` | `core::coordinates::EcefDifferences` | X, Y, Z of "to" minus "from", metres |
+| `covariance` | `core::Covariance` with the components `Component::ECEF` | m², one sigma. It holds the mark `correlations_stated`, which stays through every step up to the equation |
+| `frame` | `Option<Frame>` | `None` is the error `missing-frame` |
+| `epoch` | `Option<DecimalYear>` | the epoch of the coordinates, also for a frame that is fixed to a plate; `None` is the error `missing-epoch` |
+| `ends` | `VectorEnds::Marks` or `AntennaReferencePoints` | what lies at the two ends |
+
+Antenna heights are not fields. A vector between reference points of antennas becomes one between marks with `to_marks(ellipsoid, station, from_m, to_m)`: vertical heights of the reference points above the marks. `spatial::vector_equation` refuses a vector that still ends at the antennas. `steps()` lists what was done, each step can be done once.
 
 ## Units
 
@@ -60,7 +95,8 @@ As `docs/dev/CONVENTIONS.md`, section 1, says. °C is the temperature of air, we
 
 ## For the next parts
 
-- The projections are in `geodesy` now: the grid part of B.7 and F.3 can be added to `slope`.
-- `Reduced` carries the corrections of F and G, too: a new one is a new variant of `Correction`.
+- `spatial` gives the rows for `adjust` (`docs/research/math/03-adjustment.md`, D.7): derivatives by east, north and up of each mark in metres; `Mark::row_by_geodetic` and `row_by_ecef` turn them for other unknowns.
+- One observation goes either through `reductions` or into `spatial`, never both.
+- `Reduced` carries the corrections of G, too: a new one is a new variant of `Correction`.
 - `precision::centring_in_angle`, `centring_in_direction_rad` and `NetworkCentring` give centring as standard deviations, for the weights of `adjust`.
 - `least_squares` is private and small, because this crate stands before `adjust`.
