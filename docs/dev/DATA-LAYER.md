@@ -52,7 +52,7 @@ The `time` comes from the program `landsurvey`, because the libraries do not rea
 | `vector` | from, to, X, Y, Z differences, frame | epoch, covariance, antennas, heights, program, kind of solution |
 | `exclusion` | observation left out, scope (one run or all) | the test value that led to it |
 | `reduction` | observations used, result, each correction with its size, its formula entry and its parameters | uncertainty, when an input has none |
-| `run` | model, input records, held and weighted control, weights and where they came from, options, method with version, result (section 1.4) | selection rule by which the inputs were chosen |
+| `run` | model, input records, held and weighted control, weights and where they came from, options, method with version, result (section 1.4) | selection rule by which the inputs were chosen; program and readers with their versions; a summary of the method |
 | `document` | kind (deed, map, corner record, field notes), title, file or statement that there is none | recording data, date, parties, basis of bearings, unit, grantor's document before it |
 | `course` | document, order, text as written, kind (line, curve, call to a monument, call to an adjoiner) | bearing and which north, distance and unit, curve parts, monument called for, doubts of the reader |
 | `evidence` | what was searched for, result (`found`, `not-found`, `not-searched`), date | point, physical description, marks and tags, photos, record calls it may answer |
