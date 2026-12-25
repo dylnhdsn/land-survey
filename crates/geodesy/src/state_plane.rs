@@ -174,7 +174,7 @@ fn zone83(line: &'static str) -> Result<StatePlaneZone> {
         foot,
         source: match source {
             "S" => "NOAA Manual NOS NGS 5 (1989), Appendix A",
-            "K" => "entered from general knowledge, no printed table read; tests compare with NGS NCAT 5.0",
+            "K" => "Kentucky administrative regulation 10 KAR 5:010 (2001), Section 2",
             _ => return Err(damaged(line)),
         },
         grid: GridZone::new(&format!("SPCS 83 {code}"), Some("NAD 83"), projection),

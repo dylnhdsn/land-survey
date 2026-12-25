@@ -1,6 +1,6 @@
 # Zones of the State Plane Coordinate System of 1983 (NAD 83, GRS 80). One zone per line, fields separated by a tab.
 # Source S: J. E. Stem, State Plane Coordinate System of 1983, NOAA Manual NOS NGS 5 (1989), Appendix A, pages 63 to 72. Read by eye from a scan.
-# Source K: the single zone of Kentucky is younger than the manual. Its constants were entered from general knowledge; no printed table was read. Tests compare them with four points computed by the NGS program NCAT 5.0.
+# Source K: Kentucky administrative regulation 10 KAR 5:010 (effective 2001-08-15), Section 2, https://geodesy.ky.gov/assets/pdfs/KySingleZoneKAR.pdf , read 2026-12-25. The single zone is younger than the manual. The regulation has expired; its successor 200 KAR 41:010 refers to a standards document of 2021 that was not read.
 # Latitudes north and longitudes WEST in degrees and minutes. False coordinates in metres.
 # projection TM: scale is 1 - 1/reduction, reduction 0 means scale 1. LC: two standard parallels. OM: variant A, axis azimuth arc tan -3/4, scale by reduction.
 # The state plane system of Guam (code 5400) and those of American Samoa and the Marianas are not in the manual and not here.
