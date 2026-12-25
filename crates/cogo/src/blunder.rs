@@ -83,6 +83,8 @@ impl BlunderSearch {
     }
 }
 
+type Turned = fn(Direction) -> Direction;
+
 fn redirected(course: Course, change: impl Fn(Direction) -> Direction) -> Option<Course> {
     Some(match course {
         Course::Line { azimuth, length_m } => Course::Line { azimuth: change(azimuth), length_m },
@@ -146,7 +148,7 @@ pub fn find_blunder(courses: &[StatedCourse]) -> Result<BlunderSearch> {
                 candidates.push(Candidate { course: i, change, changed, misclosure_m: closed.misclosure_m });
             }
         };
-        let letters: [(Change, fn(Direction) -> Direction); 3] = [
+        let letters: [(Change, Turned); 3] = [
             (Change::NorthForSouth, |d| {
                 Direction::from_north_clockwise(Angle::HALF_CIRCLE - d.north_clockwise())
             }),

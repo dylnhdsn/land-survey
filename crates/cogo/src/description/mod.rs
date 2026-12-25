@@ -136,7 +136,7 @@ pub struct CurveCall {
 }
 
 /// The geometry of a call.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum CallShape {
     /// A line.
     Line {
@@ -146,7 +146,7 @@ pub enum CallShape {
         length: Found<Measure>,
     },
     /// A curve.
-    Curve(CurveCall),
+    Curve(Box<CurveCall>),
 }
 
 /// One call that gives a course.
@@ -184,6 +184,9 @@ pub struct DescribedFigure {
     pub tie: Vec<Call>,
     /// The sides.
     pub sides: Vec<Call>,
+    /// Whether the first side stands in the text before the first "thence". It may be a course or
+    /// not: [`Self::readings`] gives both.
+    pub has_leading_course: bool,
     /// Whether the text describes a line, such as the centre line of a strip, that does not close.
     pub is_open: bool,
     /// The printed area with one unit of its last digit, square metres.

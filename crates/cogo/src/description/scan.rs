@@ -218,7 +218,9 @@ impl Scan<'_> {
 
     fn number(&self, i: usize) -> Option<(f64, u8)> {
         match self.all.get(i) {
-            Some(Token { kind: Kind::Number(digits, decimals), .. }) => Some((digits.parse().ok()?, *decimals)),
+            Some(Token { kind: Kind::Number(digits, decimals), .. }) => {
+                Some((digits.parse().ok()?, *decimals))
+            }
             _ => None,
         }
     }
@@ -235,14 +237,15 @@ impl Scan<'_> {
         let (first, decimals) = self.number(i)?;
         let fraction = |i: usize| -> Option<(f64, f64)> {
             let (above, below) = (self.whole(i)?, self.whole(i + 2)?);
-            (self.sign(i + 1) == Some('/') && below > above).then(|| {
-                (f64::from(above) / f64::from(below), 1.0 / f64::from(below))
-            })
+            (self.sign(i + 1) == Some('/') && below > above)
+                .then(|| (f64::from(above) / f64::from(below), 1.0 / f64::from(below)))
         };
         if let Some((part, step)) = fraction(i) {
             return Some((part, step, i + 3));
         }
-        if decimals == 0 && let Some((part, step)) = fraction(i + 1) {
+        if decimals == 0
+            && let Some((part, step)) = fraction(i + 1)
+        {
             return Some((first + part, step, i + 4));
         }
         Some((first, 10_f64.powi(-i32::from(decimals)), i + 1))
@@ -273,7 +276,8 @@ impl Scan<'_> {
     pub fn dms(&self, i: usize) -> Item<(Angle, Digit<Angle>)> {
         let (degrees, step, mut at) = self.mixed(i)?;
         let dashes = self.sign(at) == Some('-') && self.number(at + 1).is_some();
-        if !dashes && !(self.sign(at) == Some('°') || self.is_word(at, &["degrees", "degree", "deg"])) {
+        let marked = self.sign(at) == Some('°') || self.is_word(at, &["degrees", "degree", "deg"]);
+        if !dashes && !marked {
             return None;
         }
         at += 1;
@@ -292,7 +296,8 @@ impl Scan<'_> {
             let marked = self.sign(from + 1).is_some_and(|sign| signs.contains(&sign))
                 || self.is_word(from + 1, words);
             // The mark of the seconds is often lost, and between dashes there is none.
-            if !marked && k == 0 && !dashes {
+            // "30' 50 feet": the number after the minutes is a distance.
+            if !marked && !dashes && (k == 0 || is_unit(self.word(from + 1))) {
                 break;
             }
             *part = Some((value, decimals));
@@ -355,8 +360,12 @@ impl Scan<'_> {
         let from = i + usize::from(self.word(i) == "due");
         let word = self.word(from);
         let word = word.strip_suffix("erly").unwrap_or(word);
-        let azimuth = Bearing::parse(["north", "south", "east", "west"].into_iter().find(|name| *name == word)?);
-        Some((azimuth.ok()?.to_azimuth::<landsurvey_core::direction::GridNorth>().north_clockwise(), from + 1))
+        let azimuth =
+            Bearing::parse(["north", "south", "east", "west"].into_iter().find(|name| *name == word)?);
+        Some((
+            azimuth.ok()?.to_azimuth::<landsurvey_core::direction::GridNorth>().north_clockwise(),
+            from + 1,
+        ))
     }
 
     /// A general direction: one of the eight, also with `-erly`.

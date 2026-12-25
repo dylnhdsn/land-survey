@@ -2,7 +2,8 @@
 
 use super::scan::{Item, Kind, Scan, Token, tokens};
 use super::{
-    Call, CallShape, CurveCall, CurveKind, DescribedFigure, Digit, Found, Heading, Measure, Reckoned, Units, Unread,
+    Call, CallShape, CurveCall, CurveKind, DescribedFigure, Digit, Found, Heading, Measure, Reckoned, Units,
+    Unread,
 };
 use crate::area::AreaUnit;
 use crate::plane::Turn;
@@ -41,7 +42,8 @@ fn beginning(scan: &Scan<'_>, i: usize) -> Option<usize> {
         return Some(i + 1);
     }
     ["point", "place"].iter().find_map(|word| {
-        scan.phrase(i, &[word, "of", "beginning"]).or_else(|| scan.phrase(i, &[word, "of", "the", "beginning"]))
+        scan.phrase(i, &[word, "of", "beginning"])
+            .or_else(|| scan.phrase(i, &[word, "of", "the", "beginning"]))
     })
 }
 
@@ -72,12 +74,14 @@ fn figure(scan: &Scan<'_>, range: Range<usize>, document: &Arc<Document>) -> Opt
     // The caption of a strip stands before the start word.
     let caption = (0..range.start).rev().take_while(|&i| scan.gap(i, range.start) < 400);
     let is_open = range.clone().any(ends)
-        || (range.start..first).chain(caption).any(is_strip) && !range.clone().skip(first - range.start).any(|i| beginning(scan, i).is_some());
+        || (range.start..first).chain(caption).any(is_strip)
+            && !range.clone().skip(first - range.start).any(|i| beginning(scan, i).is_some());
 
     let mut figure = DescribedFigure {
         start: scan.words(range.start..first),
         tie: Vec::new(),
         sides: Vec::new(),
+        has_leading_course: false,
         is_open,
         area_m2: None,
         beside: Vec::new(),
@@ -107,6 +111,21 @@ fn figure(scan: &Scan<'_>, range: Range<usize>, document: &Arc<Document>) -> Opt
         });
     }
     let mut state = Walk { carried: None, document, figure: &mut figure, in_tie: false };
+    // Step 3: a direction and at once its distance, directly before the first "thence".
+    let leading =
+        (range.start..first).rev().find(|&i| scan.quadrant(i).is_some() || scan.cardinal(i).is_some());
+    if let Some(from) = leading.filter(|_| tie_end.is_none()) {
+        let end = scan.quadrant(from).map(|(_, end)| end).or_else(|| scan.cardinal(from).map(|(_, end)| end));
+        let end = end.unwrap_or(from);
+        let end = end + usize::from(scan.sign(end) == Some(','));
+        let closes = |end: usize| {
+            end + 1 == first || end == first || (end + 2 == first && scan.word(end + 1) == "and")
+        };
+        if scan.distance(end).is_some_and(|(_, end)| closes(end)) {
+            state.line(scan, from..first);
+            state.figure.has_leading_course = !state.figure.sides.is_empty();
+        }
+    }
     for (k, cut) in cuts.iter().enumerate() {
         state.in_tie = tie_end.is_some_and(|tie| k <= tie);
         let end = match closing {
@@ -135,14 +154,20 @@ fn segments(scan: &Scan<'_>, range: Range<usize>) -> Vec<Range<usize>> {
             let open = scan.sign(i) == Some('(');
             let at = i + usize::from(open);
             let is_it = scan.whole(at) == Some(wanted) || (open && wanted == 1 && scan.word(at) == "l");
-            let closes = if open { Some(')') == scan.sign(at + 1) } else { matches!(scan.sign(at + 1), Some('.' | ')')) };
+            let closes = if open {
+                Some(')') == scan.sign(at + 1)
+            } else {
+                matches!(scan.sign(at + 1), Some('.' | ')'))
+            };
             // Between other tokens, and not the digits of a bracket that was looked at already.
             is_it && closes && i.checked_sub(1).is_none_or(|before| scan.sign(before) != Some('('))
         };
         if scan.word(i) == "thence" {
             cuts.push(i);
             has_course = false;
-        } else if scan.word(i) == "courses" && (range.start..i).rev().take(12).any(|j| scan.word(j) == "following") {
+        } else if scan.word(i) == "courses"
+            && (range.start..i).rev().take(12).any(|j| scan.word(j) == "following")
+        {
             list = Some(1);
         } else if let Some(wanted) = list.filter(|wanted| number(*wanted)) {
             cuts.push(i);
@@ -171,7 +196,12 @@ fn segments(scan: &Scan<'_>, range: Range<usize>) -> Vec<Range<usize>> {
 }
 
 fn runs_along_curve(scan: &Scan<'_>, range: &Range<usize>) -> bool {
-    let mut words = range.clone().filter(|&i| scan.is_word(i, &["said", "same", "the", "along", "with"]));
+    near_curve(scan, range, &["said", "same", "the", "along", "with"])
+}
+
+/// Whether one of the words stands closely before "curve" or "arc".
+fn near_curve(scan: &Scan<'_>, range: &Range<usize>, names: &[&str]) -> bool {
+    let mut words = range.clone().filter(|&i| scan.is_word(i, names));
     words.any(|i| (i + 1..i + 4).any(|j| j < range.end && scan.is_word(j, &CURVE_WORDS)))
 }
 
@@ -194,7 +224,7 @@ fn area(scan: &Scan<'_>, range: Range<usize>) -> Option<Found<(f64, Digit<f64>)>
         } else {
             return None;
         };
-        Some(found(scan, (unit.to_square_metres(value), Digit(unit.to_square_metres(step))), i..end))
+        Some(found(scan, (value * unit.square_metres(), Digit(step * unit.square_metres())), i..end))
     })
 }
 
@@ -208,7 +238,11 @@ struct Walk<'a> {
 
 impl Walk<'_> {
     fn unread(&mut self, scan: &Scan<'_>, range: Range<usize>, reason: &'static str) {
-        self.figure.unread.push(Unread { words: scan.words(range.clone()), place: scan.place(range), reason });
+        self.figure.unread.push(Unread {
+            words: scan.words(range.clone()),
+            place: scan.place(range),
+            reason,
+        });
     }
 
     fn call(&mut self, scan: &Scan<'_>, range: Range<usize>, shape: CallShape, after: usize) {
@@ -221,13 +255,19 @@ impl Walk<'_> {
         // The words of what the course runs along and to; the numbers are used, not they.
         let along = range.clone().find(|&i| scan.word(i) == "along").map(|i| {
             let stop = (i + 1..range.end)
-                .find(|&j| scan.sign(j) == Some(',') || scan.quadrant(j).is_some() || scan.distance(j).is_some() || scan.word(j) == "through")
+                .find(|&j| {
+                    scan.sign(j) == Some(',')
+                        || scan.quadrant(j).is_some()
+                        || scan.distance(j).is_some()
+                        || scan.word(j) == "through"
+                })
                 .unwrap_or(range.end);
             scan.words(i + 1..stop)
         });
         let to = (after..range.end)
             .find(|&i| {
-                scan.word(i) == "to" && !(scan.word(i + 1) == "the" && scan.is_word(i + 2, &["right", "left"]))
+                scan.word(i) == "to"
+                    && !(scan.word(i + 1) == "the" && scan.is_word(i + 2, &["right", "left"]))
             })
             .map(|i| {
                 let last = range.end - usize::from(matches!(scan.sign(range.end - 1), Some(',' | ';' | '.')));
@@ -284,39 +324,57 @@ impl Walk<'_> {
     }
 
     fn beside(&mut self, scan: &Scan<'_>, range: Range<usize>, reason: &'static str) {
-        self.figure.beside.push(Unread { words: scan.words(range.clone()), place: scan.place(range), reason });
+        self.figure.beside.push(Unread {
+            words: scan.words(range.clone()),
+            place: scan.place(range),
+            reason,
+        });
     }
 
     fn piece(&mut self, scan: &Scan<'_>, range: Range<usize>, is_later: bool, follows: bool) {
         let any = |words: &[&str]| range.clone().any(|i| scan.is_word(i, words));
         if any(&["tapered", "spiral"]) {
-            return self.unread(scan, range, "a tapered curve or spiral: which one is a question for a person");
+            return self.unread(
+                scan,
+                range,
+                "a tapered curve or spiral: which one is a question for a person",
+            );
         }
-        let degree = range.clone().find(|&i| {
-            scan.sign(i) == Some('°') && (i + 1..i + 3).any(|j| scan.is_word(j, &["curve"]))
-        });
+        let degree = range
+            .clone()
+            .find(|&i| scan.sign(i) == Some('°') && (i + 1..i + 3).any(|j| scan.is_word(j, &["curve"])));
         if degree.is_some() {
             return self.unread(scan, range, "a curve by its degree: whether by arc or by chord is not said");
         }
         let has_curve = any(&CURVE_WORDS);
         let mut curve = curve_items(scan, &range);
         let sizes = |curve: &CurveCall| {
-            [curve.radius.is_some(), curve.arc.is_some(), curve.chord.is_some(), curve.central_angle.is_some()]
-                .iter()
-                .filter(|is| **is)
-                .count()
+            [
+                curve.radius.is_some(),
+                curve.arc.is_some(),
+                curve.chord.is_some(),
+                curve.central_angle.is_some(),
+            ]
+            .iter()
+            .filter(|is| **is)
+            .count()
         };
         let labelled = curve.radius.is_some()
             || curve.central_angle.is_some()
             || curve.chord_bearing.is_some()
             || curve.radial_bearing.is_some();
         let along = range.clone().any(|i| {
-            scan.word(i) == "along" && (i..range.end).any(|j| scan.gap(i, j) < 45 && scan.is_word(j, &CURVE_WORDS))
+            scan.word(i) == "along"
+                && (i..range.end).any(|j| scan.gap(i, j) < 45 && scan.is_word(j, &CURVE_WORDS))
         });
         // "Tangent to said curve, N 18° E, 367 feet" and "to the end of said curve" are lines.
         let own_bearing = range.clone().find(|&i| scan.quadrant(i).is_some()).is_some_and(|i| {
-            !range.clone().take_while(|&j| j < i).any(|j| scan.is_word(j, &["chord", "radial", "radius", "tangent", "along", "center", "point"]))
-                || range.clone().next().is_some_and(|first| scan.phrase(first + 1, &["tangent", "to"]).is_some())
+            !range.clone().take_while(|&j| j < i).any(|j| {
+                scan.is_word(j, &["chord", "radial", "radius", "tangent", "along", "center", "point"])
+            }) || range
+                .clone()
+                .next()
+                .is_some_and(|first| scan.phrase(first + 1, &["tangent", "to"]).is_some())
         });
         let is_curve = curve.central_angle.is_some()
             || (has_curve && (labelled || along) && !own_bearing)
@@ -327,7 +385,7 @@ impl Walk<'_> {
             }
             return self.line(scan, range);
         }
-        curve.goes_on = !is_later && runs_along_curve(scan, &range);
+        curve.goes_on = !is_later && near_curve(scan, &range, &["said", "same"]);
         let mut whole = range.clone();
         if let Some((before, begun)) = self.carried.take() {
             curve = CurveCall {
@@ -358,7 +416,7 @@ impl Walk<'_> {
             .rev()
             .find(|&i| scan.distance(i).is_some() || scan.dms(i).is_some())
             .map_or(range.start, |i| i + 1);
-        self.call(scan, whole, CallShape::Curve(curve), after);
+        self.call(scan, whole, CallShape::Curve(Box::new(curve)), after);
     }
 
     /// Steps 7 and 8.
@@ -370,7 +428,9 @@ impl Walk<'_> {
                 Some((value, i..end))
             })
         };
-        let stated = |(angle, Digit(last_digit)): (Angle, Digit<Angle>)| Heading::Stated(Reckoned { angle, last_digit });
+        let stated = |(angle, Digit(last_digit)): (Angle, Digit<Angle>)| {
+            Heading::Stated(Reckoned { angle, last_digit })
+        };
         let mut heading = quadrant.or_else(azimuth).map(|(value, at)| (value.map(stated), at));
         if heading.is_none() {
             heading = turned(scan, &range).map(|(value, at)| (Ok(value), at));
@@ -419,7 +479,9 @@ type At<T> = (Result<T, &'static str>, Range<usize>);
 
 fn first<T>(range: Range<usize>, item: impl Fn(usize) -> Item<T>) -> Option<At<T>> {
     let end = range.end;
-    range.into_iter().find_map(|i| item(i).filter(|(_, last)| *last <= end).map(|(value, last)| (value, i..last)))
+    range
+        .into_iter()
+        .find_map(|i| item(i).filter(|(_, last)| *last <= end).map(|(value, last)| (value, i..last)))
 }
 
 /// Right angles and deflections.
@@ -437,7 +499,9 @@ fn turned(scan: &Scan<'_>, range: &Range<usize>) -> Option<(Heading, Range<usize
             return Some((Heading::Turned { by, side: side(i + 2) }, i..i + 2));
         }
         if scan.is_word(i, &["deflecting", "deflection"]) {
-            let (Ok((angle, Digit(last_digit))), end) = scan.after(i + 1, |j| scan.dms(j))? else { return None };
+            let (Ok((angle, Digit(last_digit))), end) = scan.after(i + 1, |j| scan.dms(j))? else {
+                return None;
+            };
             let by = Reckoned { angle, last_digit };
             return Some((Heading::Turned { by, side: side(i + 1) }, i..end));
         }
@@ -448,7 +512,9 @@ fn turned(scan: &Scan<'_>, range: &Range<usize>) -> Option<(Heading, Range<usize
 fn cardinal(scan: &Scan<'_>, range: &Range<usize>) -> Option<(Heading, Range<usize>)> {
     let all: Vec<(Angle, Range<usize>)> =
         range.clone().filter_map(|i| scan.cardinal(i).map(|(angle, end)| (angle, i..end))).collect();
-    let near = all.iter().find(|(_, at)| scan.after(at.end, |j| scan.distance(j)).is_some() && names_no_side(scan, at.end));
+    let near = all
+        .iter()
+        .find(|(_, at)| scan.after(at.end, |j| scan.distance(j)).is_some() && names_no_side(scan, at.end));
     let (angle, at) = near.or_else(|| all.iter().find(|(_, at)| names_no_side(scan, at.end)))?;
     let last_digit = Angle::from_degrees(0.0);
     Some((Heading::Stated(Reckoned { angle: *angle, last_digit }), at.clone()))
@@ -457,7 +523,8 @@ fn cardinal(scan: &Scan<'_>, range: &Range<usize>) -> Option<(Heading, Range<usi
 /// Whether a compass word before token `i` is a direction and no name, such as "the west line of".
 fn names_no_side(scan: &Scan<'_>, i: usize) -> bool {
     const NOUNS: [&str; 12] = [
-        "line", "corner", "side", "boundary", "half", "quarter", "one", "right", "limit", "of", "and", "along",
+        "line", "corner", "side", "boundary", "half", "quarter", "one", "right", "limit", "of", "and",
+        "along",
     ];
     scan.sign(i) != Some('-') && !scan.is_word(i, &NOUNS)
 }
@@ -501,10 +568,12 @@ fn line_distance(
 
 /// Step 4: where a tie to another point begins.
 fn side_tie(scan: &Scan<'_>, range: &Range<usize>) -> Option<usize> {
-    const CURVE_DATA: [&str; 8] = ["curve", "arc", "curvature", "radius", "radial", "tangent", "chord", "curves"];
+    const CURVE_DATA: [&str; 8] =
+        ["curve", "arc", "curvature", "radius", "radial", "tangent", "chord", "curves"];
     let mut has_course = false;
     for i in range.clone() {
-        let direct = (scan.word(i) == "bears").then_some(i + 1).or_else(|| scan.phrase(i, &["to", "a", "point"]));
+        let direct =
+            (scan.word(i) == "bears").then_some(i + 1).or_else(|| scan.phrase(i, &["to", "a", "point"]));
         let loose = scan
             .phrase(i, &["said", "point"])
             .or_else(|| scan.phrase(i, &["from", "which"]))
@@ -512,7 +581,9 @@ fn side_tie(scan: &Scan<'_>, range: &Range<usize>) -> Option<usize> {
             .or_else(|| (scan.word(i) == "whence").then_some(i + 1));
         let reached = direct.filter(|&at| scan.quadrant(at).is_some()).or_else(|| {
             loose.and_then(|from| {
-                (from..range.end).take_while(|&j| scan.gap(from, j) < 90).find(|&j| scan.quadrant(j).is_some())
+                (from..range.end)
+                    .take_while(|&j| scan.gap(from, j) < 90)
+                    .find(|&j| scan.quadrant(j).is_some())
             })
         });
         if let Some(reached) = reached.filter(|_| has_course) {
@@ -579,7 +650,9 @@ fn curve_items(scan: &Scan<'_>, range: &Range<usize>) -> CurveCall {
         // Directly after its bearing stands the chord and not the arc.
         let comma = usize::from(scan.sign(end) == Some(',')) + usize::from(scan.is_word(end, &["for"]));
         let long = scan.distance(end + comma).or_else(|| {
-            let from = scan.phrase(end, &["a", "distance", "of"]).or_else(|| scan.phrase(end + 1, &["a", "distance", "of"]))?;
+            let from = scan
+                .phrase(end, &["a", "distance", "of"])
+                .or_else(|| scan.phrase(end + 1, &["a", "distance", "of"]))?;
             scan.distance(from)
         });
         let after = long.as_ref().map_or(end, |(_, end)| *end);

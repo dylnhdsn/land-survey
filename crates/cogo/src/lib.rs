@@ -19,6 +19,7 @@ pub mod checks;
 pub mod course;
 pub mod curve;
 pub mod cut;
+pub mod description;
 pub mod elements;
 pub mod error;
 pub mod figure;

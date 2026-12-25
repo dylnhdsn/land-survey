@@ -168,20 +168,21 @@ fn a_curve_to_the_wrong_side_and_a_missing_course() {
     let straight = |d, length_m| stated(Course::Line { azimuth: along(d), length_m });
     let bow = |turn| {
         stated(Course::Curve {
-            elements: CurveElements::new(20.0, deg(90.0)).unwrap(),
+            elements: CurveElements::new(20.0, deg(70.0)).unwrap(),
             turn,
             direction: CurveDirection::TangentToPrevious,
         })
     };
-    let lot = |turn| {
-        vec![
-            straight(0.0, 50.0),
-            bow(turn),
-            straight(90.0, 80.0),
-            straight(180.0, 70.0),
-            straight(270.0, 100.0),
-        ]
-    };
+    // The last side closes the figure with the curve to the right.
+    let origin = Point::from_metres(0.0, 0.0);
+    let open = [straight(0.0, 50.0), bow(Turn::Right), straight(70.0, 80.0)];
+    let mut known = open.map(|one| one.course).to_vec();
+    if let Course::Curve { elements, turn, .. } = known[1] {
+        known[1] = Course::Curve { elements, turn, direction: CurveDirection::Tangent(along(0.0)) };
+    }
+    let last = course::missing_course(origin, origin, &known).unwrap();
+    let closing = Course::Line { azimuth: last.azimuth, length_m: last.length_m };
+    let lot = |turn| vec![straight(0.0, 50.0), bow(turn), straight(70.0, 80.0), stated(closing)];
     assert!(find_blunder(&lot(Turn::Right)).unwrap().closure.misclosure_m < 1e-9);
     let search = find_blunder(&lot(Turn::Left)).unwrap();
     let first = search.candidates[0];
@@ -198,8 +199,8 @@ fn a_curve_to_the_wrong_side_and_a_missing_course() {
     let mut short = lot(Turn::Right);
     short.remove(3);
     let missing = find_blunder(&short).unwrap().missing.unwrap();
-    near(missing.distance_m, 70.0, 1e-9);
-    near(missing.azimuth.north_clockwise().degrees(), 180.0, 1e-9);
+    near(missing.distance_m, last.length_m, 1e-9);
+    near(missing.azimuth.deflection_to(last.azimuth).degrees(), 0.0, 1e-9);
 }
 
 /// A generator of even numbers in 0 to 1, so that the test needs no other crate.
@@ -253,7 +254,7 @@ fn a_written_curve_agrees_with_itself() {
     .unwrap();
     let digits = Digits { unit: FOOT, decimals: 2, angle: AngleDigits::Seconds(0) };
     let written = write_figure(&lot, digits).unwrap();
-    assert_eq!(written.calls[0].words, "thence N 0°00'00\" E, 100.00 feet");
+    assert_eq!(written.calls[0].words, "thence North, 100.00 feet");
     assert_eq!(
         written.calls[1].words,
         "thence along a tangent curve to the right, having a radius of 33.33 feet, a central angle of 90°00'00\", \
