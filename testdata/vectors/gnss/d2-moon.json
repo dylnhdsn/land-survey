@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Place of the Moon",
+  "operation": "moon",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.2",
+    "example": "Example (published reference)"
+  },
+  "kind": "derived",
+  "source": "the document's own calculation; it lies 7 parts in 10 000 from JPL DE405",
+  "inputs": {
+    "utc": "2010-12-31T08:09:10"
+  },
+  "expected": {
+    "x_km": 350601.288,
+    "y_km": 29584.217,
+    "z_km": -136823.789
+  },
+  "tolerance": {
+    "x_km": {
+      "absolute": 0.045,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 43 m at the Moon"
+    },
+    "y_km": {
+      "absolute": 0.045,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 43 m at the Moon"
+    },
+    "z_km": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The example uses the obliquity of the Sun formula of USNO, 23.439 - 0.00000036 D."
+}

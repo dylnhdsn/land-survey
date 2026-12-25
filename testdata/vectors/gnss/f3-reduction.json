@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reduction of three ambiguities",
+  "operation": "reduction",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.3",
+    "example": "Example (matrices published)"
+  },
+  "kind": "published",
+  "source": "[S8] de Jonge and Tiberius, eq. 5.56 to 5.60",
+  "inputs": {
+    "n": 3,
+    "a_1": 5.45,
+    "a_2": 3.1,
+    "a_3": 2.97,
+    "q_1_1": 6.29,
+    "q_2_1": 5.978,
+    "q_2_2": 6.292,
+    "q_3_1": 0.544,
+    "q_3_2": 2.34,
+    "q_3_3": 6.288
+  },
+  "expected": {
+    "variance_1": 0.626,
+    "variance_2": 1.146,
+    "variance_3": 4.476
+  },
+  "tolerance": {
+    "variance_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "variance_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "variance_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Published are the matrices; the order of the reduced ambiguities is free, so their variances are compared by size."
+}

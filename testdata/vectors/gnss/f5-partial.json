@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A part of the ambiguities is held",
+  "operation": "partial-fixing",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.5",
+    "example": "Example of partial fixing (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "n": 3,
+    "least": 0.99,
+    "divide_by": 40.0,
+    "a_1": 5.12,
+    "a_2": 3.05,
+    "a_3": 3.96,
+    "q_1_1": 6.29,
+    "q_2_1": 5.978,
+    "q_2_2": 6.292,
+    "q_3_1": 0.544,
+    "q_3_2": 2.34,
+    "q_3_3": 6.288
+  },
+  "expected": {
+    "success_rate": 0.996938,
+    "success_rate_of_all": 0.869617,
+    "distance_1": 1.22449,
+    "distance_2": 25.12524,
+    "ratio": 20.52,
+    "held": 2
+  },
+  "tolerance": {
+    "success_rate": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "success_rate_of_all": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_1": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_2": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "held": {
+      "why": "text and whole numbers are compared exactly"
+    }
+  }
+}

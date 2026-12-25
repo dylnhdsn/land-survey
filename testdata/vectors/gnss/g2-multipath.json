@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Multipath of the first code",
+  "operation": "multipath",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "G.2",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "f1_hz": 1575420000,
+    "f2_hz": 1227600000,
+    "p1_m": 100.8,
+    "l1_m": 100.0,
+    "l2_m": 99.75
+  },
+  "expected": {
+    "mp1_m": 0.0271
+  },
+  "tolerance": {
+    "mp1_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

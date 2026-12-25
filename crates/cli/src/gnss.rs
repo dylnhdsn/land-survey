@@ -47,7 +47,7 @@ impl From<Error> for Failure {
 }
 
 /// The bytes of a file field: `{"path": …}` or `{"text": …}`.
-fn read_field<T>(
+pub(crate) fn read_field<T>(
     request: &mut Request,
     name: &str,
     table: &LeapSecondTable,
@@ -73,7 +73,7 @@ fn read_field<T>(
     Ok(Some(reader(&bytes, &options).map_err(|error| Failure::from(error).at(&place))?))
 }
 
-const fn system_of(system: FileSystem) -> Option<System> {
+pub(crate) const fn system_of(system: FileSystem) -> Option<System> {
     match system {
         FileSystem::Gps => Some(System::Gps),
         FileSystem::Glonass => Some(System::Glonass),
@@ -85,7 +85,7 @@ const fn system_of(system: FileSystem) -> Option<System> {
     }
 }
 
-fn satellite_of(id: SatelliteId) -> Option<Satellite> {
+pub(crate) fn satellite_of(id: SatelliteId) -> Option<Satellite> {
     system_of(id.system).map(|system| Satellite { system, number: id.number })
 }
 
@@ -245,16 +245,18 @@ fn precise(file: &OrbitFile) -> BTreeMap<Satellite, PreciseOrbit> {
 }
 
 /// The orbits of a request with everything that came with them.
-struct Sky {
-    source: Box<dyn SatelliteSource>,
+pub(crate) struct Sky {
+    pub source: Box<dyn SatelliteSource>,
     ionosphere: IonosphereModel,
     antennas: Option<SatelliteAntennas>,
+    /// The whole antenna file, for the receivers.
+    pub antenna_file: Option<landsurvey_formats::gnss::AntennaFile>,
     /// What was chosen for the orbits, for the answer.
-    settings: Value,
-    warnings: Vec<String>,
+    pub settings: Value,
+    pub warnings: Vec<String>,
 }
 
-fn doubts(name: &str, report: &Report) -> Option<String> {
+pub(crate) fn doubts(name: &str, report: &Report) -> Option<String> {
     let count = report.problems.len() + report.repairs.len() + report.warnings.len();
     (count > 0).then(|| {
         format!("{count} places in `{name}` need attention; `landsurvey gnss-file summary` lists them")
@@ -263,7 +265,12 @@ fn doubts(name: &str, report: &Report) -> Option<String> {
 
 impl Sky {
     /// Takes `navigation`, `orbits`, `clocks`, `antennas` and `messages`.
-    fn take(request: &mut Request, table: &LeapSecondTable, fnav: bool, at: Epoch) -> Result<Self, Failure> {
+    pub fn take(
+        request: &mut Request,
+        table: &LeapSecondTable,
+        fnav: bool,
+        at: Epoch,
+    ) -> Result<Self, Failure> {
         let at = at.in_scale(TimeScale::Gps).to_civil(table)?;
         let place = request.place("navigation");
         let navigation = read_field(request, "navigation", table, read_navigation)?;
@@ -353,8 +360,8 @@ impl Sky {
                 return Err(Failure::new("missing-field", message, next).at(&place));
             }
         };
-        let antennas = antennas.map(|file| offsets(&file, &satellites, at, table));
-        Ok(Self { source, ionosphere, antennas, settings, warnings })
+        let offsets = antennas.as_ref().map(|file| offsets(file, &satellites, at, table));
+        Ok(Self { source, ionosphere, antennas: offsets, antenna_file: antennas, settings, warnings })
     }
 }
 
@@ -383,7 +390,7 @@ fn precise_settings(clock_file: bool) -> Value {
 }
 
 /// The models that were used, by the names of the request.
-fn model_settings(models: &Models) -> Value {
+pub(crate) fn model_settings(models: &Models) -> Value {
     json!({
         "ionosphere": match models.ionosphere {
             IonosphereModel::Klobuchar(_) => "broadcast",
@@ -450,7 +457,7 @@ fn take_satellite(request: &mut Request) -> Result<Satellite, Failure> {
 }
 
 /// Takes X, Y, Z in metres. They are taken in the frame of the orbits.
-fn take_place(request: &mut Request, name: &str, at: Epoch) -> Result<Option<Ecef>, Failure> {
+pub(crate) fn take_place(request: &mut Request, name: &str, at: Epoch) -> Result<Option<Ecef>, Failure> {
     let place = request.place(name);
     let Some(values) = request.optional_numbers(name)? else { return Ok(None) };
     let [x, y, z] = values[..] else {
@@ -492,7 +499,7 @@ impl Codes {
     }
 }
 
-fn signal(code: &str) -> Option<Signal> {
+pub(crate) fn signal(code: &str) -> Option<Signal> {
     let mut characters = code.chars().skip(1);
     let band = characters.next()?.to_digit(10)?;
     Some(Signal { band: u8::try_from(band).ok()?, tracking: characters.next() })
@@ -528,7 +535,7 @@ const ORBIT_FIELDS: [(&str, &str); 5] = [
     ("messages", "legacy (LNAV, D1/D2) or modern (CNAV, CNAV-1/2); without it legacy"),
 ];
 
-fn with_orbits(more: &[(&str, &str)]) -> Value {
+pub(crate) fn with_orbits(more: &[(&str, &str)]) -> Value {
     let all = ORBIT_FIELDS.iter().chain(more).map(|(name, means)| ((*name).to_owned(), json!(means)));
     Value::Object(all.collect())
 }
@@ -584,17 +591,17 @@ fn model_json(model: &CodeModel) -> Value {
 }
 
 /// The models of a request: `ionosphere` and `troposphere`.
-fn take_models(request: &mut Request) -> Result<(bool, TroposphereModel), Failure> {
+pub(crate) fn take_models(request: &mut Request) -> Result<(bool, TroposphereModel), Failure> {
     let broadcast = request.optional_choice("ionosphere", &[("broadcast", true), ("none", false)])?;
     Ok((broadcast.unwrap_or(true), troposphere(request)?))
 }
 
-const MODEL_FIELDS: [(&str, &str); 2] = [
+pub(crate) const MODEL_FIELDS: [(&str, &str); 2] = [
     ("ionosphere", "broadcast (GPS coefficients of `navigation`) or none; without it broadcast"),
     ("troposphere", "mops, standard (standard atmosphere, 50 % humidity) or none; without it mops"),
 ];
 
-fn models(sky: &mut Sky, (broadcast, troposphere): (bool, TroposphereModel)) -> Models {
+pub(crate) fn models(sky: &mut Sky, (broadcast, troposphere): (bool, TroposphereModel)) -> Models {
     let ionosphere = if broadcast { sky.ionosphere } else { IonosphereModel::None };
     Models { ionosphere, troposphere, path_relativity: true, satellite_antennas: sky.antennas.take() }
 }

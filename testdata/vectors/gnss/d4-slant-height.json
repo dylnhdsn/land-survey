@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Height of an antenna from a slant height",
+  "operation": "slant-height",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.4",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "slant_m": 1.832,
+    "radius_m": 0.1698,
+    "edge_m": 0.0345
+  },
+  "expected": {
+    "height_m": 1.789614
+  },
+  "tolerance": {
+    "height_m": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

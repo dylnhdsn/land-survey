@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Pole tide",
+  "operation": "pole-tide",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.3",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "latitude_degrees": 45.0,
+    "longitude_degrees": 0.0,
+    "m1_arcsec": 0.1,
+    "m2_arcsec": 0.0,
+    "year": 2010.0
+  },
+  "expected": {
+    "east_mm": 0.0,
+    "north_mm": 0.0,
+    "up_mm": -3.3
+  },
+  "tolerance": {
+    "east_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "With the newer radial factor of 33 mm; the formula of the entry prints 32."
+}

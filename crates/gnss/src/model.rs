@@ -251,6 +251,11 @@ impl Site {
         })
     }
 
+    /// East, north, up of this place along X, Y, Z.
+    pub fn to_ecef(&self, enu: Row) -> Row {
+        self.to_enu.after_row(enu)
+    }
+
     /// Azimuth, 0 up to a full circle, and elevation of a direction.
     pub fn look(&self, direction: Row) -> (f64, f64) {
         let [e, n, u] = self.to_enu.times(direction);
@@ -300,20 +305,7 @@ impl Models {
                 )
             }
         };
-        let mut notes = Vec::new();
-        let mut sent = at.state.position_row();
-        if at.point == OrbitPoint::CentreOfMass {
-            match self.satellite_antennas.as_ref().zip(offset_m) {
-                Some((antennas, offset_m)) => {
-                    let sun = sun_position_m(at.time, &antennas.leap_seconds)?;
-                    if in_shadow(sent, sun) {
-                        notes.push(ModelNote::InShadow);
-                    }
-                    sent = BodyAxes::nominal(sent, sun)?.phase_centre_m(sent, offset_m);
-                }
-                None => notes.push(ModelNote::SatelliteAntennaMissing),
-            }
-        }
+        let (sent, mut notes) = self.phase_centre(&at, offset_m)?;
         if frequency_hz.is_some() && self.ionosphere == IonosphereModel::None {
             notes.push(ModelNote::IonosphereMissing);
         }
@@ -322,6 +314,32 @@ impl Models {
         }
         let group_delay_m = -SPEED_OF_LIGHT_M_PER_S * delay_s;
         Ok(Prepared { at, sent, observed_m, frequency_hz, noise_factor, group_delay_m, notes })
+    }
+
+    /// The place from which the satellite sent, with its antenna offset for a precise orbit.
+    pub(crate) fn phase_centre(
+        &self,
+        at: &SatelliteAt,
+        offset_m: Option<Row>,
+    ) -> Result<(Row, Vec<ModelNote>)> {
+        let sent = at.state.position_row();
+        if at.point == OrbitPoint::AntennaPhaseCentre {
+            return Ok((sent, Vec::new()));
+        }
+        let Some((antennas, offset_m)) = self.satellite_antennas.as_ref().zip(offset_m) else {
+            return Ok((sent, vec![ModelNote::SatelliteAntennaMissing]));
+        };
+        let sun = sun_position_m(at.time, &antennas.leap_seconds)?;
+        let notes = if in_shadow(sent, sun) { vec![ModelNote::InShadow] } else { Vec::new() };
+        Ok((BodyAxes::nominal(sent, sun)?.phase_centre_m(sent, offset_m), notes))
+    }
+
+    /// By what a zenith delay of water vapour grows along the ray.
+    pub(crate) fn wet_factor(&self, site: &Site, elevation_rad: f64, received: Epoch) -> Result<f64> {
+        match self.troposphere {
+            TroposphereModel::Mops => mops_factor(elevation_rad),
+            _ => Ok(niell(elevation_rad, site.latitude_rad, site.height_m, day_of_year(received)?)?.wet),
+        }
     }
 
     /// The delays of the atmosphere at a site for one ray.

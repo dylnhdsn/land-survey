@@ -1,0 +1,175 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Integer search with 10 ambiguities",
+  "operation": "integer-search",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.4",
+    "example": "Examples, published"
+  },
+  "kind": "published",
+  "source": "[S7] published test values of RTKLIB",
+  "inputs": {
+    "n": 10,
+    "candidates": 2,
+    "a_1": -13324172.755747,
+    "a_2": -10668894.713608,
+    "a_3": -7157225.01077,
+    "a_4": -6149367.974367,
+    "a_5": -7454133.571066,
+    "a_6": -5969200.49455,
+    "a_7": 8336734.058423,
+    "a_8": 6186974.084502,
+    "a_9": -17549093.883655,
+    "a_10": -13970158.92237,
+    "q_1_1": 0.44632,
+    "q_2_1": 0.22316,
+    "q_2_2": 0.44632,
+    "q_3_1": 0.22316,
+    "q_3_2": 0.22316,
+    "q_3_3": 0.44632,
+    "q_4_1": 0.22316,
+    "q_4_2": 0.22316,
+    "q_4_3": 0.22316,
+    "q_4_4": 0.44632,
+    "q_5_1": 0.22316,
+    "q_5_2": 0.22316,
+    "q_5_3": 0.22316,
+    "q_5_4": 0.22316,
+    "q_5_5": 0.44632,
+    "q_6_1": 0.572775,
+    "q_6_2": 0.286388,
+    "q_6_3": 0.286388,
+    "q_6_4": 0.286388,
+    "q_6_5": 0.286388,
+    "q_6_6": 0.735063,
+    "q_7_1": 0.286388,
+    "q_7_2": 0.572775,
+    "q_7_3": 0.286388,
+    "q_7_4": 0.286388,
+    "q_7_5": 0.286388,
+    "q_7_6": 0.367531,
+    "q_7_7": 0.735063,
+    "q_8_1": 0.286388,
+    "q_8_2": 0.286388,
+    "q_8_3": 0.572775,
+    "q_8_4": 0.286388,
+    "q_8_5": 0.286388,
+    "q_8_6": 0.367531,
+    "q_8_7": 0.367531,
+    "q_8_8": 0.735063,
+    "q_9_1": 0.286388,
+    "q_9_2": 0.286388,
+    "q_9_3": 0.286388,
+    "q_9_4": 0.572775,
+    "q_9_5": 0.286388,
+    "q_9_6": 0.367531,
+    "q_9_7": 0.367531,
+    "q_9_8": 0.367531,
+    "q_9_9": 0.735063,
+    "q_10_1": 0.286388,
+    "q_10_2": 0.286388,
+    "q_10_3": 0.286388,
+    "q_10_4": 0.286388,
+    "q_10_5": 0.572775,
+    "q_10_6": 0.367531,
+    "q_10_7": 0.367531,
+    "q_10_8": 0.367531,
+    "q_10_9": 0.367531,
+    "q_10_10": 0.735063
+  },
+  "expected": {
+    "distance_1": 1506.435789,
+    "distance_2": 1612.811795,
+    "n_1_1": -13324188,
+    "n_1_2": -10668901,
+    "n_1_3": -7157236,
+    "n_1_4": -6149379,
+    "n_1_5": -7454143,
+    "n_1_6": -5969220,
+    "n_1_7": 8336726,
+    "n_1_8": 6186960,
+    "n_1_9": -17549108,
+    "n_1_10": -13970171,
+    "n_2_1": -13324188,
+    "n_2_2": -10668908,
+    "n_2_3": -7157236,
+    "n_2_4": -6149379,
+    "n_2_5": -7454143,
+    "n_2_6": -5969220,
+    "n_2_7": 8336717,
+    "n_2_8": 6186960,
+    "n_2_9": -17549108,
+    "n_2_10": -13970171
+  },
+  "tolerance": {
+    "distance_1": {
+      "absolute": 5e-05,
+      "why": "exact fractions give 1506.4358147 and 1612.8117665 for the printed input, 2.6e-5 and 2.9e-5 from the published values; the matrix is nearly singular. The test of the source allows 1e-4"
+    },
+    "distance_2": {
+      "absolute": 5e-05,
+      "why": "exact fractions give 1506.4358147 and 1612.8117665 for the printed input, 2.6e-5 and 2.9e-5 from the published values; the matrix is nearly singular. The test of the source allows 1e-4"
+    },
+    "n_1_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_6": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_7": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_8": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_9": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_10": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_6": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_7": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_8": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_9": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_10": {
+      "why": "text and whole numbers are compared exactly"
+    }
+  }
+}

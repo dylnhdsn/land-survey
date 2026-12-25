@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Phase centre of a receiver antenna",
+  "operation": "receiver-antenna",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.4",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "north_mm": 1.1,
+    "east_mm": -0.45,
+    "up_mm": 89.25,
+    "variation_mm": -2.3,
+    "azimuth_degrees": 60.0,
+    "elevation_degrees": 35.0
+  },
+  "expected": {
+    "correction_mm": -53.623
+  },
+  "tolerance": {
+    "correction_mm": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
