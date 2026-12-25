@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5 Check</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Steps">
+  <a href="index.html">Start</a>
+  <a href="1-talk.html">1 Talk</a>
+  <a href="2-steps.html">2 Steps</a>
+  <a href="3-door.html">3 Door</a>
+  <a href="4-take-in.html">4 Take in</a>
+  <a href="5-check.html" aria-current="step">5 Check</a>
+  <a href="6-confirm.html">6 Confirm</a>
+  <a href="7-known.html">7 Known</a>
+</nav>
+<p class="always">Juniper Lane (invented) | NAD83(2011), California zone 5 | epoch 2010.00 | no heights | bearings as each document gives them | ground distances, US survey feet</p>
+<h1>Check</h1>
+<p>One number was read wrongly. The deed itself shows it.</p>
+<main>
+
+<section class="w6">
+  <span class="has">core has it</span>
+  <h2>✕ The deed does not close: 4.99 ft</h2>
+  <p>With the numbers as read, the last call ends 4.99 ft away from the start.</p>
+  <p><strong>Only one single change explains it:</strong> call 1, with about 183.47 ft instead of 188.46 ft. Then 0.01 ft is left.</p>
+  <details>
+  <summary class="button">Show the numbers</summary>
+  <div class="scroll"><table>
+    <tr><th>Change of one call</th><th>Misses the start by</th><th>Explains it?</th></tr>
+    <tr><td>Call 1: distance 183.47 ft</td><td>0.01 ft</td><td><strong>yes</strong></td></tr>
+    <tr><td>Call 5: bearing turned by 1°22′</td><td>0.11 ft</td><td>no</td></tr>
+    <tr><td>Call 2: bearing turned by 1°11′</td><td>0.21 ft</td><td>no</td></tr>
+    <tr><td>Call 5: W instead of E</td><td>1.03 ft</td><td>no</td></tr>
+    <tr><td>Call 3: distance 136.63 ft</td><td>1.08 ft</td><td>no</td></tr>
+    <tr><td>Call 4: distance 100.28 ft</td><td>3.14 ft</td><td>no</td></tr>
+  </table></div>
+  <p>Six more changes were tried; none explains it. Rounding of the printed numbers explains up to 0.026 ft.</p>
+  </details>
+</section>
+
+<section class="w6">
+  <span class="not">not in the core yet</span>
+  <h2>Likely cause: a 3 read as an 8</h2>
+  <div class="sketch" style="min-height:110px">Page 2, line 5, enlarged:<br>“1 8 <strong>3</strong> . 4 6 feet”, weak print</div>
+  <p>The agent looked at this place again, without being told which number would fit. Now it reads <strong>183.46</strong>. Both readings are kept.</p>
+  <p>The check names the place. It never puts in a number to make the deed close.</p>
+  <span class="button person">It says 183.46</span><span class="button person">It says 188.46</span><span class="button person">I cannot tell</span>
+</section>
+
+<section class="w6">
+  <span class="has">core has it</span>
+  <h2>✓ Now the deed closes: 0.01 ft</h2>
+  <p>That is 1 in 59,958, within the rounding of the printed numbers.<br>Area: 48,369 square feet, 1.11 acres.</p>
+</section>
+
+<section class="w6">
+  <span class="has">core has it</span>
+  <h2>Deed against map</h2>
+  <p><strong>Bearings: ✓ they agree.</strong> All five differ by the same 0°12′00″, so the two documents use a different north.</p>
+  <p><strong>Distances: four agree, one does not.</strong> East side: deed 241.18 ft, map 241.20 ft. Both are kept; none is chosen.</p>
+  <details>
+  <summary class="button">Show the numbers</summary>
+  <div class="scroll"><table>
+    <tr><th>Side</th><th>Deed</th><th>Map</th><th>Difference</th></tr>
+    <tr><td>North</td><td>N 88°41′20″ E, 183.46</td><td>N 88°53′20″ E, 183.46</td><td>0°12′00″, 0.00 ft</td></tr>
+    <tr><td>East</td><td>S 4°12′30″ E, 241.18</td><td>S 4°00′30″ E, 241.20</td><td>0°12′00″, <strong>0.02 ft</strong></td></tr>
+    <tr><td>South</td><td>S 76°20′00″ W, 131.75</td><td>S 76°32′00″ W, 131.75</td><td>0°12′00″, 0.00 ft</td></tr>
+    <tr><td>South-west</td><td>N 52°08′10″ W, 96.40</td><td>N 51°56′10″ W, 96.40</td><td>0°12′00″, 0.00 ft</td></tr>
+    <tr><td>West</td><td>N 0°49′40″ E, 208.30</td><td>N 1°01′40″ E, 208.30</td><td>0°12′00″, 0.00 ft</td></tr>
+  </table></div>
+  <p>The map misses its own start by 0.034 ft. Rounding explains up to 0.026 ft. With 241.18 ft it would do better, but that decides nothing.</p>
+  </details>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>What a check proves, and what it does not</h2>
+  <ul>
+    <li>A deed that closes speaks for the <strong>reading</strong>. It does not say where the corner is.</li>
+    <li>A misread that moves an end by less than about 0.03 ft can hide. So closing alone does not confirm the last digits; the map helps here.</li>
+    <li>Two documents count as two sources for the reading. For the land they may be one: the map may have copied the deed.</li>
+    <li>Words, such as “oak post”, are proved by no sum. A person looks.</li>
+  </ul>
+</section>
+
+</main>
+<footer><a class="button" href="4-take-in.html">Back</a><a class="button main" href="6-confirm.html">Next</a></footer>
+</body>
+</html>
