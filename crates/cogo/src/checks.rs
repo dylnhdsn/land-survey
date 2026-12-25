@@ -194,11 +194,11 @@ impl ClosureCheck {
 /// The misclosure, one sigma, from rounding of every course to its own last digit:
 /// math/04-cogo.md, F.6. `None` when a course does not say its last digit.
 #[must_use]
-pub fn rounding_sigma_m(courses: &[StatedCourse]) -> Option<f64> {
+pub fn rounding_sigma_m(courses: impl IntoIterator<Item = (Course, Option<LastDigit>)>) -> Option<f64> {
     let mut sum = 0.0;
-    for stated in courses {
-        let LastDigit { length_m, angle } = stated.last_digit?;
-        let s = match stated.course {
+    for (course, last_digit) in courses {
+        let LastDigit { length_m, angle } = last_digit?;
+        let s = match course {
             Course::Line { length_m, .. } => length_m,
             Course::Curve { elements, .. } => elements.chord_m(),
         };
@@ -213,7 +213,8 @@ pub fn rounding_sigma_m(courses: &[StatedCourse]) -> Option<f64> {
 /// `count-mismatch` when a course does not say its last digit; otherwise as [`closure`].
 pub fn check_closure(courses: &[StatedCourse]) -> Result<ClosureCheck> {
     let known = courses.iter().filter(|stated| stated.last_digit.is_some()).count();
-    let rounding_sigma_m = rounding_sigma_m(courses).ok_or(Error::CountMismatch {
+    let digits = courses.iter().map(|stated| (stated.course, stated.last_digit));
+    let rounding_sigma_m = rounding_sigma_m(digits).ok_or(Error::CountMismatch {
         what: "courses with their last digit",
         needed: courses.len(),
         found: known,

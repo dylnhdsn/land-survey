@@ -14,6 +14,7 @@
 pub mod aliquot;
 pub mod area;
 pub mod basis;
+pub mod blunder;
 pub mod checks;
 pub mod course;
 pub mod curve;
@@ -32,6 +33,7 @@ pub mod record_fit;
 pub mod resection;
 pub mod solutions;
 pub mod stated;
+pub mod writing;
 
 pub use area::AreaUnit;
 pub use course::{Closure, Course, CurveDirection};
