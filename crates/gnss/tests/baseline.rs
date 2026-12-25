@@ -1,5 +1,5 @@
-//! The static baseline: the worked example I.14, and invented lines with a known answer.
-#![allow(clippy::unwrap_used)]
+//! The static baseline: the worked example I.14. Invented lines are in `invented.rs`.
+#![allow(clippy::unwrap_used, clippy::panic)]
 
 use landsurvey_core::time::WeekTime;
 use landsurvey_core::{Component, DecimalYear, Ecef, Epoch, Frame, Interval, TimeScale};
