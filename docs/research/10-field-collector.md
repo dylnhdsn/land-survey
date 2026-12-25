@@ -174,17 +174,32 @@ Our crates: the mathematics is Rust. `Cargo.lock` also names `libsqlite3-sys` an
 
 Beyond [02, section 1.5](02-market.md); prices stand there in section 2.
 
+**This part is thin.** No program was run and no full manual was read. What was not reachable, and why:
+
+| Program or source | What we have | Why not more |
+|---|---|---|
+| Trimble Access | two help pages read, the rest extracts | the full manual was not read |
+| Leica Captivate | one product page | no manual read; the site's terms allow personal use only (1.1a) |
+| Carlson SurvPC | nothing | robots.txt of `carlsonsw.com` bars ClaudeBot by name |
+| Topcon MAGNET Field | nothing | nothing found, **weak: one or two searches**; Topcon's terms bar collecting from its site |
+| FieldGenius | nothing kept | MicroSurvey's terms bar use without permission |
+| Emlid Flow and Emlid's forum | nothing kept | Emlid's terms bar automated reading |
+| The surveyors' forum `rpls.com` | nothing new | robots.txt bars ClaudeBot by name |
+| Field programs of GeoMax, Stonex, CHC, South, Hi-Target | nothing | no search for them is recorded |
+
+So a comparison with today's programs cannot be drawn from this part. A person can close the gap: open the manuals in a browser, or watch a crew work with Trimble Access, Captivate and SurvPC.
+
 | Program | How it guides | What it checks on the spot |
 |---|---|---|
 | **Trimble Access** | set-up in steps, then measure or stake | same point number outside a tolerance: discard, rename, overwrite, check, or store another for a mean; two faces against each other in a set-up; a new backsight orientation [extract of its help]. "Position compromised" when a static position moves by more than 3 sigma; tilt warnings ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/gnss-survey-messages-and-warnings.htm)) [read]. **For Switzerland and Norway** it checks that each point was measured twice within the tolerance of its class, from an XML file of rules ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/cadastral-point-tolerance-checks.htm), version 2026.20) [read] |
 | **Leica Captivate** | apps with a 3D view | shows what is about to be stored so that it can be corrected; on the TS20 the kind of target is recognised and compared with the setting (the page of 2.3) [read]. That finds a wrong prism, at the shot |
 | **FieldGenius** | not described here: MicroSurvey's terms bar the use of its pages (1.1a); [address](https://www.microsurvey.com/) | the same |
 | **Emlid Flow** | not described here: Emlid's terms bar automated reading (1.1a); [address](https://emlid.com/emlid-flow/) | the same |
-| **Carlson SurvPC, MAGNET Field** | – | not read: Carlson's site is closed to us, nothing found for Topcon |
+| **Carlson SurvPC, MAGNET Field** | not read (list above) | not read |
 
 **What users say they miss.** Almost no evidence: Emlid's forum falls under its terms (1.1a) and is not used; the surveyors' forum that [02](02-market.md) used bars our reader now, so it was not asked again. **We did not find surveyors asking for blunder checks.** The need is our reading of the trade, not a voice of the market; asking three crews comes before building an app.
 
-**What we did not find in any of them:** the job adjusted as a whole after each shot; the size of a mistake that could still hide; the deed as a guide where to look; a mistake called by its name. Not found is not proven: the full manuals were not read.
+**What we did not find in any of them:** the job adjusted as a whole after each shot; the size of a mistake that could still hide; the deed as a guide where to look; a mistake called by its name. **This says little:** of the six programs in the table we read a few pages of two, and no full manual. Before anybody claims that no other program does this, a person must check.
 
 ---
 
@@ -394,7 +409,7 @@ With empty lists it says: "All planned checks are done." Not "all is right" (4.3
 | Reason | |
 |---|---|
 | Readable | the only complete command set of a robot that we could read, with angles, tilt, distance, prism, heights and motors [copy] |
-| Useful without a yes | the basic commands are not marked as needing the key [copy] (1.2). A person aims, the program measures and checks. That is already the part we found nowhere in this form (part 3) |
+| Useful without a yes | the basic commands are not marked as needing the key [copy] (1.2). A person aims, the program measures and checks. That is the part we did not see in the few pages we could read (part 3) |
 | Way to the whole | a known way to the motors: Leica's partner network, a free kit, an approval. Others have gone it and sell their programs |
 | Blunders | a total station gives angles, distance and tilt raw. A GNSS receiver gives a finished position, in which most mistakes are hidden already |
 | Testable | lines of text, one question and one answer [copy]: a simulator of our own can answer them |
