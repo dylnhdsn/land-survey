@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Amersfoort, RD New",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.6",
+    "example": "Double stereographic"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, as copied into the reference document, section 1.3.7.1",
+  "inputs": {
+    "projection": "double-stereographic",
+    "ellipsoid": "Bessel 1841",
+    "origin_latitude_packed": "52.0922178",
+    "origin_longitude_packed": "5.2315500",
+    "scale": 0.9999079,
+    "false_easting_m": 155000,
+    "false_northing_m": 463000,
+    "latitude_degrees": 53,
+    "longitude_degrees": 6
+  },
+  "expected": {
+    "easting_m": 196105.283,
+    "northing_m": 557057.739
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

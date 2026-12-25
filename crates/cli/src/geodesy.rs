@@ -74,7 +74,7 @@ fn names<T>(choices: &[(&'static str, T)]) -> Vec<&'static str> {
 }
 
 /// The ellipsoid by name, or by its axis and flattening. There is no default.
-fn ellipsoid(request: &mut Request) -> Result<Ellipsoid, Failure> {
+pub fn ellipsoid(request: &mut Request) -> Result<Ellipsoid, Failure> {
     let axis = request.optional_number("semi_major_axis_m")?;
     let flattening = request.optional_number("inverse_flattening")?;
     let name = request.optional_text("ellipsoid")?;
@@ -91,7 +91,7 @@ fn ellipsoid(request: &mut Request) -> Result<Ellipsoid, Failure> {
     }
 }
 
-fn with_ellipsoid(mut fields: Value) -> Value {
+pub fn with_ellipsoid(mut fields: Value) -> Value {
     let known: Vec<&str> = NAMED.iter().map(|named| named.name).collect();
     fields["ellipsoid"] = json!(known);
     fields["semi_major_axis_m and inverse_flattening"] = json!("instead of `ellipsoid`");
@@ -107,7 +107,7 @@ fn azimuth(request: &mut Request) -> Result<Azimuth<GeodeticNorth>, Failure> {
 }
 
 /// A place from `latitude_degrees` and `longitude_degrees`, both with the prefix.
-fn point(request: &mut Request, prefix: &str) -> Result<SurfacePoint, Failure> {
+pub fn point(request: &mut Request, prefix: &str) -> Result<SurfacePoint, Failure> {
     let name = format!("{prefix}latitude_degrees");
     let place = request.place(&name);
     let latitude = request.number(&name)?;
@@ -126,7 +126,7 @@ fn raised(request: &mut Request, prefix: &str) -> Result<Geodetic, Failure> {
     Ok(Geodetic::new(point.latitude, point.longitude, Some(height), frame()?))
 }
 
-fn place_json(point: &SurfacePoint) -> Value {
+pub fn place_json(point: &SurfacePoint) -> Value {
     json!({
         "latitude_degrees": point.latitude.north_positive().degrees(),
         "longitude_degrees": point.longitude.east_positive().degrees(),

@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "UPS north: scale and convergence",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.6",
+    "example": "Polar stereographic"
+  },
+  "kind": "derived",
+  "source": "computed for the document; the convergence is the longitude itself",
+  "inputs": {
+    "projection": "polar-stereographic-north",
+    "ellipsoid": "WGS 84",
+    "origin_longitude_degrees": 0,
+    "scale": 0.994,
+    "false_easting_m": 2000000,
+    "false_northing_m": 2000000,
+    "latitude_degrees": 73,
+    "longitude_degrees": 44
+  },
+  "expected": {
+    "scale_factor": 1.01619505273,
+    "convergence_degrees": 44.0
+  },
+  "tolerance": {
+    "scale_factor": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_degrees": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

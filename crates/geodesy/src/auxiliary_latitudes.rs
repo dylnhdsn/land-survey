@@ -293,7 +293,7 @@ impl Ellipsoid {
 
     /// Two numbers whose quotient is tan ξ: q(sin φ) and √(q(1)² − q(sin φ)²). The difference
     /// q(1) − q is formed from 1 − sin φ, so that nothing is lost at the poles (A.3).
-    fn authalic_sides(&self, sin: f64, cos: f64) -> (f64, f64) {
+    pub(crate) fn authalic_sides(&self, sin: f64, cos: f64) -> (f64, f64) {
         let e2 = self.eccentricity_squared();
         let e = e2.sqrt();
         let scaled_atanh = |x: f64| if e == 0.0 { x } else { (e * x).atanh() / e };
@@ -306,7 +306,7 @@ impl Ellipsoid {
     }
 
     /// φ from tan ξ by Newton's method on the tangents (A.3).
-    fn geodetic_from_authalic(&self, wanted: f64) -> Result<f64> {
+    pub(crate) fn geodetic_from_authalic(&self, wanted: f64) -> Result<f64> {
         const STEPS: u32 = 12;
         // tan(π/2) in double arithmetic is 1.6e16.
         if wanted.abs() > 1e15 {

@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Timbalai 1948, RSO Borneo, variant B",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.5",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, as copied into the reference document, section 1.3.6.1",
+  "inputs": {
+    "projection": "hotine-b",
+    "semi_major_axis_m": 6377298.556,
+    "inverse_flattening": 300.8017,
+    "origin_latitude_degrees": 4,
+    "origin_longitude_degrees": 115,
+    "axis_azimuth_packed": "53.18569537",
+    "rectification_packed": "53.07483685",
+    "scale": 0.99984,
+    "false_easting_m": 590476.87,
+    "false_northing_m": 442857.65,
+    "latitude_packed": "5.23141129",
+    "longitude_packed": "115.48198196"
+  },
+  "expected": {
+    "hotine_b": 1.003303209,
+    "hotine_a_m": 6376278.686,
+    "easting_m": 679245.73,
+    "northing_m": 596562.78,
+    "longitude_of_origin_radians": 1.914373469
+  },
+  "tolerance": {
+    "hotine_b": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "hotine_a_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "easting_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "longitude_of_origin_radians": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

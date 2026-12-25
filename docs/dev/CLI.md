@@ -87,6 +87,15 @@ Errors of the command line itself, beside those of the libraries:
 | `sp3 satellite` | reads the positions and clocks of one satellite from an SP3 file | nothing |
 | `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
 | `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
+| `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
+| `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
+| `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
+| `projection line` | computes scale factor, ellipsoidal length and t - T of a line on the grid | nothing |
+| `grid-reference encode` | writes the grid reference of MGRS and USNG for a place | nothing |
+| `grid-reference decode` | reads a grid reference of MGRS or USNG | nothing |
+| `ground factor` | computes elevation factor and combined factor, and distances between grid and ground | nothing |
 
 ### convert
 
@@ -139,6 +148,20 @@ All six take `path`, or `text` with the content of the file, and `time_scale` fo
 | `antex antenna` | `antenna`, `radome`, `serial` (optional); for the correction in one direction `system`, `band`, `zenith_degrees`, `azimuth_degrees` |
 
 Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
+
+### Grids and projections
+
+- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
+- `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
+- `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.
+- `ground factor`: grid distance = combined factor times ground distance. The height is above the ellipsoid.
+
+```
+landsurvey grid from-geodetic --system "SPCS 83" --zone 0405 --frame "NAD 83(2011)" --latitude-degrees 34.05 --longitude-degrees -118.25
+landsurvey grid zones --system SPCS2022 --find CA
+landsurvey grid-reference encode --ellipsoid "WGS 84" --latitude-degrees 40 --longitude-degrees -103.5
+```
 
 ## Adding a command
 

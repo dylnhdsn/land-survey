@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Colorado Central at a height of 1650 m",
+  "operation": "ground-factors",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.10",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "projection": "lambert-two-parallels",
+    "ellipsoid": "GRS 80",
+    "south_parallel_packed": "38.27",
+    "north_parallel_packed": "39.45",
+    "origin_latitude_packed": "37.50",
+    "origin_longitude_packed": "-105.30",
+    "false_easting_m": 914401.8289,
+    "false_northing_m": 304800.6096,
+    "latitude_degrees": 39.75,
+    "longitude_degrees": -104.75,
+    "ellipsoidal_height_m": 1650,
+    "ground_distance_m": 1000
+  },
+  "expected": {
+    "elevation_factor": 0.99974121097,
+    "combined_factor": 0.99974121097,
+    "distortion_ppm": -258.8,
+    "grid_distance_m": 999.741
+  },
+  "tolerance": {
+    "elevation_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "combined_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "distortion_ppm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "grid_distance_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

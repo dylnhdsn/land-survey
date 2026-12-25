@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The southern polar area",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": -85,
+    "longitude_degrees": 30,
+    "digits": 5
+  },
+  "expected": {
+    "grid_reference": "BCS7772881040",
+    "easting_m": 2277728.7,
+    "northing_m": 2481040.21
+  },
+  "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    },
+    "easting_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

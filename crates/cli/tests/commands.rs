@@ -88,6 +88,15 @@ fn version_and_help() {
             "sp3 satellite",
             "rinex-clock values",
             "antex antenna",
+            "grid zones",
+            "grid from-geodetic",
+            "grid to-geodetic",
+            "projection forward",
+            "projection inverse",
+            "projection line",
+            "grid-reference encode",
+            "grid-reference decode",
+            "ground factor",
         ]
     );
 }

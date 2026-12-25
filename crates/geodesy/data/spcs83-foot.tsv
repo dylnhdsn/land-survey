@@ -1,0 +1,55 @@
+# The foot of the State Plane Coordinate System of 1983 by state.
+# Source: M. L. Dennis, NOAA Special Publication NOS NGS 13 (2018), Table C1; the links there were checked on 2018-02-25. Notes: docs/research/01-land-surveying.md, section 7.
+# A default to be confirmed by the user: laws changed after 2018. "none" means that neither a law nor a notice names a foot; NGS then publishes metres only.
+# state	name	foot	as of	note
+AL	Alabama	none	2018-02-25	-
+AK	Alaska	none	2018-02-25	-
+AZ	Arizona	foot-international	2018-02-25	-
+AR	Arkansas	foot-us-survey	2018-02-25	-
+CA	California	foot-us-survey	2018-02-25	the foot depends on the datum: US survey foot for NAD 83
+CO	Colorado	foot-us-survey	2018-02-25	-
+CT	Connecticut	foot-us-survey	2018-02-25	-
+DE	Delaware	foot-us-survey	2018-02-25	-
+FL	Florida	foot-us-survey	2018-02-25	-
+GA	Georgia	foot-us-survey	2018-02-25	-
+HI	Hawaii	none	2018-02-25	-
+ID	Idaho	foot-us-survey	2018-02-25	-
+IL	Illinois	foot-us-survey	2018-02-25	-
+IN	Indiana	foot-us-survey	2018-02-25	-
+IA	Iowa	foot-us-survey	2018-02-25	-
+KS	Kansas	foot-us-survey	2018-02-25	-
+KY	Kentucky	foot-us-survey	2018-02-25	-
+LA	Louisiana	foot-us-survey	2018-02-25	-
+ME	Maine	foot-us-survey	2018-02-25	-
+MD	Maryland	foot-us-survey	2018-02-25	-
+MA	Massachusetts	foot-us-survey	2018-02-25	-
+MI	Michigan	foot-international	2018-02-25	-
+MN	Minnesota	foot-us-survey	2018-02-25	-
+MS	Mississippi	foot-us-survey	2018-02-25	-
+MO	Missouri	none	2018-02-25	-
+MT	Montana	foot-international	2018-02-25	-
+NE	Nebraska	foot-us-survey	2018-02-25	-
+NV	Nevada	foot-us-survey	2018-02-25	-
+NH	New Hampshire	foot-us-survey	2018-02-25	-
+NJ	New Jersey	foot-us-survey	2018-02-25	-
+NM	New Mexico	foot-us-survey	2018-02-25	-
+NY	New York	foot-us-survey	2018-02-25	-
+NC	North Carolina	foot-us-survey	2018-02-25	the section on the US survey foot was repealed in 2023 and reinstated in 2025
+ND	North Dakota	foot-international	2018-02-25	-
+OH	Ohio	foot-us-survey	2018-02-25	-
+OK	Oklahoma	foot-us-survey	2018-02-25	-
+OR	Oregon	foot-international	2018-02-25	-
+PA	Pennsylvania	foot-us-survey	2018-02-25	-
+RI	Rhode Island	foot-us-survey	2018-02-25	-
+SC	South Carolina	foot-international	2018-02-25	-
+SD	South Dakota	foot-us-survey	2018-02-25	-
+TN	Tennessee	foot-us-survey	2018-02-25	-
+TX	Texas	foot-us-survey	2018-02-25	-
+UT	Utah	foot-us-survey	2018-02-25	-
+VT	Vermont	foot-us-survey	2018-02-25	-
+VA	Virginia	foot-us-survey	2018-02-25	-
+WA	Washington	foot-us-survey	2018-02-25	RCW 58.20.185 now says 0.3048 m, while the survey advisory board of the state (2025-07-24) wants the US survey foot for NAD 83 values: ask
+WV	West Virginia	foot-us-survey	2018-02-25	-
+WI	Wisconsin	foot-us-survey	2018-02-25	-
+WY	Wyoming	foot-us-survey	2018-02-25	-
+PRVI	Puerto Rico and Virgin Islands	none	2018-02-25	-
