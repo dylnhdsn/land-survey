@@ -55,6 +55,7 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - **D.7, GeoTIFF: "bicubic"** is a word of the form with two readings that differ (cubic convolution and Lagrange). It is refused.
 
 - **F.3, polar motion: one sentence of the entry is wrong.** It gives W ≈ [1 0 x; 0 1 −y; −x y 1] for the step from the intermediate frame to the ITRS, which is right. Under "Published tests" it calls the matrix of ERFA's `Pom00` "Wᵀ in the row form above", going the opposite way. The four published elements are those of W itself: (1,3) = +x, (2,3) = −y, (3,1) = −x, (3,2) = +y. Second way: R₁(−y) R₂(−x) R₃(s′) multiplied out gives the same signs. Whoever follows the sentence turns the pole the wrong way, up to 0.6″ or 18 m on the ground.
+- **F.3, the example of the rotation angle is wrong in its last digit.** It prints 272.684105191°, the value without splitting the day. With the day split, as the entry asks, it is 272.6841051904°, which the text itself gives further down; exact fractions give 272.68410519038°.
 - **F.4, no published test of the solid tide.** The size under the Moon and the proportion of its level part are tested. The case of DEHANTTIDEINEL is still wanted before the tide is trusted to a centimetre.
 - **E.7, the even coefficients of the ellipsoid.** The entry needs J₄, J₆ and J₈ and gives no formula. The crate uses the closed one, J₂ₙ = (−1)ⁿ⁺¹ 3 e²ⁿ (1 − n + 5 n J₂/e²) / ((2n+1)(2n+3)), from general knowledge; it is not read in a source here. Its J₂ gives back 0.00108263 of GRS 80.
 
