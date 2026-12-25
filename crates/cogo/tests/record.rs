@@ -301,7 +301,7 @@ fn area_on_the_ellipsoid() {
     // A figure with arcs against the same figure with the factor at the centroid of its parts.
     let corner = |e: f64, n: f64, shape| {
         let vertex = Vertex { point: p(260_000.0 + e, 520_000.0 + n), source: Arc::clone(&source) };
-        (vertex, Side { shape, record: None, source: Arc::clone(&source) })
+        (vertex, Side::of(shape, &source))
     };
     let bow = Shape::Arc { turn: Turn::Left, central_angle: Angle::from_degrees(100.0) };
     let lot = Figure::new(

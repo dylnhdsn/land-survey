@@ -54,10 +54,7 @@ fn figure(corners: &[Corner]) -> Figure {
                 Some((turn, angle)) => Shape::Arc { turn: *turn, central_angle: deg(*angle) },
             };
             let from = source(&format!("side {i}"));
-            (
-                Vertex { point: p(*e, *n), source: Arc::clone(&from) },
-                Side { shape, record: None, source: from },
-            )
+            (Vertex { point: p(*e, *n), source: Arc::clone(&from) }, Side::of(shape, &from))
         })
         .collect();
     Figure::new(frame(), corners).unwrap()
@@ -269,17 +266,17 @@ fn a_blunder_is_not_rounding() {
 
 #[test]
 fn a_figure_keeps_records_and_sources() {
-    let traced: Vec<Traced<Course>> = courses()
+    let traced: Vec<StatedCourse> = courses()
         .into_iter()
         .enumerate()
-        .map(|(i, value)| Traced { value, source: source(&format!("call {i}")) })
+        .map(|(i, value)| Traced { value, source: source(&format!("call {i}")) }.into())
         .collect();
     let start = Vertex { point: p(0.0, 0.0), source: source("start") };
     let (parcel, closure) = Figure::from_courses(frame(), start.clone(), &traced, 0.01).unwrap();
     assert_eq!(parcel.corners().len(), 4);
     assert_eq!(parcel.corners()[0].0.source, source("start"));
     assert_eq!(parcel.corners()[3].1.source, source("call 3"));
-    assert_eq!(parcel.corners()[3].1.record, Some(traced[3].value));
+    assert_eq!(parcel.corners()[3].1.record, Some(traced[3].course));
     // The misclosure went into the last side.
     let last = figure::chord(&parcel.elements()[3]).unwrap();
     near(last.distance_m, 38.002_267, 5e-7);
@@ -663,7 +660,7 @@ fn a_tangent_curve_does_not_cross_its_neighbours() {
                     let corner = |q: Point, arc: bool| {
                         let shape =
                             if arc { Shape::Arc { turn, central_angle: deg(40.0) } } else { Shape::Straight };
-                        let side = Side { shape, record: None, source: source("side") };
+                        let side = Side::of(shape, &source("side"));
                         (Vertex { point: round(q), source: source("corner") }, side)
                     };
                     let lot = Figure::new(

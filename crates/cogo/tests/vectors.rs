@@ -476,8 +476,8 @@ fn compute(vector: &Vector) -> Answer<Actual> {
         }
         "figure-area" => {
             let start = Vertex { point: Point::from_metres(0.0, 0.0), source: source() };
-            let courses: Vec<Traced<Course>> =
-                input.courses()?.into_iter().map(|value| Traced { value, source: source() }).collect();
+            let courses: Vec<StatedCourse> =
+                input.courses()?.into_iter().map(|value| Traced { value, source: source() }.into()).collect();
             let (figure, _) = Figure::from_courses(frame(), start, &courses, 0.01).map_err(text)?;
             let square_unit = Length::new(1.0, input.unit).metres().powi(2);
             out.number("signed_area", figure.signed_area_m2() / square_unit);
@@ -552,9 +552,7 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             let (west_end, east_end) = (on_arc(0.0), on_arc(east));
             let arc = Curve::from_centre(centre, west_end, east_end, Turn::Right, 1e-6).map_err(text)?;
             let bow = Shape::Arc { turn: Turn::Right, central_angle: arc.elements().central_angle() };
-            let corner = |point, shape| {
-                (Vertex { point, source: source() }, Side { shape, record: None, source: source() })
-            };
+            let corner = |point, shape| (Vertex { point, source: source() }, Side::of(shape, &source()));
             let figure = Figure::new(
                 frame(),
                 vec![
