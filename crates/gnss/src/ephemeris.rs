@@ -11,6 +11,11 @@ use crate::signal::{Satellite, System};
 use landsurvey_core::Epoch;
 use std::collections::BTreeMap;
 
+/// Largest age of a message with Kepler elements, seconds: [`BroadcastEphemeris::limit_s`].
+pub const KEPLER_LIMIT_S: f64 = 7200.0;
+/// The same for GLONASS.
+pub const GLONASS_LIMIT_S: f64 = 900.0;
+
 /// One broadcast message.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(clippy::large_enum_variant)] // Nearly all messages are of the large kind; a box would save nothing.
@@ -64,8 +69,8 @@ impl BroadcastEphemeris {
     #[must_use]
     pub const fn limit_s(&self) -> f64 {
         match self {
-            Self::Kepler(_) => 7200.0,
-            Self::Glonass(_) => 900.0,
+            Self::Kepler(_) => KEPLER_LIMIT_S,
+            Self::Glonass(_) => GLONASS_LIMIT_S,
         }
     }
 
@@ -241,12 +246,21 @@ impl SatelliteSource for PreciseSet {
     }
 }
 
-/// The pair to which precise clocks refer: bands 1 and 2 of GPS and GLONASS, 1 and 5 of Galileo, by
-/// the custom of the analysis centres. The files do not say it.
-const fn precise_group_delays(system: System) -> GroupDelays {
+/// The bands of the pair of codes to which precise clocks are taken to refer: 1 and 2 of GPS and
+/// GLONASS, 1 and 5 of Galileo (B.4). This is the custom of the analysis centres; it is **not
+/// confirmed**, and the files do not say it. `None` for the other systems.
+#[must_use]
+pub const fn precise_clock_bands(system: System) -> Option<(u8, u8)> {
     match system {
-        System::Gps | System::Glonass => GroupDelays::PreciseClock { bands: (1, 2) },
-        System::Galileo => GroupDelays::PreciseClock { bands: (1, 5) },
-        _ => GroupDelays::NotConfirmed,
+        System::Gps | System::Glonass => Some((1, 2)),
+        System::Galileo => Some((1, 5)),
+        _ => None,
+    }
+}
+
+const fn precise_group_delays(system: System) -> GroupDelays {
+    match precise_clock_bands(system) {
+        Some(bands) => GroupDelays::PreciseClock { bands },
+        None => GroupDelays::NotConfirmed,
     }
 }

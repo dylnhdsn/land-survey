@@ -38,6 +38,21 @@ State: part 1 is here: satellite positions, the code model, single point positio
 | F.1 Point position, dilution | done, through `landsurvey-adjust` | `positioning::point_position`, `dilution`, `mean_position` | vector, `tests/positions.rs` |
 | G.3 Weights and tests | **partly**: weights by elevation, global test, w of each satellite. A wrong satellite is reported and not removed | `positioning::CodeSigma`, `PointPosition` | `global_and_local_test_of_the_example`, `a_wrong_code_is_reported` |
 
+## Choices
+
+The reference leaves these open. Each stands in the field `settings` of the answers of `gnss satellite`, `gnss corrections` and `gnss position`, as far as it applies there, also when it is the default.
+
+| Choice | Value | Reason |
+|---|---|---|
+| Troposphere | MOPS; `standard` or `none` on request | needs no weather data and no grid. GPT3, which C.6 recommends, waits for the licence of its grid |
+| Ionosphere | broadcast model of GPS, when the navigation file has its coefficients; for a pair of codes it is not needed | the only model of this part without a product from elsewhere |
+| Elevation mask | 10°, never below 5° | the models of the atmosphere and the codes get worse near the horizon; MOPS holds above 5° |
+| Limit of PDOP | 20 | above it an error of 1 m in a code can become 20 m in the position |
+| Which message | the nearest in time, before or after; when it calls the satellite unhealthy, the satellite is left out | an older healthy message must not hide a newer warning. This is stricter than A.4 |
+| Age of a message | 2 hours; GLONASS 15 minutes | A.4 gives these for GPS and GLONASS; 2 hours for the other systems is taken over from GPS |
+| Codes of precise clocks | bands 1 and 2 for GPS and GLONASS, 1 and 5 for Galileo | custom of the analysis centres, **not confirmed**: the files do not say it. A single code with precise clocks is refused |
+| Level of the global test | 0.001 | a good epoch is rarely called wrong; a wrong satellite is reported, not removed |
+
 ## Accuracy with real files
 
 Expected, written down on 2026-12-25 **before** the comparison was computed. Files of 2010-07-01 (GPS week 1590, day 4): precise orbit `igs15904.sp3` (samples folder), broadcast messages `brdc1820.10n` and observations of station 1LSU `1lsu1820.10d` (NOAA CORS Network, bucket `noaa-cors-pds`; not in the repository), published coordinates of 1LSU from NGS (ITRF2020, epoch 2020.0, with velocity; antenna reference point).

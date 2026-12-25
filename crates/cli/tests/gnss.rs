@@ -155,10 +155,17 @@ fn position_from_a_file() {
     near(&one["result"]["minus_known_east_north_up_m"]);
     assert_eq!(one["result"]["satellites"].as_array().unwrap().len() as i64, i64::from(count) - below(&one));
     assert_eq!(one["result"]["frame"], "WGS 84");
+    let settings = &one["result"]["settings"];
+    assert!((settings["elevation_mask_degrees"].as_f64().unwrap() - 10.0).abs() < 1e-9);
+    assert_eq!(settings["pdop_limit"], 50.0);
+    assert_eq!(settings["global_test_level"], 0.001);
+    assert_eq!(settings["orbits"]["message_age_limit_s"], 7200.0);
+    assert_eq!(settings["models"]["troposphere"], "mops");
 
     request.as_object_mut().unwrap().remove("epoch");
     let all = good(["gnss", "position"], &request);
     assert_eq!(all["result"]["positions"], 2, "{all}");
+    assert_eq!(&all["result"]["settings"], settings);
     near(&all["result"]["minus_known_east_north_up_m"]);
 
     request["codes"] = json!({"G": "L1C"});
@@ -178,6 +185,63 @@ fn position_from_a_file() {
 
 fn below(answer: &Value) -> i64 {
     answer["result"]["excluded"].as_array().unwrap().len() as i64
+}
+
+/// An orbit file with one satellite on an invented circle, 15 minutes apart.
+fn orbits() -> String {
+    let mut text = String::from("#cP2005  5 29  0  0  0.00000000      21 ORBIT IGS05 HLM  IGS\n");
+    text += "## 1325      0.00000000   900.00000000 53519 0.0000000000000\n";
+    text += &format!("+    1   G25{}\n", "  0".repeat(16));
+    text += &format!("++       {}\n", "  0".repeat(17));
+    text += "%c G  cc GPS ccc cccc cccc cccc cccc ccccc ccccc ccccc ccccc\n";
+    for i in 0..21 {
+        let (sine, cosine) = (f64::from(i) * 0.13).sin_cos();
+        writeln!(text, "*  2005  5 29 {:>2} {:>2}  0.00000000", i / 4, i % 4 * 15).unwrap();
+        writeln!(
+            text,
+            "PG25{:14.6}{:14.6}{:14.6}{:14.6}",
+            26_560.0 * cosine,
+            14_000.0 * sine,
+            22_500.0 * sine,
+            94.0
+        )
+        .unwrap();
+    }
+    text + "EOF\n"
+}
+
+/// Every choice stands in the answer, also when it is the default.
+#[test]
+fn the_settings_stand_in_the_answer() {
+    let file = json!({"text": navigation()});
+    let request = json!({"navigation": file, "satellite": "G25", "time": "2005-05-29T00:05:00"});
+    let broadcast = json!({
+        "kind": "broadcast", "messages": "legacy", "galileo_message": "inav",
+        "message_rule": "the message nearest in time; when it calls the satellite unhealthy, the satellite is left out",
+        "message_age_limit_s": 7200.0, "message_age_limit_glonass_s": 900.0,
+    });
+    let answer = good(["gnss", "satellite"], &request);
+    assert_eq!(answer["result"]["settings"], json!({"orbits": broadcast}));
+
+    let mut request = json!({"navigation": file, "satellite": "G25", "time": "2005-05-29T00:05:00",
+        "receiver_m": RECEIVER, "code": "C1C", "code_m": 22_857_303.996});
+    let answer = good(["gnss", "corrections"], &request);
+    let models =
+        json!({"ionosphere": "broadcast", "troposphere": "mops", "satellite_antenna_offsets": false});
+    assert_eq!(answer["result"]["settings"], json!({"orbits": broadcast, "models": models}));
+    request["troposphere"] = json!("standard");
+    request["ionosphere"] = json!("none");
+    let answer = good(["gnss", "corrections"], &request);
+    assert_eq!(answer["result"]["settings"]["models"]["troposphere"], "standard");
+    assert_eq!(answer["result"]["settings"]["models"]["ionosphere"], "none");
+
+    let request = json!({"orbits": {"text": orbits()}, "satellite": "G25", "time": "2005-05-29T02:30:00"});
+    let answer = good(["gnss", "satellite"], &request);
+    let precise = &answer["result"]["settings"]["orbits"];
+    assert_eq!(precise["kind"], "precise");
+    assert_eq!(precise["clocks_from"], "orbits");
+    assert_eq!(precise["clock_code_bands"], json!({"G": [1, 2], "R": [1, 2], "E": [1, 5]}));
+    assert!(precise["clock_code_remark"].as_str().unwrap().contains("not confirmed"));
 }
 
 #[test]

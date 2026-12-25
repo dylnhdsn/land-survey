@@ -14,7 +14,8 @@ use landsurvey_geodesy::horizon::LocalHorizon;
 use landsurvey_gnss::Error;
 use landsurvey_gnss::clock::{ClockPolynomial, GroupDelays};
 use landsurvey_gnss::ephemeris::{
-    BroadcastEphemeris, EphemerisSet, OrbitPoint, PreciseSet, SatelliteAt, SatelliteSource,
+    BroadcastEphemeris, EphemerisSet, GLONASS_LIMIT_S, KEPLER_LIMIT_S, OrbitPoint, PreciseSet, SatelliteAt,
+    SatelliteSource, precise_clock_bands,
 };
 use landsurvey_gnss::glonass::GlonassEphemeris;
 use landsurvey_gnss::ionosphere::Klobuchar;
@@ -248,6 +249,8 @@ struct Sky {
     source: Box<dyn SatelliteSource>,
     ionosphere: IonosphereModel,
     antennas: Option<SatelliteAntennas>,
+    /// What was chosen for the orbits, for the answer.
+    settings: Value,
     warnings: Vec<String>,
 }
 
@@ -270,6 +273,11 @@ impl Sky {
         let modern =
             request.optional_choice("messages", &[("legacy", false), ("modern", true)])?.unwrap_or(false);
         let mut warnings = Vec::new();
+        let settings = if orbits.is_some() {
+            precise_settings(clocks.is_some())
+        } else {
+            broadcast_settings(modern, fnav)
+        };
         let ionosphere = navigation
             .as_ref()
             .and_then(|file| {
@@ -346,8 +354,48 @@ impl Sky {
             }
         };
         let antennas = antennas.map(|file| offsets(&file, &satellites, at, table));
-        Ok(Self { source, ionosphere, antennas, warnings })
+        Ok(Self { source, ionosphere, antennas, settings, warnings })
     }
+}
+
+fn broadcast_settings(modern: bool, fnav: bool) -> Value {
+    json!({
+        "kind": "broadcast",
+        "messages": if modern { "modern" } else { "legacy" },
+        "galileo_message": if fnav { "fnav" } else { "inav" },
+        "message_rule": "the message nearest in time; when it calls the satellite unhealthy, the satellite is left out",
+        "message_age_limit_s": KEPLER_LIMIT_S,
+        "message_age_limit_glonass_s": GLONASS_LIMIT_S,
+    })
+}
+
+fn precise_settings(clock_file: bool) -> Value {
+    let pairs = System::ALL.into_iter().filter_map(|system| {
+        let (first, second) = precise_clock_bands(system)?;
+        Some((system.letter().to_string(), json!([first, second])))
+    });
+    json!({
+        "kind": "precise",
+        "clocks_from": if clock_file { "clocks" } else { "orbits" },
+        "clock_code_bands": Value::Object(pairs.collect()),
+        "clock_code_remark": "the pair of bands whose codes the clocks refer to is custom and not confirmed; the files do not name it",
+    })
+}
+
+/// The models that were used, by the names of the request.
+fn model_settings(models: &Models) -> Value {
+    json!({
+        "ionosphere": match models.ionosphere {
+            IonosphereModel::Klobuchar(_) => "broadcast",
+            IonosphereModel::None => "none",
+        },
+        "troposphere": match models.troposphere {
+            TroposphereModel::Mops => "mops",
+            TroposphereModel::None => "none",
+            _ => "standard",
+        },
+        "satellite_antenna_offsets": models.satellite_antennas.is_some(),
+    })
 }
 
 /// The offsets that hold at a time, for all satellites of the orbits.
@@ -511,6 +559,7 @@ pub fn satellite(mut request: Request) -> Outcome {
         object.insert("clock_s".into(), json!(at.clock_s));
         object.insert("relativity_s".into(), json!(at.relativity_s));
         object.insert("clock_with_relativity_s".into(), json!(at.offset_s()));
+        object.insert("settings".into(), json!({"orbits": sky.settings}));
     }
     Ok((result, sky.warnings))
 }
@@ -600,6 +649,8 @@ pub fn corrections(mut request: Request) -> Outcome {
     let mut result = model_json(&model);
     if let Some(object) = result.as_object_mut() {
         object.insert("satellite_at_transmission".into(), position_json(&model.satellite));
+        let settings = json!({"orbits": sky.settings, "models": model_settings(&models)});
+        object.insert("settings".into(), settings);
     }
     Ok((result, warnings))
 }
@@ -788,6 +839,13 @@ pub fn position(mut request: Request) -> Outcome {
     let mut sky = Sky::take(&mut request, &table, fnav, first.epoch)?;
     request.finish()?;
     options.models = models(&mut sky, choice);
+    let settings = json!({
+        "orbits": sky.settings.take(),
+        "models": model_settings(&options.models),
+        "elevation_mask_degrees": options.elevation_mask_rad.to_degrees(),
+        "pdop_limit": options.pdop_limit,
+        "global_test_level": options.alpha,
+    });
     let mut warnings = std::mem::take(&mut sky.warnings);
     warnings.extend(doubts("observations", &file.report));
 
@@ -817,6 +875,9 @@ pub fn position(mut request: Request) -> Outcome {
     }
     if let (Some(_), [one]) = (only, &positions[..]) {
         let mut result = epoch_json(one)?;
+        if let Some(object) = result.as_object_mut() {
+            object.insert("settings".into(), settings);
+        }
         if let (Some(object), Some(known)) = (result.as_object_mut(), &known) {
             let difference = from_known(known, &one.position)?;
             object.insert("minus_known_east_north_up_m".into(), json!(difference));
@@ -832,6 +893,7 @@ pub fn position(mut request: Request) -> Outcome {
     let mut result = place_json(&mean.position, &mean.geodetic);
     if let Some(object) = result.as_object_mut() {
         let scatter = [mean.scatter_east_m, mean.scatter_north_m, mean.scatter_up_m];
+        object.insert("settings".into(), settings);
         object.insert("positions".into(), json!(mean.count));
         object.insert("scatter_of_one_east_north_up_m".into(), json!(scatter));
         object.insert("refused_epochs".into(), json!(refused.len()));
