@@ -1,6 +1,6 @@
 //! GNSS positioning and baseline processing.
 //!
-//! Part 1: satellite positions, the code model and point positions. Reference:
+//! Satellite positions, the code model, point positions and the static baseline. Reference:
 //! `docs/research/math/05-gnss.md`; `README.md` lists every entry with its state and tests.
 //!
 //! All lengths are in metres, angles in radians, times in seconds or [`landsurvey_core::Epoch`]. The
@@ -10,6 +10,7 @@
 
 pub mod antenna;
 pub mod attitude;
+pub mod baseline;
 pub mod clock;
 pub mod combinations;
 pub mod differences;

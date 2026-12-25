@@ -86,3 +86,17 @@ Two more stations, **consistency only**: their "known" place is the approximate 
 | CEDA (`CEDA00USA_R_20182100000_23H_15S_MO.rnx.gz`), Galileo C1C | **as it stands the file gives positions 2 km off.** Its codes belong to a time 3.0 s after its time tags: the misfit of each satellite is its range rate times 3.0 s, and a separate program with the raw messages gives the same orbits (0.1 mm) and the same 3 s. With 3 s added in a temporary copy: mean E 4.1, N 1.4, U 19.4 m from 215 epochs of 4 to 5 satellites with a PDOP near 10. This supports the Galileo orbits, but shows no accuracy |
 
 Not shown with real files: GLONASS, BeiDou, QZSS and NavIC (CEDA has at most 2 GLONASS satellites in an epoch), CNAV messages, a precise clock file for a position (the sample is cut after 55 minutes), antenna offsets from ANTEX. For GLONASS and the BeiDou GEO there are the examples of the document.
+
+## Real baselines
+
+**Expected, written down on 2026-12-25 before the first of these lines was computed.** Stations 1LSU, SJB1 and AWES of the NOAA CORS Network, 2010-07-01, 24 hours at 30 s, GPS, broadcast orbits `brdc1820.10n`. The files and the antenna file `ngs20.atx` are not in the repository; no test rests on their numbers alone.
+
+The known vector is the difference of the published places in ITRF2020 at 2020.0, antenna reference points, moved to 2010.50 with the published velocities (−9.50 years). That moves the vector 1LSU to SJB1 by 27 mm and 1LSU to AWES by 7 mm, so the epoch counts. The computed vector is in the frame of the broadcast orbits, WGS 84 (G1150) of 2010. Between the two frames there are centimetres of shift, which drop out of a vector, and some 1e-9 of scale and rotation: below 0.1 mm on 39 km. An orbit error of 2 m gives up to 0.7 mm on 7 km and 4 mm on 39 km in the worst direction, less over a day. The published places have their own errors of some millimetres, more in height, and the velocities are models.
+
+| Line | Length | Solution | Expected difference, E, N | U |
+|---|---|---|---|---|
+| 1LSU to SJB1 | 7.1 km | L1 and L2, fixed, antennas corrected | below 5 mm | below 15 mm |
+| 1LSU to SJB1 without antennas | the same | the same | below 10 mm | some centimetres, because the types differ |
+| 1LSU to AWES | 39 km | ionosphere-free, float | below 15 mm | below 30 mm |
+
+I.12 gives (published, 24 h, precise orbits, fixed) 1.9, 2.0 and 7.5 mm for E, N, U as one sigma.

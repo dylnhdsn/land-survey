@@ -141,6 +141,8 @@ fn version_and_help() {
             "gnss satellite",
             "gnss corrections",
             "gnss position",
+            "gnss baseline",
+            "gnss differences",
             "gyro azimuth",
             "star azimuth",
             "prism correct",
