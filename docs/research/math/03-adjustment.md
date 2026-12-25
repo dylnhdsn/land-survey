@@ -970,9 +970,9 @@ There the test statistic is the ratio of the two variance factors.
 **Example (derived from published data, [KR] 4.6).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) 13 GNSS vectors (K.4). Only A held: $\Omega_1=11.209206$,
 $r_1=24$. B then differs from its given coordinates by (0.482, 2.470, −11.626) mm. A and B held: $\Omega_2=13.541432$,
 $r_2=27$. $T=(2.332226/3)/(11.209206/24)=1.6645<F_{0.95;3,24}=3.0088$: accepted, both points can be held.
-$\delta^TQ_\delta^{-1}\delta$ computed directly gives 2.332225.
+$\delta^TQ_\delta^{-1}\delta$ computed directly gives 2.332226 (was 2.332225, corrected from adjust finding C.5: both are 2.33222602).
 
-**Second route.** $\Omega_2-\Omega_1$ against $\delta^TQ_\delta^{-1}\delta$: 2.332226 and 2.332225. The F quantile by integration of the density: $P(F\le3.0088)=0.950001$.
+**Second route.** $\Omega_2-\Omega_1$ against $\delta^TQ_\delta^{-1}\delta$: 2.332226 both. The F quantile by integration of the density: $P(F\le3.0088)=0.950001$.
 
 **Sources.** [TN] 4.3–4.4 (free and connected network); [NGSC]; [OSU] 5.6.
 
@@ -1059,7 +1059,7 @@ $\partial/\partial k=s$, $\partial/\partial c_0=1$. Undefined for $s=0$.
 
 **Accuracy and limits.** The linear form holds while the coordinate error is small against $s$: the neglected term is $e_\perp^2/(2s)$, with $e_\perp$ the error across the line.
 
-**Numerical care.** Use `hypot`. Put $k$ in ppm to keep its column near the size of the others.
+**Numerical care.** Use `hypot`. Put $k$ in ppm to keep its column near the size of the others. Note (README of `crates/adjust`): the code keeps $k$ as a pure number; scaling (J.3) takes away the reason, and the stop rule has a limit for pure numbers.
 
 **Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) $i=(1000,1000)$, $j=(1173.2,1100)$: $s=199.995600$ m; row $(-0.8660191,\,-0.5000110,\,0.8660191,\,0.5000110)$. With $\ell=200.000$: $l=0.004400$ m. With $k=20$ ppm and $c_0=2$ mm the model value is $200.001600$ m. The published rows are in the table of D.4.
 
@@ -1183,6 +1183,7 @@ R (1000, 1000), Q (1000, 800), S (1223, 1186.5), T (1400, 1186.5) held; U start 
 
 First step $x=(-11.14,\,-1.28)$ cm; result **U = (1173.0886, 1099.9872)**, $\Omega=9.92316$, $r=3$, $\hat\sigma_0=1.81871$.
 Reproduced: (1173.088637, 1099.987235), $\Omega=9.923148$, 4 iterations to $10^{-9}$ m.
+Note (adjust finding D.4 and E.4): these digits, and those reproduced in E.4, come from the angles and their $\sigma$ as rounded in gon (9.2593 mgon for 30″). With exact seconds $\Omega=9.923159$, as the source prints it.
 
 $$Q_U=\begin{bmatrix}531.717996&601.988426\\601.988426&837.617152\end{bmatrix}\text{mm}^2,\qquad
 v=(-107.220,\,-122.061\ \text{mm},\ -15.0217,\,1.7983,\,-5.2952\ \text{mgon})$$
@@ -1510,7 +1511,7 @@ $\Sigma'=R^TDR\,\Sigma\,R^TDR$ with $D=\mathrm{diag}(f_h,f_h,f_v)$ in the local 
 **Example (published first step; [KR] 3.6.1, data in D.4).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Distances: $\Omega_1=6.926$, $r_1=1.35$, $\hat\sigma^2=5.14$. Angles: $\Omega_2=2.997$, $r_2=1.65$,
 $\hat\sigma^2=1.81$. Reproduced: 6.926414, 1.347736, **5.139297**; 2.996735, 1.652264, **1.813714**.
 
-Continuation (derived): Förstner steps give (5.427715, 1.394416), (5.596901, 1.316103) and after 16 steps **(5.661759, 1.294703)**. Helmert's
+Continuation (derived): Förstner steps give (5.427715, 1.394416), (5.596901, 1.316103) and after 16 steps **(5.661759, 1.294703)**. Note (adjust finding E.4, continuation): these steps keep the design matrix of the first adjusted point. When each step is iterated to its own point, as the code of `crates/adjust` does, they are (5.427689, 1.394430) to (5.661730, 1.294718); the difference has no practical meaning. Helmert's
 method, first system $H=\begin{bmatrix}1.118326&0.229410\\0.229410&1.422855\end{bmatrix}$, gives (5.958586, 1.145428) and reaches the same end in 12 steps.
 With $r=3$ these factors mean nothing statistically; the numbers are only a test of the code.
 
@@ -1858,14 +1859,14 @@ M-estimator can see the blunder. The covariance of a robust solution is not $(A^
 |---|---|---|---|---|
 | Least squares | −7.376 | −1.732 | 4.702 | 1 |
 | Huber, $k=1.5$, $u=\lvert v\rvert/\sigma_\ell$ | −4.380 | −0.327 | 3.866 | 0.470 |
-| Huber, $k=1.5$, $u=\lvert v\rvert/\sqrt{q_v}$ | −2.275 | 0.660 | 3.278 | 0.256 |
+| Huber, $k=1.5$, $u=\lvert v\rvert/\sqrt{q_v}$ | −2.275 | 0.660 | 3.278 | 0.255 |
 | Danish (continuous), $k=2$, $u=\lvert v\rvert/\sigma_\ell$ | 1.691 | 2.520 | 2.170 | 0.0038 |
 | IGG III with the square, (1.5, 4), 3 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III with the square, (2, 6), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (1.5, 4), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (2, 6), 14 steps | −3.624 | 0.028 | 3.654 | 0.383: **the blunder keeps weight** |
 
-The IGG III rows use $u=\lvert v\rvert/\sqrt{q_v}$. The scale matters: the two Huber rows differ only in it. $f_4=0$ gives least squares without observation 4.
+($f_4$ of the second Huber row was 0.256, corrected from adjust finding F.9: the limit is 0.255479.) The IGG III rows use $u=\lvert v\rvert/\sqrt{q_v}$. Note on the number of steps (adjust finding F.9): it depends on the stop limit, which was not stated. 14 steps come out with $\max|\Delta f|<10^{-6}$, 7 with $10^{-3}$. The scale matters: the two Huber rows differ only in it. $f_4=0$ gives least squares without observation 4.
 
 **The reweighting, step by step** (IGG III, $k_0=1.5$, $k_1=4$, $u_i=|v_i|/\sqrt{q_{v_i}}$ with $q_{v_i}$ of the first, unreduced adjustment):
 
@@ -1911,12 +1912,12 @@ Report every removed observation with its reason.
 
 **Numerical care.** Remove by making the row disappear, not by a tiny weight. Compute $w$ again after each removal.
 
-**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) F.3 example 2. Run 1: $\Omega=12.2539>7.8147$; largest $\lvert w\rvert$ is observation 4, $3.391>3.2905$; its $\rho$ with 1, 2, 3, 5, 6 is 0.556, 0.112, −0.624, −0.566, 0.580: separable. Removed.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) F.3 example 2. Run 1: $\Omega=12.2539>7.8147$; largest $\lvert w\rvert$ is observation 4, $3.391>3.2905$; its $\rho$ with 1, 2, 3, 5, 6 is 0.555 (was 0.556, corrected from adjust finding F.10, example: 0.555488), 0.112, −0.624, −0.566, 0.580: separable. Removed.
 Run 2, $r=2$: $x=(1.7705,\,2.5574,\,2.1475)$ mm, $\Omega=0.754098<5.9915$, largest $\lvert w\rvert=0.841$: stop.
 Step 7: $\hat\ell-\ell=-20.623$ mm with $\sigma=6.0814$ mm, ratio $-3.391$ (the same as $w_4$ before, as it must be): stays out.
 In run 2 the $w$ of 1 and 3 are equal, and so are those of 5 and 6: $\rho=1$. A further blunder there could be seen but not placed.
 
-**Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
+**Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1). Two notes (adjust finding F.10, published example). *Step 5:* the source does not look at $\rho$. By the rule above the run would stop at its first step, because the test of the 50 m blunder in the distance 3-4 has a correlation above 0.9 with that of the angle 5-3-4. The code of `crates/adjust` stops there and names both, unless the caller asks it to go on; then the published result follows. *The end:* the source stops after two removals by the $w$-test (largest $|w|$ 3.25, limit 3.29). Pope's test on the same run gives 2.830 against 2.775 and would take out the distance 201-202 as well. The default of the code is the $w$-test.
 
 **Second route.** QR on the five remaining observations. All printed digits agree.
 
@@ -2081,7 +2082,7 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 
 **Numerical care.** The integrand is smooth and periodic: the trapezoid rule with 200 intervals gives 10 digits for $c>0.1$. For $b=0$ use the normal distribution.
 
-**Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1417$; $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
+**Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1418$ (was 2.1417, corrected from adjust finding G.5: with the unrounded factor 2.447747 it is 2.14178); $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
 
 **Second route.** The probability inside the circle as an integral over strips in $E$ with `erf`, instead of over the angle: 0.950000, 0.500006, 0.950005 for the three radii. Agreement to the last printed digit of the radii.
 
@@ -3283,6 +3284,7 @@ Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2 (numbers of the source; terms no
 
 $n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distances $\Omega=0.462$, $r=3.72$; angles 1.030, 8.28; azimuth $r=0$.
 **Reproduced:** R (1003.057150, 2640.005076), S (2323.062648, 2638.474204), T (2661.738609, 1096.086709), $\Omega=1.492044$, $\hat\sigma_0=0.352615$, all six standard deviations.
+Note (adjust finding K.3, input): the $\sigma$ of the angles in the table are rounded. With them the azimuth of the ellipse at S is 173.6475 gon, not the printed 173.648. The source used full tenths of a second (its weight for 4.0″ is $2.65907\cdot10^9$); with those $\Omega=1.492054$ and the azimuth is 173.648263 gon, as printed.
 (At Q, R and S three angles close the horizon. They are separate observations, and the source treats them as independent.)
 
 **Accuracy and limits.** The azimuth has $r=0$: it is the datum of rotation, with a very small $\sigma$.
