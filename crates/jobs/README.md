@@ -63,7 +63,7 @@ A rule file says in words what a rule asks for. How a program can judge it stand
 | `method` | Judges |
 |---|---|
 | `closure` | the misclosure of the parcels against `largest` or one part in `one_in`; either is enough. `below`: the limit itself is too much. `condition_known: false`: beyond the limit is a question, no fault |
-| `curve-parts` | every curve of the parcels has the `parts` |
+| `curve-parts` | every curve of the parcels has the `parts`; without a curve it is `not-applicable` |
 | `each-has` | every record of `kind` in the project, with the words in `having`, has the `fields` filled |
 | `shown` | the checked output has an input with this `role`, whose `field` is filled. This is the agreement with DL6: **an output gives an input such a role only when it prints the value** |
 | `material` | brings the current records of `kinds` together for a person: `prepared` |

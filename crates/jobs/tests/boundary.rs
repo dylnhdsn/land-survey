@@ -314,6 +314,24 @@ fn a_curve_needs_a_stated_direction() {
     let checked = lot.check(&rules, "parcel-2.1", false);
     let (result, note) = result_of(&checked, "xa.map.curves");
     assert!(result == "open" && note.contains("missing: arc of line-"), "{result}: {note}");
+
+    // A side drawn straight, whose course is a curve: nobody can say that there is none.
+    let corner = |n: u64, course: Option<&str>| CornerUse {
+        coordinate: name(&format!("coordinate-{n}.1")),
+        curve: None,
+        course: course.map(|course| course.parse().unwrap()),
+    };
+    let new = NewParcel {
+        name: "y".into(),
+        source: GeometrySource::Measured,
+        made_of: MadeOf::Corners(vec![corner(1, Some("course-5")), corner(2, None), corner(3, None)]),
+        decisions: vec![],
+        replaces: None,
+    };
+    let parcel = parcels::build(&lot.place, &call(person()), &new).unwrap().parcel.record;
+    let checked = lot.check(&rules, &parcel.to_string(), false);
+    let (result, note) = result_of(&checked, "xa.map.curves");
+    assert!(result == "open" && note.contains("the curve of line-"), "{result}: {note}");
 }
 
 #[test]
@@ -424,6 +442,7 @@ fn every_rule_of_california_gives_one_of_the_five_results() {
     assert_eq!(result_of(&checked, "ca.guide.closure").0, "pass");
     assert_eq!(result_of(&checked, "ca.ros.show.basis_of_bearings").0, "pass");
     assert_eq!(result_of(&checked, "ca.ros.duty.3").0, "open");
+    assert_eq!(result_of(&checked, "ca.guide.curves").0, "not-applicable", "the parcel has no curve");
     let scale = result_of(&checked, "ca.ros.show.scale");
     assert!(scale.0 == "open" && scale.1.contains("missing"), "{scale:?}");
     let alone = lot.check(&rules, "output-1.1", false);
@@ -469,7 +488,7 @@ fn another_state_and_its_county_need_no_new_code() {
     let rules = lot.rules(state, None, methods).unwrap();
     let checked = lot.check(&rules, "parcel-1.1", false);
     let results: Vec<_> = checked.lines.iter().map(|line| line.fields["result"].as_str().unwrap()).collect();
-    assert_eq!(results, ["pass", "pass", "pass", "open", "open", "prepared", "open", "open"]);
+    assert_eq!(results, ["pass", "not-applicable", "pass", "open", "open", "prepared", "open", "open"]);
     // The misclosure is 3 mm: within the 0.05 m of the state, and beyond the 1 mm of the county.
     let county = lot.rules(state, Some("testdata/rules/examplia-north-county.rules.json"), methods).unwrap();
     let checked = lot.check(&county, "parcel-1.1", false);

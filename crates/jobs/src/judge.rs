@@ -333,13 +333,22 @@ impl<'v, 'p> Subject<'v, 'p> {
         let (mut count, mut without) = (0, Vec::new());
         for line in self.of("line")? {
             let fields = line.body.value();
-            let Some(curve) = fields.get("curve").and_then(Value::as_object) else { continue };
+            let Some(curve) = fields.get("curve").and_then(Value::as_object) else {
+                // A straight side whose course is a curve: the parcel does not say all.
+                if let Some(course) = fields.get("course").and_then(Value::as_str) {
+                    let course = self.view.newest(&course.parse()?)?.body.value();
+                    if course.get("kind").and_then(Value::as_str) == Some("curve") {
+                        without.push(format!("the curve of {}", line.name));
+                    }
+                }
+                continue;
+            };
             count += 1;
             let empty = |part: &&String| curve.get(part.as_str()).is_none_or(Value::is_null);
             without.extend(parts.iter().filter(empty).map(|part| format!("{part} of {}", line.name)));
         }
         Ok(match (count, without.is_empty()) {
-            (0, _) => Verdict::new("pass", "the parcels have no curve"),
+            (0, true) => Verdict::new("not-applicable", "the parcels have no curve"),
             (_, true) => Verdict::new("pass", format!("{count} curves have {}", parts.join(", "))),
             _ => Verdict::missing(without.join(", ")),
         })
