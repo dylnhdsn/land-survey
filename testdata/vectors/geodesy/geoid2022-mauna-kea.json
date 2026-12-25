@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GEOID2022 at Mauna Kea, the published height",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "Mauna Kea"
+  },
+  "kind": "published",
+  "source": "NGS test points of the beta of NAPGD2022, nodes of SGEOID2022 beta; beta, may change",
+  "inputs": {
+    "row": 1.23721,
+    "column": 2.60539,
+    "nodes": [
+      [
+        27.0781,
+        27.1259,
+        27.1107,
+        27.027,
+        26.8641,
+        26.6333
+      ],
+      [
+        26.9525,
+        27.0051,
+        26.9871,
+        26.9097,
+        26.7377,
+        26.4998
+      ],
+      [
+        26.7483,
+        26.813,
+        26.7944,
+        26.7009,
+        26.529,
+        26.2946
+      ],
+      [
+        26.4769,
+        26.5282,
+        26.5097,
+        26.4161,
+        26.2495,
+        26.0111
+      ]
+    ]
+  },
+  "expected": {
+    "cubic_convolution": 26.9093
+  },
+  "tolerance": {
+    "cubic_convolution": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

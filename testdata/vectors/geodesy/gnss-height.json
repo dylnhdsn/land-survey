@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "H = h − N with its error",
+  "operation": "gnss-height",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "ellipsoidal_height_m": 1623.456,
+    "sigma_h_m": 0.012,
+    "geoid_height_m": -16.789
+  },
+  "expected": {
+    "height_m": 1640.245,
+    "sigma_m": 0.0175
+  },
+  "tolerance": {
+    "height_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

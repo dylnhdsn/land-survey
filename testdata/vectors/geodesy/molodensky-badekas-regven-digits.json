@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The same with more digits",
+  "operation": "helmert",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.3",
+    "example": "Example, recomputed"
+  },
+  "kind": "derived",
+  "source": "recomputed in the document; the print of Z is 5 mm higher",
+  "inputs": {
+    "from_x_m": 2550408.96,
+    "from_y_m": -5749912.26,
+    "from_z_m": 1054891.11,
+    "tx_m": -270.933,
+    "ty_m": 115.599,
+    "tz_m": -360.226,
+    "rx_arcsec": -5.266,
+    "ry_arcsec": -1.238,
+    "rz_arcsec": 2.381,
+    "scale_ppm": -5.109,
+    "convention": "coordinate-frame",
+    "pivot_x_m": 2464351.59,
+    "pivot_y_m": -5783466.61,
+    "pivot_z_m": 974809.81
+  },
+  "expected": {
+    "x_m": 2550138.4553,
+    "y_m": -5749799.8703,
+    "z_m": 1054530.815
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

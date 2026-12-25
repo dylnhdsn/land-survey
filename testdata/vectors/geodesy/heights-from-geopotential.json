@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Normal height and N − ζ from a geopotential number",
+  "operation": "normal-height",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "latitude_degrees": 40,
+    "geopotential_m2_s2": 16168.5,
+    "mean_gravity_m_s2": 9.7966997708,
+    "orthometric_height_m": 1650.40273
+  },
+  "expected": {
+    "normal_height_m": 1649.98953,
+    "mean_normal_gravity_m_s2": 9.7991530929,
+    "geoid_minus_quasigeoid_m": -0.4132
+  },
+  "tolerance": {
+    "normal_height_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_normal_gravity_m_s2": {
+      "absolute": 1.1e-08,
+      "why": "the document prints C/H*; its formula for the mean gives 9.7991530823"
+    },
+    "geoid_minus_quasigeoid_m": {
+      "absolute": 7e-06,
+      "why": "last printed digit, and the same difference"
+    }
+  }
+}

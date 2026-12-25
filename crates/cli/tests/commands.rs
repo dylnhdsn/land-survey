@@ -117,6 +117,12 @@ fn version_and_help() {
             "level collimation-test",
             "level double-run",
             "level gravity",
+            "frame list",
+            "frame transform",
+            "frame velocity",
+            "geoid height",
+            "datum-grid shift",
+            "gravity normal",
         ]
     );
 }

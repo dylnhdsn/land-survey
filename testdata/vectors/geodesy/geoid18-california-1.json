@@ -1,0 +1,75 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GEOID18 at 40.841667° N 123.458333° W",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "GEOID18, no value in the document"
+  },
+  "kind": "published",
+  "source": "NGS geoid service, read 2026-12-25; nodes of GEOID18 grid 5 (g2018u5.bin)",
+  "inputs": {
+    "row": 2.50002,
+    "column": 2.50002,
+    "nodes": [
+      [
+        -27.615,
+        -27.577,
+        -27.525,
+        -27.45,
+        -27.366,
+        -27.306
+      ],
+      [
+        -27.611,
+        -27.562,
+        -27.473,
+        -27.369,
+        -27.265,
+        -27.202
+      ],
+      [
+        -27.58,
+        -27.525,
+        -27.397,
+        -27.283,
+        -27.192,
+        -27.132
+      ],
+      [
+        -27.553,
+        -27.485,
+        -27.388,
+        -27.272,
+        -27.192,
+        -27.108
+      ],
+      [
+        -27.508,
+        -27.394,
+        -27.313,
+        -27.246,
+        -27.156,
+        -27.026
+      ],
+      [
+        -27.411,
+        -27.286,
+        -27.2,
+        -27.153,
+        -27.08,
+        -26.963
+      ]
+    ]
+  },
+  "expected": {
+    "natural_spline": -27.328
+  },
+  "tolerance": {
+    "natural_spline": {
+      "absolute": 0.00055,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -17,6 +17,8 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 | C.1, second route | N = 4428834.70893 "by the older series" is not the series of C.2 but that series with the meridian arc cut at e⁶. With the exact arc, as C.2 asks, it is **4428834.70879**, the value of Krüger's series. | Both arcs computed: 4428834.708930 with the cut arc, 4428834.708789 with the arc by integration. | Exact arc. |
 | C.4, example 1 | The G form is printed 0.999819983183 with r² = 4.0600957538·10¹³. The mean latitude of the ends gives r² = 4.060095734·10¹³ and **0.999819983184**. | Recomputed with both. | Mean latitude of the ends. |
 | C.4, example 2 | The exact D/s is printed 1.000003128374. Right is **1.000003128380**, 0.12 µm more on 20 km. | Geodesic integrated step by step, projected with the closed form: 1.00000312838017; the crate: 1.00000312838017. | The vector has the right value. |
+- **E.2, example 1, mean normal gravity.** The entry prints γ̄ = 9.7991530929. Its own formula of E.1 gives 9.7991530823 (34-digit decimal arithmetic); the printed number is C/H*, with H* from the series, which is 2 µm short. N − ζ changes by 6 µm. The code follows the formula.
+- **Formats document 05, BYN, first value.** The sample `cgg2013ai08_reduced.byn` begins with `00 00 2D BA`, that is 11.706 m, not `00 00 2C BA` and 11.450 m.
 
 ## Unclear or silent
 
@@ -34,6 +36,13 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - **C.8, a place far outside its zone.** The entry gives no borders of zones. The crate warns when |k − 1| is above 3000 ppm or the convergence above 8° (`ZoneReach`). The limits are ours: every point that NGS published for a zone lies inside. Four zones or systems have wider ones: SPCS2022 020001 (all of Alaska) and 480001 (all of Texas), SPCS 83 5010 (Aleutian Islands), and UPS. No warning does not mean that the place lies in the zone: a neighbouring state is often not noticed, and in a Transverse Mercator zone a place far to the north or south is not.
 - **C.8, SPCS 27.** No table of zones, so there is none in the crate.
 - **C.8, SPCS 83.** The entry points to Appendix A of NOS NGS 5. The single zone of Kentucky (1600) is younger; its constants are from 10 KAR 5:010 (2001).
+- **D.2, full rotation against small angles.** The entry gives 0.12 mm at 1″ for three equal angles, without a place. At GODE the difference is 0.21 mm. It depends on the place, so the test compares with the terms of second order, θ²(−X + Y + Z, −Y + Z, −Z), instead.
+- **D.3, third value.** The published Z of La Canoa is 5 mm above the computed one, as the entry says. The vector allows 1 cm, because the inputs are printed to 1 cm; a second vector holds the computed digits.
+- **D.5, realisations with equal parameters.** NAD 83(2011), (CORS96) and (NSRS2007) have one row. A way there and back would give the same coordinates and hide centimetres, so `path::transform` refuses it (`same-parameters`).
+- **D.8.** No published example to NATRF2022 exists. What is shown is the ITRF2020 half of the way, by Exercise 5 of HTDP, and the sign and size of the rotation, by the velocity of GODE.
+- **E.5, which rule GEOID18 needs: settled.** The entry had no real value of GEOID18. Ten heights of the NGS geoid service in the mountains of California (2026-12-25) agree with the natural spline within 0.5 mm; the biquadratic rule is 11 to 14 mm off there. 332 geoid heights on datasheets agree within 1.1 mm with the spline and 2.4 mm with the biquadratic rule.
+- **E.5, INTG near the edge.** Which rule INTG takes in the row next to the edge is "not confirmed" in the entry. The crate takes 6 × 6 nodes where they exist, then 4 × 4, then bilinear.
+- **E.1, normal gravity at 45°.** The printed constants give 9.80619920249, the published value is 9.806199203: 0.51 units of the last digit apart, because the constants are rounded too.
 
 ## For `crates/core` and `CONVENTIONS.md`
 
@@ -41,6 +50,7 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - Settled: `Covariance::from_propagation` of the core crate carries `correlations_stated() == false` through a propagation, and `Matrix3::propagate` uses it.
 - `CONVENTIONS.md` section 3 is silent about a place without frame and height. Decision here: `SurfacePoint`, for formulas only.
 - **B.4, step 5, cos²β₂ − cos²β₁.** The document does not say how to form it. From sines it loses half the digits when both ends are near opposite poles; the published test set showed 38 µm at the end point. The code uses cosines there and sines near the equator.
+- `core::reading::Place` knows line and column only. A binary grid has byte positions; the remarks of its readers stand at line 0.
 
 ## In the published data of NGS
 

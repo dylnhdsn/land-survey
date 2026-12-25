@@ -108,6 +108,32 @@ pub enum Error {
         /// The target frame.
         to: &'static str,
     },
+    /// The numbers do not make a grid.
+    NotAGrid {
+        /// Why.
+        reason: String,
+    },
+    /// A file is not the grid that it should be.
+    UnreadableGrid {
+        /// The format.
+        format: &'static str,
+        /// Why.
+        reason: String,
+    },
+    /// The place, or a node that the rule needs, lies outside the grid.
+    OutsideTheGrid {
+        /// The latitude, degrees.
+        latitude_deg: f64,
+        /// The longitude, degrees, east positive.
+        longitude_deg: f64,
+    },
+    /// The grid has no value beside the place.
+    NoGridValue {
+        /// The latitude, degrees.
+        latitude_deg: f64,
+        /// The longitude, degrees, east positive.
+        longitude_deg: f64,
+    },
     /// The text is no grid reference of MGRS or USNG.
     UnreadableGridReference {
         /// The text.
@@ -138,6 +164,10 @@ impl Error {
             Self::OtherZone { .. } => "other-zone",
             Self::UnknownZone { .. } => "unknown-zone",
             Self::UnknownFrame { .. } => "unknown-frame",
+            Self::NotAGrid { .. } => "not-a-grid",
+            Self::UnreadableGrid { .. } => "unreadable-grid",
+            Self::OutsideTheGrid { .. } => "outside-the-grid",
+            Self::NoGridValue { .. } => "no-grid-value",
             Self::FrameWithoutRealisation { .. } => "frame-without-realisation",
             Self::UnknownPlate { .. } => "unknown-plate",
             Self::NoPath { .. } => "no-path",
@@ -185,6 +215,14 @@ impl Error {
             Self::OtherFrameOfVelocity { .. } => {
                 "Give the velocity in the source or in the target frame; transform it first if needed."
             }
+            Self::NotAGrid { .. } => {
+                "Compare rows, columns, steps and corner with the description of the grid."
+            }
+            Self::UnreadableGrid { .. } => {
+                "Check that the file is complete and of this format; fetch it again from its agency."
+            }
+            Self::OutsideTheGrid { .. } => "Use the grid of the region in which the place lies well inside.",
+            Self::NoGridValue { .. } => "The grid does not cover this place: use another one of the agency.",
             Self::UnknownFrame { .. } => {
                 "Give the full name with the realisation, such as NAD 83(2011), ITRF2020 or WGS 84(G2296)."
             }
@@ -226,6 +264,14 @@ impl fmt::Display for Error {
             }
             Self::OtherFrameOfVelocity { velocity, from, to } => {
                 write!(f, "the velocity is in {velocity}, the change goes from {from} to {to}")
+            }
+            Self::NotAGrid { reason } => write!(f, "not a grid: {reason}"),
+            Self::UnreadableGrid { format, reason } => write!(f, "not a readable {format} grid: {reason}"),
+            Self::OutsideTheGrid { latitude_deg, longitude_deg } => {
+                write!(f, "{latitude_deg}°, {longitude_deg}° is outside the grid or too near to its edge")
+            }
+            Self::NoGridValue { latitude_deg, longitude_deg } => {
+                write!(f, "the grid has no value beside {latitude_deg}°, {longitude_deg}°")
             }
             Self::UnknownFrame { name } => write!(f, "no known frame is named \"{name}\""),
             Self::UnreadableGridReference { text, reason } => {

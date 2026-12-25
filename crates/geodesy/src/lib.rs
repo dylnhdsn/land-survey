@@ -50,9 +50,16 @@ pub mod utm;
 pub mod zone;
 // Group D: frames and transformations.
 pub mod frames;
+pub mod grid;
+pub mod grid_files;
 pub mod helmert;
+pub mod molodensky;
 pub mod path;
 pub mod plate;
+// Group E: gravity and heights.
+pub mod geoid;
+pub mod gravity;
+pub mod tidal;
 // Group G.3: the norths.
 pub mod norths;
 

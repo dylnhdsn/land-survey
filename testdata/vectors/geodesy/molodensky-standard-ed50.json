@@ -1,0 +1,42 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "WGS 84 to ED50, standard Molodensky",
+  "operation": "molodensky",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.4",
+    "example": "Example, standard"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "target_ellipsoid": "International 1924",
+    "latitude_packed": "53.483382",
+    "longitude_packed": "2.074638",
+    "height_m": 73,
+    "tx_m": 84.87,
+    "ty_m": 96.49,
+    "tz_m": 116.95,
+    "form": "standard"
+  },
+  "expected": {
+    "latitude_change_arcsec": 2.74542,
+    "longitude_change_arcsec": 5.09703,
+    "target_height_m": 28.0214
+  },
+  "tolerance": {
+    "latitude_change_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "longitude_change_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "target_height_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
