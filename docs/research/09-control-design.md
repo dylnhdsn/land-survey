@@ -317,7 +317,7 @@ $$Q_x'=Q_x-\frac{Q_xf^TfQ_x}{q+fQ_xf^T},\qquad r_{new}=\frac{q}{q+fQ_xf^T}$$
 
 **Reading**
 1. Plan A passes ALTA/NSPS on all lines with room to spare, and would hide any blunder at a corner.
-2. Plan B hardly makes the result finer. What it buys is control: nothing over about 10 mm stays hidden.
+2. Plan B hardly makes the result finer. What it buys is control: an error that would move a lot line by more than about 10 mm is found with a chance of 80 % or more.
 3. Neither plan gives 2 cm against the datum. That comes from K1 and K2; no work at the lot can cure it. **Name the cause of a failure: control, geometry, or instrument.**
 
 **The greedy search from plan A**, eight candidates (corner from K2; tape line between neighbours), first aim fewest observations with $r_i<0.1$, second least sum of traces over the four pairs:
@@ -330,7 +330,7 @@ $$Q_x'=Q_x-\frac{Q_xf^TfQ_x}{q+fQ_xf^T},\qquad r_{new}=\frac{q}{q+fQ_xf^T}$$
 | 3 | corner 4 from K2 | 1 | 0.724 | 158.46 |
 | 4 | corner 1 from K2 | 0 | 0.698 | 147.20 |
 
-It ends with 17 observations + 2 = 19, one less than plan B, with a distance along a lot line that needs a third set-up or a tape. The search did not know that cost. **Costs must be in set-ups and minutes, not in observations.**
+It ends with 19 observations, one less than plan B, with a distance along a lot line that needs a third set-up or a tape. The search did not know that cost. **Costs must be in set-ups and minutes, not in observations.**
 
 **Second route.** Centring as unknown offsets with a prior instead of a covariance; derivatives by central differences; QR instead of normal equations: $Q_x$ of both plans agrees within $2\times10^{-8}$ mm². The sums of $r_i$ equal the redundancy. The $\nabla_0$ and the greedy table have one route.
 
@@ -361,4 +361,98 @@ $Q_x$ up, 2 CORS, 4 h, mm²: variance 120.069; covariance 20.816 for marks that 
 4. All 24 lines entered as if independent give 7.737 mm up instead of 10.958: 29 % too good, with nothing measured more.
 
 **Second route.** Occupation model against vectors with full session covariance: equal within $10^{-13}$ mm². Simulation of 200 000 surveys, up, 2 CORS, 4 h: 10.913, 10.934, 10.940, 10.936 mm against 10.958. Sum of $r_i$ 8.000000 and 4.000000. $\nabla_0$ by one route. Checked against no outside program.
+
+---
+
+# 5. The process we could automate (proposal)
+
+All of part 5 is a proposal. (Parts 3 and 4 follow it in the order of writing.)
+
+**The promise in one line:** the user draws the site, says what it is for, and gets a plan that passes the rule, or a plain reason why it cannot.
+
+## 5.1 What goes in
+
+| Input | From the user | Default |
+|---|---|---|
+| Site | outline or parcel; points that must be reached | parcel from the project |
+| Purpose | lot, subdivision, corridor, drone, building site | – |
+| Rule | one or more named rules with edition | by purpose and state, shown, never silent |
+| Frame | system, tag, epoch, height datum, foot | of the project; none is guessed |
+| Instruments | total station (″, mm + ppm), level, receivers and how many, tripods with fixed height or not | the user's list, kept between jobs |
+| People and time | crew, working hours, days | one crew, one day |
+| Marks known already | found marks with source, date, state | none |
+| Obstacles, closed ground | drawn by hand, or terrain | none, **and said so** |
+
+At most five questions on the first screen: where, what for, which rule, which instruments, when. All else has a default that can be opened.
+
+## 5.2 The steps
+
+D = the program decides; P = the program proposes, a person can change it; S = only the surveyor.
+
+| Step | What happens | D / P / S | Core today | Missing (crate) |
+|---|---|---|---|---|
+| 1 Rule to numbers | limits per point, per pair, for repeats, spacing, counts | P; choice of the rule: S | ALTA and state rules in `adjust` `standards` | NGS 92 and Caltrans as data with edition and section (`adjust`, tables) |
+| 2 Find marks | ask for marks and CORS around the site | D (fetching with consent) | nearest CORS from a list in `fetch`; one mark by PID; state file; reader for data sheets in `formats` | marks by box or radius (`fetch`) |
+| 3 Rank marks | accuracy, kind of height, stability, last report, distance, quadrant, sky | P; **which marks are held: S** | covariance of a data sheet: `adjust` `datum::datasheet_covariance` | the ranking (new planner module) |
+| 4 First layout | a pattern by purpose (5.3) | P; final place of a new mark: S | – | patterns (planner) |
+| 5 What sees what | sights over terrain; sky at each mark | D from data; confirmed on site: S | orbits and dilution in `gnss`; surfaces in `imaging` [not checked here] | sight line and horizon from terrain, count and DOP behind an obstruction over a day, math/05 H.4 (`gnss`, `imaging`) |
+| 6 Sigmas | from instruments, centring, session time | P; each shown with its origin | `adjust` `weighting`; `angle precision` | time law of 2.9 and a table of the user's own experience (`gnss` or planner) |
+| 7 Forecast | $Q_x$, ellipses, pairs, $\nabla_0$ and effect | D | all formulas in `adjust`, parts F and G; `session plan` counts | a call that takes a plan **without values**; the covariance **between two points** in the answer of `plane adjust` and `space adjust`; sessions with joint covariance and set-up centring in the commands (library only today); patterns of 2.6 for occupations (`adjust`, `cli`) |
+| 8 Improve | greedy with exchange until all pass; costs in set-ups and minutes | P, each change in words | add, remove and predict one observation: `Estimate::{with, without, predicted}` | math/03 L: candidates, gains, costs, stop (`adjust` for the gain, planner for the rest) |
+| 9 Schedule | who stands where and when; repeats 3 to 21 h apart; travel | P; safety, access, dates: S | `session plan` | the scheduler (planner); driving times have no source yet |
+| 10 Papers | control scheme, crew sheet, fetch list, proposal | D; signature and any statement of accuracy: S | `plan add` holds points and methods; `data plan` lists files for a day | network, sigmas, schedule in the plan record (`data`); drawing |
+| 11 After the visit | mark gone, sight blocked, point moved: plan again from there | P | – | states of a mark: planned, found, gone, unfit (`data`) |
+| 12 After the survey | compare plan and result (5.6) | D; acceptance: S | adjustment and tests in `adjust` | the comparison (planner) |
+
+**Where the planner lives.** `adjust` may use `core`, `geodesy` and `observations` only, so the search over marks, terrain and time does not belong there. A crate of its own above `adjust`, `gnss` and `data`, or a module of `jobs`: for the design unit to decide.
+
+**The plan record today** has `expected_uncertainty` and does not say whether it is one sigma or 95 %. It needs: kind (one sigma, 95 % radius, semi-major axis), against what (datum or a named point), the rule it was tested against, and the sigmas used. Without this no later comparison is honest.
+
+## 5.3 First layouts by purpose
+
+| Purpose | Pattern | From |
+|---|---|---|
+| Lot | two control marks that see each other, outside the building work; every corner from both; the line between them measured from both ends | example 1 |
+| Subdivision | GNSS marks at three or more edges; loop of set-ups through the streets with cross ties; every new corner from two set-ups | Caltrans 9.4-3, 9.4-4 |
+| Corridor | four primary marks in quadrants; azimuth pairs at both ends and at most 3 miles apart; traverse of at most 15 legs between them; levels to two bench marks or more | Caltrans 9.4-3 to 9.4-5 |
+| RTK site | four marks in quadrants, site inside, all with heights | Caltrans 9.4-3 |
+| Drone | targets at corners, along the edges, in the middle and at the height extremes; check points apart from them, never in the adjustment | [01, 1.2](01-land-surveying.md); [practice] |
+| Building site | ring of marks around, each set-up sees three or more; pillars or wall targets for repeated free stations | Caltrans 7.4-2; [practice] |
+
+For drones the forecast covers the **targets**, not the map. Accuracy of the map from a layout of targets needs a bundle forecast ([math/06](math/06-imaging-lidar-surfaces.md)); do not promise it.
+
+## 5.4 What the screen must say
+
+- One line on top: "Passes ALTA/NSPS 2026. Weakest line: 3-4, 14.8 of 22.3 mm." Then the map, coloured by **share of the limit used**, not by raw size.
+- Two marks of quality side by side: *how fine* and *how well checked*. A plan with unchecked points is **not** shown as passed, even when the rule passes (example 1).
+- Every failure with its cause (control, geometry, instrument, time) and the cheapest cure.
+- "Under 10 % away from the limit" is its own state: neither passed nor failed (example 2).
+- Every sigma can be opened: maker's figure, manual, own experience, guess.
+- Words of the trade: "a mistake that could stay hidden", not "minimal detectable bias". The term stands in the details.
+- The forecast is called a forecast. It is never printed as an accuracy statement on a map (B&P 8726(a)(14)).
+
+## 5.5 What comes out
+
+1. **The plan:** marks, measurements, sigmas, forecast against the rule, margins, what was assumed.
+2. **The schedule:** sessions with start, end, receiver, mark, person; offsets checked against the rule.
+3. **Crew sheet for each mark:** how to reach it, description, photograph if there is one, what to check (stable, stamping, sky), spare mark if it is gone, sights to take, heights to measure twice.
+4. **Fetch list:** station files, orbits, geoid, for the days of the plan. Most exist only after the survey, so the list is kept and run later.
+5. **Control scheme** as a drawing: for California the base of what B&P 8771.5 asks; for NGS the project diagram.
+6. **Open questions to the surveyor.**
+
+## 5.6 Plan against result
+
+| Compare | Test | If it fails, say |
+|---|---|---|
+| Was all measured? | list against list | what is missing and which point is now unchecked |
+| Were the sigmas right? | $\hat\sigma_0^2=v^TPv/r$ between $\chi^2_{\alpha/2,r}/r$ and $\chi^2_{1-\alpha/2,r}/r$, for each group too (math/03 F.1, E.4) | which group was planned too well or too badly |
+| Did geometry change? | $Q_x$ from the plan's sigmas with the lines really measured, against the plan | which change made it worse |
+| Does the result pass the rule? | with the sigmas **after** the survey | the pairs that fail |
+| Repeats | against the rule's limits (NGS 92, 7.3) | which occupation |
+
+Keep the plan unchanged beside the result. The group factors go into the user's table of experience: after some jobs the tool forecasts with the user's own numbers. That is the best answer to the weakest point of every forecast, the assumed sigmas.
+
+## 5.7 What an office cannot know
+
+Whether the mark still exists and has not moved; trees and new buildings; whether one may enter; traffic; radio noise and reflections; how careful the crew is; the state of the ionosphere on the day. Each is a line on the crew sheet, not a hidden assumption.
 
