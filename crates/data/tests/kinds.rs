@@ -505,7 +505,8 @@ fn links_lead_to_the_right_kind_and_say_which_sort_they_are() {
 /// Numbers that a sloppy way through text would change.
 #[test]
 fn numbers_come_back_to_the_last_bit() {
-    let hard = [0.1 + 0.2, 1_969_286.258_600_000_1, 5e-324, 1.797_693_134_862_315_7e308, -0.0, 1.0 / 3.0];
+    let hard =
+        [0.1 + 0.2, 1_969_286.258_6_f64.next_up(), 5e-324, 1.797_693_134_862_315_7e308, -0.0, 1.0 / 3.0];
     for number in hard {
         let body = with(&fewest("coordinate"), "easting", metres(number));
         let read = read("coordinate", &body).unwrap();
