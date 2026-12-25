@@ -1,0 +1,198 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "What is out of date after the prism constant of a set-up was corrected",
+  "operation": "states-after-correction",
+  "reference": {
+    "document": "docs/dev/DATA-LAYER.md",
+    "entry": "2.3, 7",
+    "example": "A correction, before signing"
+  },
+  "kind": "derived",
+  "source": "the design itself",
+  "inputs": {
+    "records": [
+      {
+        "thing": "person-1",
+        "inputs": []
+      },
+      {
+        "thing": "setup-1",
+        "inputs": []
+      },
+      {
+        "thing": "setup-4",
+        "inputs": []
+      },
+      {
+        "thing": "observation-1",
+        "inputs": []
+      },
+      {
+        "thing": "observation-71",
+        "inputs": []
+      },
+      {
+        "thing": "document-1",
+        "inputs": []
+      },
+      {
+        "thing": "parcel-1",
+        "inputs": [
+          "document-1.1"
+        ]
+      },
+      {
+        "thing": "reduction-1",
+        "inputs": [
+          "observation-1.1",
+          "setup-1.1"
+        ]
+      },
+      {
+        "thing": "reduction-71",
+        "inputs": [
+          "observation-71.1",
+          "setup-4.1"
+        ]
+      },
+      {
+        "thing": "run-1",
+        "inputs": [
+          "reduction-1.1",
+          "reduction-71.1"
+        ]
+      },
+      {
+        "thing": "run-2",
+        "inputs": [
+          "reduction-1.1",
+          "reduction-71.1"
+        ]
+      },
+      {
+        "thing": "coordinate-3",
+        "inputs": [
+          "run-2.1"
+        ]
+      },
+      {
+        "thing": "parcel-2",
+        "inputs": [
+          "coordinate-3.1"
+        ]
+      },
+      {
+        "thing": "question-1",
+        "inputs": [
+          "parcel-2.1"
+        ]
+      },
+      {
+        "thing": "decision-1",
+        "inputs": [
+          "question-1.1",
+          "person-1.1"
+        ]
+      },
+      {
+        "thing": "output-1",
+        "inputs": [
+          "parcel-2.1",
+          "decision-1.1"
+        ]
+      },
+      {
+        "thing": "check-1",
+        "inputs": [
+          "output-1.1"
+        ]
+      }
+    ],
+    "corrected": "setup-4.1"
+  },
+  "expected": {
+    "out_of_date": "reduction-71.1 run-1.1 run-2.1 coordinate-3.1 parcel-2.1 question-1.1 decision-1.1 output-1.1 check-1.1",
+    "setup-4.1": "replaced",
+    "setup-4.2": "current",
+    "person-1.1": "current",
+    "setup-1.1": "current",
+    "observation-1.1": "current",
+    "observation-71.1": "current",
+    "document-1.1": "current",
+    "parcel-1.1": "current",
+    "reduction-1.1": "current",
+    "reduction-71.1": "out-of-date",
+    "run-1.1": "out-of-date",
+    "run-2.1": "out-of-date",
+    "coordinate-3.1": "out-of-date",
+    "parcel-2.1": "out-of-date",
+    "question-1.1": "out-of-date",
+    "decision-1.1": "out-of-date",
+    "output-1.1": "out-of-date",
+    "check-1.1": "out-of-date",
+    "chain_of_check-1.1": "output-1.1 parcel-2.1 coordinate-3.1 run-2.1 reduction-71.1 setup-4.1"
+  },
+  "tolerance": {
+    "out_of_date": {
+      "why": "text must agree exactly"
+    },
+    "setup-4.1": {
+      "why": "text must agree exactly"
+    },
+    "setup-4.2": {
+      "why": "text must agree exactly"
+    },
+    "person-1.1": {
+      "why": "text must agree exactly"
+    },
+    "setup-1.1": {
+      "why": "text must agree exactly"
+    },
+    "observation-1.1": {
+      "why": "text must agree exactly"
+    },
+    "observation-71.1": {
+      "why": "text must agree exactly"
+    },
+    "document-1.1": {
+      "why": "text must agree exactly"
+    },
+    "parcel-1.1": {
+      "why": "text must agree exactly"
+    },
+    "reduction-1.1": {
+      "why": "text must agree exactly"
+    },
+    "reduction-71.1": {
+      "why": "text must agree exactly"
+    },
+    "run-1.1": {
+      "why": "text must agree exactly"
+    },
+    "run-2.1": {
+      "why": "text must agree exactly"
+    },
+    "coordinate-3.1": {
+      "why": "text must agree exactly"
+    },
+    "parcel-2.1": {
+      "why": "text must agree exactly"
+    },
+    "question-1.1": {
+      "why": "text must agree exactly"
+    },
+    "decision-1.1": {
+      "why": "text must agree exactly"
+    },
+    "output-1.1": {
+      "why": "text must agree exactly"
+    },
+    "check-1.1": {
+      "why": "text must agree exactly"
+    },
+    "chain_of_check-1.1": {
+      "why": "text must agree exactly"
+    }
+  },
+  "notes": "The links of the worked example, with one or two things of each kind. The numbers of the example have gaps here; the test gives the store the things in this order and translates the names. The full example is a test of the unit DL4."
+}

@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 535 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 555 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|
@@ -15,16 +15,16 @@ The full table is `licences.tsv` in this folder: 535 rows, tab separated, one ro
 
 | Kind | Not allowed | With duties | Not known | Free | Rows |
 |---|---|---|---|---|---|
-| Libraries | 0 | 81 | 0 | 0 | 81 |
+| Libraries | 0 | 98 | 0 | 1 | 99 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
-| Test data in the repository | 14 | 2 | 86 | 159 | 261 |
+| Test data in the repository | 14 | 2 | 86 | 161 | 263 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 5 | 66 |
 | Standards and specifications | 2 | 32 | 13 | 3 | 50 |
-| **All** | **35** | **183** | **147** | **170** | **535** |
+| **All** | **35** | **200** | **147** | **173** | **555** |
 
 ## What matters most
 
-1. **No library bars a sale.** All 81 packages of `Cargo.lock` that are not our own declare MIT or a choice that includes it. `unicode-ident` adds the Unicode licence. The product must carry a file with all notices.
+1. **No library bars a sale.** All 98 packages of `Cargo.lock` that are not our own declare MIT or a choice that includes it. SQLite, the C code in `libsqlite3-sys`, is in the public domain. `unicode-ident` adds the Unicode licence. The product must carry a file with all notices.
 2. **faer** declares MIT, but its package holds parts from Eigen under the Mozilla Public License 2.0, and parts of LAPACK, AMD and COLAMD under BSD. Ship its four `COPYING` files, say where its source is, and keep it unchanged (`DEPENDENCIES.md`).
 3. **12 packages hold no text of the MIT licence they declare**, faer among them: equator 0.2.2, equator-macro 0.2.1, faer 0.24.4, faer-traits 0.24.0, nano-gemm 0.2.2, nano-gemm-c32 0.2.1, nano-gemm-c64 0.2.1, nano-gemm-codegen 0.2.1, nano-gemm-core 0.2.1, nano-gemm-f32 0.2.1, nano-gemm-f64 0.2.1, pulp-wasm-simd-flag 0.1.1. MIT asks that its text and the copyright line go along, so both must be taken from the repositories of these packages before the first sale.
 4. **CODE products (Bern)**: the files ask only for a citation, but the web notice of the University of Bern forbids commercial use of "the information on this website". Whether it covers the products is open. Orbits, clocks, biases and ionosphere maps of CODE wait for an answer.
@@ -50,7 +50,7 @@ New for the list of closed servers: `www.buildingsmart.org` and `technical.build
 
 ## 3. Test data in the repository
 
-The table has rows for 257 vectors of `testdata/` and for tests and examples in source files and documents (4 rows). 159 vectors are our own numbers or come from US government works. 2 come from ERFA (BSD). 82 vectors and those 4 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. 14 come from the UNSW textbook. A product does not contain any of them.
+The table has rows for 259 vectors of `testdata/` and for tests and examples in source files and documents (4 rows). 161 vectors are our own numbers or come from US government works. 2 come from ERFA (BSD). 82 vectors and those 4 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. 14 come from the UNSW textbook. A product does not contain any of them.
 
 ## 4. Samples outside the repository
 
@@ -77,9 +77,9 @@ The points that wait for counsel stand in `docs/research/formats/06-legal-and-re
 
 Also not allowed, inside services that count elsewhere: current forecasts of VMF ("non-commercial, scientific use only"), and bundling of ESA data. The CC BY-SA grids of Brazil and Hungary at cdn.proj.org stay out until counsel has looked.
 
-## Allowed with duties (183)
+## Allowed with duties (200)
 
-- **Libraries (81):** all. Ship the notices; for faer also the MPL 2.0 and BSD files.
+- **Libraries (98):** all packages. Ship the notices; for faer also the MPL 2.0 and BSD files.
 - **Data services (37):** api.tidesandcurrents.noaa.gov, apps.epsg.org, aviationweather.gov, beta.ngs.noaa.gov, cdn.proj.org, data.gnss.ga.gov.au, earth-info.nga.mil, epsg.org, ga-gnss-data-rinex-v1.s3.amazonaws.com, geodesy.noaa.gov, geographiclib.sourceforge.io, gis.blm.gov, gis.utah.gov, github.com, glorecords.blm.gov, gssc.esa.int (FTP), naif.jpl.nasa.gov, noaa-cors-pds.s3.amazonaws.com, noaa-global-hourly-pds.s3.amazonaws.com, noaa-nos-coastal-lidar-pds.s3.amazonaws.com, open.canada.ca, qzss.go.jp, raw.githubusercontent.com, registry.opendata.aws, s3-ap-southeast-2.amazonaws.com, s3-us-west-2.amazonaws.com, services.swpc.noaa.gov, tidesandcurrents.noaa.gov, tnmaccess.nationalmap.gov, vmf.geo.tuwien.ac.at, webapp.csrs-scrs.nrcan-rncan.gc.ca, www.ga.gov.au, www.gsc-europa.eu, www.ncei.noaa.gov, www.ngdc.noaa.gov, www.ngs.noaa.gov, www.swpc.noaa.gov. Mostly: name the source, no hint of endorsement, do not call changed data original.
 - **Test vectors (2):** core/date-from-mjd-1996, core/date-to-mjd-2003.
 - **Samples (31 sources):** github.com/OSGeo/gdal (85), geodesy.noaa.gov (24), github.com/PDAL/PDAL (24), github.com/OSGeo/PROJ (17), github.com/laspy/laspy (11), github.com/GeoscienceAustralia/DynAdjust (10), github.com/libLAS/libLAS (10), pria.us (10), github.com/noaa-ngs/htdp (8), huggingface.co (7), github.com/PointCloudLibrary/pcl (6), schemas.opengis.net (5), gis.blm.gov (5), github.com/semuconsulting/pynmeagps (5), github.com/norwegian-geotechnical-institute/kof-parser (4), noaa-cors-pds.s3.amazonaws.com (4), github.com/mrahnis/opusxml (3), github.com/semuconsulting/pyrtcm (3), github.com/semuconsulting/pysbf2 (3), github.com/mozman/ezdxf (2), github.com/KubaSzostak/JobXML (2), github.com/OpenRoLand/rw5 (2), github.com/semuconsulting/pyubx2 (2), github.com/davidcaron/pye57 (2), github.com/willsmith443/12da_to_agent (1), github.com/davidpettersson/joddla (1), sourceforge.net (1), proj.org (1), apps.epsg.org (1), github.com/GeoscienceAustralia/GeodesyML-Java-Bindings (1), www.blm.gov (1).
@@ -93,7 +93,7 @@ Also not allowed, inside services that count elsewhere: current forecasts of VMF
 - **Samples (18 sources):** www.federalregister.gov (44), landxml.org (22), github.com/geospace-code/georinex (20), github.com/buildingSMART/IFC4.x-IF (18), webapp.csrs-scrs.nrcan-rncan.gc.ca (10), github.com/International-GNSS-Service/GeodesyML (8), github.com/tomojitakasu/RTKLIB (8), easysurveying.wordpress.com (5), spatialreference.org (4), www.aiub.unibe.ch (4), gis.idwr.idaho.gov (3), gismaps.kingcounty.gov (2), vdatum.noaa.gov (2), ww2.trimble.com (1), services.arcgis.com (1), holt.oso.chalmers.se (1), maia.usno.navy.mil (1), www.denvergov.org (1).
 - **Standards (13):** NMEA 0183; RTCM 2, 3 and NTRIP; UBX, SBF, NovAtel OEM, GREIS, BINEX; Leica SKI ASCII, GSI, DBX, HeXML; AASHTO SDMS; LandXML 1.0 to 2.0; DWG; DGN; IFC 4.3; GeodesyML, IGS site log; MISMO reference model; ALTA/NSPS survey standards 2026; the makers' ppm constants, formulas of ISO 17123-2, -3 and -4 and centring formulas of STAR*NET in the code of crates/observations. Unlike test data, these are part of the product.
 
-The other 170 rows are free: 3 data services, 159 test vectors, 5 sources of samples and 3 groups of standards.
+The other 173 rows are free: SQLite, 3 data services, 161 test vectors, 5 sources of samples and 3 groups of standards.
 
 ## Whom to ask first
 

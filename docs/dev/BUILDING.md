@@ -25,3 +25,12 @@ node <nagatha>/bin/nagatha.mjs heavy --need-gb 5 -- cargo test --workspace
 ## Toolchain
 
 `rust-toolchain.toml` names the installed channel `stable-x86_64-pc-windows-msvc`, tested as Rust 1.95.0. It does not say "1.95.0", because rustup would then download a second copy of the same compiler. `rust-version` in `Cargo.toml` holds the lowest version. On another system, change the channel to `stable`.
+
+## The C compiler
+
+The crate `data` contains SQLite, which is C code. Cargo compiles it once for each build folder; nothing is downloaded for it, and no SQLite has to be installed.
+
+- **Windows:** the Visual Studio Build Tools with the workload "Desktop development with C++": the compiler `cl.exe` (MSVC v143) and a Windows SDK. The Rust toolchain for `msvc` needs the same tools for linking, so a computer that builds the other crates has them. Cargo finds them by itself; no "Developer Command Prompt" is needed. Tested with Build Tools 2022, version 17.14, compiler 14.44, SDK 10.0.26100.
+- **Other systems:** a C compiler named `cc`, such as gcc or clang. Not tested.
+- Do not set `LIBSQLITE3_SYS_USE_PKG_CONFIG` and `LIBSQLITE3_FLAGS`: they change which SQLite is used and how it is built.
+- If the build of `libsqlite3-sys` stops because it finds no `cl.exe`, the workload is missing.

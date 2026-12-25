@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Hashes of three actions and their records",
+  "operation": "hash-chain",
+  "reference": {
+    "document": "docs/dev/DATA-LAYER.md",
+    "entry": "2.1",
+    "example": "one record in full, section 7, shortened"
+  },
+  "kind": "derived",
+  "source": "computed with hashlib of Python from the lines that README.txt of a project describes",
+  "inputs": {
+    "project": "{\"name\":\"Lot 7\"}",
+    "coordinate": "{\"origin\":\"computed\",\"point\":\"point-3\",\"frame\":\"NAD83(2011) / California zone 5\",\"epoch\":2010.0,\"easting\":{\"stated\":null,\"unit\":\"metre\",\"si\":1969286.2586}}"
+  },
+  "expected": {
+    "project-1.1": "b07246a2f6d968da532bf2f9a9e229def0c8d127e39e716258ac2a48989d7684",
+    "action_1": "cc83309e0f1c32606e414f17e0f96672660e29d69aeec6a68eab48ac7b10992c",
+    "coordinate-1.1": "6a211cd5be992161b1890ddedee203f30530478e4b09ce9fd00d1d3c2a741b7e",
+    "action_2": "9ad085e5f88598d3266633d75416fbcc8d142bc0917474f87c4c987b374b2b5a",
+    "run-1.2": "660025ab1113a81b93b3a7b038de2018a4e7a3eef84196eea191c29ac9f0f496",
+    "action_3": "9a53b98fc90c4af95dfd5ee4469bd2bd9f5aedf0a0f34fa36e37c65aa564cfea"
+  },
+  "tolerance": {
+    "project-1.1": {
+      "why": "text must agree exactly"
+    },
+    "action_1": {
+      "why": "text must agree exactly"
+    },
+    "coordinate-1.1": {
+      "why": "text must agree exactly"
+    },
+    "action_2": {
+      "why": "text must agree exactly"
+    },
+    "run-1.2": {
+      "why": "text must agree exactly"
+    },
+    "action_3": {
+      "why": "text must agree exactly"
+    }
+  },
+  "notes": "A second way: another program and another implementation of SHA-256. If the lines ever change, old projects cannot be checked any more, so this vector must never be adapted."
+}
