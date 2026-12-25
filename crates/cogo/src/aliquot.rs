@@ -139,8 +139,10 @@ pub fn read_aliquots(text: &str) -> Result<Vec<AliquotPart>> {
         if words.is_empty() {
             continue;
         }
-        let unreadable =
-            || Error::UnreadableCall { expected: "an aliquot part such as S1/2NE1/4", words: words.to_owned() };
+        let unreadable = || Error::UnreadableCall {
+            expected: "an aliquot part such as S1/2NE1/4",
+            words: words.to_owned(),
+        };
         let mut divisions = Vec::new();
         let whole = ["all", "all of the section", "the section"].contains(&words);
         let mut rest = if whole { "" } else { words };
@@ -190,9 +192,16 @@ fn division(text: &str) -> Option<(Aliquot, &str)> {
         DIRECTIONS.iter().find_map(|(word, letters)| Some((*letters, rest.strip_prefix(word)?)))?;
     let after = after.trim_start_matches(['.', ' ']);
     // "SE11/4" must not pass as a quarter, nor "1/41" as one with a rest.
-    let (share, after) = [("1/2", 0.5), ("1/4", 0.25), ("one-half", 0.5), ("one-quarter", 0.25), ("half", 0.5), ("quarter", 0.25)]
-        .iter()
-        .find_map(|(word, share)| Some((*share, after.strip_prefix(word)?)))?;
+    let (share, after) = [
+        ("1/2", 0.5),
+        ("1/4", 0.25),
+        ("one-half", 0.5),
+        ("one-quarter", 0.25),
+        ("half", 0.5),
+        ("quarter", 0.25),
+    ]
+    .iter()
+    .find_map(|(word, share)| Some((*share, after.strip_prefix(word)?)))?;
     if after.starts_with(|c: char| c.is_ascii_digit() || c == '/') {
         return None;
     }

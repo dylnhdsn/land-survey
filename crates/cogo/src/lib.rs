@@ -11,6 +11,7 @@
 //! and the caller names the way to choose. No answer is a named [`Error`].
 #![deny(clippy::indexing_slicing)]
 
+pub mod aliquot;
 pub mod area;
 pub mod basis;
 pub mod course;

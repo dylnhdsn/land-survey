@@ -131,6 +131,13 @@ pub enum Error {
         /// Why not.
         reason: &'static str,
     },
+    /// Words of a description that cannot be read.
+    UnreadableCall {
+        /// What was expected.
+        expected: &'static str,
+        /// The words.
+        words: String,
+    },
     /// An error of the geodesy crate: a place outside a projection, an iteration without end.
     Geodesy(landsurvey_geodesy::Error),
     /// The cut line crosses the figure in several pieces, so it makes more than two parts.
@@ -182,6 +189,7 @@ impl Error {
             Self::SelfCrossing { .. } => "self-crossing",
             Self::AreaOutOfReach { .. } => "area-out-of-reach",
             Self::NoProportion { .. } => "no-proportion",
+            Self::UnreadableCall { .. } => "unreadable-call",
             Self::Geodesy(error) => error.name(),
             Self::CutInPieces { .. } => "cut-in-pieces",
         }
@@ -216,6 +224,9 @@ impl Error {
             Self::SelfCrossing { .. } => "Check the order of the corners and the sense of the curves.",
             Self::AreaOutOfReach { .. } => "Ask for an area between the two limits.",
             Self::NoProportion { .. } => "Check the record courses, their signs and their order.",
+            Self::UnreadableCall { .. } => {
+                "Look at the words in the document; a misprint is for a person to settle."
+            }
             Self::Geodesy(error) => error.next_step(),
             Self::CutInPieces { .. } => "Choose another direction, or divide the figure first.",
         }
@@ -261,6 +272,7 @@ impl fmt::Display for Error {
                 "{wanted_m2} m² cannot be cut off; possible is between {least_m2} and {greatest_m2} m²"
             ),
             Self::NoProportion { reason } => write!(f, "no proportion: {reason}"),
+            Self::UnreadableCall { expected, words } => write!(f, "expected {expected}, found \"{words}\""),
             Self::Geodesy(error) => error.fmt(f),
             Self::CutInPieces { pieces } => {
                 write!(f, "the cut line crosses the figure in {pieces} pieces")

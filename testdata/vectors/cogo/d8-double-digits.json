@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Lost corner by double proportion, more digits",
+  "operation": "double-proportion",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] figure 7-2, p. 167; [BLME]; more digits computed for the document",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "north": {
+      "found": {
+        "east": 0,
+        "north": 120.493
+      },
+      "to_lost": {
+        "east": 0,
+        "north": -79.24
+      }
+    },
+    "south": {
+      "found": {
+        "east": 0,
+        "north": 0
+      },
+      "to_lost": {
+        "east": 0,
+        "north": 40.0
+      }
+    },
+    "east": {
+      "found": {
+        "east": 0,
+        "north": 0
+      },
+      "to_lost": {
+        "east": -39.999,
+        "north": 0
+      }
+    },
+    "west": {
+      "found": {
+        "east": -80.569,
+        "north": 0
+      },
+      "to_lost": {
+        "east": 39.98,
+        "north": 0
+      }
+    }
+  },
+  "expected": {
+    "north": 40.420329,
+    "east": -40.29407
+  },
+  "tolerance": {
+    "north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

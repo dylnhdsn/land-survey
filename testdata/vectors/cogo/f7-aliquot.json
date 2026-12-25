@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Place and nominal area of S½ NE¼ SW¼",
+  "operation": "aliquot",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] 3-114 to 3-117",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "text": "S1/2NE1/4SW1/4"
+  },
+  "expected": {
+    "acres": 20.0,
+    "west": 0.25,
+    "south": 0.25,
+    "width": 0.25,
+    "height": 0.125
+  },
+  "tolerance": {
+    "acres": {
+      "absolute": 5e-13,
+      "why": "exact"
+    },
+    "west": {
+      "absolute": 5e-13,
+      "why": "exact"
+    },
+    "south": {
+      "absolute": 5e-13,
+      "why": "exact"
+    },
+    "width": {
+      "absolute": 5e-13,
+      "why": "exact"
+    },
+    "height": {
+      "absolute": 5e-13,
+      "why": "exact"
+    }
+  }
+}

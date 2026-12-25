@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Irregular boundary adjustment, figure 7-8 of the BLM Manual with its errata",
+  "operation": "irregular-boundary",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.9",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[BLM] figure 7-8, p. 175; [BLME] item 12",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "run": "meridional",
+    "courses": [
+      {
+        "bearing": "N 1-45-00 W",
+        "length": 38.42
+      },
+      {
+        "bearing": "N 1-22-00 E",
+        "length": 40.02
+      }
+    ],
+    "closing": {
+      "bearing": "N 73-12-00 E",
+      "length": 1.43
+    }
+  },
+  "expected": {
+    "north_1": 38.6045,
+    "north_2": 40.2195,
+    "east_1": -0.5028,
+    "length_1": 38.608
+  },
+  "tolerance": {
+    "north_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The Manual prints 1.6530 and 40.254 for the second course from rounded values; the exact ones, 1.652945 and 40.253460, are in d9-irregular-digits."
+}

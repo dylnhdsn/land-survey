@@ -1,0 +1,64 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Irregular boundary adjustment, more digits",
+  "operation": "irregular-boundary",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] figure 7-8, p. 175; [BLME] item 12; more digits computed for the document",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "run": "meridional",
+    "courses": [
+      {
+        "bearing": "N 1-45-00 W",
+        "length": 38.42
+      },
+      {
+        "bearing": "N 1-22-00 E",
+        "length": 40.02
+      }
+    ],
+    "closing": {
+      "bearing": "N 73-12-00 E",
+      "length": 1.43
+    }
+  },
+  "expected": {
+    "north_1": 38.604504,
+    "north_2": 40.219508,
+    "east_1": -0.502768,
+    "east_2": 1.652945,
+    "length_1": 38.607778,
+    "length_2": 40.25346
+  },
+  "tolerance": {
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

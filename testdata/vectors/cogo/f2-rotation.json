@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Rotation between record and grid from one line",
+  "operation": "rotation",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "first": "N 88-15-00 E",
+    "second": "N 89-02-30 E",
+    "turned": "S 1-45-00 E"
+  },
+  "expected": {
+    "rotation_degrees": 0.791666667,
+    "turned": "S 0°57'30\" E"
+  },
+  "tolerance": {
+    "rotation_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "turned": {
+      "why": "text or whole number: exact"
+    }
+  }
+}

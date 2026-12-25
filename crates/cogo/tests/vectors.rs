@@ -129,6 +129,16 @@ impl<'a> Input<'a> {
             })
             .collect()
     }
+    fn bearing(&self, name: &str) -> Answer<Direction> {
+        Bearing::parse(self.word(name)?).map(Bearing::to_azimuth).map_err(text)
+    }
+    fn difference(&self) -> Answer<GridDifferences> {
+        let (unit, length) = (self.bearing("bearing")?.unit_vector(), self.metres("length")?);
+        Ok(GridDifferences { east_m: unit.east * length, north_m: unit.north * length })
+    }
+    fn differences(&self) -> Answer<Vec<GridDifferences>> {
+        self.list("courses")?.iter().map(Self::difference).collect()
+    }
     fn polygon(&self) -> Answer<Figure> {
         Figure::from_points(frame(), &self.points("points")?, &source()).map_err(text)
     }
@@ -559,6 +569,158 @@ fn compute(vector: &Vector) -> Answer<Actual> {
             let cut =
                 cut_with_azimuth(&figure, due_north, Turn::Left, input.number("area")?).map_err(text)?;
             out.length("east_of_line", cut.pieces[0].from.east_m);
+        }
+        "single-proportion" => {
+            let record: Vec<f64> = input
+                .value("record")?
+                .as_array()
+                .ok_or("no list")?
+                .iter()
+                .filter_map(Value::as_f64)
+                .map(|x| Length::new(x, input.unit).metres())
+                .collect();
+            let (from, to) = (input.point("from")?, input.point("to")?);
+            let found = proportion::single_proportion(from, to, &record).map_err(text)?;
+            out.number("factor", found.factor);
+            for (i, part) in found.parts_m.iter().enumerate() {
+                out.length(&format!("part_{}", i + 1), *part);
+            }
+            let mut stated: Vec<Option<f64>> = record.into_iter().map(Some).collect();
+            *stated.last_mut().ok_or("no lots")? = None;
+            let widths = proportion::remnant_widths_m(from.distance_m(to), &stated).map_err(text)?;
+            out.length("remnant", widths[widths.len() - 1]);
+        }
+        "double-proportion" => {
+            let tie = |name: &str| -> Answer<proportion::Tie> {
+                let (tie, record) = (input.object(name)?, input.object(name)?.point("to_lost")?);
+                let to_lost = GridDifferences { east_m: record.east_m, north_m: record.north_m };
+                Ok(proportion::Tie { found: tie.point("found")?, to_lost })
+            };
+            use proportion::LineControl::{Between, OneSide};
+            let upright = Between(tie("north")?, tie("south")?);
+            let level = Between(tie("west")?, tie("east")?);
+            let lost = proportion::double_proportion(&upright, &level).map_err(text)?;
+            out.point(["east", "north"], lost);
+            let three = proportion::double_proportion(&upright, &OneSide(tie("west")?)).map_err(text)?;
+            out.length("three_point_east", three.east_m);
+            if (three.north_m - lost.north_m).abs() > 1e-9 {
+                return Err("the third corner has moved the northing".to_owned());
+            }
+        }
+        "irregular-boundary" => {
+            let (courses, closing) = (input.differences()?, input.object("closing")?.difference()?);
+            let from = Point::from_metres(0.0, 0.0);
+            let sum =
+                |pick: fn(&GridDifferences) -> f64| courses.iter().map(pick).sum::<f64>() + pick(&closing);
+            let to = Point::from_metres(sum(|c| c.east_m), sum(|c| c.north_m));
+            let made = proportion::irregular_boundary(from, to, &courses, proportion::Run::Meridional);
+            for (i, course) in made.map_err(text)?.courses.iter().enumerate() {
+                out.length(&format!("north_{}", i + 1), course.north_m);
+                out.length(&format!("east_{}", i + 1), course.east_m);
+                out.length(&format!("length_{}", i + 1), course.east_m.hypot(course.north_m));
+            }
+        }
+        "grant-courses" => {
+            let courses = input.differences()?;
+            let from = Point::from_metres(0.0, 0.0);
+            let end = Point::from_metres(
+                courses.iter().map(|c| c.east_m).sum(),
+                courses.iter().map(|c| c.north_m).sum(),
+            );
+            let line = inverse(from, end).map_err(text)?;
+            let turned = line.azimuth.turned_clockwise(input.angle("rotation")?);
+            let to = forward(from, turned, line.distance_m * input.number("scale")?);
+            let fit = proportion::grant_boundary(from, to, &courses).map_err(text)?;
+            out.degrees("rotation_degrees", fit.rotation);
+            out.number("scale", fit.scale);
+            for (i, course) in fit.fitted.courses.iter().enumerate() {
+                let azimuth =
+                    Direction::from_differences(course.east_m, course.north_m).ok_or("no length")?;
+                out.text(&format!("bearing_{}", i + 1), azimuth.to_bearing(0).map_err(text)?.to_string());
+                out.length(&format!("length_{}", i + 1), course.east_m.hypot(course.north_m));
+            }
+        }
+        "compass-rule" => {
+            let (from, to) = (input.point("from")?, input.point("to")?);
+            let made = proportion::compass_rule(from, to, &input.differences()?).map_err(text)?;
+            for (i, point) in made.points.iter().enumerate() {
+                out.point([&format!("east_{}", i + 1), &format!("north_{}", i + 1)], *point);
+            }
+        }
+        "weighted-control" => {
+            let distances = input.value("distances")?.as_array().ok_or("no list")?;
+            let places: Vec<proportion::WeightedPlace> = distances
+                .iter()
+                .filter_map(Value::as_f64)
+                .map(|distance| proportion::WeightedPlace {
+                    place: Point::from_metres(0.0, 0.0),
+                    distance_m: Length::new(distance, input.unit).metres(),
+                })
+                .collect();
+            let made = proportion::weighted_control(&places).map_err(text)?;
+            for (i, weight) in made.weights.iter().enumerate() {
+                out.number(&format!("weight_{}", i + 1), *weight);
+            }
+        }
+        "rotation" => {
+            let line = basis::CommonLine {
+                first: input.bearing("first")?,
+                second: input.bearing("second")?,
+                length_m: 1.0,
+            };
+            let rotation = basis::rotation_between(&[line]).map_err(text)?;
+            out.degrees("rotation_degrees", rotation.angle);
+            let turned = rotation.apply(input.bearing("turned")?);
+            out.text("turned", turned.to_bearing(0).map_err(text)?.to_string());
+        }
+        "record-fit" => {
+            let monuments: Vec<record_fit::FoundMonument> = input
+                .points("record")?
+                .into_iter()
+                .zip(input.points("measured")?)
+                .map(|(record, measured)| record_fit::FoundMonument { record, measured })
+                .collect();
+            let scale = input.number("scale").map_or(record_fit::Scale::Free, record_fit::Scale::Held);
+            let fit = record_fit::fit_record(&monuments, scale).map_err(text)?;
+            out.degrees("rotation_degrees", fit.rotation);
+            out.number("scale", fit.scale);
+            out.count("redundancy", fit.redundancy);
+            out.length("sigma", fit.sigma_m.ok_or("no sigma")?);
+            for (i, left) in fit.residuals.iter().enumerate() {
+                out.length(&format!("east_{}", i + 1), left.east_m);
+                out.length(&format!("north_{}", i + 1), left.north_m);
+            }
+        }
+        "aliquot" => {
+            let parts = aliquot::read_aliquots(input.word("text")?).map_err(text)?;
+            let [part] = parts.as_slice() else { return Err("not one part".to_owned()) };
+            out.number("acres", part.nominal_acres());
+            let place = part.ideal_place();
+            for (name, value) in [
+                ("west", place.west),
+                ("south", place.south),
+                ("width", place.width),
+                ("height", place.height),
+            ] {
+                out.number(name, value);
+            }
+            if let Ok(s) = input.object("section") {
+                let section = aliquot::Section {
+                    south_west: s.point("south_west")?,
+                    south: s.point("south")?,
+                    south_east: s.point("south_east")?,
+                    east: s.point("east")?,
+                    north_east: s.point("north_east")?,
+                    north: s.point("north")?,
+                    north_west: s.point("north_west")?,
+                    west: s.point("west")?,
+                };
+                out.point(["centre_east", "centre_north"], section.centre().map_err(text)?);
+                let made = section.part(part).map_err(text)?;
+                out.number("measured_acres", AreaUnit::AcreUsSurvey.from_square_metres(made.area_m2()));
+                let centre = made.centre().map_err(text)?;
+                out.point(["part_centre_east", "part_centre_north"], centre);
+            }
         }
         other => return Err(format!("unknown operation {other}")),
     }
