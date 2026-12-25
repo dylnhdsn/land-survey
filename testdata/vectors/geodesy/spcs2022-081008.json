@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "SPCS2022 zone 081008, San Luis Valley, Transverse Mercator",
+  "operation": "state-plane",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.8",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "National Geodetic Survey, SPCS2022 example coordinates, beta of May 2026, as copied into the reference document",
+  "inputs": {
+    "system": "SPCS2022",
+    "zone": "081008",
+    "latitude_degrees": 37.47,
+    "longitude_degrees": -105.87,
+    "ellipsoidal_height_m": 2281
+  },
+  "expected": {
+    "easting_m": 430603.933,
+    "northing_m": 129894.718,
+    "scale_factor": 1.000351629,
+    "combined_factor": 0.999993689,
+    "distortion_ppm": -6.311,
+    "convergence_arcsec": 284.71
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "combined_factor": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "distortion_ppm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

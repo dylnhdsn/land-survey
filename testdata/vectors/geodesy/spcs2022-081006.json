@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "SPCS2022 zone 081006, Four Corners, oblique Mercator",
+  "operation": "state-plane",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.8",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "National Geodetic Survey, SPCS2022 example coordinates, beta of May 2026, as copied into the reference document",
+  "inputs": {
+    "system": "SPCS2022",
+    "zone": "081006",
+    "latitude_degrees": 37.35,
+    "longitude_degrees": -108.585,
+    "ellipsoidal_height_m": 1867
+  },
+  "expected": {
+    "easting_m": 297266.047,
+    "northing_m": 104708.442,
+    "scale_factor": 1.000291073,
+    "combined_factor": 0.999998094,
+    "distortion_ppm": -1.906,
+    "convergence_arcsec": -178.71
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "combined_factor": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "distortion_ppm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

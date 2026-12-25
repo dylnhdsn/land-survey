@@ -1,4 +1,4 @@
-//! Runs the worked examples of `docs/research/math/01-geodesy.md`, entries A.1 to B.8 and G.3.
+//! Runs the worked examples of `docs/research/math/01-geodesy.md`, entries A.1 to C.10 and G.3.
 //! Vectors: `testdata/vectors/geodesy/`.
 // Tests may unwrap (conventions, section 8); clippy sees that only inside #[test] functions.
 #![allow(clippy::unwrap_used)]
@@ -21,6 +21,8 @@ use landsurvey_geodesy::{
     Deflection, Ellipsoid, Error, Geodesic, InverseSolution, LocalHorizon, SurfacePoint, vincenty,
 };
 use landsurvey_testkit::{Actual, Vector, folder_of, load, run_all};
+
+mod part_c;
 
 /// Arc seconds in a radian.
 const RHO: f64 = 206_264.806_247_096_36;
@@ -230,6 +232,9 @@ fn compute(v: &Vector) -> Result<Actual, String> {
     if let Some(actual) = part_a(v)? {
         return Ok(actual);
     }
+    if let Some(actual) = part_c::compute(v)? {
+        return Ok(actual);
+    }
     let results = Results(v, Actual::new());
     if v.operation == "norths" {
         let convergence = Convergence::from_east_positive(angle(v, "convergence")?);
@@ -360,7 +365,7 @@ fn examples_of_the_documents() {
     let summary = run_all("geodesy", compute).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert!(summary.run >= 49, "only {} vectors were found", summary.run);
+    assert!(summary.run >= 84, "only {} vectors were found", summary.run);
 }
 
 /// One unit more or less in the last printed digit of any expected number must be found: twice the

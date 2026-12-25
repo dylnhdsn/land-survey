@@ -1,0 +1,22 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Zone 33X by the exception of Svalbard",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 78.2,
+    "longitude_degrees": 15.6,
+    "digits": 5
+  },
+  "expected": {
+    "grid_reference": "33XWG1369680760"
+  },
+  "tolerance": {}
+}

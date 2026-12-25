@@ -1,0 +1,62 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The same point by the polynomial of NOS NGS 5",
+  "operation": "lambert-polynomial",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.3",
+    "example": "Example 3"
+  },
+  "kind": "derived",
+  "source": "coefficients published in J. E. Stem, NOAA Manual NOS NGS 5 (1989), Appendix C; result computed for the document",
+  "inputs": {
+    "central_parallel_degrees": 39.1010150117,
+    "central_meridian_degrees": -105.5,
+    "cone": 0.630689555225,
+    "central_radius_m": 7857977.9317,
+    "false_easting_m": 914401.8289,
+    "central_northing_m": 445522.417,
+    "l1": 111010.2938,
+    "l2": 9.5477,
+    "l3": 5.63848,
+    "l4": 0.019957,
+    "g1": 9.008173565e-06,
+    "g2": -6.97922e-15,
+    "g3": -3.71064e-20,
+    "g4": -1.0428e-27,
+    "f1": 0.999935909777,
+    "f2": 1.23099e-14,
+    "f3": 5.14e-22,
+    "latitude_degrees": 39.75,
+    "longitude_degrees": -104.75
+  },
+  "expected": {
+    "easting_m": 978679.44171,
+    "northing_m": 517837.32738,
+    "scale_factor": 1.0000000045,
+    "inverse_latitude_degrees": 39.7499999996,
+    "inverse_longitude_degrees": -104.75
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "inverse_latitude_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "inverse_longitude_degrees": {
+      "absolute": 1e-10,
+      "why": "the document calls it exact"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Zone 32V by the exception of Norway",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document, with a second route by the older series",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 60.4,
+    "longitude_degrees": 5.3,
+    "digits": 5
+  },
+  "expected": {
+    "grid_reference": "32VKN9619101684",
+    "easting_m": 296191.55
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The zone border is moved to 3° east here."
+}

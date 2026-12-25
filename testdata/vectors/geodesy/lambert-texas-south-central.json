@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "NAD 27 Texas South Central in US survey feet",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.3",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, as copied into the reference document, section 1.3.1.1",
+  "inputs": {
+    "projection": "lambert-two-parallels",
+    "semi_major_axis_us_survey_feet": 20925832.16,
+    "inverse_flattening": 294.9787,
+    "south_parallel_packed": "28.23",
+    "north_parallel_packed": "30.17",
+    "origin_latitude_packed": "27.50",
+    "origin_longitude_packed": "-99.00",
+    "false_easting_us_survey_feet": 2000000,
+    "false_northing_us_survey_feet": 0,
+    "latitude_packed": "28.30",
+    "longitude_packed": "-96.00"
+  },
+  "expected": {
+    "cone": 0.48991263,
+    "origin_radius_us_survey_feet": 37807441.2,
+    "easting_us_survey_feet": 2963503.91,
+    "northing_us_survey_feet": 254759.8,
+    "convergence_radians": 0.02565177
+  },
+  "tolerance": {
+    "cone": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "origin_radius_us_survey_feet": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "easting_us_survey_feet": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_us_survey_feet": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_radians": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

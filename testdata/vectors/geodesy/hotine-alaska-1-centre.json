@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Alaska zone 1: the centre on the grid",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.5",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "projection": "hotine-a",
+    "ellipsoid": "GRS 80",
+    "origin_latitude_degrees": 57,
+    "origin_longitude_packed": "-133.40",
+    "axis_azimuth_tangent": -0.75,
+    "scale": 0.9999,
+    "false_easting_m": 5000000,
+    "false_northing_m": -5000000,
+    "latitude_degrees": 57,
+    "longitude_packed": "-133.40"
+  },
+  "expected": {
+    "easting_m": 818676.7336,
+    "northing_m": 575097.6886
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,205 @@
+//! Every zone of SPCS 83 and SPCS2022 against points of NGS, and round trips in every zone
+//! (math/01-geodesy.md, C.8). The points are in `testdata/zones/`, each file with its source.
+#![allow(clippy::unwrap_used)]
+
+use landsurvey_core::{Frame, FrameAtEpoch, Length};
+use landsurvey_geodesy::ground::ground_factors;
+use landsurvey_geodesy::projection::PointFactors;
+use landsurvey_geodesy::state_plane::{StatePlaneZone, spcs83, spcs83_zones, spcs2022, spcs2022_zones};
+use landsurvey_geodesy::{Conformal, PlanePoint, SurfacePoint};
+use std::collections::BTreeSet;
+
+fn table(name: &str) -> Vec<Vec<String>> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/zones").join(name);
+    let text = std::fs::read_to_string(path).unwrap();
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| line.split('\t').map(str::to_owned).collect())
+        .collect()
+}
+
+fn number(text: &str) -> f64 {
+    text.trim().parse().unwrap()
+}
+
+/// Degrees from "-00 02 58.71" or `-0°02'58.71"`.
+fn dms(text: &str) -> f64 {
+    let parts: Vec<f64> = text
+        .split(|c: char| !(c.is_ascii_digit() || c == '.'))
+        .filter(|part| !part.is_empty())
+        .map(number)
+        .collect();
+    let size = parts[0] + parts[1] / 60.0 + parts[2] / 3600.0;
+    if text.trim_start().starts_with('-') { -size } else { size }
+}
+
+/// How far the code is from a printed point: coordinate in metres, scale, convergence in seconds.
+struct Gap {
+    coordinate_m: f64,
+    scale: f64,
+    convergence_arcsec: f64,
+}
+
+fn compare(
+    zone: &StatePlaneZone,
+    at: SurfacePoint,
+    printed: PlanePoint,
+    scale: f64,
+    turn: f64,
+) -> (Gap, f64) {
+    let projection = zone.grid.projection();
+    let point = projection.forward(at).unwrap();
+    let PointFactors { scale_factor, convergence } = projection.factors(at).unwrap();
+    let east = (point.easting_m - printed.easting_m).abs();
+    let north = (point.northing_m - printed.northing_m).abs();
+    let gap = Gap {
+        coordinate_m: east.max(north),
+        scale: (scale_factor - scale).abs(),
+        convergence_arcsec: (convergence.east_positive().degrees() - turn).abs() * 3600.0,
+    };
+    (gap, scale_factor)
+}
+
+/// NGS published one point for each of the 953 zones.
+#[test]
+fn every_zone_of_2022_at_its_published_point() {
+    let points = table("spcs2022-points.tsv");
+    assert_eq!(points.len(), 953);
+    let mut worst = [0.0f64; 5];
+    let mut seen = BTreeSet::new();
+    for row in &points {
+        let zone = spcs2022(&row[0]).unwrap();
+        let at = SurfacePoint::from_degrees(number(&row[1]), number(&row[2])).unwrap();
+        let printed = PlanePoint { northing_m: number(&row[4]), easting_m: number(&row[5]) };
+        let (gap, k) = compare(&zone, at, printed, number(&row[6]), dms(&row[9]));
+        let radius = zone.grid.projection().ellipsoid().radii(at.latitude_rad()).gaussian_mean_m();
+        let ground = ground_factors(k, number(&row[3]), radius).unwrap();
+        let gaps = [
+            gap.coordinate_m,
+            gap.scale,
+            gap.convergence_arcsec,
+            (ground.combined_factor - number(&row[7])).abs(),
+            (ground.distortion * 1e6 - number(&row[8])).abs(),
+        ];
+        // Half a unit of the last printed digit, and a hair for the rounding of the print.
+        for ((slot, gap), limit) in worst.iter_mut().zip(gaps).zip([5.1e-4, 5.1e-10, 5.1e-3, 5.1e-10, 5.1e-4])
+        {
+            assert!(gap <= limit, "zone {}: {gap:e} against {limit:e}", row[0]);
+            *slot = slot.max(gap);
+        }
+        seen.insert(row[0].clone());
+    }
+    let zones: BTreeSet<String> = spcs2022_zones().unwrap().iter().map(|z| z.code.to_owned()).collect();
+    assert_eq!(zones, seen);
+    println!("SPCS2022: 953 zones, largest gaps {worst:?} (m, scale, arc seconds, combined factor, ppm)");
+}
+
+/// One computed point of NCAT for each zone.
+#[test]
+fn every_zone_of_1983_against_ncat() {
+    let points = table("spcs83-ncat.tsv");
+    let mut worst = [0.0f64; 3];
+    let mut seen = BTreeSet::new();
+    for row in &points {
+        let zone = spcs83(&row[0]).unwrap();
+        let at = SurfacePoint::from_degrees(number(&row[1]), number(&row[2])).unwrap();
+        let printed = PlanePoint { northing_m: number(&row[3]), easting_m: number(&row[4]) };
+        let (gap, _) = compare(&zone, at, printed, number(&row[6]), dms(&row[5]));
+        for ((slot, gap), limit) in worst
+            .iter_mut()
+            .zip([gap.coordinate_m, gap.scale, gap.convergence_arcsec])
+            .zip([5.1e-4, 5.1e-9, 5.1e-3])
+        {
+            assert!(gap <= limit, "zone {}: {gap:e} against {limit:e}", row[0]);
+            *slot = slot.max(gap);
+        }
+        seen.insert(row[0].clone());
+    }
+    let zones: BTreeSet<String> = spcs83_zones().unwrap().iter().map(|z| z.code.to_owned()).collect();
+    assert_eq!(zones, seen);
+    println!("SPCS 83: {} zones, largest gaps {worst:?} (m, scale, arc seconds)", zones.len());
+}
+
+/// Coordinates of marks as NGS datasheets print them.
+/// The limit is half a millimetre of the print and 0.16 mm for the last digit of the latitude.
+#[test]
+fn zones_of_1983_at_published_marks() {
+    let points = table("spcs83-datasheets.tsv");
+    let mut zones = BTreeSet::new();
+    let mut worst = 0.0f64;
+    for row in &points {
+        let zone = spcs83(&row[0]).unwrap();
+        let at = SurfacePoint::from_degrees(number(&row[2]), number(&row[3])).unwrap();
+        let point = zone.grid.projection().forward(at).unwrap();
+        let gap = (point.northing_m - number(&row[4])).abs().max((point.easting_m - number(&row[5])).abs());
+        assert!(gap <= 6.7e-4, "zone {}, mark {}: {gap:e}", row[0], row[1]);
+        worst = worst.max(gap);
+        zones.insert(row[0].clone());
+    }
+    println!("{} marks in {} zones, largest gap {worst:e} m", points.len(), zones.len());
+}
+
+/// Grid to geodetic and back, 25 places in every zone, as far out as 3° and 300 km.
+#[test]
+fn round_trips_in_every_zone() {
+    let mut worst = 0.0f64;
+    let mut close = 0;
+    let mut all = 0;
+    let points: Vec<_> = table("spcs2022-points.tsv")
+        .into_iter()
+        .map(|row| (spcs2022(&row[0]).unwrap(), number(&row[1]), number(&row[2])))
+        .chain(
+            table("spcs83-ncat.tsv")
+                .into_iter()
+                .map(|row| (spcs83(&row[0]).unwrap(), number(&row[1]), number(&row[2]))),
+        )
+        .collect();
+    for (zone, latitude, longitude) in points {
+        let projection = zone.grid.projection();
+        for i in 0..5 {
+            for j in 0..5 {
+                let at = SurfacePoint::from_degrees(
+                    latitude + 0.37 * f64::from(i - 2),
+                    longitude + 0.61 * f64::from(j - 2),
+                )
+                .unwrap();
+                let point = projection.forward(at).unwrap();
+                let again = projection.forward(projection.inverse(point).unwrap()).unwrap();
+                let gap = (again.easting_m - point.easting_m).hypot(again.northing_m - point.northing_m);
+                worst = worst.max(gap);
+                all += 1;
+                close += i32::from(gap < 1e-9);
+            }
+        }
+    }
+    println!("{all} round trips, {close} below 1e-9 m, largest {worst:e} m");
+    assert!(worst < 1e-8, "{worst:e}");
+}
+
+#[test]
+fn a_coordinate_keeps_its_zone_and_frame() {
+    let nad83 = || -> FrameAtEpoch { Frame::fixed("NAD 83(2011)").without_epoch().unwrap() };
+    let north = spcs83("0501").unwrap();
+    let central = spcs83("0502").unwrap();
+    let at = SurfacePoint::from_degrees(39.75, -104.75).unwrap().in_frame(nad83());
+    let coordinate = central.grid.from_geodetic(&at).unwrap();
+    assert_eq!(coordinate.zone(), "SPCS 83 0502");
+    let back = central.grid.to_geodetic(&coordinate).unwrap();
+    assert_eq!(back.frame(), at.frame());
+    assert!((back.latitude.north_positive().degrees() - 39.75).abs() < 1e-13);
+    assert_eq!(north.grid.to_geodetic(&coordinate).unwrap_err().name(), "other-zone");
+    // NAD 83 through a zone of the 2022 frames would be wrong by metres.
+    let new = spcs2022("080001").unwrap();
+    assert_eq!(new.grid.from_geodetic(&at).unwrap_err().name(), "other-zone");
+    assert_eq!(central.grid.ground_factors(&at).unwrap_err().name(), "missing-height");
+    let feet = central
+        .grid
+        .coordinate(
+            Length::new(3_210_884.0, landsurvey_core::LengthUnit::Foot(landsurvey_core::Foot::UsSurvey)),
+            coordinate.northing,
+            nad83(),
+        )
+        .unwrap();
+    assert!((feet.plane().easting_m - 978_679.442).abs() < 0.5);
+    assert_eq!(spcs83("9999").unwrap_err().name(), "unknown-zone");
+}

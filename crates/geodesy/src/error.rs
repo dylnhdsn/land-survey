@@ -49,6 +49,32 @@ pub enum Error {
     MissingHeight,
     /// A vector belongs to the horizon of another station.
     OtherStation,
+    /// A grid coordinate or a frame belongs to another system or zone.
+    OtherZone {
+        /// What is needed here.
+        wanted: String,
+        /// What was given.
+        found: String,
+    },
+    /// No zone of the system has this code.
+    UnknownZone {
+        /// The system.
+        system: &'static str,
+        /// The code as given.
+        code: String,
+    },
+    /// The text is no grid reference of MGRS or USNG.
+    UnreadableGridReference {
+        /// The text.
+        text: String,
+        /// Why not.
+        reason: &'static str,
+    },
+    /// A zone table that is built into the crate has a damaged line.
+    DamagedTable {
+        /// The line.
+        line: String,
+    },
 }
 
 impl Error {
@@ -64,6 +90,10 @@ impl Error {
             Self::Undefined { .. } => "undefined",
             Self::MissingHeight => "missing-height",
             Self::OtherStation => "other-station",
+            Self::OtherZone { .. } => "other-zone",
+            Self::UnknownZone { .. } => "unknown-zone",
+            Self::UnreadableGridReference { .. } => "unreadable-grid-reference",
+            Self::DamagedTable { .. } => "damaged-table",
         }
     }
 
@@ -85,6 +115,14 @@ impl Error {
                 "Give the height above the ellipsoid; an elevation needs the geoid height added first."
             }
             Self::OtherStation => "Use the horizon of the station in which the vector was measured.",
+            Self::OtherZone { .. } => {
+                "Use the zone and frame that the coordinate names; go over latitude and longitude to change them."
+            }
+            Self::UnknownZone { .. } => "Look the code up in the zone table of the system.",
+            Self::UnreadableGridReference { .. } => {
+                "Check the text: zone, band, two letters, then an even number of digits."
+            }
+            Self::DamagedTable { .. } => "Report this as a fault of the program.",
         }
     }
 }
@@ -104,6 +142,12 @@ impl fmt::Display for Error {
             Self::Undefined { quantity, place } => write!(f, "{quantity} is not defined {place}"),
             Self::MissingHeight => f.write_str("the position has no height above the ellipsoid"),
             Self::OtherStation => f.write_str("the vector belongs to the horizon of another station"),
+            Self::OtherZone { wanted, found } => write!(f, "{found} was given where {wanted} is needed"),
+            Self::UnknownZone { system, code } => write!(f, "{system} has no zone \"{code}\""),
+            Self::UnreadableGridReference { text, reason } => {
+                write!(f, "cannot read \"{text}\" as a grid reference: {reason}")
+            }
+            Self::DamagedTable { line } => write!(f, "damaged line in a built-in table: {line}"),
         }
     }
 }

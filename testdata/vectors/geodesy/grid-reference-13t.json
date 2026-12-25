@@ -1,0 +1,22 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Zone 13T",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 40,
+    "longitude_degrees": -103.5,
+    "digits": 5
+  },
+  "expected": {
+    "grid_reference": "13TFE2804228834"
+  },
+  "tolerance": {}
+}

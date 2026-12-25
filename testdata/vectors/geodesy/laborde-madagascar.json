@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Laborde, Madagascar",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.5",
+    "example": "Laborde"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, as copied into the reference document, section 1.3.6.2",
+  "inputs": {
+    "projection": "laborde",
+    "ellipsoid": "International 1924",
+    "origin_latitude_degrees": -18.9,
+    "origin_longitude_degrees": 46.43722916666667,
+    "axis_azimuth_degrees": 18.9,
+    "scale": 0.9995,
+    "false_easting_m": 400000,
+    "false_northing_m": 800000,
+    "latitude_packed": "-16.1123280",
+    "longitude_packed": "44.2727260"
+  },
+  "expected": {
+    "easting_m": 188333.848,
+    "northing_m": 1098841.091
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Grads of the source as degrees: 21 grad = 18.9°, 49 grad = 44.1° east of Paris, and Paris is 2°20'14.025\" east of Greenwich."
+}
