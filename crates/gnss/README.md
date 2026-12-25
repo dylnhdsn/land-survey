@@ -164,7 +164,25 @@ I.12 gives (published, 24 h, precise orbits, fixed) 1.9, 2.0 and 7.5 mm for E, N
 
 The limits were not changed. A better noise model is work for part 3.
 
-**The difference in N and U is not noise of the processing.** The mean of the twelve vectors with integers is −1.5, 14.1 and 17.7 mm. L1 alone gives the same, and the antenna file moves the line by less than 2 mm. What is left is the published vector at 2010.50: it is carried back over 9.5 years, the published vertical velocities differ by 2.8 mm a year (27 mm in all), and the antenna of 1LSU was changed in 2018. Which of these it is, is **not shown**. Coordinates that were computed from data of 2010 would show it.
+**The difference in N comes from the published coordinates of 2020.** NGS has published both stations four times. Each pair, moved to 2010-07-01 with its own velocities, gives a vector; the table has the mean of the twelve windows with integers (plain noise model) minus that vector, in millimetres:
+
+| Published solution | Computed by NGS | E | N | U |
+|---|---|---|---|---|
+| ITRF00 at 1997.0 | 2003 | 1.3 | −0.6 | −8.1 |
+| IGS08 at 2005.0 | 2011 | 7.9 | −1.0 | −18.9 |
+| ITRF2014 at 2010.0 | 2019 (1LSU), 2023 (SJB1) | 6.6 | −0.4 | 7.2 |
+| ITRF2020 at 2020.0 | 2025 (1LSU), 2026 (SJB1) | −1.5 | **14.1** | 17.7 |
+
+What each cause explains:
+
+| Cause | N | U | Judgement |
+|---|---|---|---|
+| Another published solution than that of ITRF2020 | 14.5 to 15.1 mm | see below | **the cause in N**: three solutions agree with the computed vector within 1.0 mm. From ITRF2014 to ITRF2020 the NAD 83 latitude of SJB1 changed by 16 mm, that of 1LSU by 2 mm: the change is at SJB1. Why NGS moved it is not known here; its antenna was replaced in October 2022 |
+| Velocities over 9.5 years | 2 mm | 27 mm | too small in N. In U the whole correction rests on a difference of 2.8 mm a year between two stations 7 km apart |
+| Antennas of the day | below 2 mm | below 2 mm | not the cause. The calibrations are those of the antennas that stood there on that day |
+| Tide system | 0 | below 0.1 mm | not the cause: it is the same at both ends of 7 km |
+
+**In U the cause stays open.** The four published vectors differ from each other by up to 37 mm in U, and the computed one lies between them. So a comparison with them can prove nothing below some 20 to 40 mm in height, and none of the four is taken as the truth. 1LSU has had five antennas since 2003 (changes in 2008, April 2010, 2014 and 2018); the one of this day stood there from April 2010 to January 2014 only.
 
 The line to AWES in four windows of six hours: E −6 to −39, N −5 to −10, U −6 to 14 mm.
 
