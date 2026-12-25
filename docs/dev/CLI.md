@@ -205,7 +205,7 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `course add` | adds the calls of a document | the project |
 | `evidence add` | adds what was searched for in the field, found or not | the project |
 
-`landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works.
+`landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works. Every command has such an entry. The errors are those that can come out of the libraries behind it, so the list is longer than what a single request can meet.
 
 - **`project`** is the folder. **`actor`** says who acts: `{"kind": "person", "name": "A. Example"}`, or `{"kind": "agent", "name": "helper", "acts_for": "A. Example"}`. Every change needs one.
 - **What an agent may read** is the setting `agent_access` of the project: `none` (the start), `without-private` or `all`. Only a person changes it. It binds a caller who says in `actor` that it is an agent. It is a guide for honest callers and no lock: a call without `actor` reads everything, and an agent that calls itself a person is not found out. A link for agents must always pass the actor.
@@ -336,7 +336,7 @@ landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"direct
 
 ## Adding a command
 
-Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.
+Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. Its errors and an example that works belong in `crates/cli/src/table.rs`; for a command on a project the whole entry is in `crates/jobs/src/table.rs`. The tests run every example, in a folder with the project `Lot-7` and the invented files of `crates/cli/tests/examples/`, and fail when an entry, an error name or the line in this document is missing. The command only translates between JSON and the libraries; the computing belongs into a library crate.
 
 ## Frames, epochs, geoid
 

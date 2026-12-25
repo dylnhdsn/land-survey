@@ -2,7 +2,9 @@
 //! `main.rs`: their errors and an example that works (DATA-LAYER.md, 4.4). The tests run every
 //! example, and compare the names of errors with the code of the libraries.
 //!
-//! The files that some examples read are in `crates/cli/tests/examples/`. They are invented.
+//! This text is part of the product, so an example holds numbers of our own or of free sources, never
+//! those of a book or paper without a licence (`docs/dev/LICENCES.md`). The files that some examples
+//! read are in `crates/cli/tests/examples/`.
 
 use landsurvey_jobs::table::{Entry, REQUEST, Who};
 
@@ -197,7 +199,7 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "network adjust",
         ADJUST_FILE,
-        r#"{"method": "qr", "observations": [{"sigma": 0.006, "terms": {"B": 1.0}, "value": 448.105}, {"sigma": 0.012, "terms": {"C": 1.0}, "value": 453.477}, {"sigma": 0.004, "terms": {"B": -1.0, "C": 1.0}, "value": 5.36}, {"sigma": 0.004, "terms": {"B": -1.0, "D": 1.0}, "value": -3.167}, {"sigma": 0.005, "terms": {"C": -1.0, "D": 1.0}, "value": -8.523}, {"sigma": 0.003, "terms": {"D": -1.0}, "value": -444.944}], "unknowns": [{"approximate": 448.105, "name": "B", "unit": "metre"}, {"approximate": 453.465, "name": "C", "unit": "metre"}, {"approximate": 444.942, "name": "D", "unit": "metre"}]}"#,
+        r#"{"method": "qr", "unknowns": [{"name": "B", "unit": "metre", "approximate": 103.2}, {"name": "C", "unit": "metre", "approximate": 98.8}], "observations": [{"terms": {"B": 1}, "value": 103.214, "sigma": 0.004}, {"terms": {"C": 1}, "value": 98.771, "sigma": 0.005}, {"terms": {"B": -1, "C": 1}, "value": -4.449, "sigma": 0.003}]}"#,
     ),
     (
         "covariance propagate",
@@ -326,12 +328,12 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "projection forward",
         PROJECTION,
-        r#"{"ellipsoid": "GRS 80", "false_easting_m": 4321000, "false_northing_m": 3210000, "latitude_degrees": 50, "longitude_degrees": 5, "origin_latitude_degrees": 52, "origin_longitude_degrees": 10, "projection": "azimuthal-equal-area"}"#,
+        r#"{"ellipsoid": "GRS 80", "projection": "azimuthal-equal-area", "origin_latitude_degrees": 37, "origin_longitude_degrees": -119, "false_easting_m": 1000000, "false_northing_m": 500000, "latitude_degrees": 36, "longitude_degrees": -118}"#,
     ),
     (
         "projection inverse",
         PROJECTION,
-        r#"{"easting_m": 3962799.4509550678, "ellipsoid": "GRS 80", "false_easting_m": 4321000, "false_northing_m": 3210000, "northing_m": 2999718.853159564, "origin_latitude_degrees": 52, "origin_longitude_degrees": 10, "projection": "azimuthal-equal-area"}"#,
+        r#"{"ellipsoid": "GRS 80", "projection": "azimuthal-equal-area", "origin_latitude_degrees": 37, "origin_longitude_degrees": -119, "false_easting_m": 1000000, "false_northing_m": 500000, "easting_m": 1090000, "northing_m": 390000}"#,
     ),
     (
         "projection line",
@@ -352,17 +354,17 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "plane adjust",
         NETWORK,
-        r#"{"angle_sigma_unit": "milligon", "angle_unit": "gon", "angles": [{"at": "Q", "from": "R", "sigma": 1.2345679012345678, "to": "S", "value": 43.126759259259266}, {"at": "Q", "from": "S", "sigma": 1.2345679012345678, "to": "T", "value": 53.077901234567896}, {"at": "Q", "from": "T", "sigma": 1.3580246913580247, "to": "R", "value": 303.7952160493827}, {"at": "R", "from": "Q", "sigma": 1.4506172839506173, "to": "S", "value": 299.95475308641977}, {"at": "R", "from": "S", "sigma": 1.3271604938271604, "to": "T", "value": 47.64537037037037}, {"at": "R", "from": "S", "sigma": 1.3888888888888888, "to": "Q", "value": 100.04527777777778}, {"at": "S", "from": "R", "sigma": 1.4506172839506173, "to": "T", "value": 286.1656790123457}, {"at": "S", "from": "Q", "sigma": 1.3271604938271604, "to": "R", "value": 56.8287037037037}, {"at": "S", "from": "T", "sigma": 1.2345679012345678, "to": "Q", "value": 57.005}, {"at": "T", "from": "S", "sigma": 1.3888888888888888, "to": "Q", "value": 310.0837037037037}, {"at": "T", "from": "R", "sigma": 1.2345679012345678, "to": "S", "value": 38.52027777777778}], "azimuths": [{"from": "Q", "sigma": 0.00030864197530864197, "to": "R", "value": 0.11867283950617284}], "distances": [{"from": "Q", "sigma": 0.026, "to": "R", "value": 1640.016}, {"from": "Q", "sigma": 0.029, "to": "S", "value": 2105.962}, {"from": "R", "sigma": 0.024, "to": "S", "value": 1320.001}, {"from": "R", "sigma": 0.03, "to": "T", "value": 2266.035}, {"from": "S", "sigma": 0.025, "to": "T", "value": 1579.123}, {"from": "T", "sigma": 0.026, "to": "Q", "value": 1664.524}], "points": [{"easting": 1000, "held": true, "name": "Q", "northing": 1000}, {"easting": 1003.06, "held": false, "name": "R", "northing": 2640.01}, {"easting": 2323.07, "held": false, "name": "S", "northing": 2638.47}, {"easting": 2661.75, "held": false, "name": "T", "northing": 1096.07}]}"#,
+        r#"{"points": [{"name": "A", "easting": 1000, "northing": 1000, "held": true}, {"name": "B", "easting": 1500, "northing": 1000, "held": true}, {"name": "P", "easting": 1250.1, "northing": 1399.9, "held": false}], "distances": [{"from": "A", "to": "P", "value": 471.701, "sigma": 0.003}, {"from": "B", "to": "P", "value": 471.698, "sigma": 0.003}], "angles": [{"at": "P", "from": "B", "to": "A", "value": 64.01107, "sigma": 3}], "angle_unit": "degree", "angle_sigma_unit": "arc-second"}"#,
     ),
     (
         "levels adjust",
         NETWORK,
-        r#"{"lines": [{"from": "A", "sigma": 0.006, "to": "B", "value": 10.509}, {"from": "A", "sigma": 0.012, "to": "C", "value": 15.881}, {"from": "B", "sigma": 0.004, "to": "C", "value": 5.36}, {"from": "B", "sigma": 0.004, "to": "D", "value": -3.167}, {"from": "C", "sigma": 0.005, "to": "D", "value": -8.523}, {"from": "D", "sigma": 0.003, "to": "A", "value": -7.348}], "marks": [{"datum": true, "height": 437.596, "held": false, "name": "A"}, {"datum": true, "height": 448.105, "held": false, "name": "B"}, {"datum": true, "height": 453.465, "held": false, "name": "C"}, {"datum": true, "height": 444.942, "held": false, "name": "D"}]}"#,
+        r#"{"marks": [{"name": "A", "height": 100, "held": true}, {"name": "B", "height": 103.2, "held": false}, {"name": "C", "height": 98.8, "held": false}], "lines": [{"from": "A", "to": "B", "value": 3.214, "sigma": 0.004}, {"from": "B", "to": "C", "value": -4.449, "sigma": 0.003}, {"from": "C", "to": "A", "value": 1.231, "sigma": 0.005}]}"#,
     ),
     (
         "ellipse describe",
         NETWORK,
-        r#"{"covariance": [[0.0005317179959999999, 0.0006019884260000001], [0.0006019884260000001, 0.0008376171520000001]], "redundancy": 3}"#,
+        r#"{"covariance": [[4e-05, 1.5e-05], [1.5e-05, 2.5e-05]], "redundancy": 5}"#,
     ),
     (
         "precision check",
@@ -468,7 +470,7 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "figure check",
         RECORDS,
-        r#"{"courses": [{"kind": "line", "azimuth": "N 0-00-00 E", "length": 200}, {"kind": "line", "azimuth": "N 90-00-00 E", "length": 300}, {"kind": "line", "azimuth": "S 0-00-00 E", "length": 200}, {"kind": "line", "azimuth": "S 90-00-00 W", "length": 300}], "printed_area": 60000, "printed_area_last_digit": 1, "unit": "foot-us-survey"}"#,
+        r#"{"courses": [{"kind": "line", "azimuth": "N 0-00-00 E", "length": 200, "last_digit": {"length": 0.01, "angle": "0-00-01"}}, {"kind": "line", "azimuth": "N 90-00-00 E", "length": 300, "last_digit": {"length": 0.01, "angle": "0-00-01"}}, {"kind": "line", "azimuth": "S 0-00-00 E", "length": 200, "last_digit": {"length": 0.01, "angle": "0-00-01"}}, {"kind": "line", "azimuth": "S 90-00-00 W", "length": 300, "last_digit": {"length": 0.01, "angle": "0-00-01"}}], "printed_area": 60000, "printed_area_last_digit": 1, "unit": "foot-us-survey"}"#,
     ),
     (
         "figure blunder",
@@ -525,7 +527,7 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "frame velocity",
         FRAMES,
-        r#"{"east_mm_per_year": 2.21, "from_frame": "NAD 83(2011)", "latitude_degrees": 39, "longitude_degrees": -98, "north_mm_per_year": 0.78, "to_frame": "ITRF2008", "up_mm_per_year": -1.1}"#,
+        r#"{"east_mm_per_year": -12.5, "north_mm_per_year": 8.0, "up_mm_per_year": -0.5, "from_frame": "NAD 83(2011)", "latitude_degrees": 36, "longitude_degrees": -119, "to_frame": "ITRF2020"}"#,
     ),
     (
         "geoid height",
