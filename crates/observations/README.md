@@ -93,6 +93,8 @@ As `docs/dev/CONVENTIONS.md`, section 1, says. °C is the temperature of air, we
 
 `direction two-faces`, `direction adjust-sets`, `angle precision`, `sun azimuth`, `air refractivity`, `distance first-velocity`, `distance horizontal`, `distance ellipsoid`, `distance calibrate`, `height trigonometric`, `height reciprocal`, `level set-up`, `level collimation-test`, `level double-run`, `level gravity`. They are in `crates/cli/src/observations.rs`; their rules are in `docs/dev/CLI.md`. The other functions have no command yet.
 
+Part 2, in `crates/cli/src/reductions.rs`: `gyro azimuth`, `star azimuth`, `prism correct`, `direction from-eccentric`, `direction to-ellipsoid`, `sight compute`, `sight to-grid`, `height leap-frog`, `level rod`, `level tide`, `level three-wire`, `baseline reduce`, `baseline repeat`, `session plan`.
+
 ## For the next parts
 
 - `spatial` gives the rows for `adjust` (`docs/research/math/03-adjustment.md`, D.7): derivatives by east, north and up of each mark in metres; `Mark::row_by_geodetic` and `row_by_ecef` turn them for other unknowns.

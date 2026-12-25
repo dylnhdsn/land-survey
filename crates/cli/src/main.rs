@@ -11,6 +11,7 @@ mod network;
 mod observations;
 mod projection;
 mod records;
+mod reductions;
 mod request;
 
 use landsurvey_core::LeapSecondTable;
@@ -35,7 +36,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 86] = [
+const COMMANDS: [Command; 100] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -637,6 +638,104 @@ const COMMANDS: [Command; 86] = [
         changes: "nothing",
         fields: gnss::position_fields,
         run: gnss::position,
+    },
+    Command {
+        name: "gyro azimuth",
+        does: "Computes the azimuth of a mark from the turning points of a gyro.",
+        changes: "nothing",
+        fields: reductions::gyro_fields,
+        run: reductions::gyro_azimuth,
+    },
+    Command {
+        name: "star azimuth",
+        does: "Computes the azimuth of a mark from Polaris or another star, whose place is an input.",
+        changes: "nothing",
+        fields: reductions::star_fields,
+        run: reductions::star_azimuth,
+    },
+    Command {
+        name: "prism correct",
+        does: "Corrects a distance that was recorded with the wrong prism constant.",
+        changes: "nothing",
+        fields: reductions::prism_fields,
+        run: reductions::prism_correct,
+    },
+    Command {
+        name: "direction from-eccentric",
+        does: "Reduces a direction from an instrument beside the mark to the mark.",
+        changes: "nothing",
+        fields: reductions::eccentric_fields,
+        run: reductions::direction_from_eccentric,
+    },
+    Command {
+        name: "direction to-ellipsoid",
+        does: "Reduces a direction or azimuth to the geodesic on the ellipsoid, with every correction.",
+        changes: "nothing",
+        fields: reductions::to_ellipsoid_fields,
+        run: reductions::direction_to_ellipsoid,
+    },
+    Command {
+        name: "sight compute",
+        does: "Computes distance, azimuth and zenith angle between two marks in 3D, with their derivatives.",
+        changes: "nothing",
+        fields: reductions::sight_fields,
+        run: reductions::sight_compute,
+    },
+    Command {
+        name: "sight to-grid",
+        does: "Reduces azimuth, direction and length from the ellipsoid to the grid of a zone.",
+        changes: "nothing",
+        fields: reductions::to_grid_fields,
+        run: reductions::line_to_grid,
+    },
+    Command {
+        name: "height leap-frog",
+        does: "Computes a height difference from an instrument between two targets.",
+        changes: "nothing",
+        fields: reductions::leapfrog_fields,
+        run: reductions::height_leapfrog,
+    },
+    Command {
+        name: "level rod",
+        does: "Corrects a levelled difference for scale, temperature and zero of the rods.",
+        changes: "nothing",
+        fields: reductions::rod_fields,
+        run: reductions::level_rod,
+    },
+    Command {
+        name: "level tide",
+        does: "Corrects a levelled difference for the attraction of Moon and Sun.",
+        changes: "nothing",
+        fields: reductions::tide_fields,
+        run: reductions::level_tide,
+    },
+    Command {
+        name: "level three-wire",
+        does: "Computes reading and length of a sight from three wires.",
+        changes: "nothing",
+        fields: reductions::three_wire_fields,
+        run: reductions::level_three_wire,
+    },
+    Command {
+        name: "baseline reduce",
+        does: "Reduces a GNSS vector to the marks and scales its covariance.",
+        changes: "nothing",
+        fields: reductions::baseline_fields,
+        run: reductions::baseline_reduce,
+    },
+    Command {
+        name: "baseline repeat",
+        does: "Finds the factors on the errors of a GNSS processor from repeated vectors.",
+        changes: "nothing",
+        fields: reductions::repeat_fields,
+        run: reductions::baseline_repeat,
+    },
+    Command {
+        name: "session plan",
+        does: "Counts sessions, independent vectors and redundancy of a GNSS campaign.",
+        changes: "nothing",
+        fields: reductions::session_fields,
+        run: reductions::session_plan,
     },
 ];
 
