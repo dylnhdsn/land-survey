@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Solid Earth tide, first test case of the IERS program",
+  "operation": "solid-tide",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.1",
+    "example": "Example 1 (published)"
+  },
+  "kind": "published",
+  "source": "IERS Conventions program DEHANTTIDEINEL, test case 1",
+  "inputs": {
+    "x_m": 4075578.385,
+    "y_m": 931852.89,
+    "z_m": 4801570.154,
+    "sun_x_m": 137859926952.015,
+    "sun_y_m": 54228127881.435,
+    "sun_z_m": 23509422341.696,
+    "moon_x_m": -179996231.920342,
+    "moon_y_m": -312468450.131567,
+    "moon_z_m": -169288918.59216,
+    "tt_mjd_days": 54934,
+    "tt_seconds": 66.184,
+    "ut_hours": 0.0
+  },
+  "expected": {
+    "x_m": 0.07700420357108126,
+    "y_m": 0.06304056321824968,
+    "z_m": 0.05516568152597247
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 1e-13,
+      "why": "D.1 gives agreement to 1e-14 m; the coordinates of the bodies allow no more than about 1e-13"
+    },
+    "y_m": {
+      "absolute": 1e-13,
+      "why": "D.1 gives agreement to 1e-14 m; the coordinates of the bodies allow no more than about 1e-13"
+    },
+    "z_m": {
+      "absolute": 1e-13,
+      "why": "D.1 gives agreement to 1e-14 m; the coordinates of the bodies allow no more than about 1e-13"
+    }
+  }
+}

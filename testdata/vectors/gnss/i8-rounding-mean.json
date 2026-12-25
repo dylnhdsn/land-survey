@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Success rate of rounding a mean",
+  "operation": "rounding",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "I.8",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "sigma_cycles": 0.497,
+    "values": 20
+  },
+  "expected": {
+    "probability": 0.99999
+  },
+  "tolerance": {
+    "probability": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

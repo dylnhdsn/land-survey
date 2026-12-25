@@ -1,0 +1,165 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A complete small baseline of two epochs",
+  "operation": "small-baseline",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.5",
+    "example": "Example (derived): a complete small baseline"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "sigma_phase_m": 0.003,
+    "sigma_code_m": 0.3,
+    "f_hz": 1575420000,
+    "az1_1_degrees": 40,
+    "el1_1_degrees": 70,
+    "az2_1_degrees": 43.0,
+    "el2_1_degrees": 78.0,
+    "az1_2_degrees": 120,
+    "el1_2_degrees": 35,
+    "az2_2_degrees": 118.0,
+    "el2_2_degrees": 41.0,
+    "az1_3_degrees": 200,
+    "el1_3_degrees": 50,
+    "az2_3_degrees": 207.0,
+    "el2_3_degrees": 53.0,
+    "az1_4_degrees": 290,
+    "el1_4_degrees": 25,
+    "az2_4_degrees": 287.0,
+    "el2_4_degrees": 29.0,
+    "az1_5_degrees": 330,
+    "el1_5_degrees": 60,
+    "az2_5_degrees": 322.0,
+    "el2_5_degrees": 57.0,
+    "az1_6_degrees": 75,
+    "el1_6_degrees": 15,
+    "az2_6_degrees": 80.0,
+    "el2_6_degrees": 22.0,
+    "phase1_2_m": -1.3993,
+    "phase1_3_m": -2.7226,
+    "phase1_4_m": 4.0119,
+    "phase1_5_m": 1.9729,
+    "phase1_6_m": -1.2824,
+    "code1_2_m": -1.761,
+    "code1_3_m": -1.54,
+    "code1_4_m": 2.048,
+    "code1_5_m": 0.753,
+    "code1_6_m": -0.412,
+    "phase2_2_m": -1.0819,
+    "phase2_3_m": -2.3312,
+    "phase2_4_m": 4.0125,
+    "phase2_5_m": 2.2696,
+    "phase2_6_m": -1.3491,
+    "code2_2_m": -1.832,
+    "code2_3_m": -0.75,
+    "code2_4_m": 1.65,
+    "code2_5_m": 1.618,
+    "code2_6_m": -0.809
+  },
+  "expected": {
+    "float_e_m": 1.2581,
+    "float_n_m": -2.3455,
+    "float_u_m": 0.5758,
+    "float_sigma_e_mm": 85.4,
+    "float_sigma_n_mm": 36.9,
+    "float_sigma_u_mm": 70.4,
+    "success_rate": 0.999936,
+    "distance_1": 0.23142,
+    "distance_2": 61.045,
+    "ratio": 263.8,
+    "n_1": 3,
+    "n_2": -7,
+    "n_3": 12,
+    "n_4": 5,
+    "n_5": -4,
+    "fixed_e_m": 1.23361,
+    "fixed_n_m": -2.34483,
+    "fixed_u_m": 0.56793,
+    "ee_mm2": 4.629,
+    "nn_mm2": 11.602,
+    "uu_mm2": 31.893,
+    "en_mm2": 1.685,
+    "eu_mm2": 3.319,
+    "nu_mm2": 2.576
+  },
+  "tolerance": {
+    "float_e_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "float_n_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "float_u_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "float_sigma_e_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "float_sigma_n_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "float_sigma_u_mm": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "success_rate": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_1": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "fixed_e_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "fixed_n_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "fixed_u_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ee_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "nn_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "uu_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "en_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "eu_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "nu_mm2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

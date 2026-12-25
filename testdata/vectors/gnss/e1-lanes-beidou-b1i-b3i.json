@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Wide lane and narrow lane",
+  "operation": "lanes",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "E.1",
+    "example": "Table of wavelengths and noise"
+  },
+  "kind": "derived",
+  "source": "the document's own table",
+  "inputs": {
+    "f1_hz": 1561098000,
+    "f2_hz": 1268520000
+  },
+  "expected": {
+    "wide_lane_m": 1.0247,
+    "wide_lane_noise": 6.875,
+    "narrow_lane_m": 0.1059,
+    "narrow_lane_noise": 0.711
+  },
+  "tolerance": {
+    "wide_lane_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "wide_lane_noise": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "narrow_lane_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "narrow_lane_noise": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

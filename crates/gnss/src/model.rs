@@ -79,12 +79,6 @@ pub enum TroposphereModel {
         /// Relative humidity, percent.
         relative_humidity_percent: f64,
     },
-    /// The same zenith delay times 1/sin of the elevation: the model of the worked example I.14. From
-    /// 15° up it agrees with Niell to about 5 cm; use it only to compare.
-    Cosecant {
-        /// Relative humidity, percent.
-        relative_humidity_percent: f64,
-    },
     /// Saastamoinen with air measured at the receiver, mapped after Niell.
     Measured(SurfaceAir),
     /// Zenith delays from elsewhere, mapped after Niell.
@@ -344,7 +338,6 @@ impl Models {
     pub(crate) fn wet_factor(&self, site: &Site, elevation_rad: f64, received: Epoch) -> Result<f64> {
         match self.troposphere {
             TroposphereModel::Mops => mops_factor(elevation_rad),
-            TroposphereModel::Cosecant { .. } => Ok(1.0 / elevation_rad.sin()),
             _ => Ok(niell(elevation_rad, site.latitude_rad, site.height_m, day_of_year(received)?)?.wet),
         }
     }
@@ -369,10 +362,6 @@ impl Models {
             }
             TroposphereModel::StandardAtmosphere { relative_humidity_percent } => {
                 from_air(SurfaceAir::standard(site.height_m, relative_humidity_percent)?)?
-            }
-            TroposphereModel::Cosecant { relative_humidity_percent } => {
-                let air = SurfaceAir::standard(site.height_m, relative_humidity_percent)?;
-                saastamoinen(&air, site.latitude_rad, site.height_m)?.total_m() / elevation_rad.sin()
             }
             TroposphereModel::Measured(air) => from_air(air)?,
             TroposphereModel::Zenith(zenith) => mapped(zenith)?,

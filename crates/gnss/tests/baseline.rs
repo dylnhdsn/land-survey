@@ -12,7 +12,9 @@ use landsurvey_gnss::clock::GroupDelays;
 use landsurvey_gnss::ephemeris::{OrbitPoint, SatelliteAt, SatelliteSource};
 use landsurvey_gnss::model::{Models, TroposphereModel};
 use landsurvey_gnss::orbit::SatelliteState;
+use landsurvey_gnss::range::{at_transmission, geometric_range};
 use landsurvey_gnss::signal::{Satellite, Signal, System, wavelength_m};
+use landsurvey_gnss::troposphere::{SurfaceAir, saastamoinen};
 use std::collections::BTreeMap;
 
 const L1: u32 = 1_575_420_000;
@@ -105,16 +107,36 @@ impl SatelliteSource for StraightOrbits {
     }
 }
 
+/// The troposphere of the document: zenith delay divided by the sine of the elevation. It takes one
+/// horizon, at 41.35° and 1.95°, for both ends, 15 km apart. The processor has a horizon for each end, and
+/// with those the same data give a float place 13 mm away. So the delay is taken off the data here.
+fn troposphere_m(epoch: usize, satellite_number: u8, code_m: f64, at: &Ecef, height_m: f64) -> f64 {
+    let time = gps(900.0 * epoch as f64);
+    let sent = at_transmission(&StraightOrbits, satellite(satellite_number), time, code_m).unwrap();
+    let range = geometric_range(&sent, at).unwrap();
+    let (latitude, longitude) = (41.35f64.to_radians(), 1.95f64.to_radians());
+    let up = [latitude.cos() * longitude.cos(), latitude.cos() * longitude.sin(), latitude.sin()];
+    let sine: f64 = up.iter().zip(range.direction()).map(|(a, b)| a * b).sum();
+    let air = SurfaceAir::standard(height_m, 50.0).unwrap();
+    saastamoinen(&air, latitude, height_m).unwrap().total_m() / sine
+}
+
 /// The epochs of one receiver; `repair` takes this many cycles off the last phase of satellite 5.
 fn receiver(columns: [usize; 2], repair: f64) -> Vec<ReceiverEpoch> {
     let of = |epoch: usize| {
         let satellites = (0..6_u8).map(|s| {
             let row = MEASURED[epoch * 6 + usize::from(s)];
+            let (at, height_m) = if columns[0] == 0 {
+                (place(4_787_328.791_6, 166_086.071_9, 4_197_602.889_3), 320.0721)
+            } else {
+                (place(4_796_983.517_0, 160_309.177_4, 4_187_340.388_7), 634.5682)
+            };
+            let delay_m = troposphere_m(epoch, s + 1, row[columns[1]], &at, height_m);
             let slip = if epoch == 2 && s == 4 { repair } else { 0.0 };
             let signal = SignalData {
                 signal: Signal::new(1, 'C'),
-                code_m: row[columns[1]],
-                phase_cycles: row[columns[0]] / wavelength_m(L1) - slip,
+                code_m: row[columns[1]] - delay_m,
+                phase_cycles: (row[columns[0]] - delay_m) / wavelength_m(L1) - slip,
                 lost_lock: false,
             };
             SatelliteData { satellite: satellite(s + 1), signals: vec![signal] }
@@ -126,11 +148,7 @@ fn receiver(columns: [usize; 2], repair: f64) -> Vec<ReceiverEpoch> {
 
 fn options_of_the_example() -> BaselineOptions {
     let mut options = BaselineOptions {
-        models: Models {
-            troposphere: TroposphereModel::Cosecant { relative_humidity_percent: 50.0 },
-            path_relativity: false,
-            ..Models::default()
-        },
+        models: Models { troposphere: TroposphereModel::None, path_relativity: false, ..Models::default() },
         bands: BTreeMap::from([(System::Gps, vec![1])]),
         phase_sigma: Sigma { constant_m: 0.0, by_sine_m: 0.003 },
         code_sigma: Sigma { constant_m: 0.0, by_sine_m: 0.3 },

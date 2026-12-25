@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The three best integer vectors",
+  "operation": "integer-search",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.4",
+    "example": "Examples, first"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "n": 3,
+    "candidates": 3,
+    "a_1": 5.45,
+    "a_2": 3.1,
+    "a_3": 2.97,
+    "q_1_1": 6.29,
+    "q_2_1": 5.978,
+    "q_2_2": 6.292,
+    "q_3_1": 0.544,
+    "q_3_2": 2.34,
+    "q_3_3": 6.288
+  },
+  "expected": {
+    "distance_1": 0.218331,
+    "distance_2": 0.307273,
+    "distance_3": 0.59341,
+    "n_1_1": 5,
+    "n_1_2": 3,
+    "n_1_3": 4,
+    "n_2_1": 6,
+    "n_2_2": 4,
+    "n_2_3": 4,
+    "n_3_1": 4,
+    "n_3_2": 2,
+    "n_3_3": 4
+  },
+  "tolerance": {
+    "distance_1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_3": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

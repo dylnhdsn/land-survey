@@ -1,0 +1,23 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Slip from the jumps of two combinations",
+  "operation": "slip-repair",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "G.1",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "f1_hz": 1575420000,
+    "f2_hz": 1227600000,
+    "wide_lane_jump_m": 0.87,
+    "geometry_free_jump_m": 0.1905
+  },
+  "expected": {
+    "n1_cycles": 1,
+    "n2_cycles": 0
+  },
+  "tolerance": {}
+}

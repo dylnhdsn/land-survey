@@ -41,7 +41,6 @@ pub(super) struct Float {
     pub omega: f64,
     pub observations: usize,
     pub equations: Vec<Option<Equation>>,
-    pub first_epoch: usize,
 }
 
 impl Float {
@@ -329,7 +328,6 @@ fn round(
     let covariance = inverse(&normal, "the normal matrix of the baseline")?;
     let values = covariance.times_vector(&right)?;
     let explained: f64 = values.iter().zip(&right).map(|(x, u)| x * u).sum();
-    let first_epoch = groups.first().and_then(|g| g.first()).map_or(0, |i| data.links[*i].epoch);
     Ok(Float {
         unknowns,
         from,
@@ -338,7 +336,6 @@ fn round(
         omega: (squares - explained).max(0.0),
         observations,
         equations,
-        first_epoch,
     })
 }
 
@@ -372,12 +369,12 @@ struct Triple {
     link: usize,
     y: f64,
     h: Row,
-    weight: f64,
     used: bool,
 }
 
 /// Slips by triple differences of the phases (I.5): least squares for the place alone; what stands out
-/// by more than the limit is taken out, the largest first, and the rest solved again. Starts new arcs
+/// by more than the limit is taken out, the largest first, and the rest solved again. All count alike, as
+/// in the example: a slip is as large at a low satellite. Starts new arcs
 /// and gives the slips.
 pub(super) fn triple_differences(
     data: &mut Data,
@@ -396,7 +393,6 @@ pub(super) fn triple_differences(
                 link: i,
                 y: now.phase_m - then.phase_m,
                 h: crate::vector::minus(now.by_place, then.by_place),
-                weight: 1.0 / (1.0 / now.phase_weight + 1.0 / then.phase_weight),
                 used: true,
             });
         }
@@ -411,16 +407,16 @@ pub(super) fn triple_differences(
         let mut means = Vec::with_capacity(groups.len());
         for group in &groups {
             let used = || group.iter().filter(|t| t.used);
-            let sum: f64 = used().map(|t| t.weight).sum();
-            let mean_y = used().map(|t| t.weight * t.y).sum::<f64>() / sum;
-            let mean_h = [0, 1, 2].map(|k| used().map(|t| t.weight * t.h[k]).sum::<f64>() / sum);
+            let count = used().count() as f64;
+            let mean_y = used().map(|t| t.y).sum::<f64>() / count;
+            let mean_h = [0, 1, 2].map(|k| used().map(|t| t.h[k]).sum::<f64>() / count);
             if used().count() > 1 {
                 for t in used() {
                     let h = crate::vector::minus(t.h, mean_h);
                     for a in 0..3 {
-                        right[a] += t.weight * h[a] * (t.y - mean_y);
+                        right[a] += h[a] * (t.y - mean_y);
                         for b in 0..3 {
-                            normal[(a, b)] += t.weight * h[a] * h[b];
+                            normal[(a, b)] += h[a] * h[b];
                         }
                     }
                 }
