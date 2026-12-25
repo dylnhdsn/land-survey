@@ -180,6 +180,8 @@ The limits of I.8 are the same as before; with the model 11 of the 12 windows ar
 - With the ionosphere-free pair the program holds no integers, so both lines stay float.
 - **BeiDou** is in none of the files; no real line was computed with it.
 
+**The test that repeats them** is `crates/cli/tests/gnss_real_lines.rs`. It reads `gnss/noaa-cors`, `gnss/rtklib` and `gnss/esa` of the samples folder and prints SKIPPED for what is not there. Its expected values are those of this program: they show that nothing moved, not that the vectors are true.
+
 ## The height of a position with one frequency
 
 `gnss position` puts P473 (California, 2026-12-01, 2880 epochs, broadcast orbits) 1.65 m too low with one frequency and the broadcast ionosphere, and 0.28 m too high with two. **The cause is the broadcast model of the ionosphere: it takes off too much, most of all at night.** Mean of the day in height, against the published position:
