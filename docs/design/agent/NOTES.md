@@ -20,7 +20,7 @@ State of 2026-12-25. Open `wireframes/index.html` with a double click; no connec
 2. **May a client's papers go to a model on the internet?** (page 3) The page starts at "no", and you open it for each project. Is that right, or should nothing ever leave the computer? This decides which model we can use.
 3. **How much should you have to confirm?** (page 6) Now you look at 4 things, and accept 18 checked numbers with one click. Is that enough care, or should a person look at every number?
 
-Already decided for the design: consent to the talk comes before the first sentence, at the first start of the program.
+**Page 1 shows a later stage.** At stage 1 the talk is in the user's own Claude program, and ours is the tool behind it (`01-system.md`, part 7). There the first consent is asked when the link is switched on; with a talk in our own window it comes before the first sentence.
 
 ## What was computed
 
