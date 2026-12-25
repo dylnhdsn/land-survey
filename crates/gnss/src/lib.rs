@@ -8,6 +8,7 @@
 //! measurements, with their time scales already set.
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
+pub mod antenna;
 pub mod attitude;
 pub mod clock;
 pub mod combinations;
@@ -25,6 +26,7 @@ pub mod precise;
 pub mod range;
 pub mod signal;
 pub mod slips;
+pub mod tides;
 pub mod time;
 pub mod troposphere;
 mod vector;

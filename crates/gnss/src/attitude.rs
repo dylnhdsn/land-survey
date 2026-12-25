@@ -1,6 +1,6 @@
-//! The Sun, the axes of a satellite, its antenna offset, its shadow, and the wind-up of the phase.
+//! The Sun and the Moon, the axes of a satellite, its antenna offset, its shadow, and the wind-up of the phase.
 //!
-//! Reference: `docs/research/math/05-gnss.md` B.7, B.8 and the Sun of D.2.
+//! Reference: `docs/research/math/05-gnss.md` B.7, B.8 and D.2.
 
 use crate::error::{Error, Result, finite};
 use crate::time::mjd_gps;
@@ -31,6 +31,85 @@ pub fn sun_position_m(time: Epoch, leap_seconds: &LeapSecondTable) -> Result<[f6
         (sun.place.right_ascension_rad.sin_cos(), sun.place.declination_rad.sin_cos());
     let inertial = times([cos_d * cos_a, cos_d * sin_a, sin_d], sun.distance_au * ASTRONOMICAL_UNIT_M);
     Ok(turned_z(inertial, ut1.mean_sidereal_rad()))
+}
+
+/// The Moon, Earth-fixed X, Y, Z in metres (D.2, low-precision model of Montenbruck and Gill).
+///
+/// UTC stands for UT1. Against JPL DE405 on the date of the example the place is good to 7 parts in
+/// 10 000, which changes a tide by at most 0.3 mm.
+///
+/// # Errors
+/// As [`sun_position_m`].
+pub fn moon_position_m(time: Epoch, leap_seconds: &LeapSecondTable) -> Result<[f64; 3]> {
+    let utc = time.in_scale(TimeScale::Utc).to_civil(leap_seconds)?;
+    let ut1 = Ut1::from_utc(utc, 0.0)?;
+    let t = (mjd_gps(time)? + 51.184 / 86_400.0 - 51_544.5) / 36_525.0;
+    let angle = |start: f64, rate: f64| (start + rate * t).rem_euclid(360.0).to_radians();
+    let mean = angle(218.316_17, 481_267.880_88);
+    let l = angle(134.962_92, 477_198.867_53);
+    let l_sun = angle(357.525_43, 35_999.049_44);
+    let f = angle(93.272_83, 483_202.018_73);
+    let d = angle(297.850_27, 445_267.111_35);
+    let sum = |terms: &[(f64, f64)], wave: fn(f64) -> f64| -> f64 {
+        terms.iter().map(|(size, angle)| size * wave(*angle)).sum()
+    };
+    let second = (1.0_f64 / 3600.0).to_radians();
+    let step = second
+        * sum(
+            &[
+                (22_640.0, l),
+                (769.0, 2.0 * l),
+                (-4586.0, l - 2.0 * d),
+                (2370.0, 2.0 * d),
+                (-668.0, l_sun),
+                (-412.0, 2.0 * f),
+                (-212.0, 2.0 * l - 2.0 * d),
+                (-206.0, l + l_sun - 2.0 * d),
+                (192.0, l + 2.0 * d),
+                (-165.0, l_sun - 2.0 * d),
+                (148.0, l - l_sun),
+                (-125.0, d),
+                (-110.0, l + l_sun),
+                (-55.0, 2.0 * f - 2.0 * d),
+            ],
+            f64::sin,
+        );
+    let longitude = mean + step;
+    let main = f + step + second * (412.0 * (2.0 * f).sin() + 541.0 * l_sun.sin());
+    let latitude = second
+        * sum(
+            &[
+                (18_520.0, main),
+                (-526.0, f - 2.0 * d),
+                (44.0, l + f - 2.0 * d),
+                (-31.0, -l + f - 2.0 * d),
+                (-25.0, -2.0 * l + f),
+                (-23.0, l_sun + f - 2.0 * d),
+                (21.0, -l + f),
+                (11.0, -l_sun + f - 2.0 * d),
+            ],
+            f64::sin,
+        );
+    let distance_m = 1000.0
+        * (385_000.0
+            + sum(
+                &[
+                    (-20_905.0, l),
+                    (-3699.0, 2.0 * d - l),
+                    (-2956.0, 2.0 * d),
+                    (-570.0, 2.0 * l),
+                    (246.0, 2.0 * l - 2.0 * d),
+                    (-205.0, l_sun - 2.0 * d),
+                    (-171.0, l + 2.0 * d),
+                    (-152.0, l + l_sun - 2.0 * d),
+                ],
+                f64::cos,
+            ));
+    let (sin_e, cos_e) = (23.439_291 - 0.013_004_2 * t).to_radians().sin_cos();
+    let ((sin_l, cos_l), (sin_b, cos_b)) = (longitude.sin_cos(), latitude.sin_cos());
+    let inertial =
+        [cos_b * cos_l, cos_e * cos_b * sin_l - sin_e * sin_b, sin_e * cos_b * sin_l + cos_e * sin_b];
+    Ok(turned_z(times(inertial, distance_m), ut1.mean_sidereal_rad()))
 }
 
 /// The axes of the body of a satellite as unit vectors in the Earth-fixed frame, nominal yaw (B.7).
@@ -125,4 +204,24 @@ pub fn wind_up_cycles(
     let angle = dot(k, cross(at_satellite, at_receiver)).atan2(dot(at_satellite, at_receiver));
     let part = angle / TAU;
     finite(part + (previous - part).round(), "the wind-up")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use landsurvey_core::Civil;
+
+    /// The example of D.2, and its published reference (JPL DE405, from the tests of RTKLIB).
+    #[test]
+    fn moon_of_the_example() {
+        let table = LeapSecondTable::built_in();
+        let civil = Civil::parse("2010-12-31T08:09:10").unwrap();
+        let time = Epoch::from_civil(civil, TimeScale::Utc, &table).unwrap();
+        let found = moon_position_m(time, &table).unwrap();
+        for (f, w) in found.into_iter().zip([350_601_288.0, 29_584_217.0, -136_823_789.0]) {
+            assert!((f - w).abs() < 1000.0, "{found:?}");
+        }
+        let published = [350_588_081.15, 29_854_134.64, -136_870_369.17];
+        assert!(norm(minus(found, published)) < 8e-4 * norm(published));
+    }
 }
