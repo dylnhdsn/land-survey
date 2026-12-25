@@ -119,7 +119,7 @@ New groups get modules of their own beside these.
 
 - **L:** `Solution::function_cofactors` and `DatumChange` give what it needs; `noncentrality` and `group_detectable` serve planning too.
 - **D.7:** offset and tilt of a geoid model can be added as unknowns of `SpaceNet`, for the kinds `Level` and `Geoid`.
-- **What other crates have too:** `cogo` has a resection, start values of a free station and intersections without covariances; `geodesy` has the Helmert transformation with given parameters. This crate may not use `cogo`, so I.5 and I.7 stand here once more. `SpaceNet` and the model of math/02 F.4 in `observations` should be compared by a test.
+- **What other crates have too:** `cogo` has a resection, start values of a free station and intersections without covariances; `geodesy` has the Helmert transformation with given parameters. This crate may not use `cogo`, so I.5 and I.7 stand here once more. The rows of `SpaceNet` and those of math/02 F.4 in `observations` agree to 1e-11 of their size: S `rows_agree_with_the_observations_crate`.
 - **Damping:** the default takes a step when the sum of squares does not rise, or when the linear form says that what is left is below the stop limits. So ranges of 20 000 km converge: N `long_ranges_converge_with_every_damping`.
 - **Units:** results of tests are in the unit of the observation, metres or radians. The scale of a distance group is a pure number, not ppm as D.1 advises: scaling (J.3) takes away the reason, and the stop rule has a limit for pure numbers.
 

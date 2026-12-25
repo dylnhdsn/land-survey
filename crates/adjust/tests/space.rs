@@ -2,14 +2,17 @@
 //! that the test knows, free nets and refusals.
 #![allow(clippy::unwrap_used)]
 
-use landsurvey_adjust::plane::DistanceGroup;
+use landsurvey_adjust::plane::{DistanceGroup, Place};
 use landsurvey_adjust::propagation::numerical_jacobian;
 use landsurvey_adjust::space::{Held, PointId, SessionVector, SpaceNet, VectorGroup};
 use landsurvey_adjust::*;
+use landsurvey_core::DecimalYear;
 use landsurvey_core::SiUnit;
 use landsurvey_core::coordinates::EcefDifferences;
 use landsurvey_core::{Angle, AngleUnit, Azimuth, Component, Confidence, Covariance, Ecef, Frame};
-use landsurvey_geodesy::Ellipsoid;
+use landsurvey_geodesy::{Deflection, Ellipsoid};
+use landsurvey_observations::gnss_vector::{GnssVector, VectorEnds};
+use landsurvey_observations::spatial::{AboveMarks, Mark, SpatialLine, misfit_m, vector_equation};
 
 const PLACES: [(&str, [f64; 3]); 4] = [
     ("A", [-1_266_643.1, -4_727_176.5, 4_079_014.0]),
@@ -204,4 +207,80 @@ fn refusals_in_space() {
     let above = PLACES[0].1.map(|v| v * (1.0 + 1e-6));
     let _ = net.add_point("above", &at(above), Held::All).unwrap();
     assert_eq!(net.count(), 0);
+}
+
+/// The rows of D.7 are those of `math/02-observations.md`, F.4 and F.10, in the crate `observations`:
+/// two programs written apart, at two places, with long and short lines and large deflections.
+#[test]
+fn rows_agree_with_the_observations_crate() {
+    let ellipsoid = Ellipsoid::from_name("GRS 80").unwrap();
+    let frame = Frame::fixed("NAD 83(2011)").at(DecimalYear::new(2010.0).unwrap());
+    let near = [PLACES[0].1, PLACES[3].1];
+    let far = [[-2_304_000.0, -5_900_000.0, 730_000.0], [-2_303_400.0, -5_900_300.0, 730_950.0]];
+    for [from, to] in [near, far] {
+        let ends = [from, to].map(|p| Ecef::from_metres(p[0], p[1], p[2], frame.clone()));
+        let deflection = Deflection { north: seconds(21.0), east: seconds(-34.0) };
+        let marks = ends.clone().map(|end| Mark::from_ecef(&ellipsoid, &end, deflection).unwrap());
+        let mut net = SpaceNet::new(ellipsoid.clone());
+        let points = [("from", &ends[0]), ("to", &ends[1])].map(|(name, end)| {
+            let point = net.add_point(name, end, Held::Nothing).unwrap();
+            net.set_deflection(point, deflection.north, deflection.east).unwrap();
+            point
+        });
+        let observed = minus(to, from);
+        net.vector(points[0], points[1], observed, &round(0.01), VectorGroup::default()).unwrap();
+        net.slope_distance(points[0], points[1], 1000.0, 0.01, DistanceGroup::default()).unwrap();
+        net.zenith_angle(points[0], points[1], Angle::from_degrees(90.0), seconds(1.0), None).unwrap();
+        let azimuth = Azimuth::from_north_clockwise(Angle::from_degrees(80.0));
+        net.azimuth(points[0], points[1], azimuth, seconds(1.0)).unwrap();
+        let set = net.add_direction_set(points[0]).unwrap();
+        net.direction(set, points[1], Angle::from_degrees(10.0), seconds(1.0)).unwrap();
+        let unknowns = net.unknowns().unwrap();
+        let start: Vec<f64> = unknowns.iter().map(|unknown| unknown.approximate).collect();
+        let mut rows = SparseRows::new(unknowns.len());
+        net.design(&start, &mut rows).unwrap();
+        let rows = rows.to_matrix().unwrap();
+        let mut reduced = vec![0.0; net.count()];
+        net.reduced(&start, &mut reduced).unwrap();
+
+        let line =
+            SpatialLine::between(&marks[0], &marks[1], AboveMarks { instrument_m: 0.0, target_m: 0.0 })
+                .unwrap();
+        let (distance, zenith, azimuth) =
+            (line.slope_distance(), line.zenith_angle().unwrap(), line.azimuth().unwrap());
+        let vector = GnssVector::new(
+            observed,
+            round(0.01),
+            Some(frame.frame().clone()),
+            frame.epoch(),
+            VectorEnds::Marks,
+        );
+        let vector = vector_equation(&marks[0], &marks[1], &vector.unwrap()).unwrap();
+        let mut theirs = Vec::new();
+        for (a, b) in vector.by_from.unwrap().0.into_iter().zip(vector.by_to.0) {
+            theirs.push((a, b));
+        }
+        for row in [distance, zenith, azimuth, azimuth] {
+            theirs.push((row.by_station, row.by_target));
+        }
+        let of = |point: PointId| {
+            net.shifts(point).unwrap().map(|shift| match shift {
+                Place::Unknown(number) => number,
+                Place::Held(_) => unreachable!("nothing is held"),
+            })
+        };
+        let (station, target) = (of(points[0]), of(points[1]));
+        for (i, (by_station, by_target)) in theirs.iter().enumerate() {
+            // Relative to the largest element of the row: 1 for lengths, 1/length for angles.
+            let size = by_target.iter().fold(0.0, |size: f64, value| size.max(value.abs()));
+            for k in 0..3 {
+                let ours = (rows[(i, station[k])], rows[(i, target[k])]);
+                assert!((ours.0 - by_station[k]).abs() < 1e-11 * size, "row {i}: {ours:?} {by_station:?}");
+                assert!((ours.1 - by_target[k]).abs() < 1e-11 * size, "row {i}: {ours:?} {by_target:?}");
+            }
+        }
+        assert!((reduced[3] - misfit_m(1000.0, distance.value)).abs() < 1e-8);
+        let quarter = Angle::from_degrees(90.0).radians();
+        assert!((reduced[4] - (quarter - zenith.value)).abs() < 1e-11);
+    }
 }
