@@ -4,8 +4,8 @@
 //! `docs/research/math/05-gnss.md`, D.4.
 
 use super::base::{
-    Error, Found, Line, Place, ProblemKind, ReadOptions, Report, Result, SatelliteId, SourceFile, System,
-    WarningKind, civil, date_fields, parse_decimal,
+    Error, Found, KeepFields, Line, Place, ProblemKind, ReadOptions, Report, Result, SatelliteId, SourceFile,
+    System, WarningKind, civil, date_fields, parse_decimal,
 };
 use super::container;
 use super::header::{FileSystem, Version, unsupported};

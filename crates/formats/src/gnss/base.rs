@@ -1,53 +1,11 @@
 //! What all readers of this family share: places, lines, fields, the report, the errors.
 
+pub use landsurvey_core::{Basis, Concluded, Found, Place, Remark};
 use landsurvey_core::{
-    Civil, Date, Epoch, FilePosition, Interval, LeapSecondTable, Provenance, TimeScale, Traced,
+    Civil, Date, Epoch, Interval, LeapSecondTable, Provenance, RemarkKind, TimeScale, Traced,
 };
 use std::fmt;
 use std::sync::Arc;
-
-/// Line and column of a value, both from 1. It is small, because a file has millions of values;
-/// [`SourceFile::trace`] makes the [`Provenance`] of the core crate from it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Place {
-    line: u32,
-    /// 0: not known.
-    column: u32,
-}
-
-impl Place {
-    pub(crate) const fn new(line: u32, column: u32) -> Self {
-        Self { line, column }
-    }
-
-    /// Line, from 1. For a Hatanaka file it is the line of the compressed file.
-    #[must_use]
-    pub const fn line(self) -> u32 {
-        self.line
-    }
-
-    /// Column of the first character of the value, from 1. `None` for a Hatanaka file, where a
-    /// value is the sum of differences of many lines.
-    #[must_use]
-    pub const fn column(self) -> Option<u32> {
-        if self.column == 0 { None } else { Some(self.column) }
-    }
-}
-
-/// A value read from a file, with its place.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Found<T> {
-    /// The value, in the unit that the field names.
-    pub value: T,
-    /// Where it stands.
-    pub place: Place,
-}
-
-impl<T> Found<T> {
-    pub(crate) fn map<U>(self, change: impl FnOnce(T) -> U) -> Found<U> {
-        Found { value: change(self.value), place: self.place }
-    }
-}
 
 /// How a file was packed when it was read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -74,10 +32,7 @@ impl SourceFile {
     /// The full source of a place in this file.
     #[must_use]
     pub fn provenance(&self, place: Place) -> Provenance {
-        Provenance::File {
-            file: self.name.as_ref().to_owned(),
-            position: FilePosition::Line { line: place.line().into(), column: place.column() },
-        }
+        Provenance::File { file: self.name.as_ref().to_owned(), position: place.into() }
     }
 
     /// The value with its full source.
@@ -85,27 +40,6 @@ impl SourceFile {
     pub fn trace<T: Clone>(&self, found: &Found<T>) -> Traced<T> {
         Traced { value: found.value.clone(), source: Arc::new(self.provenance(found.place)) }
     }
-}
-
-/// Why the library holds something that the file does not say by itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum Basis {
-    /// The file says it here.
-    Stated(Place),
-    /// The file does not say it; the format text does, in words here.
-    Rule(&'static str),
-    /// The caller said it.
-    Caller,
-}
-
-/// A conclusion of the library, with its reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Concluded<T> {
-    /// What was concluded.
-    pub value: T,
-    /// Why.
-    pub basis: Basis,
 }
 
 /// What a reader needs beside the bytes.
@@ -146,6 +80,16 @@ macro_rules! named {
             #[must_use]
             pub const fn next_step(self) -> &'static str {
                 match self { $(Self::$variant => $next,)* }
+            }
+        }
+
+        impl RemarkKind for $name {
+            fn name(&self) -> &str {
+                (*self).name()
+            }
+
+            fn next_step(&self) -> &str {
+                (*self).next_step()
             }
         }
 
@@ -275,70 +219,27 @@ named! {
     }
 }
 
-/// One entry of a report.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Remark<K> {
-    /// What it is.
-    pub kind: K,
-    /// The first line concerned.
-    pub place: Place,
-    /// Details for people. Free text of the file, such as names, is not repeated here.
-    pub detail: String,
+/// Everything that a reader of this family noticed.
+pub type Report = landsurvey_core::Report<ProblemKind, RepairKind, WarningKind>;
+
+/// How a report takes fields that could not be read.
+pub(crate) trait KeepFields {
+    fn bad_field(&mut self, bad: BadField);
+
+    /// Takes the value, or notes the problem and gives nothing.
+    fn keep<T>(&mut self, read: std::result::Result<Option<T>, BadField>) -> Option<T>;
 }
 
-/// Everything that a reader noticed. An empty report means that every line was read as the format
-/// says.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Report {
-    /// What could not be read.
-    pub problems: Vec<Remark<ProblemKind>>,
-    /// What was read in another way than the format says.
-    pub repairs: Vec<Remark<RepairKind>>,
-    /// What was read, and needs care.
-    pub warnings: Vec<Remark<WarningKind>>,
-}
-
-impl Report {
-    pub(crate) fn problem(&mut self, kind: ProblemKind, place: Place, detail: impl Into<String>) {
-        self.problems.push(Remark { kind, place, detail: detail.into() });
-    }
-
-    pub(crate) fn repair(&mut self, kind: RepairKind, place: Place, detail: impl Into<String>) {
-        self.repairs.push(Remark { kind, place, detail: detail.into() });
-    }
-
-    pub(crate) fn warning(&mut self, kind: WarningKind, place: Place, detail: impl Into<String>) {
-        self.warnings.push(Remark { kind, place, detail: detail.into() });
-    }
-
-    pub(crate) fn bad_field(&mut self, bad: BadField) {
+impl KeepFields for Report {
+    fn bad_field(&mut self, bad: BadField) {
         self.problem(ProblemKind::UnreadableField, bad.place, bad.detail);
     }
 
-    /// Takes the value, or notes the problem and gives nothing.
-    pub(crate) fn keep<T>(&mut self, read: std::result::Result<Option<T>, BadField>) -> Option<T> {
+    fn keep<T>(&mut self, read: std::result::Result<Option<T>, BadField>) -> Option<T> {
         read.unwrap_or_else(|bad| {
             self.bad_field(bad);
             None
         })
-    }
-
-    /// Whether a problem of this kind was noted.
-    #[must_use]
-    pub fn has_problem(&self, kind: ProblemKind) -> bool {
-        self.problems.iter().any(|remark| remark.kind == kind)
-    }
-
-    /// Whether a repair of this kind was made.
-    #[must_use]
-    pub fn has_repair(&self, kind: RepairKind) -> bool {
-        self.repairs.iter().any(|remark| remark.kind == kind)
-    }
-
-    /// Whether a warning of this kind was given.
-    #[must_use]
-    pub fn has_warning(&self, kind: WarningKind) -> bool {
-        self.warnings.iter().any(|remark| remark.kind == kind)
     }
 }
 

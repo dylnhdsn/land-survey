@@ -4,9 +4,9 @@
 //! the columns"; RINEX 4, 4.1.
 
 use super::base::{
-    BadField, Basis, Concluded, Error, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report,
-    Result, SatelliteId, Stamp, System, WarningKind, civil, parse_decimal, parse_integer, rinex_time_scale,
-    stamp,
+    BadField, Basis, Concluded, Error, Found, KeepFields, Line, Place, ProblemKind, ReadOptions, RepairKind,
+    Report, Result, SatelliteId, Stamp, System, WarningKind, civil, parse_decimal, parse_integer,
+    rinex_time_scale, stamp,
 };
 use super::codes::ObservationCode;
 use landsurvey_core::{Ecef, FrameAtEpoch, Interval, TimeScale};

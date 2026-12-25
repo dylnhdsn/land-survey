@@ -18,6 +18,7 @@ pub mod frame;
 pub mod leap_seconds;
 pub mod length;
 pub mod provenance;
+pub mod reading;
 pub mod time;
 
 pub use angle::{Angle, AngleUnit, Dms};
@@ -29,4 +30,5 @@ pub use frame::{Frame, FrameAtEpoch};
 pub use leap_seconds::LeapSecondTable;
 pub use length::{ArpentKind, Foot, Length, LengthUnit, VaraKind};
 pub use provenance::{FilePosition, Provenance, Traced};
+pub use reading::{Basis, Concluded, Found, Place, Remark, RemarkKind, Report};
 pub use time::{Civil, Date, DecimalYear, Epoch, Interval, TimeScale};
