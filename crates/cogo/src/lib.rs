@@ -12,6 +12,7 @@
 #![deny(clippy::indexing_slicing)]
 
 pub mod area;
+pub mod basis;
 pub mod course;
 pub mod curve;
 pub mod cut;
@@ -24,6 +25,8 @@ pub mod joined;
 mod numeric;
 pub mod offset;
 pub mod plane;
+pub mod proportion;
+pub mod record_fit;
 pub mod resection;
 pub mod solutions;
 

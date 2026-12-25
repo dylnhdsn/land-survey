@@ -391,6 +391,7 @@ name = "landsurvey-cogo"
 version = "0.1.0"
 dependencies = [
  "landsurvey-core",
+ "landsurvey-geodesy",
  "landsurvey-testkit",
  "serde_json",
 ]
