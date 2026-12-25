@@ -494,3 +494,32 @@ fn another_tool_cannot_change_or_delete() {
     assert!(open(&folder.join("p")).check().unwrap().is_sound());
     let _: Thing = "point-1".parse().unwrap();
 }
+
+#[test]
+fn a_question_concerns_only_things_that_exist_and_stays_current_when_they_change() {
+    let folder = Folder::new("about");
+    let project = create(&folder.join("p"));
+    let question = |thing: &str| {
+        Draft::new(common::body(json!({"origin": "entered", "question": "Where?", "about": [thing],
+            "options": [{"name": "a", "effect": "b", "evidence": []}], "who_may_answer": "person"})))
+    };
+    let point = |code: &str| {
+        Draft::new(common::body(json!({"origin": "entered", "name": "1", "role": "boundary", "code": code})))
+    };
+    let error = project
+        .write(&action("question open"), |writer| writer.add("question", &question("point-9")))
+        .unwrap_err();
+    assert_eq!(error, Error::UnknownRecord { record: "point-9".into() });
+    project
+        .write(&action("question open"), |writer| {
+            writer.add("point", &point("IP"))?;
+            writer.add("question", &question("point-1"))
+        })
+        .unwrap();
+    project
+        .write(&because("record correct", "typing error"), |writer| {
+            writer.correct(&name("point-1.1"), &point("MON"))
+        })
+        .unwrap();
+    assert_eq!(project.view().unwrap().state(&name("question-1.1")).unwrap(), State::Current);
+}
