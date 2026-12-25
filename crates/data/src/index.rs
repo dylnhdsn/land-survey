@@ -163,6 +163,8 @@ pub struct Window {
 impl Window {
     /// A window on a map grid, in metres.
     ///
+    /// DATA-LAYER.md, 3.4. Range: all finite numbers; they are compared exactly, borders included.
+    ///
     /// # Errors
     /// [`Error::WrongField`] for a border that is not finite or a beginning beyond its end.
     pub fn grid(
@@ -178,6 +180,8 @@ impl Window {
     /// A window in latitude and longitude, in radians, north and east positive. A window that
     /// crosses the antimeridian has a western border greater than its eastern one, such as 179° to
     /// -179°.
+    ///
+    /// DATA-LAYER.md, 3.4. Compared exactly, borders included; longitudes stored beyond 180° are first brought into range.
     ///
     /// # Errors
     /// [`Error::WrongField`] for a latitude beyond a pole, a longitude beyond 180°, or a southern

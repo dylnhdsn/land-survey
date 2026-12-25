@@ -123,6 +123,8 @@ fn plain_number(text: &str) -> Option<f64> {
 
 impl Unit {
     /// The name in the record.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub fn name(self) -> &'static str {
         match self {
@@ -140,6 +142,8 @@ impl Unit {
     }
 
     /// Finds a unit by its name.
+    ///
+    /// DATA-LAYER.md, 1.2. Exact names only.
     ///
     /// # Errors
     /// `ambiguous-unit` for a bare "foot" and the like, `unknown-unit`, both from `core`.
@@ -174,6 +178,8 @@ impl Unit {
     }
 
     /// The unit that values of this sort are computed in.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub const fn computing(self) -> Self {
         match self {
@@ -319,8 +325,10 @@ fn agree(a: f64, b: f64, unit: Unit) -> bool {
 
 impl<D: Dimension> Quantity<D> {
     /// A quantity as a source states it. The text is kept as it is; the value is computed from it.
-    /// It holds for every unit of the dimension; the value is right to about 3 units of its last
-    /// bit, as the vectors `stated-quantity` show.
+    /// It holds for every unit of the dimension; the value is right to 1e-15 of itself, a
+    /// temperature to 1e-13 degrees, as the vector `stated-quantity` shows.
+    ///
+    /// DATA-LAYER.md, 1.2. Range: every finite number that the text can say.
     ///
     /// # Errors
     /// Those of `core` for a text that is no such number or angle; [`Error::WrongField`] for a unit
@@ -331,6 +339,8 @@ impl<D: Dimension> Quantity<D> {
 
     /// A computed value, in metres, radians, seconds, degrees Celsius, hectopascals, square metres
     /// or as a pure number, as `unit` says.
+    ///
+    /// DATA-LAYER.md, 1.2. Range: every finite number; it is kept to the last bit.
     ///
     /// # Errors
     /// `not-finite`; [`Error::WrongField`] for a unit that we do not compute in.
@@ -379,18 +389,24 @@ impl<D: Dimension> Quantity<D> {
     }
 
     /// The text of the source, unchanged; `None` for a computed value.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub fn text(&self) -> Option<&str> {
         self.stated.as_deref()
     }
 
     /// The unit of the source.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub const fn unit(&self) -> Unit {
         self.unit
     }
 
     /// The value in the unit that [`Unit::computing`] gives.
+    ///
+    /// DATA-LAYER.md, 1.2. For the accuracy see `stated`.
     #[must_use]
     pub const fn value(&self) -> f64 {
         self.value
@@ -414,6 +430,8 @@ impl<D: Dimension> Field for Quantity<D> {
 impl Quantity<OfLength> {
     /// A computed length.
     ///
+    /// DATA-LAYER.md, 1.2. Range: every finite number; it is kept to the last bit.
+    ///
     /// # Errors
     /// `not-finite`.
     pub fn from_metres(metres: f64) -> Result<Self> {
@@ -421,12 +439,16 @@ impl Quantity<OfLength> {
     }
 
     /// In metres.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub const fn metres(&self) -> f64 {
         self.value
     }
 
     /// As a type of `core`, in metres, so that no bit of the value changes.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub const fn length(&self) -> Length {
         Length::from_metres(self.value)
@@ -435,6 +457,8 @@ impl Quantity<OfLength> {
 
 impl Quantity<OfAngle> {
     /// As a type of `core`.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub const fn angle(&self) -> Angle {
         Angle::from_radians(self.value)
@@ -461,6 +485,8 @@ pub enum Loose<D: Dimension> {
 
 impl<D: Dimension> Loose<D> {
     /// The quantity to compute with.
+    ///
+    /// DATA-LAYER.md, 1.2.
     ///
     /// # Errors
     /// [`Error::EmptyValue`] when the unit is not known.
@@ -533,6 +559,8 @@ pub struct Direction {
 
 impl Direction {
     /// The azimuth of `core` for the north `N`.
+    ///
+    /// DATA-LAYER.md, 1.2; CONVENTIONS.md, 2. Range as for `core::Azimuth`; the angle is not rounded.
     ///
     /// # Errors
     /// [`Error::WrongField`] when the direction counts from another north. Nothing is converted.
@@ -645,6 +673,8 @@ macro_rules! link {
         impl<K: Kinds> $name<K> {
             /// A link.
             ///
+            /// DATA-LAYER.md, 1.1, 10.
+            ///
             /// # Errors
             /// [`Error::WrongRecordKind`].
             pub fn new(target: $target) -> Result<Self> {
@@ -657,6 +687,8 @@ macro_rules! link {
             }
 
             /// Its name.
+            ///
+            /// DATA-LAYER.md, 1.1, 10.
             #[must_use]
             pub const fn name(&self) -> &$target {
                 &self.0
@@ -848,6 +880,8 @@ pub struct DateText(String);
 impl DateText {
     /// Reads one of the three forms.
     ///
+    /// DATA-LAYER.md, 1.2.
+    ///
     /// # Errors
     /// [`Error::WrongField`].
     pub fn new(text: &str) -> Result<Self> {
@@ -868,12 +902,16 @@ impl DateText {
     }
 
     /// The text.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
 
     /// The day.
+    ///
+    /// DATA-LAYER.md, 1.2. Range: the days that `core::Date` knows.
     ///
     /// # Errors
     /// [`Error::EmptyValue`] when only the year or the month is known.
@@ -922,6 +960,8 @@ fn moment(time: &Moment, at: &At<'_>) -> Result<()> {
 
 impl Moment {
     /// The instant.
+    ///
+    /// DATA-LAYER.md, 1.2. Range and accuracy are those of `core::Epoch`; for UTC the leap seconds of the table.
     ///
     /// # Errors
     /// [`Error::EmptyValue`] when the scale is not known; those of `core`.

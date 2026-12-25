@@ -52,6 +52,8 @@ macro_rules! all_kinds {
 
         impl OfKind {
             /// The name of the kind.
+            ///
+            /// DATA-LAYER.md, 1.3.
             #[must_use]
             pub const fn kind(&self) -> &'static str {
                 match self { $(Self::$name(_) => $word,)* }
@@ -153,6 +155,8 @@ fn unknown_kind(kind: &str) -> Error {
 /// All fields of a kind, those that every kind has included, in the order in which they are
 /// written.
 ///
+/// DATA-LAYER.md, 1.3.
+///
 /// # Errors
 /// [`Error::WrongRecordKind`] for a name that is no kind.
 pub fn fields_of(kind: &str) -> Result<Vec<FieldInfo>> {
@@ -196,6 +200,8 @@ pub struct Content {
 
 impl Content {
     /// Fields with one origin and without a note.
+    ///
+    /// DATA-LAYER.md, 1.2.
     pub fn new(origin: Origin, fields: impl Into<OfKind>) -> Self {
         Self { origin, origins: BTreeMap::new(), note: None, fields: fields.into() }
     }
@@ -237,6 +243,8 @@ impl Content {
     /// The fields as the text that is stored: `origin`, `origins`, `note`, then those of the kind.
     /// An empty field is left out. Every number comes back to the last bit.
     ///
+    /// DATA-LAYER.md, 1.2, 5.
+    ///
     /// # Errors
     /// [`Error::UnreadableBody`].
     pub fn body(&self) -> Result<Body> {
@@ -250,12 +258,16 @@ impl Content {
     }
 
     /// The name of its kind.
+    ///
+    /// DATA-LAYER.md, 1.3.
     #[must_use]
     pub const fn kind(&self) -> &'static str {
         self.fields.kind()
     }
 
     /// Hands over every link in the fields: what the record is about, and what it was made from.
+    ///
+    /// DATA-LAYER.md, 1.1, 10.
     pub fn links(&self, each: &mut dyn FnMut(Link<'_>)) {
         self.origin.links(each);
         self.origins.links(each);
@@ -263,6 +275,8 @@ impl Content {
     }
 
     /// The versions that the fields name, each once. They must be among the inputs.
+    ///
+    /// DATA-LAYER.md, 1.1, 10.
     #[must_use]
     pub fn made_from(&self) -> Vec<RecordName> {
         let (mut names, mut seen) = (Vec::new(), HashSet::new());
@@ -277,6 +291,8 @@ impl Content {
     }
 
     /// The things that the fields name, each once.
+    ///
+    /// DATA-LAYER.md, 1.1, 10.
     #[must_use]
     pub fn about(&self) -> Vec<Thing> {
         let (mut things, mut seen) = (Vec::new(), HashSet::new());
@@ -291,6 +307,8 @@ impl Content {
     }
 
     /// The origin of one field, or of the record as a whole.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub fn origin_of(&self, field: Option<&str>) -> &Origin {
         field.and_then(|field| self.origins.get(field)).unwrap_or(&self.origin)
@@ -299,6 +317,8 @@ impl Content {
     /// The origin of a field, or of the whole record, as `core` has it. `action` is the number of
     /// the action that wrote the record and `inputs` what the record was made from. Who entered a
     /// value is given as `actor of action 21`, so that no name of a person gets into reports.
+    ///
+    /// DATA-LAYER.md, 1.2.
     #[must_use]
     pub fn provenance(&self, field: Option<&str>, action: u64, inputs: &[Input]) -> Provenance {
         let by_actor = || Provenance::Entered { by: format!("actor of action {action}") };
@@ -329,6 +349,8 @@ impl Content {
 
 impl Record {
     /// Its fields as a type.
+    ///
+    /// DATA-LAYER.md, 1.3, 5.
     ///
     /// # Errors
     /// As [`Content::read`]; [`Error::NotCurrent`] for a withdrawal, which has no fields. A record

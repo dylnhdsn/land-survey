@@ -532,6 +532,8 @@ impl Coordinate {
     /// The elevation with its vertical frame. A vertical frame is taken as fixed when its epoch is
     /// empty, because only the horizontal one says whether it moves.
     ///
+    /// DATA-LAYER.md, 1.3. Any finite height; it comes back exactly as stored.
+    ///
     /// # Errors
     /// [`Error::EmptyValue`] when there is none, and as [`Coordinate::position`].
     pub fn elevation(&self) -> Result<Elevation> {
@@ -544,6 +546,8 @@ impl Coordinate {
     }
 
     /// The covariance for a result that needs one.
+    ///
+    /// DATA-LAYER.md, 1.2. The stored values, to the last bit.
     ///
     /// # Errors
     /// [`Error::UnknownUncertainty`].
@@ -681,12 +685,16 @@ words! {
 
 impl ObservationType {
     /// Whether its value is an angle. All others are lengths.
+    ///
+    /// DATA-LAYER.md, 1.3.
     #[must_use]
     pub const fn is_angle(self) -> bool {
         matches!(self, Self::HorizontalDirection | Self::HorizontalAngle | Self::ZenithAngle | Self::Azimuth)
     }
 
     /// Whether it is a distance, which must say what it was reduced to.
+    ///
+    /// DATA-LAYER.md, 1.3.
     #[must_use]
     pub const fn is_distance(self) -> bool {
         matches!(self, Self::SlopeDistance | Self::HorizontalDistance)
@@ -743,6 +751,8 @@ pub enum Applied {
 
 impl Applied {
     /// The list, for a reduction that must know it.
+    ///
+    /// DATA-LAYER.md, 1.2, 1.3.
     ///
     /// # Errors
     /// [`Error::EmptyValue`].
@@ -877,6 +887,8 @@ fn vector(record: &Vector, at: &At<'_>) -> Result<()> {
 impl Vector {
     /// The frame and epoch of `core`.
     ///
+    /// DATA-LAYER.md, 1.2. The epoch as stored, in years.
+    ///
     /// # Errors
     /// [`Error::EmptyValue`] for `frame_moves`.
     pub fn frame_at_epoch(&self) -> Result<FrameAtEpoch> {
@@ -884,6 +896,8 @@ impl Vector {
     }
 
     /// The covariance for a result that needs one.
+    ///
+    /// DATA-LAYER.md, 1.2. The stored values, to the last bit.
     ///
     /// # Errors
     /// [`Error::UnknownUncertainty`].

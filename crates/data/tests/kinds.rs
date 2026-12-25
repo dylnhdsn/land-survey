@@ -717,5 +717,10 @@ fn a_changed_value_is_seen() {
         let changed = with(&body, "note", json!("another"));
         assert_ne!(content.body().unwrap().value(), changed, "{kind}");
         assert_ne!(read(kind, &changed).unwrap(), content, "{kind}");
+        // Each field of the example on its own, as `all_fields_come_back` compares them.
+        for name in body.as_object().unwrap().keys() {
+            let changed = with(&body, name, json!("another"));
+            assert_ne!(content.body().unwrap().value(), changed, "{kind} {name}");
+        }
     }
 }
