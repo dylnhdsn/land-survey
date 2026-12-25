@@ -1,0 +1,2171 @@
+{
+ "schema": "state-rules",
+ "schema_version": 1,
+ "state": "CA",
+ "state_name": "California",
+ "compiled": "2026-12-24",
+ "notice": "Research draft, not legal advice. Requirements are shortened in our words unless they stand in the field quote. A surveyor licensed in California and counsel review it before a product relies on it.",
+ "check_values": {
+  "program": "a program can decide it from the data of the draft",
+  "assist": "a program can show or prepare it, a person decides",
+  "person": "only a person can decide it"
+ },
+ "sources": {
+  "ACT": {
+   "title": "Professional Land Surveyors' Act, Business and Professions Code 8700 to 8805, edition of the Board (BPELSG)",
+   "url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf",
+   "kind": "official edition of the state board",
+   "version": "includes the 2025 legislative session, effective 2026-01-01",
+   "read": "2026-12-24"
+  },
+  "BR": {
+   "title": "Board Rules, 16 CCR 400 to 476, edition of the Board",
+   "url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf",
+   "kind": "official edition of the state board",
+   "version": "2026",
+   "read": "2026-12-24"
+  },
+  "PRC": {
+   "title": "Public Resources Code",
+   "url": "https://california.public.law/codes/public_resources_code_section_8801",
+   "kind": "private copy, compare with the official text by hand",
+   "version": "copy verified by its publisher on 2026-12-14 or 2026-12-21; per section the date of the last change is in the rule",
+   "read": "2026-12-24"
+  },
+  "GOV": {
+   "title": "Subdivision Map Act, Government Code",
+   "url": "https://california.public.law/codes/government_code_section_66434",
+   "kind": "private copy, compare with the official text by hand",
+   "version": "copy verified by its publisher on 2026-12-14 or 2026-12-21",
+   "read": "2026-12-24"
+  },
+  "CCP": {
+   "title": "Code of Civil Procedure 2077",
+   "url": "https://california.public.law/codes/code_of_civil_procedure_section_2077",
+   "kind": "private copy, compare with the official text by hand",
+   "version": "copy verified by its publisher on 2026-12-14",
+   "read": "2026-12-24"
+  },
+  "FORM": {
+   "title": "Corner Record form BPELSG-2016 and its instructions",
+   "url": "https://www.bpelsg.ca.gov/pubs/forms/corner_record.pdf",
+   "url_2": "https://www.bpelsg.ca.gov/pubs/forms/corner_record_instructions.pdf",
+   "kind": "official form",
+   "version": "BPELSG-2016, in use since 2017-04-01",
+   "read": "2026-12-24"
+  },
+  "SP13": {
+   "title": "NOAA Special Publication NOS NGS 13, appendix A",
+   "url": "https://geodesy.noaa.gov/library/pdfs/NOAA_SP_NOS_NGS_0013_v01_2018-03-06.pdf",
+   "kind": "federal agency",
+   "version": "2018-03-06",
+   "read": "2026-12-24"
+  },
+  "SPZ": {
+   "title": "NGS beta, SPCS2022 zone definitions",
+   "url": "https://beta.ngs.noaa.gov/SPCS/zone-definitions.shtml",
+   "kind": "federal agency, beta",
+   "version": "last updated 2026-06-01, as recorded by lane B4",
+   "read": "by lane B4 on 2026-12-24, not again for this file"
+  },
+  "CSRC": {
+   "title": "CSRC, CSRN Epoch 2025.00",
+   "url": "https://sopac-csrc.ucsd.edu/index.php/csrn-epoch-2025-00/",
+   "kind": "body named in the statute",
+   "version": "news of 2026-12-01",
+   "read": "2026-12-24"
+  },
+  "E2017": {
+   "title": "CSRC, CSRS Epoch 2017.50",
+   "url": "https://sopac-csrc.ucsd.edu/index.php/epoch2017/",
+   "kind": "body named in the statute",
+   "version": "undated page",
+   "read": "2026-12-24"
+  },
+  "CEAC": {
+   "title": "County Engineers Association of California, Guide to the Preparation of Records of Survey and Corner Records, 7th edition",
+   "url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf",
+   "kind": "guideline, not law",
+   "version": "2025-12-05",
+   "read": "2026-12-24"
+  },
+  "HOW": {
+   "title": "Howard v. Cunningham, 171 P. 976 (Cal. Ct. App. 1918)",
+   "url": "https://hallapproved.com/ca/cases/appeals/1918/3288189/",
+   "kind": "opinion",
+   "version": "1918",
+   "read": "2026-12-24"
+  },
+  "KAI": {
+   "title": "Kaiser v. Dalto, 73 P. 828 (Cal. 1903)",
+   "url": "https://hallapproved.com/ca/cases/supreme/1903/3302502/",
+   "kind": "opinion",
+   "version": "1903",
+   "read": "2026-12-24"
+  },
+  "REY": {
+   "title": "Reynier v. Elton, 65 P. 743 (Cal. 1901)",
+   "url": "https://hallapproved.com/ca/cases/supreme/1901/3308620/",
+   "kind": "opinion",
+   "version": "1901",
+   "read": "2026-12-24"
+  },
+  "HAR": {
+   "title": "Harrington v. Boehmer, 66 P. 214 (Cal. 1901)",
+   "url": "https://hallapproved.com/ca/cases/supreme/1901/3308496/",
+   "kind": "opinion",
+   "version": "1901",
+   "read": "2026-12-24"
+  },
+  "MAR": {
+   "title": "Marks v. Whitney, 6 Cal.3d 251 (1971)",
+   "url": "https://scocal.stanford.edu/opinion/marks-v-whitney-30094/",
+   "kind": "opinion",
+   "version": "1971",
+   "read": "2026-12-24"
+  },
+  "BRY": {
+   "title": "Bryant v. Blevins, 9 Cal.4th 47 (1994)",
+   "url": "https://scocal.stanford.edu/opinion/bryant-v-blevins-31622/",
+   "kind": "opinion",
+   "version": "1994",
+   "read": "2026-12-24"
+  }
+ },
+ "coordinate_systems": {
+  "CCS83": {
+   "projection": "Lambert conformal conic, two standard parallels",
+   "ellipsoid": "GRS 1980",
+   "foot": "us_survey",
+   "foot_source": {
+    "source": "PRC",
+    "section": "8810"
+   },
+   "zones": [
+    {
+     "zone": 1,
+     "name_on_map": "CCS83, Zone 1",
+     "ngs_code": "0401",
+     "counties": [
+      "Del Norte",
+      "Humboldt",
+      "Lassen",
+      "Modoc",
+      "Plumas",
+      "Shasta",
+      "Siskiyou",
+      "Tehama",
+      "Trinity"
+     ],
+     "standard_parallels_north_deg_min": [
+      "40-00",
+      "41-40"
+     ],
+     "origin_latitude_north_deg_min": "39-20",
+     "central_meridian_west_deg_min": "122-00",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8803"
+     ],
+     "compared_with": "SP13"
+    },
+    {
+     "zone": 2,
+     "name_on_map": "CCS83, Zone 2",
+     "ngs_code": "0402",
+     "counties": [
+      "Alpine",
+      "Amador",
+      "Butte",
+      "Colusa",
+      "El Dorado",
+      "Glenn",
+      "Lake",
+      "Mendocino",
+      "Napa",
+      "Nevada",
+      "Placer",
+      "Sacramento",
+      "Sierra",
+      "Solano",
+      "Sonoma",
+      "Sutter",
+      "Yolo",
+      "Yuba"
+     ],
+     "standard_parallels_north_deg_min": [
+      "38-20",
+      "39-50"
+     ],
+     "origin_latitude_north_deg_min": "37-40",
+     "central_meridian_west_deg_min": "122-00",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8804"
+     ],
+     "compared_with": "SP13"
+    },
+    {
+     "zone": 3,
+     "name_on_map": "CCS83, Zone 3",
+     "ngs_code": "0403",
+     "counties": [
+      "Alameda",
+      "Calaveras",
+      "Contra Costa",
+      "Madera",
+      "Marin",
+      "Mariposa",
+      "Merced",
+      "Mono",
+      "San Francisco",
+      "San Joaquin",
+      "San Mateo",
+      "Santa Clara",
+      "Santa Cruz",
+      "Stanislaus",
+      "Tuolumne"
+     ],
+     "standard_parallels_north_deg_min": [
+      "37-04",
+      "38-26"
+     ],
+     "origin_latitude_north_deg_min": "36-30",
+     "central_meridian_west_deg_min": "120-30",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8805"
+     ],
+     "compared_with": "SP13"
+    },
+    {
+     "zone": 4,
+     "name_on_map": "CCS83, Zone 4",
+     "ngs_code": "0404",
+     "counties": [
+      "Fresno",
+      "Inyo",
+      "Kings",
+      "Monterey",
+      "San Benito",
+      "Tulare"
+     ],
+     "standard_parallels_north_deg_min": [
+      "36-00",
+      "37-15"
+     ],
+     "origin_latitude_north_deg_min": "35-20",
+     "central_meridian_west_deg_min": "119-00",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8806"
+     ],
+     "compared_with": "SP13"
+    },
+    {
+     "zone": 5,
+     "name_on_map": "CCS83, Zone 5",
+     "ngs_code": "0405",
+     "counties": [
+      "Kern",
+      "Los Angeles",
+      "San Bernardino",
+      "San Luis Obispo",
+      "Santa Barbara",
+      "Ventura"
+     ],
+     "standard_parallels_north_deg_min": [
+      "34-02",
+      "35-28"
+     ],
+     "origin_latitude_north_deg_min": "33-30",
+     "central_meridian_west_deg_min": "118-00",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8807"
+     ],
+     "compared_with": "SP13",
+     "islands_included": [
+      "Santa Cruz",
+      "Santa Rosa",
+      "San Miguel",
+      "Anacapa"
+     ],
+     "islands_excluded": [
+      "San Clemente",
+      "Santa Catalina",
+      "Santa Barbara",
+      "San Nicholas"
+     ]
+    },
+    {
+     "zone": 6,
+     "name_on_map": "CCS83, Zone 6",
+     "ngs_code": "0406",
+     "counties": [
+      "Imperial",
+      "Orange",
+      "Riverside",
+      "San Diego"
+     ],
+     "standard_parallels_north_deg_min": [
+      "32-47",
+      "33-53"
+     ],
+     "origin_latitude_north_deg_min": "32-10",
+     "central_meridian_west_deg_min": "116-15",
+     "northing_at_origin_m": 500000,
+     "easting_at_origin_m": 2000000,
+     "source": "PRC",
+     "sections": [
+      "8802",
+      "8808"
+     ],
+     "compared_with": "SP13",
+     "islands_included": [
+      "San Clemente",
+      "Santa Catalina",
+      "Santa Barbara",
+      "San Nicholas"
+     ]
+    }
+   ]
+  },
+  "CCS2022": {
+   "foot": "international",
+   "foot_source": {
+    "source": "PRC",
+    "section": "8810"
+   },
+   "frames_in_law": [
+    "NATRF2022",
+    "PATRF2022"
+   ],
+   "law": {
+    "source": "PRC",
+    "sections": [
+     "8801(d)",
+     "8815",
+     "8817"
+    ]
+   },
+   "status": "NGS beta; use allowed by state law after 2025-01-01",
+   "constants": "crates/geodesy/data/spcs2022.tsv (lane B4)",
+   "counties": "not found",
+   "source": "SPZ",
+   "zones": [
+    {
+     "code": "060001",
+     "abbreviation": "CA",
+     "name": "California",
+     "type": "Statewide"
+    },
+    {
+     "code": "061001",
+     "abbreviation": "CA_1",
+     "name": "California 1",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "061002",
+     "abbreviation": "CA_2",
+     "name": "California 2",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "061003",
+     "abbreviation": "CA_3",
+     "name": "California 3",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "061004",
+     "abbreviation": "CA_4",
+     "name": "California 4",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "061005",
+     "abbreviation": "CA_5",
+     "name": "California 5",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "061006",
+     "abbreviation": "CA_6",
+     "name": "California 6",
+     "type": "Multizone complete"
+    },
+    {
+     "code": "062001",
+     "abbreviation": "CA_LA",
+     "name": "California Los Angeles",
+     "type": "Multizone partial"
+    },
+    {
+     "code": "062002",
+     "abbreviation": "CA_SF",
+     "name": "California San Francisco",
+     "type": "Multizone partial"
+    }
+   ]
+  }
+ },
+ "datum_tags": [
+  {
+   "tag": "NAD83 (1992) epoch 1991.35",
+   "publisher": "NGS or CSRC",
+   "note": "oldest allowed for surveys after 1999-12-31",
+   "source": "PRC",
+   "section": "8815.2"
+  },
+  {
+   "tag": "CCS83 (NSRS) epoch 2007.00",
+   "publisher": "NGS or CSRC (the section names no publisher of its example)",
+   "note": "example in the statute",
+   "source": "PRC",
+   "section": "8815.1"
+  },
+  {
+   "tag": "CCS83 (2011) epoch 2010.00",
+   "publisher": "NGS or CSRC (the section names no publisher of its example)",
+   "note": "example in the statute",
+   "source": "PRC",
+   "section": "8815.1"
+  },
+  {
+   "tag": "CSRS Epoch 2017.50 (NAD83)",
+   "publisher": "CSRC",
+   "note": "published 2018; replaced",
+   "source": "E2017",
+   "section": "page"
+  },
+  {
+   "tag": "CSRN Epoch 2025.00 NAD83(2011)",
+   "publisher": "CSRC",
+   "note": "published 2025-07-31; current",
+   "source": "CSRC",
+   "section": "page"
+  }
+ ],
+ "order_of_calls": {
+  "precondition": {
+   "text": "when the construction is doubtful and there are no other sufficient circumstances to determine it",
+   "source": "CCP",
+   "section": "2077, first sentence"
+  },
+  "ranks": [
+   {
+    "rank": 1,
+    "element": "Permanent and visible or ascertained boundaries or monuments",
+    "source": "CCP",
+    "section": "2077, Two",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077",
+    "quote": "the boundaries or monuments are paramount",
+    "cases": [
+     "HOW",
+     "KAI"
+    ]
+   },
+   {
+    "rank": 2,
+    "element": "Lines (our reading: lengths)",
+    "source": "CCP",
+    "section": "2077, Three",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077",
+    "quote": "that of lines paramount to both",
+    "cases": []
+   },
+   {
+    "rank": 3,
+    "element": "Angles (our reading: bearings and angles)",
+    "source": "CCP",
+    "section": "2077, Three",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077",
+    "quote": "that of angles is paramount to that of surfaces",
+    "cases": []
+   },
+   {
+    "rank": 4,
+    "element": "Surfaces (our reading: area)",
+    "source": "CCP",
+    "section": "2077, Three",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077",
+    "quote": "that of angles is paramount to that of surfaces",
+    "cases": []
+   }
+  ],
+  "special_rules": [
+   {
+    "id": "ca.calls.certain_first",
+    "rule": "Definite and ascertained particulars stand when indefinite, unknown or false ones are added",
+    "source": "CCP",
+    "section": "2077, One",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077"
+   },
+   {
+    "id": "ca.calls.road_or_stream",
+    "rule": "A road or non-navigable stream as boundary carries the grantor's rights to the middle or thread, except where it is held under another title",
+    "source": "CCP",
+    "section": "2077, Four",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077"
+   },
+   {
+    "id": "ca.calls.tide_and_lake",
+    "rule": "Tide water: ordinary high-water mark. Navigable lake without tide: low-water mark",
+    "source": "CCP",
+    "section": "2077, Five",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077"
+   },
+   {
+    "id": "ca.calls.map",
+    "rule": "A map referred to controls other particulars if the parties acted with reference to it; otherwise it is subordinate to other definite and ascertained particulars",
+    "source": "CCP",
+    "section": "2077, Six",
+    "source_url": "https://california.public.law/codes/code_of_civil_procedure_section_2077"
+   },
+   {
+    "id": "ca.calls.lines_as_run",
+    "rule": "The survey made in the field and the lines as actually run control",
+    "source": "KAI",
+    "section": "opinion",
+    "source_url": "https://hallapproved.com/ca/cases/supreme/1903/3302502/"
+   },
+   {
+    "id": "ca.calls.obliterated_monument",
+    "rule": "The place of an obliterated monument may be proved by parol evidence",
+    "source": "HOW",
+    "section": "opinion",
+    "source_url": "https://hallapproved.com/ca/cases/appeals/1918/3288189/"
+   },
+   {
+    "id": "ca.calls.near_witness",
+    "rule": "Witness objects nearest to the corner in the original notes are stronger evidence than more remote ones",
+    "source": "REY",
+    "section": "opinion",
+    "source_url": "https://hallapproved.com/ca/cases/supreme/1901/3308620/"
+   },
+   {
+    "id": "ca.calls.notes_over_plat",
+    "rule": "Where field notes and the plat made from them differ, the plat gives way",
+    "source": "HAR",
+    "section": "opinion",
+    "source_url": "https://hallapproved.com/ca/cases/supreme/1901/3308496/"
+   },
+   {
+    "id": "ca.calls.meander",
+    "rule": "The actual line of ordinary low water controls, not the calls of the meander line",
+    "source": "MAR",
+    "section": "opinion",
+    "source_url": "https://scocal.stanford.edu/opinion/marks-v-whitney-30094/"
+   },
+   {
+    "id": "ca.calls.agreed_boundary",
+    "rule": "An agreed boundary does not apply where legal records give a reasonable basis for the line and no agreement out of uncertainty is shown",
+    "source": "BRY",
+    "section": "opinion",
+    "source_url": "https://scocal.stanford.edu/opinion/bryant-v-blevins-31622/"
+   }
+  ]
+ },
+ "rules": [
+  {
+   "id": "ca.ros.duty.1",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "Filing is mandatory when the field survey discloses: Material evidence or physical change that is, in whole or in part, on no filed subdivision map, official map or record of survey, nor on a BLM map or record",
+   "applies_when": "field survey relating to land boundaries or property lines",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(b)(1)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.duty.2",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "Filing is mandatory when the field survey discloses: A material discrepancy with such a map or record; limited to the position of points or lines, or to dimensions",
+   "applies_when": "field survey relating to land boundaries or property lines",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(b)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.duty.3",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "Filing is mandatory when the field survey discloses: Evidence that by reasonable analysis might result in materially alternate positions of lines or points on such a map or record",
+   "applies_when": "field survey relating to land boundaries or property lines",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(b)(3)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.duty.4",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "Filing is mandatory when the field survey discloses: Points or lines located, relocated, established, reestablished or retraced that are on no such map and whose positions are not ascertainable from one",
+   "applies_when": "field survey relating to land boundaries or property lines",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(b)(4)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.duty.5",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "Filing is mandatory when the field survey discloses: Points or lines set in a field survey of a parcel described in a recorded deed or other title instrument are on no such map",
+   "applies_when": "field survey relating to land boundaries or property lines",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(b)(5)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.duty.lost_corner",
+   "document": "record_of_survey",
+   "topic": "duty to file",
+   "requirement": "After a lost corner of the public land survey is established, a record of survey is filed",
+   "applies_when": "lost corner as the BLM Manual (2009) defines it",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773(b)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.exempt.a",
+   "document": "record_of_survey",
+   "topic": "exemption",
+   "requirement": "No record of survey is required when the survey was or is: made by a public officer in official capacity, and a reproducible copy with all data of 8764 except the recorder's statement is filed with the county surveyor",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(a)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.exempt.b",
+   "document": "record_of_survey",
+   "topic": "exemption",
+   "requirement": "No record of survey is required when the survey was or is: made by the BLM",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(b)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.exempt.c",
+   "document": "record_of_survey",
+   "topic": "exemption",
+   "requirement": "No record of survey is required when the survey was or is: a map is in preparation for recording, or recorded, under the Subdivision Map Act",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(c)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.exempt.d",
+   "document": "record_of_survey",
+   "topic": "exemption",
+   "requirement": "No record of survey is required when the survey was or is: a retracement of lines on a subdivision map, official map or record of survey without material discrepancy, with sufficient monumentation found, and a corner record is filed for corners set, reset or found different",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(d)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.exempt.e",
+   "document": "record_of_survey",
+   "topic": "exemption",
+   "requirement": "No record of survey is required when the survey was or is: an interior lot of a mobilehome park, under the conditions of the section",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(e)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.time.90_days",
+   "document": "record_of_survey",
+   "topic": "time limit",
+   "requirement": "File within 90 days after setting boundary monuments or after completing the field survey, whichever is first",
+   "applies_when": "filing is mandatory",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(c)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.time.extension",
+   "document": "record_of_survey",
+   "topic": "time limit",
+   "requirement": "If 90 days cannot be kept for reasons beyond control: before they end, a letter to the county surveyor with the estimated date of completion, the reasons, and the general location with assessor's parcel number(s)",
+   "applies_when": "filing is mandatory and late",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762(d)(1)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.time.resubmit",
+   "document": "record_of_survey",
+   "topic": "time limit",
+   "requirement": "After return with a written statement of changes: resubmit within 60 days or a time mutually agreed",
+   "applies_when": "map was returned",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8767",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.division",
+   "document": "record_of_survey",
+   "topic": "division of land",
+   "requirement": "A record that shows a division of an assessment unit into additional parcels needs an attached certificate of compliance with the Subdivision Map Act and local ordinance (county surveyor, or city engineer in a city)",
+   "applies_when": "map shows a division of land",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8762.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.sheet.size",
+   "document": "record_of_survey",
+   "topic": "sheet",
+   "requirement": "Sheet 18 by 26 inches or 460 by 660 millimeters",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8763",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.sheet.margin",
+   "document": "record_of_survey",
+   "topic": "sheet",
+   "requirement": "A marginal line completely around each sheet leaves a blank margin of one inch or 25 millimeters",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8763",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.sheet.material",
+   "document": "record_of_survey",
+   "topic": "sheet",
+   "requirement": "Legible, permanent record in black on tracing cloth or polyester base film; ink on film is coated for permanent legibility",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8763",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.monuments",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "All monuments found, set, reset, replaced or removed, with kind, size and location and other data relating to them",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(1)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.witness",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Bearing or witness monuments",
+   "applies_when": "consistent with the purpose of the survey; such monuments exist",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.basis_of_bearings",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Basis of bearings",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.lines",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Bearing and length of lines",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.scale",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Scale of map",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.north_arrow",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "North arrow",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.property_name",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Name and legal designation of the property in which the survey is located",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(3)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.date",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Date or time period of the survey",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(3)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.adjoiners",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Relationship to those portions of adjacent tracts, streets or senior conveyances that have common lines with the survey",
+   "applies_when": "consistent with the purpose of the survey; common lines exist",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(4)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.oaths",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Memorandum of oaths",
+   "applies_when": "consistent with the purpose of the survey; oaths were administered (8760)",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(5)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.statements",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "The statements required by 8764.5",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(6)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.other",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "Any other data, graphic or narrative, necessary to interpret the points, lines and areas, or convenient to identify the survey or surveyor, as the surveyor determines",
+   "applies_when": "consistent with the purpose of the survey; always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(a)(7)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.show.filing_reason",
+   "document": "record_of_survey",
+   "topic": "content",
+   "requirement": "The reason or reasons, if any, why the mandatory filing provisions of 8762(b)(1) to (5) apply, graphically or by note",
+   "applies_when": "filing is mandatory",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764(b)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.statement.surveyor",
+   "document": "record_of_survey",
+   "topic": "statement",
+   "requirement": "Surveyor's statement: words of the section, name of the person authorizing the survey, month and year, signature, seal, date, L.S. or R.C.E. number",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf",
+   "quote": "This map correctly represents a survey made by me or under my direction in conformance with the requirements of the Professional Land Surveyors' Act at the request of"
+  },
+  {
+   "id": "ca.ros.statement.county_surveyor",
+   "document": "record_of_survey",
+   "topic": "statement",
+   "requirement": "County surveyor's statement, with room for signature, seal and number",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf",
+   "quote": "This map has been examined in accordance with Section 8766 of the Professional Land Surveyors' Act"
+  },
+  {
+   "id": "ca.ros.statement.recorder",
+   "document": "record_of_survey",
+   "topic": "statement",
+   "requirement": "Recorder's statement: date, time, book, page, at the request of, signature",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.statement.no_other",
+   "document": "record_of_survey",
+   "topic": "statement",
+   "requirement": "No other statements on the face of the map",
+   "applies_when": "always",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8764.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf",
+   "quote": "No other statements may appear on the face of the map except those required or authorized by this article."
+  },
+  {
+   "id": "ca.ros.number_and_name",
+   "document": "record_of_survey",
+   "topic": "signature",
+   "requirement": "Name and licence number of the person in responsible charge on the document",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8761(b)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.interim",
+   "document": "record_of_survey",
+   "topic": "signature",
+   "requirement": "An interim document carries a notation of its intended purpose, such as \"preliminary\" or \"for examination only.\"",
+   "applies_when": "document is not final",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8761(c)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.sign",
+   "document": "record_of_survey",
+   "topic": "signature",
+   "requirement": "A final document bears signature, seal or stamp, and the date of signing and sealing; with several sheets at least on the title, cover or signature sheet",
+   "applies_when": "document is final",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8761(d)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.seal_form",
+   "document": "record_of_survey",
+   "topic": "signature",
+   "requirement": "Seal at least 1 1/2 inches in diameter: \"Professional Land Surveyor\" or \"Licensed Land Surveyor\", \"State of California\", name, number. An electronic seal and signature are allowed",
+   "applies_when": "signed by a land surveyor",
+   "check": "assist",
+   "status": "law",
+   "source": "BR",
+   "section": "411(b), (e)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.ros.seal_date",
+   "document": "record_of_survey",
+   "topic": "signature",
+   "requirement": "Date of signing and sealing immediately below or next to signature and seal",
+   "applies_when": "document is final",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "411(h)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.mon.number",
+   "document": "record_of_survey",
+   "topic": "monuments",
+   "requirement": "Monuments set are sufficient in number and durability and placed so as not to be readily disturbed",
+   "applies_when": "monuments are set",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8771(a)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.mon.tag",
+   "document": "record_of_survey",
+   "topic": "monuments",
+   "requirement": "A monument set on a property or land line is permanently and visibly marked or tagged with the licence number after \"L.S.\" or \"R.C.E.\"; a public agency marks its name and the political subdivision",
+   "applies_when": "monument set to mark or reference a property or land line",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8772",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.mon.rehabilitate",
+   "document": "record_of_survey",
+   "topic": "monuments",
+   "requirement": "A found monument that is less than permanent and durable and is used as control is rebuilt or rehabilitated. Repealed on 2029-01-01",
+   "applies_when": "found monument used as control, until 2028-12-31",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8771.6",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.mon.roadwork",
+   "document": "record_of_survey",
+   "topic": "monuments",
+   "requirement": "Monuments are located and referenced before road or easement work and a corner record or record of survey is filed; again before the certificate of completion when one could be destroyed",
+   "applies_when": "construction or maintenance near monuments",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8771(b), (c)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.ros.copy_to_county",
+   "document": "record_of_survey",
+   "topic": "after filing",
+   "requirement": "A copy with all recording information goes to the county surveyor, unless the county already requires that",
+   "applies_when": "map was filed",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8774.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.coord.control_scheme",
+   "document": "record_of_survey",
+   "topic": "coordinates",
+   "requirement": "A map that shows California coordinates also shows, or is accompanied by a map showing, the control scheme from points of known coordinates; without it the map may not be recorded",
+   "applies_when": "coordinates of the California system are shown",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8771.5",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.coord.name",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Coordinates are named CCS27, CCS83 or CCS2022, after NAD27, NAD83, or NATRF2022 or PATRF2022",
+   "applies_when": "the term California Coordinate System is used",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8815",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8815",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.tag_epoch",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Datum realization tag in parentheses and epoch date with two decimals, for example \"CCS83 (2011) epoch 2010.00\"",
+   "applies_when": "CCS83 coordinates are shown",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8815.1",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8815.1",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.published_epoch",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "The epoch is the NGS or CSRC published realization and epoch of a controlling station; surveys after 1999-12-31 use NAD83 (1992) epoch 1991.35 or a later published one",
+   "applies_when": "CCS83 coordinates are used",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8815.2",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8815.2",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.one_epoch",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Controlling stations with different epochs are adjusted to be consistent, by procedures and values of NGS or CSRC",
+   "applies_when": "controlling stations have different epochs",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8815.3",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8815.3",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.point_factors",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Mapping angle, combined grid factor, and the elevation used for it, for at least one representative point",
+   "applies_when": "CCS83 or CCS2022 coordinates are shown on a map, corner record or record of survey",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8815.5",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8815.5",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.two_stations",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Field-observed statistically independent connections to two or more horizontal reference stations",
+   "applies_when": "survey establishes CCS83 values, on or after 2023-01-01",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.1(a)(2)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.1",
+   "section_last_changed": "2023-01-01"
+  },
+  {
+   "id": "ca.coord.station_kind",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Each reference station is of a kind the section lists (CSRN, an equal station outside the state, or a filed or county station that meets the CSRN requirements with stated accuracy)",
+   "applies_when": "survey uses or establishes CCS83 values",
+   "check": "assist",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.1(a)(1)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.1",
+   "section_last_changed": "2023-01-01"
+  },
+  {
+   "id": "ca.coord.accuracy_standard",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "A claimed accuracy is an accuracy standard published by FGDC or FGCS",
+   "applies_when": "an accuracy is claimed",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.1(b)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.1",
+   "section_last_changed": "2023-01-01"
+  },
+  {
+   "id": "ca.coord.accuracy_values",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Resulting CCS83 values per station and their FGDC or FGCS accuracy; FGDC accuracy named as local or network",
+   "applies_when": "an accuracy is claimed",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.2(a), (b)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.2",
+   "section_last_changed": "2006-01-01"
+  },
+  {
+   "id": "ca.coord.accuracy_evidence",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Written data that justify it: equipment, control diagram, adjustment method and software, procedures, final residuals or closures",
+   "applies_when": "an accuracy is claimed",
+   "check": "assist",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.2(c)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.2",
+   "section_last_changed": "2006-01-01"
+  },
+  {
+   "id": "ca.coord.show_stations",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "The reference stations, their CCS83 values and their published or stated accuracies",
+   "applies_when": "a survey with CCS83 values is shown on a document",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8813.3(a)",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8813.3",
+   "section_last_changed": "2006-01-01"
+  },
+  {
+   "id": "ca.coord.zone_in_title",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "The zone used is named in the title of the map",
+   "applies_when": "the survey extends from one zone into another",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8811",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8811",
+   "section_last_changed": "2003-01-01"
+  },
+  {
+   "id": "ca.coord.foot",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "Feet are U.S. Survey feet (1200/3937 m) for CCS27 and CCS83, international feet (0.3048 m) for CCS2022; meters are allowed",
+   "applies_when": "plane coordinates are shown",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8810",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8810",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.new_survey",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "New surveys with state plane coordinates use CCS83; since 2025-01-01 they may use CCS2022. Retracing a CCS27 survey stays possible",
+   "applies_when": "state plane coordinates are used on a new survey",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8817",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8817",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.datum_named",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "The geodetic datum, with realization tag and epoch date if appropriate",
+   "applies_when": "positions, ellipsoid heights or orthometric heights are shown",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8854",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8854",
+   "section_last_changed": "2024-01-01"
+  },
+  {
+   "id": "ca.coord.height_foot",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "COH88 heights in feet are in U.S. Survey feet (1200/3937 m)",
+   "applies_when": "COH88 heights are shown in feet",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8893",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8893",
+   "section_last_changed": "2006-01-01"
+  },
+  {
+   "id": "ca.coord.height_statement",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "A statement that heights are COH88 values, and the reference stations with their heights and accuracies",
+   "applies_when": "COH88 values are shown",
+   "check": "program",
+   "status": "law",
+   "source": "PRC",
+   "section": "8899",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8899",
+   "section_last_changed": "2006-01-01"
+  },
+  {
+   "id": "ca.coord.record_reference",
+   "document": "survey_with_coordinates",
+   "topic": "coordinates",
+   "requirement": "For constructive notice the instrument also refers to record data that identify the property without the coordinates; the record data control in a conflict",
+   "applies_when": "coordinates describe property in a recorded instrument",
+   "check": "assist",
+   "status": "law",
+   "source": "PRC",
+   "section": "8814",
+   "source_url": "https://california.public.law/codes/public_resources_code_section_8814",
+   "section_last_changed": "1986-01-01"
+  },
+  {
+   "id": "ca.cr.duty.pls",
+   "document": "corner_record",
+   "topic": "duty to file",
+   "requirement": "A corner record is filed for every corner of the public land survey, except lost corners, and every accessory, that is found, set, reset or used as control",
+   "applies_when": "public land survey corner",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773(a)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.duty.retracement",
+   "document": "corner_record",
+   "topic": "duty to file",
+   "requirement": "A corner record is filed for property corners set, reset or found different, when the survey relies on the exemption for retracements",
+   "applies_when": "exemption 8765(d) is used",
+   "check": "assist",
+   "status": "law",
+   "source": "ACT",
+   "section": "8765(d)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.optional",
+   "document": "corner_record",
+   "topic": "duty to file",
+   "requirement": "A corner record may be filed for any property corner, controlling corner, reference monument or accessory; one record may show several",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "BR",
+   "section": "464(e)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.exempt.1",
+   "document": "corner_record",
+   "topic": "exemption",
+   "requirement": "No corner record is needed when: the corner is found as described in a corner record on file",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.4(b)(1)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.exempt.2",
+   "document": "corner_record",
+   "topic": "exemption",
+   "requirement": "No corner record is needed when: the conditions of 8773 are met by notations on a filed record of survey, parcel map or subdivision map",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.4(b)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.exempt.3",
+   "document": "corner_record",
+   "topic": "exemption",
+   "requirement": "No corner record is needed when: an interior lot of a mobilehome park, under the conditions of the section",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.4(b)(3)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.form",
+   "document": "corner_record",
+   "topic": "form",
+   "requirement": "The Board's form BPELSG-2016 (revised 06/2016) is used",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(h)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.form.no_own_version",
+   "document": "corner_record",
+   "topic": "form",
+   "requirement": "The form is filled in, not redrawn",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "FORM",
+   "section": "instructions",
+   "source_url": "https://www.bpelsg.ca.gov/pubs/forms/corner_record.pdf",
+   "quote": "You cannot develop your own version of the form and it cannot contain any additional information"
+  },
+  {
+   "id": "ca.cr.sheet",
+   "document": "corner_record",
+   "topic": "form",
+   "requirement": "A single 8.5 by 11 inch sheet, front and back allowed",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.1",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.time",
+   "document": "corner_record",
+   "topic": "time limit",
+   "requirement": "Filed within 90 days from the date the corner was found, set, reset or used as control; extension as for a record of survey",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(d)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.time.resubmit",
+   "document": "corner_record",
+   "topic": "time limit",
+   "requirement": "After return: resubmit within 60 days or a time mutually agreed",
+   "applies_when": "record was returned",
+   "check": "program",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.2(b)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.cr.show.1",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "County, and city if applicable",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(1)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.2",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Brief legal description: section, township, range, base and meridian, or Rancho",
+   "applies_when": "if applicable",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(2)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.3",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Corner type, for example government, control or property corner",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(3)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.4",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Reference to the related statute (8765(d), 8771, 8773 or other)",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(4)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.5",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Physical condition of monuments found, set, reset, replaced or removed",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(5)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.6",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Date of the visit to the monument",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(6)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.7a",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "All monuments found, set, reset, replaced or removed, with kind, size and location",
+   "applies_when": "filed under 8765(d), as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(7)(A)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.7b",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Bearing or witness monuments, basis of bearings, bearing and length of lines, scale, north arrow",
+   "applies_when": "filed under 8765(d), as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(7)(B)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.7c",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Relationship to adjacent tracts, streets or senior conveyances with common lines",
+   "applies_when": "filed under 8765(d), as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(7)(C)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.7d",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Other data necessary to interpret the points, lines and areas",
+   "applies_when": "filed under 8765(d), as applicable",
+   "check": "person",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(7)(D)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.8",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "The applicable provisions of 8771",
+   "applies_when": "filed under 8771",
+   "check": "assist",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(8)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.9",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "A sketch with the site recovery information used",
+   "applies_when": "public land corner under 8773(a)",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(9)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.10",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "A drawing with measurements that relate the corner to other identifiable monuments",
+   "applies_when": "all corners except those of item 9",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(10)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.11",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Date of preparation, and signature and seal of the surveyor or engineer (or signature and title of the chief of party of a US or state agency)",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(11)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.12",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Date of filing and signature of the county surveyor (room for them)",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(12)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.show.13",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Document or filing number and/or Agency Index information (room for it)",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "BR",
+   "section": "464(a)(13)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.abbreviations",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Standard markings and abbreviations of the BLM are used",
+   "applies_when": "always",
+   "check": "assist",
+   "status": "law",
+   "source": "BR",
+   "section": "464(g)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.legible",
+   "document": "corner_record",
+   "topic": "content",
+   "requirement": "Legible, clear and understandable; electronic filing where the county surveyor has a system",
+   "applies_when": "always",
+   "check": "person",
+   "status": "law",
+   "source": "BR",
+   "section": "464(f)",
+   "source_url": "https://www.bpelsg.ca.gov/laws/boardrules.pdf"
+  },
+  {
+   "id": "ca.cr.rehabilitate",
+   "document": "corner_record",
+   "topic": "monuments",
+   "requirement": "The monument and its accessories are rebuilt so that they remain as permanent as reasonably possible",
+   "applies_when": "filed under 8773",
+   "check": "person",
+   "status": "law",
+   "source": "ACT",
+   "section": "8773.3",
+   "source_url": "https://www.bpelsg.ca.gov/laws/pls_act.pdf"
+  },
+  {
+   "id": "ca.fm.material",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Legible permanent record in black on tracing cloth or polyester base film",
+   "applies_when": "as applicable",
+   "check": "person",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(a)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.sheet",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Sheets 18 by 26 inches or 460 by 660 mm, blank margin one inch, scale large enough, sheet number and total, relation to adjoining sheets",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(b)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.math",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "All data to locate monuments and retrace all lines: bearings and distances; radii and arc length or chord bearings and length of curves; ties to existing monuments",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(c)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.numbers",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Parcels numbered or lettered, streets named or designated, subdivision number with the description of the land",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(d)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.boundary",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Exterior boundary with distinctive symbols and so designated; definite location and relation to surrounding surveys; remainder or omitted parcel labeled",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(e)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.local_note",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Notation or reference to additional information required by local ordinance",
+   "applies_when": "as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(f)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.streets",
+   "document": "final_map",
+   "topic": "content (outlook)",
+   "requirement": "Public streets and easements that remain in effect are delineated; abandonments are listed by recording data and certified",
+   "applies_when": "as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66434(g)",
+   "source_url": "https://california.public.law/codes/government_code_section_66434",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.material",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Legible permanent record in black on tracing cloth or polyester base film",
+   "applies_when": "as applicable",
+   "check": "person",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(a)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.sheet",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Sheets 18 by 26 inches or 460 by 660 mm, blank margin one inch, scale large enough, sheet number and total, relation to adjoining sheets",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(b)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.numbers",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Parcels numbered or lettered, streets named or designated, subdivision number with the description of the land",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(c)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.boundary",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Exterior boundary with distinctive symbols and so designated; location of each parcel and relation to surrounding surveys; remainder or omitted parcel labeled",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(d)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.owner",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Signed and acknowledged statement of the parties with record title interest, or of the subdivider alone for four or fewer parcels without dedication; local rules may ask less",
+   "applies_when": "as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(e)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.local_note",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Notation of reference to information required by local ordinance",
+   "applies_when": "as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(g)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.separate",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Reference to a separately recorded certificate or acknowledgment",
+   "applies_when": "as applicable",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(h)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.monuments",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Statement that monuments are of the character and in the positions shown, or will be set by a date, and suffice to retrace the survey",
+   "applies_when": "field survey was performed",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(i)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.pm.streets",
+   "document": "parcel_map",
+   "topic": "content (outlook)",
+   "requirement": "Public streets and easements that remain in effect are delineated; abandonments are listed by recording data and certified",
+   "applies_when": "as applicable",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66445(j)",
+   "source_url": "https://california.public.law/codes/government_code_section_66445",
+   "section_last_changed": "2010-01-01"
+  },
+  {
+   "id": "ca.fm.owner",
+   "document": "final_map",
+   "topic": "statement (outlook)",
+   "requirement": "Signed and acknowledged consent of all parties with a record title interest, with the exceptions of the section",
+   "applies_when": "always",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66436(a)",
+   "source_url": "https://california.public.law/codes/government_code_section_66436"
+  },
+  {
+   "id": "ca.fm.surveyor",
+   "document": "final_map",
+   "topic": "statement (outlook)",
+   "requirement": "Surveyor's statement: date of survey, made by or under direction, true and complete as shown, monuments in place or by a date and sufficient to retrace",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66441",
+   "source_url": "https://california.public.law/codes/government_code_section_66441",
+   "section_last_changed": "1987-01-01"
+  },
+  {
+   "id": "ca.fm.official",
+   "document": "final_map",
+   "topic": "statement (outlook)",
+   "requirement": "Statement of the county surveyor, or of the city engineer or surveyor: examined, same as the tentative map, law complied with, technically correct",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66442(a)",
+   "source_url": "https://california.public.law/codes/government_code_section_66442",
+   "section_last_changed": "2013-01-01"
+  },
+  {
+   "id": "ca.pm.basis",
+   "document": "parcel_map",
+   "topic": "survey (outlook)",
+   "requirement": "Based on a field survey when local ordinance requires it; otherwise on a field survey or compiled from record data when enough monuments exist",
+   "applies_when": "always",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66448",
+   "source_url": "https://california.public.law/codes/government_code_section_66448",
+   "section_last_changed": "2007-01-01"
+  },
+  {
+   "id": "ca.pm.surveyor",
+   "document": "parcel_map",
+   "topic": "statement (outlook)",
+   "requirement": "Engineer's or surveyor's statement and recorder's statement in the words of the section",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66449",
+   "source_url": "https://california.public.law/codes/government_code_section_66449",
+   "section_last_changed": "2014-01-01"
+  },
+  {
+   "id": "ca.pm.official",
+   "document": "parcel_map",
+   "topic": "statement (outlook)",
+   "requirement": "Statement of the county surveyor, or of the city engineer or surveyor",
+   "applies_when": "always",
+   "check": "program",
+   "status": "law",
+   "source": "GOV",
+   "section": "66450(a)",
+   "source_url": "https://california.public.law/codes/government_code_section_66450",
+   "section_last_changed": "2013-01-01"
+  },
+  {
+   "id": "ca.fm.monuments_set",
+   "document": "final_map",
+   "topic": "monuments (outlook)",
+   "requirement": "Durable monuments of the standard of B&P 8771 are set at the survey; at least one exterior boundary line is monumented or referenced before recording",
+   "applies_when": "a survey is required",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66495",
+   "source_url": "https://california.public.law/codes/government_code_section_66495",
+   "section_last_changed": "1977-01-01"
+  },
+  {
+   "id": "ca.fm.monuments_later",
+   "document": "final_map",
+   "topic": "monuments (outlook)",
+   "requirement": "Interior monuments may be set later if the map certifies a date and security is furnished",
+   "applies_when": "interior monuments are not yet set",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66496",
+   "source_url": "https://california.public.law/codes/government_code_section_66496",
+   "section_last_changed": "1974-01-01"
+  },
+  {
+   "id": "ca.pm.monuments_set",
+   "document": "parcel_map",
+   "topic": "monuments (outlook)",
+   "requirement": "Durable monuments of the standard of B&P 8771 are set at the survey; at least one exterior boundary line is monumented or referenced before recording",
+   "applies_when": "a survey is required",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66495",
+   "source_url": "https://california.public.law/codes/government_code_section_66495",
+   "section_last_changed": "1977-01-01"
+  },
+  {
+   "id": "ca.pm.monuments_later",
+   "document": "parcel_map",
+   "topic": "monuments (outlook)",
+   "requirement": "Interior monuments may be set later if the map certifies a date and security is furnished",
+   "applies_when": "interior monuments are not yet set",
+   "check": "assist",
+   "status": "law",
+   "source": "GOV",
+   "section": "66496",
+   "source_url": "https://california.public.law/codes/government_code_section_66496",
+   "section_last_changed": "1974-01-01"
+  },
+  {
+   "id": "ca.guide.closure",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Map loop closures less than 0.02 feet or 1/10,000, or by local requirement; not for GNSS observations",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.sums",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Sum of parts equals total distances or delta, with tolerance for rounding",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.curves",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Curve data: at least delta, radius, arc length",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.record_parentheses",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Record measurements in parentheses when substantially different from measured",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.title",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "City if applicable, county, the words RECORD OF SURVEY, general description, date of survey, sheet number",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.symbols",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Found and set monuments have distinguishing symbols; symbols and nonstandard abbreviations are defined",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.found_reference",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "Each found monument has a record reference or a statement of acceptance",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  },
+  {
+   "id": "ca.guide.no_ditto",
+   "document": "record_of_survey",
+   "topic": "county check sheet",
+   "requirement": "No ditto marks",
+   "applies_when": "always",
+   "check": "program",
+   "status": "guideline",
+   "source": "CEAC",
+   "section": "3.4",
+   "source_url": "https://www.ceaccounties.org/wp-content/uploads/2026/02/RSCR_Guide-as-of-12-5-2025-Final.pdf"
+  }
+ ]
+}
