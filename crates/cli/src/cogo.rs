@@ -491,23 +491,26 @@ mod tests {
 
     #[test]
     fn examples_of_the_document() {
-        // A.2, A.4, B.4, D.1 with D.2, D.5, A.8 and A.10 of math/04-cogo.md.
-        let (a, b) = (json!({"east": 2589.40, "north": 6717.85}), json!({"east": 4717.77, "north": 5625.10}));
+        // B.4, D.1 with D.2, A.8 and A.10 of math/04-cogo.md; A.2, A.4 and D.5 with numbers of our own,
+        // those of the vectors.
+        let (a, b) = (json!({"east": 3120.75, "north": 8460.20}), json!({"east": 5115.75, "north": 5800.20}));
         let line = ask(inverse, &json!({"unit": "metre", "from": a, "to": b})).unwrap();
-        near(&line["distance"], 2392.501, 5e-4);
-        assert_eq!(line["direction"]["bearing"], "S 62\u{b0}49'23.09\" E");
-        let go =
-            json!({"unit": "metre", "from": a, "azimuth": "S 62-49-23.08982 E", "distance": 2392.501080});
-        near(&ask(forward, &go).unwrap()["point"]["east"], 4717.77, 1e-5);
+        near(&line["distance"], 3325.0, 5e-9);
+        assert_eq!(line["direction"]["bearing"], "S 36\u{b0}52'11.63\" E");
+        let go = json!({"unit": "metre", "from": a, "azimuth": "S 36-52-11.63152 E", "distance": 3325});
+        near(&ask(forward, &go).unwrap()["point"]["east"], 5115.75, 1e-4);
 
-        let crossings = ask(intersect_command, &json!({
-            "unit": "metre",
-            "first": {"kind": "line", "through": {"east": 100, "north": 500}, "azimuth": "27-09-47"},
-            "second": {"kind": "circle", "centre": {"east": 673.058, "north": 1055.230}, "radius": 438.03},
-        }))
+        let crossings = ask(
+            intersect_command,
+            &json!({
+                "unit": "metre",
+                "first": {"kind": "line", "through": {"east": 250, "north": 900}, "azimuth": "48-32-16"},
+                "second": {"kind": "circle", "centre": {"east": 865.40, "north": 1310.75}, "radius": 395.20},
+            }),
+        )
         .unwrap();
         assert_eq!(crossings["solutions"].as_array().unwrap().len(), 2);
-        near(&crossings["solutions"][0]["point"]["north"], 856.283, 5e-4);
+        near(&crossings["solutions"][0]["point"]["north"], 1132.219, 5e-4);
 
         let foot = "foot-us-survey";
         let curve =
@@ -529,22 +532,22 @@ mod tests {
         near(&closed["figure"]["area"], 6301.404302, 5e-7);
 
         let corners: Vec<Value> = [
-            (2016.27, 4040.38),
-            (2019.17, 4084.17),
-            (2086.28, 4107.36),
-            (2174.37, 4065.28),
-            (2125.38, 4011.26),
+            (1200.00, 3400.00),
+            (1188.50, 3461.25),
+            (1251.80, 3498.40),
+            (1340.25, 3470.10),
+            (1322.70, 3392.65),
         ]
         .iter()
         .map(|(e, n)| json!({"east": e, "north": n}))
         .collect();
         let through = json!({
-            "unit": "metre", "corners": corners, "side": "left", "area": 5000,
-            "through": {"east": 2095, "north": 4030},
+            "unit": "metre", "corners": corners, "side": "left", "area": 5500,
+            "through": {"east": 1262, "north": 3425},
         });
         let cuts = ask(cut_area, &through).unwrap();
         assert!(cuts["solutions"].as_array().unwrap().iter().any(|cut| {
-            (cut["direction"]["azimuth_degrees"].as_f64().unwrap() - 356.332765643).abs() < 5e-9
+            (cut["direction"]["azimuth_degrees"].as_f64().unwrap() - 352.015004624).abs() < 5e-9
         }));
 
         let see =

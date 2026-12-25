@@ -1,69 +1,69 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "5000 m² cut off by a line through a corner",
+  "title": "5500 m² cut off by a line through a corner",
   "operation": "cut-point",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "D.5",
-    "example": "Example 3"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "elementary geometry",
+  "source": "our own numbers; second route, 60 digits outside the crate: triangles from the corner added up to the area, the rest as a share of the next side",
   "inputs": {
     "points": [
       {
-        "east": 2016.27,
-        "north": 4040.38
+        "east": 1200.0,
+        "north": 3400.0
       },
       {
-        "east": 2019.17,
-        "north": 4084.17
+        "east": 1188.5,
+        "north": 3461.25
       },
       {
-        "east": 2086.28,
-        "north": 4107.36
+        "east": 1251.8,
+        "north": 3498.4
       },
       {
-        "east": 2174.37,
-        "north": 4065.28
+        "east": 1340.25,
+        "north": 3470.1
       },
       {
-        "east": 2125.38,
-        "north": 4011.26
+        "east": 1322.7,
+        "north": 3392.65
       }
     ],
     "through": {
-      "east": 2016.27,
-      "north": 4040.38
+      "east": 1200.0,
+      "north": 3400.0
     },
-    "area": 5000,
+    "area": 5500,
     "area_holds": {
-      "east": 2019.17,
-      "north": 4084.17
+      "east": 1188.5,
+      "north": 3461.25
     }
   },
   "expected": {
-    "east_1": 2016.27,
-    "north_1": 4040.38,
-    "east_2": 2157.264559,
-    "north_2": 4073.451154
+    "east_1": 1200.0,
+    "north_1": 3400.0,
+    "east_2": 1310.036383,
+    "north_2": 3479.766991
   },
   "tolerance": {
     "east_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   }
 }

@@ -5,51 +5,51 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "D.4",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "elementary geometry",
+  "source": "our own numbers; second route, 60 digits outside the crate: signed triangles from the outside point (1000, 3000), their centroids weighted by area",
   "inputs": {
     "points": [
       {
-        "east": 2016.27,
-        "north": 4040.38
+        "east": 1200.0,
+        "north": 3400.0
       },
       {
-        "east": 2019.17,
-        "north": 4084.17
+        "east": 1188.5,
+        "north": 3461.25
       },
       {
-        "east": 2086.28,
-        "north": 4107.36
+        "east": 1251.8,
+        "north": 3498.4
       },
       {
-        "east": 2174.37,
-        "north": 4065.28
+        "east": 1340.25,
+        "north": 3470.1
       },
       {
-        "east": 2125.38,
-        "north": 4011.26
+        "east": 1322.7,
+        "north": 3392.65
       }
     ]
   },
   "expected": {
-    "area": 9519.24795,
-    "east": 2089.515543,
-    "north": 4059.638861
+    "area": 12052.93875,
+    "east": 1264.427788,
+    "north": 3441.554893
   },
   "tolerance": {
     "area": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   }
 }

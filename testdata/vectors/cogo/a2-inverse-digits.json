@@ -5,32 +5,32 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.2",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 2, more digits computed for the document",
+  "source": "our own numbers; second route, 60 digits outside the crate: azimuth by the half angle, tan(azimuth/2) = dE/(s + dN); distance as the projection dE sin + dN cos",
   "inputs": {
     "from": {
-      "east": 2589.4,
-      "north": 6717.85
+      "east": 3120.75,
+      "north": 8460.2
     },
     "to": {
-      "east": 4717.77,
-      "north": 5625.1
+      "east": 5402.18,
+      "north": 7233.45
     }
   },
   "expected": {
-    "distance": 2392.50108,
-    "azimuth_degrees": 117.17691949444445
+    "distance": 2590.335578,
+    "azimuth_degrees": 118.267408246
   },
   "tolerance": {
     "distance": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "azimuth_degrees": {
-      "absolute": 1.388888888888889e-09,
-      "why": "half a unit of the last printed digit of the second, in degrees"
+      "absolute": 5e-10,
+      "why": "half a unit of the last digit given here"
     }
   }
 }

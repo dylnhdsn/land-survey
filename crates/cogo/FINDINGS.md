@@ -16,4 +16,4 @@ What the work on A.1 to A.10, B.1 to B.10 and D.1 to D.6 found in the reference 
 
 Entry D.2, example 1 (table 9-2 of the Manual) is not a vector: the document gives only the sums, and halving them would test nothing.
 
-Example 1 of D.5 prints the second point as 2103.036; computed is 2103.036839. The vector has the computed value and says so.
+**Numbers of a textbook.** The examples of A.2 to A.5, A.7 (example 1), D.4 and D.5 in the document use numbers of [UNSW], a textbook that is not for sale. The vectors named after them hold numbers of our own instead, computed a second time with 60 digits outside the crate; `source` in each vector names the way. The vectors of B.10 and D.2 cited the same book for the method; they have new numbers too.
