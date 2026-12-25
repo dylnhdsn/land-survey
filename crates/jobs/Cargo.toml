@@ -11,7 +11,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+landsurvey-adjust.workspace = true
 landsurvey-core.workspace = true
 landsurvey-data.workspace = true
+landsurvey-formats.workspace = true
 landsurvey-geodesy.workspace = true
+landsurvey-gnss.workspace = true
+landsurvey-observations.workspace = true
 serde_json.workspace = true

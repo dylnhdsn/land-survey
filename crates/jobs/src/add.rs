@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use landsurvey_data::{Draft, View};
+
 use crate::call::{Call, Done, Item, draft, run};
 use crate::error::{Error, Result};
 
@@ -50,6 +52,19 @@ pub fn add(folder: &Path, kind: &str, call: &Call, items: &[Item]) -> Result<Don
         let expected = "a kind that has a command to add it";
         return Err(landsurvey_data::Error::WrongRecordKind { record: kind.into(), expected }.into());
     };
+    store(folder, command, kind, call, items, |_, _| Ok(()))
+}
+
+/// Writes stated records of one kind. `look` checks each against the project just before it is
+/// written, when no other writer can come between.
+pub(crate) fn store(
+    folder: &Path,
+    command: &str,
+    kind: &str,
+    call: &Call,
+    items: &[Item],
+    look: impl Fn(&View<'_>, &Draft) -> Result<()>,
+) -> Result<Done> {
     if items.is_empty() {
         return Err(landsurvey_data::Error::MissingField { field: "items[0]".into() }.into());
     }
@@ -73,6 +88,7 @@ pub fn add(folder: &Path, kind: &str, call: &Call, items: &[Item]) -> Result<Don
             remarks.clone_from(found);
             for (number, draft) in drafts.iter().enumerate() {
                 *place = format!("items[{number}]");
+                look(writer.view(), draft)?;
                 writer.add(kind, draft)?;
             }
             place.clear();

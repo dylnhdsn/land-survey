@@ -537,9 +537,13 @@ dependencies = [
 name = "landsurvey-jobs"
 version = "0.1.0"
 dependencies = [
+ "landsurvey-adjust",
  "landsurvey-core",
  "landsurvey-data",
+ "landsurvey-formats",
  "landsurvey-geodesy",
+ "landsurvey-gnss",
+ "landsurvey-observations",
  "serde_json",
 ]
 

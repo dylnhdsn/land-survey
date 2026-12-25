@@ -1124,6 +1124,12 @@ object! {
         may selection_rule: String,
         /// The covariances of the pairs of points that a measurement or a parcel line joins.
         may pair_covariances: Vec<PairCovariance>,
+        /// The program that computed it.
+        may program: Versioned,
+        /// The readers of the files that went in.
+        may readers: Vec<Versioned>,
+        /// What else the method gives, each with its unit in the name.
+        may summary: Body,
     }
 }
 

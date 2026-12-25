@@ -201,7 +201,10 @@ fn kinds() -> Vec<(&'static str, Value, &'static [&'static str])> {
                 "pair_covariances": [{
                     "from": "point-3", "to": "point-4", "rows": ["easting", "northing"], "columns": ["elevation"],
                     "values": [1e-6, 2e-6]
-                }]
+                }],
+                "program": {"name": "landsurvey", "version": "0.1.0"},
+                "readers": [{"name": "rinex-observations", "version": "0.1.0"}],
+                "summary": {"positions": 3}
             }),
             &["model", "control", "weights", "options", "method", "result"],
         ),
