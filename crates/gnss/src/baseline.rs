@@ -9,6 +9,7 @@
 //! limits are constants, so that no setting turns a failed test into a passed one.
 
 mod data;
+mod lasting;
 mod resolve;
 mod solve;
 
@@ -105,6 +106,18 @@ impl Sigma {
     }
 }
 
+/// How the error of a measurement lasts from epoch to epoch (G.4): one part of its variance is new in
+/// every epoch, the rest is a first-order Gauss-Markov process with the correlation exp(−Δt/T). The
+/// variance of a single measurement stays that of [`Sigma`]. Each unbroken arc of a satellite on a band
+/// has errors of its own.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TimeCorrelation {
+    /// T, seconds.
+    pub time_s: f64,
+    /// The part of the variance that is new in every epoch, 0.001 to 1.
+    pub white_share: f64,
+}
+
 /// The zenith delay of the rover that the model does not have, relative to the base (I.7).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RelativeZenith {
@@ -129,6 +142,10 @@ pub struct BaselineOptions {
     pub phase_sigma: Sigma,
     /// Noise of a code.
     pub code_sigma: Sigma,
+    /// How errors of the phases last; `None` takes every epoch as independent, as G.3 does.
+    pub phase_correlation: Option<TimeCorrelation>,
+    /// The same for the codes.
+    pub code_correlation: Option<TimeCorrelation>,
     /// Relative zenith delays as unknowns.
     pub relative_zenith: Option<RelativeZenith>,
     /// Limits of the slip tests of each receiver.
@@ -153,6 +170,29 @@ pub struct BaselineOptions {
     pub ends: VectorEnds,
 }
 
+/// How phases last on a short line, bands apart. Which days set it: README, "The noise model".
+pub const LASTING_PHASE: TimeCorrelation = TimeCorrelation { time_s: 190.0, white_share: 0.1 };
+/// The same for the ionosphere-free pair: T of El-Rabbany 1994, Table 3.4; the share is that of one band
+/// and was not fitted.
+pub const LASTING_PHASE_IONOSPHERE_FREE: TimeCorrelation =
+    TimeCorrelation { time_s: 169.0, white_share: 0.1 };
+/// How codes last.
+pub const LASTING_CODE: TimeCorrelation = TimeCorrelation { time_s: 2100.0, white_share: 0.125 };
+/// The noise of one phase that goes with [`LASTING_PHASE`].
+pub const LASTING_PHASE_SIGMA: Sigma = Sigma { constant_m: 0.002, by_sine_m: 0.003 };
+
+impl BaselineOptions {
+    /// Takes the noise model with errors that last (G.4) and its noise of a phase, for the mode that is set.
+    pub fn set_lasting_noise(&mut self) {
+        self.phase_correlation = Some(match self.mode {
+            PhaseMode::Separate => LASTING_PHASE,
+            PhaseMode::IonosphereFree => LASTING_PHASE_IONOSPHERE_FREE,
+        });
+        self.code_correlation = Some(LASTING_CODE);
+        self.phase_sigma = LASTING_PHASE_SIGMA;
+    }
+}
+
 impl Default for BaselineOptions {
     /// GPS, bands 1 and 2 separately, mask 10°, the noise of G.3 and the limits of I.5, without tide.
     fn default() -> Self {
@@ -163,6 +203,8 @@ impl Default for BaselineOptions {
             elevation_mask_rad: 10f64.to_radians(),
             phase_sigma: Sigma { constant_m: 0.003, by_sine_m: 0.003 },
             code_sigma: Sigma { constant_m: 0.3, by_sine_m: 0.3 },
+            phase_correlation: None,
+            code_correlation: None,
             relative_zenith: None,
             slip_limits: SlipLimits::default(),
             triple_limit_m: 0.07,
@@ -332,7 +374,7 @@ pub struct AmbiguityReport {
     /// Number of ambiguities.
     pub count: usize,
     /// How many of the reduced ones were held in the search.
-    pub held: usize,
+    pub held_count: usize,
     /// Success rate of the held set.
     pub success_rate: f64,
     /// Ambiguity dilution of precision of all, cycles.
@@ -344,7 +386,7 @@ pub struct AmbiguityReport {
     /// The integers, when all were held in the search. They count only if every test passed.
     pub integers: Vec<WholeAmbiguity>,
     /// The vector with the integers held. **Not the answer** when a test failed.
-    pub held_vector: EcefDifferences,
+    pub held: GnssVector,
 }
 
 /// The residuals of one satellite at one epoch and carrier, **adjusted minus observed**, rover minus
@@ -394,6 +436,9 @@ pub struct SatelliteSummary {
 pub enum BaselineNote {
     /// The covariance is the formal one (G.4).
     CovarianceFormal,
+    /// The covariance counts errors that last, with the parameters of the settings; it is still too small,
+    /// see the README of the crate.
+    CovarianceLasting,
     /// An antenna without calibration.
     AntennaMissing,
     /// The solid Earth tide was left out.
@@ -416,6 +461,11 @@ impl BaselineNote {
             Self::CovarianceFormal => {
                 "The covariance is the formal one: it leaves out that errors last from epoch to epoch and \
                  the centring; real errors are commonly several times larger."
+            }
+            Self::CovarianceLasting => {
+                "The stated sigmas are too small. The covariance counts errors that last from epoch to epoch, \
+                 but on the 7 km line that tested it, two-hour vectors scattered about 4 times (east) and 1.7 \
+                 times (up) as much as stated. The centring is not in it either."
             }
             Self::AntennaMissing => {
                 "An antenna has no calibration: with different types centimetres of height are open."
@@ -443,7 +493,7 @@ impl BaselineNote {
 #[derive(Debug, Clone)]
 pub struct Baseline {
     /// The answer, rover minus base, in the frame of the orbits at the middle of the session, with the
-    /// **formal** covariance at one sigma.
+    /// covariance at one sigma that the noise model of the settings gives.
     pub vector: GnssVector,
     /// What it rests on.
     pub solution: SolutionKind,
@@ -478,6 +528,10 @@ pub struct Baseline {
     pub omega: f64,
     /// Redundancy of the answer.
     pub redundancy: usize,
+    /// Minus twice the logarithm of the restricted likelihood of the float solution, but for a constant.
+    /// Of several noise models for the **same** measurements in use, the one with the smallest value fits
+    /// them best.
+    pub float_misfit: f64,
     /// Its global test.
     pub global_test: GlobalTest,
     /// The relative zenith delays with their sigmas, metres.
@@ -486,7 +540,7 @@ pub struct Baseline {
     /// the session is too short to tell.
     pub correlation_time_s: Option<f64>,
     /// By what the formal variances would grow if only one epoch in each correlation time counted
-    /// (G.4, way 3). It is **not** applied.
+    /// (G.4, way 3). It is **not** applied. `None` when the settings model errors that last.
     pub suggested_variance_factor: Option<f64>,
     /// What the reader must know.
     pub notes: Vec<BaselineNote>,
@@ -606,6 +660,15 @@ fn check(options: &BaselineOptions, stations: [&Station; 2]) -> Result<()> {
     within(options.elevation_mask_rad, 0.0..=1.4, "elevation mask, radians", "0 to 80°")?;
     positive(options.triple_limit_m, "limit of the triple differences, metres")?;
     positive(options.residual_limit, "limit of a normalised residual")?;
+    for model in [options.phase_correlation, options.code_correlation].into_iter().flatten() {
+        positive(model.time_s, "correlation time, seconds")?;
+        within(
+            model.white_share,
+            0.001..=1.0,
+            "share of the noise that is new in every epoch",
+            "0.001 to 1",
+        )?;
+    }
     if let Some(zenith) = options.relative_zenith {
         positive(zenith.interval_s, "time of one zenith delay, seconds")?;
         positive(zenith.sigma_m, "sigma of a zenith delay, metres")?;
@@ -652,7 +715,8 @@ fn drop_short_arcs(data: &mut Data, options: &BaselineOptions) {
 /// 20 000 km. `start` is a rough place of the rover, needed only when it is far from the base.
 ///
 /// Shown accuracy: the simulated line of I.14 in every printed number; real lines are in the README of
-/// the crate. The covariance is formal, see [`BaselineNote::CovarianceFormal`].
+/// the crate. How far its covariance can be trusted: [`BaselineNote::CovarianceFormal`]
+/// and [`BaselineNote::CovarianceLasting`].
 ///
 /// # Errors
 /// `too-few-satellites` when nothing common is left, `not-converged`, `not-positive-definite` when the
@@ -722,7 +786,7 @@ fn tested_float(
         let redundancy = float.redundancy();
         let scale = if redundancy > 0 { (float.omega / redundancy as f64).sqrt().max(1.0) } else { 1.0 };
         let groups = solve::groups(data, 0..epochs);
-        let all = solve::residuals(data, &float, &groups, &float.values, Some(&float.covariance));
+        let all = solve::residuals(data, &float, &groups, &float.values, Some((&float.covariance, options)));
         let mut worst: BTreeMap<(usize, usize, bool), (usize, f64)> = BTreeMap::new();
         for r in &all {
             let Some(w) = r.w.map(f64::abs).filter(|w| w / scale > options.residual_limit) else { continue };
@@ -934,7 +998,10 @@ fn report(
 
     let interval_s = interval_s(&data.times);
     let correlation_time_s = correlation_time_s(&series, interval_s);
-    let mut notes = vec![BaselineNote::CovarianceFormal];
+    let mut notes = vec![match options.phase_correlation {
+        Some(_) => BaselineNote::CovarianceLasting,
+        None => BaselineNote::CovarianceFormal,
+    }];
     if stations.iter().any(|s| s.antenna.is_none()) {
         notes.push(BaselineNote::AntennaMissing);
     }
@@ -960,15 +1027,16 @@ fn report(
         (3..3 + float.unknowns.zenith_count).map(|k| (values[k], covariance[(k, k)].max(0.0).sqrt()));
     let relative_zenith_m = zenith.collect();
     let answer = vector(values, covariance)?;
-    let ambiguities = resolution.as_ref().map(|r| AmbiguityReport {
+    let of_held = resolution.as_ref().map(|r| vector(&r.held.values, &r.held.covariance)).transpose()?;
+    let ambiguities = resolution.as_ref().zip(of_held).map(|(r, of_held)| AmbiguityReport {
         count: r.count,
-        held: r.held_count,
+        held_count: r.held_count,
         success_rate: r.success_rate,
         adop_cycles: r.adop_cycles,
         ratio: r.ratio,
         checks: r.checks.clone(),
         integers: r.integers.as_ref().map_or(Vec::new(), |list| whole_ambiguities(data, float, list)),
-        held_vector: differences(minus(float.place(&r.held.values), base_mark)),
+        held: of_held,
     });
     Ok(Baseline {
         vector: answer,
@@ -988,11 +1056,12 @@ fn report(
         phase_rms_m: rms(doubles.into_iter()),
         omega,
         redundancy,
+        float_misfit: float.misfit,
         global_test: global_test(omega, redundancy, options.alpha, false)?,
         relative_zenith_m,
         correlation_time_s,
         suggested_variance_factor: correlation_time_s
-            .filter(|_| interval_s > 0.0)
+            .filter(|_| interval_s > 0.0 && options.phase_correlation.is_none())
             .map(|time| (time / interval_s).max(1.0)),
         notes,
     })

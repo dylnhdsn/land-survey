@@ -2,14 +2,16 @@
 //!
 //! The receiver clock of each epoch and carrier is taken out by its weighted mean over the satellites.
 //! That gives exactly the solution of double differences with their full covariance (E.3), with any
-//! reference satellite: the test `the_reference_satellite_does_not_matter` shows it.
+//! reference satellite: the test `the_reference_satellite_does_not_matter` shows it. Errors that last from
+//! epoch to epoch are in `lasting`.
 
 use super::data::{Data, Equation};
-use super::{BaselineOptions, SlipFound, SlipSource};
+use super::lasting::{Measured, Moment, Sums, add_moments, whiten};
+use super::{BaselineOptions, SlipFound, SlipSource, TimeCorrelation};
 use crate::error::{Error, Result};
 use crate::vector::{Row, dot, norm, plus};
 use landsurvey_adjust::{Cholesky, Matrix};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Which measurement of a link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +41,8 @@ pub(super) struct Float {
     pub values: Vec<f64>,
     pub covariance: Matrix,
     pub omega: f64,
+    /// Minus twice the logarithm of the restricted likelihood, but for a constant.
+    pub misfit: f64,
     pub observations: usize,
     pub equations: Vec<Option<Equation>>,
 }
@@ -184,14 +188,25 @@ pub(super) struct Residual {
     pub w: Option<f64>,
 }
 
+/// One measurement of an arc, after the clock was taken out as the weighted mean of its epoch.
+struct Centred {
+    at: usize,
+    time_s: f64,
+    weight: f64,
+    /// The part that the clock leaves.
+    share: f64,
+    row: BTreeMap<usize, f64>,
+}
+
 pub(super) fn residuals(
     data: &Data,
     float: &Float,
     groups: &[Vec<usize>],
     values: &[f64],
-    covariance: Option<&Matrix>,
+    test: Option<(&Matrix, &BaselineOptions)>,
 ) -> Vec<Residual> {
-    let mut all = Vec::new();
+    let mut all: Vec<Residual> = Vec::new();
+    let mut arcs: BTreeMap<(bool, usize), Vec<Centred>> = BTreeMap::new();
     for group in groups {
         for kind in [Kind::Phase, Kind::Code] {
             let found = members(data, &float.equations, group, kind);
@@ -205,41 +220,72 @@ pub(super) fn residuals(
                 })
                 .collect();
             let mean_v = rows.iter().map(|(_, w, v, _)| w * v).sum::<f64>() / sum;
-            let mut mean_row: BTreeMap<usize, f64> = BTreeMap::new();
-            if covariance.is_some() {
+            let mut minus_mean: BTreeMap<usize, f64> = BTreeMap::new();
+            if test.is_some() {
                 for (_, w, _, row) in &rows {
                     for (c, h) in row {
-                        *mean_row.entry(*c).or_default() += w * h / sum;
+                        *minus_mean.entry(*c).or_default() -= w * h / sum;
                     }
                 }
             }
-            for (link, weight, v, row) in rows {
-                let residual_m = v - mean_v;
-                let w = covariance.and_then(|q| {
-                    let mut centred = mean_row.clone();
-                    for value in centred.values_mut() {
-                        *value = -*value;
+            for (link, weight, v, own) in rows {
+                if test.is_some() {
+                    let mut row = minus_mean.clone();
+                    for (c, h) in own {
+                        *row.entry(c).or_default() += h;
                     }
-                    for (c, h) in row {
-                        *centred.entry(c).or_default() += h;
-                    }
-                    let used: f64 = centred
-                        .iter()
-                        .map(|(a, x)| x * centred.iter().map(|(b, y)| q[(*a, *b)] * y).sum::<f64>())
-                        .sum();
-                    let free = weight * (1.0 - weight / sum) - weight * weight * used;
-                    // Below this part an observation is not controlled by the others.
-                    (free > 1e-6 * weight).then(|| weight * residual_m / free.sqrt())
-                });
-                all.push(Residual { link, kind, residual_m, w });
+                    let epoch = data.links[link].epoch;
+                    arcs.entry((kind == Kind::Phase, data.links[link].arc)).or_default().push(Centred {
+                        at: all.len(),
+                        time_s: data.times[epoch].since(data.times[0]).seconds(),
+                        weight,
+                        share: 1.0 - weight / sum,
+                        row,
+                    });
+                }
+                all.push(Residual { link, kind, residual_m: v - mean_v, w: None });
             }
+        }
+    }
+    if let Some((covariance, options)) = test {
+        for ((phase, _), arc) in arcs {
+            let model = if phase { options.phase_correlation } else { options.code_correlation };
+            normalise(&mut all, &arc, covariance, model);
         }
     }
     all
 }
 
-/// Inverse of a normal matrix whose unknowns have different units.
-fn inverse(normal: &Matrix, what: &str) -> Result<Matrix> {
+/// w = (P·v)ᵢ / √(P·Q_v·P)ᵢᵢ for one arc, P the inverse of the covariance of its errors. The clocks take
+/// the same share as with errors that do not last; exact when the weights of an arc stay the same.
+fn normalise(all: &mut [Residual], arc: &[Centred], q: &Matrix, model: Option<TimeCorrelation>) {
+    let used: Vec<usize> =
+        arc.iter().flat_map(|one| one.row.keys().copied()).collect::<BTreeSet<_>>().into_iter().collect();
+    let times: Vec<f64> = arc.iter().map(|one| one.time_s).collect();
+    let root: Vec<f64> = arc.iter().map(|one| one.weight.sqrt()).collect();
+    let scaled = |value: &dyn Fn(&Centred) -> f64| -> Vec<f64> {
+        arc.iter().zip(&root).map(|(one, root)| root * value(one)).collect()
+    };
+    let mut columns = vec![scaled(&|one| all[one.at].residual_m)];
+    columns.extend(used.iter().map(|c| scaled(&|one| one.row.get(c).copied().unwrap_or(0.0))));
+    let diagonal = whiten(&times, &mut columns, model);
+    for (t, one) in arc.iter().enumerate() {
+        let row: Vec<(usize, f64)> = used
+            .iter()
+            .zip(&columns[1..])
+            .map(|(c, column)| (*c, column[t]))
+            .filter(|(_, x)| *x != 0.0)
+            .collect();
+        let taken: f64 =
+            row.iter().map(|(a, x)| x * row.iter().map(|(b, y)| q[(*a, *b)] * y).sum::<f64>()).sum();
+        let free = diagonal[t] * one.share - taken;
+        // Below this part an observation is not controlled by the others.
+        all[one.at].w = (free > 1e-6 * diagonal[t]).then(|| columns[0][t] / free.sqrt());
+    }
+}
+
+/// Inverse of a normal matrix whose unknowns have different units, and the logarithm of its determinant.
+fn inverse(normal: &Matrix, what: &str) -> Result<(Matrix, f64)> {
     let n = normal.rows();
     let scale: Vec<f64> =
         (0..n).map(|i| if normal[(i, i)] > 0.0 { normal[(i, i)].sqrt().recip() } else { 1.0 }).collect();
@@ -249,13 +295,15 @@ fn inverse(normal: &Matrix, what: &str) -> Result<Matrix> {
             scaled[(i, j)] *= scale[i] * scale[j];
         }
     }
-    let mut q = Cholesky::new(&scaled, what)?.inverse()?;
+    let factor = Cholesky::new(&scaled, what)?;
+    let log_determinant = factor.ln_determinant() - 2.0 * scale.iter().map(|s| s.ln()).sum::<f64>();
+    let mut q = factor.inverse()?;
     for i in 0..n {
         for j in 0..n {
             q[(i, j)] *= scale[i] * scale[j];
         }
     }
-    Ok(q.symmetrised())
+    Ok((q.symmetrised(), log_determinant))
 }
 
 /// One round of least squares from the equations at `from`.
@@ -270,70 +318,59 @@ fn round(
 ) -> Result<Float> {
     let unknowns = Unknowns::new(data, &equations, groups, arcs, with_phase, options);
     let n = unknowns.count;
-    let (mut normal, mut right) = (Matrix::zeros(n, n), vec![0.0; n]);
-    let (mut squares, mut observations) = (0.0, 0);
-    let mut sum_row = vec![0.0; n];
+    let mut sums = Sums::new(n);
+    let mut observations = 0;
     let kinds: &[Kind] = if with_phase { &[Kind::Phase, Kind::Code] } else { &[Kind::Code] };
-    for group in groups {
-        for &kind in kinds {
+    for &kind in kinds {
+        let mut chains: Vec<Vec<Moment>> = vec![Vec::new(); data.carriers.len()];
+        for group in groups {
             let found = members(data, &equations, group, kind);
-            if found.is_empty() {
-                continue;
-            }
+            let Some((first, ..)) = found.first() else { continue };
+            let link = &data.links[*first];
             observations += found.len() - 1;
-            let rows: Vec<_> = found
-                .iter()
-                .map(|(i, e, w)| {
-                    let (y, row) = unknowns.row(data, *i, e, kind);
-                    (*w, y, row)
-                })
-                .collect();
-            let sum: f64 = rows.iter().map(|(w, _, _)| w).sum();
-            // Weighted mean first, so that the clocks, thousands of metres, take no digits.
-            let mean = rows.iter().map(|(w, y, _)| w * y).sum::<f64>() / sum;
-            let mut touched: Vec<usize> = Vec::new();
-            for (w, y, row) in &rows {
-                let y = y - mean;
-                squares += w * y * y;
-                for (a, x) in row {
-                    if !touched.contains(a) {
-                        touched.push(*a);
-                    }
-                    sum_row[*a] += w * x;
-                    right[*a] += w * x * y;
-                    for (b, z) in row {
-                        normal[(*a, *b)] += w * x * z;
-                    }
-                }
-            }
-            for a in &touched {
-                for b in &touched {
-                    normal[(*a, *b)] -= sum_row[*a] * sum_row[*b] / sum;
-                }
-            }
-            for a in touched {
-                sum_row[a] = 0.0;
-            }
+            chains[link.carrier].push(Moment {
+                time_s: data.times[link.epoch].since(data.times[0]).seconds(),
+                measured: found
+                    .iter()
+                    .map(|(i, e, weight)| {
+                        let (y, row) = unknowns.row(data, *i, e, kind);
+                        Measured { arc: data.links[*i].arc, y, row, weight: *weight }
+                    })
+                    .collect(),
+            });
+        }
+        // The codes alone serve a rough place: there the model of lasting errors is not needed.
+        let model = match kind {
+            _ if !with_phase => None,
+            Kind::Phase => options.phase_correlation,
+            Kind::Code => options.code_correlation,
+        };
+        for chain in &chains {
+            add_moments(&mut sums, chain, model);
         }
     }
+    let Sums { mut normal, right, squares, mut log_determinant } = sums;
     if let Some(zenith) = &options.relative_zenith {
         for part in 3..3 + unknowns.zenith_count {
             normal[(part, part)] += zenith.sigma_m.powi(-2);
+            log_determinant += 2.0 * zenith.sigma_m.ln();
             observations += 1;
         }
     }
     if observations < n {
         return Err(Error::TooFewSatellites { needed: 4, found: 0, left_out: None });
     }
-    let covariance = inverse(&normal, "the normal matrix of the baseline")?;
+    let (covariance, log_normal) = inverse(&normal, "the normal matrix of the baseline")?;
     let values = covariance.times_vector(&right)?;
     let explained: f64 = values.iter().zip(&right).map(|(x, u)| x * u).sum();
+    let omega = (squares - explained).max(0.0);
     Ok(Float {
         unknowns,
         from,
         values,
         covariance,
-        omega: (squares - explained).max(0.0),
+        omega,
+        misfit: omega + log_determinant + log_normal,
         observations,
         equations,
     })
@@ -368,6 +405,8 @@ pub(super) fn settle(
 struct Triple {
     link: usize,
     y: f64,
+    /// The step of the phase less that of the code.
+    against_code: f64,
     h: Row,
     used: bool,
 }
@@ -382,6 +421,8 @@ pub(super) fn triple_differences(
     length_m: f64,
     options: &BaselineOptions,
 ) -> Vec<SlipFound> {
+    // More than a code is ever wrong by; what is smaller is left to the least squares.
+    const GROSS_M: f64 = 1_000.0;
     let mut last: BTreeMap<usize, usize> = BTreeMap::new();
     let mut groups: BTreeMap<(usize, usize, usize), Vec<Triple>> = BTreeMap::new();
     for (i, link) in data.links.iter().enumerate() {
@@ -392,12 +433,21 @@ pub(super) fn triple_differences(
             groups.entry((link.carrier, data.links[before].epoch, link.epoch)).or_default().push(Triple {
                 link: i,
                 y: now.phase_m - then.phase_m,
+                against_code: (now.phase_m - then.phase_m) - (now.code_m - then.code_m),
                 h: crate::vector::minus(now.by_place, then.by_place),
                 used: true,
             });
         }
     }
-    let mut groups: Vec<Vec<Triple>> = groups.into_values().filter(|g| g.len() > 1).collect();
+    // A satellite that comes back alone after a missing epoch has no other beside it to be compared with.
+    // Its code shows at least a jump that no code error reaches; with one band nothing else would.
+    let mut groups: Vec<Vec<Triple>> = groups.into_values().collect();
+    for group in &mut groups {
+        if let [alone] = group.as_mut_slice() {
+            alone.used = alone.against_code.abs() < GROSS_M;
+        }
+    }
+    groups.retain(|g| g.len() > 1 || !g[0].used);
     let limit = options.triple_limit_m + options.triple_limit_ppm * 1e-6 * length_m;
     let mut found = Vec::new();
     // Every pass takes at least one value out.
@@ -425,7 +475,7 @@ pub(super) fn triple_differences(
         }
         // Without enough change of the geometry the place of the codes stays.
         let step = inverse(&normal, "the triple differences")
-            .and_then(|q| Ok(q.times_vector(&right)?))
+            .and_then(|(q, _)| Ok(q.times_vector(&right)?))
             .map_or([0.0; 3], |x| [x[0], x[1], x[2]]);
         let off = |t: &Triple, (mean_y, mean_h): (f64, Row)| {
             t.y - mean_y - dot(crate::vector::minus(t.h, mean_h), step)
@@ -447,7 +497,7 @@ pub(super) fn triple_differences(
         if largest == 0.0 {
             for (group, mean) in groups.iter().zip(&means) {
                 for t in group.iter().filter(|t| !t.used) {
-                    found.push((t.link, if mean.0.is_finite() { off(t, *mean) } else { f64::NAN }));
+                    found.push((t.link, if mean.0.is_finite() { off(t, *mean) } else { t.against_code }));
                 }
             }
             break;

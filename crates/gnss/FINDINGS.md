@@ -70,3 +70,15 @@ The vectors have the right numbers, each with a note that names the printed one.
 ## Steps of the adjustment
 
 - The point position uses the default damping of `adjust` since its repair. All 2879 epochs of 1LSU on 2010-07-01 converge; before the repair 218 did not. Every printed value of `gnss position` is the same as with full steps.
+
+# Part 3: honest uncertainty
+
+- **G.4, the model.** The entry gives factors for the finished covariance only. A factor cannot repair the search for integers, whose ratio, success rate and step use the same sigmas. The code puts the correlation in time into the least squares (README, "The noise model").
+- **G.4, correlation time.** "30 s to several minutes" has a source that the entry does not name: El-Rabbany 1994, Technical Report 170 of the University of New Brunswick, Table 3.4 on page 36, with 263, 270 and 169 s for L1, L2 and the ionosphere-free pair. Our own fit on three days of one line gives 190 s with a tenth of the variance new in every epoch.
+- **G.3, gross errors.** Without the test of the residuals a fit of the noise is worthless on real files: single phases of two CORS stations were wrong by metres, also after the slip tests.
+- **I.12, published coordinates as the truth.** Four solutions of NGS for the same two stations differ by 15 mm in N and 37 mm in U at the same day. A comparison with "the" published coordinate proves nothing below that. The entry should ask for several solutions, or for the scatter of sessions.
+- **I.1, station history.** The antenna named on a coordinate page is the one of today. The calibration must follow the head of the observation file or the station log of the day.
+- **Orbits of Galileo.** The NOAA CORS Network has Galileo observations in its files of 2026 but no Galileo messages; an orbit file from elsewhere is needed.
+- **G.4, one error for each band is not enough.** On the 7 km line what moves the two-hour vectors in E moves L1 and L2 together (correlation 0.92). A model that treats the bands as independent stays too small, whatever its times are. The entry does not say so.
+- **I.5, one band.** The triple differences compare satellites with the same pause. One that comes back alone after a missing epoch has nothing beside it, and its jump stayed in: the program ended with a height of 1400 km. Now its code is asked, which shows jumps over 1 km only. A smaller jump of such a satellite is left to the test of the residuals. The epoch was narrowed down with six shorter sessions, run singly after a refused chained run, and once more after the repair.
+- **F.4, broadcast ionosphere.** At P473 on 2026-12-01 it took off 4.5 m of height where two frequencies measure 2.6 m. (Run singly after a refused chained run.) The entry should warn of the constant 5 ns at night.
