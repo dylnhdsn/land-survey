@@ -439,6 +439,8 @@ version = "0.1.0"
 dependencies = [
  "faer",
  "landsurvey-core",
+ "landsurvey-geodesy",
+ "landsurvey-observations",
  "landsurvey-testkit",
  "serde_json",
 ]
@@ -505,8 +507,10 @@ dependencies = [
 name = "landsurvey-geodesy"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "landsurvey-core",
  "landsurvey-testkit",
+ "sha2",
 ]
 
 [[package]]

@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A corner set out from control without error",
+  "operation": "set-out",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived from A.4 and D.4",
+  "inputs": {
+    "distance_m": [
+      150,
+      0.003
+    ],
+    "angle_degrees": 40,
+    "sigma_angle_seconds": 5,
+    "sigma_mark_m": 0.002
+  },
+  "expected": {
+    "major_mm": 3.64,
+    "minor_mm": 3.0,
+    "major_marked_mm": 4.15,
+    "minor_marked_mm": 3.61
+  },
+  "tolerance": {
+    "major_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_marked_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_marked_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

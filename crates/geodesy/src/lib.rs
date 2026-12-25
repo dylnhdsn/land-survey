@@ -49,18 +49,25 @@ pub mod transverse_mercator;
 pub mod utm;
 pub mod zone;
 // Group D: frames and transformations.
+pub mod earthquakes;
 pub mod frames;
+pub mod geotiff;
 pub mod grid;
 pub mod grid_files;
 pub mod helmert;
 pub mod molodensky;
+pub mod nadcon;
 pub mod path;
 pub mod plate;
+pub mod velocity_model;
 // Group E: gravity and heights.
 pub mod geoid;
 pub mod gravity;
+pub mod harmonics;
 pub mod tidal;
 // Group G.3: the norths.
+pub mod earth_rotation;
+pub mod magnetic;
 pub mod norths;
 
 pub mod error;

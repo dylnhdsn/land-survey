@@ -88,7 +88,7 @@ Errors of the command line itself, beside those of the libraries:
 | `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
 | `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
 | `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
-| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 27, SPCS 83, SPCS2022, UTM or UPS | nothing |
 | `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
 | `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
 | `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
@@ -138,10 +138,10 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 
 `last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
 | `frame list` | lists the known reference frames with ellipsoid, state and source | nothing |
-| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source | nothing |
+| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source. The motion comes from a velocity, from the files of HTDP (`velocity_model`) or from a rigid plate. Refuses when a listed earthquake reaches the place between the epochs, unless `accept_position_without_earthquake_shift` is true | nothing |
 | `frame velocity` | turns the velocity of a mark into another frame | nothing |
 | `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
-| `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |
+| `datum-grid shift` | shifts a position with an NTv2 file, a GeoTIFF grid of PROJ or a pair of NADCON 5 files, there or back | nothing |
 | `gravity normal` | computes normal gravity of GRS 80 on and above the ellipsoid | nothing |
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
@@ -160,6 +160,15 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `baseline reduce` | reduces a GNSS vector to the marks and scales its covariance | nothing |
 | `baseline repeat` | finds the factors on the errors of a GNSS processor from repeated vectors | nothing |
 | `session plan` | counts sessions, independent vectors and redundancy of a GNSS campaign | nothing |
+| `space adjust` | adjusts a net in space: GNSS vectors, slope distances, directions, zenith angles and levelled heights over a geoid | nothing |
+| `station free` | computes the position of an instrument from directions and distances to known points, with its quality | nothing |
+| `traverse adjust` | closes a traverse and adjusts it by the compass, transit or Crandall rule or by least squares | nothing |
+| `plane fit` | fits one plane system to another from common points: shift, rigid, similarity, affine or projective | nothing |
+| `space fit` | fits one system in space to another from common points with seven parameters, for any rotation | nothing |
+| `site calibrate` | fits GNSS positions and heights to local control, and shows what the fit can hide | nothing |
+| `line precision` | computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states | nothing |
+| `area precision` | computes the area of a parcel and its standard deviation from the covariance of its corners | nothing |
+| `magnetic declination` | computes the magnetic declination, its uncertainty and yearly change at a place and date from the file `WMM.COF` of NCEI, which the caller names | nothing |
 
 ### Projects, records and files
 
@@ -261,7 +270,7 @@ Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 
 ### Grids and projections
 
-- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **`grid ...` works with named systems**: `SPCS 27`, `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
 - **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
 - `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
 - `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.
@@ -289,6 +298,23 @@ landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
 - `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
 - `quantile find`: `probability` is that of a smaller value.
 - Own errors: `unknown-name` (no point has this name), `repeated-name`.
+
+### space adjust, station free, traverse adjust, plane fit, space fit, site calibrate, line precision, area precision
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`: D.7, G.9, H and I). Lengths are in metres, sigmas are one sigma.
+
+```
+landsurvey traverse adjust --azimuths-degrees '[45, 130, 220, 305.125]' --lengths '[200.02, 150.05, 185.03, 168.05]' --rule compass
+landsurvey plane fit --model similarity --pairs '[{"name": "1", "from": [0, 0], "to": [5000.012, 7000.004]}, {"name": "2", "from": [1000, 0], "to": [5999.905, 7010.021]}, {"name": "3", "from": [1000, 1000], "to": [5989.893, 8009.904]}]'
+landsurvey area precision --corners '[[0, 0], [100, 0], [110, 80]]' --covariance '[[1e-4,0,0,0,0,0],[0,1e-4,0,0,0,0],[0,0,1e-4,0,0,0],[0,0,0,1e-4,0,0],[0,0,0,0,1e-4,0],[0,0,0,0,0,1e-4]]'
+```
+
+- `space adjust`: observations run from mark to mark. Zenith angles are not reduced for the deflection of the vertical: give the deflection with the point. Orthometric heights need `geoid_height`; its value comes from the caller, for example from `geoid height`. Vectors are independent of each other; sessions with a joint covariance are in the library only.
+- `space adjust`, `station free`: results as for `plane adjust`.
+- `traverse adjust`: `least-squares` needs `length_sigma` and `azimuth_sigma_seconds`. `one_in` is `null` without a misclosure.
+- `plane fit`, `space fit`, `site calibrate`: all points weigh the same, residuals are adjusted minus given, `sigma` is estimated from them. `if_left_out` is the residual that a point would have if it had not been used.
+- `line precision`: `rules` tests the line against the positional rules of all states in the table. They are law and change; each names its text.
+- Own errors: `unknown-name`, `repeated-name`, `size-mismatch`.
 
 ### Observations
 

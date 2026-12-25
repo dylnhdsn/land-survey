@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Magnetic field at 80° S 120° W with the sums cut at degree 2",
+  "operation": "magnetic-field",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "G.4",
+    "example": "Example 3"
+  },
+  "kind": "derived",
+  "source": "computed in the document; the eight coefficients are those of WMM2025 at 2027.5 as [WMMR Table 3a] prints them",
+  "inputs": {
+    "latitude_degrees": -80,
+    "longitude_degrees": 240,
+    "height_m": 100000,
+    "coefficients_nt": [-29321.8, 0, -1386.55, 4491.65, -2585.6, 0, 2938.1, -3202.85, 1629.3, -845.35]
+  },
+  "expected": {
+    "north_nt": 9180.011567,
+    "east_nt": 10294.269264,
+    "down_nt": -46139.961207
+  },
+  "tolerance": {
+    "north_nt": { "absolute": 5.01e-7, "why": "half a unit of the last printed digit" },
+    "east_nt": { "absolute": 5.01e-7, "why": "half a unit of the last printed digit" },
+    "down_nt": { "absolute": 5.01e-7, "why": "half a unit of the last printed digit" }
+  },
+  "notes": "It proves the code and is not a declination: the model has twelve degrees."
+}

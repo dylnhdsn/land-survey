@@ -99,6 +99,21 @@ pub enum Error {
         /// The epoch asked for.
         to: f64,
     },
+    /// Listed earthquakes shifted the ground at the place between the two dates, and this crate does
+    /// not compute their shift.
+    EarthquakesBetween {
+        /// Date, name, magnitude, region and distance of each.
+        earthquakes: Vec<String>,
+    },
+    /// No region of a velocity model holds the place.
+    OutsideTheModel {
+        /// The model.
+        model: String,
+        /// The latitude, degrees.
+        latitude_deg: f64,
+        /// The longitude, degrees, east positive.
+        longitude_deg: f64,
+    },
     /// The velocity belongs neither to the source nor to the target frame.
     OtherFrameOfVelocity {
         /// The frame of the velocity.
@@ -173,6 +188,8 @@ impl Error {
             Self::NoPath { .. } => "no-path",
             Self::SameParameters { .. } => "same-parameters",
             Self::VelocityNeeded { .. } => "velocity-needed",
+            Self::EarthquakesBetween { .. } => "earthquakes-between",
+            Self::OutsideTheModel { .. } => "outside-the-model",
             Self::OtherFrameOfVelocity { .. } => "other-frame-of-velocity",
             Self::UnreadableGridReference { .. } => "unreadable-grid-reference",
             Self::DamagedTable { .. } => "damaged-table",
@@ -211,6 +228,12 @@ impl Error {
             }
             Self::VelocityNeeded { .. } => {
                 "Give the velocity of the mark with its frame and source, or name a rigid plate where one holds."
+            }
+            Self::EarthquakesBetween { .. } => {
+                "Use coordinates that were measured after the earthquake, or accept in the call a position without its shift."
+            }
+            Self::OutsideTheModel { .. } => {
+                "Give the velocity of the mark with its source, or name a rigid plate where one holds."
             }
             Self::OtherFrameOfVelocity { .. } => {
                 "Give the velocity in the source or in the target frame; transform it first if needed."
@@ -261,6 +284,14 @@ impl fmt::Display for Error {
             }
             Self::VelocityNeeded { from, to } => {
                 write!(f, "a change of epoch from {from} to {to} needs the motion of the mark")
+            }
+            Self::EarthquakesBetween { earthquakes } => write!(
+                f,
+                "earthquakes moved the ground there between the two dates, and their shift is not computed: {}",
+                earthquakes.join("; ")
+            ),
+            Self::OutsideTheModel { model, latitude_deg, longitude_deg } => {
+                write!(f, "{latitude_deg}°, {longitude_deg}° is in no velocity grid of {model}")
             }
             Self::OtherFrameOfVelocity { velocity, from, to } => {
                 write!(f, "the velocity is in {velocity}, the change goes from {from} to {to}")

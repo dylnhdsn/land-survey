@@ -357,3 +357,88 @@ fn a_correlated_group_equals_its_whitened_form() {
     // R = Q B^T M^-1 B, whose diagonal is (5.5, 10.5, 1) / 17.
     assert!(r.iter().zip([5.5 / 17.0, 10.5 / 17.0, 1.0 / 17.0]).all(|(a, b)| (a - b).abs() < 1e-14), "{r:?}");
 }
+
+/// Ranges of 20,000 km from eight known places to an unknown one, with an unknown constant.
+struct LongRanges {
+    from: Vec<[f64; 3]>,
+    observed: Vec<f64>,
+}
+
+impl LongRanges {
+    fn range(&self, i: usize, x: &[f64]) -> ([f64; 3], f64) {
+        let d = [0, 1, 2].map(|k| x[k] - self.from[i][k]);
+        (d, d[0].hypot(d[1]).hypot(d[2]))
+    }
+}
+
+impl Equations for LongRanges {
+    fn count(&self) -> usize {
+        self.observed.len()
+    }
+    fn unit(&self, _: usize) -> SiUnit {
+        SiUnit::Metre
+    }
+    fn reduced(&self, x: &[f64], reduced: &mut [f64]) -> Result<()> {
+        for (i, slot) in reduced.iter_mut().enumerate() {
+            *slot = self.observed[i] - (self.range(i, x).1 + x[3]);
+        }
+        Ok(())
+    }
+    fn design(&self, x: &[f64], rows: &mut SparseRows) -> Result<()> {
+        for i in 0..self.count() {
+            let (d, r) = self.range(i, x);
+            rows.push(&[(0, d[0] / r), (1, d[1] / r), (2, d[2] / r), (3, 1.0)])?;
+        }
+        Ok(())
+    }
+}
+
+/// Differences of numbers of 2e7 m are rounded to about 4e-9 m. With sigmas of decimetres that moves
+/// the sum of squares by more than 1e-9, the rise that the damping allowed before: 97 of these 500
+/// problems then failed with halved steps and 150 with Levenberg-Marquardt. The end must also be the
+/// one without damping.
+#[test]
+fn long_ranges_converge_with_every_damping() {
+    let mut state = 7_u64;
+    let mut random = move || {
+        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (state >> 11) as f64 / 9_007_199_254_740_992.0 - 0.5
+    };
+    let mut failed = [0; 2];
+    for _ in 0..500 {
+        let place = [3.9e6, 0.3e6, 5.0e6].map(|v| v + 1e5 * random());
+        let from: Vec<[f64; 3]> = (0..8)
+            .map(|_| {
+                let up = [0.61, 0.05, 0.78].map(|v| v + 1.4 * random());
+                let length = up[0].hypot(up[1]).hypot(up[2]);
+                up.map(|v| 2.66e7 * v / length)
+            })
+            .collect();
+        let mut ranges = LongRanges { observed: vec![0.0; 8], from };
+        for i in 0..8 {
+            ranges.observed[i] = ranges.range(i, &place).1 + 3e4 + 3.0 * random();
+        }
+        let unknowns: Vec<Unknown> = ["X", "Y", "Z", "constant"]
+            .iter()
+            .zip([place[0], place[1], place[2], 3e4])
+            .map(|(name, value)| Unknown::new(*name, SiUnit::Metre, value + 100.0 * random()))
+            .collect();
+        let sigmas = ObservationCovariance::from_sigmas(&[0.05; 8]).unwrap();
+        let solve = |damping| {
+            let options = Options { damping, ..Options::default() };
+            Adjustment::new(&unknowns, &ranges, &sigmas).with_options(options).solve()
+        };
+        let plain = solve(Damping::None).unwrap();
+        for (count, damping) in failed.iter_mut().zip([Damping::HalveSteps, Damping::LevenbergMarquardt]) {
+            match solve(damping) {
+                Ok(damped) => {
+                    for (a, b) in plain.values().iter().zip(damped.values()) {
+                        assert!((a - b).abs() < 1e-5, "{a} {b}");
+                    }
+                }
+                Err(_) => *count += 1,
+            }
+        }
+    }
+    assert_eq!(failed, [0, 0]);
+}

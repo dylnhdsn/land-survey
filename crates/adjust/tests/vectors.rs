@@ -1,6 +1,7 @@
 //! Every worked example of the reference document, from `testdata/vectors/adjust/`.
 #![allow(clippy::unwrap_used)]
 
+mod part_three;
 mod part_two;
 
 use landsurvey_adjust::defects::find_defects;
@@ -424,7 +425,7 @@ fn compute(vector: &Vector) -> std::result::Result<Found, String> {
         }
         "level-blocks" => level_blocks(vector),
         "distance-defect" => distance_defect(vector),
-        _ => part_two::compute(vector),
+        _ => part_three::compute(vector).unwrap_or_else(|| part_two::compute(vector)),
     }
 }
 
@@ -445,7 +446,7 @@ fn all_vectors() {
     let summary = run_all("adjust", compute_expected).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert_eq!(summary.run, 82);
+    assert_eq!(summary.run, 112);
 }
 
 #[test]

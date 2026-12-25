@@ -1,0 +1,56 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A covariance on the ellipsoid and on the grid",
+  "operation": "on-the-grid",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived from A.4",
+  "inputs": {
+    "covariance_mm2": [
+      4,
+      0,
+      0,
+      16
+    ],
+    "scale": 0.9996,
+    "convergence_degrees": 2
+  },
+  "expected": {
+    "var_e_mm2": 4.0114,
+    "var_n_mm2": 15.9726,
+    "cov_mm2": -0.4182,
+    "major_mm": 3.9984,
+    "minor_mm": 1.9992,
+    "azimuth_degrees": 178.0
+  },
+  "tolerance": {
+    "var_e_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "var_n_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "cov_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_mm": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_mm": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

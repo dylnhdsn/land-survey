@@ -11,7 +11,7 @@ use landsurvey_geodesy::ground::ground_factors;
 use landsurvey_geodesy::lambert_conic::LambertConic;
 use landsurvey_geodesy::oblique_mercator::{HotineOrigin, Laborde, ObliqueMercator};
 use landsurvey_geodesy::state_plane::{
-    StatePlaneZone, ZoneFoot, spcs83, spcs83_zones, spcs2022, spcs2022_zones,
+    StatePlaneZone, ZoneFoot, spcs27, spcs27_zones, spcs83, spcs83_zones, spcs2022, spcs2022_zones,
 };
 use landsurvey_geodesy::stereographic::{DoubleStereographic, PolarStereographic, Pole};
 use landsurvey_geodesy::transverse_mercator::TransverseMercator;
@@ -21,14 +21,23 @@ use serde_json::{Value, json};
 
 #[derive(Clone, Copy, PartialEq)]
 enum System {
+    Spcs27,
     Spcs83,
     Spcs2022,
     Utm,
     Ups,
 }
 
-const SYSTEMS: [(&str, System); 4] =
-    [("SPCS 83", System::Spcs83), ("SPCS2022", System::Spcs2022), ("UTM", System::Utm), ("UPS", System::Ups)];
+const SYSTEMS: [(&str, System); 5] = [
+    ("SPCS 27", System::Spcs27),
+    ("SPCS 83", System::Spcs83),
+    ("SPCS2022", System::Spcs2022),
+    ("UTM", System::Utm),
+    ("UPS", System::Ups),
+];
+
+const STATE_PLANE: [(&str, System); 3] =
+    [("SPCS 27", System::Spcs27), ("SPCS 83", System::Spcs83), ("SPCS2022", System::Spcs2022)];
 
 const LETTERS: [(&str, RowLetters); 2] = [("modern", RowLetters::Modern), ("shifted", RowLetters::Shifted)];
 
@@ -66,17 +75,17 @@ fn foot_of(zone: &StatePlaneZone) -> Option<LengthUnit> {
 
 pub fn zones_fields() -> Value {
     json!({
-        "system": ["SPCS 83", "SPCS2022"],
+        "system": ["SPCS 27", "SPCS 83", "SPCS2022"],
         "find": "optional: start of the code or of the abbreviation, such as CA",
     })
 }
 
 pub fn grid_zones(mut request: Request) -> Outcome {
-    let zones =
-        match request.choice("system", &[("SPCS 83", System::Spcs83), ("SPCS2022", System::Spcs2022)])? {
-            System::Spcs83 => spcs83_zones()?,
-            _ => spcs2022_zones()?,
-        };
+    let zones = match request.choice("system", &STATE_PLANE)? {
+        System::Spcs27 => spcs27_zones()?,
+        System::Spcs83 => spcs83_zones()?,
+        _ => spcs2022_zones()?,
+    };
     let find = request.optional_text("find")?.unwrap_or_default().to_uppercase();
     request.finish()?;
     let found: Vec<Value> = zones
@@ -88,6 +97,7 @@ pub fn grid_zones(mut request: Request) -> Outcome {
                 "abbreviation": zone.abbreviation,
                 "name": zone.name,
                 "frame": zone.grid.frame_family(),
+                "datum": zone.datum,
                 "foot": foot_json(&zone.foot),
                 "source": zone.source,
             })
@@ -108,6 +118,7 @@ fn zone(request: &mut Request, place: Option<SurfacePoint>) -> Result<Zone, Fail
     };
     let wrong = |error: landsurvey_geodesy::Error| Failure::from(error).at(&at);
     let state_plane = match (system, &code) {
+        (System::Spcs27, Some(code)) => Some(spcs27(code).map_err(wrong)?),
         (System::Spcs83, Some(code)) => Some(spcs83(code).map_err(wrong)?),
         (System::Spcs2022, Some(code)) => Some(spcs2022(code).map_err(wrong)?),
         _ => None,
@@ -179,6 +190,7 @@ pub fn grid_from_geodetic(mut request: Request) -> Outcome {
     let factors = zone.grid.factors(&position)?;
     let mut warnings = Vec::new();
     warn_far_outside(&zone.grid, &position, &mut warnings)?;
+    warn_of_1927(&zone, &mut warnings);
     let mut result = plane_json(coordinate.plane());
     result["zone"] = json!(coordinate.zone());
     result["frame"] = json!(coordinate.frame().frame().name());
@@ -198,6 +210,17 @@ pub fn grid_from_geodetic(mut request: Request) -> Outcome {
         }
     }
     Ok((result, warnings))
+}
+
+fn warn_of_1927(zone: &Zone, warnings: &mut Vec<String>) {
+    let Some(datum) = zone.state_plane.as_ref().and_then(|state_plane| state_plane.datum) else { return };
+    warnings.push(
+        "SPCS 27 is computed with exact formulas; the tables of the time were not, and may differ by hundredths of a foot"
+            .to_owned(),
+    );
+    if zone.grid.frame_family().is_none() {
+        warnings.push(format!("this zone belongs to the {datum}, not to NAD 27: the frame was not checked"));
+    }
 }
 
 fn warn_far_outside(grid: &GridZone, at: &Geodetic, warnings: &mut Vec<String>) -> Result<(), Failure> {
@@ -238,6 +261,7 @@ pub fn grid_to_geodetic(mut request: Request) -> Outcome {
     let coordinate = zone.grid.coordinate(easting, northing, frame)?;
     let position = zone.grid.to_geodetic(&coordinate)?;
     warn_far_outside(&zone.grid, &position, &mut warnings)?;
+    warn_of_1927(&zone, &mut warnings);
     let factors = zone.grid.factors(&position)?;
     let mut result = place_json(&SurfacePoint::from(&position));
     result["zone"] = json!(coordinate.zone());
