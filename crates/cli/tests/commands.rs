@@ -141,6 +141,14 @@ fn version_and_help() {
             "gnss satellite",
             "gnss corrections",
             "gnss position",
+            "space adjust",
+            "station free",
+            "traverse adjust",
+            "plane fit",
+            "space fit",
+            "site calibrate",
+            "line precision",
+            "area precision",
         ]
     );
 }

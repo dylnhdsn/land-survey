@@ -12,6 +12,7 @@ mod observations;
 mod projection;
 mod records;
 mod request;
+mod spatial;
 
 use landsurvey_core::LeapSecondTable;
 use request::{Failure, Request};
@@ -35,7 +36,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 86] = [
+const COMMANDS: [Command; 94] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -637,6 +638,62 @@ const COMMANDS: [Command; 86] = [
         changes: "nothing",
         fields: gnss::position_fields,
         run: gnss::position,
+    },
+    Command {
+        name: "space adjust",
+        does: "Adjusts a net in space: GNSS vectors, slope distances, directions, zenith angles and levelled heights over a geoid.",
+        changes: "nothing",
+        fields: spatial::space_fields,
+        run: spatial::space,
+    },
+    Command {
+        name: "station free",
+        does: "Computes the position of an instrument from directions and distances to known points, with its quality.",
+        changes: "nothing",
+        fields: spatial::station_fields,
+        run: spatial::station,
+    },
+    Command {
+        name: "traverse adjust",
+        does: "Closes a traverse and adjusts it by the compass, transit or Crandall rule or by least squares.",
+        changes: "nothing",
+        fields: spatial::traverse_fields,
+        run: spatial::traverse,
+    },
+    Command {
+        name: "plane fit",
+        does: "Fits one plane system to another from common points: shift, rigid, similarity, affine or projective.",
+        changes: "nothing",
+        fields: spatial::plane_fit_fields,
+        run: spatial::plane_fit,
+    },
+    Command {
+        name: "space fit",
+        does: "Fits one system in space to another from common points with seven parameters, for any rotation.",
+        changes: "nothing",
+        fields: spatial::space_fit_fields,
+        run: spatial::space_fit,
+    },
+    Command {
+        name: "site calibrate",
+        does: "Fits GNSS positions and heights to local control, and shows what the fit can hide.",
+        changes: "nothing",
+        fields: spatial::calibrate_fields,
+        run: spatial::calibrate,
+    },
+    Command {
+        name: "line precision",
+        does: "Computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states.",
+        changes: "nothing",
+        fields: spatial::line_fields,
+        run: spatial::line,
+    },
+    Command {
+        name: "area precision",
+        does: "Computes the area of a parcel and its standard deviation from the covariance of its corners.",
+        changes: "nothing",
+        fields: spatial::area_fields,
+        run: spatial::area,
     },
 ];
 
