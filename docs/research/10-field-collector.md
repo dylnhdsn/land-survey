@@ -27,18 +27,37 @@ State of 2026-12-25. For the owner's decision and for the design unit that follo
 | Family | Commands readable? | Under which terms? | May a sold program use them? | Key, contract, fee |
 |---|---|---|---|---|
 | **Leica total stations** (GeoCOM) | **Yes**, a full reference manual, in copies held by others (1.2) | no licence text found in the manual; Leica gives documentation to partners | **Probably, after asking.** Leica invites remote control by partners; no text found that allows it without a contract | robot, imaging and scanning commands need a licence key; Leica must approve the order |
-| **GeoMax** (Hexagon) | not found under its own name. A MicroSurvey guide of 2012 for the Zoom 80 asks for "extended GeoCOM" [extract] | not found | ask | licence, usually added by the dealer [extract] |
+| **GeoMax** (Hexagon) | not found under its own name ([GeoMax](https://geomax-positioning.com/)) | the site bars use of its content without permission (1.1a) | ask | not found |
 | **Trimble, Spectra total stations** | No. Kit only (TPSDK) | kit under contract | only with a signed contract and an approved application | kit and agreement free of cost; each end user needs a product licence |
-| **Topcon total stations** | not found at Topcon. A forum quotes an "interface manual" for the GTS-6A [extract] | not found | not answered | not found |
-| **Sokkia total stations** | **Partly**: basic set of the SET series, a Sokkia support paper of 2001 in a third party's copy. Newer manuals name a "Command Explanations" manual, to be asked of the dealer [extract] | none stated in the paper | not answered; ask | no key named in the paper |
-| **Nikon** | no command manual looked for. The program EDM lists Nikon in "SET mode", which speaks Sokkia's commands [extract] | – | – | – |
-| **Stonex total stations** | not found. A trade paper says that the R80 supports "SDK and external control protocol" [extract] | not found | ask | not found |
-| **Emlid receivers** | **Yes**: NMEA output with its own sentences, on Emlid's site | open pages; no licence text seen | **Yes for the RX and RX2, by their own words**; ask for others | none named; for iPhone the maker whitelists the app |
+| **Topcon total stations** | not found ([Topcon](https://www.topconpositioning.com/)) | the site bars reproduction without consent (1.1a) | not answered | not found |
+| **Sokkia total stations** | **Partly**: a Sokkia support paper of 2001 on two-way communication, for older instruments, seen in a third party's copy (1.4) | Sokkia's site bars commercial use of its content (1.1a); the paper itself states no terms | not answered; ask | not answered |
+| **Stonex total stations** | not found ([Stonex](https://www.stonex.it/)) | no terms of use seen (1.1a) | ask | not found |
+| **Emlid receivers** | The maker describes NMEA output and a way for other people's apps on [its documentation site](https://docs.emlid.com/) | the site bars automated reading and use of its content (1.1a), so no detail is given here | **ask**; the maker describes the way for the RX2 | a person reads it at the maker, or asks |
 | **Trimble, Spectra receivers** | **Partly**: NMEA and GSOF output on Trimble's help site; control through the TMM API or the TPSDK | help pages; developer terms for the interfaces | NMEA: no bar found. API and kit: after Trimble's yes | Application ID on request; fees possible |
 | **Leica receivers** | OWI commands not found in public | – | ask | an "extended OWI" licence for the GR and GM reference receivers [extract]; GS series not settled |
-| **Topcon, Javad receivers** | **Yes** for Javad (GREIS). Topcon's dialect only by asking | the GREIS manual may not be "used … without express written consent" | **not without asking** | not found |
-| **Carlson, CHC, Stonex, South, Hi-Target receivers** | control commands or kit: not found (one search each; Carlson's site is closed to us) | – | ask; NMEA output is usual [practice] | not found |
-| **Receiver boards** (Septentrio, Unicore; also inside other makers' housings) | **Yes**, full command references as PDF on the makers' sites [extract] | not read | not answered | not found |
+| **Topcon, Javad receivers** | Javad offers a command manual (GREIS) on [its site](https://www.javad.com/); Topcon's dialect not found | Javad's site bars automated reading and copying (1.1a) | **not without asking** | not found |
+| **Carlson, CHC, Stonex, South, Hi-Target receivers** | control commands or kit: not found (Carlson's site is closed to us) | not read, except Stonex: none found | ask; NMEA output is usual [practice] | not found |
+| **Receiver boards** (Septentrio, Unicore) | not read: [Septentrio](https://www.septentrio.com/) bars our reader in robots.txt, the certificate of `en.unicore.com` could not be verified | not read | not answered | not found |
+
+### 1.1a What the sites behind our tables allow
+
+Read on 2026-12-25, after the first version of this document had been written. Our reading, not legal advice. Where a site bars automated reading or any use of its content, the rows here are cut to a plain statement with the address. Leica and Trimble: 1.2 and 1.3.
+
+| Site | What its terms say | What we did |
+|---|---|---|
+| Emlid: emlid.com, and by name its docs, store and community sites ([terms](https://emlid.com/legal/#website-terms)) | extracts for personal use only; robots and other automated tools are prohibited, although robots.txt lets them in | details, prices and forum extracts removed. **The first version was read before these terms were seen.** Nothing more is fetched |
+| Javad ([terms](https://www.javad.com/terms-and-conditions/)) | personal or internal use; no robot or other automated means, no copying of content | details removed; nothing more is fetched |
+| Apple ([terms](https://www.apple.com/legal/internet-services/terms/site.html)) | personal, non-commercial use; no robot or other automatic device | cut to the plain rule and its address (2.1); nothing more is fetched |
+| MicroSurvey ([terms](https://www.microsurvey.com/MicroSurvey-terms-of-services/)), GeoMax ([terms](https://geomax-positioning.com/global/terms-of-use)) | print or download for non-commercial, personal use; no other use without written permission | quotations and extracts removed. The help desk of MicroSurvey links to no terms of its own; we apply these |
+| Topcon ([terms for the Americas](https://www.topconpositioning.com/content/dam/topconpositioning/company/legal/termsofuse-americas.pdf)) | one copy of a page for personal, non-commercial use; no systematic retrieval into a collection | no fact taken from the site |
+| Sokkia ([terms](https://www.sokkia.com/company/terms-of-use)) | no commercial use without written approval; no copying or publishing | the paper of 2001 is reduced to what it is |
+| Septentrio | terms not read: robots.txt bars ClaudeBot by name | row cut |
+| Unicore | not reached: certificate not trusted | row cut |
+| Stonex, RTCM | no terms of use linked on the first page, nor looked for further | rows cut to plain statements |
+| `usatfne.org` (copy of the Sokkia paper) | none seen: its first page now redirects to another host, not followed | not used further |
+| Android ([licence](https://developer.android.com/license)) | documentation under Apache 2.0, other content CC BY 2.5 | rows kept, source named |
+
+**Leica's own site** has [the same kind of terms](https://leica-geosystems.com/global/terms-of-use) as MicroSurvey's: non-commercial, personal use, nothing else without written permission. The statements from it in 1.2, 2.3 and 3 were read before these terms were seen. They carry short quotations; **whether these may stay is for the owner to decide.**
 
 ## 1.2 Leica: GeoCOM
 
@@ -58,7 +77,7 @@ State of 2026-12-25. For the owner's decision and for the design unit that follo
 | lock on and follow a prism | `AUS_SetUserLockState`, `AUT_LockIn` | **yes** for `AUT` |
 | take a picture | `IMG_…` | yes, imaging key |
 
-The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license key"; return code 27 says that the key is missing. "Not marked" is our reading of one old manual, to be tried on an instrument. MicroSurvey, a Hexagon company, says the same for newer ones: without authentication "you will have no trouble connecting to any Leica robot … you just won't be able to search etc." ([article, about April 2019](https://helpdesk.microsurvey.com/article/1501-leica-geocom-authentication)) [read].
+The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license key"; return code 27 says that the key is missing. "Not marked" is our reading of one old manual, to be tried on an instrument. MicroSurvey, a Hexagon company, describes the same split for newer instruments ([article](https://helpdesk.microsurvey.com/article/1501-leica-geocom-authentication)) [read before its terms, 1.1a].
 
 **The key.**
 - Price book of Leica Geosystems Inc., [August 2022](https://apps.des.wa.gov/contracting/KRLA1Pricebook.pdf) [read]: "GeoCom Robotics TS/MS … (approval process is needed to order this article)", likewise imaging, video streaming, scanning. For the TS13 another licence connects third-party software, which "must have the authentication dll".
@@ -81,23 +100,20 @@ The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license ke
 
 ## 1.4 Topcon and Sokkia
 
-- **Sokkia SET2100, 3100, 4100**: "Two way communication commands", Sokkia product support, 15 October 2001, in the [copy of an athletics officials' association](http://www.usatfne.org/officials/electronic/manuals/sokkia/sokkia-two-way-communications.pdf) [read]. One byte asks for angles (00h), one for a distance and angles (11h), one stops (12h). Others read the instrument's name, settings, heights, temperature, pressure, tilt in two axes (`Ee`), and write settings, station, backsight and azimuth. Answers can carry a checksum; the set answers ACK or NAK. **No command turns the instrument.** No terms of use are printed.
+- **Sokkia, older instruments**: a support paper of 15 October 2001 on two-way communication, seen in a [third party's copy](http://www.usatfne.org/officials/electronic/manuals/sokkia/sokkia-two-way-communications.pdf) [read]. It covers measuring and reading or writing settings; we saw no command that turns the instrument. The codes are not repeated here (1.1a).
 - Whether today's Sokkia and Topcon instruments still obey this set was not found. Command manuals for the robots (iX, SX, GT) were not found.
-- **Receivers:** Javad's [GREIS manual](https://www.javad.com/wp-content/uploads/GREIS-4.3.00.pdf), version 4.3.00, is open to read, but its contents "may not be used, accessed, copied … without express written consent" [read]. UNAVCO sends users to Topcon for Topcon's own language [extract].
+- **Receivers:** Javad offers its command manual, GREIS, on [its site](https://www.javad.com/), and does not allow use without its consent. UNAVCO sends users to Topcon for Topcon's own language [extract].
 
 ## 1.5 Emlid
 
-- Emlid explains [how to build an app](https://docs.emlid.com/reachrx2/api-integration/api-integration-intro/) for the Reach RX2 [read]: classic Bluetooth on Android and iPhone, NMEA out, corrections in. For the App Store "we will whitelist your app" and give the accessory's number. No fee is named.
-- [Sentences](https://docs.emlid.com/reachrs3/specifications/nmea-format/) [read]: GGA, GSA, GST, GSV, RMC, VTG, ZDA, and own ones for the base position (`EBP`) and tilt (`ETC`: state, heading, tilt, warnings such as "fast motion"). The RX2 page adds a trap: with tilt compensation on in Emlid Flow, `GST` stays at 1 m whenever the compensation is not active or there is no fix. Then the sigma does not describe the position.
-- Raw logging, base mode and antenna height are set in Emlid's app or its browser page. A public interface for that was not found; forum answers of past years say there is none [extract].
-- The [RS4 table](https://docs.emlid.com/reachrs4/integration/) [read] lists MicroSurvey FieldGenius and Carlson SurvPC as supported on Android or Windows and not on iPhone.
+The maker's [documentation site](https://docs.emlid.com/) describes NMEA output from its receivers and, for the Reach RX2, a way to connect other people's apps; for the iPhone the maker must admit the app. Its terms bar automated reading (1.1a), so sentences, warnings, supported devices and prices are not repeated here. **A person must read the pages before the reader for Emlid is built**, and look at one point in particular: when the stated sigma does not describe the position because tilt compensation is on.
 
 ## 1.6 The open streams
 
 | Stream | Standard | Terms | Enough for |
 |---|---|---|---|
-| NMEA 0183 | sold by NMEA; sentences openly described by makers [ours: [formats/02](formats/02-gnss.md)] | the standard's text was not read | position, fix state, sigmas, satellites, age of corrections |
-| RTCM 3 | RTCM 10403.4 with amendment 1 (1 November 2024) | [sold to non-members, free to members](https://www.rtcm.org/publications) [read]; a fee for building it into a program: not found | passing corrections on needs no decoding |
+| NMEA 0183 | sold by NMEA; sentences described by makers [ours: [formats/02](formats/02-gnss.md)] | the standard's text was not read | position, fix state, sigmas, satellites, age of corrections |
+| RTCM 3 | RTCM 10403.4 with amendment 1 (1 November 2024) | sold by [RTCM](https://www.rtcm.org/publications) [read]; terms of the site not found (1.1a); a fee for building it into a program: not found | passing corrections on needs no decoding |
 | NTRIP | RTCM 10410.1 (version 2) | the same | fetching corrections over the phone's network |
 
 Buying the two RTCM texts is proper before a product claims to follow them. Frame and epoch are in none of the streams: the program must ask ([formats/02](formats/02-gnss.md)).
@@ -107,8 +123,8 @@ Buying the two RTCM texts is proper before a product claims to follow them. Fram
 | Task | Total station | GNSS receiver |
 |---|---|---|
 | measure | Leica, and Sokkia SET: yes, a person aims | yes, by NMEA |
-| read tilt and state | Leica, Sokkia SET: yes | Emlid: yes; others: fix state and sigmas |
-| set prism, heights, air | Leica: yes; Sokkia SET: prism constant, heights, air | no; pole height is best kept in **our** program and the receiver's set to 0, checked on a known mark |
+| read tilt and state | Leica, Sokkia SET: yes | fix state and sigmas by NMEA; tilt: ask the maker |
+| set prism, heights, air | Leica: yes; Sokkia SET: in part | no; pole height is best kept in **our** program and the receiver's set to 0, checked on a known mark |
 | turn, search, lock | Leica: described, but behind the key | does not apply |
 | set up the receiver as base or rover | does not apply | no common way; boards inside have their own languages |
 | log raw data | our program logs each answer | in the maker's app |
@@ -129,14 +145,14 @@ A program that turns an instrument moves a motor beside a person who may have an
 
 | Link to the instrument | Android | iPhone, iPad | Windows tablet |
 |---|---|---|---|
-| **Classic Bluetooth, serial profile** (what survey instruments commonly speak [practice]) | yes: an app opens an RFCOMM socket to a paired device ([Android](https://developer.android.com/develop/connectivity/bluetooth/connect-bluetooth-devices)) [read] | **only to accessories made under Apple's MFi programme**; others are not even announced to the app ([Apple QA1657](https://developer.apple.com/library/archive/qa/qa1657/_index.html)) [read]. The accessory's maker must also accept the app, as Emlid describes (1.5) | yes, paired devices appear as serial ports [memory] |
-| **Bluetooth low energy** | yes [memory] | yes, without MFi, by Core Bluetooth (the same Apple page) [read]. The instrument must offer it and its services must be known | yes [memory] |
-| **Cable, USB or serial** | USB host mode since Android 3.1 ([Android](https://developer.android.com/develop/connectivity/usb/host)) [read]; the driver for the serial chip comes with the app [memory] | wired accessories fall under the same MFi rule in QA1657; newer rules for USB-C were not found | yes, the usual way of old instruments [practice] |
+| **Classic Bluetooth, serial profile** (what survey instruments commonly speak [practice]) | yes: an app opens an RFCOMM socket to a paired device ([Android](https://developer.android.com/develop/connectivity/bluetooth/connect-bluetooth-devices)) [read] | **only to accessories in Apple's MFi programme** ([Apple QA1657](https://developer.apple.com/library/archive/qa/qa1657/_index.html)) [read before its terms, 1.1a]. The accessory's maker must also admit the app | yes, paired devices appear as serial ports [memory] |
+| **Bluetooth low energy** | yes [memory] | yes, without MFi (the same Apple page). The instrument must offer it and its services must be known | yes [memory] |
+| **Cable, USB or serial** | USB host mode since Android 3.1 ([Android](https://developer.android.com/develop/connectivity/usb/host)) [read]; the driver for the serial chip comes with the app [memory] | the same MFi rule (the same Apple page); newer rules for USB-C were not found | yes, the usual way of old instruments [practice] |
 | **Wi-Fi** | plain network sockets [memory] | the same, with a permission for the local network [memory] | the same |
 
-Apple's current [Core Bluetooth page](https://developer.apple.com/documentation/corebluetooth.md) [read] also names classic Bluetooth. We do not read this as opening the serial profile; to be tried with a real device.
+Whether newer Apple systems open the serial profile is to be tried with a real device. The Android rows rest on Android's documentation (Apache 2.0, CC BY 2.5).
 
-**What follows.** An iPhone cannot be promised for total stations: we found no statement that any of them carries MFi. For receivers it goes maker by maker: Emlid RX2 yes; Carlson SurvPC and FieldGenius with an RS4 only on Android or Windows. **Android first; Windows second, since Leica's authentication may need it (1.2); iPhone later, for receivers and for viewing.**
+**What follows.** An iPhone cannot be promised for total stations: we found no statement that any of them carries MFi. For receivers it goes maker by maker; Emlid describes a way for the RX2 (1.5). **Android first; Windows second, since Leica's authentication may need it (1.2); iPhone later, for receivers and for viewing.**
 
 ## 2.2 Does our core run there?
 
@@ -160,13 +176,11 @@ Beyond [02, section 1.5](02-market.md); prices stand there in section 2.
 |---|---|---|
 | **Trimble Access** | set-up in steps, then measure or stake | same point number outside a tolerance: discard, rename, overwrite, check, or store another for a mean; two faces against each other in a set-up; a new backsight orientation [extract of its help]. "Position compromised" when a static position moves by more than 3 sigma; tilt warnings ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/gnss-survey-messages-and-warnings.htm)) [read]. **For Switzerland and Norway** it checks that each point was measured twice within the tolerance of its class, from an XML file of rules ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/cadastral-point-tolerance-checks.htm), version 2026.20) [read] |
 | **Leica Captivate** | apps with a 3D view | shows what is about to be stored so that it can be corrected; on the TS20 the kind of target is recognised and compared with the setting (the page of 2.3) [read]. That finds a wrong prism, at the shot |
-| **FieldGenius** | map | least number of epochs, time, PDOP and quality before a position is taken [extract of its help] |
-| **Emlid Flow** | coding, lines, staking | users ask on the forum for a bar on double point numbers [extract], so it seems not to have one |
+| **FieldGenius** | not described here: MicroSurvey's terms bar the use of its pages (1.1a); [address](https://www.microsurvey.com/) | the same |
+| **Emlid Flow** | not described here: Emlid's terms bar automated reading (1.1a); [address](https://emlid.com/emlid-flow/) | the same |
 | **Carlson SurvPC, MAGNET Field** | – | not read: Carlson's site is closed to us, nothing found for Topcon |
 
-**Prices, new here:** Emlid lists the RX2 at $2,399, the RS4 at $3,899, the RS4 Pro at $4,599; Flow at $20 to $25 a month for each member ([Emlid](https://emlid.com/emlid-flow/)) [read].
-
-**What users say they miss.** Little evidence. On Emlid's forum: ground distances, fields for attributes, a bar on double numbers [extract]. The surveyors' forum that [02](02-market.md) used bars our reader now, so it was not asked again. **We did not find surveyors asking for blunder checks.** The need is our reading of the trade, not a voice of the market; asking three crews comes before building an app.
+**What users say they miss.** Almost no evidence: Emlid's forum falls under its terms (1.1a) and is not used; the surveyors' forum that [02](02-market.md) used bars our reader now, so it was not asked again. **We did not find surveyors asking for blunder checks.** The need is our reading of the trade, not a voice of the market; asking three crews comes before building an app.
 
 **What we did not find in any of them:** the job adjusted as a whole after each shot; the size of a mistake that could still hide; the deed as a guide where to look; a mistake called by its name. Not found is not proven: the full manuals were not read.
 
@@ -358,7 +372,7 @@ With empty lists it says: "All planned checks are done." Not "all is right" (4.3
 
 **Against it:** the terms for a sold program are not settled; Leica can say no, or stop later; the manual that we read is old; the authentication may exist for Windows only.
 
-**If Leica says no:** Emlid receivers over NMEA. The maker describes the way and invites apps, no key is named, and the same reader serves other makers' receivers. The product is then "guide and check", not "drive". **This reader is small and is built in any case**, since crews work with both.
+**If Leica says no:** Emlid receivers over NMEA. The maker describes a way for other apps (1.5); its terms are to be asked for. The same reader serves other makers' receivers. The product is then "guide and check", not "drive". **This reader is small and is built in any case**, since crews work with both.
 
 **Not first:** Trimble (its terms may bar a rival of Trimble Access, 1.3), Topcon and Sokkia (nothing public for motors).
 
@@ -460,12 +474,12 @@ Shortened columns. Our reading, not legal advice.
 | Leica terms for the development of software | contract | free kit, single purpose, 24 months, then 3 months' notice | not entered | – | no | hand over the software before launch, support, confidentiality | scope beyond DISTO |
 | Trimble TPSDK, TMM API | kit, interface | Trimble Developer Terms 2.1 (26 June 2026) and own contract | not without contract | no | no | approval before sale | bar on replicating Trimble products |
 | Sokkia two-way commands (2001) | document | none printed; read in a third party's copy | read only | no | no | – | valid for present sets? terms? |
-| Javad GREIS 4.3.00 | document | no use without written consent | **no** | no | no | – | ask, if ever needed |
-| Emlid NMEA sentences, RX2 guide | interface | open pages; no licence text seen | yes, by the maker's guide | our own reader: yes | no | iPhone: ask to be whitelisted | terms of the site not read |
+| Javad GREIS | document | the maker does not allow use without consent; site bars automated reading | **no** | no | no | – | ask, if ever needed |
+| Emlid NMEA sentences, RX2 guide | interface | site terms: personal use of extracts, no automated tools | **ask**; a person reads the guide | our own reader: ask | **no** | iPhone: the maker must admit the app | written yes of Emlid |
 | RTCM 10403.4, RTCM 10410.1 | standard | sold by RTCM | after purchase | no text | no | – | right to implement |
 | GeoComPy | library | MIT | yes, to compare | yes | no | keep the notice | – |
 | JGeoCOM | library | GPL-3.0 | read only | **no** | no | – | – |
 
 ## 7.3 Sources
 
-Links stand at the statements; opened on 2026-12-25 with a neutral client name, robots.txt first, one request at a time. The terms of the sites were not read, except Trimble's and Leica's developer terms; no page or file from them goes into the repository. **Two documents were read as copies of others:** the GeoCOM manual (OpenIndy) and the Sokkia paper (an athletics officials' association). Statements marked [extract] rest on a search engine's extract and need a look at the page before anybody relies on them; those marked [memory] have no source here.
+Links stand at the statements; opened on 2026-12-25 with a neutral client name, robots.txt first, one request at a time. The terms of the sites were read afterwards (1.1a), Trimble's and Leica's developer terms at once. **Still not read:** the terms of the dealer in Bosnia, of Washington State (price book), of GitHub and of the Rust site. No page or file from them goes into the repository. **Two documents were read as copies of others:** the GeoCOM manual (OpenIndy) and the Sokkia paper (an athletics officials' association). Statements marked [extract] rest on a search engine's extract and need a look at the page before anybody relies on them; those marked [memory] have no source here.
