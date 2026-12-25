@@ -23,3 +23,23 @@ What the research and the conventions leave open, and what the code does.
 - Pauses are kept in whole seconds, and rounded up by one.
 - Files packed with `compress` (`.Z`), as in old archives, are not unpacked.
 - Linux and macOS are not tested.
+
+## The real proof, 2026-12-25
+
+Made once by hand with the built program: `data plan`, then `data fetch`, for station P473 in California on 2026-12-01. One server (`noaa-cors-pds.s3.amazonaws.com`), five requests (robots.txt, two sizes, two files), 66 s. The files are not in the repository.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `p4733350.26d.gz` | 1 974 214 | `89a72ca43b36773ed79f4243a4b183a51ae3df88abbda2e5c80ba59cb6830ea4` |
+| `brdc3350.26n.gz` | 70 600 | `df975accc18942ffd13f8cd8ef9b6cb7778e1a1c9de013a69c77cf43921aec55` |
+
+- The same call again found both files and sent no request at all, not for robots.txt either.
+- `gnss-file summary` reads both: 2880 epochs, 481 messages of 32 satellites. It reports one place: the file writes INTERVAL one column too far to the right.
+- `gnss position` against the position that NGS publishes (antenna reference point, ITRF2020 at 2020.0, moved to the day with the published velocity). Written down before: the mean of the day within 0.5 m level and 1 m in height.
+
+| Mean of 2880 epochs, GPS, broadcast orbits | East | North | Up | As expected |
+|---|---|---|---|---|
+| default: one frequency, broadcast ionosphere | +0.05 m | +0.57 m | −1.65 m | no |
+| `C1+P2`, ionosphere removed | +0.12 m | +0.07 m | +0.28 m | yes |
+
+The second row was computed after the first, to find the cause: only the codes and the treatment of the ionosphere differ, so the error of the first is that of the broadcast ionosphere model. The point computed is the phase centre, not reduced to the reference point (up to about 0.1 m).
