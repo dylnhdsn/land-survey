@@ -12,6 +12,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub enum Error {
     /// An error of the shared types.
     Core(landsurvey_core::Error),
+    /// An error of the ellipsoid or its coordinates.
+    Geodesy(landsurvey_geodesy::Error),
     /// Two inputs do not fit together.
     SizeMismatch {
         /// What was counted.
@@ -100,6 +102,7 @@ impl Error {
     pub const fn name(&self) -> &'static str {
         match self {
             Self::Core(inner) => inner.name(),
+            Self::Geodesy(inner) => inner.name(),
             Self::SizeMismatch { .. } => "size-mismatch",
             Self::NotFinite { .. } => "not-finite",
             Self::OutOfRange { .. } => "out-of-range",
@@ -121,6 +124,7 @@ impl Error {
     pub const fn next_step(&self) -> &'static str {
         match self {
             Self::Core(inner) => inner.next_step(),
+            Self::Geodesy(inner) => inner.next_step(),
             Self::SizeMismatch { .. } => "Check that the inputs belong to the same problem.",
             Self::NotFinite { .. } => "Give a finite number.",
             Self::OutOfRange { .. } => "Check the value and its unit.",
@@ -146,6 +150,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Core(inner) => inner.fmt(f),
+            Self::Geodesy(inner) => inner.fmt(f),
             Self::SizeMismatch { what, expected, found } => {
                 write!(f, "{what}: {expected} needed, {found} given")
             }
@@ -185,6 +190,15 @@ impl std::error::Error for Error {}
 impl From<landsurvey_core::Error> for Error {
     fn from(inner: landsurvey_core::Error) -> Self {
         Self::Core(inner)
+    }
+}
+
+impl From<landsurvey_geodesy::Error> for Error {
+    fn from(error: landsurvey_geodesy::Error) -> Self {
+        match error {
+            landsurvey_geodesy::Error::Core(inner) => Self::Core(inner),
+            other => Self::Geodesy(other),
+        }
     }
 }
 

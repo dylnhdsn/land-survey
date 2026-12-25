@@ -1,0 +1,434 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GNSS vectors, total station, levelling, geoid and deflection in one adjustment",
+  "operation": "space-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.7",
+    "example": "Example: a small combined network with all data"
+  },
+  "kind": "derived",
+  "source": "derived: [KR] appendix C for the model",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "held": {
+      "A": [
+        -1266643.136051,
+        -4727176.538802,
+        4079014.032269
+      ]
+    },
+    "approximate": {
+      "B": [
+        -1265808.8,
+        -4727348.1,
+        4079128.7
+      ],
+      "C": [
+        -1266234.2,
+        -4726810.9,
+        4079542.8
+      ],
+      "P": [
+        -1266086.9,
+        -4727110.9,
+        4079336.2
+      ]
+    },
+    "geoid_heights_m": {
+      "A": -16.2,
+      "B": -16.215,
+      "C": -16.19,
+      "P": -16.203
+    },
+    "deflection_north_east_seconds": [
+      5,
+      -8
+    ],
+    "vectors": [
+      [
+        "A",
+        "B",
+        834.0676,
+        -171.3748,
+        114.4176
+      ],
+      [
+        "A",
+        "C",
+        408.6109,
+        365.8474,
+        528.5169
+      ],
+      [
+        "B",
+        "C",
+        -425.4444,
+        537.2426,
+        414.0913
+      ]
+    ],
+    "vector_covariance_mm2": [
+      17.89,
+      7.04,
+      -6.12,
+      7.04,
+      42.28,
+      -22.83,
+      -6.12,
+      -22.83,
+      35.83
+    ],
+    "distances": [
+      [
+        "P",
+        "A",
+        645.8374
+      ],
+      [
+        "P",
+        "B",
+        420.3168
+      ],
+      [
+        "P",
+        "C",
+        392.9372
+      ]
+    ],
+    "sigma_distance_mm": 3,
+    "directions_degrees": [
+      [
+        "P",
+        "A",
+        213.84521
+      ],
+      [
+        "P",
+        "B",
+        108.23541
+      ],
+      [
+        "P",
+        "C",
+        305.49439
+      ]
+    ],
+    "sigma_direction_seconds": 3,
+    "zenith_angles_degrees": [
+      [
+        "P",
+        "A",
+        94.26983
+      ],
+      [
+        "P",
+        "B",
+        91.77196
+      ],
+      [
+        "P",
+        "C",
+        98.7811
+      ]
+    ],
+    "sigma_zenith_seconds": 5,
+    "levels": [
+      [
+        "A",
+        "P",
+        48.0326
+      ]
+    ],
+    "sigma_level_mm": 2
+  },
+  "expected": {
+    "omega": 12.256788,
+    "redundancy": 9,
+    "orientation_degrees": 19.99962452,
+    "sigma_orientation_seconds": 1.843,
+    "x_b": -1265809.07249,
+    "y_b": -4727347.92346,
+    "z_b": 4079128.45505,
+    "ellipsoidal_b": 1635.05476,
+    "orthometric_b": 1651.26976,
+    "sigma_e_mm_b": 2.894,
+    "sigma_n_mm_b": 3.095,
+    "sigma_u_mm_b": 5.374,
+    "x_c": -1266234.52089,
+    "y_c": -4726810.68566,
+    "z_c": 4079542.54675,
+    "ellipsoidal_c": 1588.0431,
+    "orthometric_c": 1604.2331,
+    "sigma_e_mm_c": 3.02,
+    "sigma_n_mm_c": 2.961,
+    "sigma_u_mm_c": 5.241,
+    "x_p": -1266087.14964,
+    "y_p": -4727110.70536,
+    "z_p": 4079335.97996,
+    "ellipsoidal_p": 1648.02987,
+    "orthometric_p": 1664.23287,
+    "sigma_e_mm_p": 2.821,
+    "sigma_n_mm_p": 3.197,
+    "sigma_u_mm_p": 1.935,
+    "v_1": -4.04,
+    "v_2": -9.855,
+    "v_3": 5.18,
+    "v_4": 4.264,
+    "v_5": 5.742,
+    "v_6": -2.417,
+    "v_7": -3.996,
+    "v_8": -4.803,
+    "v_9": 0.403,
+    "v_10": -0.542,
+    "v_11": -0.35,
+    "v_12": 0.38,
+    "v_13": -1.895,
+    "v_14": 1.36,
+    "v_15": 0.535,
+    "v_16": -10.724,
+    "v_17": 5.491,
+    "v_18": -1.849,
+    "v_19": 0.266,
+    "r_10": 0.271,
+    "r_11": 0.327,
+    "r_12": 0.317,
+    "r_13": 0.565,
+    "r_14": 0.389,
+    "r_15": 0.405,
+    "r_16": 0.985,
+    "r_17": 0.715,
+    "r_18": 0.688,
+    "r_19": 0.064
+  },
+  "tolerance": {
+    "omega": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "orientation_degrees": {
+      "absolute": 5.1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_orientation_seconds": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_b": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_b": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_b": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ellipsoidal_b": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "orthometric_b": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_e_mm_b": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_n_mm_b": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_u_mm_b": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_c": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_c": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_c": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ellipsoidal_c": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "orthometric_c": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_e_mm_c": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_n_mm_c": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_u_mm_c": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_p": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_p": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_p": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ellipsoidal_p": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "orthometric_p": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_e_mm_p": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_n_mm_p": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_u_mm_p": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_5": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_6": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_7": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_8": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_9": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_10": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_11": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_12": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_13": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_14": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_15": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_16": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_17": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_18": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_19": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_10": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_11": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_12": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_13": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_14": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_15": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_16": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_17": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_18": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_19": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Residuals in millimetres and arc seconds."
+}

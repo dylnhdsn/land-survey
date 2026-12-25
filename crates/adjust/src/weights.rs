@@ -77,6 +77,8 @@ struct Correlated {
     rows: Vec<usize>,
     covariance: Matrix,
     factor: Cholesky,
+    /// Whether the source states all correlations of the group.
+    stated: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -132,23 +134,49 @@ impl ObservationCovariance {
     /// # Errors
     /// [`Error::NotPositiveDefinite`].
     pub fn push_covariance(&mut self, covariance: &Covariance) -> Result<()> {
-        self.push_matrix(crate::propagation::covariance_matrix(covariance)?)
+        self.push_group(crate::propagation::covariance_matrix(covariance)?, covariance.correlations_stated())
     }
 
-    /// Adds a group of observations with a full covariance matrix.
+    /// Adds a group of observations with a full covariance matrix, all of it stated. For a matrix with
+    /// zeros in place of correlations that nobody states, see
+    /// [`Self::push_matrix_with_missing_correlations`].
     ///
     /// # Errors
     /// [`Error::NotPositiveDefinite`], also when it is not symmetric; [`Error::SizeMismatch`].
     pub fn push_matrix(&mut self, covariance: Matrix) -> Result<()> {
+        self.push_group(covariance, true)
+    }
+
+    /// As [`Self::push_matrix`], for a matrix that has zeros where the source does not state a
+    /// correlation. [`Self::correlations_stated`] is false from then on.
+    ///
+    /// # Errors
+    /// As [`Self::push_matrix`].
+    pub fn push_matrix_with_missing_correlations(&mut self, covariance: Matrix) -> Result<()> {
+        self.push_group(covariance, false)
+    }
+
+    /// Whether the sources state all correlations inside the groups. One group without them makes it
+    /// false, and every covariance that an adjustment computes from these observations then says so too.
+    /// A single sigma and the independence of different blocks are statements of the caller.
+    #[must_use]
+    pub fn correlations_stated(&self) -> bool {
+        self.blocks.iter().all(|block| match block {
+            Block::One(..) => true,
+            Block::Many(many) => many.stated,
+        })
+    }
+
+    fn push_group(&mut self, covariance: Matrix, stated: bool) -> Result<()> {
         let rows = (self.size..self.size + covariance.rows()).collect();
-        let block = Self::correlated(rows, covariance)?;
+        let block = Self::correlated(rows, covariance, stated)?;
         self.owner.resize(self.size + block.rows.len(), self.blocks.len());
         self.size += block.rows.len();
         self.blocks.push(Block::Many(Box::new(block)));
         Ok(())
     }
 
-    fn correlated(rows: Vec<usize>, covariance: Matrix) -> Result<Correlated> {
+    fn correlated(rows: Vec<usize>, covariance: Matrix, stated: bool) -> Result<Correlated> {
         let what =
             || format!("the covariance of observations {} to {}", rows[0] + 1, rows[rows.len() - 1] + 1);
         if rows.is_empty() {
@@ -166,7 +194,7 @@ impl ObservationCovariance {
                 }
             }
         }
-        Ok(Correlated { rows, covariance: covariance.symmetrised(), factor })
+        Ok(Correlated { rows, covariance: covariance.symmetrised(), factor, stated })
     }
 
     /// From groups that name their rows. Every row up to the largest must occur once.
@@ -181,7 +209,7 @@ impl ObservationCovariance {
                 positive("the variance of an equation", covariance[(0, 0)])?;
                 Block::One(rows[0], covariance[(0, 0)].sqrt())
             } else {
-                Block::Many(Box::new(Self::correlated(rows, covariance)?))
+                Block::Many(Box::new(Self::correlated(rows, covariance, true)?))
             });
         }
         same_size("rows with a covariance", size, result.owner.iter().filter(|b| **b != usize::MAX).count())?;
@@ -218,7 +246,7 @@ impl ObservationCovariance {
                 Block::One(_, sigma) => *sigma *= factor.sqrt(),
                 Block::Many(many) => {
                     let larger = many.covariance.plus(factor - 1.0, &many.covariance)?;
-                    **many = Self::correlated(many.rows.clone(), larger)?;
+                    **many = Self::correlated(many.rows.clone(), larger, many.stated)?;
                 }
             }
         }
@@ -241,7 +269,7 @@ impl ObservationCovariance {
                     kept.push(*row);
                 }
                 Block::Many(many) => {
-                    result.push_matrix(many.covariance.clone())?;
+                    result.push_group(many.covariance.clone(), many.stated)?;
                     kept.extend(&many.rows);
                 }
             }
@@ -456,6 +484,28 @@ mod tests {
         assert!((factor - 0.4240).abs() < 5e-5 && (factor.sqrt() - 0.651_184).abs() < 5e-7);
         assert!((variance_factor_uncertainty(3).unwrap() - 0.82).abs() < 0.005);
         assert_eq!((variance_factor(0.0, 0), variance_factor_uncertainty(0)), (None, None));
+    }
+
+    /// The mark stays with its group: through scaling and joining, and it goes when the group goes.
+    #[test]
+    fn missing_correlations_are_remembered() {
+        use landsurvey_core::{Component, Confidence};
+        let grid = |r: Option<&[f64]>| {
+            Covariance::from_deviations(&Component::GRID, &[0.01, 0.02], Confidence::OneSigma, r).unwrap()
+        };
+        let mut all = ObservationCovariance::from_sigmas(&[0.1]).unwrap();
+        all.push_covariance(&grid(Some(&[1.0, 0.5, 0.5, 1.0]))).unwrap();
+        assert!(all.correlations_stated());
+        let mut some = ObservationCovariance::new();
+        some.push_covariance(&grid(None)).unwrap();
+        assert!(!some.correlations_stated());
+        all.append(&some);
+        assert!(!all.correlations_stated() && !all.scaled(&[2.0; 3]).unwrap().correlations_stated());
+        assert!(!all.without_blocks(&[true, true, false]).unwrap().0.correlations_stated());
+        assert!(all.without_blocks(&[false, false, true]).unwrap().0.correlations_stated());
+        let mut plain = ObservationCovariance::new();
+        plain.push_matrix_with_missing_correlations(Matrix::diagonal(&[1.0, 2.0])).unwrap();
+        assert!(!plain.correlations_stated());
     }
 
     #[test]

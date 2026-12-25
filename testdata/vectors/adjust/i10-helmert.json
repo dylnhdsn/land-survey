@@ -1,0 +1,142 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Helmert transformation in space with a large rotation",
+  "operation": "fit-space",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.10",
+    "example": "Example, closed form"
+  },
+  "kind": "derived",
+  "source": "derived; [EGG] equations 5 to 7 and [HORN] 2.D for the method",
+  "inputs": {
+    "from": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1000,
+        0,
+        50
+      ],
+      [
+        0,
+        1000,
+        -30
+      ],
+      [
+        800,
+        900,
+        120
+      ]
+    ],
+    "to": [
+      [
+        5000.002,
+        6000,
+        99.997
+      ],
+      [
+        5766.128,
+        6642.291,
+        155.234
+      ],
+      [
+        4357.141,
+        6766.3,
+        78.73
+      ],
+      [
+        5034.502,
+        7202.429,
+        232.043
+      ]
+    ]
+  },
+  "expected": {
+    "scale_ppm": 19.682,
+    "shift_1": 5000.002021,
+    "shift_2": 6000.000282,
+    "shift_3": 99.997171,
+    "omega_mm2": 8.0488,
+    "redundancy": 5,
+    "sigma_mm": 1.2688,
+    "r_1": 0.766032253,
+    "r_2": -0.642800145,
+    "r_3": 0.001600217,
+    "r_4": 0.642780793,
+    "r_5": 0.765984157,
+    "r_6": -0.010056003,
+    "r_7": 0.00523826,
+    "r_8": 0.008731811,
+    "r_9": 0.999948157
+  },
+  "tolerance": {
+    "scale_ppm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "shift_1": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "shift_2": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "shift_3": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "sigma_mm": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_1": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_2": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_3": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_4": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_5": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_6": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_7": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_8": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "r_9": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "r_1 to r_9 are the rotation matrix by rows. Position vector form."
+}

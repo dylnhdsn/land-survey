@@ -13,7 +13,9 @@ workspace = true
 [dependencies]
 faer.workspace = true
 landsurvey-core.workspace = true
+landsurvey-geodesy.workspace = true
 
 [dev-dependencies]
+landsurvey-observations.workspace = true
 landsurvey-testkit.workspace = true
 serde_json.workspace = true

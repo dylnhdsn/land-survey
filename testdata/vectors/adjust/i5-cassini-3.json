@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published resection by Cassini, table 3",
+  "operation": "resection",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.5",
+    "example": "Examples (published), table 3"
+  },
+  "kind": "published",
+  "source": "[INCE] table 3",
+  "inputs": {
+    "points": [
+      [
+        402322.02,
+        4514791.36
+      ],
+      [
+        406707.28,
+        4512012.2
+      ],
+      [
+        402920.16,
+        4508688.25
+      ]
+    ],
+    "first_degrees": 107.33427,
+    "second_degrees": 97.33023
+  },
+  "expected": {
+    "easting": 403273.3105,
+    "northing": 4511943.9027
+  },
+  "tolerance": {
+    "easting": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Expected is the column 'P here' of the document. The paper rounds its azimuths to 0.0001 gon and prints values that differ by up to 5 mm; the document says why."
+}

@@ -157,6 +157,14 @@ fn version_and_help() {
             "baseline reduce",
             "baseline repeat",
             "session plan",
+            "space adjust",
+            "station free",
+            "traverse adjust",
+            "plane fit",
+            "space fit",
+            "site calibrate",
+            "line precision",
+            "area precision",
         ]
     );
 }
