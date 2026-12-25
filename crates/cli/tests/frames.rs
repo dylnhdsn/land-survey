@@ -45,6 +45,39 @@ fn a_change_of_epoch_over_an_earthquake() {
     assert_eq!(run("frame transform", &fields)["error"]["name"], "unreadable-file");
 }
 
+/// G.4, Example 3: the sums cut at degree 2, so no real declination. And a file that is no GeoTIFF.
+#[test]
+fn a_declination_from_a_coefficient_file() {
+    let path = std::env::temp_dir().join(format!("landsurvey-wmm-{}.cof", std::process::id()));
+    let rows = "1 0 -29321.8 0 0 0\n1 1 -1386.55 4491.65 0 0\n2 0 -2585.6 0 0 0\n2 1 2938.1 -3202.85 0 0\n2 2 1629.3 -845.35 0 0\n";
+    std::fs::write(&path, format!("2025.0 example 01/01/2025\n{rows}999999999999\n")).unwrap();
+    let mut fields = json!({"coefficients_file": path, "latitude_degrees": -80, "longitude_degrees": 240, "height_m": 100_000, "date": 2027.5});
+    let answer = run("magnetic declination", &fields);
+    let result = &answer["result"];
+    near(&result["north_nt"], 9_180.011_567, 5.01e-7);
+    near(&result["declination_east_degrees"], 10_294.269_264_f64.atan2(9_180.011_567).to_degrees(), 1e-8);
+    assert_eq!(result["model"]["name"], "example");
+    assert!(answer["warnings"].to_string().contains("sets no new ones"));
+    fields["date"] = json!(2031);
+    assert_eq!(run("magnetic declination", &fields)["error"]["name"], "outside-method");
+    let fields =
+        json!({"format": "GeoTIFF", "file": path, "latitude_degrees": 40, "longitude_degrees": -105});
+    assert_eq!(run("datum-grid shift", &fields)["error"]["name"], "unreadable-grid");
+    std::fs::remove_file(&path).unwrap();
+}
+
+/// C.8: SPCS 27, California zone 5 at its origin, in US survey feet, with its warning.
+#[test]
+fn a_zone_of_1927() {
+    let mut fields = json!({"system": "SPCS 27", "zone": "0405", "frame": "NAD 27", "latitude_degrees": 33.5, "longitude_degrees": -118});
+    let answer = run("grid from-geodetic", &fields);
+    near(&answer["result"]["easting_ft"], 2_000_000.0, 1e-5);
+    near(&answer["result"]["northing_ft"], 0.0, 1e-5);
+    assert!(answer["warnings"].to_string().contains("hundredths of a foot"), "{answer}");
+    fields["frame"] = json!("NAD 83(2011)");
+    assert_eq!(run("grid from-geodetic", &fields)["error"]["name"], "other-zone");
+}
+
 /// D.2, example 2: Exercise 5 of HTDP.
 #[test]
 fn a_position_in_another_frame_and_epoch() {

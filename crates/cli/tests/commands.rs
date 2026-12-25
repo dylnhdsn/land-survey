@@ -141,6 +141,7 @@ fn version_and_help() {
             "gnss satellite",
             "gnss corrections",
             "gnss position",
+            "magnetic declination",
         ]
     );
 }

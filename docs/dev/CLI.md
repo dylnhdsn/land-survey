@@ -141,11 +141,12 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source. The motion comes from a velocity, from the files of HTDP (`velocity_model`) or from a rigid plate. Refuses when a listed earthquake reaches the place between the epochs, unless `accept_position_without_earthquake_shift` is true | nothing |
 | `frame velocity` | turns the velocity of a mark into another frame | nothing |
 | `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
-| `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |
+| `datum-grid shift` | shifts a position with an NTv2 file, a GeoTIFF grid of PROJ or a pair of NADCON 5 files, there or back | nothing |
 | `gravity normal` | computes normal gravity of GRS 80 on and above the ellipsoid | nothing |
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
 | `gnss position` | computes the position of a receiver from the codes of one epoch or of a file | nothing |
+| `magnetic declination` | computes the magnetic declination, its uncertainty and yearly change at a place and date from the file `WMM.COF` of NCEI, which the caller names | nothing |
 
 ### convert
 

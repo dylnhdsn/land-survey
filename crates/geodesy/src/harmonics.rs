@@ -132,7 +132,8 @@ impl GravityModel {
         for m in (0..=self.degree).rev() {
             let (mut along, mut across) = (0.0, 0.0);
             // From the high degrees, which are small, to the low ones.
-            for (n, value) in (m..=self.degree).zip(column(m, self.degree, sine)).rev() {
+            for (place, value) in column(m, self.degree, sine).into_iter().enumerate().rev() {
+                let n = m + place;
                 if n < 2 {
                     continue;
                 }

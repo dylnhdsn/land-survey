@@ -10,10 +10,12 @@ use landsurvey_geodesy::earthquakes::{EarthquakeCheck, EarthquakeShifts, LIST};
 use landsurvey_geodesy::ellipsoid::Ellipsoid;
 use landsurvey_geodesy::frames::{self, FrameState};
 use landsurvey_geodesy::geoid::{Geoid, GeoidModel};
+use landsurvey_geodesy::geotiff::read_geotiff;
 use landsurvey_geodesy::gravity::NormalGravity;
 use landsurvey_geodesy::grid::{Interpolation, LongitudeShift, NodeGrid, ShiftGrids, Shifted};
 use landsurvey_geodesy::grid_files::{GridFile, read_ngs_b, read_ngs_geoid_bin, read_ntv2};
 use landsurvey_geodesy::horizon::rotation_to_enu;
+use landsurvey_geodesy::magnetic::read_wmm;
 use landsurvey_geodesy::path::{MarkVelocity, Motion, Step, StepMethod, transform_velocity, transform_with};
 use landsurvey_geodesy::plate::plate;
 use landsurvey_geodesy::velocity_model::{ModelVelocity, VelocitySigma, read_htdp};
@@ -376,14 +378,16 @@ pub fn geoid_height(mut request: Request) -> Outcome {
 enum GridKind {
     Ntv2,
     Nadcon5,
+    GeoTiff,
 }
 
-const KINDS: [(&str, GridKind); 2] = [("NTv2", GridKind::Ntv2), ("NADCON 5", GridKind::Nadcon5)];
+const KINDS: [(&str, GridKind); 3] =
+    [("NTv2", GridKind::Ntv2), ("NADCON 5", GridKind::Nadcon5), ("GeoTIFF", GridKind::GeoTiff)];
 
 pub fn shift_fields() -> Value {
     json!({
         "format": KINDS.map(|(name, _)| name),
-        "file": "NTv2: path of the .gsb file",
+        "file": "NTv2: path of the .gsb file; GeoTIFF: path of the .tif file",
         "latitude_file": "NADCON 5: path of the .lat.trn. file",
         "longitude_file": "NADCON 5: path of the .lon.trn. file",
         "latitude_degrees": "north positive",
@@ -401,7 +405,19 @@ pub fn datum_grid_shift(mut request: Request) -> Outcome {
         longitude_deg: point.longitude.east_positive().degrees(),
     };
     let inverse = request.optional_flag("inverse")?.unwrap_or(false);
-    let (found, rule, systems) = if kind == GridKind::Ntv2 {
+    let (found, rule, systems) = if kind == GridKind::GeoTiff {
+        let bytes = file(&mut request, "file")?;
+        request.finish()?;
+        let grids = read_geotiff(&bytes)?;
+        let found = if inverse { grids.inverse(at)? } else { grids.forward(at)? };
+        // Backwards the grid is read at the result, which stands in the source system.
+        let used = grids.grid_at(if inverse { found } else { at })?;
+        if !used.rule_stated {
+            warnings.push("the file names no interpolation: bilinear, as PROJ takes it".to_owned());
+        }
+        let systems = json!({"from_epsg": used.from_epsg, "to_epsg": used.to_epsg, "grid": used.name});
+        (found, used.rule, systems)
+    } else if kind == GridKind::Ntv2 {
         let bytes = file(&mut request, "file")?;
         request.finish()?;
         let read = read_ntv2(&bytes)?;
@@ -430,6 +446,53 @@ pub fn datum_grid_shift(mut request: Request) -> Outcome {
         "longitude_degrees": found.longitude_deg,
         "interpolation": rule.name(),
         "systems": systems,
+    });
+    Ok((result, warnings))
+}
+
+pub fn declination_fields() -> Value {
+    json!({
+        "coefficients_file": "path of WMM.COF of NCEI; none is part of this program",
+        "latitude_degrees": "north positive, WGS 84",
+        "longitude_degrees": "east positive",
+        "height_m": "above the ellipsoid, -1000 to 850000",
+        "date": "decimal year such as 2026.98, within the five years of the file",
+    })
+}
+
+pub fn magnetic_declination(mut request: Request) -> Outcome {
+    let model = read_wmm(&file(&mut request, "coefficients_file")?)?;
+    let point = point(&mut request, "")?;
+    let height = request.number("height_m")?;
+    let at = request.place("date");
+    let date = DecimalYear::new(request.number("date")?).map_err(|error| Failure::from(error).at(&at))?;
+    request.finish()?;
+    let latitude = point.latitude.north_positive().degrees();
+    let field = model.field(latitude, point.longitude.east_positive().degrees(), height, date)?;
+    let declination = field.declination()?;
+    let [north, east, down] = field.north_east_down_nt;
+    let mut warnings = vec![
+        "declination helps to find old lines and sets no new ones; local iron and rock can add degrees"
+            .to_owned(),
+    ];
+    if field.needs_caution() {
+        warnings.push("the level field is weak here: a compass needs care".to_owned());
+    }
+    let result = json!({
+        "declination_east_degrees": declination.east_positive().degrees(),
+        "one_sigma_degrees": field.declination_sigma().degrees(),
+        "change_degrees_per_year": field.declination_change_per_year().degrees(),
+        "inclination_down_degrees": field.inclination().degrees(),
+        "north_nt": north,
+        "east_nt": east,
+        "down_nt": down,
+        "model": {
+            "name": model.name,
+            "epoch": model.epoch,
+            "valid_until": model.valid_until(),
+            "released": model.released,
+            "sha256": model.sha256,
+        },
     });
     Ok((result, warnings))
 }

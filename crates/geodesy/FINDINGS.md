@@ -58,6 +58,12 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - **F.4, no published test of the solid tide.** The size under the Moon and the proportion of its level part are tested. The case of DEHANTTIDEINEL is still wanted before the tide is trusted to a centimetre.
 - **E.7, the even coefficients of the ellipsoid.** The entry needs J₄, J₆ and J₈ and gives no formula. The crate uses the closed one, J₂ₙ = (−1)ⁿ⁺¹ 3 e²ⁿ (1 − n + 5 n J₂/e²) / ((2n+1)(2n+3)), from general knowledge; it is not read in a source here. Its J₂ gives back 0.00108263 of GRS 80.
 
+- **C.8, SPCS 27: a table from NGS exists.** The entry has none. NOAA Special Publication NOS NGS 13 (2018), Appendix B, gives the constants of all 134 zones; 133 are in `data/spcs27.tsv`. The 74 Lambert zones with two parallels give back the scale ratio that NGS prints beside them. Guam is left out (approximate azimuthal equidistant, not conformal). Three zones of Michigan (1964) use the Clarke axes times 1.0000382. Hawaii, Puerto Rico, the Virgin Islands, American Samoa and Alaska zone 9 stand on datums of their own, not on NAD 27. Still open: a published coordinate, and the size of the difference to the tables of the time.
+- **D.7, error grids of NADCON 5.** The chain takes the error of each step from the caller. The unit in the files (metres or seconds) is not settled by the documents here, so they are not read.
+- **D.7, chain of NADCON 5.** The order is given for the conterminous states only. Alaska, Hawaii and the islands need theirs from [TR63].
+- **D.7, GGXF: not built.** It is NetCDF-4, so HDF5. The package `hdf5-reader` 0.13.1 (Rust only, MIT or Apache 2.0, by its entry in the package index on 2026-12-25) would fit the rules; it was neither added nor tried. No GGXF file is on this computer, and a reader without a real file proves nothing. Next: a beta grid of NGS as a sample.
+- **G.4, form of `WMM.COF`.** The page of NCEI says that lines end with `\n\r`; its own example cannot decide it. The reader takes both orders. The coefficients of the tests are those of Table 2 of the report, brought into the form of the file, not the file of NCEI itself.
+
 ## For `crates/core` and `CONVENTIONS.md`
 
 - `Angle::wrapped_signed` sends small negative angles through 2π and back and loses up to 4.4e-16 rad (2.8 nm on the equator). Every `Longitude` west of Greenwich goes through it. A value that is already in range should come back unchanged, as in `lines::wrapped_signed` here.
