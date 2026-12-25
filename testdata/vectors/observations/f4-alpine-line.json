@@ -1,0 +1,131 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A line of 1.85 km between two marks in the Alps: values and rows for latitude, longitude, height",
+  "operation": "spatial-line-by-geodetic",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.4",
+    "example": "Example 2, with numbers of our own"
+  },
+  "kind": "derived",
+  "source": "computed for this library with places and measurements of our own; second route outside the crate with 45 digits: axes by cross products, derivatives by central differences",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "x_1_m": 4345890.143,
+    "y_1_m": 614000.781,
+    "z_1_m": 4613950.036,
+    "x_2_m": 4347389.376,
+    "y_2_m": 613388.407,
+    "z_2_m": 4613053.889
+  },
+  "expected": {
+    "azimuth_degrees": 206.564568033,
+    "slope_m": 1850.886531,
+    "vertical_angle_degrees": 9.62097417,
+    "slope_by_latitude_1_mm_per_arcsec": 27235.508,
+    "azimuth_by_latitude_1": -1561.2277,
+    "zenith_by_latitude_1": 515.3953,
+    "slope_by_longitude_1_mm_per_arcsec": 9382.127,
+    "azimuth_by_longitude_1": 2152.0731,
+    "zenith_by_longitude_1": 177.5431,
+    "slope_by_height_1": -0.1671297,
+    "azimuth_by_height_1_arcsec_per_m": 0.0,
+    "zenith_by_height_1_arcsec_per_m": 109.873659,
+    "slope_by_latitude_2_mm_per_arcsec": -27237.277,
+    "azimuth_by_latitude_2": 1560.8019,
+    "zenith_by_latitude_2": -515.4288,
+    "slope_by_longitude_2_mm_per_arcsec": -9382.127,
+    "azimuth_by_longitude_2": -2152.0731,
+    "zenith_by_longitude_2": -177.5431,
+    "slope_by_height_2": 0.1674119,
+    "azimuth_by_height_2_arcsec_per_m": -4.1e-05,
+    "zenith_by_height_2_arcsec_per_m": -109.868323
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "vertical_angle_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_latitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_latitude_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_latitude_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_longitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_longitude_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_longitude_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_height_1": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_height_1_arcsec_per_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_height_1_arcsec_per_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_latitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_latitude_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_latitude_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_longitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_longitude_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_longitude_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_height_2": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_height_2_arcsec_per_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_height_2_arcsec_per_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Stands in place of example 2 of the entry, whose numbers come from a paper with unknown terms and are not used here. The rows hold the turning of the axes at the station."
+}

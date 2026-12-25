@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Length and height from one zenith angle with the deflection",
+  "operation": "ellipsoid-line",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by Earth-centred coordinates and the geodesic",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8,
+    "zenith_degrees": 86.8548545447,
+    "slope_m": 5424.456246
+  },
+  "expected": {
+    "geodetic_zenith_degrees": 86.853957728,
+    "height_2_m": 1950.0,
+    "length_m": 5414.626
+  },
+  "tolerance": {
+    "geodetic_zenith_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_2_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

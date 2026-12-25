@@ -158,6 +158,30 @@ corrections! {
     DoubleRunMean, "double-run-mean", "D.6";
     /// Lower and upper wire that do not lie evenly about the middle one.
     ThreeWire, "three-wire", "D.7";
+    /// Factors on the covariance of a GNSS vector. It changes no value.
+    CovarianceScale, "covariance-scale", "E.2";
+    /// Centring and antenna heights in the covariance of a GNSS vector. It changes no value.
+    SetUpErrors, "set-up-errors", "E.2";
+    /// Antenna height at the start of a vector.
+    AntennaHeightFrom, "antenna-height-from", "E.3";
+    /// Antenna height at the end of a vector.
+    AntennaHeightTo, "antenna-height-to", "E.3";
+    /// From astronomic to geodetic north, the same for all lines of a station.
+    Laplace, "laplace", "F.1";
+    /// Deflection of the vertical in the direction of a sight that is not level.
+    DeflectionInDirection, "deflection-in-direction", "F.1";
+    /// Height of the target: its normal is skew to that of the station.
+    SkewNormal, "skew-normal", "F.1";
+    /// From the normal section to the geodesic.
+    SectionToGeodesic, "section-to-geodesic", "F.1";
+    /// From a horizontal length at a height to the ellipsoid.
+    ElevationFactor, "elevation-factor", "B.7";
+    /// From geodetic to grid north.
+    Convergence, "convergence", "F.3";
+    /// From the image of the geodesic to the chord on the grid, t − T.
+    ArcToChord, "arc-to-chord", "F.3";
+    /// Scale factor of the grid.
+    GridScale, "grid-scale", "F.3";
 }
 
 /// Who applied a correction.

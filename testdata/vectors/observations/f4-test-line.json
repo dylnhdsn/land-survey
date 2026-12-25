@@ -1,0 +1,153 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Geometry and rows of the test line, by east, north, up",
+  "operation": "spatial-line",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.4",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by central differences",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8
+  },
+  "expected": {
+    "east_m": 4269.029275,
+    "north_m": 3333.39757,
+    "up_m": 297.615938,
+    "slope_by_east_1": -0.787015,
+    "slope_by_north_1": -0.614488,
+    "slope_by_up_1": -0.054881,
+    "slope_by_east_2": 0.787322,
+    "slope_by_north_2": 0.614018,
+    "slope_by_up_2": 0.055729,
+    "azimuth_by_east_1": -23.410406,
+    "azimuth_by_north_1": 30.018051,
+    "azimuth_by_up_1": -0.001637,
+    "azimuth_by_east_2": 23.419559,
+    "azimuth_by_north_2": -30.029794,
+    "azimuth_by_up_2": 0.001575,
+    "zenith_by_east_1": -1.67132,
+    "zenith_by_north_1": -1.302944,
+    "zenith_by_up_1": 37.967666,
+    "zenith_by_east_2": 1.671973,
+    "zenith_by_north_2": 1.301943,
+    "zenith_by_up_2": -37.96588,
+    "azimuth_by_xi": 0.043309,
+    "azimuth_by_eta": 0.805307,
+    "zenith_by_xi": -0.61544,
+    "zenith_by_eta": -0.788168
+  },
+  "tolerance": {
+    "east_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_up_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slope_by_up_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_up_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_up_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_up_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_up_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_xi": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_by_eta": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_xi": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_by_eta": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Angles by shifts are in arc seconds for a metre."
+}

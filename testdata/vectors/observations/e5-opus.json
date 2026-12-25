@@ -1,0 +1,110 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Range of three solutions and length of the session",
+  "operation": "opus-sigma",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; the constants of the session formula are those of [ECKL] eq. 4",
+  "inputs": {
+    "range_mm": 12
+  },
+  "expected": {
+    "one_mm": 7.09,
+    "mean_mm": 4.09,
+    "north_4_mm": 4.75,
+    "east_4_mm": 4.95,
+    "up_4_mm": 18.25,
+    "north_6_mm": 3.88,
+    "east_6_mm": 4.04,
+    "up_6_mm": 14.9,
+    "north_8_mm": 3.36,
+    "east_8_mm": 3.5,
+    "up_8_mm": 12.9,
+    "north_12_mm": 2.74,
+    "east_12_mm": 2.86,
+    "up_12_mm": 10.54,
+    "north_24_mm": 1.94,
+    "east_24_mm": 2.02,
+    "up_24_mm": 7.45,
+    "opus_up_mm": 18.25
+  },
+  "tolerance": {
+    "one_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_4_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_4_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_4_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_6_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_6_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_6_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_8_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_8_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_8_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_12_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_12_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_12_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_24_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_24_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_24_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "opus_up_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The columns are the recomputed ones of the entry; the RMS values that the paper prints are not used."
+}
