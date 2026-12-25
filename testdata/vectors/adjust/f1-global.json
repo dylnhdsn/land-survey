@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Global test of a level net",
+  "operation": "global-test",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.1",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "omega": 1.2721,
+    "redundancy": 3,
+    "alpha": 0.05
+  },
+  "expected": {
+    "lower": 0.2158,
+    "upper": 9.3484,
+    "accepted": "yes"
+  },
+  "tolerance": {
+    "lower": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "upper": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "accepted": {
+      "why": "must agree exactly"
+    }
+  }
+}

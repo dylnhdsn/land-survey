@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Datum defect of a net of distances",
+  "operation": "distance-defect",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "C.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[TN] 4.2.2; [KOTS] 2",
+  "inputs": {
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        80
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "sigma_mm": 3
+  },
+  "expected": {
+    "missing": 3,
+    "datum": 3,
+    "configuration": 0,
+    "redundancy": 1
+  },
+  "tolerance": {
+    "missing": {
+      "why": "must agree exactly"
+    },
+    "datum": {
+      "why": "must agree exactly"
+    },
+    "configuration": {
+      "why": "must agree exactly"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Effect of a bias on the heights",
+  "operation": "level-quality",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[TN]; data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.167,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres",
+    "effect_of": 2
+  },
+  "expected": {
+    "effect_mm_1": 3.308,
+    "effect_mm_2": 5.995,
+    "effect_mm_3": 2.09,
+    "external": 1.4809
+  },
+  "tolerance": {
+    "effect_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "effect_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "effect_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "external": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

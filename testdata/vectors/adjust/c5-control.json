@@ -1,0 +1,254 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Is the second control point in agreement with the net?",
+  "operation": "gnss-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "C.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[KR] 4.6, after Ghilani (2010) ch. 17.6; [TN] 4.3 to 4.4",
+  "inputs": {
+    "A": [
+      402.3509,
+      -4652995.3011,
+      4349760.7775
+    ],
+    "B": [
+      8086.0318,
+      -4642712.8474,
+      4360439.0833
+    ],
+    "vectors": [
+      [
+        "A",
+        "C",
+        11644.2232,
+        3601.2165,
+        3399.255,
+        9.884,
+        -0.096,
+        0.095,
+        9.377,
+        -0.095,
+        9.827
+      ],
+      [
+        "A",
+        "E",
+        -5321.7164,
+        3634.0754,
+        3173.6652,
+        2.158,
+        -0.021,
+        0.022,
+        1.919,
+        -0.021,
+        2.005
+      ],
+      [
+        "A",
+        "F",
+        1116.4577,
+        4596.1553,
+        4355.9141,
+        0.662,
+        -0.008,
+        0.009,
+        0.811,
+        -0.008,
+        0.938
+      ],
+      [
+        "B",
+        "C",
+        3960.5442,
+        -6681.2467,
+        -7279.0148,
+        2.305,
+        -0.022,
+        0.021,
+        2.546,
+        -0.022,
+        2.252
+      ],
+      [
+        "B",
+        "D",
+        -11167.6076,
+        -394.5204,
+        -907.9593,
+        2.7,
+        -0.028,
+        0.028,
+        2.721,
+        -0.027,
+        2.67
+      ],
+      [
+        "B",
+        "F",
+        -6567.231,
+        -5686.3033,
+        -6322.3807,
+        0.551,
+        -0.006,
+        0.006,
+        0.747,
+        -0.006,
+        0.663
+      ],
+      [
+        "D",
+        "C",
+        15128.1647,
+        -6286.7054,
+        -6371.0583,
+        1.461,
+        -0.014,
+        0.013,
+        1.614,
+        -0.014,
+        1.308
+      ],
+      [
+        "D",
+        "E",
+        -1837.7459,
+        -6253.8534,
+        -6596.6697,
+        1.231,
+        -0.012,
+        0.012,
+        1.277,
+        -0.012,
+        1.283
+      ],
+      [
+        "F",
+        "A",
+        -1116.4523,
+        -4596.161,
+        -4355.9062,
+        0.748,
+        -0.008,
+        0.009,
+        0.659,
+        -0.008,
+        0.762
+      ],
+      [
+        "F",
+        "B",
+        6567.2311,
+        5686.2926,
+        6322.3917,
+        0.664,
+        -0.007,
+        0.007,
+        0.746,
+        -0.006,
+        0.605
+      ],
+      [
+        "F",
+        "C",
+        10527.7852,
+        -994.9377,
+        -956.6246,
+        2.567,
+        -0.022,
+        0.024,
+        2.163,
+        -0.023,
+        2.397
+      ],
+      [
+        "F",
+        "D",
+        -4600.3787,
+        5291.7785,
+        5414.4311,
+        0.933,
+        -0.01,
+        0.009,
+        0.988,
+        -0.01,
+        1.204
+      ],
+      [
+        "F",
+        "E",
+        -6438.1364,
+        -962.0694,
+        -1182.2305,
+        0.944,
+        -0.009,
+        0.01,
+        0.996,
+        -0.009,
+        0.883
+      ]
+    ],
+    "vector_columns": "from, to, three differences in metres, xx xy xz yy yz zz in cm2",
+    "alpha": 0.05
+  },
+  "expected": {
+    "free_omega": 11.209206,
+    "free_redundancy": 24,
+    "difference_mm_1": 0.482,
+    "difference_mm_2": 2.47,
+    "difference_mm_3": -11.626,
+    "omega": 13.541432,
+    "redundancy": 27,
+    "statistic": 1.6645,
+    "limit": 3.0088,
+    "accepted": "yes",
+    "form": 2.332226
+  },
+  "tolerance": {
+    "free_omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "free_redundancy": {
+      "why": "must agree exactly"
+    },
+    "difference_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "statistic": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "accepted": {
+      "why": "must agree exactly"
+    },
+    "form": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 2.332225 for the form; it must equal the increase of Omega, and it does: 2.33222602."
+}

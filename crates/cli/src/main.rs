@@ -5,6 +5,8 @@ mod cogo;
 mod convert;
 mod geodesy;
 mod gnss_files;
+mod network;
+mod observations;
 mod projection;
 mod request;
 
@@ -30,7 +32,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 42] = [
+const COMMANDS: [Command; 62] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -324,6 +326,146 @@ const COMMANDS: [Command; 42] = [
         changes: "nothing",
         fields: projection::ground_fields,
         run: projection::ground,
+    },
+    Command {
+        name: "plane adjust",
+        does: "Adjusts a plane net of distances, azimuths, angles and directions, and tests every observation.",
+        changes: "nothing",
+        fields: network::plane_fields,
+        run: network::plane,
+    },
+    Command {
+        name: "levels adjust",
+        does: "Adjusts a level net and tests every observation.",
+        changes: "nothing",
+        fields: network::levels_fields,
+        run: network::levels,
+    },
+    Command {
+        name: "ellipse describe",
+        does: "Gives the error ellipse, the region of confidence and the circular radius of a point.",
+        changes: "nothing",
+        fields: network::ellipse_fields,
+        run: network::ellipse,
+    },
+    Command {
+        name: "precision check",
+        does: "Checks the Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026.",
+        changes: "nothing",
+        fields: network::precision_fields,
+        run: network::precision,
+    },
+    Command {
+        name: "quantile find",
+        does: "Gives a quantile of the normal, chi-squared, Student, F or tau distribution.",
+        changes: "nothing",
+        fields: network::quantile_fields,
+        run: network::quantile,
+    },
+    Command {
+        name: "direction two-faces",
+        does: "Reduces a direction and a zenith angle observed in both faces, with the index error.",
+        changes: "nothing",
+        fields: observations::two_faces_fields,
+        run: observations::direction_two_faces,
+    },
+    Command {
+        name: "direction adjust-sets",
+        does: "Adjusts sets of directions of one station, also incomplete ones.",
+        changes: "nothing",
+        fields: observations::adjust_sets_fields,
+        run: observations::direction_adjust_sets,
+    },
+    Command {
+        name: "angle precision",
+        does: "Computes the standard deviation of an angle to expect, by pointing, levelling and centring.",
+        changes: "nothing",
+        fields: observations::angle_precision_fields,
+        run: observations::angle_precision,
+    },
+    Command {
+        name: "sun azimuth",
+        does: "Computes azimuth and altitude of the Sun, to about 1 arc minute.",
+        changes: "nothing",
+        fields: observations::sun_fields,
+        run: observations::sun_azimuth,
+    },
+    Command {
+        name: "air refractivity",
+        does: "Computes the refractivity of the air for light by Ciddor and by the closed form.",
+        changes: "nothing",
+        fields: observations::air_refractivity_fields,
+        run: observations::air_refractivity,
+    },
+    Command {
+        name: "distance first-velocity",
+        does: "Corrects a distance for the air (first velocity correction).",
+        changes: "nothing",
+        fields: observations::first_velocity_fields,
+        run: observations::distance_first_velocity,
+    },
+    Command {
+        name: "distance horizontal",
+        does: "Reduces a slope distance to the horizontal at a chosen elevation, by the zenith angle.",
+        changes: "nothing",
+        fields: observations::horizontal_fields,
+        run: observations::distance_horizontal,
+    },
+    Command {
+        name: "distance ellipsoid",
+        does: "Reduces a slope distance to the ellipsoid, by the ellipsoidal heights of both ends.",
+        changes: "nothing",
+        fields: observations::distance_ellipsoid_fields,
+        run: observations::distance_ellipsoid,
+    },
+    Command {
+        name: "distance calibrate",
+        does: "Finds scale and constant of a distance meter from lengths on a base line.",
+        changes: "nothing",
+        fields: observations::distance_calibrate_fields,
+        run: observations::distance_calibrate,
+    },
+    Command {
+        name: "height trigonometric",
+        does: "Computes a height difference from a slope distance and one zenith angle.",
+        changes: "nothing",
+        fields: observations::height_trigonometric_fields,
+        run: observations::height_trigonometric,
+    },
+    Command {
+        name: "height reciprocal",
+        does: "Computes a height difference from zenith angles at both ends.",
+        changes: "nothing",
+        fields: observations::height_reciprocal_fields,
+        run: observations::height_reciprocal,
+    },
+    Command {
+        name: "level set-up",
+        does: "Reduces one set-up of a level with unequal sights.",
+        changes: "nothing",
+        fields: observations::level_set_up_fields,
+        run: observations::level_set_up,
+    },
+    Command {
+        name: "level collimation-test",
+        does: "Finds the collimation of a level from two set-ups.",
+        changes: "nothing",
+        fields: observations::collimation_test_fields,
+        run: observations::level_collimation_test,
+    },
+    Command {
+        name: "level double-run",
+        does: "Computes means, misclosures, limits and precision of sections levelled twice.",
+        changes: "nothing",
+        fields: observations::double_run_fields,
+        run: observations::level_double_run,
+    },
+    Command {
+        name: "level gravity",
+        does: "Computes geopotential, orthometric and dynamic differences of a levelled line.",
+        changes: "nothing",
+        fields: observations::level_gravity_fields,
+        run: observations::level_gravity,
     },
 ];
 

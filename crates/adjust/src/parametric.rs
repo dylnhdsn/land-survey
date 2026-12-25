@@ -96,6 +96,27 @@ impl<'a> Adjustment<'a> {
         self
     }
 
+    /// The same adjustment with another covariance of the observations, for reweighting.
+    #[must_use]
+    pub fn with_covariance<'b>(&'b self, covariance: &'b ObservationCovariance) -> Adjustment<'b> {
+        Adjustment { covariance, ..self.clone() }
+    }
+
+    /// The same adjustment with other observations.
+    #[must_use]
+    pub fn with_observations<'b>(
+        &'b self,
+        observations: &'b dyn Equations,
+        covariance: &'b ObservationCovariance,
+    ) -> Adjustment<'b> {
+        Adjustment { observations, covariance, ..self.clone() }
+    }
+
+    /// The observations and their covariance.
+    pub(crate) const fn observations(&self) -> (&'a dyn Equations, &'a ObservationCovariance) {
+        (self.observations, self.covariance)
+    }
+
     /// Changes the options.
     #[must_use]
     pub const fn with_options(mut self, options: Options) -> Self {
@@ -439,6 +460,16 @@ impl Solution {
         self.cofactors.block(unknowns)
     }
 
+    /// The product of a few rows, over all unknowns, with the whole cofactor matrix.
+    pub(crate) fn times_cofactors(&self, left: &Matrix) -> Result<Matrix> {
+        self.cofactors.times(left)
+    }
+
+    /// Residuals of the observations and then of the observed parameters.
+    pub(crate) fn all_residuals(&self) -> &[f64] {
+        &self.residuals
+    }
+
     fn factor(&self, scale: VarianceFactor) -> Result<f64> {
         match scale {
             VarianceFactor::APriori => Ok(1.0),
@@ -496,7 +527,7 @@ impl Solution {
         Ok((rows, observed.plus(-1.0, &adjusted)?))
     }
 
-    fn adjusted_cofactors(&self, rows: &[usize]) -> Result<Matrix> {
+    pub(crate) fn adjusted_cofactors(&self, rows: &[usize]) -> Result<Matrix> {
         let (unknowns, full) = gather(&self.rows, rows);
         full.congruence(&self.cofactors.block(&unknowns)?)
     }

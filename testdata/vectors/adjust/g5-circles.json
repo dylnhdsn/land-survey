@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Circles of an ellipse of 1 to 0.75",
+  "operation": "circles",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GREENWALT]",
+  "inputs": {
+    "major": 1,
+    "minor": 0.75
+  },
+  "expected": {
+    "radius_95": 2.1858,
+    "radius_50": 1.0271,
+    "cep": 1.0302,
+    "mean_axes_95": 2.1418
+  },
+  "tolerance": {
+    "radius_95": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius_50": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "cep": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_axes_95": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 2.1417, from the rounded factor 2.4477; with 2.447747 it is 2.14178."
+}

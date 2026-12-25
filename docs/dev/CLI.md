@@ -96,6 +96,26 @@ Errors of the command line itself, beside those of the libraries:
 | `grid-reference encode` | writes the grid reference of MGRS and USNG for a place | nothing |
 | `grid-reference decode` | reads a grid reference of MGRS or USNG | nothing |
 | `ground factor` | computes elevation factor and combined factor, and distances between grid and ground | nothing |
+| `plane adjust` | adjustment and tests of a plane net of distances, azimuths, angles and directions | nothing |
+| `levels adjust` | adjustment and tests of a level net | nothing |
+| `ellipse describe` | error ellipse, region of confidence and circular radius of a point | nothing |
+| `precision check` | Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026 | nothing |
+| `quantile find` | quantiles of the normal, chi-squared, Student, F and tau distributions | nothing |
+| `direction two-faces` | reduces a direction and a zenith angle observed in both faces, with the index error | nothing |
+| `direction adjust-sets` | adjusts sets of directions of one station, also incomplete ones | nothing |
+| `angle precision` | computes the standard deviation of an angle to expect, by pointing, levelling and centring | nothing |
+| `sun azimuth` | computes azimuth and altitude of the Sun, to about 1 arc minute | nothing |
+| `air refractivity` | computes the refractivity of the air for light by Ciddor and by the closed form | nothing |
+| `distance first-velocity` | corrects a distance for the air (first velocity correction) | nothing |
+| `distance horizontal` | reduces a slope distance to the horizontal at a chosen elevation, by the zenith angle | nothing |
+| `distance ellipsoid` | reduces a slope distance to the ellipsoid, by the ellipsoidal heights of both ends | nothing |
+| `distance calibrate` | finds scale and constant of a distance meter from lengths on a base line | nothing |
+| `height trigonometric` | computes a height difference from a slope distance and one zenith angle | nothing |
+| `height reciprocal` | computes a height difference from zenith angles at both ends | nothing |
+| `level set-up` | reduces one set-up of a level with unequal sights | nothing |
+| `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
+| `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
+| `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
 
 ### convert
 
@@ -161,6 +181,35 @@ Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
 landsurvey grid from-geodetic --system "SPCS 83" --zone 0405 --frame "NAD 83(2011)" --latitude-degrees 34.05 --longitude-degrees -118.25
 landsurvey grid zones --system SPCS2022 --find CA
 landsurvey grid-reference encode --ellipsoid "WGS 84" --latitude-degrees 40 --longitude-degrees -103.5
+```
+
+### plane adjust, levels adjust, ellipse describe, precision check, quantile find
+
+The computing is in `landsurvey-adjust` (`docs/research/math/03-adjustment.md`, groups C to G). Lengths are in metres, sigmas and ellipses are one sigma and a priori, azimuths in results are degrees clockwise from grid north.
+
+```
+landsurvey levels adjust --json '{"marks": [{"name": "A", "height": 100, "held": true}, {"name": "B", "height": 101}], "lines": [{"from": "A", "to": "B", "value": 1.002, "sigma": 0.002}, {"from": "B", "to": "A", "value": -1.004, "sigma": 0.002}]}'
+landsurvey ellipse describe --covariance '[[531.7e-6, 602.0e-6], [602.0e-6, 837.6e-6]]' --redundancy 3
+landsurvey precision check --covariance '[[16e-6, 3e-6, 9e-6, 2e-6], [3e-6, 25e-6, 1e-6, 12e-6], [9e-6, 1e-6, 20e-6, -4e-6], [2e-6, 12e-6, -4e-6, 30e-6]]' --east 120 --north 50
+landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
+```
+
+- `plane adjust`: grid distances, grid azimuths, angles and direction sets, reduced to the grid before. `angle_unit` (`degree`, `gon`, `radian`) and `angle_sigma_unit` (`arc-second`, `milligon`, `radian`) are needed as soon as there is an angle. Points with `"held": true` are known without error.
+- Both nets: with `"datum": true` for some points or marks the net is free, and its datum is that of their approximate coordinates. Results: `points`, `omega`, `redundancy`, `variance_factor`, `global_test` (two-sided, 5 %), `single_test` (limits at 0.001), and for each of the `observations` its `residual` (adjusted minus observed), `redundancy_number`, `w`, `tau`, `estimated_blunder`, `detectable_bias` (power 0.80) and `bias_to_noise`. Residuals and biases are in metres and radians. `null` for `w` means that the other observations do not check this one.
+- `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
+- `quantile find`: `probability` is that of a smaller value.
+- Own errors: `unknown-name` (no point has this name), `repeated-name`.
+
+### Observations
+
+- **A value and its standard deviation** are two fields: `slope_m` and `sigma_slope_m`, `zenith_degrees` and `sigma_zenith_arcsec`. Without the second one the value counts as exact.
+- **Each reduction** returns the start value, the reduced value, its standard deviation and the list of corrections with their sizes. The start value plus the corrections is the reduced value.
+- **k** is the ratio of the radii of the Earth and the ray, 0.13 without a value. Some programs write k/2 (0.07).
+- Do not give a height difference or a distance in which the instrument has already put the same correction.
+
+```
+landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-height-m 1.6 --target-height-m 1.5
+landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
 ```
 
 ## Adding a command

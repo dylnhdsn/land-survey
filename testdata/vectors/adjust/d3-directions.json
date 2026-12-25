@@ -1,0 +1,150 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Directions of one set and their orientation",
+  "operation": "directions",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GHI]; [TN]",
+  "inputs": {
+    "station": [
+      1173.2,
+      1100
+    ],
+    "targets": [
+      [
+        1000,
+        1000
+      ],
+      [
+        1223,
+        1186.5
+      ],
+      [
+        1400,
+        1186.5
+      ]
+    ],
+    "directions_degrees": [
+      204.98053,
+      354.98463,
+      34.13658
+    ],
+    "sigmas_arc_seconds": [
+      3,
+      3,
+      5
+    ],
+    "step_m": [
+      -0.1,
+      0.02
+    ]
+  },
+  "expected": {
+    "orientation_degrees": 35.01874222,
+    "row_1_1": 515.6847,
+    "row_1_2": -893.1659,
+    "row_2_1": -1790.9442,
+    "row_2_2": 1031.087,
+    "row_3_1": -302.8133,
+    "row_3_2": 793.9659,
+    "l_1": 0.0,
+    "l_2": 264.1244,
+    "l_3": 114.6172,
+    "pseudo_1": -153.808,
+    "pseudo_2": 47.0832,
+    "pseudo_3": 33.9318,
+    "pseudo_4": -3.8135593,
+    "n11": 299385.4609,
+    "n12": -238356.8066,
+    "n22": 223526.3439,
+    "t1": -34044.493,
+    "t2": 27806.9359,
+    "orientation_step_arc_seconds": -67.1544
+  },
+  "tolerance": {
+    "orientation_degrees": {
+      "absolute": 5e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_2_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_3_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pseudo_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pseudo_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pseudo_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pseudo_4": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "n11": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "n12": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "n22": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "t1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "t2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "orientation_step_arc_seconds": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

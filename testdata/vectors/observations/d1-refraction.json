@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Refraction of a section by predicted temperatures",
+  "operation": "temperature-refraction",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; a plain evaluation without a second route",
+  "inputs": {
+    "section_m": 1000,
+    "set_ups": 10,
+    "temperature_difference": -0.6,
+    "height_difference_m": 20
+  },
+  "expected": {
+    "refraction_mm": 1.68
+  },
+  "tolerance": {
+    "refraction_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

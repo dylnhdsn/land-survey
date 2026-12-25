@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Circle of an ellipse of 1 to 0.5",
+  "operation": "circles",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.5",
+    "example": "Example, second ellipse"
+  },
+  "kind": "derived",
+  "source": "[GREENWALT]",
+  "inputs": {
+    "major": 1,
+    "minor": 0.5
+  },
+  "expected": {
+    "radius_95": 2.0359,
+    "mean_axes_95": 1.8358
+  },
+  "tolerance": {
+    "radius_95": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_axes_95": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

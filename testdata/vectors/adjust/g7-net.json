@@ -1,0 +1,218 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Relative Positional Precision in the published net",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.7",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 3.6.2, after Ghilani (2010) Ex. 16.2",
+  "inputs": {
+    "points": [
+      [
+        "Q",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "R",
+        1003.06,
+        2640.01,
+        "free"
+      ],
+      [
+        "S",
+        2323.07,
+        2638.47,
+        "free"
+      ],
+      [
+        "T",
+        2661.75,
+        1096.07,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "Q",
+        "R",
+        1640.016,
+        26
+      ],
+      [
+        "distance",
+        "Q",
+        "S",
+        2105.962,
+        29
+      ],
+      [
+        "distance",
+        "R",
+        "S",
+        1320.001,
+        24
+      ],
+      [
+        "distance",
+        "R",
+        "T",
+        2266.035,
+        30
+      ],
+      [
+        "distance",
+        "S",
+        "T",
+        1579.123,
+        25
+      ],
+      [
+        "distance",
+        "T",
+        "Q",
+        1664.524,
+        26
+      ],
+      [
+        "angle",
+        "Q",
+        "R",
+        "S",
+        43.1267593,
+        1.2346
+      ],
+      [
+        "angle",
+        "Q",
+        "S",
+        "T",
+        53.0779012,
+        1.2346
+      ],
+      [
+        "angle",
+        "Q",
+        "T",
+        "R",
+        303.795216,
+        1.358
+      ],
+      [
+        "angle",
+        "R",
+        "Q",
+        "S",
+        299.9547531,
+        1.4506
+      ],
+      [
+        "angle",
+        "R",
+        "S",
+        "T",
+        47.6453704,
+        1.3272
+      ],
+      [
+        "angle",
+        "R",
+        "S",
+        "Q",
+        100.0452778,
+        1.3889
+      ],
+      [
+        "angle",
+        "S",
+        "R",
+        "T",
+        286.165679,
+        1.4506
+      ],
+      [
+        "angle",
+        "S",
+        "Q",
+        "R",
+        56.8287037,
+        1.3272
+      ],
+      [
+        "angle",
+        "S",
+        "T",
+        "Q",
+        57.005,
+        1.2346
+      ],
+      [
+        "angle",
+        "T",
+        "S",
+        "Q",
+        310.0837037,
+        1.3889
+      ],
+      [
+        "angle",
+        "T",
+        "R",
+        "S",
+        38.5202778,
+        1.2346
+      ],
+      [
+        "azimuth",
+        "Q",
+        "R",
+        0.1186728,
+        0.00031
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds",
+    "line": [
+      "S",
+      "T"
+    ]
+  },
+  "expected": {
+    "precision_mm": 48.41,
+    "allowed_mm": 98.96,
+    "passes": "yes",
+    "line_major_mm": 19.7776,
+    "line_minor_mm": 15.7976,
+    "line_azimuth_degrees": 70.347
+  },
+  "tolerance": {
+    "precision_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "allowed_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes": {
+      "why": "must agree exactly"
+    },
+    "line_major_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "line_minor_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "line_azimuth_degrees": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

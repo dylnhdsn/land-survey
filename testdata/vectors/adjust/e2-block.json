@@ -1,0 +1,84 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A correlated block made uncorrelated",
+  "operation": "whiten-block",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 4.6, after Ghilani (2010) ch. 17.6",
+  "inputs": {
+    "covariance_cm2": [
+      2.158,
+      -0.021,
+      0.022,
+      -0.021,
+      1.919,
+      -0.021,
+      0.022,
+      -0.021,
+      2.005
+    ],
+    "reduced_cm": [
+      1,
+      2,
+      -1
+    ]
+  },
+  "expected": {
+    "l11": 1.469013,
+    "l21": -0.014295,
+    "l22": 1.385206,
+    "l31": 0.014976,
+    "l32": -0.015006,
+    "l33": 1.415822,
+    "whitened_1": 0.680729,
+    "whitened_2": 1.450854,
+    "whitened_3": -0.698127,
+    "form": 3.05575
+  },
+  "tolerance": {
+    "l11": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l21": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l22": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l31": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l32": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l33": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "whitened_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "whitened_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "whitened_3": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "form": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

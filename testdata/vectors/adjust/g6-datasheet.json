@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Horizontal network accuracy of a datasheet",
+  "operation": "datasheet",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.6",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[DSD], station AC6803",
+  "inputs": {
+    "sigma_north_cm": 0.25,
+    "sigma_east_cm": 0.2,
+    "sigma_height_cm": 0.56,
+    "correlation": -0.05687389
+  },
+  "expected": {
+    "major_cm": 0.250707,
+    "minor_cm": 0.199113,
+    "radius_95_cm": 0.5571
+  },
+  "tolerance": {
+    "major_cm": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_cm": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius_95_cm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The datasheet prints 0.56; the further digits are of the document."
+}

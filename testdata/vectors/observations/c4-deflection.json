@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Deflection of the vertical in a height",
+  "operation": "deflection-height",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by vectors",
+  "inputs": {
+    "xi_arcsec": -5.2,
+    "eta_arcsec": 8.7,
+    "azimuth_degrees": 60,
+    "distance_m": 1000
+  },
+  "expected": {
+    "along_arcsec": 4.93442,
+    "difference_mm": 23.923
+  },
+  "tolerance": {
+    "along_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

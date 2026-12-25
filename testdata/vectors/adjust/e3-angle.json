@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Centring of an angle",
+  "operation": "angle-centring",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "E.3",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "first": 50,
+    "second": 120,
+    "degrees": 75,
+    "instrument_radial_mm": 1.5,
+    "target_mm": 1.5,
+    "reading_arc_seconds": 3
+  },
+  "expected": {
+    "instrument_arc_seconds": 4.2825,
+    "targets_arc_seconds": 6.7036,
+    "total_arc_seconds": 8.5017
+  },
+  "tolerance": {
+    "instrument_arc_seconds": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "targets_arc_seconds": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "total_arc_seconds": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

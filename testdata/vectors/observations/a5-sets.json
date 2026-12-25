@@ -1,0 +1,170 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Three sets to five targets",
+  "operation": "sets-of-directions",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.5",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the direct least squares model",
+  "inputs": {
+    "sets_arcsec": [
+      [
+        0,
+        12.4,
+        47.1,
+        3.3,
+        28.9
+      ],
+      [
+        0,
+        14,
+        45.6,
+        5.1,
+        27.2
+      ],
+      [
+        0,
+        11.5,
+        46,
+        4.4,
+        30.3
+      ]
+    ]
+  },
+  "expected": {
+    "direction_2_arcsec": 12.63333,
+    "direction_3_arcsec": 46.23333,
+    "direction_4_arcsec": 4.26667,
+    "direction_5_arcsec": 28.8,
+    "set_mean_1_arcsec": 0.04667,
+    "set_mean_2_arcsec": 0.00667,
+    "set_mean_3_arcsec": -0.05333,
+    "residual_1_1_arcsec": -0.04667,
+    "residual_1_2_arcsec": 0.18667,
+    "residual_1_3_arcsec": -0.91333,
+    "residual_1_4_arcsec": 0.92,
+    "residual_1_5_arcsec": -0.14667,
+    "residual_2_1_arcsec": -0.00667,
+    "residual_2_2_arcsec": -1.37333,
+    "residual_2_3_arcsec": 0.62667,
+    "residual_2_4_arcsec": -0.84,
+    "residual_2_5_arcsec": 1.59333,
+    "residual_3_1_arcsec": 0.05333,
+    "residual_3_2_arcsec": 1.18667,
+    "residual_3_3_arcsec": 0.28667,
+    "residual_3_4_arcsec": -0.08,
+    "residual_3_5_arcsec": -1.44667,
+    "sum_of_squares_arcsec2": 10.854667,
+    "sigma_arcsec": 1.16483,
+    "sigma_mean_arcsec": 0.67252,
+    "redundancy": 8
+  },
+  "tolerance": {
+    "direction_2_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_3_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_4_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_5_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "set_mean_1_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "set_mean_2_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "set_mean_3_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_1_1_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_1_2_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_1_3_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_1_4_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_1_5_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_2_1_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_2_2_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_2_3_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_2_4_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_2_5_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_3_1_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_3_2_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_3_3_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_3_4_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "residual_3_5_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sum_of_squares_arcsec2": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mean_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "exact"
+    }
+  }
+}

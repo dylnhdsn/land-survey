@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The same ellipse with the digits of the document",
+  "operation": "ellipse",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.1",
+    "example": "Example, reproduced"
+  },
+  "kind": "derived",
+  "source": "[KR] 3.6.1, after Ghilani (2010) Ex. 16.1",
+  "inputs": {
+    "covariance_mm2": [
+      531.717996,
+      601.988426,
+      601.988426,
+      837.617152
+    ],
+    "factor": 1.818713
+  },
+  "expected": {
+    "major_mm": 65.7203,
+    "minor_mm": 14.4988,
+    "azimuth_degrees": 37.872139
+  },
+  "tolerance": {
+    "major_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

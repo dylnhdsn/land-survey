@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 409 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 535 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|
@@ -17,10 +17,10 @@ The full table is `licences.tsv` in this folder: 409 rows, tab separated, one ro
 |---|---|---|---|---|---|
 | Libraries | 0 | 81 | 0 | 0 | 81 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
-| Test data in the repository | 14 | 2 | 28 | 92 | 136 |
+| Test data in the repository | 14 | 2 | 86 | 159 | 261 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 5 | 66 |
-| Standards and specifications | 2 | 32 | 12 | 3 | 49 |
-| **All** | **35** | **183** | **88** | **103** | **409** |
+| Standards and specifications | 2 | 32 | 13 | 3 | 50 |
+| **All** | **35** | **183** | **147** | **170** | **535** |
 
 ## What matters most
 
@@ -50,7 +50,7 @@ New for the list of closed servers: `www.buildingsmart.org` and `technical.build
 
 ## 3. Test data in the repository
 
-`testdata/` holds 136 vectors and nothing else. 92 are our own numbers or come from US government works. 2 come from ERFA (BSD). 28 use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. 14 come from the UNSW textbook. A product does not contain any of them.
+The table has rows for 257 vectors of `testdata/` and for tests and examples in source files and documents (4 rows). 159 vectors are our own numbers or come from US government works. 2 come from ERFA (BSD). 82 vectors and those 4 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. 14 come from the UNSW textbook. A product does not contain any of them.
 
 ## 4. Samples outside the repository
 
@@ -85,14 +85,15 @@ Also not allowed, inside services that count elsewhere: current forecasts of VMF
 - **Samples (31 sources):** github.com/OSGeo/gdal (85), geodesy.noaa.gov (24), github.com/PDAL/PDAL (24), github.com/OSGeo/PROJ (17), github.com/laspy/laspy (11), github.com/GeoscienceAustralia/DynAdjust (10), github.com/libLAS/libLAS (10), pria.us (10), github.com/noaa-ngs/htdp (8), huggingface.co (7), github.com/PointCloudLibrary/pcl (6), schemas.opengis.net (5), gis.blm.gov (5), github.com/semuconsulting/pynmeagps (5), github.com/norwegian-geotechnical-institute/kof-parser (4), noaa-cors-pds.s3.amazonaws.com (4), github.com/mrahnis/opusxml (3), github.com/semuconsulting/pyrtcm (3), github.com/semuconsulting/pysbf2 (3), github.com/mozman/ezdxf (2), github.com/KubaSzostak/JobXML (2), github.com/OpenRoLand/rw5 (2), github.com/semuconsulting/pyubx2 (2), github.com/davidcaron/pye57 (2), github.com/willsmith443/12da_to_agent (1), github.com/davidpettersson/joddla (1), sourceforge.net (1), proj.org (1), apps.epsg.org (1), github.com/GeoscienceAustralia/GeodesyML-Java-Bindings (1), www.blm.gov (1).
 - **Standards (32):** RINEX 2, 3, 4; Compact RINEX (Hatanaka); SP3, RINEX clock, IONEX, ERP, Bias-SINEX; SINEX 2.02; ANTEX 1.4 and 2.0; BLQ; RTKLIB .pos and .stat; CSRS-PPP files, BYN grid; Trimble JobXML; Topcon GTS-7, Sokkia SDR, Nikon raw; Carlson RW5, TDS raw, FieldGenius raw; STAR*NET .dat; DynaML, DNA text; GNU Gama XML; KOF, GeoLab IOB, Columbus text; DXF; LandInfra and InfraGML, GML, KML, GeoPackage, WKT 2, GGXF, GeoTIFF; GeoJSON (RFC 7946); Shapefile; 12d ASCII; LAS 1.0 to 1.5; LAZ, COPC; E57 (ASTM E2807); NTv2 .gsb; ISG format; PROJ strings, PROJJSON, GTG; PRIA eRecording XML; ISO 19152, ISO 17123, ISO 19111; ASPRS accuracy standard 2024; EPSG registry and Guidance Note 7-2; Satellite interface documents (GPS, Galileo, BeiDou, GLONASS); IERS Conventions 2010.
 
-## Not known (88)
+## Not known (144)
 
 - **Data services (30):** cddis.nasa.gov, celestrak.org, datacenter.iers.org, etrs89.ign.fr, files.igs.org, garner.ucsd.edu (FTP), holt.oso.chalmers.se, hpiers.obspm.fr, icgem.gfz.de, igs-rf.ign.fr (FTP), igs.gnsswhu.cn (FTP), igs.ign.fr (FTP), igs.org, www.igs.org, isdc-data.gfz.de, itrf.ign.fr, maia.usno.navy.mil, navigation-office.esa.int, nfs.kasi.re.kr (FTP), ngdc.noaa.gov, planetarycomputer.microsoft.com, sideshow.jpl.nasa.gov, ssd.jpl.nasa.gov, vdatum.noaa.gov, www.aiub.unibe.ch, www.dot.state.mn.us, www.fema.gov, www.isgeoid.polimi.it, www.navcen.uscg.gov, www.oregon.gov, zhw-b.s3.cloud.switch.ch.
-- **Test vectors (28):** numbers from the Stuttgart network examples, the WSDOT manual, the papers of Karney and Vincenty, an ESA book, a web log and a conference paper.
+- **Tests and examples outside `testdata/` (4 rows):** crates/adjust/tests/published_nets.rs, crates/adjust/tests/level_net.rs, and one row for single values in datum.rs, precision.rs and weights.rs of crates/adjust/src, crates/cli/src/request.rs, crates/cli/tests/adjust.rs and the examples of docs/dev/CLI.md (all Stuttgart network examples); crates/adjust/src/distributions.rs (NIST/SEMATECH handbook).
+- **Test vectors (82):** numbers from the Stuttgart network examples (52, also computed ones that take their data), an xyHt article (3), Pope's table of tau (1), the WSDOT manual, the papers of Karney and Vincenty, an ESA book, a web log and two conference papers (the second is Sokol and others, INGEO 2014: observations/a5-iso-manual, observations/a5-iso-automatic).
 - **Samples (18 sources):** www.federalregister.gov (44), landxml.org (22), github.com/geospace-code/georinex (20), github.com/buildingSMART/IFC4.x-IF (18), webapp.csrs-scrs.nrcan-rncan.gc.ca (10), github.com/International-GNSS-Service/GeodesyML (8), github.com/tomojitakasu/RTKLIB (8), easysurveying.wordpress.com (5), spatialreference.org (4), www.aiub.unibe.ch (4), gis.idwr.idaho.gov (3), gismaps.kingcounty.gov (2), vdatum.noaa.gov (2), ww2.trimble.com (1), services.arcgis.com (1), holt.oso.chalmers.se (1), maia.usno.navy.mil (1), www.denvergov.org (1).
-- **Standards (12):** NMEA 0183; RTCM 2, 3 and NTRIP; UBX, SBF, NovAtel OEM, GREIS, BINEX; Leica SKI ASCII, GSI, DBX, HeXML; AASHTO SDMS; LandXML 1.0 to 2.0; DWG; DGN; IFC 4.3; GeodesyML, IGS site log; MISMO reference model; ALTA/NSPS survey standards 2026.
+- **Standards (13):** NMEA 0183; RTCM 2, 3 and NTRIP; UBX, SBF, NovAtel OEM, GREIS, BINEX; Leica SKI ASCII, GSI, DBX, HeXML; AASHTO SDMS; LandXML 1.0 to 2.0; DWG; DGN; IFC 4.3; GeodesyML, IGS site log; MISMO reference model; ALTA/NSPS survey standards 2026; the makers' ppm constants, formulas of ISO 17123-2, -3 and -4 and centring formulas of STAR*NET in the code of crates/observations. Unlike test data, these are part of the product.
 
-The other 103 rows are free: 3 data services, 92 test vectors, 5 sources of samples and 3 groups of standards.
+The other 170 rows are free: 3 data services, 159 test vectors, 5 sources of samples and 3 groups of standards.
 
 ## Whom to ask first
 
