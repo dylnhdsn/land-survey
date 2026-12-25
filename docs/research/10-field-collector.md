@@ -121,3 +121,119 @@ Command sets that somebody worked out by listening to an instrument, or by looki
 
 A program that turns an instrument moves a motor beside a person who may have an eye at the telescope, and can sweep a laser. The GeoCOM parts we read hold no safety chapter; the safety text stands in each instrument's user manual, not read for this unit. Until read, our own rules [derived]: no movement without a press on the screen or a running, visible sequence; a stop button always on the screen (`c` in GeoCOM); stop when the link drops; the red laser off after each use; no automatic turn while the operator is said to be at the eyepiece.
 
+# 4. Blunders, while they can still be mended
+
+## 4.1 The tests
+
+| Name here | Formula | Where | In our crates |
+|---|---|---|---|
+| **Known-value test** | $w=\dfrac{\ell-\ell_{known}}{\sqrt{\sigma_\ell^2+\sigma_{known}^2}}$ | [math/03](math/03-adjustment.md) A.4, C.5 | parts in `adjust`; no single call |
+| **Pair test** (two measurements of one thing) | $\lvert d\rvert\le k\sqrt{\sigma_1^2+\sigma_2^2}$ | [math/02](math/02-observations.md) E.4 | `observations::gnss_weights::check_repeat` |
+| **Two faces** | half the difference of the faces against the known axis errors; index error against its mean | math/02 A.1, A.4 | `instrument::{half_face_difference, two_face_zenith, index_outliers}` |
+| **Snooping** | $w_i=\dfrac{\lvert v_i\rvert}{\sigma_{v_i}}$, or for a group of rows | math/03 F.3 | `testing::{observation_quality, group_test}` |
+| **Hidden error** | $\nabla_{0}=\dfrac{4.132\,\sigma}{\sqrt{r}}$ (level 0.1 %, power 80 %) | math/03 F.6, F.7 | `observation_quality`, `group_detectable` |
+| **Lone shot** | redundancy $r_i=0$: nothing can show | math/03 F.2 | the same |
+| **Global test** | $v^TPv$ against $\chi^2$ | math/03 F.1 | `testing::global_test` |
+| **Record fit** | figure of the deed on the found marks, leaving one out | [math/04](math/04-cogo.md) F.3 | `record_fit::{fit_record, leaving_one_out}` |
+| **One wrong call** | the one change that closes the deed | math/04 F.5 | `blunder::find_blunder` |
+
+**The limit $k$.** With $k=1.96$ one good pair in twenty is called bad: some ten false alarms on a day with 200 pairs, and nobody listens any more. Use $k=3.29$ (1 in 1000) for a stop and mention smaller ones quietly; math/03 F.5 gives the level for many tests [derived].
+
+**What two measurements can do.** For two equal measurements $r=0.5$ each, so the smallest error found with 80 % power is $4.132\,\sigma\sqrt2=5.8\,\sigma$: with 3 mm, 18 mm. And two that disagree have the same $w$: **two say that something is wrong, only a third says which** [derived].
+
+## 4.2 The list
+
+"When" is the soonest moment: **0** before the shot counts, **1** from one shot, **2** from a second shot, **E** only at the end of a set-up or of the job, **–** not on the spot.
+
+### Setting up a total station
+
+| Mistake | How it shows | Test | When | What settles it |
+|---|---|---|---|---|
+| Wrong point sighted as backsight, or wrong coordinates for it | distance to the backsight differs from the computed one | known-value test on the distance | **1** | shoot another known point |
+| Backsight by angle only | nothing shows | lone shot | **–** until a distance or a third point | demand a distance or a check point |
+| Set-up on the wrong mark | distance to the backsight differs, unless the wrong mark is about as far away | known-value test | **1**, with a gap | a third known point, across the line |
+| Small error of centring $e$ **along** the backsight line | distance off by $e$ | known-value test | **1** | centre again |
+| Small error of centring $e$ **across** the line | distance changes by $e^2/2D$ only: 20 mm on 100 m gives 0.002 mm. The set-up shifts by $e$ and turns by $e/D$ | none from the backsight | **2** with a third known point off the line | the same |
+| Wrong instrument height by $\Delta$ | every height of the set-up is off by $\Delta$, plan is untouched | heights of the known points: the same misfit at all | **1** if the backsight has a height | measure the height again, with a second method |
+| Wrong height of the backsight target | height misfit at this one point only | the same, with two known heights | **2** | second known height |
+| Instrument not level, tripod sinks or is knocked | tilt reading; backsight direction drifts | tilt limit; pair test of the backsight direction against the first | **0** tilt; **2** each return to the backsight | set up again; shots since the last good check are marked doubtful |
+| Free station with bad geometry | large ellipse; low $r$ | precision and hidden error before accepting | **0** | another known point |
+
+### Each shot
+
+| Mistake | How it shows | Test | When | What settles it |
+|---|---|---|---|---|
+| Wrong prism constant by $\Delta c$ | all distances off by the same $\Delta c$, whatever their length | backsight distance; the misfit does not grow with length | **1** at the backsight, if it uses the **same** prism | measure a known line; read the setting back |
+| Other prism on the rod than on the backsight | rod shots alone are off by $\Delta c$ | from one set-up none. Two set-ups on opposite sides differ by $2\Delta c$ | **2** from elsewhere | a rod check on a known point at the start |
+| Wrong rod height | height of these points off by $\Delta$; plan untouched | none for a new point | **1** on a known height; **2** with another rod height or set-up | question at each change; check on a known mark |
+| Wrong temperature or pressure | scale: about 1 ppm per °C or per 3 hPa (math/02 B.2) | misfit grows with length | **0** by a range check; long known lines | compare with a thermometer |
+| Wrong target caught (reflector of a car, a leaf, a wall) | distance jumps; faces disagree | pair test on a repeat; two faces | **2** | second face |
+| Pointing, collimation, index | faces differ by twice the error | two faces | **2** | a set in both faces for control |
+| Wrong point number, existing one used again | the place is metres from the point of this number | pair test, very large $w$ | **1** | the person chooses: new number, or a repeat |
+| Wrong point number, not used before | no number planned here, or the planned place is elsewhere | nearest planned point against the number typed | **1** with a plan, else **–** | person |
+| Wrong code | odd neighbour: a kerb point 5 m off the line of its string, a tree in the road | rules of place, weak | **1** as a question, never a stop | photograph with the shot |
+
+### GNSS
+
+| Mistake | How it shows | Test | When | What settles it |
+|---|---|---|---|---|
+| Float taken as fixed | field 6 of GGA: 5 is float, 4 fixed | read the field, never the colour of an icon | **0** | wait, or move |
+| Wrong fix, reported as fixed | position off by some 0.1 m to metres while the stated sigma stays small | pair test **after a new start of the ambiguities** | **2**, better later | a second occupation hours later (math/02 E.4, E.6) |
+| Multipath under trees, at walls | jumps and slow waves; sigmas too small | spread over the occupation; pair test | **2**; the same place minutes later has the same reflections | other time of day, or total station |
+| Averaging taken for checking | 180 epochs of one stop are few independent ones (math/03 H.8) | count occupations, not epochs | **0** | new occupation |
+| Wrong antenna or pole height | heights off by $\Delta$ | none at a new point | **1** on a mark with known height | the same |
+| Pole not plumb | shift $h\sin t$: 2 m and 1° give 35 mm | tilt sentence or level bubble; `pole_tilt` | **0** with a sensor | repeat turned by 180° |
+| Base on the wrong mark, with wrong coordinates or height | all points of the session shift together; vectors and fixes look perfect | none without a known point | **1** on the first check mark | two known marks, before the work |
+| Wrong mount point, frame or epoch of the network | shift of decimetres to 2 m, the same everywhere | the same | **1** on the first check mark | the network's own statement |
+| Site calibration on a bad point | large residual, or none with too few points | snooping with redundancy | **0** before accepting | one more point |
+
+### The job
+
+| Mistake | How it shows | Test | When | What settles it |
+|---|---|---|---|---|
+| Too few checks | $r_i$ near 0; hidden error larger than the limit of the job | lone shot; hidden error | **E**, and after each set-up as a list | the sight that lowers it most |
+| Survey foot against international foot | 2 ppm: 4 ft at a coordinate of 2 000 000 ft | known point from another source | **1** | ask; never guess |
+| Grid distance against ground distance | scale of 50 to 400 ppm in many places [practice] | misfit grows with length | **1** on a long known line | the project's factor |
+| Deed does not close | misclosure of the calls | one wrong call | **0**, in the office before | look where the corrected call leads |
+| Found mark does not agree with the deed | residual at this mark, small elsewhere | record fit, leaving one out | **1** once three marks are found | dig further, photograph, a second mark. **Which one holds is for the surveyor** |
+
+## 4.3 What cannot be found on the spot
+
+1. A wrong height on points that are measured once and have no known height.
+2. Any mistake that both measurements share: same pole, same wrong length; same base; same minute, same reflections.
+3. A mark that is stable, well measured and **the wrong mark**, when nothing in the record speaks of it.
+4. A code that is wrong and plausible.
+5. Published coordinates that are wrong at all known points in the same way, for example a wrong frame: the site agrees with itself.
+6. An error below about $5.8\,\sigma$ in a doubled measurement. The screen should give this in millimetres, as [09, 5.4](09-control-design.md) proposes.
+
+So the program must never say "no mistakes". It says what was checked, and what nobody checked.
+
+## 4.4 The adjustment after every shot
+
+**What it needs.** After each shot: put it in, adjust, give back which observation fails, how far each point moved, which points are lone, how large an error could hide. In less time than the walk to the next point.
+
+**Two ways**
+
+| Way | For | Against |
+|---|---|---|
+| Update the last answer: `Estimate::with`, `without` (math/03 J.5) | tiny cost | the observations must share the same approximate values and must not be correlated with earlier ones (text of `crates/adjust/src/sequential.rs`). A new point is a new unknown; a corrected centring touches all sights of a set-up |
+| **Adjust the whole job again** | simple, repeatable, same numbers as the office | cost grows with the job |
+
+Take the second. Our own table (`crates/adjust/README.md`) has 0.2 s for 20 000 unknowns on the project's Windows computer; a day's job has perhaps 1 000 to 2 000. **A phone was not measured.** Keep `Estimate::with` for "what would this next sight bring?" (part 5).
+
+**What exists and what lacks**
+
+| Piece | State |
+|---|---|
+| Adjustment, snooping, reliability, ellipses, free station, repeats | in the crates `adjust` and `observations` |
+| GNSS vectors, RTK positions with covariance | in `observations`; satellite geometry in `gnss` |
+| Deed closure, wrong call, record fit | in `cogo`; commands `figure check`, `figure blunder` |
+| **Known-value checks of a set-up as one call** | missing |
+| **One call "add this shot, what changed?"** | missing; belongs above `adjust` |
+| **A mistake of a whole set-up as a pattern** (instrument height, prism) | `group_test` tests groups; the patterns, and naming the mistake, are missing |
+| Covariance between two points in the answers of the commands | missing (library only) |
+| Keeping raw shots and an adjustment in the project | with the data layer, not finished |
+| Readers for total station files; NMEA reader | missing or not checked |
+
+**Naming the mistake.** The value is in the sentence, not in the $w$. "All three heights are 0.200 m too low: is the instrument height wrong?" comes from comparing the misfits with patterns: the same $\Delta$ in all heights is the instrument height; the same in all distances is the prism; growing with length is scale; a turn is the backsight. Fit each pattern to the misfits, and offer the one that explains them, as `find_blunder` does for a deed. If two explain them equally well, show both. Correct nothing alone.
+
