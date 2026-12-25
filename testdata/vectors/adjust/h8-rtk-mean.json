@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Mean of 180 RTK epochs with correlation in time",
+  "operation": "correlated-mean",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "C. Miller, University of Calgary, for the correlation time",
+  "inputs": {
+    "sigma_mm": 8,
+    "count": 180,
+    "interval_s": 1,
+    "correlation_time_s": 115
+  },
+  "expected": {
+    "neighbours": 0.991342,
+    "effective_count": 1.582,
+    "sigma_mm": 6.36
+  },
+  "tolerance": {
+    "neighbours": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "effective_count": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

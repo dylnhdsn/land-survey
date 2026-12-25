@@ -1,0 +1,83 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A point from two azimuths",
+  "operation": "intersection",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.5",
+    "example": "Example, with I.7"
+  },
+  "kind": "derived",
+  "source": "derived from A.4 and D.2",
+  "inputs": {
+    "stations": [
+      [
+        0,
+        0
+      ],
+      [
+        200,
+        0
+      ]
+    ],
+    "azimuths_degrees": [
+      35,
+      320
+    ],
+    "sigma_seconds": 4
+  },
+  "expected": {
+    "easting": 90.976974,
+    "northing": 129.928583,
+    "distance_1": 158.6135,
+    "distance_2": 169.6097,
+    "var_e_mm2": 8.0046,
+    "var_n_mm2": 13.7313,
+    "cov_mm2": 0.4548,
+    "major_mm": 3.71,
+    "minor_mm": 2.823,
+    "azimuth_degrees": 4.51
+  },
+  "tolerance": {
+    "easting": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_1": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "var_e_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "var_n_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "cov_mm2": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

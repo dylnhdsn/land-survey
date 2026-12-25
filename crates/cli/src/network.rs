@@ -27,12 +27,12 @@ const LEVEL: f64 = 0.001;
 const POWER: f64 = 0.80;
 
 /// Makes an angle from a number in some unit.
-type ToAngle = fn(f64) -> Angle;
+pub type ToAngle = fn(f64) -> Angle;
 
 /// The motions of a net at given values of its unknowns; none when points are held.
 type FreeMotions<'a> = Option<&'a dyn Fn(&[f64]) -> Motions>;
 
-const ANGLE_UNITS: [(&str, ToAngle); 3] =
+pub const ANGLE_UNITS: [(&str, ToAngle); 3] =
     [("degree", Angle::from_degrees), ("gon", Angle::from_gons), ("radian", Angle::from_radians)];
 
 fn arc_second(value: f64) -> Angle {
@@ -43,7 +43,7 @@ fn milligon(value: f64) -> Angle {
     Angle::from_gons(value / 1000.0)
 }
 
-const SIGMA_UNITS: [(&str, ToAngle); 3] =
+pub const SIGMA_UNITS: [(&str, ToAngle); 3] =
     [("arc-second", arc_second), ("milligon", milligon), ("radian", Angle::from_radians)];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -123,7 +123,7 @@ pub fn quantile_fields() -> Value {
 }
 
 /// Finds the point that a field names, or says where the wrong name stands.
-fn find(names: &[String], item: &mut Request, field: &str) -> Result<usize, Failure> {
+pub fn find(names: &[String], item: &mut Request, field: &str) -> Result<usize, Failure> {
     let place = item.place(field);
     let name = item.text(field)?;
     names.iter().position(|known| *known == name).ok_or_else(|| {
@@ -136,7 +136,7 @@ fn find(names: &[String], item: &mut Request, field: &str) -> Result<usize, Fail
 }
 
 /// Takes the name of a point that is not in the list yet.
-fn new_name(names: &mut Vec<String>, item: &mut Request) -> Result<String, Failure> {
+pub fn new_name(names: &mut Vec<String>, item: &mut Request) -> Result<String, Failure> {
     let place = item.place("name");
     let name = item.text("name")?;
     if names.contains(&name) {
@@ -151,7 +151,7 @@ fn new_name(names: &mut Vec<String>, item: &mut Request) -> Result<String, Failu
 }
 
 /// A net as it was adjusted.
-enum Adjusted {
+pub enum Adjusted {
     Held(Box<Solution>),
     Free(Box<FreeNetwork>),
 }
@@ -196,7 +196,7 @@ impl Adjusted {
 }
 
 /// What both nets report: the tests, and a row for each observation.
-fn report(adjusted: &Adjusted, observations: &[Value], points: &[Value]) -> Outcome {
+pub fn report(adjusted: &Adjusted, observations: &[Value], points: &[Value]) -> Outcome {
     let solution = adjusted.solution();
     let redundancy = solution.redundancy();
     let quality = observation_quality(solution, noncentrality(LEVEL, POWER, 1)?.sqrt())?;
@@ -251,7 +251,7 @@ fn report(adjusted: &Adjusted, observations: &[Value], points: &[Value]) -> Outc
     Ok((result, warnings))
 }
 
-fn ellipse_value(ellipse: ErrorEllipse) -> Value {
+pub fn ellipse_value(ellipse: ErrorEllipse) -> Value {
     json!({
         "semi_major": ellipse.major_m,
         "semi_minor": ellipse.minor_m,
@@ -261,7 +261,7 @@ fn ellipse_value(ellipse: ErrorEllipse) -> Value {
 
 /// Reads one observation: its points in the fields named, value and sigma. `add` puts it into the
 /// net. Returns what names it in the result.
-fn observe(
+pub fn observe(
     mut item: Request,
     names: &[String],
     fields: &[&str],

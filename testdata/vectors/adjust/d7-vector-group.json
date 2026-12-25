@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A GNSS vector with scale and rotations of its group",
+  "operation": "vector-group",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.7",
+    "example": "Example, vector A-E of K.4"
+  },
+  "kind": "derived",
+  "source": "[KR] 4.6, after Ghilani (2010) ch. 17.6",
+  "inputs": {
+    "vector_m": [
+      -5321.7164,
+      3634.0754,
+      3173.6652
+    ],
+    "rotations_rad": [
+      1e-06,
+      -2e-06,
+      3e-06
+    ],
+    "scale": 5e-06
+  },
+  "expected": {
+    "change_x_mm": -9.359,
+    "change_y_mm": 37.309,
+    "change_z_mm": 22.878
+  },
+  "tolerance": {
+    "change_x_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "change_y_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "change_z_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

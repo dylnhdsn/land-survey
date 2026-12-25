@@ -1,0 +1,65 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Height difference by zenith angle",
+  "operation": "trigonometric-height",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.3",
+    "example": "Example (derived), trigonometric"
+  },
+  "kind": "derived",
+  "source": "derived from A.4",
+  "inputs": {
+    "slope_distance_m": [
+      400,
+      0.003
+    ],
+    "zenith_degrees": 88,
+    "sigma_zenith_seconds": 5,
+    "refraction": [
+      0.13,
+      0.05
+    ],
+    "sigma_height_m": 0.0015,
+    "radius_m": 6371000
+  },
+  "expected": {
+    "difference": 13.97071,
+    "sigma_mm": 9.94,
+    "part_mm_1": 0.105,
+    "part_mm_2": 9.69,
+    "part_mm_3": 0.627,
+    "part_mm_4": 1.5,
+    "part_mm_5": 1.5
+  },
+  "tolerance": {
+    "difference": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_mm_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_mm_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_mm_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_mm_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_mm_5": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

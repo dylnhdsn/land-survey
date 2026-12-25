@@ -1,0 +1,145 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Plane Helmert transformation with four points",
+  "operation": "fit-plane",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.8",
+    "example": "Example, with that of H.6"
+  },
+  "kind": "derived",
+  "source": "derived; [STU] 5.3.3 for the method",
+  "inputs": {
+    "model": "similarity",
+    "from": [
+      [
+        0,
+        0
+      ],
+      [
+        1000,
+        0
+      ],
+      [
+        1000,
+        1000
+      ],
+      [
+        0,
+        1000
+      ]
+    ],
+    "to": [
+      [
+        5000.012,
+        7000.004
+      ],
+      [
+        5999.905,
+        7010.021
+      ],
+      [
+        5989.893,
+        8009.904
+      ],
+      [
+        4990.001,
+        7999.917
+      ]
+    ],
+    "far_from_centre_m": 2500
+  },
+  "expected": {
+    "shift_east": 5000.0085,
+    "shift_north": 7000.0105,
+    "a": 0.99989525,
+    "b": 0.01000675,
+    "scale_ppm": -54.68,
+    "turn_seconds": 2064.1877,
+    "sigma_mm": 8.448,
+    "redundancy": 4,
+    "v_mm_1": -3.5,
+    "v_mm_2": 6.5,
+    "v_mm_3": -1.25,
+    "v_mm_4": -3.75,
+    "v_mm_5": 4.0,
+    "v_mm_6": 8.5,
+    "v_mm_7": 0.75,
+    "v_mm_8": -11.25,
+    "sigma_centre_mm": 4.22,
+    "sigma_far_mm": 15.52
+  },
+  "tolerance": {
+    "shift_east": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "shift_north": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "a": {
+      "absolute": 5.1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "b": {
+      "absolute": 5.1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_ppm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "turn_seconds": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "v_mm_1": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_3": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_4": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_5": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_6": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_7": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_mm_8": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_centre_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_far_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

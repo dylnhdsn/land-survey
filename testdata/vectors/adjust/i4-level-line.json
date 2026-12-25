@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A level loop closed",
+  "operation": "level-line",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived from B.2 with one condition",
+  "inputs": {
+    "lengths_km": [
+      1.2,
+      0.8,
+      2.0
+    ],
+    "misclosure_mm": 8,
+    "sigma_km_mm": 2,
+    "at_km": 2
+  },
+  "expected": {
+    "correction_mm_1": -2.4,
+    "correction_mm_2": -1.6,
+    "correction_mm_3": -4.0,
+    "sigma_mm": 2.0
+  },
+  "tolerance": {
+    "correction_mm_1": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "correction_mm_2": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "correction_mm_3": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The values are exact."
+}

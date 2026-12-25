@@ -8,7 +8,7 @@ use landsurvey_adjust::snooping::{Ending, SnoopingOptions, remove_blunders};
 use landsurvey_adjust::testing::{group_detectable, group_test, observation_quality};
 use landsurvey_adjust::variance_components::{ComponentMethod, ComponentOptions, variance_components};
 use landsurvey_adjust::*;
-use landsurvey_core::{Component, Covariance};
+use landsurvey_core::{Component, Confidence, Covariance};
 
 const PLACES: [(f64, f64); 5] =
     [(0.0, 0.0), (900.0, 100.0), (1000.0, 1100.0), (-50.0, 950.0), (450.0, 500.0)];
@@ -129,4 +129,29 @@ fn components_undo_a_wrong_weight() {
     // Two groups in one correlated block are refused.
     let split: Vec<usize> = (0..20).map(|i| i % 2).collect();
     assert_eq!(variance_components(&adjustment, &split, options).unwrap_err().name(), "size-mismatch");
+}
+
+/// One vector without its correlation marks every covariance of the result, also that of a point which
+/// the vector does not touch, and a held datum or a free one makes no difference.
+#[test]
+fn missing_correlations_mark_the_result() {
+    let adjust = |correlations: Option<&[f64]>| {
+        let mut net = PlaneNet::new();
+        let a = net.add_point("A", Coordinate::Held(0.0), Coordinate::Held(0.0)).unwrap();
+        let b = net.add_point("B", Coordinate::Approximate(100.0), Coordinate::Approximate(0.0)).unwrap();
+        let c = net.add_point("C", Coordinate::Approximate(0.0), Coordinate::Approximate(100.0)).unwrap();
+        let sigma = |r| {
+            Covariance::from_deviations(&Component::GRID, &[0.01, 0.02], Confidence::OneSigma, r).unwrap()
+        };
+        net.coordinate_differences(a, b, 100.01, 0.0, &sigma(Some(&[1.0, 0.3, 0.3, 1.0]))).unwrap();
+        net.coordinate_differences(a, c, 0.0, 100.01, &sigma(correlations)).unwrap();
+        net.adjustment(&net.unknowns()).solve().unwrap()
+    };
+    let (with, without) = (adjust(Some(&[1.0, 0.0, 0.0, 1.0])), adjust(None));
+    assert!(with.correlations_stated() && !without.correlations_stated());
+    for unknowns in [&[0, 1][..], &[0], &[2, 3]] {
+        let of = |s: &Solution| s.covariance(unknowns, VarianceFactor::APriori).unwrap();
+        assert!(of(&with).correlations_stated() && !of(&without).correlations_stated());
+        assert_eq!(of(&with).values_by_row(), of(&without).values_by_row());
+    }
 }

@@ -1,0 +1,345 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Site calibration with five points in five variants",
+  "operation": "calibration",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.11",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived; the variants are those of the makers named in the entry",
+  "inputs": {
+    "from": [
+      [
+        -500,
+        -500
+      ],
+      [
+        500,
+        -500
+      ],
+      [
+        500,
+        500
+      ],
+      [
+        -500,
+        500
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "to": [
+      [
+        500.045,
+        1499.896
+      ],
+      [
+        1500.092,
+        1500.055
+      ],
+      [
+        1499.957,
+        2500.095
+      ],
+      [
+        499.902,
+        2499.942
+      ],
+      [
+        1000.006,
+        2000.013
+      ]
+    ],
+    "height_differences_mm": [
+      31,
+      52,
+      78,
+      49,
+      60
+    ],
+    "outside": [
+      1500,
+      1500
+    ]
+  },
+  "expected": {
+    "shift_east": 1000.0004,
+    "shift_north": 2000.0002,
+    "sigma_shift_mm": 77.76,
+    "turn_seconds": 30.4226,
+    "sigma_rigid_mm": 26.36,
+    "scale_ppm": 47.011,
+    "sigma_similarity_mm": 8.617,
+    "redundancy_shift": 8,
+    "redundancy_rigid": 7,
+    "redundancy_similarity": 6,
+    "constant_mm": 54.0,
+    "tilt_east_ppm": 25.0,
+    "tilt_north_ppm": 22.0,
+    "sigma_constant_mm": 17.1,
+    "sigma_plane_mm": 5.523,
+    "cofactor_outside": 4.7,
+    "v_rigid_mm_1": 29.2,
+    "v_rigid_mm_2": 30.5,
+    "v_rigid_mm_3": -17.9,
+    "v_rigid_mm_4": 19.0,
+    "v_rigid_mm_5": -30.4,
+    "v_rigid_mm_6": -21.1,
+    "v_rigid_mm_7": 24.7,
+    "v_rigid_mm_8": -15.6,
+    "v_rigid_mm_9": -5.6,
+    "v_rigid_mm_10": -12.8,
+    "v_similarity_mm_1": 5.65,
+    "v_similarity_mm_2": 6.95,
+    "v_similarity_mm_3": 5.65,
+    "v_similarity_mm_4": -4.55,
+    "v_similarity_mm_5": -6.85,
+    "v_similarity_mm_6": 2.45,
+    "v_similarity_mm_7": 1.15,
+    "v_similarity_mm_8": 7.95,
+    "v_similarity_mm_9": -5.6,
+    "v_similarity_mm_10": -12.8,
+    "v_constant_mm_1": 23.0,
+    "v_constant_mm_2": 2.0,
+    "v_constant_mm_3": -24.0,
+    "v_constant_mm_4": 5.0,
+    "v_constant_mm_5": -6.0,
+    "v_plane_mm_1": -0.5,
+    "v_plane_mm_2": 3.5,
+    "v_plane_mm_3": -0.5,
+    "v_plane_mm_4": 3.5,
+    "v_plane_mm_5": -6.0,
+    "left_out_height_mm_1": -1.7,
+    "left_out_height_mm_2": 11.7,
+    "left_out_height_mm_3": -1.7,
+    "left_out_height_mm_4": 11.7,
+    "left_out_height_mm_5": -7.5,
+    "left_out_1": 10.3,
+    "left_out_2": 12.6,
+    "left_out_7": 2.1,
+    "left_out_8": 14.5
+  },
+  "tolerance": {
+    "shift_east": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "shift_north": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_shift_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "turn_seconds": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_rigid_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_ppm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_similarity_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy_shift": {
+      "why": "must agree exactly"
+    },
+    "redundancy_rigid": {
+      "why": "must agree exactly"
+    },
+    "redundancy_similarity": {
+      "why": "must agree exactly"
+    },
+    "constant_mm": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "tilt_east_ppm": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "tilt_north_ppm": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_constant_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_plane_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "cofactor_outside": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_1": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_3": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_4": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_5": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_6": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_7": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_8": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_9": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_rigid_mm_10": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_1": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_2": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_3": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_4": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_5": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_6": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_7": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_8": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_9": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_similarity_mm_10": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_constant_mm_1": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_constant_mm_2": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_constant_mm_3": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_constant_mm_4": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_constant_mm_5": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_plane_mm_1": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_plane_mm_2": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_plane_mm_3": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_plane_mm_4": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "v_plane_mm_5": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_height_mm_1": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_height_mm_2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_height_mm_3": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_height_mm_4": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_height_mm_5": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_1": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_2": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_7": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "left_out_8": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

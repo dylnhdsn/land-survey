@@ -154,6 +154,9 @@ pub fn levelled_line_sigma(sigma_of_part_m: f64, parts: f64) -> Result<f64> {
 /// station has the same noise (`math/03-adjustment.md`, E.2): twice the station covariance for each
 /// vector, once between two. A simple model for vectors whose correlations are not known.
 ///
+/// A plain matrix carries no mark: when `station` does not state its correlations, add the result with
+/// [`crate::ObservationCovariance::push_matrix_with_missing_correlations`].
+///
 /// # Errors
 /// [`Error::OutOfRange`] without a vector, [`Error::Core`].
 pub fn session_covariance(station: &Covariance, vectors: usize) -> Result<Matrix> {

@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Height difference of two adjusted marks",
+  "operation": "height-difference",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "H.3",
+    "example": "Example (derived from B.1)"
+  },
+  "kind": "published",
+  "source": "[KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "variances_mm2": [
+      16.389823,
+      7.310656
+    ],
+    "covariance_mm2": 5.714923,
+    "sigma_0": 0.651184
+  },
+  "expected": {
+    "sigma_mm": 3.503,
+    "posterior_sigma_mm": 2.28
+  },
+  "tolerance": {
+    "sigma_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "posterior_sigma_mm": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The posterior value is the published one."
+}
