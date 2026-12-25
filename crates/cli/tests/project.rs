@@ -88,7 +88,10 @@ fn prepared() -> Folder {
         json!({"origin": origin, "document": "document-1.1", "order": 1, "text": text, "kind": "line"}),
     );
     add("instrument", json!({"origin": "entered", "type": "total-station"}));
-    add("setup", json!({"origin": "entered", "instrument": "instrument-1", "station": "S4"}));
+    add(
+        "setup",
+        json!({"origin": "entered", "instrument": "instrument-1", "station": "S4", "height_kind": "vertical"}),
+    );
     folder.good("project export", &json!({"project": "Lot-7", "to": "export.jsonl", "files": "contained"}));
     folder
 }
