@@ -42,7 +42,7 @@ Tests are in `src/tests.rs` (T), `src/http.rs` (H), `src/robots.rs` (R), and `cr
 
 - **Addresses come from the catalogue only.** A caller names a data set and its parts, never an address. File names are ours; names from a server or an archive are not used.
 - **https only**, checked by the system (`docs/dev/BUILDING.md`). There is no switch for it. Plain http to 127.0.0.1 exists in the test build of this crate alone.
-- **robots.txt** is read before anything else. The groups for `*`, for `landsurvey`, and for known AI agents all count, because an agent may be the one that calls. A robots.txt that is refused, faulty or on another server closes the server for the run; a missing one (404) bars nothing.
+- **robots.txt** is read before anything else. The group for `landsurvey` counts, or without one the group for `*`; those for known AI agents always count too, because an agent may be the one that calls. A robots.txt that is refused, faulty or on another server closes the server for the run; a missing one (404) bars nothing.
 - **Pauses:** 15 s between two requests to one server, or more when robots.txt or Retry-After ask for it, never under 1 s. The end of the last request is kept for each server in the shared folder, with a lock.
 - **Refusals** end the server for the run. In the folder of the files, `landsurvey-refusals.json` keeps them: a 403 closes that address for good (for robots.txt: the server), a 429 the server for a day or as long as it asks, a second 429 for good. Only a person removes an entry. A run into another folder does not know them.
 - **Limits:** 100 MB for a file, 1 GB and 100 files for a run. A packed file may become 1 GB, and 100 times its size.
