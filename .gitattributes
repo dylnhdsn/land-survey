@@ -1,0 +1,3 @@
+
+# The hash of these files is part of a test.
+crates/cli/tests/examples/public/* -text

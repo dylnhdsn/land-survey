@@ -197,6 +197,8 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
             "the project" if ["project upgrade", "file restore"].contains(&name) => assert!(before == after),
             "the project" if name == "project rebuild-index" => {}
             "the project" => assert!(before != after, "{name} changed nothing"),
+            // Its file is there with its record, so no server is asked: no test asks the web.
+            "new folder" if name == "data fetch" => assert!(before == after),
             "new folder" | "new file" => {
                 assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
             }

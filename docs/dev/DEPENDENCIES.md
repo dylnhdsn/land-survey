@@ -8,11 +8,12 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 |---|---|---|---|---|
 | `bzip2-rs` | 0.1.2 | MIT or Apache 2.0 | tests of `formats` only | unpacks one sample file; the readers refuse bzip2 |
 | `faer` | 0.24.4 | MIT, see below | `adjust`; allowed in the other math crates | linear algebra, dense and sparse |
-| `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats`, `geodesy` | gzip, in which GNSS files are exchanged, and deflate in GeoTIFF grids. Only the feature `rust_backend`: everything is Rust, no zlib in C |
+| `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats`, `geodesy`, `fetch` | gzip, in which GNSS files are exchanged, and deflate in GeoTIFF grids and zip files. Only the feature `rust_backend`: everything is Rust, no zlib in C |
 | `rusqlite` | 0.44.0, fixed | MIT; SQLite itself: public domain | `data` | the store of a project, see below |
-| `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli`, `data` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
-| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, tests of `adjust`, `formats` and `observations` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |
-| `sha2` | 0.11.3 | MIT or Apache 2.0 | `data`, `geodesy` | SHA-256 of files, records and actions; `geodesy` names the files of a velocity model by it |
+| `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, `fetch` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
+| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, `fetch`, tests of `adjust`, `formats` and `observations` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |
+| `sha2` | 0.11.3 | MIT or Apache 2.0 | `data`, `geodesy`, `fetch` | SHA-256 of files, records and actions; `geodesy` names the files of a velocity model by it |
+| `ureq` | 3.6.0 | MIT or Apache 2.0 | `fetch` | HTTPS requests, see below |
 
 `core` has none.
 
@@ -61,8 +62,23 @@ Decided in `DATA-LAYER.md`, sections 3.3 and 10.
 
 `rusqlite` brings `libsqlite3-sys`, `bitflags`, `fallible-iterator`, `fallible-streaming-iterator` and `smallvec` into the program, and `cc`, `find-msvc-tools`, `shlex`, `pkg-config` and `vcpkg` only into the build. The last two come with a default feature of `libsqlite3-sys` that `rusqlite` does not turn off; with `bundled` they are not asked. `sha2` brings `digest`, `block-buffer`, `crypto-common`, `hybrid-array`, `typenum`, `cpufeatures` and `cfg-if`. All of them declare MIT, or a choice that includes it. None opens a connection: the test `the_tree_has_no_network_crate` lists what was looked at.
 
+## HTTPS: ureq with the TLS of the system
+
+`fetch` is the only crate that uses the network. The test `the_tree_has_no_network_crate` of `data` keeps it out of `data` and `jobs`.
+
+| Choice | Packages it brings | Decision |
+|---|---|---|
+| **ureq 3.6.0 with `native-tls`** | 33, of which 16 on Windows; no C code on Windows | **chosen**: small, blocking, and certificates are checked by the system against its own store |
+| ureq 3.6.0 with `rustls` | more, and C and assembler code (`aws-lc-sys`, which wants CMake), and its own list of root certificates under CDLA-Permissive-2.0 | left out |
+
+- Features: only `native-tls-no-default`. gzip, cookies, JSON, SOCKS and `rustls` are off.
+- **Rule:** all calls stay in the module `http` of `fetch`, and no type of `ureq` appears in the public form of the crate. The test `the_code_keeps_what_the_readme_says` guards it, and also that nothing in the code turns the check of certificates off.
+- Turned off in the settings: following redirects, a proxy from the environment, its own client name. It sends no request a second time by itself.
+- On Linux it needs OpenSSL (`BUILDING.md`). `openssl` itself is under Apache 2.0 only.
+- **Build scripts:** all six were read whole (`httparse`, `native-tls`, `getrandom`, `rustix`, `openssl`, `openssl-sys`), and `cargo metadata` lists no others among the new packages. None downloads anything; they look at the compiler or at environment variables, and `openssl-sys` (Linux) looks for an installed OpenSSL with `pkg-config`, `vcpkg` or `brew`.
+
 ## The whole tree
 
-The lock file is counted with `grep -c '^name' Cargo.lock`: 109 entries, 11 of them our own, so 98 from others. 80 of them are used on Windows (`cargo tree --workspace --prefix none`, each name and version once); the rest are for other systems. All 80 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. SQLite itself is C code in the package `libsqlite3-sys` and is not counted here. `flate2` and what it brings add 5 to the program: `flate2` itself and the four below.
+The lock file is counted with `grep -c '^name' Cargo.lock`: 144 entries, 13 of them our own, so 131 from others. 96 of them are used on Windows (`cargo tree --workspace --prefix none`, each name and version once); the rest are for other systems. All 96 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. SQLite itself is C code in the package `libsqlite3-sys` and is not counted here. `flate2` and what it brings add 5 to the program: `flate2` itself and the four below.
 
 `flate2` brings `crc32fast` (MIT or Apache 2.0), `miniz_oxide` (MIT, Zlib or Apache 2.0), `adler2` (0BSD, MIT or Apache 2.0) and `simd-adler32` (MIT). `bzip2-rs` brings `crc32fast` and `tinyvec` (Zlib, Apache 2.0 or MIT), for tests only.
