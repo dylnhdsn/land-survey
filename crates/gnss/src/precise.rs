@@ -141,3 +141,76 @@ impl PreciseOrbit {
         Ok((to_right * a + from_left * b) / (to_right + from_left))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::signal::System;
+    use landsurvey_core::{Interval, TimeScale, time::WeekTime};
+
+    fn at(second: i64) -> Epoch {
+        let week = WeekTime { week: 2200, time_of_week: Interval::from_whole_seconds(second) };
+        Epoch::from_week(week, TimeScale::Gps).unwrap()
+    }
+
+    fn table() -> PreciseOrbit {
+        let points = (0..21)
+            .map(|i| {
+                let angle = 1.3e-4 * 900.0 * f64::from(i);
+                PrecisePoint {
+                    time: at(900 * i64::from(i)),
+                    position_m: Some([2.6e7 * angle.cos(), 2.6e7 * angle.sin(), 1e6]),
+                    clock_s: Some(1e-4 + 1e-8 * f64::from(i)),
+                    manoeuvre: false,
+                    clock_event: false,
+                }
+            })
+            .collect();
+        PreciseOrbit {
+            satellite: Satellite { system: System::Gps, number: 5 },
+            frame: Frame::moving("IGS20"),
+            points,
+        }
+    }
+
+    #[test]
+    fn velocity_is_the_change_of_the_position() {
+        let orbit = table();
+        let (a, b) = (orbit.state_at(at(9000)).unwrap(), orbit.state_at(at(9002)).unwrap());
+        let middle = orbit.state_at(at(9001)).unwrap();
+        for (rate, difference) in
+            middle.velocity_row().into_iter().zip(plus(b.position_row(), times(a.position_row(), -1.0)))
+        {
+            assert!((rate - difference / 2.0).abs() < 1e-4, "{rate} {difference}");
+        }
+    }
+
+    #[test]
+    fn ends_gaps_and_events_are_refused() {
+        let orbit = table();
+        assert!(orbit.state_at(at(4500)).is_ok() && orbit.state_at(at(13_500)).is_ok());
+        for second in [0, 4000, 14_400, 20_000] {
+            assert_eq!(orbit.state_at(at(second)).unwrap_err().name(), "no-orbit", "{second}");
+        }
+        let mut gap = table();
+        gap.points.remove(9);
+        assert!(gap.state_at(at(9000)).is_err());
+        let mut missing = table();
+        missing.points[12].position_m = None;
+        assert!(missing.state_at(at(9000)).is_err());
+        let mut moved = table();
+        moved.points[12].manoeuvre = true;
+        assert!(moved.state_at(at(9000)).is_err());
+    }
+
+    #[test]
+    fn clocks_between_two_epochs() {
+        let mut orbit = table();
+        assert!((orbit.clock_s(at(1350)).unwrap() - (1e-4 + 1.5e-8)).abs() < 1e-18);
+        assert!((orbit.clock_s(at(900)).unwrap() - (1e-4 + 1e-8)).abs() < 1e-18);
+        orbit.points[2].clock_event = true;
+        assert_eq!(orbit.clock_s(at(1350)).unwrap_err().name(), "no-clock");
+        orbit.points[4].clock_s = None;
+        assert!(orbit.clock_s(at(3000)).is_err() && orbit.clock_s(at(20_000)).is_err());
+    }
+}

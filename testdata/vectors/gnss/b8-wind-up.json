@@ -1,0 +1,29 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Wind-up for a satellite turned by 30 degrees",
+  "operation": "wind-up",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.8",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "turn_degrees": 30.0
+  },
+  "expected": {
+    "cycles": 0.083333,
+    "l1_mm": 15.858
+  },
+  "tolerance": {
+    "cycles": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "l1_mm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

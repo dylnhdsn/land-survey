@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GLONASS carriers of channel -4",
+  "operation": "carrier-frequency",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "A.1",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "system": "R",
+    "channel": -4
+  },
+  "expected": {
+    "f1_hz": 1599750000,
+    "f2_hz": 1244250000,
+    "wavelength1_m": 0.1873996,
+    "wavelength2_m": 0.2409423
+  },
+  "tolerance": {
+    "f1_hz": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "f2_hz": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "wavelength1_m": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "wavelength2_m": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

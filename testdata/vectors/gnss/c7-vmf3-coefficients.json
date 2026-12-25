@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Third Vienna mapping function from given coefficients",
+  "operation": "mapping-coefficients",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.7",
+    "example": "Example (derived): VMF3 grid, first point"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "elevation_degrees": 10,
+    "height_m": 250,
+    "latitude_degrees": 40.5,
+    "ah": 0.001197035,
+    "bh": 0.002710364,
+    "ch": 0.057809273,
+    "aw": 0.000706195,
+    "bw": 0.001347118,
+    "cw": 0.038787818,
+    "grid_height_m": 252.83,
+    "grid_hydrostatic_m": 2.2552
+  },
+  "expected": {
+    "hydrostatic": 5.5599,
+    "wet": 5.6355,
+    "pressure_hpa": 989.985
+  },
+  "tolerance": {
+    "hydrostatic": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "wet": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "pressure_hpa": {
+      "absolute": 0.03,
+      "why": "the delay is printed to 0.1 mm, which is 0.02 to 0.04 hPa of pressure"
+    }
+  }
+}

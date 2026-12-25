@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Broadcast ionosphere model of GPS",
+  "operation": "klobuchar",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.2",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S7] published test values of RTKLIB",
+  "inputs": {
+    "alpha0": 2e-08,
+    "alpha1": -8e-09,
+    "alpha2": -5e-08,
+    "alpha3": 1e-07,
+    "beta0": 200000.0,
+    "beta1": 200000.0,
+    "beta2": -100000.0,
+    "beta3": -1000000.0,
+    "latitude_degrees": -80,
+    "longitude_degrees": -170,
+    "azimuth_degrees": 60,
+    "elevation_degrees": 75,
+    "gps_seconds": 176400
+  },
+  "expected": {
+    "delay_m": 3.56895382
+  },
+  "tolerance": {
+    "delay_m": {
+      "absolute": 5.1e-09,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

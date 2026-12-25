@@ -1,0 +1,81 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Every correction of one code",
+  "operation": "code-model",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.9",
+    "example": "table"
+  },
+  "kind": "published",
+  "source": "[S2b] session 5.2 exercise 5",
+  "inputs": {
+    "sqrt_a": 5153.704689026,
+    "eccentricity": 0.01204112719279,
+    "m0_rad": -2.255215633503,
+    "delta_n_rad_per_s": 4.825915304457e-09,
+    "omega_rad": -1.460408709553,
+    "omega0_rad": -2.689273653419,
+    "omega_dot_rad_per_s": -8.100337411567e-09,
+    "i0_rad": 0.9492799505545,
+    "i_dot_rad_per_s": -3.6430088888e-11,
+    "cuc_rad": -5.284324288368e-06,
+    "cus_rad": 5.686655640602e-06,
+    "crc_m": 262.5625,
+    "crs_m": -106.1875,
+    "cic_rad": 2.011656761169e-07,
+    "cis_rad": 1.396983861923e-07,
+    "af0_s": 9.40109603107e-05,
+    "af1": 9.094947017729e-13,
+    "af2_per_s": 0.0,
+    "tgd_s": -7.450580596924e-09,
+    "week": 1325,
+    "toe_s": 7200.0,
+    "receiver_x_m": 4789032.6277,
+    "receiver_y_m": 176595.0498,
+    "receiver_z_m": 4195013.2503,
+    "code_m": 22857303.996,
+    "received_s": 300.0,
+    "day_of_year": 149
+  },
+  "expected": {
+    "geometric_m": 22885487.55479,
+    "clock_m": -28181.89551,
+    "relativity_m": 0.98336,
+    "troposphere_m": 4.46583,
+    "group_delay_m": -2.23363,
+    "modelled_without_ionosphere_m": 22857308.87484,
+    "observed_minus_modelled_m": -4.87884
+  },
+  "tolerance": {
+    "geometric_m": {
+      "absolute": 2e-05,
+      "why": "sum of terms that are each rounded to 0.01 mm"
+    },
+    "clock_m": {
+      "absolute": 6e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "relativity_m": {
+      "absolute": 6e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "troposphere_m": {
+      "absolute": 6e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_delay_m": {
+      "absolute": 6e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "modelled_without_ionosphere_m": {
+      "absolute": 2e-05,
+      "why": "sum of terms that are each rounded to 0.01 mm"
+    },
+    "observed_minus_modelled_m": {
+      "absolute": 2e-05,
+      "why": "sum of terms that are each rounded to 0.01 mm"
+    }
+  },
+  "notes": "The document prints 22857311.34754 m with an ionospheric term of 2.47264 m whose coefficients it does not give; without it 22857308.87490 m. The relativity is -0.98342 m there and -0.98336 m here (see b4-clock-prn25), which gives 22857308.87484 m and -4.87884 m. The delay of the path is not in the table and is switched off."
+}

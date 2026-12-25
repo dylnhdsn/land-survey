@@ -16,6 +16,8 @@ pub enum Error {
     Geodesy(landsurvey_geodesy::Error),
     /// An error of the adjustment.
     Adjust(landsurvey_adjust::Error),
+    /// An error of the observations crate.
+    Observations(landsurvey_observations::Error),
     /// A number is not finite.
     NotFinite {
         /// Which one.
@@ -88,6 +90,7 @@ impl Error {
             Self::Core(error) => error.name(),
             Self::Geodesy(error) => error.name(),
             Self::Adjust(error) => error.name(),
+            Self::Observations(error) => error.name(),
             Self::NotFinite { .. } => "not-finite",
             Self::OutsideMethod { .. } => "outside-method",
             Self::UnknownSignal { .. } => "unknown-signal",
@@ -108,6 +111,7 @@ impl Error {
             Self::Core(error) => error.next_step(),
             Self::Geodesy(error) => error.next_step(),
             Self::Adjust(error) => error.next_step(),
+            Self::Observations(error) => error.next_step(),
             Self::NotFinite { .. } => "Give a finite number.",
             Self::OutsideMethod { .. } => "Check the value and its unit, or choose another method.",
             Self::UnknownSignal { .. } => {
@@ -134,6 +138,7 @@ impl fmt::Display for Error {
             Self::Core(error) => error.fmt(f),
             Self::Geodesy(error) => error.fmt(f),
             Self::Adjust(error) => error.fmt(f),
+            Self::Observations(error) => error.fmt(f),
             Self::NotFinite { what } => write!(f, "{what} is not a finite number"),
             Self::OutsideMethod { method, value, allowed } => {
                 write!(f, "{method}: {value} is outside {allowed}")
@@ -173,6 +178,12 @@ impl From<landsurvey_geodesy::Error> for Error {
 impl From<landsurvey_adjust::Error> for Error {
     fn from(error: landsurvey_adjust::Error) -> Self {
         Self::Adjust(error)
+    }
+}
+
+impl From<landsurvey_observations::Error> for Error {
+    fn from(error: landsurvey_observations::Error) -> Self {
+        Self::Observations(error)
     }
 }
 

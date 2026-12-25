@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Wet delay from the mean temperature of the vapour",
+  "operation": "askne-nordius",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.6",
+    "example": "Example (published, asknewet.m)"
+  },
+  "kind": "published",
+  "source": "asknewet.m of TU Wien",
+  "inputs": {
+    "vapour_hpa": 10.9621,
+    "mean_temperature_kelvin": 273.872,
+    "decrease_factor": 2.8071
+  },
+  "expected": {
+    "wet_m": 0.117595
+  },
+  "tolerance": {
+    "wet_m": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Published is 0.1176 m; the document gives more digits."
+}
