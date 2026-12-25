@@ -86,3 +86,42 @@ A `check` has one of five results: `pass`, `fail`, `not-applicable`, `prepared` 
 ### 1.6 What stays a file
 
 Raw GNSS epochs, point clouds, images, geoid grids and PDFs are not taken apart into records. The project keeps the file by hash and records of what was concluded from it. Files over a limit (1 GB is proposed) may stay where they are; the project then holds hash, size and last known place, and says so in `project check`.
+
+## 2. History and recomputation
+
+### 2.1 Nothing is overwritten
+
+- Records, actions and links between them are added, never changed or deleted. The store refuses both by itself, also when somebody opens it with another tool and does not remove that lock on purpose.
+- `record correct` adds a version with a reason. `record withdraw` adds a version that says "no longer valid". The old one stays readable.
+- Each action carries a hash over its own content and the hash of the action before. `project check` follows the chain, so a changed old record is found. This finds accidents and simple edits. It is no proof against somebody who computes the whole chain again.
+- A `signature` keeps the hash of the last action before it. What was signed can always be compared with what is there now.
+
+### 2.2 What a result names
+
+The inputs of an action are links to exact versions, each with a role (`observation`, `held-control`, `weights`, `geoid-file`, `decision`). Options and the version of the method stand in the request and in the result. Leap second tables, grids and rule files used are `file` records too. Nothing that changes a number may stay outside the record: a function that reads such a thing gets it as an argument.
+
+`record trace` follows the links back to files with line and column, or to the person who entered the value.
+
+### 2.3 Out of date
+
+A record has one of four states. They are **worked out when asked, not stored**, so they cannot be wrong after a crash:
+
+| State | When |
+|---|---|
+| `current` | newest version, and all its inputs are current |
+| `replaced` | there is a newer version |
+| `withdrawn` | the newest version says so |
+| `out-of-date` | newest version, but an input, or an input of an input, is not current |
+
+After a correction `project status` lists what is out of date, for each record the chain that leads to the correction, and the commands to run again in their order. Nothing is recomputed by itself, because decisions of a person lie between the steps. Four cases need care:
+
+- **Decisions** become out of date like results. They stay as they were made; the person confirms or changes them with a new decision.
+- **Signed outputs** become out of date in plain sight. The signed file itself is untouched.
+- **New data** that a run would have chosen by its selection rule do not make it wrong. The status lists them as `new-since`.
+- **A new version of the program or a rule file** does not make a result out of date. The status names both versions as a remark.
+
+### 2.4 Repeating a run
+
+`run repeat` computes a stored run again from its stored inputs and options, and changes nothing. It answers `same` (equal to the last bit), `within-limit` or `different`, with the largest differences.
+
+Equality to the last bit is promised only for the same build on the same kind of computer, because sine and cosine come from the system. Otherwise the limit counts: 0.001 mm and 0.0001″ are proposed. A method that changes its numbers on purpose gets a new method version, and the answer says so. An older program is not carried along: the present one repeats the run and names both versions.
