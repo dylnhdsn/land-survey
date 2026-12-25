@@ -50,3 +50,40 @@ impl Sum {
         self.total + self.lost
     }
 }
+
+/// Σ cⱼ sin 2jζ and its derivative Σ 2j cⱼ cos 2jζ for ζ = x + iy.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ComplexSum {
+    pub(crate) sine_re: f64,
+    pub(crate) sine_im: f64,
+    pub(crate) derivative_re: f64,
+    pub(crate) derivative_im: f64,
+}
+
+/// Clenshaw's sum in complex numbers (C.1, numerical care).
+pub(crate) fn complex_sine_sum(coefficients: &[f64], x: f64, y: f64) -> ComplexSum {
+    let (sin, cos) = (2.0 * x).sin_cos();
+    let (sinh, cosh) = ((2.0 * y).sinh(), (2.0 * y).cosh());
+    let (cr, ci) = (cos * cosh, -sin * sinh);
+    let (sr, si) = (sin * cosh, cos * sinh);
+    let sum = |factor: fn(f64) -> f64| {
+        let (mut next, mut after) = ((0.0, 0.0), (0.0, 0.0));
+        for (j, c) in (1_u32..).zip(coefficients).collect::<Vec<_>>().into_iter().rev() {
+            let current = (
+                2.0 * (cr * next.0 - ci * next.1) - after.0 + c * factor(f64::from(j)),
+                2.0 * (cr * next.1 + ci * next.0) - after.1,
+            );
+            after = next;
+            next = current;
+        }
+        (next, after)
+    };
+    let (s, _) = sum(|_| 1.0);
+    let (d, d2) = sum(|j| 2.0 * j);
+    ComplexSum {
+        sine_re: s.0 * sr - s.1 * si,
+        sine_im: s.0 * si + s.1 * sr,
+        derivative_re: d.0 * cr - d.1 * ci - d2.0,
+        derivative_im: d.0 * ci + d.1 * cr - d2.1,
+    }
+}

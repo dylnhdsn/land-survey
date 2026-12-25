@@ -36,6 +36,18 @@ pub mod normal_section;
 pub mod other_curves;
 pub mod short_lines;
 pub mod vincenty;
+// Group C: map projections.
+pub mod equal_area;
+pub mod grid_reference;
+pub mod ground;
+pub mod lambert_conic;
+pub mod oblique_mercator;
+pub mod projection;
+pub mod state_plane;
+pub mod stereographic;
+pub mod transverse_mercator;
+pub mod utm;
+pub mod zone;
 // Group G.3: the norths.
 pub mod norths;
 
@@ -49,3 +61,5 @@ pub use error::{Error, Result};
 pub use geodesic::Geodesic;
 pub use horizon::LocalHorizon;
 pub use lines::{DirectSolution, InverseSolution, SurfacePoint};
+pub use projection::{Conformal, PlanePoint, Projection};
+pub use zone::{GridCoordinate, GridZone};

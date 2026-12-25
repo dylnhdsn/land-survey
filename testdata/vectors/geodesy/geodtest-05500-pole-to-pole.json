@@ -1,0 +1,46 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Line 5500 of the published geodesic test set: pole to pole",
+  "operation": "geodesic-test-line",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "B.4",
+    "example": "GeodTest-short.dat, line 5500"
+  },
+  "kind": "published",
+  "source": "C. F. F. Karney, Test set for geodesics (2010), doi 10.5281/zenodo.32156, licence CC0 1.0 (see GEODTEST-LICENCE.md beside this file); GeodTest-short.dat",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "from_latitude_degrees": 89.991478057139,
+    "from_longitude_degrees": 0.0,
+    "azimuth_degrees": 89.091823723986,
+    "to_latitude_degrees": -89.98820563261616,
+    "to_longitude_degrees": 137.16543729858643,
+    "distance_m": 20003035.6952793
+  },
+  "expected": {
+    "inverse_distance_m": 20003035.6952793,
+    "reduced_length_m": 895.762618589944,
+    "direct_end_gap_m": 0.0,
+    "inverse_end_gap_m": 0.0
+  },
+  "tolerance": {
+    "inverse_distance_m": {
+      "absolute": 2e-08,
+      "why": "about four roundings: an angle near 180 degrees held as a double in radians moves a place by up to 2.8 nm, and start, end and azimuth are such angles; the limit that all 10000 lines keep"
+    },
+    "reduced_length_m": {
+      "absolute": 3e-08,
+      "why": "about four roundings: an angle near 180 degrees held as a double in radians moves a place by up to 2.8 nm, and start, end and azimuth are such angles; the limit that all 10000 lines keep"
+    },
+    "direct_end_gap_m": {
+      "absolute": 2e-08,
+      "why": "about four roundings: an angle near 180 degrees held as a double in radians moves a place by up to 2.8 nm, and start, end and azimuth are such angles; the limit that all 10000 lines keep"
+    },
+    "inverse_end_gap_m": {
+      "absolute": 2e-08,
+      "why": "about four roundings: an angle near 180 degrees held as a double in radians moves a place by up to 2.8 nm, and start, end and azimuth are such angles; the limit that all 10000 lines keep"
+    }
+  },
+  "notes": "A gap is the distance between the computed and the published end. The azimuth of the inverse problem is tested through the end that it leads to, because near opposite places a small change of a place turns it much."
+}

@@ -1,0 +1,81 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "RINEX 3.05 epoch, and three header lines that gLAB writes beside their columns",
+  "operation": "read-observations",
+  "reference": {
+    "document": "docs/research/formats/02-gnss.md",
+    "entry": "RINEX 3, Annotated excerpts",
+    "example": "layout of the excerpt, with other numbers"
+  },
+  "kind": "derived",
+  "source": "written by hand after the format description; the numbers are invented",
+  "inputs": {
+    "satellite": "G21",
+    "codes": [
+      "C1C",
+      "C1W",
+      "C2W",
+      "C2X"
+    ],
+    "lines": [
+      "     3.05           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE",
+      "         1.2340         0.0000         0.0000               ANTENNA: DELTA H/E/N",
+      "G   20 C1C C1W C2W C2X C5X D1C D1W D2W D2X D5X L1C L1W L2W  SYS / # / OBS TYPES",
+      "       L2X L5X S1C S1W S2W S2X S5X                          SYS / # / OBS TYPES",
+      "  2022    11     8     0     0     0.0000000     GPS        TIME OF FIRST OBS",
+      "  4 R02 -4R05  1R12 -1R24  2                                GLONASS SLOT / FRQ #",
+      "                                                            END OF HEADER",
+      "> 2022 11 08 00 07 30.0000000  0  1      -0.000417236905",
+      "G21  22187654.380 8                  22187651.090 7  22187649.570 6"
+    ]
+  },
+  "expected": {
+    "epoch": "2022-11-08T00:07:30",
+    "scale": "GPS",
+    "clock_offset_s": -0.000417236905,
+    "C1C": 22187654.38,
+    "C1C_strength": 8,
+    "C1W": "absent",
+    "C2W": 22187651.09,
+    "C2X": 22187649.57,
+    "antenna_height_m": 1.234,
+    "glonass_channels": "2:-4 5:1 12:-1 24:2",
+    "repairs": "wide-antenna-fields shifted-header-time narrow-glonass-slots"
+  },
+  "tolerance": {
+    "epoch": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "scale": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "clock_offset_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C1C": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C1C_strength": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C1W": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C2W": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C2X": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "antenna_height_m": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "glonass_channels": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "repairs": {
+      "why": "the line writes this number; a reader must not change a digit"
+    }
+  },
+  "notes": "All lines are written by hand. The three header lines stand beside their columns as the program gLAB writes them: antenna offset in fields 15 wide, time system shifted, slot groups 6 columns wide instead of 7. The satellite line ends after four fields."
+}

@@ -1,0 +1,65 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A line of 20 km in UTM zone 13",
+  "operation": "grid-line",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.4",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "computed for the document; exact values from the projected end points of the geodesic",
+  "inputs": {
+    "projection": "transverse-mercator",
+    "ellipsoid": "GRS 80",
+    "origin_latitude_degrees": 0,
+    "origin_longitude_degrees": -105,
+    "scale": 0.9996,
+    "false_easting_m": 500000,
+    "false_northing_m": 0,
+    "latitude_degrees": 40,
+    "longitude_degrees": -103.5,
+    "azimuth_degrees": 35,
+    "distance_m": 20000
+  },
+  "expected": {
+    "to_easting_m": 639233.84442,
+    "to_northing_m": 4445405.80833,
+    "exact_arc_to_chord_arcsec": -5.54643,
+    "formula_arc_to_chord_arcsec": -5.54592,
+    "exact_scale_factor": 0.999819982693,
+    "scale_factor": 0.999819982682,
+    "formula_scale_factor": 0.999819983184
+  },
+  "tolerance": {
+    "to_easting_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "to_northing_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "exact_arc_to_chord_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "formula_arc_to_chord_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "exact_scale_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "formula_scale_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 0.999819983183 for the last value, with r² = 4.0600957538e13; the mean latitude of the ends gives r² = 4.060095734e13. See crates/geodesy/FINDINGS.md."
+}

@@ -4,7 +4,9 @@ mod adjust;
 mod cogo;
 mod convert;
 mod geodesy;
+mod gnss_files;
 mod network;
+mod projection;
 mod request;
 
 use landsurvey_core::LeapSecondTable;
@@ -29,7 +31,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 32] = [
+const COMMANDS: [Command; 47] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -218,6 +220,111 @@ const COMMANDS: [Command; 32] = [
         changes: "nothing",
         fields: cogo::resection_fields,
         run: cogo::resection_command,
+    },
+    Command {
+        name: "gnss-file summary",
+        does: "Says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read.",
+        changes: "nothing",
+        fields: gnss_files::summary_fields,
+        run: gnss_files::summary,
+    },
+    Command {
+        name: "rinex epoch",
+        does: "Reads the observations of one epoch of a RINEX observation file.",
+        changes: "nothing",
+        fields: gnss_files::epoch_fields,
+        run: gnss_files::epoch,
+    },
+    Command {
+        name: "rinex ephemeris",
+        does: "Reads the broadcast messages of one satellite from a RINEX navigation file.",
+        changes: "nothing",
+        fields: gnss_files::ephemeris_fields,
+        run: gnss_files::ephemeris,
+    },
+    Command {
+        name: "sp3 satellite",
+        does: "Reads the positions and clocks of one satellite from an SP3 file.",
+        changes: "nothing",
+        fields: gnss_files::orbit_fields,
+        run: gnss_files::orbit,
+    },
+    Command {
+        name: "rinex-clock values",
+        does: "Reads the clock values of one satellite or station from a RINEX clock file.",
+        changes: "nothing",
+        fields: gnss_files::clock_fields,
+        run: gnss_files::clock,
+    },
+    Command {
+        name: "antex antenna",
+        does: "Reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction.",
+        changes: "nothing",
+        fields: gnss_files::antenna_fields,
+        run: gnss_files::antenna,
+    },
+    Command {
+        name: "grid zones",
+        does: "Lists the zones of a state plane system with their foot and the source of their constants.",
+        changes: "nothing",
+        fields: projection::zones_fields,
+        run: projection::grid_zones,
+    },
+    Command {
+        name: "grid from-geodetic",
+        does: "Computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS.",
+        changes: "nothing",
+        fields: projection::from_geodetic_fields,
+        run: projection::grid_from_geodetic,
+    },
+    Command {
+        name: "grid to-geodetic",
+        does: "Computes latitude and longitude from easting and northing in a zone.",
+        changes: "nothing",
+        fields: projection::to_geodetic_fields,
+        run: projection::grid_to_geodetic,
+    },
+    Command {
+        name: "projection forward",
+        does: "Computes easting and northing in a projection with constants of your own.",
+        changes: "nothing",
+        fields: projection::projection_forward_fields,
+        run: projection::projection_forward,
+    },
+    Command {
+        name: "projection inverse",
+        does: "Computes latitude and longitude from easting and northing in a projection of your own.",
+        changes: "nothing",
+        fields: projection::projection_inverse_fields,
+        run: projection::projection_inverse,
+    },
+    Command {
+        name: "projection line",
+        does: "Computes scale factor, ellipsoidal length and t - T of a line on the grid.",
+        changes: "nothing",
+        fields: projection::projection_line_fields,
+        run: projection::projection_line,
+    },
+    Command {
+        name: "grid-reference encode",
+        does: "Writes the grid reference of MGRS and USNG for a place.",
+        changes: "nothing",
+        fields: projection::encode_fields,
+        run: projection::reference_encode,
+    },
+    Command {
+        name: "grid-reference decode",
+        does: "Reads a grid reference of MGRS or USNG.",
+        changes: "nothing",
+        fields: projection::decode_fields,
+        run: projection::reference_decode,
+    },
+    Command {
+        name: "ground factor",
+        does: "Computes elevation factor and combined factor, and distances between grid and ground.",
+        changes: "nothing",
+        fields: projection::ground_fields,
+        run: projection::ground,
     },
     Command {
         name: "plane adjust",

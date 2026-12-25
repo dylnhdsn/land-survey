@@ -81,6 +81,21 @@ Errors of the command line itself, beside those of the libraries:
 | `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
 | `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
 | `station resection` | a station from directions to three known points | nothing |
+| `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
+| `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
+| `rinex ephemeris` | reads the broadcast messages of one satellite from a RINEX navigation file | nothing |
+| `sp3 satellite` | reads the positions and clocks of one satellite from an SP3 file | nothing |
+| `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
+| `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
+| `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
+| `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
+| `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
+| `projection line` | computes scale factor, ellipsoidal length and t - T of a line on the grid | nothing |
+| `grid-reference encode` | writes the grid reference of MGRS and USNG for a place | nothing |
+| `grid-reference decode` | reads a grid reference of MGRS or USNG | nothing |
+| `ground factor` | computes elevation factor and combined factor, and distances between grid and ground | nothing |
 | `plane adjust` | adjustment and tests of a plane net of distances, azimuths, angles and directions | nothing |
 | `levels adjust` | adjustment and tests of a level net | nothing |
 | `ellipse describe` | error ellipse, region of confidence and circular radius of a point | nothing |
@@ -122,6 +137,35 @@ landsurvey line fit --x '[0, 1, 2, 3, 4]' --y '[0.1, 0.9, 2.2, 2.9, 4.1]'
 ```
 landsurvey geodesic inverse --ellipsoid "GRS 80" --from-latitude-degrees 40 --from-longitude-degrees -105 --to-latitude-degrees 40.01 --to-longitude-degrees -104.99
 landsurvey geodesic area --json '{"ellipsoid": "GRS 80", "points": [{"latitude_degrees": 40, "longitude_degrees": -105}, {"latitude_degrees": 40, "longitude_degrees": -104.99}, {"latitude_degrees": 40.01, "longitude_degrees": -104.99}]}'
+```
+
+### Commands for GNSS files
+
+All six take `path`, or `text` with the content of the file, and `time_scale` for a file that does not state its own clearly. gzip and Hatanaka compression are undone. Answers name the file without its folders.
+
+| Command | More fields |
+|---|---|
+| `gnss-file summary` | none. `report` lists problems, repairs and warnings with line, column and next step: the first 50 of each, and the count of all |
+| `rinex epoch` | `epoch`: as the file writes it, in its own scale; `satellite`: optional |
+| `rinex ephemeris` | `satellite`. Blank fields are left out of `values` |
+| `sp3 satellite` | `satellite`. A missing position or clock is `null` |
+| `rinex-clock values` | `name`: satellite or station |
+| `antex antenna` | `antenna`, `radome`, `serial` (optional); for the correction in one direction `system`, `band`, `zenith_degrees`, `azimuth_degrees` |
+
+Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
+
+### Grids and projections
+
+- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
+- `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
+- `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.
+- `ground factor`: grid distance = combined factor times ground distance. The height is above the ellipsoid.
+
+```
+landsurvey grid from-geodetic --system "SPCS 83" --zone 0405 --frame "NAD 83(2011)" --latitude-degrees 34.05 --longitude-degrees -118.25
+landsurvey grid zones --system SPCS2022 --find CA
+landsurvey grid-reference encode --ellipsoid "WGS 84" --latitude-degrees 40 --longitude-degrees -103.5
 ```
 
 ### plane adjust, levels adjust, ellipse describe, precision check, quantile find

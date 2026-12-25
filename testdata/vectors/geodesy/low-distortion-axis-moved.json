@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Design of a low distortion projection, axis moved to the low side",
+  "operation": "low-distortion-design",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.10",
+    "example": "Worked design"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_degrees": 40,
+    "width_m": 60000,
+    "west_height_m": 1850,
+    "east_height_m": 1550,
+    "axis": "moved"
+  },
+  "expected": {
+    "scale": 1.000249,
+    "west_ppm": 5.9,
+    "middle_ppm": -5.2,
+    "east_ppm": 5.9,
+    "best_axis_offset_m": 31872.0
+  },
+  "tolerance": {
+    "scale": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "west_ppm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "middle_ppm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_ppm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "best_axis_offset_m": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

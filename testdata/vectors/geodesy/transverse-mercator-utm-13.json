@@ -1,0 +1,57 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A point in UTM zone 13",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.1",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "computed for the document, with a second route by the older series",
+  "inputs": {
+    "projection": "transverse-mercator",
+    "ellipsoid": "GRS 80",
+    "origin_latitude_degrees": 0,
+    "origin_longitude_degrees": -105,
+    "scale": 0.9996,
+    "false_easting_m": 500000,
+    "false_northing_m": 0,
+    "latitude_degrees": 40,
+    "longitude_degrees": -103.5
+  },
+  "expected": {
+    "xi": 0.695821332866,
+    "eta": 0.020116903336,
+    "easting_m": 628042.12162,
+    "northing_m": 4428834.70879,
+    "convergence_degrees": 0.964312231444,
+    "scale_factor": 0.999801830577
+  },
+  "tolerance": {
+    "xi": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "eta": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "easting_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

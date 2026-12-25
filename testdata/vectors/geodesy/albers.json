@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Albers equal-area conic",
+  "operation": "equal-area-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.7",
+    "example": "Albers"
+  },
+  "kind": "published",
+  "source": "J. P. Snyder, USGS Professional Paper 1395 (1987)",
+  "inputs": {
+    "projection": "albers",
+    "ellipsoid": "Clarke 1866",
+    "south_parallel_degrees": 29.5,
+    "north_parallel_degrees": 45.5,
+    "origin_latitude_degrees": 23,
+    "origin_longitude_degrees": -96,
+    "false_easting_m": 0,
+    "false_northing_m": 0,
+    "latitude_degrees": 35,
+    "longitude_degrees": -75
+  },
+  "expected": {
+    "easting_m": 1885472.7,
+    "northing_m": 1535925.0
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The southern half, zone 56H",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document, with a second route by the older series",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": -33.85,
+    "longitude_degrees": 151.2,
+    "digits": 5
+  },
+  "expected": {
+    "grid_reference": "56HLH3347153018",
+    "easting_m": 333471.815,
+    "northing_m": 6253018.169
+  },
+  "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    },
+    "easting_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

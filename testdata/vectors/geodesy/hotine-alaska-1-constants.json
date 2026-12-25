@@ -1,0 +1,48 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Alaska zone 1: constants, and the image of the centre",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.5",
+    "example": "Example 2"
+  },
+  "kind": "published",
+  "source": "J. E. Stem, NOAA Manual NOS NGS 5 (1989), section 3.33",
+  "inputs": {
+    "projection": "hotine-a",
+    "ellipsoid": "GRS 80",
+    "origin_latitude_degrees": 57,
+    "origin_longitude_packed": "-133.40",
+    "axis_azimuth_tangent": -0.75,
+    "scale": 0.9999,
+    "false_easting_m": 5000000,
+    "false_northing_m": -5000000,
+    "latitude_degrees": 57,
+    "longitude_packed": "-133.40"
+  },
+  "expected": {
+    "hotine_b": 1.000296461404,
+    "hotine_log_h": 0.00442683393,
+    "sin_gamma_0": -0.3270129554,
+    "longitude_of_origin_degrees": -101.51383956
+  },
+  "tolerance": {
+    "hotine_b": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "hotine_log_h": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    },
+    "sin_gamma_0": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "longitude_of_origin_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
