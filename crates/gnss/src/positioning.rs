@@ -247,8 +247,9 @@ impl Equations for CodeEquations<'_> {
 
     fn design(&self, unknowns: &[f64], rows: &mut SparseRows) -> landsurvey_adjust::Result<()> {
         for (prepared, _) in &self.rows {
-            let [x, y, z] = prepared.range(Self::place(unknowns)).map_err(|e| failed(&e))?.direction();
-            let mut row = vec![(0, -x), (1, -y), (2, -z), (3, 1.0)];
+            let range = prepared.range(Self::place(unknowns)).map_err(|e| failed(&e))?;
+            let [x, y, z] = range.by_receiver(prepared.at.satellite.system.earth_rotation_rad_per_s());
+            let mut row = vec![(0, x), (1, y), (2, z), (3, 1.0)];
             row.extend(
                 further_clock(self.systems, prepared.at.satellite.system).map(|column| (column + 3, 1.0)),
             );

@@ -39,7 +39,7 @@
   },
   "expected": {
     "sent_s": 299.92366224,
-    "travel_s": 0.076337713,
+    "travel_s": 0.076337769,
     "x_m": 6364789.025,
     "y_m": -14298268.493,
     "z_m": 21851197.941,
@@ -90,5 +90,6 @@
       "absolute": 5.1e-07,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 0.076337713 s for the travel time. That is the distance without the rotation of the Earth, 22885470.6257 m, divided by c; the range of 22885487.5548 m gives 0.076337769 s. The coordinates change by 0.1 mm only."
 }

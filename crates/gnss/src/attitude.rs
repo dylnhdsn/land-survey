@@ -3,6 +3,7 @@
 //! Reference: `docs/research/math/05-gnss.md` B.7, B.8 and the Sun of D.2.
 
 use crate::error::{Error, Result, finite};
+use crate::time::mjd_gps;
 use crate::vector::{Row, cross, dot, minus, norm, plus, times, turned_z, unit};
 use landsurvey_core::{Epoch, LeapSecondTable, TimeScale};
 use landsurvey_observations::sky::{Ut1, sun_place};
@@ -23,7 +24,9 @@ const EARTH_RADIUS_M: f64 = 6_378_137.0;
 pub fn sun_position_m(time: Epoch, leap_seconds: &LeapSecondTable) -> Result<[f64; 3]> {
     let utc = time.in_scale(TimeScale::Utc).to_civil(leap_seconds)?;
     let ut1 = Ut1::from_utc(utc, 0.0)?;
-    let sun = sun_place(ut1)?;
+    // The Sun moves by its own time, TT = GPS time + 51.184 s; the Earth turns by UT1.
+    let tt_days = mjd_gps(time)? + 51.184 / 86_400.0 - 51_544.5;
+    let sun = sun_place(Ut1::from_days_since_2000(tt_days)?)?;
     let ((sin_a, cos_a), (sin_d, cos_d)) =
         (sun.place.right_ascension_rad.sin_cos(), sun.place.declination_rad.sin_cos());
     let inertial = times([cos_d * cos_a, cos_d * sin_a, sin_d], sun.distance_au * ASTRONOMICAL_UNIT_M);

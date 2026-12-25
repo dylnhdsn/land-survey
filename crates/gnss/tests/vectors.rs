@@ -403,7 +403,7 @@ fn a_changed_last_digit_is_found() {
         ("b6-range-prn25.json", "range_m", 2e-4),
         ("b7-antenna-offset.json", "y_m", 0.002),
         ("b8-wind-up.json", "cycles", 2e-6),
-        ("b9-code-model.json", "modelled_without_ionosphere_m", 5e-5),
+        ("b9-code-model.json", "modelled_without_ionosphere_m", 1e-4),
         ("c1-tec.json", "l1_m", 2e-4),
         ("c2-klobuchar-first.json", "delay_m", 2e-8),
         ("c6-saastamoinen-first.json", "slant_m", 2e-9),
@@ -412,7 +412,7 @@ fn a_changed_last_digit_is_found() {
         ("c7-gmf.json", "hydrostatic", 1e-12),
         ("c7-niell-first.json", "wet", 2e-12),
         ("c7-vmf3-coefficients.json", "wet", 2e-5),
-        ("d2-sun.json", "x_km", 500.0),
+        ("d2-sun.json", "x_km", 100.0),
         ("e1-ionosphere-free.json", "first", 2e-6),
         ("f1-dilution.json", "pdop", 2e-4),
     ] {

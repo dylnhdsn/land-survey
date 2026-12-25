@@ -12,7 +12,7 @@
   "inputs": {
     "elevation_degrees": 10,
     "height_m": 250,
-    "latitude_degrees": 40.5,
+    "latitude_degrees": 40.0,
     "ah": 0.001197035,
     "bh": 0.002710364,
     "ch": 0.057809273,
@@ -37,8 +37,9 @@
       "why": "half a unit of the last printed digit"
     },
     "pressure_hpa": {
-      "absolute": 0.03,
-      "why": "the delay is printed to 0.1 mm, which is 0.02 to 0.04 hPa of pressure"
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The latitude is that of the station, 40 degrees, also in the step from delay to pressure at the grid point (40.5 degrees); with 40.5 degrees the pressure would be 990.031 hPa. The text of the document does not say which one."
 }

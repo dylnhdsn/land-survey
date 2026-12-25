@@ -40,17 +40,17 @@
   },
   "expected": {
     "geometric_m": 22885487.55479,
-    "clock_m": -28181.89551,
-    "relativity_m": 0.98336,
+    "clock_m": -28181.8955,
+    "relativity_m": 0.98338,
     "troposphere_m": 4.46583,
     "group_delay_m": -2.23363,
-    "modelled_without_ionosphere_m": 22857308.87484,
-    "observed_minus_modelled_m": -4.87884
+    "modelled_without_ionosphere_m": 22857308.87487,
+    "observed_minus_modelled_m": -4.87887
   },
   "tolerance": {
     "geometric_m": {
-      "absolute": 2e-05,
-      "why": "sum of terms that are each rounded to 0.01 mm"
+      "absolute": 3e-05,
+      "why": "sum of five terms that are each rounded to 0.01 mm"
     },
     "clock_m": {
       "absolute": 6e-06,
@@ -61,21 +61,21 @@
       "why": "half a unit of the last printed digit"
     },
     "troposphere_m": {
-      "absolute": 6e-06,
-      "why": "half a unit of the last printed digit"
+      "absolute": 1e-05,
+      "why": "half a unit is 0.000005; the publication takes the whole day 149, the model 149.0035, which adds 0.000004 m (checked with a separate program)"
     },
     "group_delay_m": {
       "absolute": 6e-06,
       "why": "half a unit of the last printed digit"
     },
     "modelled_without_ionosphere_m": {
-      "absolute": 2e-05,
-      "why": "sum of terms that are each rounded to 0.01 mm"
+      "absolute": 3e-05,
+      "why": "sum of five terms that are each rounded to 0.01 mm"
     },
     "observed_minus_modelled_m": {
-      "absolute": 2e-05,
-      "why": "sum of terms that are each rounded to 0.01 mm"
+      "absolute": 3e-05,
+      "why": "sum of five terms that are each rounded to 0.01 mm"
     }
   },
-  "notes": "The document prints 22857311.34754 m with an ionospheric term of 2.47264 m whose coefficients it does not give; without it 22857308.87490 m. The relativity is -0.98342 m there and -0.98336 m here (see b4-clock-prn25), which gives 22857308.87484 m and -4.87884 m. The delay of the path is not in the table and is switched off."
+  "notes": "The document prints 22857311.34754 m with an ionospheric term of 2.47264 m whose coefficients it does not give; without it 22857308.87490 m. The clock and its relativity are those of b4-clock-prn25, 0.00001 m and 0.00004 m from the printed ones, which gives 22857308.87487 m and -4.87887 m. The delay of the path is not in the table and is switched off."
 }

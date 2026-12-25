@@ -116,6 +116,9 @@ Errors of the command line itself, beside those of the libraries:
 | `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
 | `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
 | `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
+| `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
+| `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
+| `gnss position` | computes the position of a receiver from the codes of one epoch or of a file | nothing |
 
 ### convert
 

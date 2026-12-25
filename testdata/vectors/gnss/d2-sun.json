@@ -19,16 +19,16 @@
   },
   "tolerance": {
     "x_km": {
-      "absolute": 200.0,
-      "why": "the sidereal time of USNO in the observations crate and that of the document differ by some 1e-6 rad"
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
     },
     "y_km": {
-      "absolute": 200.0,
-      "why": "the sidereal time of USNO in the observations crate and that of the document differ by some 1e-6 rad"
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
     },
     "z_km": {
-      "absolute": 200.0,
-      "why": "the sidereal time of USNO in the observations crate and that of the document differ by some 1e-6 rad"
+      "absolute": 30.0,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 17 km at the Sun"
     }
   },
   "notes": "DE405 has (70842740.307, 115293403.265, -57704700.667) km: 9500 km or 6 parts in 100000 away."

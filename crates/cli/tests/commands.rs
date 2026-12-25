@@ -117,6 +117,9 @@ fn version_and_help() {
             "level collimation-test",
             "level double-run",
             "level gravity",
+            "gnss satellite",
+            "gnss corrections",
+            "gnss position",
         ]
     );
 }

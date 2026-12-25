@@ -34,8 +34,8 @@
     "t_s": 299.92366224
   },
   "expected": {
-    "polynomial_m": 28181.89551,
-    "relativity_m": -0.98336,
+    "polynomial_m": 28181.8955,
+    "relativity_m": -0.98338,
     "group_delay_m": -2.23363
   },
   "tolerance": {
@@ -52,5 +52,5 @@
       "why": "half a unit of the last printed digit"
     }
   },
-  "notes": "The publication prints -0.98342 m for the relativity, from a velocity by differences of rounded positions. The document gives -0.98336 m as its own value; that is expected here."
+  "notes": "The publication prints 28181.89551 m and -0.98342 m, the document adds -0.98336 m as its own value. The polynomial with all digits gives 28181.895498 m; the printed value comes from the seconds rounded to 9 digits. The relativity with the exact velocity is -0.983381 m; -0.98342 m comes from the velocity rounded to 1 mm/s. Both were computed a second time with a separate program."
 }
