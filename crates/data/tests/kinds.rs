@@ -250,7 +250,7 @@ fn kinds() -> Vec<(&'static str, Value, &'static [&'static str])> {
             json!({
                 "question": "Where is the corner?",
                 "options": [{"name": "record", "effect": "0.03 ft south", "evidence": ["evidence-1.1"]}],
-                "who_may_answer": "licensed-person", "default_order": ["monuments", "distances"],
+                "who_may_answer": "licensed-person", "about": ["point-3", "course-2"], "default_order": ["monuments", "distances"],
                 "deadline": "2027-01-15"
             }),
             &["question", "options", "who_may_answer"],
@@ -497,6 +497,8 @@ fn links_lead_to_the_right_kind_and_say_which_sort_they_are() {
             text(content.made_from().iter().map(ToString::to_string).collect()),
         )
     };
+    assert_eq!(names("question"), ("point-3 course-2".into(), "file-2.1 evidence-1.1".into()));
+    assert_eq!(wrong("question", "about", json!(["point-3.1"])).name(), "unreadable-name");
     assert_eq!(names("observation"), ("setup-4".into(), "file-2.1".into()));
     assert_eq!(names("reduction"), (String::new(), "file-2.1 observation-71.1 setup-4.1".into()));
     assert_eq!(names("run"), ("point-3 point-4".into(), "file-2.1 coordinate-1.1 reduction-71.1".into()));

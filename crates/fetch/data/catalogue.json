@@ -1,0 +1,786 @@
+{
+ "form": 1,
+ "made_from": "docs/research/data/catalogue.json, checked 2026-12-24, and the list of refusals of 2026-12-25",
+ "terms": {
+  "ngs": {
+   "text": "The information on NGS Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose",
+   "address": "https://beta.ngs.noaa.gov/",
+   "duty": "Name NGS as the source."
+  },
+  "noaa-open-data": {
+   "text": "NOAA data disseminated through NODD are open to the public and can be used as desired. NOAA requests attribution for the use or dissemination of unaltered NOAA data. However, it is not permissible to state or imply endorsement by or affiliation with NOAA. If you modify NOAA data, you may not state or imply that it is original, unaltered NOAA data.",
+   "address": "https://registry.opendata.aws/noaa-ncn/",
+   "duty": "Name NOAA as the source; no hint of endorsement; do not call changed data original."
+  },
+  "us-software": {
+   "text": "Software code created by U.S. Government employees is not subject to copyright in the United States (17 U.S.C. §105). For other countries: a royalty-free, nonexclusive license to use, copy, and create derivative works of the Software outside of the United States.",
+   "address": "https://github.com/noaa-ngs/htdp",
+   "duty": "Passing the files on outside the United States is not named in the licence."
+  },
+  "wmm": {
+   "text": "The WMM source code is in the public domain and not licensed or under copyright. The information and software may be used freely by the public.",
+   "address": "https://www.ncei.noaa.gov/products/world-magnetic-model",
+   "duty": "A notice of the US government material is asked for."
+  },
+  "igs": {
+   "text": "By accessing data, products, and any other information from the IGS, users agree to appropriately cite and attribute these resources to providers and their sponsors",
+   "address": "https://igs.org/documents-posters/",
+   "duty": "Cite the IGS. The terms are silent on commercial use and on passing on; the question to the IGS is open."
+  },
+  "code": {
+   "text": "Products of CODE: cite the DOI that IAR_README.TXT names, such as 10.48350/197025. No sentence on commercial use of the products was found; the web notice of the University of Bern forbids commercial use of the information on its website.",
+   "address": "https://www.aiub.unibe.ch/download/CODE/IAR_README.TXT",
+   "duty": "Cite CODE and the IGS. Whether a sold product may use the files is open."
+  },
+  "esa": {
+   "text": "The navigation office of ESA calls its products freely available. ESA's geodetic data may not be passed on for commercial gain without its written consent.",
+   "address": "http://navigation-office.esa.int/",
+   "duty": "Never pass on."
+  },
+  "not-read": {
+   "text": "The terms were not read, because the server is closed to programs or needs an account.",
+   "address": "docs/research/data/01-public-data.md",
+   "duty": "A person reads the terms at the server."
+  }
+ },
+ "servers": [
+  {
+   "host": "noaa-cors-pds.s3.amazonaws.com",
+   "state": "may-fetch",
+   "reason": "robots.txt has no bar; open to the public"
+  },
+  {
+   "host": "geodesy.noaa.gov",
+   "state": "may-fetch",
+   "reason": "robots.txt has no bar; public domain by the sentence of NGS"
+  },
+  {
+   "host": "raw.githubusercontent.com",
+   "state": "may-fetch",
+   "reason": "robots.txt has no bar; licence of each repository"
+  },
+  {
+   "host": "www.ncei.noaa.gov",
+   "state": "may-fetch",
+   "reason": "robots.txt has no bar; public domain"
+  },
+  {
+   "host": "zhw-b.s3.cloud.switch.ch",
+   "state": "terms-to-accept",
+   "reason": "robots.txt has no bar; commercial use of the products of CODE is not settled"
+  },
+  {
+   "host": "cddis.nasa.gov",
+   "state": "needs-account",
+   "reason": "needs a login of NASA Earthdata"
+  },
+  {
+   "host": "files.igs.org",
+   "state": "closed",
+   "reason": "robots.txt names and bars AI agents"
+  },
+  {
+   "host": "igs.org",
+   "state": "closed",
+   "reason": "robots.txt names and bars AI agents"
+  },
+  {
+   "host": "www.igs.org",
+   "state": "closed",
+   "reason": "robots.txt names and bars AI agents"
+  },
+  {
+   "host": "celestrak.org",
+   "state": "closed",
+   "reason": "robots.txt names and bars AI agents"
+  },
+  {
+   "host": "rgpdata.ign.fr",
+   "state": "closed",
+   "reason": "robots.txt names and bars AI agents"
+  },
+  {
+   "host": "igs.bkg.bund.de",
+   "state": "closed",
+   "reason": "robots.txt bars /root_ftp/, that is all data, to all programs"
+  },
+  {
+   "host": "cacsa.nrcan.gc.ca",
+   "state": "closed",
+   "reason": "robots.txt bars everything to all programs"
+  },
+  {
+   "host": "epncb.oma.be",
+   "state": "closed",
+   "reason": "robots.txt bars the products to all programs"
+  },
+  {
+   "host": "api.weather.gov",
+   "state": "closed",
+   "reason": "robots.txt bars everything to all programs"
+  },
+  {
+   "host": "www.ngs.noaa.gov",
+   "state": "closed",
+   "reason": "robots.txt bars the datasheet script to all programs; geodesy.noaa.gov has the same data"
+  },
+  {
+   "host": "vdatum.noaa.gov",
+   "state": "closed",
+   "reason": "the download page refused (403)"
+  },
+  {
+   "host": "tnmaccess.nationalmap.gov",
+   "state": "closed",
+   "reason": "the service refused (403)"
+  },
+  {
+   "host": "lists.igs.org",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "www.navcen.uscg.gov",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "api.tidesandcurrents.noaa.gov",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "scedc.caltech.edu",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "ga-gnss-data-rinex-v1.s3.amazonaws.com",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "s3-ap-southeast-2.amazonaws.com",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "s3-us-west-2.amazonaws.com",
+   "state": "closed",
+   "reason": "robots.txt itself was refused (403)"
+  },
+  {
+   "host": "igs.gnsswhu.cn",
+   "state": "closed",
+   "reason": "offers files by FTP only, and this program uses https only"
+  },
+  {
+   "host": "navigation-office.esa.int",
+   "state": "closed",
+   "reason": "known by http only, without certificates, and this program uses https only"
+  }
+ ],
+ "sets": [
+  {
+   "id": "geoid18-conus",
+   "title": "GEOID18, conterminous states",
+   "what": "Geoid heights from NAD 83(2011) to NAVD 88, little-endian .bin.",
+   "address": "https://geodesy.noaa.gov/PC_PROD/GEOID18/Format_pc/g2018u0.bin",
+   "name": "g2018u0.bin",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-geoid-bin",
+   "research": "ngs-geoid18",
+   "about_bytes": 34297008,
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ]
+  },
+  {
+   "id": "nadcon5-ussd-nad27",
+   "title": "NADCON 5.0, ussd to nad27, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/ussd.nad27.conus/nadcon5.ussd.nad27.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.ussd.nad27.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "nadcon5-nad27-nad83-1986",
+   "title": "NADCON 5.0, nad27 to nad83_1986, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad27.nad83_1986.conus/nadcon5.nad27.nad83_1986.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.nad27.nad83_1986.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "about_bytes": 100432,
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "nadcon5-nad83-1986-nad83-harn",
+   "title": "NADCON 5.0, nad83_1986 to nad83_harn, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad83_1986.nad83_harn.conus/nadcon5.nad83_1986.nad83_harn.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.nad83_1986.nad83_harn.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "nadcon5-nad83-harn-nad83-fbn",
+   "title": "NADCON 5.0, nad83_harn to nad83_fbn, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad83_harn.nad83_fbn.conus/nadcon5.nad83_harn.nad83_fbn.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.nad83_harn.nad83_fbn.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "nadcon5-nad83-fbn-nad83-2007",
+   "title": "NADCON 5.0, nad83_fbn to nad83_2007, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad83_fbn.nad83_2007.conus/nadcon5.nad83_fbn.nad83_2007.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.nad83_fbn.nad83_2007.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "nadcon5-nad83-2007-nad83-2011",
+   "title": "NADCON 5.0, nad83_2007 to nad83_2011, conterminous states",
+   "what": "Shifts of latitude and longitude between two datums, in arc-seconds.",
+   "address": "https://geodesy.noaa.gov/pub/nadcon5/20160901release/Builds/nad83_2007.nad83_2011.conus/nadcon5.nad83_2007.nad83_2011.conus.{component}.trn.20160901.b",
+   "name": "nadcon5.nad83_2007.nad83_2011.conus.{component}.trn.20160901.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-nadcon5",
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ],
+   "components": [
+    "lat",
+    "lon"
+   ]
+  },
+  {
+   "id": "vertcon3-ngvd29-navd88",
+   "title": "VERTCON 3.0, NGVD 29 to NAVD 88, conterminous states",
+   "what": "Shifts of heights in metres, to add to the old height.",
+   "address": "https://geodesy.noaa.gov/pub/vertcon3/20190601release/Builds/ngvd29.navd88.conus/vertcon_3.0_20190601.ngvd29.navd88.conus.oht.trn.b",
+   "name": "vertcon_3.0_20190601.ngvd29.navd88.conus.oht.trn.b",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-b-grid",
+   "research": "ngs-vertcon3",
+   "about_bytes": 2465424,
+   "covers": [
+    24,
+    50,
+    -125,
+    -66
+   ]
+  },
+  {
+   "id": "htdp-velocities",
+   "title": "HTDP 3.6.0, initvl.f",
+   "what": "The velocity grids of the velocity model of NGS, from a fixed commit.",
+   "address": "https://raw.githubusercontent.com/noaa-ngs/htdp/59fdbe6b7cf5fabf79f901801ecdc33e7ca2095c/initvl.f",
+   "name": "initvl.f",
+   "state": "may-fetch",
+   "terms": "us-software",
+   "format": "htdp-fortran-data",
+   "research": "ngs-htdp",
+   "about_bytes": 4671422,
+   "sha256": "06455583630018c888db5f6828e55972b80477548df92790a3e5a30483dc1e56"
+  },
+  {
+   "id": "htdp-limits",
+   "title": "HTDP 3.6.0, initbd.f",
+   "what": "The limits of the regions of the velocity model of NGS, from a fixed commit.",
+   "address": "https://raw.githubusercontent.com/noaa-ngs/htdp/59fdbe6b7cf5fabf79f901801ecdc33e7ca2095c/initbd.f",
+   "name": "initbd.f",
+   "state": "may-fetch",
+   "terms": "us-software",
+   "format": "htdp-fortran-data",
+   "research": "ngs-htdp",
+   "about_bytes": 784933,
+   "sha256": "66da175e3cb7a979b3179633a2517b194f14286e47f154bffca9760315de696d"
+  },
+  {
+   "id": "cors-coordinates",
+   "title": "Coordinates and velocity of a CORS station",
+   "what": "ITRF2020 and NAD 83 with velocities, one sheet for a station.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/{station}_20.coord.txt",
+   "name": "{station}_20.coord.txt",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "ngs-cors-coordinates",
+   "research": "cors-coord",
+   "about_bytes": 8000
+  },
+  {
+   "id": "cors-list-nad83",
+   "title": "All CORS stations, NAD 83(2011)",
+   "what": "Latitude, longitude, height, velocity and status of every station with a computed velocity. `data plan` finds the stations near a place in it.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/nad83_2011_geo.comp.txt",
+   "name": "nad83_2011_geo.comp.txt",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "ngs-cors-list",
+   "research": "cors-coord",
+   "about_bytes": 285916
+  },
+  {
+   "id": "cors-list-itrf2020",
+   "title": "All CORS stations, ITRF2020",
+   "what": "As cors-list-nad83, in ITRF2020 at epoch 2020.00.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/itrf2020_geo.comp.txt",
+   "name": "itrf2020_geo.comp.txt",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "ngs-cors-list",
+   "research": "cors-coord",
+   "about_bytes": 302152
+  },
+  {
+   "id": "cors-log",
+   "title": "Log of a CORS station",
+   "what": "Receivers, antennas and firmware over time. It names contact persons.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/station_log/{station}.log.txt",
+   "name": "{station}.log.txt",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "igs-site-log",
+   "research": "cors-logs",
+   "about_bytes": 30000
+  },
+  {
+   "id": "cors-observations",
+   "title": "Observations of a CORS station, one day",
+   "what": "RINEX with Hatanaka compression, packed with gzip. After 30 days one epoch every 30 s.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/rinex/{year}/{day}/{station}/{station}{day}0.{yy}d.gz",
+   "name": "{station}{day}0.{yy}d.gz",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "rinex-hatanaka-gzip",
+   "research": "cors-rinex",
+   "about_bytes": 1300000
+  },
+  {
+   "id": "broadcast-gps",
+   "title": "Broadcast ephemerides of GPS, one day",
+   "what": "RINEX 2 navigation file, packed with gzip.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/rinex/{year}/{day}/brdc{day}0.{yy}n.gz",
+   "name": "brdc{day}0.{yy}n.gz",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "rinex-navigation-gzip",
+   "research": "brdc",
+   "about_bytes": 70600
+  },
+  {
+   "id": "broadcast-glonass",
+   "title": "Broadcast ephemerides of GLONASS, one day",
+   "what": "RINEX 2 navigation file, packed with gzip.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/rinex/{year}/{day}/brdc{day}0.{yy}g.gz",
+   "name": "brdc{day}0.{yy}g.gz",
+   "state": "may-fetch",
+   "terms": "noaa-open-data",
+   "format": "rinex-navigation-gzip",
+   "research": "brdc"
+  },
+  {
+   "id": "antenna-ngs",
+   "title": "Antenna calibrations of NGS",
+   "what": "Phase centres of the receiver antennas that NGS calibrated, ANTEX.",
+   "address": "https://geodesy.noaa.gov/ANTCAL/LoadFile?file=ngs20.atx",
+   "name": "ngs20.atx",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "antex",
+   "research": "antex"
+  },
+  {
+   "id": "mark-datasheet",
+   "title": "Data of one mark",
+   "what": "Coordinates, heights and their accuracies of a mark by its PID, as JSON.",
+   "address": "https://geodesy.noaa.gov/api/nde/pid?pid={pid}",
+   "name": "ngs-mark-{pid}.json",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-mark-json",
+   "research": "ngs-datasheets"
+  },
+  {
+   "id": "marks-of-state",
+   "title": "Datasheets of all marks of a state",
+   "what": "All published marks of a state, packed as zip. California: about 45 MB. Sheets can name private persons.",
+   "address": "https://geodesy.noaa.gov/pub/DS_ARCHIVE/DataSheets/{STATE}.ZIP",
+   "name": "ngs-marks-{state}.zip",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "ngs-datasheets-zip",
+   "research": "ngs-datasheets",
+   "about_bytes": 45000000,
+   "member": {
+    "ends_with": ".txt",
+    "name": "ngs-marks-{state}.txt"
+   }
+  },
+  {
+   "id": "calibration-base-lines",
+   "title": "Calibration base lines of a state",
+   "what": "Lengths of the EDM test lines of a state.",
+   "address": "https://geodesy.noaa.gov/pub/BASELINES/{state}",
+   "name": "ngs-base-lines-{state}.txt",
+   "state": "may-fetch",
+   "terms": "ngs",
+   "format": "text",
+   "research": "ngs-cbl",
+   "about_bytes": 70000
+  },
+  {
+   "id": "magnetic-wmm2025",
+   "title": "World Magnetic Model 2025",
+   "what": "Coefficients for the declination from 2025.0 to 2030.0, packed as zip.",
+   "address": "https://www.ncei.noaa.gov/sites/default/files/2024-12/WMM2025COF.zip",
+   "name": "wmm2025cof.zip",
+   "state": "may-fetch",
+   "terms": "wmm",
+   "format": "wmm-zip",
+   "research": "wmm",
+   "about_bytes": 42887,
+   "member": {
+    "ends_with": "wmm.cof",
+    "name": "wmm2025.cof"
+   }
+  },
+  {
+   "id": "igs-orbits-final",
+   "title": "IGS final orbits of GPS, one day",
+   "what": "Precise positions every 15 minutes, SP3 with gzip. The final file comes after about two weeks.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/rinex/{year}/{day}/IGS0OPSFIN_{year}{day}0000_01D_15M_ORB.SP3.gz",
+   "name": "igs0opsfin_{year}{day}0000_01d_15m_orb.sp3.gz",
+   "state": "terms-to-accept",
+   "terms": "igs",
+   "format": "sp3-gzip",
+   "research": "igs-orbits",
+   "reason": "The terms of the IGS are silent on commercial use; the question is open.",
+   "about_bytes": 97375
+  },
+  {
+   "id": "igs-orbits-rapid",
+   "title": "IGS rapid orbits of GPS, one day",
+   "what": "Precise positions every 15 minutes, SP3 with gzip.",
+   "address": "https://noaa-cors-pds.s3.amazonaws.com/rinex/{year}/{day}/IGS0OPSRAP_{year}{day}0000_01D_15M_ORB.SP3.gz",
+   "name": "igs0opsrap_{year}{day}0000_01d_15m_orb.sp3.gz",
+   "state": "terms-to-accept",
+   "terms": "igs",
+   "format": "sp3-gzip",
+   "research": "igs-orbits",
+   "reason": "The terms of the IGS are silent on commercial use; the question is open."
+  },
+  {
+   "id": "code-orbits-final",
+   "title": "CODE final orbits, one day",
+   "what": "Positions every 5 minutes of GPS, GLONASS and Galileo, SP3 with gzip.",
+   "address": "https://zhw-b.s3.cloud.switch.ch/aiub/CODE/{year}/COD0OPSFIN_{year}{day}0000_01D_05M_ORB.SP3.gz",
+   "name": "cod0opsfin_{year}{day}0000_01d_05m_orb.sp3.gz",
+   "state": "terms-to-accept",
+   "terms": "code",
+   "format": "sp3-gzip",
+   "research": "ac-orbits",
+   "reason": "Commercial use of the products of CODE is not settled; the question is open.",
+   "about_bytes": 665107
+  },
+  {
+   "id": "code-clocks-final",
+   "title": "CODE final clocks, one day",
+   "what": "Clocks every 30 s. The address follows the rule of the names; no file was opened by it.",
+   "address": "https://zhw-b.s3.cloud.switch.ch/aiub/CODE/{year}/COD0OPSFIN_{year}{day}0000_01D_30S_CLK.CLK.gz",
+   "name": "cod0opsfin_{year}{day}0000_01d_30s_clk.clk.gz",
+   "state": "terms-to-accept",
+   "terms": "code",
+   "format": "rinex-clock-gzip",
+   "research": "ac-orbits",
+   "reason": "Commercial use of the products of CODE is not settled; the question is open.",
+   "about_bytes": 12000000
+  },
+  {
+   "id": "code-biases-final",
+   "title": "CODE final biases, one day",
+   "what": "Biases of the signals, belonging to the clocks of CODE.",
+   "address": "https://zhw-b.s3.cloud.switch.ch/aiub/CODE/{year}/COD0OPSFIN_{year}{day}0000_01D_01D_OSB.BIA.gz",
+   "name": "cod0opsfin_{year}{day}0000_01d_01d_osb.bia.gz",
+   "state": "terms-to-accept",
+   "terms": "code",
+   "format": "bias-sinex-gzip",
+   "research": "biases",
+   "reason": "Commercial use of the products of CODE is not settled; the question is open.",
+   "about_bytes": 140000
+  },
+  {
+   "id": "antenna-igs-code",
+   "title": "Antenna calibrations of the IGS, copy of CODE",
+   "what": "Phase centres of satellites and receiver antennas, ANTEX, newest release.",
+   "address": "https://zhw-b.s3.cloud.switch.ch/aiub/BSWUSER54/REF/I20.ATX",
+   "name": "i20.atx",
+   "state": "terms-to-accept",
+   "terms": "code",
+   "format": "antex",
+   "research": "antex",
+   "reason": "Commercial use of the products of CODE is not settled; the question is open. The terms of the IGS count too.",
+   "about_bytes": 61594647
+  },
+  {
+   "id": "igs-products-cddis",
+   "title": "IGS orbits and clocks at their original place",
+   "what": "All products of the IGS.",
+   "address": "https://cddis.nasa.gov/archive/gnss/products/{week}/",
+   "name": "cddis-{week}",
+   "state": "needs-account",
+   "terms": "igs",
+   "format": "sp3-gzip",
+   "research": "igs-orbits",
+   "reason": "Needs a login of NASA Earthdata. A person fetches them; igs-orbits-final has the orbits without a login."
+  },
+  {
+   "id": "antenna-igs-original",
+   "title": "Antenna calibrations of the IGS, original",
+   "what": "igs20.atx.",
+   "address": "https://files.igs.org/pub/station/general/igs20.atx.gz",
+   "name": "antenna-igs-original",
+   "state": "closed",
+   "terms": "igs",
+   "format": "none",
+   "research": "antex",
+   "reason": "robots.txt of files.igs.org names and bars AI agents. antenna-igs-code is a copy."
+  },
+  {
+   "id": "igs-clocks-whu",
+   "title": "IGS final clocks, mirror in Wuhan",
+   "what": "Clocks every 30 s.",
+   "address": "ftp://igs.gnsswhu.cn/pub/gps/products/{week}/",
+   "name": "igs-clocks-whu",
+   "state": "closed",
+   "terms": "igs",
+   "format": "none",
+   "research": "igs-orbits",
+   "reason": "The mirror has FTP only, and this program uses https only. code-clocks-final are clocks of one centre."
+  },
+  {
+   "id": "esa-orbits-final",
+   "title": "ESA final orbits and clocks",
+   "what": "Positions every 5 minutes.",
+   "address": "http://navigation-office.esa.int/products/gnss-products/{week}/",
+   "name": "esa-orbits-final",
+   "state": "closed",
+   "terms": "esa",
+   "format": "none",
+   "research": "ac-orbits",
+   "reason": "Known by http only, and this program uses https only."
+  },
+  {
+   "id": "broadcast-merged-bkg",
+   "title": "Broadcast ephemerides of all systems, BKG",
+   "what": "BRDC00WRD, RINEX 3.",
+   "address": "https://igs.bkg.bund.de/root_ftp/IGS/BRDC/",
+   "name": "broadcast-merged-bkg",
+   "state": "closed",
+   "terms": "not-read",
+   "format": "none",
+   "research": "brdc",
+   "reason": "robots.txt of igs.bkg.bund.de bars /root_ftp/ to all programs. broadcast-gps and broadcast-glonass are open."
+  },
+  {
+   "id": "mark-datasheet-page",
+   "title": "Datasheet of one mark as a page",
+   "what": "The text sheet of a mark.",
+   "address": "https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl",
+   "name": "mark-datasheet-page",
+   "state": "closed",
+   "terms": "ngs",
+   "format": "none",
+   "research": "ngs-datasheets",
+   "reason": "robots.txt of www.ngs.noaa.gov bars this address to all programs. mark-datasheet has the data."
+  },
+  {
+   "id": "vdatum-grids",
+   "title": "Grids of VDatum",
+   "what": "Tidal datums and their separation.",
+   "address": "https://vdatum.noaa.gov/download.php",
+   "name": "vdatum-grids",
+   "state": "closed",
+   "terms": "not-read",
+   "format": "none",
+   "research": "vdatum",
+   "reason": "The download page refused programs (403)."
+  },
+  {
+   "id": "cacs-observations",
+   "title": "Observations of the Canadian stations",
+   "what": "CACS of Natural Resources Canada.",
+   "address": "https://cacsa.nrcan.gc.ca/gps/data/gpsdata/",
+   "name": "cacs-observations",
+   "state": "closed",
+   "terms": "not-read",
+   "format": "none",
+   "research": "cacs",
+   "reason": "robots.txt of cacsa.nrcan.gc.ca bars all programs."
+  },
+  {
+   "id": "epn-observations",
+   "title": "Observations of the European stations",
+   "what": "EUREF Permanent Network.",
+   "address": "https://epncb.oma.be/pub/",
+   "name": "epn-observations",
+   "state": "closed",
+   "terms": "not-read",
+   "format": "none",
+   "research": "epn",
+   "reason": "robots.txt of epncb.oma.be bars its products to all programs."
+  }
+ ],
+ "needs": [
+  {
+   "name": "heights",
+   "what": "elevations from GNSS, and from NGVD 29",
+   "sets": [
+    "geoid18-conus",
+    "vertcon3-ngvd29-navd88"
+   ]
+  },
+  {
+   "name": "old-datums",
+   "what": "from NAD 27 through every realisation to NAD 83(2011)",
+   "sets": [
+    "nadcon5-nad27-nad83-1986",
+    "nadcon5-nad83-1986-nad83-harn",
+    "nadcon5-nad83-harn-nad83-fbn",
+    "nadcon5-nad83-fbn-nad83-2007",
+    "nadcon5-nad83-2007-nad83-2011"
+   ]
+  },
+  {
+   "name": "velocities",
+   "what": "moving coordinates between epochs in California",
+   "sets": [
+    "htdp-velocities",
+    "htdp-limits"
+   ]
+  },
+  {
+   "name": "find-stations",
+   "what": "the list in which `data plan` finds the stations near a place",
+   "sets": [
+    "cors-list-nad83"
+   ]
+  },
+  {
+   "name": "gnss-baseline",
+   "what": "a baseline from CORS stations on one day",
+   "sets": [
+    "cors-coordinates",
+    "cors-log",
+    "cors-observations",
+    "broadcast-gps",
+    "antenna-ngs",
+    "igs-orbits-final"
+   ]
+  },
+  {
+   "name": "precise-orbits",
+   "what": "precise orbits and clocks of one day, with what bars the other sources",
+   "sets": [
+    "igs-orbits-final",
+    "code-orbits-final",
+    "code-clocks-final",
+    "code-biases-final",
+    "antenna-igs-code",
+    "igs-products-cddis",
+    "antenna-igs-original",
+    "igs-clocks-whu",
+    "esa-orbits-final"
+   ]
+  },
+  {
+   "name": "marks",
+   "what": "published marks of a state and its base lines",
+   "sets": [
+    "marks-of-state",
+    "calibration-base-lines"
+   ]
+  },
+  {
+   "name": "magnetic-north",
+   "what": "declination for magnetic bearings of today",
+   "sets": [
+    "magnetic-wmm2025"
+   ]
+  }
+ ]
+}

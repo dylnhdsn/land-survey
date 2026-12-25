@@ -166,6 +166,9 @@ fn version_and_help() {
             "line precision",
             "area precision",
             "magnetic declination",
+            "data list",
+            "data plan",
+            "data fetch",
             "project create",
             "project show",
             "project status",
@@ -194,6 +197,12 @@ fn version_and_help() {
             "document add",
             "course add",
             "evidence add",
+            "parcel build",
+            "question open",
+            "decision make",
+            "ruleset add",
+            "ruleset check",
+            "check answer",
         ]
     );
 }

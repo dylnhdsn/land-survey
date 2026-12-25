@@ -106,8 +106,43 @@ pub fn may_change(actor: &Actor, record: &RecordName, before: &Value, after: Opt
     if OF_PERSONS.contains(&record.thing.kind.as_str()) {
         actor.as_person("change or withdraw a decision or a signature")?;
     }
+    let answered = before.get("answered_by").is_some_and(|person| !person.is_null());
+    if after.is_none() && (record.thing.kind.as_str() == "question" || answered) {
+        actor.as_person("withdraw a question or the answer to a check")?;
+    }
     if is_private(before) && after.is_some_and(|after| !is_private(after)) {
         actor.as_person("take the mark `private` off a record")?;
+    }
+    Ok(())
+}
+
+/// Refuses everybody but a person at a command that the table marks with `who: person`, before the
+/// project is opened. The table is the one place that says which commands these are.
+///
+/// DATA-LAYER.md, 4.2 and 10, question 5.
+///
+/// # Errors
+/// [`landsurvey_data::Error::PersonNeeded`]; its message names the entry of the table.
+pub(crate) fn only_a_person(actor: &Actor, command: &str, what: &'static str) -> Result<()> {
+    if crate::table::find(command).is_none_or(|entry| entry.who == crate::table::Who::Person) {
+        actor.as_person(what)?;
+    }
+    Ok(())
+}
+
+/// Who may change a question. An agent may write it again with better numbers, but not make it
+/// easier to pass: not take away the need for a licence, nor anything that the question holds up.
+///
+/// DATA-LAYER.md, 4.4.
+///
+/// # Errors
+/// [`landsurvey_data::Error::PersonNeeded`].
+pub(crate) fn may_change_question(actor: &Actor, before: &Value, after: &Value) -> Result<()> {
+    let licensed = |fields: &Value| fields["who_may_answer"] == "licensed-person";
+    let about = |fields: &Value| fields["about"].as_array().cloned().unwrap_or_default();
+    let kept = about(after);
+    if (licensed(before) && !licensed(after)) || about(before).iter().any(|thing| !kept.contains(thing)) {
+        actor.as_person("take away the need for a licence, or a thing that a question concerns")?;
     }
     Ok(())
 }

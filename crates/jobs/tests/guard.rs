@@ -87,6 +87,7 @@ fn every_error_name_is_in_the_lists() {
     // Nothing in the table that no code gives.
     let mut known = own.clone();
     known.extend(names("crates/core/src/error.rs"));
+    known.extend(names("crates/cogo/src/error.rs"));
     let request = file("crates/cli/src/request.rs");
     let invented: Vec<_> = given
         .iter()

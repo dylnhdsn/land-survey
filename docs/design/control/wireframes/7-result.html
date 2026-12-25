@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>7 Result</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Steps">
+  <a href="index.html">Start</a>
+  <a href="1-ask.html">1 Ask</a>
+  <a href="2-known.html">2 Known</a>
+  <a href="3-plan.html">3 Plan</a>
+  <a href="4-compare.html">4 Compare</a>
+  <a href="5-approve.html">5 Approve</a>
+  <a href="6-papers.html">6 Papers</a>
+  <a href="7-result.html" aria-current="step">7 Result</a>
+</nav>
+<p class="always">Quarry Ridge (invented) | NAD83(2011), California zone 5 | epoch 2010.00 | heights above the ellipsoid | metres on the ground; quality in mm (30 mm = 0.10 US survey ft)</p>
+<h1>Result</h1>
+<p>The approved plan beside what was measured.</p>
+<main>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>✕ Not passed: P3</h2>
+  <p><strong>How fine: ✓ passed.</strong> Weakest line P1 to P3: 26.8 of 30 mm in height, 95 %.</p>
+  <p><strong>How well checked: ✕ P3.</strong> In session 3 its antenna height was measured only once. The condition of the plan is not met there. A height wrong by 83 mm could stay hidden and move P3 by 40 mm.</p>
+  <p>P1, P2 and P4: ✓ passed. The condition is met: every antenna height there was measured twice.</p>
+  <p><strong>Cheapest cure:</strong> occupy P3 once more, 1 set-up and 5 hours. A hidden mistake could then move P3 by 25 mm at most, less than the limit of 30 mm.</p>
+  <span class="button">Plan the extra session</span>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>What was planned, what was done</h2>
+  <p>Two things differ from the plan: session 3 ran 4 h 30, not 5 h, and one antenna height was measured once, not twice.</p>
+  <details>
+  <summary class="button">Show all differences</summary>
+  <div class="scroll"><table>
+    <tr><th></th><th>Planned</th><th>Done</th><th>Effect</th></tr>
+    <tr><td>Sessions</td><td>4 of 5 hours</td><td>3 of 5 hours; session 3 only 4 h 30</td><td>Weakest line 26.8 mm, not 26.4</td></tr>
+    <tr><td>Set-ups</td><td>10</td><td>10</td><td>none</td></tr>
+    <tr><td>Antenna heights measured twice</td><td>10</td><td><strong>9</strong></td><td><strong>P3 does not meet the condition</strong></td></tr>
+    <tr><td>Hours at P3 and P4</td><td>10 each</td><td>9 h 30 each</td><td>none: the rule asks for 8 (NGS 92, 4.2)</td></tr>
+    <tr><td>Stations</td><td>C1 and C2</td><td>C1 and C2</td><td>none</td></tr>
+    <tr><td>Place of P3</td><td>P3</td><td>P3. Crew: oaks to 25°, not 40°</td><td>none</td></tr>
+  </table></div>
+  </details>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Each new mark: plan and result</h2>
+  <div class="scroll"><table>
+    <tr><th>Mark</th><th>How fine, height, 95 %: plan</th><th>Result</th><th>The two occupations differ by (N, E, up)</th><th>How well checked</th><th>Answer</th></tr>
+    <tr><td>P1</td><td>19.3 of 30 mm</td><td>19.3</td><td>3, 5, 7 mm</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
+    <tr><td>P2</td><td>19.1</td><td>19.1</td><td>9, 2, 10</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
+    <tr><td>P3</td><td>19.3</td><td>19.7</td><td>1, 8, <strong>24</strong></td><td><strong>session 3: height measured once</strong></td><td><strong>✕ not passed, condition not met</strong></td></tr>
+    <tr><td>P4</td><td>19.1</td><td>19.6</td><td>2, 8, 2</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
+  </table></div>
+  <p>24 mm at P3 is normal for two occupations of this length. But it cannot be said how much of it is a wrong height.</p>
+  <p><strong>About the sigmas:</strong> do not trust a GNSS sigma computed by our core yet, they come out too small (unit G3 is open). The sigmas here come from a published time law instead, and are invented for this job.</p>
+</section>
+
+<section class="w8">
+  <span class="not">not in the core yet</span>
+  <h2>Were the sigmas of the plan right?</h2>
+  <p><strong>✓ Yes, as far as one job can show.</strong> The numbers go into your own table of experience. After some jobs the forecast uses that table and no longer a guess.</p>
+  <details>
+  <summary class="button">Show the test</summary>
+  <div class="scroll"><table>
+    <tr><th>Group</th><th>Found, 1.00 is as planned</th><th>Accepted between</th><th>Answer</th></tr>
+    <tr><td>All</td><td>0.84</td><td>0.54 and 1.60</td><td>✓ as planned</td></tr>
+    <tr><td>Across</td><td>0.91</td><td>0.46 and 1.75</td><td>✓ as planned</td></tr>
+    <tr><td>Height</td><td>0.69</td><td>0.30 and 2.11</td><td>✓ as planned</td></tr>
+  </table></div>
+  <p>95 % test. The core does this test for a net that it adjusts; the comparison with a plan is missing.</p>
+  </details>
+</section>
+
+<section class="w4">
+  <span class="not">not in the core yet</span>
+  <h2>Check against M2</h2>
+  <p>New position minus published:<br>N 8, E 5, up −14 mm</p>
+  <p>M2 is published to 20 mm across and 40 mm in height, 95 %. ✓ It agrees.</p>
+  <p>M2 was not held.</p>
+</section>
+
+<section>
+  <span class="not">not in the core yet</span>
+  <h2>Accept the result</h2>
+  <p>The surveyor accepts marks one by one, or orders the extra session. A forecast is not enough: a statement of accuracy comes from the surveyor.</p>
+  <span class="button person">Accept P1, P2 and P4</span><span class="button person">Order the extra session for P3</span>
+</section>
+
+</main>
+<footer><a class="button" href="6-papers.html">Back</a><a class="button main" href="index.html">Back to the start</a></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "form": 1,
+  "client": "none: written by hand for the tests",
+  "name": "ngs-base-lines-ca.txt",
+  "file": {
+    "set": "calibration-base-lines",
+    "state": "ca"
+  },
+  "address": "https://geodesy.noaa.gov/pub/BASELINES/ca",
+  "fetched_at": "2026-12-25T00:00:00Z",
+  "size": 58,
+  "sha256": "8d1708a62014e635f10d558c2e438fc36410a4a00e47779ee12f7fe8e9a5d07b",
+  "state": "may-fetch",
+  "file_add": {
+    "path": "ngs-base-lines-ca.txt",
+    "format": "text",
+    "source": "https://geodesy.noaa.gov/pub/BASELINES/ca",
+    "fetched": "2026-12-25",
+    "terms": "none: an invented file"
+  }
+}

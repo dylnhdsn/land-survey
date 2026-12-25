@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>6 Confirm</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Steps">
+  <a href="index.html">Start</a>
+  <a href="1-talk.html">1 Talk</a>
+  <a href="2-steps.html">2 Steps</a>
+  <a href="3-door.html">3 Door</a>
+  <a href="4-take-in.html">4 Take in</a>
+  <a href="5-check.html">5 Check</a>
+  <a href="6-confirm.html" aria-current="step">6 Confirm</a>
+  <a href="7-known.html">7 Known</a>
+</nav>
+<p class="always">Juniper Lane (invented) | NAD83(2011), California zone 5 | epoch 2010.00 | no heights | bearings as each document gives them | ground distances, US survey feet</p>
+<h1>Confirm</h1>
+<p>What the checks support is ready. The rest needs your eye.</p>
+<main>
+
+<section class="w8">
+  <span class="not">not in the core yet</span>
+  <h2>Waits for you: 2 numbers and 2 words</h2>
+  <div class="scroll"><table>
+    <tr><th>Value</th><th>Place</th><th>Why it waits</th><th>Your answer</th></tr>
+    <tr><td>241.18 ft</td><td>deed, page 2, line 6</td><td>the map says 241.20</td><td><span class="button person">As read</span><span class="button">Correct</span></td></tr>
+    <tr><td>241.20 ft</td><td>map, label on the east side</td><td>the deed says 241.18</td><td><span class="button person">As read</span><span class="button">Correct</span></td></tr>
+    <tr><td>“an iron pipe”, call 1</td><td>deed, page 2, line 5</td><td>no check can prove a word</td><td><span class="button person">As read</span><span class="button">Correct</span></td></tr>
+    <tr><td>“an oak post”, call 2</td><td>deed, page 2, line 6</td><td>no check can prove a word</td><td><span class="button person">As read</span><span class="button">Correct</span></td></tr>
+  </table></div>
+  <p>You confirm that it <strong>stands there</strong>. You do not decide which number is right for the land.</p>
+</section>
+
+<section class="w4">
+  <span class="not">not in the core yet</span>
+  <h2>✓ Checked: 18 numbers</h2>
+  <p>9 of the deed, 9 of the map. The deed closes, and the two documents agree.</p>
+  <span class="button person">Accept these 18</span><span class="button">Look at each</span>
+  <p>The record keeps which check, or which person, stands behind each value.</p>
+</section>
+
+<section class="w4">
+  <span class="not">not in the core yet</span>
+  <h2>When an agent tries to confirm</h2>
+  <p class="refused"><strong>Refused.</strong> You read this value yourself. A check or a person must confirm it. Nothing was written.</p>
+</section>
+
+<section class="w8">
+  <span class="has">core has it</span>
+  <h2>The records that are there now</h2>
+  <div class="scroll"><table>
+    <tr><th>Record</th><th>What</th><th>Made by</th></tr>
+    <tr><td>document-1.1</td><td>Grant deed of 1952</td><td>agent, for A. Example</td></tr>
+    <tr><td><s>course-1.1</s></td><td><s>188.46 ft</s>, replaced, still readable</td><td>agent, for A. Example</td></tr>
+    <tr><td><strong>course-1.2</strong></td><td><strong>183.46 ft</strong>. Reason: 3 read as 8, page 2, line 5</td><td>agent, for A. Example</td></tr>
+    <tr><td>course-2.1 to 5.1</td><td>The other four calls of the deed</td><td>agent, for A. Example</td></tr>
+    <tr><td>document-2.1, course-6.1 to 10.1</td><td>The map and its five sides</td><td>agent, for A. Example</td></tr>
+    <tr><td>parcel-1.1</td><td>The figure of the deed: closes to 0.01 ft, 1.11 acres</td><td>agent, for A. Example</td></tr>
+  </table></div>
+  <p>The core keeps these today, with every version and reason. It does not keep “checked” or “confirmed” yet, nor the page of a PDF.</p>
+</section>
+
+<section>
+  <span class="has">core has it</span>
+  <h2>Where does 183.46 come from?</h2>
+  <p>parcel-1.1, north side ← course-1.2 (corrected, with the reason) ← document-1.1 ← deed-1952.pdf, unchanged since it came in</p>
+</section>
+
+</main>
+<footer><a class="button" href="5-check.html">Back</a><a class="button main" href="7-known.html">Next</a></footer>
+</body>
+</html>

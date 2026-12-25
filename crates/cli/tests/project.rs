@@ -97,6 +97,52 @@ fn prepared() -> Folder {
     folder
 }
 
+/// What the examples of the boundary side need on top: `person-1`, four courses and points, the rules
+/// of an invented state with a county, a question, a parcel and its checks.
+fn with_boundary(folder: Folder) -> Folder {
+    let rules = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/rules");
+    for name in ["examplia.rules.json", "examplia-north-county.rules.json"] {
+        std::fs::copy(rules.join(name), folder.0.join(name)).unwrap();
+    }
+    let run = |command: &str, mut request: Value| {
+        request["project"] = json!("Lot-7");
+        request["actor"] = person();
+        folder.good(command, &request);
+    };
+    let surveyor =
+        json!({"origin": "entered", "name": "A. Example", "role": "surveyor", "licence": "LS 0000"});
+    run("person add", json!({"items": [surveyor]}));
+    let point = |name: &str| json!({"origin": "entered", "name": name, "role": "boundary"});
+    run("point add", json!({"items": [point("NE"), point("SE"), point("SW")]}));
+    let course = |order: u64, text: &str, angle: f64, metres: f64| {
+        json!({"origin": "entered", "document": "document-1.1", "order": order, "text": text, "kind": "line",
+            "bearing": {"unit": "radian", "si": angle, "north": "unstated"},
+            "distance": {"stated": metres.to_string(), "unit": "metre", "si": metres}})
+    };
+    let quarter = std::f64::consts::FRAC_PI_2;
+    let courses = [
+        course(2, "East 18", quarter, 18.0),
+        course(3, "South 45", 2.0 * quarter, 45.0),
+        course(4, "West 18", 3.0 * quarter, 18.0),
+        course(5, "North 45", 0.0, 45.0),
+    ];
+    run("course add", json!({"items": courses}));
+    let file = |name: &str| json!({"path": name, "format": "rules"});
+    run(
+        "file add",
+        json!({"items": [file("examplia.rules.json"), file("examplia-north-county.rules.json")]}),
+    );
+    run("ruleset add", json!({"file": "file-2.1"}));
+    let option = json!({"name": "by the other corners", "effect": "0.03 ft north", "evidence": []});
+    let question = json!({"origin": "entered", "question": "Where is the corner?", "options": [option],
+        "who_may_answer": "licensed-person", "about": ["point-3"]});
+    run("question open", json!({"fields": question}));
+    let example = landsurvey_jobs::table::find("parcel build").unwrap().example;
+    run("parcel build", serde_json::from_str(example).unwrap());
+    run("ruleset check", json!({"ruleset": "ruleset-1.1", "checked": ["parcel-1.1"]}));
+    folder
+}
+
 fn copy(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for entry in std::fs::read_dir(from).unwrap() {
@@ -173,7 +219,7 @@ fn the_table_is_the_one_of_the_document() {
 
 #[test]
 fn every_example_runs_and_changes_only_what_the_table_says() {
-    let ready = prepared();
+    let ready = with_boundary(prepared());
     let entries = table();
     assert!(entries.len() > landsurvey_jobs::table::COMMANDS.len());
     for entry in entries {
@@ -197,6 +243,8 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
             "the project" if ["project upgrade", "file restore"].contains(&name) => assert!(before == after),
             "the project" if name == "project rebuild-index" => {}
             "the project" => assert!(before != after, "{name} changed nothing"),
+            // Its file is there with its record, so no server is asked: no test asks the web.
+            "new folder" if name == "data fetch" => assert!(before == after),
             "new folder" | "new file" => {
                 assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
             }
@@ -207,7 +255,7 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
 
 #[test]
 fn every_command_refuses_an_unknown_field_and_changes_nothing() {
-    let ready = prepared();
+    let ready = with_boundary(prepared());
     let before = bytes(&ready.0);
     for entry in table() {
         let name = entry["name"].as_str().unwrap();
@@ -392,4 +440,25 @@ fn the_names_of_errors_are_those_of_the_code() {
         .filter(|name| !listed.contains(*name) && !of_no_command.contains(&name.as_str()))
         .collect();
     assert!(missing.is_empty(), "at no command: {missing:?}");
+}
+
+#[test]
+fn an_agent_is_refused_at_the_commands_of_a_person_and_every_check_says_who_has_not_reviewed() {
+    let folder = with_boundary(prepared());
+    let before = bytes(&folder.0);
+    let of_persons: Vec<Value> = of_projects().into_iter().filter(|entry| entry["who"] == "person").collect();
+    assert_eq!(of_persons.len(), 2);
+    for entry in of_persons {
+        let mut request = entry["example"].clone();
+        request["actor"] = agent();
+        let answer = folder.run(entry["name"].as_str().unwrap(), &request);
+        assert_eq!(error_of(&answer), "person-needed", "{answer}");
+    }
+    let mut request =
+        json!({"project": "Lot-7", "actor": agent(), "ruleset": "ruleset-1.1", "checked": ["parcel-1.1"]});
+    assert_eq!(error_of(&folder.run("ruleset check", &request)), "closed-to-agents");
+    assert!(before == bytes(&folder.0));
+    request["actor"] = person();
+    let answer = folder.good("ruleset check", &request);
+    assert!(answer["warnings"].to_string().contains("not reviewed by a licensed surveyor"), "{answer}");
 }

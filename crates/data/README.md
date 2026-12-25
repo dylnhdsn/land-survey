@@ -75,7 +75,7 @@ The design names the fields in words; **the names in JSON were chosen here**. Ev
 | `evidence` | `searched_for`, `result`, `date` | `point`, `description`, `marks`, `photos`, `calls` |
 | `line` | `from`, `to`, `source` | `curve`, `course` |
 | `parcel` | `name`, `lines`, `source` | `area`, `misclosure` |
-| `question` | `question`, `options`, `who_may_answer` | `default_order`, `deadline` |
+| `question` | `question`, `options`, `who_may_answer` | `about`, `default_order`, `deadline` |
 | `decision` | `question`, `choice`, `reason`, `person` | `licence`, `spoken` |
 | `ruleset` | `file`, `compiled`, `sha256` | `county_file` |
 | `check` | `rule`, `ruleset`, `checked`, `result` | `measured`, `limit`, `at_fault`, `answered_by` |
@@ -121,6 +121,7 @@ Quantities are `{"stated":"60.00","unit":"foot-us-survey","si":18.28803657607315
 | `line` | `course` | about | course |
 | `parcel` | `lines[]` | made from | line |
 | `question` | `options[].evidence[]` | made from | any record |
+| `question` | `about[]` | about | any thing |
 | `decision` | `question` | made from | question |
 | `decision` | `person` | about | person |
 | `ruleset` | `file` | made from | file |

@@ -171,6 +171,9 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `line precision` | computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states | nothing |
 | `area precision` | computes the area of a parcel and its standard deviation from the covariance of its corners | nothing |
 | `magnetic declination` | computes the magnetic declination, its uncertainty and yearly change at a place and date from the file `WMM.COF` of NCEI, which the caller names | nothing |
+| `data list` | lists the public data that the catalogue knows, with terms and state | nothing |
+| `data plan` | says which public files would be fetched from where; fetches nothing | nothing |
+| `data fetch` | fetches the files of a plan into a folder, with a record beside each, by the rules of the servers | new folder |
 
 ### Projects, records and files
 
@@ -206,6 +209,12 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `document add` | adds deeds, maps, corner records, field notes | the project |
 | `course add` | adds the calls of a document | the project |
 | `evidence add` | adds what was searched for in the field, found or not | the project |
+| `parcel build` | makes lines and a parcel from courses or from coordinates, with misclosure and area | the project |
+| `question open` | writes down a question with its options, effects and evidence | the project |
+| `decision make` | the answer of a person to a question, with the reason; only a person | the project |
+| `ruleset add` | takes the rules of a state, with those of a county over them | the project |
+| `ruleset check` | checks parcels or outputs against the rules, one check for each rule | the project |
+| `check answer` | the answer of a person to a rule that is open or prepared; only a person | the project |
 
 `landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works. Every command has such an entry. The errors are those that can come out of the libraries behind it, so the list is longer than what a single request can meet.
 
@@ -334,6 +343,24 @@ landsurvey area precision --corners '[[0, 0], [100, 0], [110, 80]]' --covariance
 landsurvey level three-wire --upper-m 1.632 --middle-m 1.411 --lower-m 1.191
 landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-height-m 1.6 --target-height-m 1.5
 landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
+```
+
+## Public data
+
+The work is in `landsurvey-fetch`; its README lists the data sets and the rules. These are the only commands that use the network: `data fetch`, and `data plan` with `ask_server`.
+
+- `data list` shows the catalogue. Each data set has terms and one state: `may-fetch`, `terms-to-accept` (a caller answers "yes" by name, and the answer stands in the record), `needs-account` and `closed` (no option opens these two).
+- `data plan` takes names in `sets` or one `need`. What a need cannot give stands in `left_out` with the reason. `stated_bytes` comes from the server and only with `ask_server`; `about_bytes` is what the research saw once.
+- `result.fetch` of the plan is the input of `data fetch`; add `folder`. It holds no addresses: these come from the catalogue each time.
+- `data fetch` writes `<name>.fetched.json` beside each file. Its `file_add` is an item for `file add`; put the folder before `path`.
+- `file_limit_bytes` lowers the limit of 100 MB for each file; above it, a file is fetched only when `accept_large` names it.
+- A run takes time: 15 s between two requests to one server, and one more request for robots.txt and for each size.
+- `ok` is true when at least one file is there; then look at `complete` and at the `outcome` of each file. A file that is there already with the hash of its record is not asked for again.
+- A server that refused is written down in `landsurvey-refusals.json` in the folder, and later runs with that folder keep away from it.
+
+```sh
+landsurvey data plan --json '{"sets": ["cors-observations", "broadcast-gps"], "date": "2026-12-01", "stations": ["p473"]}'
+landsurvey data plan --json '{"need": "gnss-baseline", "date": "2026-12-01", "place": {"latitude_degrees": 34.1, "longitude_degrees": -117.1}, "station_list": "nad83_2011_geo.comp.txt"}'
 ```
 
 ## Adding a command

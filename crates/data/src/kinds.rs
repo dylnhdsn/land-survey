@@ -1409,6 +1409,9 @@ object! {
         must options: Vec<Choice>,
         /// Who may answer.
         must who_may_answer: Answerer,
+        /// The things it concerns, such as points and courses. As long as it is open, nothing is
+        /// decided about them.
+        may about: Vec<About<AnyThing>>,
         /// The order in which the state ranks calls of a deed, when nothing else decides.
         may default_order: Vec<String>,
         /// The day by which an answer is needed.
@@ -1580,6 +1583,15 @@ pub struct Anything;
 impl Kinds for Anything {
     const KINDS: &'static [&'static str] = &[];
     const EXPECTED: &'static str = "a record of any kind, with its version";
+}
+
+/// Stands for every kind in a link that names a thing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AnyThing;
+
+impl Kinds for AnyThing {
+    const KINDS: &'static [&'static str] = &[];
+    const EXPECTED: &'static str = "a thing of any kind, such as point-3, without a version";
 }
 
 /// Stands for `observation`, `vector`, `reduction` and `coordinate` in a link: what an adjustment

@@ -34,3 +34,12 @@ The crate `data` contains SQLite, which is C code. Cargo compiles it once for ea
 - **Other systems:** a C compiler named `cc`, such as gcc or clang. Not tested.
 - Do not set `LIBSQLITE3_SYS_USE_PKG_CONFIG` and `LIBSQLITE3_FLAGS`: they change which SQLite is used and how it is built.
 - If the build of `libsqlite3-sys` stops because it finds no `cl.exe`, the workload is missing.
+
+## TLS for downloads
+
+The crate `fetch` uses the TLS library of the system, and the certificates come from the store of the system. Nothing in the program can turn the check off.
+
+- **Windows:** nothing to install (Schannel). Tested.
+- **Linux:** OpenSSL with its headers and `pkg-config`, for example `libssl-dev` and `pkg-config` on Debian and Ubuntu, `openssl-devel` on Fedora; to run, OpenSSL and the package `ca-certificates`. Not tested.
+- **macOS:** nothing to install (Security framework). Not tested.
+- The test of the certificate check needs the program `openssl`, which comes with Git for Windows (Git Bash has it on its path). Without it the test prints `SKIPPED`.
