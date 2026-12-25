@@ -976,13 +976,13 @@ $\beta_j$:
 
 **Accuracy and limits.** With $n^4$ (Krüger 1912) the error is below 0.31 µm within 1000 km of the central meridian and 1 mm within 6000 km; with $n^6$ to $n^8$ it is at the rounding level [K11]. The projection becomes singular 90° from the central meridian on the equator. The Redfearn/Thomas/USGS series (C.2) are good to 1 mm inside a UTM zone only.
 
-**Numerical care.** Use $\tau'$, not $\chi$, near the poles. Evaluate the sums by complex Clenshaw: $c_{J+1}=c_{J+2}=0$, $c_j=2c_{j+1}\cos2\zeta'-c_{j+2}+\alpha_j$, $\zeta=\zeta'+c_1\sin2\zeta'$. Reduce $\Delta\lambda$ to $(-\pi,\pi]$. Precompute $\alpha_j,\beta_j,A_r,m(\varphi_0)$ once per zone.
+**Numerical care.** Use $\tau'$, not $\chi$, near the poles. Evaluate the sums by complex Clenshaw: $c_{J+1}=c_{J+2}=0$, $c_j=2c_{j+1}\cos2\zeta'-c_{j+2}+\alpha_j$, $\zeta=\zeta'+c_1\sin2\zeta'$. Reduce $\Delta\lambda$ to $(-\pi,\pi]$. Precompute $\alpha_j,\beta_j,A_r,m(\varphi_0)$ once per zone. Note for all of group C (geodesy finding "Group C, round trips"): a round trip below $10^{-9}$ m is not possible everywhere with radians in double arithmetic, because one step of a latitude or longitude between 1 and 2 rad is $1.4\cdot10^{-9}$ m on the ground, and twice that beyond. Shown for 27000 places in all 1077 zones of SPCS 83 and SPCS2022: 24625 below $10^{-9}$ m, the largest $5.4\cdot10^{-9}$ m, in Alaska.
 
-**Example 1** (published [EPSG 1.3.5.1, "JHS formulas"], recomputed). OSGB 1936 / British National Grid: Airy, $\varphi_0=49°$, $\lambda_0=-2°$, $k_0=0.9996012717$, $E_0=400000$, $N_0=-100000$; point $50°30'$N, $0°30'$E. Published: $\xi'=0.8785743280$, $\eta'=0.0278629616$, $\xi=0.8793956171$, $\eta=0.0278542603$, $A_r=6366914.609$, $m_0=5429228.602$; $E=577274.99$, $N=69740.50$. Recomputed: $m_0=5429228.6015$, $E=577274.9838$, $N=69740.4923$. The printed coordinates differ from the ones their own intermediates give by up to 8 mm; the intermediates agree with this document. Convergence 1.929560856°, $k=0.99998728671$ (derived).
+**Example 1** (published [EPSG 1.3.5.1, "JHS formulas"], recomputed). OSGB 1936 / British National Grid: Airy, $\varphi_0=49°$, $\lambda_0=-2°$, $k_0=0.9996012717$, $E_0=400000$, $N_0=-100000$; point $50°30'$N, $0°30'$E. Published: $\xi'=0.8785743280$, $\eta'=0.0278629616$, $\xi=0.8793956171$, $\eta=0.0278542603$, $A_r=6366914.609$, $m_0=5429228.602$; $E=577274.99$, $N=69740.50$. Recomputed: $m_0=5429228.6015$, $E=577274.9838$, $N=69740.4923$. The printed coordinates differ from the ones their own intermediates give by up to 8 mm; the intermediates agree with this document. Convergence 1.929560856°, $k=0.99998728670$ (derived; was 0.99998728671, corrected from geodesy finding C.1, example 1: 0.99998728670049).
 
 **Example 2** (derived). GRS 80, UTM zone 13 ($\lambda_0=-105°$), $\varphi=40°$, $\lambda=-103.5°$: $\tau'=0.833484957254$, $\xi'=0.694996320804$, $\eta'=0.020110900029$, $\xi=0.695821332866$, $\eta=0.020116903336$; $E=628042.12162$, $N=4428834.70879$ m, $\gamma=0.964312231444°$, $k=0.999801830577$. The inverse returns the input to $10^{-13}$ degree. GRS 80 values: $\alpha_1=8.377318247289\cdot10^{-4}$, $\alpha_2=7.608527848\cdot10^{-7}$, $\alpha_3=1.1976455\cdot10^{-9}$, $\alpha_4=2.42917\cdot10^{-12}$; $\beta_1=8.377321681624\cdot10^{-4}$, $\beta_2=5.90587021\cdot10^{-8}$, $\beta_3=1.6734827\cdot10^{-10}$, $\beta_4=2.164798\cdot10^{-13}$. Check with NCAT or GeographicLib's GeoConvert.
 
-**Second route.** Example 2 by the older series C.2: $E=628042.12162$, $N=4428834.70893$ m (0.1 mm); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
+**Second route.** Example 2 by the older series C.2, with the exact meridian arc: $E=628042.12162$, $N=4428834.70879$ m, the value of the Krüger series (was 4428834.70893, corrected from geodesy finding C.1, second route: that number comes from the arc cut at $e^6$, 0.14 mm off, see C.2 under \"Numerical care\"); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
 
 **Sources.** [K11], [EPSG]. Not checked against the publisher's copy: [EPSG].
 
@@ -1069,15 +1069,15 @@ $$\delta_{12}=\tfrac12(\sin\varphi_3-\sin\varphi_0)(\lambda_2-\lambda_1)$$
 From grid coordinates, with $N_c$ of C.3 and $r_0^2=k_0^2MN$ at $\varphi_0$:
 $$\delta_{12}=\frac{(E_2-E_1)\big[2(N_1-N_c)+(N_2-N_c)\big]}{6r_0^2}$$
 
-**Any conformal projection.** $\delta_{12}\approx\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$ evaluated one third along the line, with $n_\perp$ to the right of the line; use finite differences of $k$. The projected geodesic is always concave towards the line of smallest scale.
+**Any conformal projection.** $\delta_{12}\approx-\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$ evaluated one third along the line, with $n_\perp$ to the right of the line; use finite differences of $k$. (Was $+\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$, corrected from geodesy finding C.4: both examples below and a geodesic projected point by point need the minus sign.) The projected geodesic is always concave towards the line of smallest scale.
 
 **Accuracy and limits.** At 20 km the errors in the examples are 0.0005″ (Transverse Mercator), 0.0003″ (Lambert, geodetic form), 0.007″ (Lambert, grid form). For $D<2$ km and $|E'|<50$ km the correction is below 0.3″. In a straight traverse the corrections accumulate with the same sign [S89 sec. 4.3].
 
 **Numerical care.** Reverse the line and the sign changes, but not the exact value ($\varphi_3$ or $E_3$ changes).
 
-**Example 1** (derived; "exact" is computed from the projected end points of a rigorous geodesic). UTM 13, from the point of C.1 example 2, $\alpha=35°$, $s=20000$ m: end point $E=639233.84442$, $N=4445405.80833$. Exact $\delta_{12}=-5.54643''$; formula $-5.54592''$ ($r^2=4.0600957538\cdot10^{13}$). Exact $D/s=0.999819982693$; Simpson 0.999819982682 ($k_1=0.999801830577$, $k_m=0.999819854269$, $k_2=0.999838648441$); $G$ form 0.999819983183.
+**Example 1** (derived; "exact" is computed from the projected end points of a rigorous geodesic). UTM 13, from the point of C.1 example 2, $\alpha=35°$, $s=20000$ m: end point $E=639233.84442$, $N=4445405.80833$. Exact $\delta_{12}=-5.54643''$; formula $-5.54592''$ ($r^2=4.060095734\cdot10^{13}$, at the mean latitude of the ends). Exact $D/s=0.999819982693$; Simpson 0.999819982682 ($k_1=0.999801830577$, $k_m=0.999819854269$, $k_2=0.999838648441$); $G$ form 0.999819983184. ($r^2$ was $4.0600957538\cdot10^{13}$ and the $G$ form 0.999819983183, corrected from geodesy finding C.4, example 1.)
 
-**Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. $D/s=1.000003128374$, Simpson 1.000003128330.
+**Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. Exact $D/s=1.000003128380$ (was 1.000003128374, corrected from geodesy finding C.4, example 2, by a geodesic integrated step by step), Simpson 1.000003128330.
 
 **Second route.** The values called exact come from projected end points and are the second route.
 
@@ -1117,7 +1117,7 @@ Lines: use Simpson's rule and the general $t-T$ rule of C.4.
 
 **Laborde (Madagascar)** in short [EPSG 1.3.6.2]: a conformal sphere with $B$ as above, $\varphi_s=\sin^{-1}(\sin\varphi_c/B)$, $R=ak_c\sqrt{1-e^2}/(1-e^2\sin^2\varphi_c)$, $C=\psi(\varphi_s)|_{e=0}-B\psi(\varphi_c)$; $\ L=B(\lambda-\lambda_c)$, $q=C+B\psi$, $P=\tan^{-1}\sinh q$; the unit vector is rotated so that the centre is at the origin, giving
 $$U=\cos P\cos L\cos\varphi_s+\sin P\sin\varphi_s,\ V=\cos P\cos L\sin\varphi_s-\sin P\cos\varphi_s,\ W=\cos P\sin L,$$
-$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
+$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start. Note (geodesy finding C.5): neither scale nor convergence is given here. The code of `crates/geodesy` takes both from the derivative of the complex function; differences of coordinates agree.
 
 **Constants.** $a,f$ and the eight zone parameters.
 
@@ -1135,6 +1135,8 @@ $$E=E_0+\frac{2Rk_0\cos\chi\sin\Delta\Lambda}{\mathcal B},\quad N=N_0+\frac{2Rk_
 Inverse: $x=E-E_0$, $y=N-N_0$, $\varrho=\sqrt{x^2+y^2}$, $\vartheta=2\tan^{-1}\frac{\varrho}{2Rk_0}$; $\ \sin\chi=\cos\vartheta\sin\chi_0+\frac{y\sin\vartheta\cos\chi_0}\varrho$, $\ \Delta\Lambda=\operatorname{atan2}(x\sin\vartheta,\ \varrho\cos\chi_0\cos\vartheta-y\sin\chi_0\sin\vartheta)$; $\lambda=\lambda_0+\Delta\Lambda/n$; $\psi=\frac1{2n}\ln\frac{1+\sin\chi}{c(1-\sin\chi)}$; $\varphi(\psi)$. ($\varrho=0$: the origin.) This is the standard spherical inverse and is equivalent to the $g,h,i,j$ form in [EPSG].
 
 Example (published, recomputed): Amersfoort / RD New, Bessel $1/f=299.15281$, $\varphi_0=52°09'22.178''$, $\lambda_0=5°23'15.500''$, $k_0=0.9999079$, $E_0=155000$, $N_0=463000$; 53°N 6°E: $R=6382644.571$, $n=1.000475857$, $c=1.007576465$, $\chi_0=0.909684757$, $\chi=0.924394997$; $E=196105.283$, $N=557057.739$ m. $k=0.99997255896$ (derived).
+
+Note on the convergence (geodesy finding C.6), which the entry did not give: the code of `crates/geodesy` uses $\tan\gamma=\dfrac{\sin\Delta\Lambda\,(\sin\chi+\sin\chi_0)}{\cos\chi\cos\chi_0+(1+\sin\chi\sin\chi_0)\cos\Delta\Lambda}$, tested by differences of coordinates.
 
 **Polar stereographic, north pole** [EPSG 1.3.7.2]:
 $$\varrho=\frac{2ak_0e^{-\psi}}{\sqrt{(1+e)^{1+e}(1-e)^{1-e}}},\quad E=E_0+\varrho\sin(\lambda-\lambda_0),\quad N=N_0-\varrho\cos(\lambda-\lambda_0),\quad k=\frac{\varrho}{a\,m_\varphi},\quad \gamma=\lambda-\lambda_0$$
@@ -1157,7 +1159,7 @@ $q(\varphi)=(1-e^2)\Big[\dfrac{\tanh^{-1}(e\sin\varphi)}e+\dfrac{\sin\varphi}{1-
 **Albers** [EPSG 1.3.13; SN87]. $\nu=\dfrac{m_1^2-m_2^2}{q_2-q_1}$, $\mathcal C=m_1^2+\nu q_1$, $\varrho=\dfrac a\nu\sqrt{\mathcal C-\nu q}$, $\vartheta=\nu(\lambda-\lambda_0)$, $E=E_0+\varrho\sin\vartheta$, $N=N_0+\varrho_0-\varrho\cos\vartheta$. Scale along the parallel $\varrho\nu/(a\,m_\varphi)$, along the meridian its reciprocal. Inverse: $q=(\mathcal C-\varrho^2\nu^2/a^2)/\nu$, $\xi_a$, then table "$\varphi$ from $\xi_a$". Example (published [SN87], recomputed): Clarke 1866, parallels 29.5° and 45.5°, origin 23°N 96°W, point 35°N 75°W: $E=1885472.7$, $N=1535925.0$ m.
 
 **Lambert azimuthal equal-area** [EPSG 1.3.11]. $R_q=a\sqrt{q_P/2}$, $D=\dfrac{a\,m_0}{R_q\cos\xi_0}$, $\mathcal B=R_q\sqrt{\dfrac2{1+\sin\xi_0\sin\xi_a+\cos\xi_0\cos\xi_a\cos\Delta\lambda}}$,
-$E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m.
+$E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m. Note (geodesy finding C.7): the inverse and the polar case are not given here. The code of `crates/geodesy` has the inverse, tested by round trips, and refuses a pole as origin.
 
 Neither may be used for angles or lengths of a survey. For parcel areas use B.4 or the ENU plane.
 
@@ -1171,9 +1173,9 @@ Neither may be used for angles or lengths of a survey. For parcel areas use B.4 
 
 ## C.8 State Plane systems
 
-**SPCS 83** [S89]. Constants of all zones: Appendix A of [S89] (zone code, projection L, T or O, central meridian and scale or standard parallels, grid origin, false coordinates in **metres**). Lambert polynomial constants: Appendix C. Those tables are not repeated here. Alaska zone 1 is oblique Mercator (C.5); the others are C.1 or C.3. Scale at the axis is designed for a grid distortion of at most about 1:10000 in most zones. False coordinates are metric by definition; the foot (US survey or international) is a matter of state law (group G).
+**SPCS 83** [S89]. Constants of all zones: Appendix A of [S89] (zone code, projection L, T or O, central meridian and scale or standard parallels, grid origin, false coordinates in **metres**). Lambert polynomial constants: Appendix C. Those tables are not repeated here. Alaska zone 1 is oblique Mercator (C.5); the others are C.1 or C.3. Scale at the axis is designed for a grid distortion of at most about 1:10000 in most zones. False coordinates are metric by definition; the foot (US survey or international) is a matter of state law (group G). Note (geodesy finding C.8, SPCS 83): the single zone of Kentucky (1600) is younger than [S89]; the code takes its constants from 10 KAR 5:010 (2001).
 
-**SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.)
+**SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.) Note (geodesy finding C.8, SPCS 27): this document has no table of the zones, so the code has none either.
 
 **SPCS 2022**
 
@@ -1211,6 +1213,10 @@ With $k$ from the projection and $R_G=a\sqrt{1-e^2}/(1-e^2\sin^2\varphi)$ [D23 E
 | $\gamma$ | +0°19′26.76″ | +0°04′44.71″ | −0°02′58.71″ |
 
 All values printed by NGS were reproduced to the last digit for these three points; so were three further zones (081010, 081015, 081017), with 0.5 mm as the largest difference in a coordinate.
+
+Note on places far outside a zone (geodesy finding C.8, part 3): no borders of zones are given here. The code of `crates/geodesy` warns when $|k-1|$ is above 3000 ppm or the convergence above 8°. These limits are our choice; every point that NGS published for a zone lies inside. Wider ones hold for SPCS2022 020001 and 480001, SPCS 83 5010 and UPS. No warning does not mean that the place lies in the zone.
+
+Note on zone 492020 (geodesy finding "In the published data of NGS"): the code of `crates/geodesy` reproduces the example points of all 953 zones to half a unit of the last printed digit, except the scale of this one, UT_BRAL. NGS prints 1.000379818; the code and two separate calculations give 1.000379816026, that is $1.974\cdot10^{-9}$ less. Easting, northing and convergence agree. The combined factor and the distortion printed there follow from the printed scale. A cut series at NGS would explain it; that is not confirmed. The table is beta: look again when it is released.
 
 **Design method of NGS** [D23 sec. 3], [NGS22 sec. 6]:
 
@@ -1430,7 +1436,7 @@ Three parameters: $\mathbf R=0,s=0$. Seven: no rates.
 
 $$\mathbf R_X=\begin{bmatrix}1&0&0\\0&c&-s\\0&s&c\end{bmatrix},\quad\mathbf R_Y=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},\quad\mathbf R_Z=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix}$$
 
-($c,s$ = cosine and sine of the angle of that axis). Published parameters were estimated with the small-angle form, so use the small-angle form with them. The full form is for large rotations, for example a local site calibration. Difference between both, all three angles equal (derived): 0.0001 mm at 0.03″, 0.12 mm at 1″, 12 mm at 10″.
+($c,s$ = cosine and sine of the angle of that axis). Published parameters were estimated with the small-angle form, so use the small-angle form with them. The full form is for large rotations, for example a local site calibration. Difference between both, all three angles equal (derived): 0.0001 mm at 0.03″, 0.12 mm at 1″, 12 mm at 10″. Note (geodesy finding D.2, part 3): this depends on the place, which was not stated; at GODE it is 0.21 mm at 1″. For a test compare with the terms of second order, $\theta^2(-X+Y+Z,\,-Y+Z,\,-Z)$.
 
 **Inverse.** Exact: $\ \mathbf X_A=\big[(1+s)\mathbf I\pm[\mathbf R]_\times\big]^{-1}(\mathbf X_B-\mathbf T)$. Common: apply the same formula with all signs reversed; error of the order $(|s|+|\mathbf R|)|\mathbf T|$, 0.0001 mm in the example below, up to 1 cm for old datums.
 
@@ -1528,6 +1534,8 @@ $$\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta 
 | rate | 0.1 | 0.0 | −1.7 | 0 | 0 | 0 | 0.11 |
 | ITRF97 = ITRF96 = ITRF94 | 6.0 | −0.9 | −62.4 | 0 | 0 | −0.26 | 3.38 |
 | rate | 0.1 | −0.6 | −3.1 | 0 | 0 | −0.02 | 0.12 |
+
+Note (geodesy finding D.5, part 3): NAD 83(2011), (CORS96) and (NSRS2007) share one row. A way there and back would return the same coordinates and hide centimetres, so the code of `crates/geodesy` refuses it (`same-parameters`).
 
 ITRF2020, IGS20, IGb20, ITRF2020-u2023 and WGS 84(G2296) are treated as one frame there.
 
@@ -1691,6 +1699,8 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 
 **Sources.** [HTDP], [NCAT], [NGS22].
 
+Note (geodesy finding D.8, part 3): no published example to NATRF2022 exists. The code is tested in parts: the ITRF2020 half by Exercise 5 of HTDP, the sign and size of the rotation by the velocity of GODE.
+
 ## D.9 Covariance propagation through transformations
 
 **Formulas.** For $\mathbf y=g(\mathbf x,\mathbf p)$ with independent $\mathbf x$ and parameters $\mathbf p$: $\ \boldsymbol\Sigma_y=\mathbf J_x\boldsymbol\Sigma_x\mathbf J_x^T+\mathbf J_p\boldsymbol\Sigma_p\mathbf J_p^T$.
@@ -1750,7 +1760,7 @@ Mean normal gravity between the ellipsoid and normal height $H^*$: $\ \bar\gamma
 
 **Example** (derived; the constants $k,m,U_0$ recompute to the published digits). $\varphi=40°$: $\gamma_0=9.8016982964$ (series 9.8016982965); at $h=1650$ m $\gamma=9.7966084919$ m/s². $\gamma_0(45°)=9.8061992025$.
 
-**Second route.** [M80] prints $\gamma_0(45°)=9.806199203$ m/s², so the last figure above is also a **published** value, met to all its digits. For $\bar\gamma$ see the 87 published lines of E.2.
+**Second route.** [M80] prints $\gamma_0(45°)=9.806199203$ m/s², against 9.80619920249 from the printed constants: 0.51 units of the last digit apart, because the constants are rounded too (was "met to all its digits", corrected from geodesy finding E.1, part 3). For $\bar\gamma$ see the 87 published lines of E.2.
 
 **Numerical care.** Use radians in $\sin^2\varphi$; $h$ up to 10 km only in the second-order form.
 
@@ -1780,7 +1790,7 @@ $$H^*=\frac C{\gamma_0}\Big[1+(1+f+m-2f\sin^2\varphi)\frac C{a\gamma_0}+\Big(\fr
 
 **Partials.** $\partial H/\partial C\approx1/\bar g$; $\partial H/\partial g\approx-H/\bar g$: at 1650 m, 1 mGal changes $H$ by 1.7 mm.
 
-**Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530929$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41320$ m by both forms.
+**Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530823$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41319$ m by both forms. ($\bar\gamma$ was 9.7991530929 and $N-\zeta$ was $-0.41320$, corrected from geodesy finding E.2, part 3: the old $\bar\gamma$ was $C/H^*$ with $H^*$ from the series, which is 2 µm short, and not the formula of E.1.)
 
 **Example 2** (published values, recomputed here). NGS publishes test points for the beta of NAPGD2022 with $H$, surface gravity, $N-\zeta$ and $H^{dyn}$ [NAPT]. Route A, exact for these data: $H^*=H+(N-\zeta)$, $C=H^*\bar\gamma$ with $\bar\gamma$ of E.1, $H^{dyn}=C/9.806199$. Route B, the Helmert rule: $C=H(g+4.24\cdot10^{-7}H)$.
 
@@ -1858,7 +1868,7 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 **GEOID18 and earlier NGS geoids: what INTG does** [INTG]. NGS's own program does **not** use the biquadratic rule of D.7. With $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$ (counted from 0 at the south-west node) and $n_\varphi,n_\lambda$ the numbers of rows and columns:
 
 1. If the point is within 0.0001° of node $(i,j)$ in both coordinates, the node value is returned.
-2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$. (These limits fit indices counted from 1. Counted from 0, the window lies inside the grid only for $2\le i\le n_\varphi-4$ and $2\le j\le n_\lambda-4$: use these. Which rule INTG applies in the row and column next to the edge was not read again: "Not confirmed".)
+2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$. (These limits fit indices counted from 1. Counted from 0, the window lies inside the grid only for $2\le i\le n_\varphi-4$ and $2\le j\le n_\lambda-4$: use these. Which rule INTG applies in the row and column next to the edge was not read again: "Not confirmed". Note, geodesy finding E.5, INTG near the edge, part 3: the code of `crates/geodesy` takes 6×6 nodes where they exist, then 4×4, then bilinear.)
 3. Nearer to the edge: the same on a 4×4 window; at the edge itself: bilinear.
 
 *Spline on $f_0\ldots f_{n-1}$ with unit spacing.* Second derivatives $r_k$ with $r_0=r_{n-1}=0$ from $\ r_{k-1}+4r_k+r_{k+1}=6(f_{k+1}-2f_k+f_{k-1})$. Solved by one sweep up and one down:
@@ -1883,6 +1893,8 @@ Apply along each of the six rows at $x=2+(v-j)$, then once through the six resul
 | row 5 | −20.620 | −20.568 | −20.511 | −20.451 | −20.391 | −20.334 |
 
 Point $x=2.3$, $y=2.6$. Row results: −19.8562293, −19.9021838, −19.9846927, −20.1149457, −20.2916851, −20.4931811. Value **−20.0568497**; bilinear −20.0656600; the smooth function behind the nodes has −20.0565808. Second route: the same spline from a direct solution of the linear system for $r_k$, in the symmetric form of the cubic; it agrees to all 7 digits. This is not an independent check, and no real GEOID18 value was used.
+
+*Which rule GEOID18 needs: settled* (note, geodesy finding E.5, part 3). Ten heights of the geoid service of NGS in the mountains of California, asked on 2026-12-25, agree with the natural spline within 0.5 mm; the biquadratic rule is 11 to 14 mm off there. 332 geoid heights on datasheets agree within 1.1 mm with the spline and 2.4 mm with the biquadratic rule.
 
 **GEOID2022: format, and which rule the published numbers support.**
 
@@ -2546,7 +2558,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value). The sign of the longitude shifts in NADCON 5 `.b` files is settled: positive east, see D.7.
-- **E.5** Whether the limits of INTG's 6×6 window count from 0 or from 1; the layout of the xGEOID binary files (`.b` or 44-byte header); the interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
+- **E.5** Whether the limits of INTG's 6×6 window count from 0 or from 1; the layout of the xGEOID binary files (`.b` or 44-byte header); the interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation was known only from the source code of INTG (US government work, see [INTG]); it is confirmed by published heights now, see E.5. **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline. **F.4** No published test case was reached (wanted: DEHANTTIDEINEL of the IERS Conventions).
 - **G.1** The French arpent of 180 French feet, and arpents outside the two regions of the BLM Manual (wanted: a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.

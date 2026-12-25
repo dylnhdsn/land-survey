@@ -199,7 +199,7 @@ ew         := ("East" | "West" | "E" | "W") , ["."]
 dms        = degrees , [minutes , [seconds]]                 (* "South 38 degrees West" has degrees only *)
 degrees    := (mixed | number) , [" "] , ("°" | "degrees" | "degree")
 minutes    := digits , [" "] , ("'" | "minutes" | "minute")
-seconds    := number , ["."] , [" "] , ['"' | "seconds" | "second" | "'"]     (* the mark is often lost *)
+seconds    := number , ["."] , [" "] , ['"' | "seconds" | "second" | "'"]     (* the mark is often lost; a number without a mark is not seconds when a unit follows *)
 cardinal   = ["due"] , ("North" | "South" | "East" | "West" | "northerly" | "southerly" | "easterly" | "westerly")
 azimuth    = "azimuth" , ["of"] , dms
 
@@ -257,6 +257,11 @@ area       = number , ["+/-"] , ("acres" | "acre" | "square feet" | "sq. ft" | "
 16. **Checks.** Degrees 0-90 in a `quadrant`, 0-360 in an angle or an azimuth; minutes 0-59, seconds < 60: otherwise an error, not a value. Do not reverse, reorder or balance the courses. Azimuth from north, clockwise, for quadrant angle a: NE = a; SE = 180 - a; SW = 180 + a; NW = 360 - a.
 
 17. **Trial.** If a figure does not close and has at most eight curves marked "taken as tangent" or "taken as radial", try the other choice for them. Accept it only if the figure then closes, and mark it "settled by closure". The text alone does not say which it is.
+
+**Added from the code** (`crates/cogo`, findings 13 to 15).
+- *Seconds without a mark* (finding 13, corrected). The remark in `seconds` was only "the mark is often lost". Then `azimuth 200°30' 50 feet` reads 50 as seconds and loses the distance. So a number without a mark is not seconds when a unit follows.
+- *One reading or several* (finding 14, note). Steps 3, 11, 12 and 17 settle an open question by a rule or by closure. [math 04](../math/04-cogo.md), F.1, asks for two results and not one guess. The code returns all readings, the one by the rules first; closure stands beside each and decides nothing.
+- *Radial bearing* (finding 15, note). Step 12 takes the tangent nearer to the general direction. When the words do not say whether the radial runs to the centre or from it, both curves are possible. The code returns both, the nearer one first.
 
 Accepted on general knowledge, met neither in the notices nor in the BLM text: `due`, `yards`, and `azimuth` as a direction.
 

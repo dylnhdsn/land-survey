@@ -272,7 +272,7 @@ not an observation with $\sigma=0$: remove it from the unknowns or use B.4.
 
 **Numerical care.** Do not invert $\Sigma$ to get $P$ when a factor will do (E.2, whitening). Weights in $1/\text{m}^2$ and $1/\text{rad}^2$ differ by many powers of ten: scale before solving (J.3). Compute $s^2$ from differences to the mean, not from $\sum y^2-m\bar y^2$.
 
-**Example (published, weights; [KR] 2.1).** $\sigma=0.6$ cm gives $p=1/0.006^2=27\,777.8\ \text{m}^{-2}$;
+**Example (published, weights; [KR] 2.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) $\sigma=0.6$ cm gives $p=1/0.006^2=27\,777.8\ \text{m}^{-2}$;
 $\sigma=0.4$ cm gives $62\,500.0$; $\sigma=0.3$ cm gives $111\,111.1$. Reproduced.
 
 **Sources.** [OSU] 1.5.2 and 2.3; [TA] 1.5.
@@ -303,7 +303,7 @@ very uncertain: at $r=3$ its relative standard deviation is $\sqrt{2/3}=82\,\%$.
 
 **Numerical care.** With $r=0$ there is no $\hat\sigma_0^2$: return "not defined", never 0. Sum $\Omega$ block by block with the whitened residuals $L^{-1}v$ (E.2).
 
-**Example (published; [KR] 2.1).** $\Omega=1.27212$, $r=3$: $\hat\sigma_0^2=0.4240$,
+**Example (published; [KR] 2.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) $\Omega=1.27212$, $r=3$: $\hat\sigma_0^2=0.4240$,
 $\hat\sigma_0=0.6512$. Reproduced: $\Omega=1.272123$, $\hat\sigma_0=0.651184$.
 
 **Sources.** [TA] 2; [OSU] 3.3 and 9.4; [STU] 6.1.
@@ -400,7 +400,7 @@ The covariance term follows from the fourth moments of the normal distribution g
 All models minimise $\Omega=v^TPv$. With $Q_\ell=\Sigma_\ell$ this gives the best linear
 unbiased estimate, and for normal errors also the maximum likelihood estimate ([TA] 1.6, 1.7).
 
-**Shared example data (published, [KR] 2.1, from Ghilani 2010, Ex. 12.6).** Four points, A fixed
+**Shared example data (published, [KR] 2.1, from Ghilani 2010, Ex. 12.6).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Four points, A fixed
 at 437.5960 m, six levelled differences:
 
 | No. | From, to | $\Delta H$ (m) | $\sigma$ (mm) |
@@ -442,7 +442,7 @@ numbers. Reduce angular $l$ to $(-\pi,\pi]$.
 
 **Accuracy and limits.** Exact for a linear $f$, otherwise iterate (B.6). $N$ must be regular: enough observations and a datum (C). The result is only as good as $Q_\ell$: a wrong weight does not bias $\hat X$ but makes it less precise, and makes $Q_x$ wrong.
 
-**Example (published; reproduced).**
+**Example (published; reproduced).** (numbers of the source; terms not known, see docs/dev/LICENCES.md)
 
 $$A=\begin{bmatrix}1&0&0\\0&1&0\\-1&1&0\\-1&0&1\\0&-1&1\\0&0&-1\end{bmatrix},\quad
 l=\begin{bmatrix}0\\12\\0\\-4\\0\\-2\end{bmatrix}\text{mm},\quad
@@ -491,7 +491,7 @@ Non-linear conditions are iterated as in B.6, with $w=\varphi(\hat\ell_j)+B(\ell
 
 **Numerical care.** $M$ is symmetric and positive definite: solve by Cholesky, do not invert. Reduce an angular $w$ to $(-\pi,\pi]$. Afterwards insert $\hat\ell$ in $\varphi$: the misclosures must be zero to rounding.
 
-**Example (derived; result checks against published B.1).** Conditions
+**Example (derived; result checks against published B.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Conditions
 $\Delta H_1+\Delta H_3-\Delta H_2=0$, $\Delta H_3+\Delta H_5-\Delta H_4=0$, $\Delta H_1+\Delta H_4+\Delta H_6=0$:
 
 $$w=\begin{bmatrix}-12\\4\\-6\end{bmatrix}\text{mm},\quad M=\begin{bmatrix}196&16&36\\16&57&-16\\36&-16&61\end{bmatrix}\text{mm}^2,\quad
@@ -580,7 +580,7 @@ it. Use $LDL^T$ with pivoting, or the first form.
 
 **Accuracy and limits.** The constraints are taken as exact: an error in $g$ goes unweakened into $x$. Dependent constraints make $S$ singular. $Q_x$ is singular by design: a held quantity has variance 0.
 
-**Example (derived).** Level net with $H_D-H_B=-3.1660$ m exactly. $C=[-1\ 0\ 1]$,
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Level net with $H_D-H_B=-3.1660$ m exactly. $C=[-1\ 0\ 1]$,
 $g=-3.1660-(444.9420-448.1050)=-0.0030$ m. Result: B 448.109410, C 453.468795, D 444.943410 m;
 standard deviations ($\sigma_0=1$) 2.6226, 3.8948, 2.6226 mm; $\Omega=1.360085$, up by 0.087962; $r=4$.
 Check: $H_D-H_B=-3.166000$.
@@ -621,7 +621,7 @@ observations is not. The prior residuals $v_z$ must be tested like any other (F.
 
 **Numerical care.** $Q_x=(I-KC)Q_u$ loses symmetry by rounding: average it with its transpose, or use $(I-KC)Q_u(I-KC)^T+KQ_zK^T$. Do not imitate a fixed point by a tiny $Q_z$: below $10^{-10}$ of the other variances digits are lost. Use B.4.
 
-**Example (derived).** C is also known as 453.4600 m, $\sigma=3$ mm, so $z=-5$ mm.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) C is also known as 453.4600 m, $\sigma=3$ mm, so $z=-5$ mm.
 $K=(0.356160,\ 0.645527,\ 0.225087)^T$. Heights: B 448.105696, C 453.463002, D 444.941699 m,
 standard deviations 3.0338, 2.4103, 2.4544 mm. $\Omega$ rises by 2.824098 with one degree of
 freedom, below $\chi^2_{0.95;1}=3.8415$, so the prior is accepted.
@@ -830,7 +830,7 @@ rotation: hold $N$ for a line that runs east-west, $E$ for one that runs north-s
 
 **Numerical care.** $k\ne0$ beyond rounding shows that the conditions are more than minimal. Scale $H$ so that $HH^T$ has the size of $N$, or $N+HH^T$ is badly conditioned.
 
-**Example (derived from B.1).** The level net with one height held:
+**Example (derived from B.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) The level net with one height held:
 
 | Held | $x$ (mm) A, B, C, D | $\sigma$ (mm) A, B, C, D | $\mathrm{tr}Q_x$ (mm²) |
 |---|---|---|---|
@@ -890,7 +890,7 @@ unchanged through the iterations (condition $G^T(X-X^{0,\text{first}})=0$), or t
 
 **Accuracy and limits.** The datum is that of the approximate coordinates: poor ones give a poor place and orientation, though a right shape. Point ellipses of a free net are not comparable with those of a net tied to control.
 
-**Example (derived from the published data of B.1).** Free level net, all four points, approximate
+**Example (derived from the published data of B.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Free level net, all four points, approximate
 heights as given: $x=(-2.1962,\ 1.5155,\ 1.2716,\ -0.5909)$ mm, sum 0. Heights A 437.593804, B 448.106516,
 C 453.466272, D 444.941409. Standard deviations 2.1837, 1.9481, 2.3632, 1.7036 mm.
 $\mathrm{tr}Q_x=17.0507$ mm² against 36.1252 mm² with A held. The residuals are the same as in B.1.
@@ -967,12 +967,12 @@ There the test statistic is the ratio of the two variance factors.
 
 **Numerical care.** $\Omega_2-\Omega_1$ is a small difference: get both to the same convergence limit, or use $\delta^TQ_\delta^{-1}\delta$.
 
-**Example (derived from published data, [KR] 4.6).** 13 GNSS vectors (K.4). Only A held: $\Omega_1=11.209206$,
+**Example (derived from published data, [KR] 4.6).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) 13 GNSS vectors (K.4). Only A held: $\Omega_1=11.209206$,
 $r_1=24$. B then differs from its given coordinates by (0.482, 2.470, −11.626) mm. A and B held: $\Omega_2=13.541432$,
 $r_2=27$. $T=(2.332226/3)/(11.209206/24)=1.6645<F_{0.95;3,24}=3.0088$: accepted, both points can be held.
-$\delta^TQ_\delta^{-1}\delta$ computed directly gives 2.332225.
+$\delta^TQ_\delta^{-1}\delta$ computed directly gives 2.332226 (was 2.332225, corrected from adjust finding C.5: both are 2.33222602).
 
-**Second route.** $\Omega_2-\Omega_1$ against $\delta^TQ_\delta^{-1}\delta$: 2.332226 and 2.332225. The F quantile by integration of the density: $P(F\le3.0088)=0.950001$.
+**Second route.** $\Omega_2-\Omega_1$ against $\delta^TQ_\delta^{-1}\delta$: 2.332226 both. The F quantile by integration of the density: $P(F\le3.0088)=0.950001$.
 
 **Sources.** [TN] 4.3–4.4 (free and connected network); [NGSC]; [OSU] 5.6.
 
@@ -1059,9 +1059,9 @@ $\partial/\partial k=s$, $\partial/\partial c_0=1$. Undefined for $s=0$.
 
 **Accuracy and limits.** The linear form holds while the coordinate error is small against $s$: the neglected term is $e_\perp^2/(2s)$, with $e_\perp$ the error across the line.
 
-**Numerical care.** Use `hypot`. Put $k$ in ppm to keep its column near the size of the others.
+**Numerical care.** Use `hypot`. Put $k$ in ppm to keep its column near the size of the others. Note (README of `crates/adjust`): the code keeps $k$ as a pure number; scaling (J.3) takes away the reason, and the stop rule has a limit for pure numbers.
 
-**Example (derived).** $i=(1000,1000)$, $j=(1173.2,1100)$: $s=199.995600$ m; row $(-0.8660191,\,-0.5000110,\,0.8660191,\,0.5000110)$. With $\ell=200.000$: $l=0.004400$ m. With $k=20$ ppm and $c_0=2$ mm the model value is $200.001600$ m. The published rows are in the table of D.4.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) $i=(1000,1000)$, $j=(1173.2,1100)$: $s=199.995600$ m; row $(-0.8660191,\,-0.5000110,\,0.8660191,\,0.5000110)$. With $\ell=200.000$: $l=0.004400$ m. With $k=20$ ppm and $c_0=2$ mm the model value is $200.001600$ m. The published rows are in the table of D.4.
 
 **Second route.** Central differences instead of the analytic partials: all printed digits agree (7 decimals).
 
@@ -1089,7 +1089,7 @@ $$\ell+v=\theta_{ij},\qquad l=\mathrm{wrap}(\ell-\theta_{ij}),\quad \mathrm{wrap
 
 **Accuracy and limits.** Undefined for $s=0$; poor when the coordinate errors are not small against $s$.
 
-**Example (derived).** The line of D.1: $\theta=59.99927222°$, $a=0.002500110$, $b=0.004330191$ rad/m $=515.6847$ and $893.1659''$/m. Row $(-515.6847,\,893.1659,\,515.6847,\,-893.1659)''$/m. For $\ell=60°00'10''$: $l=+12.6200''$. Wrap test: $359.9999°-0.0001°\to-0.7200''$.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) The line of D.1: $\theta=59.99927222°$, $a=0.002500110$, $b=0.004330191$ rad/m $=515.6847$ and $893.1659''$/m. Row $(-515.6847,\,893.1659,\,515.6847,\,-893.1659)''$/m. For $\ell=60°00'10''$: $l=+12.6200''$. Wrap test: $359.9999°-0.0001°\to-0.7200''$.
 
 **Second route.** Central differences: all printed digits agree (4 decimals in ″/m).
 
@@ -1124,7 +1124,7 @@ $\delta o_i=\sum p_k(a_kx-l_k)/\sum p_k$. Example with directions: I.6.
 
 **Numerical care.** The circular mean avoids the jump at 0/360°. A negative weight breaks a square root of $P$: eliminate in the normal equations, not in a whitened $A$.
 
-**Example (derived).** Station near (1173.2, 1100), targets (1000, 1000), (1223, 1186.5), (1400, 1186.5); directions 204.98053°, 354.98463°, 34.13658°, $\sigma=3,3,5''$. $o^0=35.01874222°$ from the first target. In ″ and ″/m:
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Station near (1173.2, 1100), targets (1000, 1000), (1223, 1186.5), (1400, 1186.5); directions 204.98053°, 354.98463°, 34.13658°, $\sigma=3,3,5''$. $o^0=35.01874222°$ from the first target. In ″ and ″/m:
 
 | Target | $\partial/\partial E$ | $\partial/\partial N$ | $l$ |
 |---|---|---|---|
@@ -1170,7 +1170,7 @@ Adjust the directions, not the angles, whenever they are available.
 
 **Numerical care.** The six coefficients add up to 0 for $E$ and for $N$: a good test of the code.
 
-**Example for D.1 and D.4 (published; [KR] 3.6.1, from Ghilani 2010, Ex. 16.1; reproduced).**
+**Example for D.1 and D.4 (published; [KR] 3.6.1, from Ghilani 2010, Ex. 16.1; reproduced).** (numbers of the source; terms not known, see docs/dev/LICENCES.md)
 R (1000, 1000), Q (1000, 800), S (1223, 1186.5), T (1400, 1186.5) held; U start (1173.2, 1100). Order below is $E,N$.
 
 | Observation | Value | $\sigma$ | $\partial/\partial E_U$ | $\partial/\partial N_U$ | $l$ |
@@ -1183,6 +1183,7 @@ R (1000, 1000), Q (1000, 800), S (1223, 1186.5), T (1400, 1186.5) held; U start 
 
 First step $x=(-11.14,\,-1.28)$ cm; result **U = (1173.0886, 1099.9872)**, $\Omega=9.92316$, $r=3$, $\hat\sigma_0=1.81871$.
 Reproduced: (1173.088637, 1099.987235), $\Omega=9.923148$, 4 iterations to $10^{-9}$ m.
+Note (adjust finding D.4 and E.4): these digits, and those reproduced in E.4, come from the angles and their $\sigma$ as rounded in gon (9.2593 mgon for 30″). With exact seconds $\Omega=9.923159$, as the source prints it.
 
 $$Q_U=\begin{bmatrix}531.717996&601.988426\\601.988426&837.617152\end{bmatrix}\text{mm}^2,\qquad
 v=(-107.220,\,-122.061\ \text{mm},\ -15.0217,\,1.7983,\,-5.2952\ \text{mgon})$$
@@ -1211,7 +1212,7 @@ geodetic and then grid coordinates and the difference is taken there, with the c
 
 **Numerical care.** Never set the correlation of $\Delta E$ and $\Delta N$ to zero to save work.
 
-**Example (derived).** $i$ held at (1000, 1000), $j^0=(1173.2,\,1100.0)$, vector $(173.0950,\,100.0120)$ m: rows $[1\ 0]$, $[0\ 1]$ for $j$, $l=(-0.1050,\,0.0120)$ m.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) $i$ held at (1000, 1000), $j^0=(1173.2,\,1100.0)$, vector $(173.0950,\,100.0120)$ m: rows $[1\ 0]$, $[0\ 1]$ for $j$, $l=(-0.1050,\,0.0120)$ m.
 
 **Sources.** [KR] sections 2 and 4 for the same form in 1D and 3D; [OSU] chapter 3.
 
@@ -1269,7 +1270,7 @@ The sign of $\omega$ is a convention: state it, and test it with a known rotatio
 
 **Numerical care.** Geocentric coordinates need 11 digits for 0.1 mm: always work with $x$, the corrections, and take $\Delta$ from coordinates held as double precision. Use local shifts $(e,n,u)$ as unknowns: then heights can be held or weighted directly.
 
-**Example (derived).** Vector A-E of K.4, $\Delta=(-5321.7164,\,3634.0754,\,3173.6652)$ m, $\omega=(1,-2,3)\times10^{-6}$ rad, $k=5$ ppm:
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Vector A-E of K.4, $\Delta=(-5321.7164,\,3634.0754,\,3173.6652)$ m, $\omega=(1,-2,3)\times10^{-6}$ rad, $k=5$ ppm:
 $\Delta\times\omega+k\Delta=(-9.359,\,37.309,\,22.878)$ mm.
 
 **Geoid and deflections.** GNSS gives ellipsoidal height $h$; levelling gives $H$; $h=H+N_g$.
@@ -1422,7 +1423,7 @@ uncorrelated observations of weight 1, and the inverse is never formed.
 
 **Numerical care.** Files print few digits: if the Cholesky factorisation fails, the block was cut too short. Mind the order of the elements (XX, XY, XZ, YY, YZ, ZZ) and the unit.
 
-**Example (derived).** Vector A-E of K.4 (cm²), $l_k=(1,2,-1)$ cm:
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Vector A-E of K.4 (cm²), $l_k=(1,2,-1)$ cm:
 $L=\begin{bmatrix}1.469013&&\\-0.014295&1.385206&\\0.014976&-0.015006&1.415822\end{bmatrix}$ cm, $\bar l=(0.680729,\,1.450854,\,-0.698127)$, $\bar l^T\bar l=3.055750=l_k^T\Sigma_k^{-1}l_k$.
 
 **Example (published).** The 13 blocks of K.4.
@@ -1507,10 +1508,10 @@ $\Sigma'=R^TDR\,\Sigma\,R^TDR$ with $D=\mathrm{diag}(f_h,f_h,f_v)$ in the local 
 
 **Numerical care.** Do not build $W$ for large nets: Förstner's form needs only $r_i$ and $v$. Keep the product of all steps, not the last $\hat\vartheta$. Guard against $r_g\to0$.
 
-**Example (published first step; [KR] 3.6.1, data in D.4).** Distances: $\Omega_1=6.926$, $r_1=1.35$, $\hat\sigma^2=5.14$. Angles: $\Omega_2=2.997$, $r_2=1.65$,
+**Example (published first step; [KR] 3.6.1, data in D.4).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Distances: $\Omega_1=6.926$, $r_1=1.35$, $\hat\sigma^2=5.14$. Angles: $\Omega_2=2.997$, $r_2=1.65$,
 $\hat\sigma^2=1.81$. Reproduced: 6.926414, 1.347736, **5.139297**; 2.996735, 1.652264, **1.813714**.
 
-Continuation (derived): Förstner steps give (5.427715, 1.394416), (5.596901, 1.316103) and after 16 steps **(5.661759, 1.294703)**. Helmert's
+Continuation (derived): Förstner steps give (5.427715, 1.394416), (5.596901, 1.316103) and after 16 steps **(5.661759, 1.294703)**. Note (adjust finding E.4, continuation): these steps keep the design matrix of the first adjusted point. When each step is iterated to its own point, as the code of `crates/adjust` does, they are (5.427689, 1.394430) to (5.661730, 1.294718); the difference has no practical meaning. Helmert's
 method, first system $H=\begin{bmatrix}1.118326&0.229410\\0.229410&1.422855\end{bmatrix}$, gives (5.958586, 1.145428) and reaches the same end in 12 steps.
 With $r=3$ these factors mean nothing statistically; the numbers are only a test of the code.
 
@@ -1564,7 +1565,7 @@ Passing does not prove there is no blunder: with large $r$ one blunder is dilute
 
 **Numerical care.** Use the series of $P_\Gamma(a,x)$ for $x<a+1$ and the continued fraction of $1-P_\Gamma$ beyond. Test the quantile routine with the table.
 
-**Example (published; [KR] 2.1).** $T=1.2721$, $r=3$. Two-sided 5 % limits 0.2158 and 9.3484: accept. [KR] uses the one-sided limit
+**Example (published; [KR] 2.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) $T=1.2721$, $r=3$. Two-sided 5 % limits 0.2158 and 9.3484: accept. [KR] uses the one-sided limit
 12.63 (that is $3\times4.21$, F.6): accept. Reproduced.
 
 **Sources.** [TT] 4.4; [TN] 3.4.1; [OSU] 9.4; [STU] 7.1.
@@ -1602,7 +1603,7 @@ $$w_i=\frac{v_i}{\sigma_0\sqrt{q_{v_i}}}\quad(\text{standardised}),\qquad \tau_i
 
 **Accuracy and limits.** With correlated observations $r_i$ can lie outside 0 to 1, and its simple reading is lost: use the general forms of F.3 and F.7. For the whole block of a GNSS vector report the sum of its three $r_i$ (0 to 3).
 
-**Example (published; [KR] 2.1).** $r_i$: 65.49, 88.62, 32.94, 43.26, 50.92, 18.77 %, sum 3.00. $|w_i|$: 0.76, 0.76, 0.11, 0.72, 0.52, 0.30.
+**Example (published; [KR] 2.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) $r_i$: 65.49, 88.62, 32.94, 43.26, 50.92, 18.77 %, sum 3.00. $|w_i|$: 0.76, 0.76, 0.11, 0.72, 0.52, 0.30.
 Reproduced: 0.654869, 0.886182, 0.329448, 0.432621, 0.509175, 0.187705.
 
 **Sources.** [TT] 4.3; [TN] 3.4.2; [POPE] pp. 11–15; [OSU] 9.1.
@@ -1636,9 +1637,9 @@ Rotation of the axes changes the $w$ of components but not $T_3$, so test the ve
 
 **Numerical care.** Skip observations with $r_i<10^{-6}$. $E_q^TPQ_vPE_q$ is singular when a component of the vector is uncontrolled: use only the controlled part, with $q$ reduced.
 
-**Example 1 (published; [KR] 4.6).** Largest $|w|$ is 2.08 (A to E, X), below 3.29: no outlier. Reproduced 2.0787 with the general form.
+**Example 1 (published; [KR] 4.6).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Largest $|w|$ is 2.08 (A to E, X), below 3.29: no outlier. Reproduced 2.0787 with the general form.
 
-**Example 2 (derived).** B.1 with 25 mm added to observation 4 (B to D). $\Omega=12.253865>\chi^2_{0.95;3}=7.8147$: global test fails.
+**Example 2 (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) B.1 with 25 mm added to observation 4 (B to D). $\Omega=12.253865>\chi^2_{0.95;3}=7.8147$: global test fails.
 $w=(-1.52,\,-1.22,\,2.46,\,\mathbf{-3.39},\,1.80,\,-2.08)$. Observation 4 is found. $\hat\nabla_4=20.62$ mm, against 25 mm
 inserted plus the random error of the observation.
 
@@ -1676,7 +1677,7 @@ the values look moderate (example). For blocks of $P$ use the general numerator 
 **Example 1 (published; [POPE] Appendix II, table for total $\alpha=0.10$, controlled over $m$ observations).** $r=2,m=3$: 1.412; $r=5,m=6$: 1.991; $r=10,m=11$: 2.333; $r=20,m=21$: 2.632. The
 formulas above with $\alpha_0=1-(1-\alpha)^{1/m}$ (F.5) give 1.412, 1.991, 2.333, 2.632: reproduced.
 
-**Example 2 (derived).** Net of B.1, $r=3$: $\tau=(1.174,-1.160,-0.163,1.105,-0.802,0.466)$; critical 1.7303 for $\alpha_0=0.001$. [KR] prints 1.17, 1.16, 0.16, 1.11, 0.80, 0.47 for its $T$ (**published**).
+**Example 2 (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Net of B.1, $r=3$: $\tau=(1.174,-1.160,-0.163,1.105,-0.802,0.466)$; critical 1.7303 for $\alpha_0=0.001$. [KR] prints 1.17, 1.16, 0.16, 1.11, 0.80, 0.47 for its $T$ (**published**).
 
 | $r$ | $\tau$ for $\alpha_0=0.05$ | $\tau$ for $\alpha_0=0.001$ |
 |---|---|---|
@@ -1754,7 +1755,7 @@ For $\alpha_0=0.001$, $\gamma=0.80$:
 
 **Numerical care.** Start the sum at the largest term, $j\approx\lambda/2$, and go both ways until the terms are below $10^{-16}$. Find $\lambda$ by bisection: the probability falls steadily with $\lambda$.
 
-**Example (published).** [KR] prints $\alpha=0.6$ %, 4.21 ($r=3$); 5.3 %, 1.73 ($r=12$); 14.9 %, 1.28 ($r=27$); $\lambda_0=17.1$. Reproduced by the table.
+**Example (published).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) [KR] prints $\alpha=0.6$ %, 4.21 ($r=3$); 5.3 %, 1.73 ($r=12$); 14.9 %, 1.28 ($r=27$); $\lambda_0=17.1$. Reproduced by the table.
 
 **Sources.** [TN] equations (3.52)–(3.62); [TT] 4.5 and Appendix B.
 
@@ -1780,7 +1781,7 @@ The smallest blunder that the w-test finds with power $\gamma$. It needs no meas
 
 **Numerical care.** For $r_i<10^{-6}$ report "not controlled", not a huge number.
 
-**Example (published; [KR] 2.1).** 3.06, 5.27, 2.88, 2.51, 2.90, 2.86 cm. Reproduced: 30.637, 52.674, 28.797, 25.129, 28.954, 28.613 mm.
+**Example (published; [KR] 2.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) 3.06, 5.27, 2.88, 2.51, 2.90, 2.86 cm. Reproduced: 30.637, 52.674, 28.797, 25.129, 28.954, 28.613 mm.
 
 **Sources.** [TN] 3.5.2, equations (3.61)–(3.65); [TT] 4.5.
 
@@ -1806,7 +1807,7 @@ under about 6 for all observations is a common design target (it corresponds to 
 
 **Numerical care.** Compute $\bar\lambda_i$ from $r_i$, not from $Q_x^{-1}$, which does not exist in a free net.
 
-**Example (derived).** Observation 2 of B.1: $\nabla_0=52.674$ mm moves B, C, D by 3.308, 5.995, 2.090 mm; $\sqrt{\bar\lambda}=1.4809$. Bound for C: $4.0484\times1.4809=5.995$ mm, reached here because
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Observation 2 of B.1: $\nabla_0=52.674$ mm moves B, C, D by 3.308, 5.995, 2.090 mm; $\sqrt{\bar\lambda}=1.4809$. Bound for C: $4.0484\times1.4809=5.995$ mm, reached here because
 observation 2 acts only on C.
 
 **Second route.** Observation 2 changed by 52.674 mm and the net adjusted again. All printed digits agree.
@@ -1852,20 +1853,20 @@ M-estimator can see the blunder. The covariance of a robust solution is not $(A^
 
 **Numerical care.** Keep $f_i\ge10^{-12}$ in step (1), or a point can lose its last observation and $N$ becomes singular. Hold $q_{v_i}$ of the first run in $u_i$: with the new weights it goes to $\sigma^2$ and the scale changes.
 
-**Example (derived).** The data of F.3 example 2 (25 mm in observation 4). Corrections to B, C, D in mm, clean solution (3.71, 3.47, 1.61):
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) The data of F.3 example 2 (25 mm in observation 4). Corrections to B, C, D in mm, clean solution (3.71, 3.47, 1.61):
 
 | Method, and $u$ used | B | C | D | $f_4$ |
 |---|---|---|---|---|
 | Least squares | −7.376 | −1.732 | 4.702 | 1 |
 | Huber, $k=1.5$, $u=\lvert v\rvert/\sigma_\ell$ | −4.380 | −0.327 | 3.866 | 0.470 |
-| Huber, $k=1.5$, $u=\lvert v\rvert/\sqrt{q_v}$ | −2.275 | 0.660 | 3.278 | 0.256 |
+| Huber, $k=1.5$, $u=\lvert v\rvert/\sqrt{q_v}$ | −2.275 | 0.660 | 3.278 | 0.255 |
 | Danish (continuous), $k=2$, $u=\lvert v\rvert/\sigma_\ell$ | 1.691 | 2.520 | 2.170 | 0.0038 |
 | IGG III with the square, (1.5, 4), 3 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III with the square, (2, 6), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (1.5, 4), 4 steps | 1.770 | 2.557 | 2.148 | 0 |
 | IGG III without the square, (2, 6), 14 steps | −3.624 | 0.028 | 3.654 | 0.383: **the blunder keeps weight** |
 
-The IGG III rows use $u=\lvert v\rvert/\sqrt{q_v}$. The scale matters: the two Huber rows differ only in it. $f_4=0$ gives least squares without observation 4.
+($f_4$ of the second Huber row was 0.256, corrected from adjust finding F.9: the limit is 0.255479.) The IGG III rows use $u=\lvert v\rvert/\sqrt{q_v}$. Note on the number of steps (adjust finding F.9): it depends on the stop limit, which was not stated. 14 steps come out with $\max|\Delta f|<10^{-6}$, 7 with $10^{-3}$. The scale matters: the two Huber rows differ only in it. $f_4=0$ gives least squares without observation 4.
 
 **The reweighting, step by step** (IGG III, $k_0=1.5$, $k_1=4$, $u_i=|v_i|/\sqrt{q_{v_i}}$ with $q_{v_i}$ of the first, unreduced adjustment):
 
@@ -1911,12 +1912,12 @@ Report every removed observation with its reason.
 
 **Numerical care.** Remove by making the row disappear, not by a tiny weight. Compute $w$ again after each removal.
 
-**Example (derived).** F.3 example 2. Run 1: $\Omega=12.2539>7.8147$; largest $\lvert w\rvert$ is observation 4, $3.391>3.2905$; its $\rho$ with 1, 2, 3, 5, 6 is 0.556, 0.112, −0.624, −0.566, 0.580: separable. Removed.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) F.3 example 2. Run 1: $\Omega=12.2539>7.8147$; largest $\lvert w\rvert$ is observation 4, $3.391>3.2905$; its $\rho$ with 1, 2, 3, 5, 6 is 0.555 (was 0.556, corrected from adjust finding F.10, example: 0.555488), 0.112, −0.624, −0.566, 0.580: separable. Removed.
 Run 2, $r=2$: $x=(1.7705,\,2.5574,\,2.1475)$ mm, $\Omega=0.754098<5.9915$, largest $\lvert w\rvert=0.841$: stop.
 Step 7: $\hat\ell-\ell=-20.623$ mm with $\sigma=6.0814$ mm, ratio $-3.391$ (the same as $w_4$ before, as it must be): stays out.
 In run 2 the $w$ of 1 and 3 are equal, and so are those of 5 and 6: $\rho=1$. A further blunder there could be seen but not placed.
 
-**Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1).
+**Example (published).** Run-through with two removals: [KR] 3.6.3 (Ghilani, Ex. 21.1). Two notes (adjust finding F.10, published example). *Step 5:* the source does not look at $\rho$. By the rule above the run would stop at its first step, because the test of the 50 m blunder in the distance 3-4 has a correlation above 0.9 with that of the angle 5-3-4. The code of `crates/adjust` stops there and names both, unless the caller asks it to go on; then the published result follows. *The end:* the source stops after two removals by the $w$-test (largest $|w|$ 3.25, limit 3.29). Pope's test on the same run gives 2.830 against 2.775 and would take out the distance 201-202 as well. The default of the code is the $w$-test.
 
 **Second route.** QR on the five remaining observations. All printed digits agree.
 
@@ -1947,7 +1948,7 @@ Standard deviation in the direction $\theta$: $\sigma_\theta^2=\sigma_E^2\sin^2\
 
 **Accuracy and limits.** Holds 39.35 % of the probability in 2D (G.2). It is relative to the datum: a held point has none.
 
-**Example (published; [KR] 3.6.1).** Point U: $a=6.57$, $b=1.45$ cm, $\phi=42.080159$ gon $=37.87214°$ (a posteriori). Reproduced from the $Q_U$ of D.4 with $\hat\sigma_0=1.818713$: 65.7203 mm, 14.4988 mm, 37.872139°.
+**Example (published; [KR] 3.6.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Point U: $a=6.57$, $b=1.45$ cm, $\phi=42.080159$ gon $=37.87214°$ (a posteriori). Reproduced from the $Q_U$ of D.4 with $\hat\sigma_0=1.818713$: 65.7203 mm, 14.4988 mm, 37.872139°.
 
 **Sources.** [OSU] 9.3.3, [OSU1] equations (10.38) and following (angle counted from the first axis, anticlockwise).
 
@@ -1982,7 +1983,7 @@ The standard ($1\sigma$) region holds 68.27 % in 1D, 39.35 % in 2D, 19.87 % in 3
 
 **Numerical care.** For 2D and a known $r$ there is a closed form: $k_2=\sqrt{r(\alpha^{-2/r}-1)}$.
 
-**Example (published; [KR] 3.6.1).** $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
+**Example (published; [KR] 3.6.1).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) $r=3$: 28.73 and 6.34 cm. Reproduced: $4.37083\times6.57203=28.725$, $4.37083\times1.44988=6.337$ cm.
 
 **Sources.** [OSU] 9.3 (39.4 % for the 2D standard ellipse). The 2018 edition [OSU1], equation (10.32), prints 19.9 % there, which is the 3D value; $1-e^{-1/2}=39.35$ % is right and [NSSDA] uses it too. Not checked against the publisher's copy: [NSSDA].
 
@@ -2007,7 +2008,7 @@ Rotate a geocentric covariance to local first: $\Sigma_{ENU}=R\Sigma_{XYZ}R^T$. 
 
 **Example (derived).** $\Sigma=\begin{bmatrix}4&1&0.5\\1&6&-1\\0.5&-1&20\end{bmatrix}$ mm²: semi-axes 4.4814, 2.5250, 1.8820 mm; major axis at azimuth 158.81°, elevation 85.76°.
 
-**Example (published; [KR] 4.6).** Point C, axes 0.61, 0.61, 0.60 cm; at 95 % 1.83, 1.81, 1.78 cm ($r=27$, $k_3=2.98$).
+**Example (published; [KR] 4.6).** (numbers of the source; terms not known, see docs/dev/LICENCES.md) Point C, axes 0.61, 0.61, 0.60 cm; at 95 % 1.83, 1.81, 1.78 cm ($r=27$, $k_3=2.98$).
 
 **Second route.** The roots of the characteristic polynomial, and the power method for the major axis. All printed digits agree.
 
@@ -2034,7 +2035,7 @@ depend on the shift datum, but it does depend on how rotation and scale of the d
 
 **Numerical care.** Far from the datum point the blocks are large and nearly equal: keep full double precision, never use printed values.
 
-**Example (derived from the published net [KR] 3.6.2, K.3).** Points S, T, a priori factor. In the order $E_S,N_S,E_T,N_T$, mm²:
+**Example (derived from the published net [KR] 3.6.2, K.3).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Points S, T, a priori factor. In the order $E_S,N_S,E_T,N_T$, mm²:
 
 $$\Sigma=\begin{bmatrix}242.418995&-58.572339&73.657710&-99.478773\\&350.008860&90.279185&254.866819\\&&280.033832&94.217223\\&&&425.305320\end{bmatrix},\quad
 \Sigma_\Delta=\begin{bmatrix}375.137407&44.844472\\&265.580543\end{bmatrix}$$
@@ -2081,7 +2082,7 @@ $$\text{Accuracy}_r\approx2.4477\cdot0.5(\mathrm{RMSE}_E+\mathrm{RMSE}_N)\quad(0
 
 **Numerical care.** The integrand is smooth and periodic: the trapezoid rule with 200 intervals gives 10 digits for $c>0.1$. For $b=0$ use the normal distribution.
 
-**Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1417$; $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
+**Example (derived).** $a=1$, $b=0.75$: exact $R_{95}=2.1858$; $2.4477\times0.875=2.1418$ (was 2.1417, corrected from adjust finding G.5: with the unrounded factor 2.447747 it is 2.14178); $1.7308\times1.25=2.1635$. Exact CEP 1.0271, approximation 1.0302. With $b=0.5$: exact 2.0359, against 1.8358 and 1.9351: the approximations are up to 10 % too small.
 
 **Second route.** The probability inside the circle as an integral over strips in $E$ with `erf`, instead of over the angle: 0.950000, 0.500006, 0.950005 for the three radii. Agreement to the last printed digit of the radii.
 
@@ -2154,7 +2155,7 @@ $$\Sigma=\begin{bmatrix}16&3&9&2\\3&25&1&12\\9&1&20&-4\\2&12&-4&30\end{bmatrix}\
 
 $a=5.6685$ mm, $\mathrm{RPP}=2.44775\times5.6685=$ **13.88 mm** $\le20+0.05\times130=26.5$ mm: passes. By the distance: $\sigma_D=4.1331$ mm, $1.96\,\sigma_D=8.10$ mm, smaller, because it leaves out the error across the line. The semi-major axis is the safe choice.
 
-**Example 2 (derived).** Line S-T of G.4, $D=1579.133$ m: a priori $\mathrm{RPP}=2.4477\times19.7776=48.41$ mm; limit $20+78.96=98.96$ mm: passes.
+**Example 2 (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Line S-T of G.4, $D=1579.133$ m: a priori $\mathrm{RPP}=2.4477\times19.7776=48.41$ mm; limit $20+78.96=98.96$ mm: passes.
 
 **Accuracy and limits.** RPP measures the survey, not the boundary decision: the standard keeps the two apart. It is only as true as the weights.
 
@@ -2290,7 +2291,7 @@ Angle at $i$ from $j$ to $k$: the $1\times6$ row of D.4 with the $6\times6$ cova
 
 **Numerical care.** $\sigma_\theta$ in seconds is $\rho''\sigma_\perp/s$, with $\sigma_\perp$ the error across the line: a quick check.
 
-**Example (derived from the published net [KR] 3.6.2).** Line S-T, $\Sigma_\Delta$ of G.4: $s=1579.13286$ m, $\theta=167.615590°$, $\sigma_s=15.8692$ mm, $\sigma_\theta=2.5758''$, correlation 0.0568.
+**Example (derived from the published net [KR] 3.6.2).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Line S-T, $\Sigma_\Delta$ of G.4: $s=1579.13286$ m, $\theta=167.615590°$, $\sigma_s=15.8692$ mm, $\sigma_\theta=2.5758''$, correlation 0.0568.
 
 **Check (published).** $\sigma_s$ times $\hat\sigma_0=0.352615$ gives 5.596 mm; [KR] prints 0.560 cm for the adjusted distance S-T.
 
@@ -2346,7 +2347,7 @@ With correlation 0.5 between all points for the same axis: 0.9104 m². Common er
 
 **Formulas.**
 
-$\sigma_{\Delta H}^2=\sigma_{H_i}^2+\sigma_{H_j}^2-2\sigma_{H_iH_j}$. **Example (derived from B.1).** C to D: $16.389823+7.310656-2\times5.714923=12.270633$ mm², $\sigma=3.503$ mm. Times $\hat\sigma_0=0.651184$: 2.281 mm; [KR] prints 2.28 mm (**published**).
+$\sigma_{\Delta H}^2=\sigma_{H_i}^2+\sigma_{H_j}^2-2\sigma_{H_iH_j}$. **Example (derived from B.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) C to D: $16.389823+7.310656-2\times5.714923=12.270633$ mm², $\sigma=3.503$ mm. Times $\hat\sigma_0=0.651184$: 2.281 mm; [KR] prints 2.28 mm (**published**).
 
 By trigonometric levelling $\Delta H=S\cos z+\dfrac{(1-\kappa)(S\sin z)^2}{2R}+h_i-h_t$:
 $\sigma^2=\cos^2z\,\sigma_S^2+(S\sin z)^2\sigma_z^2+\Big(\dfrac{(S\sin z)^2}{2R}\Big)^2\sigma_\kappa^2+\sigma_{h_i}^2+\sigma_{h_t}^2$.
@@ -3009,7 +3010,7 @@ of the net, neighbours by rising degree, order reversed. *General sparse*: minim
 
 **Numerical care.** Scale first (J.3). Test each pivot before the square root.
 
-**Example (derived from the published $N$ of B.1).**
+**Example (derived from the published $N$ of B.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md)
 
 $$L=\begin{bmatrix}390.867980&&\\-159.900537&289.613989&\\-159.900537&-226.398532&369.846771\end{bmatrix}$$
 
@@ -3044,7 +3045,7 @@ Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD giv
 
 **Numerical care.** Use Householder reflections or modified Gram-Schmidt, not the classical form. The signs of the rows of $R$ are free: compare $\lvert R\rvert$ with $\lvert L^T\rvert$.
 
-**Example (derived).** B.1 whitened with $\sigma$ in mm:
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) B.1 whitened with $\sigma$ in mm:
 $R=\begin{bmatrix}0.390868&-0.159901&-0.159901\\&0.289614&-0.226399\\&&0.369847\end{bmatrix}$ mm$^{-1}$ (equal to $L^T$ of J.1), $Q_1^T\bar l=(0.639602,\,0.640874,\,0.593727)$, $x=(3.7117,\,3.4678,\,1.6053)$ mm.
 $1-\|(Q_1)_{i\cdot}\|^2$ gives the $r_i$ of F.2. Singular values 0.502701, 0.431035, 0.193219: $\mathrm{cond}=2.6017$, squared 6.769 (J.3).
 
@@ -3071,7 +3072,7 @@ Reduce coordinates to the centroid. Solve for corrections, never for full coordi
 
 **Numerical care.** Powers of 2 near $1/\sqrt{N_{ii}}$ scale without any rounding.
 
-**Example (derived).** $N$ of B.1: condition 6.769, after scaling 5.649.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) $N$ of B.1: condition 6.769, after scaling 5.649.
 
 **Second route.** Eigenvalue ratio against singular value ratio. All printed digits agree.
 
@@ -3100,7 +3101,7 @@ ellipses along observed lines. For another pair solve $Nq=e_k$ for the needed co
 
 **Numerical care.** Keep the pattern of $L$ closed: also elements that happen to be zero in number but not in pattern. Work in blocks by point.
 
-**Example (derived from J.1).** $D=(152777.778,\,83876.263,\,136786.634)$. $Q_{33}=1/136786.634=7.310656\times10^{-6}$, $Q_{23}=0.781726\times7.310656=5.714923\times10^{-6}$: the values of B.1.
+**Example (derived from J.1).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) $D=(152777.778,\,83876.263,\,136786.634)$. $Q_{33}=1/136786.634=7.310656\times10^{-6}$, $Q_{23}=0.781726\times7.310656=5.714923\times10^{-6}$: the values of B.1.
 
 In terms of the Cholesky factor itself, [ZMR] section 3 prints the same recursion, for $i=u,\dots,1$, $j>i$:
 
@@ -3136,7 +3137,7 @@ $Q_2-A_2Q_xA_2^T=Q_{v_2}$: if singular ($r_i=0$) the set cannot be removed. For 
 
 **Accuracy and limits.** Linear: $l_2$ and $x$ refer to the same $x^0$. Exact for sets that are not correlated with the rest.
 
-**Example (derived).** Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Remove observation 2 (A to C) from B.1: $x'=(3.107110,\,2.371934,\,1.223223)$ mm, equal to a new adjustment without it. $\Omega'=1.272123-0.7553^2=0.7016$.
 
 **Second route.** A new adjustment without the observation, by QR. All printed digits agree.
 
@@ -3164,7 +3165,7 @@ Add the reduced systems of all blocks, solve $x_2$, then go back: $x_1=N_{11}^{-
 
 **Numerical care.** Factor $N_{11}$, do not invert it.
 
-**Example (derived).** Net B.1 (mm), inner point B, junction points C and D. Block 1, observations 1, 3, 4, with B eliminated:
+**Example (derived).** (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md) Net B.1 (mm), inner point B, junction points C and D. Block 1, observations 1, 3, 4, with B eliminated:
 $\bar N=\begin{bmatrix}0.036932&-0.025568\\-0.025568&0.036932\end{bmatrix}$, $\bar t=(0.102273,\,-0.147727)$. Block 2, observations 2, 5, 6:
 $N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0.222222)$. The sum gives $x_C=3.467783$, $x_D=1.605331$, then $x_B=3.711729$ mm and $Q_{BB}=12.424703$ mm²: as in B.1.
 
@@ -3221,7 +3222,7 @@ The Gama and DynAdjust names were checked against the live listings on 2026-12-2
 
 **Constants.** $\delta_0=4.1321$.
 
-Data in B (shared example), source [KR] 2.1 after Ghilani (2010) Ex. 12.6. **Published answers:**
+Data in B (shared example), source [KR] 2.1 after Ghilani (2010) Ex. 12.6 (numbers of the source; terms not known, see docs/dev/LICENCES.md). **Published answers:**
 
 | Point | $\hat H$ (m) | $\hat\sigma$ (mm) |
 |---|---|---|
@@ -3257,7 +3258,7 @@ $\Omega=1.27212$, $\hat\sigma_0=0.6512$, $r=3$. All reproduced. (The text layer 
 
 **Constants.** 1 gon $=0.9°$; 1 mgon $=3.24''$.
 
-Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2. Q (1000.0000, 1000.0000) held. Approximate $E,N$: R (1003.0600, 2640.0100), S (2323.0700, 2638.4700), T (2661.7500, 1096.0700).
+Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2 (numbers of the source; terms not known, see docs/dev/LICENCES.md). Q (1000.0000, 1000.0000) held. Approximate $E,N$: R (1003.0600, 2640.0100), S (2323.0700, 2638.4700), T (2661.7500, 1096.0700).
 
 | Distance | m | $\sigma$ mm | | Angle: at, from, to | gon | $\sigma$ mgon |
 |---|---|---|---|---|---|---|
@@ -3283,6 +3284,7 @@ Source [KR] 3.6.2 after Ghilani (2010) Ex. 16.2. Q (1000.0000, 1000.0000) held. 
 
 $n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distances $\Omega=0.462$, $r=3.72$; angles 1.030, 8.28; azimuth $r=0$.
 **Reproduced:** R (1003.057150, 2640.005076), S (2323.062648, 2638.474204), T (2661.738609, 1096.086709), $\Omega=1.492044$, $\hat\sigma_0=0.352615$, all six standard deviations.
+Note (adjust finding K.3, input): the $\sigma$ of the angles in the table are rounded. With them the azimuth of the ellipse at S is 173.6475 gon, not the printed 173.648. The source used full tenths of a second (its weight for 4.0″ is $2.65907\cdot10^9$); with those $\Omega=1.492054$ and the azimuth is 173.648263 gon, as printed.
 (At Q, R and S three angles close the horizon. They are separate observations, and the source treats them as independent.)
 
 **Accuracy and limits.** The azimuth has $r=0$: it is the datum of rotation, with a very small $\sigma$.
@@ -3301,7 +3303,7 @@ $n=18$, $u=6$, $r=12$, $\Omega=1.49205$, $\hat\sigma_0=0.352616$. Groups: distan
 
 **Constants.** 1 cm² $=10^{-4}$ m².
 
-Source [KR] 4.6 after Ghilani (2010) ch. 17.6. A and B held (m): A (402.3509, −4 652 995.3011, 4 349 760.7775), B (8086.0318, −4 642 712.8474, 4 360 439.0833). Covariances in cm².
+Source [KR] 4.6 after Ghilani (2010) ch. 17.6 (numbers of the source; terms not known, see docs/dev/LICENCES.md). A and B held (m): A (402.3509, −4 652 995.3011, 4 349 760.7775), B (8086.0318, −4 642 712.8474, 4 360 439.0833). Covariances in cm².
 
 | Vector | $\Delta X$ | $\Delta Y$ | $\Delta Z$ | $\sigma_X^2$ | $\sigma_{XY}$ | $\sigma_{XZ}$ | $\sigma_Y^2$ | $\sigma_{YZ}$ | $\sigma_Z^2$ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -3380,7 +3382,7 @@ $Q_x=(A^TPA)^{-1}$ holds no observed value. All precision and reliability can th
 **Numerical care.** None beyond that of L.2.
 
 **Example (derived), one for each order.**
-- *ZOD:* the level net of B.1: $\mathrm{tr}Q_x=36.13$ mm² with A held, 28.66 with D held, 25.08 with A and D sharing the datum, 17.05 with all four (C.2, C.3). $r_i$ and $\nabla_0$ are the same in all.
+- *ZOD:* the level net of B.1 (computed from numbers of the source; terms not known, see docs/dev/LICENCES.md): $\mathrm{tr}Q_x=36.13$ mm² with A held, 28.66 with D held, 25.08 with A and D sharing the datum, 17.05 with all four (C.2, C.3). $r_i$ and $\nabla_0$ are the same in all.
 - *SOD:* plan 1 of L.2 has RPP 24.84 mm against 23.61. All weights must grow by $(24.84/23.61)^2=1.107$, that is all $\sigma$ must fall by 5 %. The tolerance is then met, but $r$ is still 0.
 - *FOD, TOD:* plan 2, which adds the station at K2 to plan 1: RPP 8.73 mm and $r=4$.
 
