@@ -4,7 +4,7 @@ State of 2026-12-25. For the owner's decision and for the design unit that follo
 
 **How to read it**
 - **[read]**: the page or document was opened. **[extract]**: seen only in the extract of a search engine; the page itself was not opened. **[ours]**: from a document of this project. **[derived]**: worked out here. **[practice]**: a custom, no source read. **[memory]**: common knowledge of programmers, not confirmed by a source here. **[copy]**: from the GeoCOM manual, read in a copy that is not Leica's: **not checked against the maker's copy**.
-- "Not found" means that we looked and found nothing, not that it does not exist.
+- "Not found" means that we looked and found nothing, not that it does not exist. Where it rests on one or two searches, or where nobody noted how many, the row says **weak**.
 - Sources stand at the statement; the list of closed or unread ones is in part 7.
 
 ## The short version
@@ -27,16 +27,16 @@ State of 2026-12-25. For the owner's decision and for the design unit that follo
 | Family | Commands readable? | Under which terms? | May a sold program use them? | Key, contract, fee |
 |---|---|---|---|---|
 | **Leica total stations** (GeoCOM) | **Yes**, a full reference manual, but only in copies held by others [copy] (1.2) | no licence text found in the manual; Leica gives documentation to partners | **Probably, after asking.** Leica invites remote control by partners; no text found that allows it without a contract | robot, imaging and scanning commands need a licence key; Leica must approve the order |
-| **GeoMax** (Hexagon) | not found under its own name ([GeoMax](https://geomax-positioning.com/)) | the site bars use of its content without permission (1.1a) | ask | not found |
+| **GeoMax** (Hexagon) | not found under its own name, **weak: number of searches not recorded, take it as one or two** ([GeoMax](https://geomax-positioning.com/)) | the site bars use of its content without permission (1.1a) | ask | not found |
 | **Trimble, Spectra total stations** | No. Kit only (TPSDK) | kit under contract | only with a signed contract and an approved application | kit and agreement free of cost; each end user needs a product licence |
-| **Topcon total stations** | not found ([Topcon](https://www.topconpositioning.com/)) | the site bars reproduction without consent (1.1a) | not answered | not found |
+| **Topcon total stations** | not found, **weak: one or two searches** ([Topcon](https://www.topconpositioning.com/)) | the site bars reproduction without consent (1.1a) | not answered | not found |
 | **Sokkia total stations** | **Partly**: a Sokkia support paper of 2001 on two-way communication, for older instruments, seen in a third party's copy (1.4) | Sokkia's site bars commercial use of its content (1.1a); the paper itself states no terms | not answered; ask | not answered |
-| **Stonex total stations** | not found ([Stonex](https://www.stonex.it/)) | no terms of use seen (1.1a) | ask | not found |
+| **Stonex total stations** | not found, **weak: one or two searches** ([Stonex](https://www.stonex.it/)) | no terms of use seen (1.1a) | ask | not found |
 | **Emlid receivers** | The maker describes NMEA output and a way for other people's apps on [its documentation site](https://docs.emlid.com/) | the site bars automated reading and use of its content (1.1a), so no detail is given here | **ask**; the maker describes the way for the RX2 | a person reads it at the maker, or asks |
 | **Trimble, Spectra receivers** | **Partly**: NMEA and GSOF output on Trimble's help site; control through the TMM API or the TPSDK | help pages; developer terms for the interfaces | NMEA: no bar found. API and kit: after Trimble's yes | Application ID on request; fees possible |
-| **Leica receivers** | OWI commands not found in public | – | ask | an "extended OWI" licence for the GR and GM reference receivers [extract]; GS series not settled |
-| **Topcon, Javad receivers** | Javad offers a command manual (GREIS) on [its site](https://www.javad.com/); Topcon's dialect not found | Javad's site bars automated reading and copying (1.1a) | **not without asking** | not found |
-| **Carlson, CHC, Stonex, South, Hi-Target receivers** | control commands or kit: not found (Carlson's site is closed to us) | not read, except Stonex: none found | ask; NMEA output is usual [practice] | not found |
+| **Leica receivers** | OWI commands not found in public, **weak: number of searches not recorded, take it as one or two** | – | ask | an "extended OWI" licence for the GR and GM reference receivers [extract]; GS series not settled |
+| **Topcon, Javad receivers** | Javad offers a command manual (GREIS) on [its site](https://www.javad.com/); Topcon's dialect not found, **weak: one or two searches** | Javad's site bars automated reading and copying (1.1a) | **not without asking** | not found |
+| **Carlson, CHC, Stonex, South, Hi-Target receivers** | control commands or kit: not found, **weak: one or two searches** (Carlson's site is closed to us) | not read, except Stonex: none found | ask; NMEA output is usual [practice] | not found |
 | **Receiver boards** (Septentrio, Unicore) | not read: [Septentrio](https://www.septentrio.com/) bars our reader in robots.txt, the certificate of `en.unicore.com` could not be verified | not read | not answered | not found |
 
 ### 1.1a What the sites behind our tables allow
@@ -85,7 +85,7 @@ The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license ke
 - Price book of Leica Geosystems Inc., [August 2022](https://apps.des.wa.gov/contracting/KRLA1Pricebook.pdf) [read]: "GeoCom Robotics TS/MS … (approval process is needed to order this article)", likewise imaging, video streaming, scanning. For the TS13 another licence connects third-party software, which "must have the authentication dll".
 - So there are two ways: a key on each instrument, or a program that Leica has authorised. MicroSurvey's programs do it the second way on most newer models. The word "dll" points to Windows; whether a form for Android or iPhone exists is **not known and decides our choice of device**.
 - For the TPS1200, TS30 and TM30, Leica stopped selling the robotic key on 7 February 2019 (same MicroSurvey article). An old robot without a key stays without motors for us.
-- Price: one dealer in Bosnia asks [1,010 € before tax](https://geoinfodoo.odoo.com/shop/leica-geocom-license-2087) [read; the page does not say for which model]. A US forum speaks of over $1,000 for a TS13 [extract]. No price of Leica's own was found.
+- Price: one dealer in Bosnia asks [1,010 € before tax](https://geoinfodoo.odoo.com/shop/leica-geocom-license-2087) [read; the page does not say for which model]. A US forum speaks of over $1,000 for a TS13 [extract]. No price of Leica's own was found; **weak: number of searches not recorded, take it as one or two**.
 
 **Leica's own offer.** The [Partner Network](https://leica-geosystems.com/about-us/partners/development-partner) [read] is "for developers … who want to create software … that connect with Leica Geosystems" instruments. It names remote control of total stations, "SDKs, APIs, documentation", and quotes a firm whose sold survey apps use GeoCOM and OWI. Entry is a form ("register interest"); we did not use it.
 
@@ -103,7 +103,7 @@ The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license ke
 ## 1.4 Topcon and Sokkia
 
 - **Sokkia, older instruments**: a support paper of 15 October 2001 on two-way communication, seen in a [third party's copy](http://www.usatfne.org/officials/electronic/manuals/sokkia/sokkia-two-way-communications.pdf) [read]. It covers measuring and reading or writing settings; we saw no command that turns the instrument. The codes are not repeated here (1.1a).
-- Whether today's Sokkia and Topcon instruments still obey this set was not found. Command manuals for the robots (iX, SX, GT) were not found.
+- Whether today's Sokkia and Topcon instruments still obey this set was not found, and no command manuals for the robots (iX, SX, GT): **weak: one or two searches**.
 - **Receivers:** Javad offers its command manual, GREIS, on [its site](https://www.javad.com/), and does not allow use without its consent. UNAVCO sends users to Topcon for Topcon's own language [extract].
 
 ## 1.5 Emlid
@@ -115,7 +115,7 @@ The maker's [documentation site](https://docs.emlid.com/) describes NMEA output 
 | Stream | Standard | Terms | Enough for |
 |---|---|---|---|
 | NMEA 0183 | sold by NMEA; sentences described by makers [ours: [formats/02](formats/02-gnss.md)] | the standard's text was not read | position, fix state, sigmas, satellites, age of corrections |
-| RTCM 3 | RTCM 10403.4 with amendment 1 (1 November 2024) | sold by [RTCM](https://www.rtcm.org/publications) [read]; terms of the site not found (1.1a); a fee for building it into a program: not found | passing corrections on needs no decoding |
+| RTCM 3 | RTCM 10403.4 with amendment 1 (1 November 2024) | sold by [RTCM](https://www.rtcm.org/publications) [read]; terms of the site not found (1.1a); a fee for building it into a program: not found, **weak: number of searches not recorded, take it as one or two** | passing corrections on needs no decoding |
 | NTRIP | RTCM 10410.1 (version 2) | the same | fetching corrections over the phone's network |
 
 Buying the two RTCM texts is proper before a product claims to follow them. Frame and epoch are in none of the streams: the program must ask ([formats/02](formats/02-gnss.md)).
@@ -149,7 +149,7 @@ A program that turns an instrument moves a motor beside a person who may have an
 |---|---|---|---|
 | **Classic Bluetooth, serial profile** (what survey instruments commonly speak [practice]) | yes: an app opens an RFCOMM socket to a paired device ([Android](https://developer.android.com/develop/connectivity/bluetooth/connect-bluetooth-devices)) [read] | **only to accessories in Apple's MFi programme** ([Apple QA1657](https://developer.apple.com/library/archive/qa/qa1657/_index.html)) [read before its terms, 1.1a]. The accessory's maker must also admit the app | yes, paired devices appear as serial ports [memory] |
 | **Bluetooth low energy** | yes [memory] | yes, without MFi (the same Apple page). The instrument must offer it and its services must be known | yes [memory] |
-| **Cable, USB or serial** | USB host mode since Android 3.1 ([Android](https://developer.android.com/develop/connectivity/usb/host)) [read]; the driver for the serial chip comes with the app [memory] | the same MFi rule (the same Apple page); newer rules for USB-C were not found | yes, the usual way of old instruments [practice] |
+| **Cable, USB or serial** | USB host mode since Android 3.1 ([Android](https://developer.android.com/develop/connectivity/usb/host)) [read]; the driver for the serial chip comes with the app [memory] | the same MFi rule (the same Apple page); newer rules for USB-C were not found, **weak: number of searches not recorded, take it as one or two** | yes, the usual way of old instruments [practice] |
 | **Wi-Fi** | plain network sockets [memory] | the same, with a permission for the local network [memory] | the same |
 
 Whether newer Apple systems open the serial profile is to be tried with a real device. The Android rows rest on Android's documentation (Apache 2.0, CC BY 2.5).
@@ -166,7 +166,7 @@ Our crates: the mathematics is Rust. `Cargo.lock` also names `libsqlite3-sys` an
 
 - **Without a network** the whole of version 1 must run: plan, checks, adjustment, record. Only NTRIP corrections need the network. The job lies on the device; it is given to the office later, never merged silently.
 - **Sun and gloves.** Few firm numbers were found: one dealer lists a rugged tablet with 1 000 nit [extract]; Trimble only says "sunlight-readable" and keeps physical keys on its controllers ([data collectors](https://geospatial.trimble.com/en/products/hardware/data-collectors)) [read]. For the design unit: black on white, no meaning by colour alone, one main button in reach of a thumb, volume keys as "measure", large steps instead of small fields, sound and vibration for "good" and "stop".
-- **Used today:** Trimble TSC710, TSC510, TSC7, TCU5, TDC6, T70 (6-inch, Android), T110 (the same page) [read]; Leica CS50, CS30, CC180, CC200 and "other Windows tablets" ([Captivate](https://leica-geosystems.com/products/total-stations/software/leica-captivate/new-features)) [read]. Prices were not found on open pages.
+- **Used today:** Trimble TSC710, TSC510, TSC7, TCU5, TDC6, T70 (6-inch, Android), T110 (the same page) [read]; Leica CS50, CS30, CC180, CC200 and "other Windows tablets" ([Captivate](https://leica-geosystems.com/products/total-stations/software/leica-captivate/new-features)) [read]. Prices were not found on open pages; **weak: number of searches not recorded, take it as one or two**.
 
 ---
 
@@ -479,9 +479,9 @@ Nothing of this was asked or bought.
 2. **Which commands work without the key** on a present instrument: our reading of a manual for the TPS1200 and TS30, not checked against the maker's copy, to be tried.
 3. Leica's authentication outside Windows; whether the development terms of the DISTO annex govern total stations.
 4. Trimble: does the TPSDK contract keep the bar on programs like Trimble Access?
-5. Topcon, Sokkia robots, Carlson, CHC, South, Hi-Target, Stonex: one or two searches each; "not found" is weak there.
+5. Topcon, Sokkia robots, Carlson, CHC, South, Hi-Target, Stonex: one or two searches each; "not found" is weak there, and the rows say so. The same holds for GeoMax, Leica's OWI, USB-C on Apple devices and the RTCM fee, where the number of searches was not recorded.
 6. Terms of the command references of Septentrio and Unicore, and whether a receiver lets us reach the board inside.
-7. RTCM, NTRIP, NMEA: a fee or right for building them in was not found; their texts were not bought.
+7. RTCM, NTRIP, NMEA: a fee or right for building them in was not found (**weak: number of searches not recorded, take it as one or two**); their texts were not bought.
 8. Safety texts of the instruments' user manuals: not read (1.9).
 9. Speed and battery of a whole adjustment on a phone: not measured.
 10. The limits of part 5.2, the 30 minutes or 20 shots, and the times $t_s$ are choices without a source.
