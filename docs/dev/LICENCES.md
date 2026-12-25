@@ -17,12 +17,12 @@ The full table is `licences.tsv` in this folder: 812 rows, tab separated, one ro
 |---|---|---|---|---|---|
 | Libraries | 0 | 98 | 0 | 1 | 99 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
-| Test data in the repository | 0 | 16 | 128 | 363 | 507 |
+| Test data in the repository | 0 | 16 | 129 | 363 | 508 |
 | Data built into the program | 0 | 0 | 3 | 5 | 8 |
 | Data that the caller names | 0 | 2 | 0 | 0 | 2 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 6 | 67 |
 | Standards and specifications | 2 | 32 | 14 | 3 | 51 |
-| **All** | **21** | **216** | **193** | **381** | **811** |
+| **All** | **21** | **216** | **194** | **381** | **812** |
 
 ## What matters most
 
