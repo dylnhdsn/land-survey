@@ -1,0 +1,33 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reduced observation of a position",
+  "operation": "spatial-position",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.11",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by radii of curvature",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "step_arcsec": 0.0001
+  },
+  "expected": {
+    "north_mm": 3.0851,
+    "east_mm": 2.3727
+  },
+  "tolerance": {
+    "north_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

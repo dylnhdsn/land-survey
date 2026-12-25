@@ -1,0 +1,70 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Slant height, and the vector from antennas to marks",
+  "operation": "antenna-heights",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by geodetic positions of the antennas",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.01,
+    "longitude_2_degrees": -104.99,
+    "height_2_m": 1700,
+    "slant_m": 1.832,
+    "edge_radius_m": 0.1698,
+    "edge_above_m": 0.0345,
+    "antenna_1_m": 1.532,
+    "antenna_2_m": 2.0
+  },
+  "expected": {
+    "vertical_m": 1.789614,
+    "sigma_ratio": 1.0043,
+    "arp_x_m": 999.746218,
+    "arp_y_m": 431.340679,
+    "arp_z_m": 883.180827,
+    "mark_x_m": 999.838691,
+    "mark_y_m": 431.686824,
+    "mark_z_m": 882.879735
+  },
+  "tolerance": {
+    "vertical_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_ratio": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "arp_x_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "arp_y_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "arp_z_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "mark_x_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "mark_y_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "mark_z_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Lines between four points of the paper on the global spatial data model",
+  "operation": "spatial-gsdm",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.12",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[GSDM] pp. 28 and 29, published; recomputed for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "x_1_m": -2490977.048,
+    "y_1_m": -4019738.188,
+    "z_1_m": 4267460.384,
+    "x_2_m": -2490854.501,
+    "y_2_m": -4019681.242,
+    "z_2_m": 4267591.406,
+    "x_3_m": -2491313.163,
+    "y_3_m": -4019556.682,
+    "z_3_m": 4267423.42,
+    "x_4_m": -2490534.863,
+    "y_4_m": -4019658.196,
+    "z_4_m": 4267850.838
+  },
+  "expected": {
+    "kt_north_m": 172.9328,
+    "kt_east_m": 74.1715,
+    "kt_up_m": 4.4965,
+    "kt_level_m": 188.1679,
+    "kt_azimuth_seconds_past_23_12": 52.82,
+    "tk_level_m": 188.1678,
+    "tk_azimuth_seconds_past_203_12": 55.0,
+    "km_slope_m": 383.776,
+    "km_azimuth_seconds_past_263_36": 56,
+    "tp_east_m": 259.5629,
+    "tp_north_m": 318.4064,
+    "tp_up_m": 35.3414
+  },
+  "tolerance": {
+    "kt_north_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "kt_east_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "kt_up_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "kt_level_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "kt_azimuth_seconds_past_23_12": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tk_level_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tk_azimuth_seconds_past_203_12": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "km_slope_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "km_azimuth_seconds_past_263_36": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    },
+    "tp_east_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tp_north_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tp_up_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The points 1 to 4 are K, T, M and P of the paper. The slope distance from M to P is left out: its printed value has 0.6 mm from the input of a traverse test."
+}

@@ -1,0 +1,111 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A vector and its covariance from Earth-centred to local axes",
+  "operation": "vector-to-local",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by cross products and eigenvalues",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.01,
+    "longitude_2_degrees": -104.99,
+    "height_2_m": 1700,
+    "covariance_mm2": [
+      4.0,
+      3.2,
+      -2.5,
+      3.2,
+      14.0,
+      -9.0,
+      -2.5,
+      -9.0,
+      12.0
+    ]
+  },
+  "expected": {
+    "dx_m": 999.838691,
+    "dy_m": 431.686824,
+    "dz_m": 882.879735,
+    "east_m": 854.041242,
+    "north_m": 1110.691893,
+    "up_m": 49.845985,
+    "ee_mm2": 3.069873,
+    "en_mm2": 0.108923,
+    "eu_mm2": -0.262735,
+    "nn_mm2": 4.012179,
+    "nu_mm2": 0.179134,
+    "uu_mm2": 22.917948,
+    "sigma_e_mm": 1.752,
+    "sigma_n_mm": 2.003,
+    "sigma_u_mm": 4.787
+  },
+  "tolerance": {
+    "dx_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "dy_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "dz_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "ee_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "en_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "eu_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "nn_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "nu_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "uu_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_e_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_n_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_u_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

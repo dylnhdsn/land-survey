@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reduced observation of a slope distance",
+  "operation": "spatial-distance",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by geocentric radii",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8,
+    "sigma_slope_mm": 9.14,
+    "sigma_zenith_arcsec": 1.5,
+    "centring_mm": 1.5,
+    "heights_mm": 2,
+    "k": 0.13,
+    "sigma_k": 0.05,
+    "radius_m": 6377433.365,
+    "observed_m": 5424.46
+  },
+  "expected": {
+    "computed_m": 5424.456246,
+    "misfit_mm": 3.754,
+    "sigma_mm": 9.38
+  },
+  "tolerance": {
+    "computed_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "misfit_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

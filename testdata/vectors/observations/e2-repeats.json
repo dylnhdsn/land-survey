@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Factor on sigma from six repeated components",
+  "operation": "factor-from-repeats",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "differences_mm": [
+      4,
+      -7,
+      3,
+      9,
+      -5,
+      6
+    ],
+    "sigmas_mm": [
+      2,
+      2.5,
+      1.5,
+      3,
+      2,
+      2.5
+    ]
+  },
+  "expected": {
+    "factor_squared": 6.142,
+    "factor": 2.478
+  },
+  "tolerance": {
+    "factor_squared": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "factor": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

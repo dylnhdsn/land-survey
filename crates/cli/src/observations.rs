@@ -23,11 +23,12 @@ use std::collections::BTreeSet;
 use std::f64::consts::TAU;
 
 /// Arc seconds in a radian.
-const ARCSEC: f64 = 648_000.0 / std::f64::consts::PI;
-const SIGMA: &str = "optional: its standard deviation, else the value counts as exact";
-const K: &str =
+pub(crate) const ARCSEC: f64 = 648_000.0 / std::f64::consts::PI;
+pub(crate) const SIGMA: &str = "optional: its standard deviation, else the value counts as exact";
+pub(crate) const K: &str =
     "optional: coefficient of refraction, the ratio of the radii of Earth and ray; 0.13 without it";
-const RADIUS: &str = "optional: radius of the Earth in the azimuth of the line; 6371000 without it";
+pub(crate) const RADIUS: &str =
+    "optional: radius of the Earth in the azimuth of the line; 6371000 without it";
 
 impl From<Error> for Failure {
     fn from(error: Error) -> Self {
@@ -39,12 +40,12 @@ impl From<Error> for Failure {
     }
 }
 
-fn done(result: Value) -> Outcome {
+pub(crate) fn done(result: Value) -> Outcome {
     Ok((result, Vec::new()))
 }
 
 /// The value of a field and the standard deviation in `sigma_<field>`.
-fn uncertain(request: &mut Request, name: &str) -> Result<Uncertain, Failure> {
+pub(crate) fn uncertain(request: &mut Request, name: &str) -> Result<Uncertain, Failure> {
     let value = request.number(name)?;
     with_sigma(request, name, value)
 }
@@ -55,7 +56,7 @@ fn with_sigma(request: &mut Request, name: &str, value: f64) -> Result<Uncertain
 }
 
 /// `<name>_degrees` with `sigma_<name>_arcsec`.
-fn angle(request: &mut Request, name: &str) -> Result<Uncertain, Failure> {
+pub(crate) fn angle(request: &mut Request, name: &str) -> Result<Uncertain, Failure> {
     let degrees = format!("{name}_degrees");
     let value = request.number(&degrees)?.to_radians();
     let sigma = request.optional_number(&format!("sigma_{name}_arcsec"))?.unwrap_or(0.0) / ARCSEC;
@@ -63,27 +64,27 @@ fn angle(request: &mut Request, name: &str) -> Result<Uncertain, Failure> {
 }
 
 /// A field that may be left out.
-fn optional(request: &mut Request, name: &str, default: f64) -> Result<Uncertain, Failure> {
+pub(crate) fn optional(request: &mut Request, name: &str, default: f64) -> Result<Uncertain, Failure> {
     let value = request.optional_number(name)?.unwrap_or(default);
     with_sigma(request, name, value)
 }
 
-fn refraction(request: &mut Request) -> Result<Refraction, Failure> {
+pub(crate) fn refraction(request: &mut Request) -> Result<Refraction, Failure> {
     optional(request, "k", 0.13).map(Refraction::from_k)
 }
 
-fn radius(request: &mut Request) -> Result<f64, Failure> {
+pub(crate) fn radius(request: &mut Request) -> Result<f64, Failure> {
     Ok(request.optional_number("radius_m")?.unwrap_or(6_371_000.0))
 }
 
-fn latitude(request: &mut Request) -> Result<Latitude, Failure> {
+pub(crate) fn latitude(request: &mut Request) -> Result<Latitude, Failure> {
     let degrees = request.number("latitude_degrees")?;
     Latitude::from_north_positive(Angle::from_degrees(degrees))
         .map_err(|error| Failure::from(error).at("latitude_degrees"))
 }
 
 /// A reduced value with the list of its corrections.
-fn shown(reduced: &Reduced) -> Value {
+pub(crate) fn shown(reduced: &Reduced) -> Value {
     let (unit, value_scale, small, small_scale) = match reduced.unit() {
         SiUnit::Radian => ("degrees", 360.0 / TAU, "arcsec", ARCSEC),
         _ => ("m", 1.0, "m", 1.0),

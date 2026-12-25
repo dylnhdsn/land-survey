@@ -1,0 +1,75 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Horizontal angle and its rows",
+  "operation": "spatial-angle",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the lines projected on the horizon",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8,
+    "latitude_3_degrees": 39.98,
+    "longitude_3_degrees": -104.97,
+    "height_3_m": 1700
+  },
+  "expected": {
+    "fore_degrees": 130.9044941526,
+    "back_degrees": 52.0161186677,
+    "angle_degrees": 78.8883754849,
+    "fore_by_east": -39.840449,
+    "fore_by_north": -45.951507,
+    "fore_by_up": -0.000367,
+    "back_by_east": -23.419559,
+    "back_by_north": 30.029794,
+    "back_by_up": -0.001575
+  },
+  "tolerance": {
+    "fore_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "back_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "angle_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "fore_by_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "fore_by_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "fore_by_up": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "back_by_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "back_by_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "back_by_up": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
