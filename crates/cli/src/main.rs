@@ -4,6 +4,7 @@ mod adjust;
 mod cogo;
 mod convert;
 mod geodesy;
+mod gnss_files;
 mod projection;
 mod request;
 
@@ -29,7 +30,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 36] = [
+const COMMANDS: [Command; 42] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -218,6 +219,48 @@ const COMMANDS: [Command; 36] = [
         changes: "nothing",
         fields: cogo::resection_fields,
         run: cogo::resection_command,
+    },
+    Command {
+        name: "gnss-file summary",
+        does: "Says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read.",
+        changes: "nothing",
+        fields: gnss_files::summary_fields,
+        run: gnss_files::summary,
+    },
+    Command {
+        name: "rinex epoch",
+        does: "Reads the observations of one epoch of a RINEX observation file.",
+        changes: "nothing",
+        fields: gnss_files::epoch_fields,
+        run: gnss_files::epoch,
+    },
+    Command {
+        name: "rinex ephemeris",
+        does: "Reads the broadcast messages of one satellite from a RINEX navigation file.",
+        changes: "nothing",
+        fields: gnss_files::ephemeris_fields,
+        run: gnss_files::ephemeris,
+    },
+    Command {
+        name: "sp3 satellite",
+        does: "Reads the positions and clocks of one satellite from an SP3 file.",
+        changes: "nothing",
+        fields: gnss_files::orbit_fields,
+        run: gnss_files::orbit,
+    },
+    Command {
+        name: "rinex-clock values",
+        does: "Reads the clock values of one satellite or station from a RINEX clock file.",
+        changes: "nothing",
+        fields: gnss_files::clock_fields,
+        run: gnss_files::clock,
+    },
+    Command {
+        name: "antex antenna",
+        does: "Reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction.",
+        changes: "nothing",
+        fields: gnss_files::antenna_fields,
+        run: gnss_files::antenna,
     },
     Command {
         name: "grid zones",

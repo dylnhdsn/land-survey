@@ -1,0 +1,106 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Galileo F/NAV message, ionosphere, time offset and leap seconds of a RINEX 3.04 navigation file",
+  "operation": "read-navigation",
+  "reference": {
+    "document": "docs/research/formats/02-gnss.md",
+    "entry": "RINEX 3, Annotated excerpts",
+    "example": "layout of the excerpt, with other numbers"
+  },
+  "kind": "derived",
+  "source": "written by hand after the format description; the numbers are invented",
+  "inputs": {
+    "lines": [
+      "     3.04           N: GNSS NAV DATA    M: MIXED            RINEX VERSION / TYPE",
+      "GPSA   1.2345e-08 -6.7890e-09 -5.4321e-08  1.0987e-07       IONOSPHERIC CORR",
+      "GAGP  1.8626451492E-09-1.234567890E-15 172800 2249          TIME SYSTEM CORR",
+      "    18    18  1929     7GPS                                 LEAP SECONDS",
+      "                                                            END OF HEADER",
+      "E09 2023 02 14 00 00 00-3.217845678901E-04-7.105427357601E-12 0.000000000000E+00",
+      "     6.600000000000E+01-4.368750000000E+01 3.021554430513E-09-1.234567890123E+00",
+      "    -1.918524503708E-06 2.345678901234E-04 7.450580596924E-06 5.440612345678E+03",
+      "     1.728000000000E+05 3.456789012345E-08 2.109876543211E+00-5.432109876543E-08",
+      "     9.612345678901E-01 1.876562500000E+02-5.432109876543E-01-5.612733791207E-09",
+      "     1.246480532201E-10 2.580000000000E+02 2.249000000000E+03 0.000000000000E+00",
+      "     3.120000000000E+00 0.000000000000E+00-1.164153218269E-09 0.000000000000E+00",
+      "     1.734650000000E+05 0.000000000000E+00 0.000000000000E+00 0.000000000000E+00"
+    ]
+  },
+  "expected": {
+    "ephemerides": 1,
+    "message": "FNAV",
+    "clock_reference_time": "2023-02-14T00:00:00",
+    "orbit_week": 2249,
+    "orbit_second": "172800",
+    "bias_s": -0.0003217845678901,
+    "sqrt_a": 5440.612345678,
+    "eccentricity": 0.0002345678901234,
+    "m0_rad": -1.234567890123,
+    "data_source": 258,
+    "accuracy_m": 3.12,
+    "health": 0,
+    "bgd_e5a_e1_s": -1.164153218269e-9,
+    "klobuchar_alpha_0": 1.2345e-8,
+    "offset_label": "GAGP",
+    "offset_a0_s": 1.8626451492e-9,
+    "offset_a1": -1.23456789e-15,
+    "gps_minus_utc_s": 18
+  },
+  "tolerance": {
+    "ephemerides": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "message": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "clock_reference_time": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "orbit_week": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "orbit_second": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "bias_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "sqrt_a": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "eccentricity": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "m0_rad": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "data_source": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "accuracy_m": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "health": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "bgd_e5a_e1_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "klobuchar_alpha_0": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "offset_label": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "offset_a0_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "offset_a1": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "gps_minus_utc_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    }
+  },
+  "notes": "All lines are written by hand. The data source 258 has bits 1 and 8 set: F/NAV from E5a, and clock for E5a and E1; from it the reader names the message. 14 February 2023 is day 2 of week 2249, 172800 s. The line of the leap seconds holds the true values since 2017."
+}

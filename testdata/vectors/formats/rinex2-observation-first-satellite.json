@@ -1,0 +1,104 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "First satellite of a RINEX 2.11 epoch with 7 types",
+  "operation": "read-observations",
+  "reference": {
+    "document": "docs/research/formats/02-gnss.md",
+    "entry": "RINEX 2, Annotated excerpt (observation)",
+    "example": "layout of the excerpt, with other numbers"
+  },
+  "kind": "derived",
+  "source": "written by hand after the format description; the numbers are invented",
+  "inputs": {
+    "satellite": "G09",
+    "codes": [
+      "L1",
+      "L2",
+      "P1",
+      "P2",
+      "C1",
+      "S1",
+      "S2"
+    ],
+    "lines": [
+      "     2.11           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE",
+      "0000                TESTANT 1       NONE                    ANT # / TYPE",
+      "   3912345.6789    512345.6712   5000123.4560               APPROX POSITION XYZ",
+      "         1.2340         0.0000         0.0000               ANTENNA: DELTA H/E/N",
+      "     7    L1    L2    P1    P2    C1    S1    S2            # / TYPES OF OBSERV",
+      "  2021     8     9     0     0     0.0000000    GPS         TIME OF FIRST OBS",
+      "     1                                                      RCV CLOCK OFFS APPL",
+      "                                                            END OF HEADER",
+      " 21  8  9  0  0  0.0000000  0  2G09R04                              -0.043210000",
+      " 114215640.73107  88999236.26815  21734512.306 8  21734519.842 6  21734508.915 7",
+      "        47.000          39.000  ",
+      " 116482903.51708                                                  21807345.129 7",
+      "        52.000  "
+    ]
+  },
+  "expected": {
+    "epoch": "2021-08-09T00:00:00",
+    "scale": "GPS",
+    "clock_offset_s": -0.04321,
+    "L1": 114215640.731,
+    "L1_lock": 0,
+    "L1_strength": 7,
+    "L2": 88999236.268,
+    "P1": 21734512.306,
+    "P1_strength": 8,
+    "P2": 21734519.842,
+    "C1": 21734508.915,
+    "S1": 47,
+    "S2": 39,
+    "antenna_height_m": 1.234,
+    "repairs": "wide-antenna-fields wide-antenna-fields shifted-header-time"
+  },
+  "tolerance": {
+    "epoch": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "scale": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "clock_offset_s": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "L1": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "L1_lock": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "L1_strength": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "L2": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "P1": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "P1_strength": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "P2": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "C1": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "S1": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "S2": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "antenna_height_m": {
+      "why": "the line writes this number; a reader must not change a digit"
+    },
+    "repairs": {
+      "why": "the line writes this number; a reader must not change a digit"
+    }
+  },
+  "notes": "All lines are written by hand. The layout is that of the program gLAB: the approximate position and the antenna offset have fields 15 wide, so that repair stands twice, and the time system of the first epoch stands beside its columns."
+}
