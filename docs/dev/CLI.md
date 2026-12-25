@@ -171,6 +171,9 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `line precision` | computes distance and azimuth between two adjusted points with their precision, and tests the positional rules of the states | nothing |
 | `area precision` | computes the area of a parcel and its standard deviation from the covariance of its corners | nothing |
 | `magnetic declination` | computes the magnetic declination, its uncertainty and yearly change at a place and date from the file `WMM.COF` of NCEI, which the caller names | nothing |
+| `data list` | lists the public data that the catalogue knows, with terms and state | nothing |
+| `data plan` | says which public files would be fetched from where; fetches nothing | nothing |
+| `data fetch` | fetches the files of a plan into a folder, with a record beside each, by the rules of the servers | new folder |
 
 ### Projects, records and files
 

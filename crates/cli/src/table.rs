@@ -147,6 +147,42 @@ const FORMATS: &[&str] = &[
     "unclear-time-scale",
 ];
 
+/// The names of `fetch`.
+const FETCH: &[&str] = &[
+    "unknown-data-set",
+    "unknown-need",
+    "nothing-chosen",
+    "missing-part",
+    "outside-coverage",
+    "unreadable-station-list",
+    "too-many-files",
+    "other-address",
+    "closed",
+    "needs-account",
+    "not-https",
+    "too-many-redirects",
+    "barred-by-robots",
+    "robots-refused",
+    "robots-unreadable",
+    "refused",
+    "too-many-requests",
+    "server-busy",
+    "not-found",
+    "server-error",
+    "no-connection",
+    "certificate",
+    "file-too-large",
+    "run-too-large",
+    "size-differs",
+    "other-content",
+    "file-in-the-way",
+    "damaged-archive",
+    "unexpected-archive",
+    "out-of-range",
+    "file-system",
+    "damaged-catalogue",
+];
+
 const GENERAL: Errors = &[REQUEST];
 const CONVERT: Errors = &[REQUEST, CORE, &["unknown-kind", "unknown-direction"]];
 const ADJUST_FILE: Errors = &[REQUEST, CORE, GEODESY, ADJUST, &["repeated-name", "unknown-name"]];
@@ -165,6 +201,7 @@ const GNSS_FILE: Errors = &[
 ];
 const READERS: Errors =
     &[REQUEST, CORE, FORMATS, &["not-in-file", "unreadable-file", "unreadable-satellite"]];
+const DATA: Errors = &[REQUEST, CORE, FETCH, &["unreadable-file"]];
 const NETWORK: Errors = &[REQUEST, CORE, GEODESY, ADJUST, &["repeated-name", "unknown-name"]];
 const OBSERVATIONS_FILE: Errors = &[REQUEST, CORE, GEODESY, OBSERVATIONS, &["unknown-name"]];
 const PROJECTION: Errors = &[REQUEST, CORE, GEODESY, &["outside-method", "unknown-zone"]];
@@ -676,5 +713,16 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
         "magnetic declination",
         FRAMES,
         r#"{"coefficients_file": "model.cof", "date": 2027.5, "height_m": 100000, "latitude_degrees": -80, "longitude_degrees": 240}"#,
+    ),
+    ("data list", DATA, r#"{"state": "closed"}"#),
+    (
+        "data plan",
+        DATA,
+        r#"{"need": "gnss-baseline", "date": "2026-12-01", "stations": ["p473"]}"#,
+    ),
+    (
+        "data fetch",
+        DATA,
+        r#"{"files": [{"set": "calibration-base-lines", "state": "ca"}], "folder": "public"}"#,
     ),
 ];
