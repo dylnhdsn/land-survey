@@ -186,7 +186,7 @@ math/04 printed worked examples with the numbers of a university textbook, *Surv
 | D.4 | d4-centroid |
 | D.5, examples 1 to 4 (all on the figure of the book) | d5-perpendicular, d5-parallel, d5-corner, d5-hinge |
 
-The numbers of the lecture script of the University of Stuttgart in math/03 stay. Each example that prints them or was computed from them says that they are numbers of the source whose terms are not known.
+The numbers of the lecture script of the University of Stuttgart in math/03 stay. Each example that prints them or was computed from them says that they are numbers of the source whose terms are not known. The same words stand at the three examples in math/02 (F.4 example 2, F.7, F.10) with numbers of the Middle Harbour paper of UNSW.
 
 ## Marks
 

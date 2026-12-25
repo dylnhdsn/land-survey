@@ -1458,7 +1458,7 @@ $$\mathbf r_A=\Big(\frac{\partial A/\partial\Lambda}{(N+h)\cos\phi},\ \frac{\par
 
 Share of $\mathbf r$: $A$ (0.026000, 0.001404, 0), $z$ (−0.025447, −0.019949, 0). Central differences with a step of ±0.5 m give the same numbers to all six decimals. Deflections: $\partial A/\partial(\xi,\eta)=(0.043309,\ 0.805307)$, $\partial z/\partial(\xi,\eta)=(-0.615440,\ -0.788168)$.
 
-**Example 2 (published, recomputed), Middle Harbour, line 3 to 4** [UNSW]. $\mathbf X_3=(-4650757.588,\ 2552444.958,\ -3528808.412)$, $\mathbf X_4=(-4650746.584,\ 2552994.855,\ -3528433.419)$ m, no deflection. Unknowns $\phi,\lambda$ in arc-seconds, distances in mm:
+**Example 2 (published, recomputed), Middle Harbour, line 3 to 4** [UNSW] (numbers of the source; terms not known, see docs/dev/LICENCES.md). $\mathbf X_3=(-4650757.588,\ 2552444.958,\ -3528808.412)$, $\mathbf X_4=(-4650746.584,\ 2552994.855,\ -3528433.419)$ m, no deflection. Unknowns $\phi,\lambda$ in arc-seconds, distances in mm:
 
 | | published | recomputed |
 |---|---|---|
@@ -1543,7 +1543,7 @@ Set-up error: $\sigma^2=\sigma_d^2+(\sigma_{ci}^2+\sigma_{ct}^2)/q^2$; the instr
 
 **Numerical care.** wrap to $(-\pi,\pi]$.
 
-**Example (published, recomputed).** [UNSW], direction 3 to 4: $d=236°45'34.0''$, orientation $o=74°48'17.2''$ ($A=d+o$ gives $311°33'51.2''$), computed $A=312°56'02.9''$ (recomputed $312.934161°=312°56'02.98''$): $l=-4931.7''$, printed $-4932''$. The large value comes from the poor start coordinates.
+**Example (published, recomputed).** [UNSW] (numbers of the source; terms not known, see docs/dev/LICENCES.md), direction 3 to 4: $d=236°45'34.0''$, orientation $o=74°48'17.2''$ ($A=d+o$ gives $311°33'51.2''$), computed $A=312°56'02.9''$ (recomputed $312.934161°=312°56'02.98''$): $l=-4931.7''$, printed $-4932''$. The large value comes from the poor start coordinates.
 
 **Second route.** Azimuths from cross products, $\mathbf e=\mathbf z\times\mathbf m_u$, $\mathbf n=\mathbf m_u\times\mathbf e$, $A=\operatorname{atan2}(\boldsymbol\Delta\cdot\mathbf e,\boldsymbol\Delta\cdot\mathbf n)$, give the angle of F.8 to all ten decimals; the published azimuths of [GSDM] are met to 0.05″, F.12.
 
@@ -1615,7 +1615,7 @@ $$\mathbf d+\mathbf v=\mathbf X_j-\mathbf X_i,\qquad \mathbf A_j=\mathbf R(\phi_
 
 **Numerical care.** Build $\mathbf P$ by Cholesky, not by an explicit inverse of a nearly singular block.
 
-**Example (published, recomputed).** [UNSW] line 3 to 4, $\mathbf d=(11.369,\ 550.763,\ 375.141)$ m: $l=(365,\ 866,\ 148)$ mm. The paper prints 395 for $X$, although its own difference $11.369-11.004$ is 0.365: a misprint. Partials for $\phi_3,\lambda_3$ (mm/″) and $h_3$: $X$: 15029, 12375, 0.728; $Y$: −8248, 22548, −0.400; $Z$: −25601, 0, 0.556. Recomputed: 15029.02, 12374.60, 0.72841; −8248.28, 22547.51, −0.39977; −25600.93, 0, 0.55642.
+**Example (published, recomputed).** [UNSW] (numbers of the source; terms not known, see docs/dev/LICENCES.md), line 3 to 4, $\mathbf d=(11.369,\ 550.763,\ 375.141)$ m: $l=(365,\ 866,\ 148)$ mm. The paper prints 395 for $X$, although its own difference $11.369-11.004$ is 0.365: a misprint. Partials for $\phi_3,\lambda_3$ (mm/″) and $h_3$: $X$: 15029, 12375, 0.728; $Y$: −8248, 22548, −0.400; $Z$: −25601, 0, 0.556. Recomputed: 15029.02, 12374.60, 0.72841; −8248.28, 22547.51, −0.39977; −25600.93, 0, 0.55642.
 
 **Second route.** The published numbers of [UNSW] are the first route, the formulas here the second; [GSDM] prints the same rotation (its eqs. 28 and 32) and its vectors are recomputed in F.12.
 
