@@ -133,6 +133,19 @@ Found on those days, from 30 sets of values: **T = 190 s, q = 0.1, a = 2 mm, b =
 
 **Test of agreement**, on **2010-07-01** only: the twelve windows of two hours, each with its integers held. With x the vector of a window, Q its stated covariance and x̄ the weighted mean of all twelve, χ² = Σ (x − x̄)ᵀ Q⁻¹ (x − x̄) has 33 degrees of freedom. The stated uncertainty agrees with the scatter when χ² lies between 19.05 and 50.73 (95 %, both sides). The test rests on the scatter alone and on no published coordinate. What all windows share, such as an error of an antenna calibration, it cannot see. The same sum is formed with the plain sigmas of G.3 for comparison.
 
+**Found on 2010-07-01: the stated uncertainty does NOT agree with the scatter.** χ² = **232.8**, outside 19.05 to 50.73. With the plain sigmas of G.3 it is 2302.
+
+| Twelve windows of two hours | E | N | U |
+|---|---|---|---|
+| Scatter, one sigma, mm | 3.4 | 1.1 | 3.8 |
+| Stated by the model, mm (middle of the windows) | 0.9 | 0.9 | 2.2 |
+| Stated by the plain sigmas, mm | 0.3 | 0.3 | 0.7 |
+| χ² of the model with 11 degrees of freedom, allowed 3.82 to 21.92 | 170.6 | 16.3 | 31.7 |
+
+The model is about three times nearer to the truth than the plain sigmas, and in N it agrees. In E it is still too small by a factor of about 4, in U by about 1.7. **Until this is solved a vector must not enter an adjustment with this covariance alone.** The values were not changed after this result.
+
+The limits of I.8 are the same as before; with the model 11 of the 12 windows are fixed, with the plain sigmas 1. The window from 18:00 fails with a step of 4.1 sigmas. That a window is called fixed says that its integers are right, not that its sigmas are.
+
 ## Real baselines
 
 **Expected, written down on 2026-12-25 before the first of these lines was computed.** Stations 1LSU, SJB1 and AWES of the NOAA CORS Network, 2010-07-01, 24 hours at 30 s, GPS, broadcast orbits `brdc1820.10n`. The files and the antenna file `ngs20.atx` are not in the repository; no test rests on their numbers alone.
