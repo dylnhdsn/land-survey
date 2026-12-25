@@ -88,6 +88,12 @@ pub enum GroupDelays {
     },
     /// GLONASS sends none that this entry uses: the correction is 0 and the delay stays in the residual.
     Glonass,
+    /// A precise clock from a table: it refers to the ionosphere-free pair of two bands, and a user of
+    /// one code would need code biases from elsewhere.
+    PreciseClock {
+        /// The two bands, the smaller first.
+        bands: (u8, u8),
+    },
     /// A message whose delays the reference does not confirm, such as those of QZSS and NavIC. Every
     /// signal is refused.
     NotConfirmed,
@@ -105,6 +111,7 @@ impl GroupDelays {
             Self::BeidouD1D2 { .. } => "BeiDou D1/D2",
             Self::BeidouCnav { .. } => "BeiDou CNAV-1/2",
             Self::Glonass => "GLONASS",
+            Self::PreciseClock { .. } => "of a precise clock file",
             Self::NotConfirmed => "of a system whose group delays are not confirmed",
         }
     }
@@ -169,10 +176,13 @@ impl GroupDelays {
     /// As [`GroupDelays::correction_s`].
     pub fn pair_correction_s(&self, first: Signal, second: Signal, pair: IonosphereFree) -> Result<f64> {
         let bands = (first.band.min(second.band), first.band.max(second.band));
-        let own_pair = matches!(
-            (self, bands),
-            (Self::GpsLnav { .. }, (1, 2)) | (Self::GalileoFnav { .. }, (1, 5)) | (Self::GalileoInav { .. }, (1, 7))
-        );
+        let own_pair = match self {
+            Self::GpsLnav { .. } => bands == (1, 2),
+            Self::GalileoFnav { .. } => bands == (1, 5),
+            Self::GalileoInav { .. } => bands == (1, 7),
+            Self::PreciseClock { bands: own } => bands == *own,
+            _ => false,
+        };
         if own_pair {
             return Ok(0.0);
         }
