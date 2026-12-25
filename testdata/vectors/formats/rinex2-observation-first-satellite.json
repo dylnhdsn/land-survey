@@ -5,12 +5,12 @@
   "reference": {
     "document": "docs/research/formats/02-gnss.md",
     "entry": "RINEX 2, Annotated excerpt (observation)",
-    "example": "demo.10o"
+    "example": "layout of the excerpt, with other numbers"
   },
-  "kind": "published",
-  "source": "demo.10o in the test data of georinex, https://github.com/geospace-code/georinex, MIT licence",
+  "kind": "derived",
+  "source": "written by hand after the format description; the numbers are invented",
   "inputs": {
-    "satellite": "G13",
+    "satellite": "G09",
     "codes": [
       "L1",
       "L2",
@@ -22,83 +22,83 @@
     ],
     "lines": [
       "     2.11           OBSERVATION DATA    M (MIXED)           RINEX VERSION / TYPE",
-      "482                 AOAD/M_T        NONE                    ANT # / TYPE",
-      "   4789028.4701    176610.0133   4195017.0310               APPROX POSITION XYZ",
-      "         0.9030         0.0000         0.0000               ANTENNA: DELTA H/E/N",
+      "0000                TESTANT 1       NONE                    ANT # / TYPE",
+      "   3912345.6789    512345.6712   5000123.4560               APPROX POSITION XYZ",
+      "         1.2340         0.0000         0.0000               ANTENNA: DELTA H/E/N",
       "     7    L1    L2    P1    P2    C1    S1    S2            # / TYPES OF OBSERV",
-      "  2010     3     5     0     0     0.0000000    GPS         TIME OF FIRST OBS",
+      "  2021     8     9     0     0     0.0000000    GPS         TIME OF FIRST OBS",
       "     1                                                      RCV CLOCK OFFS APPL",
       "                                                            END OF HEADER",
-      " 10  3  5  0  0  0.0000000  0  2G13R19                                  -0.12345",
-      " 121367582.20508  94572134.49208  23095489.677 9  23095481.949 9  23095483.463 7",
-      "        42.000          40.000",
-      " 134357446.85408                                                  23095483.463 7",
-      "        51.000"
+      " 21  8  9  0  0  0.0000000  0  2G09R04                              -0.043210000",
+      " 114215640.73107  88999236.26815  21734512.306 8  21734519.842 6  21734508.915 7",
+      "        47.000          39.000  ",
+      " 116482903.51708                                                  21807345.129 7",
+      "        52.000  "
     ]
   },
   "expected": {
-    "epoch": "2010-03-05T00:00:00",
+    "epoch": "2021-08-09T00:00:00",
     "scale": "GPS",
-    "clock_offset_s": -0.12345,
-    "L1": 121367582.205,
+    "clock_offset_s": -0.04321,
+    "L1": 114215640.731,
     "L1_lock": 0,
-    "L1_strength": 8,
-    "L2": 94572134.492,
-    "P1": 23095489.677,
-    "P1_strength": 9,
-    "P2": 23095481.949,
-    "C1": 23095483.463,
-    "S1": 42,
-    "S2": 40,
-    "antenna_height_m": 0.903,
+    "L1_strength": 7,
+    "L2": 88999236.268,
+    "P1": 21734512.306,
+    "P1_strength": 8,
+    "P2": 21734519.842,
+    "C1": 21734508.915,
+    "S1": 47,
+    "S2": 39,
+    "antenna_height_m": 1.234,
     "repairs": "wide-antenna-fields wide-antenna-fields shifted-header-time"
   },
   "tolerance": {
     "epoch": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "scale": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "clock_offset_s": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L1_lock": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L1_strength": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L2": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "P1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "P1_strength": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "P2": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "C1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "S1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "S2": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "antenna_height_m": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "repairs": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     }
   },
-  "notes": "The document prints 2 of the 14 satellites of the epoch; the count and the list of the epoch line are cut to them here. The antenna offset and the approximate position both have fields 15 wide, so the repair stands twice. All other lines are those of the document."
+  "notes": "All lines are written by hand. The layout is that of the program gLAB: the approximate position and the antenna offset have fields 15 wide, so that repair stands twice, and the time system of the first epoch stands beside its columns."
 }

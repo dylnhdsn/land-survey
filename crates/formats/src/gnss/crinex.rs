@@ -415,9 +415,9 @@ mod tests {
 
     #[test]
     fn numbers_get_their_point() {
-        assert_eq!(fixed(-5_936_986_221, 3, 14), "  -5936986.221");
+        assert_eq!(fixed(-7_203_518_446, 3, 14), "  -7203518.446");
         assert_eq!(fixed(-7, 3, 14), "        -0.007");
-        assert_eq!(fixed(-283_148_424, 12, 15), "-0.000283148424");
+        assert_eq!(fixed(-417_236_905, 12, 15), "-0.000417236905");
         assert_eq!(fixed(0, 3, 14), "         0.000");
     }
 

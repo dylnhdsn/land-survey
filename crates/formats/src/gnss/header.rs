@@ -1111,27 +1111,26 @@ impl ObservationHeader {
 mod tests {
     use super::*;
 
-    /// The slot line of `obs3.05gage.19o` as the entry prints it (georinex repository, MIT), and one
-    /// written by hand in the right columns.
+    /// Written by hand: slots in groups 6 columns wide, as gLAB writes them, and in the right columns.
     #[test]
     fn slots_with_narrow_and_right_groups() {
-        let narrow = "R01  1R09 -2R15  0R26 -5";
-        assert_eq!(slot_pattern(narrow), Some(vec![(1, 1), (9, -2), (15, 0), (26, -5)]));
+        let narrow = "R02 -4R05  1R12 -1R24  2";
+        assert_eq!(slot_pattern(narrow), Some(vec![(2, -4), (5, 1), (12, -1), (24, 2)]));
         let line = |text: &'static str| Line { number: 1, text, own_columns: true };
-        assert_ne!(slots_by_columns(&line("  4 R01  1R09 -2R15  0R26 -5")), slot_pattern(narrow));
+        assert_ne!(slots_by_columns(&line("  4 R02 -4R05  1R12 -1R24  2")), slot_pattern(narrow));
         let right = "R03  5 R04  6 R05 -7 ";
         assert_eq!(slot_pattern(right), Some(vec![(3, 5), (4, 6), (5, -7)]));
         assert_eq!(slots_by_columns(&line("  3 R03  5 R04  6 R05 -7 ")), slot_pattern(right));
-        assert_eq!(slot_pattern("R01  1R09   R15  0"), None);
+        assert_eq!(slot_pattern("R02 -4R05   R12 -1"), None);
     }
 
-    /// The antenna line of `demo.10o` and `obs3.05gage.19o` as the entry prints it.
+    /// Written by hand: fields 15 wide, as gLAB writes them, and 14 wide.
     #[test]
     fn wide_antenna_fields() {
         let mut report = Report::default();
         let line = |text: &'static str| Line { number: 1, text, own_columns: true };
-        let wide = triple(&line("         0.9030         0.0000         0.0000"), &mut report).unwrap();
-        assert_eq!(wide.values, [0.9030, 0.0, 0.0]);
+        let wide = triple(&line("         1.2340         0.0000         0.0000"), &mut report).unwrap();
+        assert_eq!(wide.values, [1.2340, 0.0, 0.0]);
         assert!(report.has_repair(RepairKind::WideAntennaFields));
         let mut report = Report::default();
         let right = triple(&line("        0.1000        0.0000        0.0000"), &mut report).unwrap();

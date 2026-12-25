@@ -47,6 +47,8 @@ What was wrong or unclear in `docs/research/` while the readers were written. Th
 
 - Some printed excerpts come from files of servers whose `robots.txt` bars us: the SP3, clock, ANTEX and `BAIE` ones, and those of RINEX 4. They were not used as tests. The tests for these records are written by hand and say so.
 
+- The excerpts from the test data of georinex have no clear licence either: the repository is under MIT, but the data files carry no licence of their own. The vectors keep the layout of these excerpts, with lines written by hand and invented numbers.
+
 ## 10. RINEX 3: number of messages of E24
 
 - **Wrong:** "The file holds E24 three times for the same Toc (sources 258, 513, 516)."

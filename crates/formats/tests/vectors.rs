@@ -1,4 +1,5 @@
-//! Runs the worked examples of the format documents that this crate implements.
+//! Runs the test vectors of this crate: an example of the documents, and files written by hand after
+//! the format descriptions, with invented numbers.
 //! Vectors: `testdata/vectors/formats/`.
 #![allow(clippy::unwrap_used)]
 

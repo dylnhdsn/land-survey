@@ -5,74 +5,74 @@
   "reference": {
     "document": "docs/research/formats/02-gnss.md",
     "entry": "Hatanaka compressed RINEX, Annotated excerpt",
-    "example": "york0440.15d"
+    "example": "layout of the excerpt, with other numbers"
   },
   "kind": "derived",
-  "source": "york0440.15d in the test data of georinex, https://github.com/geospace-code/georinex, MIT licence",
+  "source": "written by hand after the format description; the numbers are invented",
   "inputs": {
-    "satellite": "G07",
+    "satellite": "G18",
     "lines": [
       "1.0                 COMPACT RINEX FORMAT                    CRINEX VERS   / TYPE",
-      "written by hand                                             CRINEX PROG / DATE",
+      "WRITTEN BY HAND                                             CRINEX PROG / DATE",
       "     2.11           OBSERVATION DATA    G                   RINEX VERSION / TYPE",
       "    11    L1    L2    L5    C1    P1    C2    P2    C5    S1# / TYPES OF OBSERV",
       "          S2    S5                                          # / TYPES OF OBSERV",
-      "  2015     2    13     0     0    0.0000000     GPS         TIME OF FIRST OBS",
+      "  2021     8     9     0     0    0.0000000     GPS         TIME OF FIRST OBS",
       "                                                            END OF HEADER",
-      "&15  2 13  0  0  0.0000000  0  1G07",
+      "&21  8  9  0  0  0.0000000  0  1G18",
       "",
-      "3&-5936986221 3&-4618665923  3&24482102132   3&24482104087  3&42000 3&28000  4744  4     4   4 4",
+      "3&-7203518446 3&-5613131258  3&23120457318   3&23120459806  3&45000 3&31000  4645  5     5   4 5",
       "                3",
       "",
-      "-119089849 -92797122  -22662216   -22662372  -1000 -1000   6",
+      "-111383671 -86792643  -21195444   -21195256  -1000 -500   7",
       "              1 &",
       "",
-      "-27959 -21694  -5459   -5242  3000 2000   7"
+      "474258 367318  90572   90619  3000 2000   7"
     ]
   },
   "expected": {
-    "L1_1": -5936986.221,
-    "L2_1": -4618665.923,
-    "C1_1": 24482102.132,
-    "P2_1": 24482104.087,
-    "S1_1": 42,
-    "S2_1": 28,
-    "epoch_2": "2015-02-13T00:00:30",
-    "L1_2": -6056076.07,
-    "epoch_3": "2015-02-13T00:01:00",
-    "L1_3": -6175193.878
+    "L1_1": -7203518.446,
+    "L2_1": -5613131.258,
+    "C1_1": 23120457.318,
+    "P2_1": 23120459.806,
+    "S1_1": 45,
+    "S2_1": 31,
+    "epoch_2": "2021-08-09T00:00:30",
+    "L1_2": -7314902.117,
+    "epoch_3": "2021-08-09T00:01:00",
+    "L1_3": -7425811.53
   },
   "tolerance": {
     "L1_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L2_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "C1_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "P2_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "S1_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "S2_1": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "epoch_2": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L1_2": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "epoch_3": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     },
     "L1_3": {
-      "why": "the document prints the number of the file; a reader must not change a digit"
+      "why": "the line writes this number; a reader must not change a digit"
     }
   },
-  "notes": "The data lines of satellite G07 and the epoch differences are those of the file; the header is written by hand, and the epoch line names 1 of the 10 satellites. The document gives epoch 1, and L1 of epochs 2 and 3, computed by hand."
+  "notes": "All lines are written by hand. The values of three epochs were chosen first; the data lines are their differences of order 0, 1 and 2, computed apart from the reader. The epoch lines hold both escape forms: `&` in the first column starts a new line, and `&` in a later line stands for a blank, here in 30 s to 1 min 0 s. Blank fields stand for missing types."
 }
