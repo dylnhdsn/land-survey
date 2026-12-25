@@ -273,10 +273,13 @@ fn a_curve_needs_a_stated_direction() {
         "central_angle": {"unit": "radian", "si": std::f64::consts::FRAC_PI_2}, "arc": feet("150.00")}});
     let back = json!({"origin": "entered", "document": "document-1.1", "order": 6, "text": "back", "kind": "line",
         "bearing": bearing("N 45°00' W", 315.0), "distance": feet("141.42")});
-    lot.add("course", &[curve, back]);
-    let build = |bearing_of| {
+    let mut without_arc = curve.clone();
+    without_arc["order"] = json!(7);
+    without_arc["curve"]["arc"] = Value::Null;
+    lot.add("course", &[curve, back, without_arc]);
+    let build = |curve: &str, bearing_of| {
         let courses = vec![
-            CourseUse { course: name("course-5.1"), bearing_of },
+            CourseUse { course: name(curve), bearing_of },
             CourseUse { course: name("course-6.1"), bearing_of: None },
         ];
         let points = vec!["point-1".parse().unwrap(), "point-2".parse().unwrap()];
@@ -293,11 +296,24 @@ fn a_curve_needs_a_stated_direction() {
             },
         )
     };
-    let error = build(None).unwrap_err();
+    let error = build("course-5.1", None).unwrap_err();
     assert_eq!(error.to_string(), "courses[0]: the field \"bearing_of\" is missing");
-    let built = build(Some(BearingOf::Tangent)).unwrap();
+    let built = build("course-5.1", Some(BearingOf::Tangent)).unwrap();
     let miss = built.parcel.fields["misclosure"]["east"]["si"].as_f64().unwrap();
     assert!(miss.abs() < 0.001, "{miss}");
+    // 100 ft through a right angle is an arc of 157.08 ft, and the document says 150.00.
+    assert!(built.done.remarks.iter().any(|remark| remark.name == "curve-parts-differ"));
+
+    // The rule on curves sees the parts of a curve, and an arc that is not stated is not a pass.
+    let rules = lot
+        .rules("testdata/rules/examplia.rules.json", None, Some("testdata/rules/examplia.methods.json"))
+        .unwrap();
+    let checked = lot.check(&rules, "parcel-1.1", false);
+    assert_eq!(result_of(&checked, "xa.map.curves"), ("pass", "a guideline, not law: 1 curves have radius, arc"));
+    build("course-7.1", Some(BearingOf::Tangent)).unwrap();
+    let checked = lot.check(&rules, "parcel-2.1", false);
+    let (result, note) = result_of(&checked, "xa.map.curves");
+    assert!(result == "open" && note.contains("missing: arc of line-"), "{result}: {note}");
 }
 
 #[test]
