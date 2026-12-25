@@ -124,7 +124,7 @@ fn a5_incomplete_sets_and_the_zero_of_the_circle() {
         let read = |(i, d): (usize, &f64)| (Some(i) != missing).then(|| (d + turn).rem_euclid(full));
         directions.iter().enumerate().map(read).collect()
     };
-    let station = adjust_sets(&[set(0.0, None), set(1.5, Some(1)), set(6.28, None)]).unwrap();
+    let station = adjust_sets(&[set(0.0, None), set(1.5, Some(1)), set(6.27, None)]).unwrap();
     for (found, right) in station.directions_rad.iter().zip(directions) {
         close((found - right).sin(), 0.0, 1e-12);
     }

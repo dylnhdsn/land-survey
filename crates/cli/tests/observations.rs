@@ -110,7 +110,7 @@ fn air_and_distances() {
     assert_eq!(error("distance first-velocity", &air, "pressure"), "out-of-range");
 
     let sight = json!({
-        "slope_m": 5424.456_246, "zenith_degrees": 86.850_794_841, "instrument_elevation_m": 1650,
+        "slope_m": 5_424.456_246, "zenith_degrees": 86.850_794_841, "instrument_elevation_m": 1650,
         "radius_m": 6_377_433.365, "sigma_slope_m": 0.009,
     });
     let level = result("distance horizontal", &sight);
@@ -118,12 +118,12 @@ fn air_and_distances() {
     let mut zero = sight.clone();
     zero["level_elevation_m"] = json!(0);
     let zero = result("distance horizontal", &zero);
-    near(&zero["horizontal"]["value_m"], 5414.626_042, 1e-5);
+    near(&zero["horizontal"]["value_m"], 5_414.626_042, 1e-5);
     let ends = json!({
-        "slope_m": 5424.456_246, "from_ellipsoidal_height_m": 1650, "to_ellipsoidal_height_m": 1950,
+        "slope_m": 5_424.456_246, "from_ellipsoidal_height_m": 1650, "to_ellipsoidal_height_m": 1950,
         "radius_m": 6_377_433.365,
     });
-    near(&result("distance ellipsoid", &ends)["length"]["value_m"], 5414.626_042, 1e-6);
+    near(&result("distance ellipsoid", &ends)["length"]["value_m"], 5_414.626_042, 1e-6);
 
     let lengths: Vec<_> = [
         (149.9929, 149.9899),
@@ -161,7 +161,7 @@ fn heights() {
     let end =
         |zenith: f64| json!({"zenith_degrees": zenith, "instrument_height_m": 1.5, "target_height_m": 1.5});
     let mut both = json!({
-        "slope_m": 5424.456_246, "from": end(86.850_794_841), "to": end(93.191_525_003), "radius_m": 6_377_433.365,
+        "slope_m": 5_424.456_246, "from": end(86.850_794_841), "to": end(93.191_525_003), "radius_m": 6_377_433.365,
     });
     near(&result("height reciprocal", &both)["height_difference"]["value_m"], 299.999_95, 5e-6);
     both["to"]["k"] = json!(0.1);
@@ -206,7 +206,7 @@ fn levelling() {
     });
     let found = result("level gravity", &line);
     near(&found["geopotential_difference_m2_s2"], 1469.422, 5e-5);
-    near(&found["end_height_m"], 1650.092_03, 5e-6);
+    near(&found["end_height_m"], 1_650.092_03, 5e-6);
     line["sections"][1]["gravity_m_s2"] = json!(979.61);
     assert_eq!(error("level gravity", &line, "gravity"), "out-of-range");
 }
