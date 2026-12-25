@@ -221,7 +221,7 @@ fn rows_agree_with_the_observations_crate() {
         let ends = [from, to].map(|p| Ecef::from_metres(p[0], p[1], p[2], frame.clone()));
         let deflection = Deflection { north: seconds(21.0), east: seconds(-34.0) };
         let marks = ends.clone().map(|end| Mark::from_ecef(&ellipsoid, &end, deflection).unwrap());
-        let mut net = SpaceNet::new(ellipsoid.clone());
+        let mut net = SpaceNet::new(ellipsoid);
         let points = [("from", &ends[0]), ("to", &ends[1])].map(|(name, end)| {
             let point = net.add_point(name, end, Held::Nothing).unwrap();
             net.set_deflection(point, deflection.north, deflection.east).unwrap();
@@ -266,7 +266,7 @@ fn rows_agree_with_the_observations_crate() {
         let of = |point: PointId| {
             net.shifts(point).unwrap().map(|shift| match shift {
                 Place::Unknown(number) => number,
-                Place::Held(_) => unreachable!("nothing is held"),
+                Place::Held(_) => panic!("nothing is held"),
             })
         };
         let (station, target) = (of(points[0]), of(points[1]));
