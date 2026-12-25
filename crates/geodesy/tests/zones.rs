@@ -73,17 +73,27 @@ fn every_zone_of_2022_at_its_published_point() {
         let printed = PlanePoint { northing_m: number(&row[4]), easting_m: number(&row[5]) };
         let (gap, k) = compare(&zone, at, printed, number(&row[6]), dms(&row[9]));
         let radius = zone.grid.projection().ellipsoid().radii(at.latitude_rad()).gaussian_mean_m();
-        let ground = ground_factors(k, number(&row[3]), radius).unwrap();
+        // At this one point NGS prints a scale that is 1.974e-9 too large, 4.4° from the central
+        // meridian (FINDINGS.md). The difference itself is tested, so that a change on either side is
+        // seen; the two values that NGS forms from its scale are tested with its scale.
+        let printed_scale = number(&row[6]);
+        let known = row[0] == "492020";
+        let scale_gap = if known { (printed_scale - k - 1.974e-9).abs() } else { gap.scale };
+        let ground = ground_factors(if known { printed_scale } else { k }, number(&row[3]), radius).unwrap();
         let gaps = [
             gap.coordinate_m,
-            gap.scale,
+            scale_gap,
             gap.convergence_arcsec,
             (ground.combined_factor - number(&row[7])).abs(),
             (ground.distortion * 1e6 - number(&row[8])).abs(),
         ];
         // Half a unit of the last printed digit, and a hair for the rounding of the print.
-        for ((slot, gap), limit) in worst.iter_mut().zip(gaps).zip([5.1e-4, 5.1e-10, 5.1e-3, 5.1e-10, 5.1e-4])
-        {
+        let mut limits = [5.1e-4, 5.1e-10, 5.1e-3, 5.1e-10, 5.1e-4];
+        if known {
+            // The scale to 1e-12; the other two get half a digit of the printed scale on top.
+            (limits[1], limits[3], limits[4]) = (1e-12, 1.02e-9, 1.02e-3);
+        }
+        for ((slot, gap), limit) in worst.iter_mut().zip(gaps).zip(limits) {
             assert!(gap <= limit, "zone {}: {gap:e} against {limit:e}", row[0]);
             *slot = slot.max(gap);
         }
@@ -145,6 +155,10 @@ fn round_trips_in_every_zone() {
     let mut worst = 0.0f64;
     let mut close = 0;
     let mut all = 0;
+    // The largest error in steps of the last digit, and how many errors above 1 nm are how large.
+    let mut steps_of_worst = 0.0f64;
+    let mut above = [0; 5];
+    let step = |x: f64| x.abs().next_up() - x.abs();
     let points: Vec<_> = table("spcs2022-points.tsv")
         .into_iter()
         .map(|row| (spcs2022(&row[0]).unwrap(), number(&row[1]), number(&row[2])))
@@ -167,13 +181,41 @@ fn round_trips_in_every_zone() {
                 let again = projection.forward(projection.inverse(point).unwrap()).unwrap();
                 let gap = (again.easting_m - point.easting_m).hypot(again.northing_m - point.northing_m);
                 worst = worst.max(gap);
+                // One step of a double: in the coordinates, and in latitude and longitude on the ground.
+                let radius = 6.378e6;
+                let size = [
+                    step(point.easting_m),
+                    step(point.northing_m),
+                    step(at.latitude_rad()) * radius,
+                    step(at.longitude_rad()) * radius * at.latitude_rad().cos(),
+                ]
+                .into_iter()
+                .fold(0.0, f64::max);
+                let steps = gap / size;
+                steps_of_worst = steps_of_worst.max(steps);
+                if gap >= 1e-9 {
+                    above[(steps.ceil() as usize).min(5) - 1] += 1;
+                    if gap > 4.5e-9 {
+                        println!(
+                            "{}: {gap:e} m = {steps:.2} steps at {:.3} {:.3}, E {:.0} N {:.0}, one step {size:e} m",
+                            zone.code,
+                            latitude,
+                            at.longitude_rad().to_degrees(),
+                            point.easting_m,
+                            point.northing_m
+                        );
+                    }
+                }
                 all += 1;
                 close += i32::from(gap < 1e-9);
             }
         }
     }
+    println!("above 1 nm, by steps up to 1, 2, 3, 4 and more: {above:?}; most steps {steps_of_worst:.2}");
     println!("{all} round trips, {close} below 1e-9 m, largest {worst:e} m");
-    assert!(worst < 1e-8, "{worst:e}");
+    // Not below 1e-9 m everywhere: one step of a latitude above 57° in radians is 1.4e-9 m already.
+    assert!(steps_of_worst < 4.0, "{steps_of_worst}");
+    assert!(worst < 6e-9, "{worst:e}");
 }
 
 #[test]

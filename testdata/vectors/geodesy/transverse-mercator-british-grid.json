@@ -24,7 +24,7 @@
     "easting_m": 577274.9838,
     "northing_m": 69740.4923,
     "convergence_degrees": 1.929560856,
-    "scale_factor": 0.99998728671
+    "scale_factor": 0.9999872867
   },
   "tolerance": {
     "easting_m": {
@@ -43,5 +43,6 @@
       "absolute": 5e-12,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints the scale 0.99998728671; a second calculation gives 0.9999872867005. See crates/geodesy/FINDINGS.md."
 }

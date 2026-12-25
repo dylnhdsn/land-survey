@@ -29,7 +29,7 @@
     "exact_arc_to_chord_arcsec": 3.67813,
     "latitude_form_arc_to_chord_arcsec": 3.67846,
     "grid_form_arc_to_chord_arcsec": 3.67152,
-    "exact_scale_factor": 1.000003128374,
+    "exact_scale_factor": 1.00000312838,
     "scale_factor": 1.00000312833
   },
   "tolerance": {
@@ -61,5 +61,6 @@
       "absolute": 5e-13,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints the exact scale 1.000003128374; the geodesic integrated step by step and projected gives 1.000003128380. See crates/geodesy/FINDINGS.md."
 }

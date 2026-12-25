@@ -18,5 +18,9 @@
   "expected": {
     "grid_reference": "13TFE2804228834"
   },
-  "tolerance": {}
+  "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    }
+  }
 }

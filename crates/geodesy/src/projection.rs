@@ -81,7 +81,8 @@ pub trait Conformal {
     fn factors(&self, place: SurfacePoint) -> Result<PointFactors>;
 
     /// Scale factor and arc-to-chord correction of a line (math/01-geodesy.md, C.4): Simpson's rule
-    /// for the scale and δ = D/2 · ∂ ln k/∂n at one third of the line, for every conformal projection.
+    /// for the scale and δ = −D/2 · ∂ ln k/∂n at one third of the line, n to the right, for every conformal
+    /// projection. The document has the other sign, against its own special formulas (`FINDINGS.md`).
     ///
     /// Tested up to 20 km in the zones of C.4: scale 1e-10, δ 0.001″.
     ///
@@ -119,7 +120,7 @@ pub trait Conformal {
             ellipsoidal_distance_m: grid_distance_m / scale_factor,
             grid_azimuth: Azimuth::from_differences(east, north),
             arc_to_chord: ArcToChord::from_chord_minus_arc(Angle::from_radians(
-                grid_distance_m / 2.0 * slope,
+                -grid_distance_m / 2.0 * slope,
             )),
         })
     }

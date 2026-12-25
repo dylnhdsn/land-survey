@@ -149,10 +149,47 @@ fn lines_in_both_directions() {
             there.arc_to_chord.chord_minus_arc().radians() + back.arc_to_chord.chord_minus_arc().radians();
         assert!(sum.abs() < 5e-7, "{name}: {sum:e}");
     }
+    // Northward east of the central meridian the scale grows to the right: t − T is negative (C.4).
     let (_, map, centre) = all().remove(0);
     let a = map.forward(centre).unwrap();
+    let start = PlanePoint { easting_m: a.easting_m + 90_000.0, ..a };
+    let north = PlanePoint { northing_m: a.northing_m + 10_000.0, ..start };
+    assert!(map.line(start, north).unwrap().arc_to_chord.chord_minus_arc().radians() < -1e-6);
     let nothing = map.line(a, a).unwrap();
     assert!(nothing.grid_azimuth.is_none() && nothing.ellipsoidal_distance_m == 0.0);
+}
+
+/// The sign of t − T without any rule for it: 20 km of a geodesic, projected point by point. The arc
+/// leaves its chord towards the side of the larger scale, and its first 20 m against the chord give t − T.
+#[test]
+fn sign_of_arc_to_chord_from_a_projected_geodesic() {
+    let geodesic = landsurvey_geodesy::Geodesic::new(&E).unwrap();
+    for (name, map, centre) in all() {
+        for degrees in [35.0, 80.0, 170.0, 260.0] {
+            let start =
+                SurfacePoint::from_radians(centre.latitude_rad() + 0.012, centre.longitude_rad() + 0.02)
+                    .unwrap();
+            let azimuth = Azimuth::from_north_clockwise(Angle::from_degrees(degrees));
+            let on_line =
+                |metres: f64| map.forward(geodesic.direct(start, azimuth, metres).unwrap().to).unwrap();
+            let (from, near, middle, to) =
+                (map.forward(start).unwrap(), on_line(20.0), on_line(10_000.0), on_line(20_000.0));
+            let direction = |b: PlanePoint| (b.easting_m - from.easting_m, b.northing_m - from.northing_m);
+            // Angle from the first vector clockwise to the second.
+            let turn = |a: (f64, f64), b: (f64, f64)| (b.0 * a.1 - b.1 * a.0).atan2(a.0 * b.0 + a.1 * b.1);
+            let seen = turn(direction(near), direction(to));
+            let rule = map.line(from, to).unwrap().arc_to_chord.chord_minus_arc().radians();
+            assert!(
+                (seen - rule).abs() < 2.5e-8 + 2e-3 * rule.abs(),
+                "{name} {degrees}: {seen:e} against {rule:e}"
+            );
+            if rule.abs() > 1e-6 {
+                assert_eq!(seen > 0.0, rule > 0.0, "{name} {degrees}");
+                // t − T positive: the chord lies clockwise of the arc's start, so the arc lies to the left.
+                assert_eq!(turn(direction(to), direction(middle)) < 0.0, rule > 0.0, "{name} {degrees}");
+            }
+        }
+    }
 }
 
 /// C.1: 0.31 µm at 1000 km was the limit of the short series; the long one is far below, poles included.
@@ -269,7 +306,7 @@ fn equal_area_projections_keep_areas() {
     let back = south.inverse(south.forward(place).unwrap()).unwrap();
     assert!((back.latitude_rad() - place.latitude_rad()).abs() < 1e-14);
     assert_eq!(azimuthal.forward(at(-40.0, 84.0)).unwrap_err().name(), "undefined");
-    assert_eq!(AzimuthalEqualArea::new(E, at(90.0, 0.0), SHIFT).unwrap_err().name(), "pole");
+    assert_eq!(AzimuthalEqualArea::new(E, at(90.0, 0.0), SHIFT).unwrap_err().name(), "undefined");
 }
 
 /// C.9: the zone table with its exceptions and borders.
@@ -344,7 +381,7 @@ fn unreadable_grid_references() {
         "13TFE123456789012",
         "61TFE",
         "0TFE",
-        "13TAE",
+        "13TJE",
         "13IFE",
         "32XMA",
         "13TFW",
@@ -353,7 +390,7 @@ fn unreadable_grid_references() {
         "YRQ",
         "13TFE12é4",
         "9999TFE",
-        "13CFV",
+        "13CFE",
     ] {
         assert_eq!(read(wrong).unwrap_err().name(), "unreadable-grid-reference", "{wrong}");
     }

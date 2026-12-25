@@ -21,6 +21,9 @@
     "northing_m": 6253018.169
   },
   "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    },
     "easting_m": {
       "absolute": 0.0005,
       "why": "half a unit of the last printed digit"

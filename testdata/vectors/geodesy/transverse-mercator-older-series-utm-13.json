@@ -22,7 +22,7 @@
   },
   "expected": {
     "easting_m": 628042.12162,
-    "northing_m": 4428834.70893
+    "northing_m": 4428834.70879
   },
   "tolerance": {
     "easting_m": {
@@ -33,5 +33,6 @@
       "absolute": 5e-06,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints the northing 4428834.70893: that is the series with the meridian arc cut at e^6. The crate takes the exact arc, as the entry asks. See crates/geodesy/FINDINGS.md."
 }

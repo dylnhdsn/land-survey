@@ -20,6 +20,9 @@
     "easting_m": 296191.55
   },
   "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    },
     "easting_m": {
       "absolute": 0.005,
       "why": "half a unit of the last printed digit"
