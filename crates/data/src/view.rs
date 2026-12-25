@@ -121,6 +121,32 @@ impl View<'_> {
         Ok(self.session.last_action()?.map_or(Hash::NONE, |action| action.hash))
     }
 
+    /// The action that has answered this very request already, by its field `request_id`; `None`
+    /// when the request has no such field or it is new (DATA-LAYER.md, 4.1). Two requests are the
+    /// same when all their fields are, in any order.
+    ///
+    /// # Errors
+    /// [`Error::RepeatedRequest`] when another request had this `request_id`, and as
+    /// [`View::last_action`].
+    pub fn answered(&self, request: &Body) -> Result<Option<u64>> {
+        let request = request.value();
+        let id = match request.get("request_id") {
+            None | Some(Value::Null) => return Ok(None),
+            Some(Value::String(id)) if !id.trim().is_empty() => id,
+            Some(_) => {
+                let expected = "a text that is not blank";
+                return Err(Error::WrongField { field: "request_id".into(), expected });
+            }
+        };
+        let Some(number) = self.session.action_of_request(id)? else { return Ok(None) };
+        let action = self.action(number)?.ok_or_else(|| Error::damaged(format!("action {number}")))?;
+        if action.request.value() == request {
+            Ok(Some(number))
+        } else {
+            Err(Error::RepeatedRequest { action: number })
+        }
+    }
+
     /// One action, or `None` (DATA-LAYER.md, 1.1).
     ///
     /// # Errors

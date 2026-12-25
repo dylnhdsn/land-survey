@@ -9,7 +9,7 @@ use crate::hash::{ActionHasher, Hash, RecordContent};
 use crate::index::{Digest, entries};
 use crate::names::{Input, RecordName};
 use crate::project::Project;
-use crate::sqlite::{ActionRow, Read, RecordRow, Session};
+use crate::sqlite::{ActionRow, Read, RecordRow, Session, request_id_of};
 use crate::view::{FILE, View};
 
 /// Something that the check found.
@@ -117,6 +117,7 @@ impl Project {
             indexed: report_index(&view)?,
             digest: Digest::default(),
             not_of_form: BTreeMap::new(),
+            requests: HashSet::new(),
         };
         let walked = chain.walk(&view.session);
         let named = std::mem::take(&mut chain.files);
@@ -220,6 +221,8 @@ struct Chain<'r> {
     digest: Digest,
     /// Kind and reason, with the first record and the count.
     not_of_form: BTreeMap<(String, String), (String, u64)>,
+    /// The `request_id` of every action read.
+    requests: HashSet<String>,
 }
 
 impl Chain<'_> {
@@ -257,6 +260,13 @@ impl Chain<'_> {
             };
             number = expected;
             self.report.actions += 1;
+            if self.indexed.is_some()
+                && let Some(id) = request_id_of(&action.body)
+                && !self.requests.contains(&id)
+            {
+                self.digest.request(&id, number);
+                self.requests.insert(id);
+            }
             let computed = self.action(session, &action, &mut last, &previous)?;
             previous = vec![action.hash];
             previous.extend(computed);

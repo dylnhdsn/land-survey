@@ -320,7 +320,8 @@ fn old_project(place: &Path) {
     project.close().unwrap();
     change(
         place,
-        "DROP TABLE index_state; DROP TABLE index_text; DROP TABLE index_place; DROP TABLE index_frame;",
+        "DROP TABLE index_state; DROP TABLE index_text; DROP TABLE index_place; DROP TABLE index_frame;
+         DROP TABLE index_request;",
     );
 }
 

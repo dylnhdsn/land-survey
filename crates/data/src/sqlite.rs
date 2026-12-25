@@ -107,10 +107,15 @@ CREATE TABLE index_place (
   epoch REAL,
   PRIMARY KEY (frame, north, east, record)
 ) STRICT, WITHOUT ROWID;
+CREATE TABLE index_request (
+  id TEXT PRIMARY KEY,    -- field request_id of the request of an action
+  action INTEGER NOT NULL -- the first action with it
+) STRICT, WITHOUT ROWID;
 ";
 
 const DROP_INDEX: &str = "DROP TABLE IF EXISTS index_state; DROP TABLE IF EXISTS index_text;
-DROP TABLE IF EXISTS index_place; DROP TABLE IF EXISTS index_frame;";
+DROP TABLE IF EXISTS index_place; DROP TABLE IF EXISTS index_frame;
+DROP TABLE IF EXISTS index_request;";
 
 /// Only records that are the newest version and not withdrawn.
 const NEWEST: &str = "r.withdrawn = 0 AND NOT EXISTS (SELECT 1 FROM record AS n WHERE n.kind = r.kind
@@ -142,6 +147,16 @@ fn refused(what: &'static str) -> impl Fn(rusqlite::Error) -> Error {
         | rusqlite::Error::Utf8Error(..) => Error::ProjectDamaged { place: "a row of the database".into() },
         _ => Error::Store { what, reason: "unexpected answer of the database".into() },
     }
+}
+
+/// The field `request_id` in the request of an action, given the body of the action.
+pub(crate) fn request_id_of(body: &str) -> Option<String> {
+    // Most actions have none, and a request can be long.
+    if !body.contains("\"request_id\"") {
+        return None;
+    }
+    let body: serde_json::Value = serde_json::from_str(body).ok()?;
+    Some(body.get("request")?.get("request_id")?.as_str()?.to_owned())
 }
 
 fn signed(number: u64) -> i64 {
@@ -639,8 +654,9 @@ impl<'c> Session<'c> {
     /// another version. A store of the unit DL1 has none.
     pub(crate) fn indexed(&self) -> Result<Option<i64>> {
         let there = "SELECT count(*) FROM sqlite_schema
-                     WHERE name IN ('index_state', 'index_text', 'index_frame', 'index_place')";
-        if self.one("look for the index", there, [], |row| row.get::<_, i64>(0))? != Some(4) {
+                     WHERE name IN ('index_state', 'index_text', 'index_frame', 'index_place',
+                                    'index_request')";
+        if self.one("look for the index", there, [], |row| row.get::<_, i64>(0))? != Some(5) {
             return Ok(None);
         }
         let state = "SELECT version, last FROM index_state";
@@ -674,7 +690,40 @@ impl<'c> Session<'c> {
                 "{DROP_INDEX} {INDEX} INSERT INTO index_state VALUES ({INDEX_VERSION}, 0);"
             ))
             .map_err(refused("build the index"))?;
+        let mut number = 0;
+        while let Some(read) = self.action_after(number)? {
+            // An action that cannot be read is named by the check, not here.
+            let Ok(action) = read else { break };
+            number = signed(action.number);
+            if let Some(id) = request_id_of(&action.body) {
+                self.add_request(&id, action.number)?;
+            }
+        }
         self.catch_up()
+    }
+
+    /// Notes the `request_id` of an action. The first action with an id keeps it.
+    pub(crate) fn add_request(&self, id: &str, action: u64) -> Result<()> {
+        let sql = "INSERT OR IGNORE INTO index_request (id, action) VALUES (?1, ?2)";
+        self.with("write the index", sql, |statement| statement.execute(params![id, signed(action)]))?;
+        Ok(())
+    }
+
+    /// The first action whose request has this `request_id`.
+    pub(crate) fn action_of_request(&self, id: &str) -> Result<Option<u64>> {
+        if self.indexed()?.is_some() {
+            let sql = "SELECT action FROM index_request WHERE id = ?1";
+            return Ok(self.one("search the index", sql, [id], |row| Ok(number(row, 0)))?.flatten());
+        }
+        let mut last = 0;
+        while let Some(read) = self.action_after(last)? {
+            let action = sound(read)?;
+            if request_id_of(&action.body).as_deref() == Some(id) {
+                return Ok(Some(action.number));
+            }
+            last = signed(action.number);
+        }
+        Ok(None)
     }
 
     pub(crate) fn set_indexed(&self, last: i64) -> Result<()> {
@@ -840,6 +889,13 @@ impl<'c> Session<'c> {
             }
             Ok(())
         })?;
+        self.with(what, "SELECT id, action FROM index_request", |statement| {
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                digest.request(row.get_ref(0)?.as_str()?, row.get(1)?);
+            }
+            Ok(())
+        })?;
         Ok(digest)
     }
 
@@ -863,8 +919,16 @@ impl<'c> Session<'c> {
         let what = refused("read the layout of the database");
         let fresh = Connection::open_in_memory().map_err(&what)?;
         fresh.execute_batch(TABLES).map_err(&what)?;
-        let found = parts(self.connection).map_err(&what)?;
-        if found.keys().any(|name| name.contains(" index_")) {
+        let mut found = parts(self.connection).map_err(&what)?;
+        // Index tables of an older version are no change by somebody else: the next opening for
+        // writing builds them again.
+        let older = found.contains_key("table index_state")
+            && self
+                .one("look for the index", "SELECT version FROM index_state", [], |row| row.get::<_, i64>(0))?
+                .is_some_and(|version| version < INDEX_VERSION);
+        if older {
+            found.retain(|name, _| !name.contains(" index_"));
+        } else if found.keys().any(|name| name.contains(" index_")) {
             fresh.execute_batch(INDEX).map_err(&what)?;
         }
         let expected = parts(&fresh).map_err(&what)?;

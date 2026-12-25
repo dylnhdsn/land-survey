@@ -40,6 +40,16 @@ pub enum Error {
         /// The last action.
         found: u64,
     },
+    /// The same request, with the same `request_id`, was answered already. Nothing was written.
+    RequestDone {
+        /// The action that answered it.
+        action: u64,
+    },
+    /// The `request_id` was used before with another request.
+    RepeatedRequest {
+        /// The action that has it.
+        action: u64,
+    },
     /// Something in the store or in an export is not as it was written.
     ProjectDamaged {
         /// Where.
@@ -202,6 +212,8 @@ impl Error {
             Self::ProjectNewer { .. } => "project-newer",
             Self::ProjectBusy => "project-busy",
             Self::ProjectChanged { .. } => "project-changed",
+            Self::RequestDone { .. } => "request-done",
+            Self::RepeatedRequest { .. } => "repeated-request",
             Self::ProjectDamaged { .. } => "project-damaged",
             Self::OpenedForReading => "opened-for-reading",
             Self::ViewOpen => "view-open",
@@ -244,6 +256,8 @@ impl Error {
             Self::ProjectNewer { .. } => "Use a newer version of the program.",
             Self::ProjectBusy => "Ask again in a moment.",
             Self::ProjectChanged { .. } => "Look at the newer actions, then decide again.",
+            Self::RequestDone { .. } => "Take the answer of that action; nothing has to be done again.",
+            Self::RepeatedRequest { .. } => "Give a new request_id, or send the first request unchanged.",
             Self::ProjectDamaged { .. } => "Run the check of the project and go back to a copy or an export.",
             Self::OpenedForReading => "Open the project for writing.",
             Self::ViewOpen => "Drop the view first, or open the project a second time.",
@@ -305,6 +319,10 @@ impl fmt::Display for Error {
             Self::ProjectBusy => f.write_str("another writer did not finish within 5 seconds"),
             Self::ProjectChanged { expected, found } => {
                 write!(f, "the last action is {found}, not {expected}")
+            }
+            Self::RequestDone { action } => write!(f, "action {action} has answered this request already"),
+            Self::RepeatedRequest { action } => {
+                write!(f, "action {action} has this request_id with another request")
             }
             Self::ProjectDamaged { place } => write!(f, "not as it was written: {place}"),
             Self::OpenedForReading => f.write_str("the project was opened for reading only"),

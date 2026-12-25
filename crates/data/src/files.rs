@@ -206,6 +206,30 @@ impl Files {
         flush_folder(folder)
     }
 
+    /// Removes a file that no record names.
+    pub(crate) fn remove(&self, sha256: &Hash) -> Result<()> {
+        let refused = Error::disk("take a file back out of the project");
+        let path = self.path(sha256);
+        let mut rights = match fs::metadata(&path) {
+            Ok(data) => data.permissions(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(error) => return Err(refused(error)),
+        };
+        // Windows does not remove a file that is marked read-only.
+        #[cfg(windows)]
+        {
+            #[allow(clippy::permissions_set_readonly_false, reason = "Windows has no such rights")]
+            rights.set_readonly(false);
+            fs::set_permissions(&path, rights).map_err(&refused)?;
+        }
+        #[cfg(not(windows))]
+        let _ = &mut rights;
+        fs::remove_file(&path).map_err(&refused)?;
+        // The folder of the first two digits, when nothing else is in it.
+        let _ = path.parent().map(fs::remove_dir);
+        Ok(())
+    }
+
     /// Puts a damaged file aside, so that the right one can take its place. Nothing is deleted.
     pub(crate) fn put_aside(&self, sha256: &Hash) -> Result<()> {
         let path = self.path(sha256);
