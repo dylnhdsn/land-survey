@@ -135,7 +135,7 @@ Read at the source on 2026-12-25: sqlite.org, and the packages or package pages 
 | | **A. SQLite** through `rusqlite` 0.44.0 | **B. `redb`** 5.0.1, a store in Rust | **C. `fjall`** 3.1.13, a store in Rust | **D. Plain text files** in the folder |
 |---|---|---|---|---|
 | Licence | SQLite: public domain ("dedicated to the public domain by the authors"). `rusqlite`, `libsqlite3-sys`: MIT | MIT or Apache 2.0 | MIT or Apache 2.0 | ours |
-| Brings along | `fallible-iterator`, `fallible-streaming-iterator`, `smallvec`, `bitflags` (already here); for building `cc`, `find-msvc-tools`, `shlex`. All MIT or Apache 2.0 | on Windows nothing | about ten packages; not looked at one by one | nothing |
+| Brings along | `fallible-iterator`, `fallible-streaming-iterator`, `smallvec`, `bitflags` (already here); for building `cc`, `find-msvc-tools`, `shlex`. All MIT or Apache 2.0 | on Windows nothing | nine direct packages; not looked at one by one | nothing |
 | To build on Windows | **a C compiler.** The feature `bundled` holds SQLite 3.55.0 as C source. Microsoft's compiler comes with the build tools that the Rust toolchain here needs for linking anyway | Rust only | Rust only | nothing |
 | Crash in the middle of a write | whole transactions; in the mode chosen below also safe after a power cut | whole transactions, "crash-safe by default" | whole batches, but by default "**not** to disk"; each write must ask for it | one file can be replaced safely; **an action over several files cannot**, without a journal of our own |
 | One writer, many readers, in several processes | yes, readers and writer do not block each other | yes, stated for several processes; all must use the same generation of its locks | **no**: a database "may **not** be loaded in parallel from separate *processes*" | readers can see half an action |
@@ -192,7 +192,7 @@ Lot-7/
 - **A long computation holds no lock.** It reads its inputs, computes, and writes in one short transaction. If an input was corrected meanwhile, the result is stored with the versions it used and shows itself out of date at once, with a warning.
 - **Files first, then records.** A file is written under a temporary name, flushed, renamed to its hash, and only then named by a record. A crash in between leaves a file that no record names; `project check` reports it. The other way round cannot happen.
 - **Place.** Network drives are refused. For folders that a cloud service keeps in step see question 7.
-- **New packages:** `rusqlite` with `bundled`, and `sha2` 0.11.3 for the hashes (MIT or Apache 2.0, as are the packages it brings: `digest`, `block-buffer`, `crypto-common`, `hybrid-array`, `typenum`, `const-oid`, `cpufeatures`, `cfg-if`). `serde` and `serde_json` are here already.
+- **New packages:** `rusqlite` with only the feature `bundled` (its default `cache` would bring `hashlink`, which was not looked at), and `sha2` 0.11.3 for the hashes (MIT or Apache 2.0, as are the packages it brings: `digest`, `block-buffer`, `crypto-common`, `hybrid-array`, `typenum`, `const-oid`, `cpufeatures`, `cfg-if`). `serde` and `serde_json` are here already.
 
 ## 4. Commands and the agent link
 
