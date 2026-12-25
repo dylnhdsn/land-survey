@@ -632,8 +632,8 @@ fn the_code_keeps_what_the_readme_says() {
         if name == "tests.rs" {
             continue;
         }
-        let source = std::fs::read_to_string(&path).unwrap();
-        let code = source.split("#[cfg(test)]\nmod tests {").next().unwrap().replace("\r\n", "\n");
+        let source = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
+        let code = source.split("#[cfg(test)]\nmod tests {").next().unwrap();
         // Nothing can turn the check of certificates off, start a program, read the clock or print.
         for word in ["disable_verification", "danger", "std::process", "SystemTime", "println!", "std::net"] {
             assert!(!code.contains(word), "{name}: {word}");
