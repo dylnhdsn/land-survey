@@ -19,6 +19,32 @@ fn near(found: &Value, wanted: f64, within: f64) {
     assert!((number - wanted).abs() <= within, "{number} against {wanted}");
 }
 
+/// D.6: an earthquake between the epochs is refused, and accepted only by the field that says so.
+#[test]
+fn a_change_of_epoch_over_an_earthquake() {
+    let velocity = json!({"east_mm_per_year": -5.84, "north_mm_per_year": 10.55, "up_mm_per_year": -1.26, "frame": "NAD 83(2011)", "source": "exercise"});
+    let mut fields = json!({"latitude_degrees": 35.7267, "longitude_degrees": -117.5753, "height_m": 0, "from_frame": "NAD 83(2011)", "from_epoch": 2012, "to_frame": "NAD 83(2011)", "to_epoch": 2018, "velocity": velocity});
+    let none = run("frame transform", &fields);
+    assert_eq!(none["result"]["earthquakes"]["list_ends"], "2019-07-06", "{none}");
+    assert!(none["warnings"].to_string().contains("none of the list"));
+    fields["to_epoch"] = json!(2020);
+    let refused = run("frame transform", &fields);
+    assert_eq!(refused["error"]["name"], "earthquakes-between");
+    assert!(refused["error"].to_string().contains("2019-07-06 Ridgecrest (magnitude 6.4, 7.1"), "{refused}");
+    fields["accept_position_without_earthquake_shift"] = json!(true);
+    let accepted = run("frame transform", &fields);
+    let found = &accepted["result"]["earthquakes"];
+    assert_eq!(found["shift_computed"], false);
+    assert_eq!(found["between_the_epochs_and_in_reach"][0]["name"], "Ridgecrest");
+    assert_eq!(found["interval_goes_beyond_the_list"], true);
+    assert!(accepted["warnings"].to_string().contains("NOT COMPUTED"));
+    // A model is one of three ways to give the motion, and its files must be readable.
+    fields.as_object_mut().unwrap().remove("velocity");
+    fields["velocity_model"] =
+        json!({"name": "HTDP", "velocities_file": "no-such-file", "limits_file": "no-such-file"});
+    assert_eq!(run("frame transform", &fields)["error"]["name"], "unreadable-file");
+}
+
 /// D.2, example 2: Exercise 5 of HTDP.
 #[test]
 fn a_position_in_another_frame_and_epoch() {

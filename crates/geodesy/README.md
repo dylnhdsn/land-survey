@@ -45,7 +45,7 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | D.3 Molodensky-Badekas | done | `MolodenskyBadekas` | vectors `molodensky-badekas-*` |
 | D.4 Molodensky | done, standard and abridged, for old results only | `molodensky_shift` | vectors `molodensky-*-ed50` |
 | D.5 Published parameters | done: 32 records, each with its source. Left out: WGS 84(G1150, G1674), whose small biases the entry does not print | `helmert::published`, `frames::all`, `data/frame-parameters.tsv`, `data/frames.tsv` | `nad_83_by_its_definition`, vectors `parameters-*`, `euref-*` |
-| D.6 Motion between epochs | rigid plates and given velocities done. **Not:** velocity grids of HTDP and IFDM2022 (form not published), earthquakes | `path::Motion`, `plate::plates`, `EulerPole` | `epochs_of_california`, `poles_there_and_back` |
+| D.6 Motion between epochs | rigid plates, given velocities, and the velocity grids of HTDP from the files of NGS. A listed earthquake between the epochs is refused, or accepted by the caller and named. **Not:** the shifts of earthquakes, IFDM2022 (form not published), TRANS4D, the plates of HTDP | `velocity_model::read_htdp`, `VelocityModel::velocity_at`, `earthquakes::check`, `path::transform_with`, `path::Motion`, `plate::plates`, `EulerPole` | all of `velocities.rs`, `epochs_of_california`, `poles_there_and_back` |
 | D.7 Grids | five rules; readers for `.b`, geoid `.bin` and `.asc`, `.las`/`.los`, GTX, NTv2, BYN, EGM2008. **Not:** GeoTIFF, GGXF, ISG, NTv1, CTable2 | `NodeGrid`, `ShiftGrids`, `grid_files::*` | all of `grids.rs`, vectors `interpolation-*`, `biquadratic-*` |
 | D.8 NAD 83(2011) to NATRF2022 | the smooth part, through ITRF2020, **beta**. The official value needs the grid NADCON 6 | `path::transform` | `there_and_back_through_frames_and_epochs`, vector `htdp-exercise-5` |
 | D.9 Covariance | done for one point. Errors of parameters are not published, and a warning says so. **Not:** the joint covariance of many points | `path::transform`, `Helmert::propagate`, `PlateRotation::velocity_by_rotation` | `covariances_go_through`, vector `covariance-after-ten-years` |
@@ -87,6 +87,10 @@ The constants are data, not code: `data/spcs83.tsv`, `data/spcs83-foot.tsv`, `da
 ## Grids
 
 No grid of an agency is in the repository. `tests/grids.rs` makes small files in every format, and reads real ones from the samples folder; what is absent prints `SKIPPED`. For GEOID18 set `LANDSURVEY_GEOID18` to the file `g2018u5.bin` of NGS (24° to 42° N, 130° to 111° W). Ten published heights in the mountains of California agree within 1 mm, their last digit.
+
+## Velocities
+
+`tests/velocities.rs` makes small files in the form of HTDP. For the published examples set `LANDSURVEY_HTDP` to a folder with `initvl.f` and `initbd.f` of HTDP 3.6.0 and the station files `p225_14`, `p225_20`, `p473_14`, `p473_20` (`.coord.txt`) of NGS; what is absent prints `SKIPPED`.
 
 ## For the next parts
 

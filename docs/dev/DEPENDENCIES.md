@@ -12,7 +12,7 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 | `rusqlite` | 0.44.0, fixed | MIT; SQLite itself: public domain | `data` | the store of a project, see below |
 | `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli`, `data` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
 | `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, tests of `adjust`, `formats` and `observations` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |
-| `sha2` | 0.11.3 | MIT or Apache 2.0 | `data` | SHA-256 of files, records and actions |
+| `sha2` | 0.11.3 | MIT or Apache 2.0 | `data`, `geodesy` | SHA-256 of files, records and actions; `geodesy` names the files of a velocity model by it |
 
 `core` has none.
 

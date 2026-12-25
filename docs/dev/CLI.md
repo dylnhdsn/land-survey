@@ -138,7 +138,7 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 
 `last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
 | `frame list` | lists the known reference frames with ellipsoid, state and source | nothing |
-| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source | nothing |
+| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source. The motion comes from a velocity, from the files of HTDP (`velocity_model`) or from a rigid plate. Refuses when a listed earthquake reaches the place between the epochs, unless `accept_position_without_earthquake_shift` is true | nothing |
 | `frame velocity` | turns the velocity of a mark into another frame | nothing |
 | `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
 | `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |

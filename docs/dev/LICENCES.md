@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 686 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 689 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|

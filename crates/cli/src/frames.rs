@@ -6,6 +6,7 @@ use crate::geodesy::point;
 use crate::request::{Failure, Request};
 use landsurvey_core::reading::RemarkKind;
 use landsurvey_core::{DecimalYear, Ecef, Geodetic, Length};
+use landsurvey_geodesy::earthquakes::{EarthquakeCheck, EarthquakeShifts, LIST};
 use landsurvey_geodesy::ellipsoid::Ellipsoid;
 use landsurvey_geodesy::frames::{self, FrameState};
 use landsurvey_geodesy::geoid::{Geoid, GeoidModel};
@@ -13,8 +14,9 @@ use landsurvey_geodesy::gravity::NormalGravity;
 use landsurvey_geodesy::grid::{Interpolation, LongitudeShift, NodeGrid, ShiftGrids, Shifted};
 use landsurvey_geodesy::grid_files::{GridFile, read_ngs_b, read_ngs_geoid_bin, read_ntv2};
 use landsurvey_geodesy::horizon::rotation_to_enu;
-use landsurvey_geodesy::path::{MarkVelocity, Motion, Step, StepMethod, transform, transform_velocity};
+use landsurvey_geodesy::path::{MarkVelocity, Motion, Step, StepMethod, transform_velocity, transform_with};
 use landsurvey_geodesy::plate::plate;
+use landsurvey_geodesy::velocity_model::{ModelVelocity, VelocitySigma, read_htdp};
 use serde_json::{Value, json};
 
 fn epoch(request: &mut Request, name: &str) -> Result<DecimalYear, Failure> {
@@ -68,14 +70,28 @@ pub fn transform_fields() -> Value {
         "to_frame": "such as ITRF2020 or NATRF2022",
         "to_epoch": "decimal year of the result",
         "velocity": {
-            "is": "needed when the epochs differ, unless plate is given",
+            "is": "needed when the epochs differ, unless velocity_model or plate is given",
             "east_mm_per_year": "number",
             "north_mm_per_year": "number",
             "up_mm_per_year": "number",
             "frame": "the frame of the velocity: from_frame or to_frame",
             "source": "where it comes from",
         },
+        "velocity_model": {
+            "is": "instead of velocity: the grids of NGS, for the western US, the rest of the lower 48 states and Alaska",
+            "name": ["HTDP"],
+            "velocities_file": "path of initvl.f of NGS; none is part of this program",
+            "limits_file": "path of initbd.f of the same version",
+            "sigma": {
+                "is": "optional, one sigma of the velocity: HTDP states none",
+                "east_mm_per_year": "number",
+                "north_mm_per_year": "number",
+                "up_mm_per_year": "number",
+                "source": "where it comes from",
+            },
+        },
         "plate": "instead of velocity: a rigid plate such as North America. Not for California",
+        "accept_position_without_earthquake_shift": "optional. When a listed earthquake reaches the place between the epochs, the command refuses; true gives the position all the same, without the shift, which can be metres",
     })
 }
 
@@ -137,6 +153,73 @@ fn local_velocity(request: &mut Request) -> Result<[f64; 3], Failure> {
     ])
 }
 
+/// The velocity out of a model that the caller names by its files.
+fn model_velocity(request: &mut Request, start: &Ecef) -> Result<Option<ModelVelocity>, Failure> {
+    let place = request.place("velocity_model");
+    let Some(mut given) = request.optional_object("velocity_model")? else {
+        return Ok(None);
+    };
+    given.choice("name", &[("HTDP", ())])?;
+    let velocities = file(&mut given, "velocities_file")?;
+    let limits = file(&mut given, "limits_file")?;
+    let sigma = match given.optional_object("sigma")? {
+        Some(mut stated) => {
+            let enu_m_per_year = local_velocity(&mut stated)?;
+            let source = stated.text("source")?;
+            stated.finish()?;
+            Some(VelocitySigma { enu_m_per_year, source })
+        }
+        None => None,
+    };
+    given.finish()?;
+    let model = read_htdp(&velocities, &limits).map_err(|error| Failure::from(error).at(&place))?;
+    Ok(Some(model.velocity_at(start, sigma.as_ref())?))
+}
+
+fn model_json(found: &ModelVelocity) -> Value {
+    let [east, north, up] = found.enu_m_per_year.map(|metres| metres * 1000.0);
+    let files: Vec<Value> =
+        found.files.iter().map(|file| json!({"file": file.role, "sha256": file.sha256})).collect();
+    json!({
+        "model": found.model,
+        "files": files,
+        "region": found.region,
+        "velocity_frame": found.frame,
+        "east_mm_per_year": east,
+        "north_mm_per_year": north,
+        "up_mm_per_year": up,
+        "sigma_stated": found.in_frame_of_position.covariance.is_some(),
+    })
+}
+
+fn earthquakes_json(check: &EarthquakeCheck) -> Value {
+    let day = |date: landsurvey_core::Date| format!("{}-{:02}-{:02}", date.year(), date.month(), date.day());
+    let found: Vec<Value> = check
+        .in_reach
+        .iter()
+        .map(|one| {
+            json!({
+                "date": day(one.earthquake.last_day),
+                "name": one.earthquake.name,
+                "magnitude": one.earthquake.magnitude,
+                "region": one.earthquake.region,
+                "latitude_degrees": one.earthquake.latitude_deg,
+                "longitude_degrees": one.earthquake.longitude_deg,
+                "distance_km": one.distance_m / 1000.0,
+                "note": one.earthquake.note,
+            })
+        })
+        .collect();
+    json!({
+        "shift_computed": false,
+        "between_the_epochs_and_in_reach": found,
+        "list": LIST,
+        "list_begins": day(check.list_begins),
+        "list_ends": day(check.list_ends),
+        "interval_goes_beyond_the_list": check.goes_beyond_the_list,
+    })
+}
+
 fn geodetic_json(position: &Geodetic) -> Value {
     json!({
         "latitude_degrees": position.latitude.north_positive().degrees(),
@@ -157,16 +240,39 @@ pub fn frame_transform(mut request: Request) -> Outcome {
     let to = request.text("to_frame")?;
     let to_epoch = epoch(&mut request, "to_epoch")?;
     let start = Geodetic::new(point.latitude, point.longitude, Some(height), at);
-    let motion = motion(&mut request, &start)?;
-    request.finish()?;
+    let mut motion = motion(&mut request, &start)?;
     let start = figure(from.name)?.to_ecef(&start)?;
-    let moved = transform(&start, None, &to, to_epoch, motion.as_ref())?;
+    let modelled = model_velocity(&mut request, &start)?;
+    let accept = request.optional_flag("accept_position_without_earthquake_shift")?.unwrap_or(false);
+    request.finish()?;
+    if let Some(found) = &modelled {
+        if motion.is_some() {
+            let next = "Give one of velocity, velocity_model and plate.";
+            let text = "velocity_model is given beside velocity or plate".to_owned();
+            return Err(Failure::new("contradiction", text, next));
+        }
+        motion = Some(found.motion());
+    }
+    let shifts = if accept { EarthquakeShifts::AcceptWithoutThem } else { EarthquakeShifts::Refuse };
+    let mut moved = transform_with(&start, None, &to, to_epoch, motion.as_ref(), shifts)?;
     let Ecef { x_m, y_m, z_m, .. } = moved.position;
     let mut result = geodetic_json(&figure(&to)?.to_geodetic(&moved.position)?);
     result["x_m"] = json!(x_m);
     result["y_m"] = json!(y_m);
     result["z_m"] = json!(z_m);
     result["steps"] = moved.steps.iter().map(step_json).collect();
+    if let Some(check) = &moved.earthquakes {
+        result["earthquakes"] = earthquakes_json(check);
+    }
+    if let Some(found) = &modelled {
+        result["velocity_model"] = model_json(found);
+        moved
+            .warnings
+            .push("HTDP models no motion up or down: the height moves only by the change of frame".into());
+        if found.in_frame_of_position.covariance.is_none() {
+            moved.warnings.push("no uncertainty of the velocity was stated".into());
+        }
+    }
     Ok((result, moved.warnings))
 }
 

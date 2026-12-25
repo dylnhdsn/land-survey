@@ -7,9 +7,11 @@
 //! both epochs. A change of epoch needs a velocity from the caller; a frame without its realisation
 //! is refused; so are two realisations that the published parameters cannot tell apart.
 
+use crate::earthquakes::{self, EarthquakeCheck, EarthquakeShifts};
 use crate::error::{Error, Result, finite};
 use crate::frames::{self, FrameState, KnownFrame};
 use crate::helmert::{FrameTransformation, Helmert, RecordUse, published};
+use crate::lines::SurfacePoint;
 use crate::matrix::Row;
 use crate::plate::Plate;
 use landsurvey_core::{Component, Covariance, DecimalYear, Ecef, FrameAtEpoch};
@@ -78,6 +80,9 @@ pub struct Transformed {
     pub covariance: Option<Covariance>,
     /// The steps, in order. None when frame and epoch were already right.
     pub steps: Vec<Step>,
+    /// Which listed earthquakes reach the place between the two epochs. `None` when the epoch did not
+    /// change. Their shift is **not** in the position.
+    pub earthquakes: Option<EarthquakeCheck>,
     /// What the user has to know.
     pub warnings: Vec<String>,
 }
@@ -198,15 +203,35 @@ impl Traveller {
 /// The covariance, when given, is carried through (D.9); one of the velocity is added. No source
 /// publishes errors of the parameters, so they are not in it, and a warning says so.
 ///
+/// The motion is steady. When a listed earthquake reaches the place between the two epochs, the
+/// position is refused; [`transform_with`] lets the caller accept it without the shift.
+///
 /// # Errors
 /// `unknown-frame`, `frame-without-realisation`, `missing-epoch`, `velocity-needed` when the epochs
-/// differ and no motion is given, `no-path`, `same-parameters`, `other-frame-of-velocity`.
+/// differ and no motion is given, `no-path`, `same-parameters`, `other-frame-of-velocity`,
+/// `earthquakes-between`.
 pub fn transform(
     position: &Ecef,
     covariance: Option<&Covariance>,
     to_frame: &str,
     to_epoch: DecimalYear,
     motion: Option<&Motion>,
+) -> Result<Transformed> {
+    transform_with(position, covariance, to_frame, to_epoch, motion, EarthquakeShifts::Refuse)
+}
+
+/// As [`transform`], with the choice of the caller about earthquakes between the two epochs (D.6).
+/// An accepted answer names them in `earthquakes` and in its warnings.
+///
+/// # Errors
+/// As [`transform`]; `earthquakes-between` only with [`EarthquakeShifts::Refuse`].
+pub fn transform_with(
+    position: &Ecef,
+    covariance: Option<&Covariance>,
+    to_frame: &str,
+    to_epoch: DecimalYear,
+    motion: Option<&Motion>,
+    shifts: EarthquakeShifts,
 ) -> Result<Transformed> {
     let from = usable(position.frame().frame().name())?;
     let to = usable(to_frame)?;
@@ -241,6 +266,7 @@ pub fn transform(
     let mut traveller =
         Traveller { x_m, covariance: covariance.cloned(), at: from.at(from_epoch), steps: Vec::new() };
     let years = to_epoch.years() - from_epoch.years();
+    let mut earthquakes = None;
     if years.abs() <= landsurvey_core::frame::SAME_EPOCH_YEARS {
         traveller.change_frame(way, to_epoch)?;
     } else {
@@ -260,6 +286,12 @@ pub fn transform(
         if !may_move_there {
             return Err(Error::OtherFrameOfVelocity { velocity: name, from: from.name, to: to.name });
         }
+        let place = from.ellipsoid.to_geodetic(position)?;
+        let place = SurfacePoint { latitude: place.latitude, longitude: place.longitude };
+        let checked = earthquakes::check(place, from_epoch, to_epoch)?;
+        checked.allow(shifts)?;
+        warnings.extend(checked.statements());
+        earthquakes = Some(checked);
         let halfway = usable(name)?;
         traveller.change_frame(records_between(from.name, name)?, from_epoch)?;
         traveller.move_to(&halfway, years, to_epoch, motion)?;
@@ -282,6 +314,7 @@ pub fn transform(
         position: Ecef::from_metres(x, y, z, to.at(to_epoch)),
         covariance: traveller.covariance,
         steps: traveller.steps,
+        earthquakes,
         warnings,
     })
 }
