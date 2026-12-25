@@ -318,6 +318,8 @@ An arc of radius $R$ and sense $\kappa$ becomes a concentric arc of radius $R-\k
 **Constants.** None.
 
 **Accuracy and limits.** The mitre grows without limit for $\delta\to\pi$: above a chosen ratio $1/\cos(\delta/2)$ (often 2 to 4) cut the corner square or join it by an arc of radius $|w|$. An offset segment vanishes or turns over when its new length $\ell_i-w(\tan\frac{\delta_{i-1}}2+\tan\frac{\delta_i}2)\le0$ (one width, $w$ and $\delta$ right positive): drop it and intersect its neighbours. An arc vanishes when $R-\kappa w\le0$. Self-crossing loops must be removed; a polygon offset needs a full clipping algorithm.
+The cut of the mitre is for the **outer** side of a corner only (added from cogo finding 4): on the inner side the two parallels meet at the same distance, but nothing can be cut there; the segment may vanish instead.
+**Note (cogo finding 5).** This entry does not define the end of the parallel when the first or the last segment vanishes. The code of `crates/cogo` returns the error `offset-vanishes`.
 
 **Numerical care.** Use the first formula when $\delta$ is small: the second is $0/0$ on a straight line. Different widths on collinear segments have no mitre; insert a jog.
 
@@ -347,7 +349,7 @@ Hold scale 1: $a\leftarrow a/m$, $b\leftarrow b/m$. Then $E=\bar E-a\bar e-b\bar
 
 **Constants.** None.
 
-**Accuracy and limits.** Resection fails when the station lies on the circle through the three points ($D=0$, the danger circle). The error grows like $1/|D|$, so report $|D|$ or, better, the error ellipse. Two adjacent directions 0 or $\pi$ apart make a cotangent infinite: number the points so that this pair is the 3-1 pair, for which [TOT] gives a special case. The free station with two points has one check, the scale.
+**Accuracy and limits.** Resection fails when the station lies on the circle through the three points ($D=0$, the danger circle). The error grows like $1/|D|$, so report $|D|$ or, better, the error ellipse. Two adjacent directions 0 or $\pi$ apart make a cotangent infinite: number the points so that this pair is the 3-1 pair, for which [TOT] gives a special case. Note (cogo finding 6): the special case is not written out here. The code of `crates/cogo` multiplies every quantity by the sine of its angle, so that no cotangent becomes infinite, and numbers the pair with the strongest angle 2-3; then no special case is left. The free station with two points has one check, the scale.
 
 **Numerical care.** Coordinates are reduced to point 2 already; keep that order. Compute $\cot x$ as $\cos x/\sin x$.
 
@@ -378,7 +380,7 @@ with $t_i=\tilde E_i\sin\theta+\tilde N_i\cos\theta$. A line forced through a fi
 
 **Numerical care.** Take $\sum pq^2$ from the $q_i$, not from the closed form, which subtracts nearly equal numbers. Choose the sense of $\theta$ from first to last point.
 
-**Example (derived).** (0,0.02), (50,49.97), (100,100.04), (150,149.95), (200,200.02): centroid (100,100); $S_{EE}=25000$, $S_{NN}=24998.0058$, $S_{EN}=24999$; $\theta=45°00'04.113''$; $q=(-0.01132,0.02262,-0.02828,0.03395,-0.01696)$; $\sum q^2=0.0028801150$, $\hat\sigma=0.030985$.
+**Example (derived).** (0,0.02), (50,49.97), (100,100.04), (150,149.95), (200,200.02): centroid (100,100); $S_{EE}=25000$, $S_{NN}=24998.0058$, $S_{EN}=24999$; $\theta=45°00'04.113''$; $q=(-0.01132,0.02262,-0.02828,0.03395,-0.01696)$; $\sum q^2=0.0028801150$, $\hat\sigma=0.030984$ (was 0.030985, corrected from cogo finding 9: $\sqrt{0.0028801150/3}=0.0309845$, with more digits 0.03098449).
 **Second route.** Eigenvectors of the scatter matrix: same angle to 11 digits, smallest eigenvalue 0.00288011504.
 
 **Sources.** [CHE] section 1 (lines); the angle form is elementary algebra of a $2\times2$ matrix.
@@ -483,6 +485,7 @@ For rounded record values take $\sigma=\text{unit}/\sqrt{12}$ for a value rounde
 **Accuracy and limits.** A record curve without a radial or chord bearing is assumed tangent only when the description says so; otherwise its position is not determined. A bend $\varepsilon$ moves a point at distance $s$ sideways by $s\varepsilon$.
 
 **Numerical care.** Wrap $\varepsilon$, never compare raw azimuths. Deeds say "radial line bears": it may run to or from the centre; both differ by $\pi$. Decide by the concave side.
+**Very flat curves:** see the note in B.5 (cogo finding 1).
 
 **Example (derived).** PC (1000,1000), $\theta_0=40°$, right, $R=1100$, $\Delta=16°30'$: $\theta_1=56°30'$, $\theta_C=48°15'00''$ (N 48°15′ E), $\theta_{r0}=310°$; $\mathbf c=(1842.648887,292.933629)$; PT (1235.518204, 1210.208034).
 **Second route.** PT over PI (1102.519745, 1122.178274) plus $T$ along $\theta_1$, and by chord: the same to $10^{-9}$.
@@ -525,7 +528,7 @@ Iteration: Newton $x\leftarrow x-g/g'$ until the step is below $10^{-15}$; 3 to 
 - $L,X_e$: start $4X_e/L$. $C,X_e$: start $4X_e/C$; keep $x<\pi/2$.
 - $L,M$: start $4M/L$ for the small root. $T,M$: start $2M/T$ for the small root.
 
-Two solutions exist for: $R,C$ when $C<2R$ (minor and major arc); $L,M$ when $\frac1\pi<\frac ML<0.362306$, the maximum at $x=2.331121$ ($\Delta=267.13°$); $T,M$ when $M/T<0.300283$, the maximum at $\cos x=\frac{\sqrt5-1}2$ ($\Delta=103.6546°$). For the second root, bracket above the maximum and bisect.
+Two solutions exist for: $R,C$ when $C<2R$ (minor and major arc); $L,M$ when $\frac1\pi<\frac ML<0.36230568$, the maximum at $x=2.33112237$ ($\Delta=267.13°$; were 0.362306, which is itself out of reach, and 2.331121, corrected from cogo finding 3); $T,M$ when $M/T<0.300283$, the maximum at $\cos x=\frac{\sqrt5-1}2$ ($\Delta=103.6546°$). For the second root, bracket above the maximum and bisect.
 
 **Constants.** The bounds above (derived).
 
@@ -557,6 +560,7 @@ Offset curve: B.1 with $R-\kappa q$; its length is $L(R-\kappa q)/R$.
 **Accuracy and limits.** No solution at the centre ($\rho=0$). An offset on the inside may not exceed $R$.
 
 **Numerical care.** With a tiny negative $\ell$ the wrap gives nearly $2\pi R$: if $2\pi R-\ell$ is below the tolerance, set $\ell=0$. For very flat curves use $t_y=2R\sin^2(\phi/2)$.
+**Note on very flat curves (cogo finding 1).** The formulas here and in B.3 go through the centre and lose digits when $R$ is very large: with $R=10^7$ m the centre is known to about 2 nm only, and $R-\rho$ is the difference of two long distances. The same geometry from the PC and its tangent, with $x$ along the tangent and $y$ towards the centre, does not: $R-\rho=\dfrac{2Ry-x^2-y^2}{R+\rho}$. The code of `crates/cogo` uses this form.
 
 **Example 1 (published, [WSDOT] p. 11-5).** PI 100+00, $R=1100$, $\Delta=16°30'$, PC 98+40.51. Deflections: 98+50 0°14′50″; 99+00 1°32′58″; 100+00 4°09′13″; 101+50 8°03′37″. Reproduced: 14′49.98″, 1°32′57.81″, 4°09′13.49″, 8°03′37.00″.
 **Example 2 (derived).** Curve of B.3, point (1130,1140): $\ell=190.558317$, $q=-6.973294$ (left).
@@ -679,10 +683,10 @@ $$S_c=\tfrac12R^2\Delta=\tfrac12RL,\qquad S_g=\tfrac12R^2(\Delta-\sin\Delta),\qq
 
 **Accuracy and limits.** $S_g$ holds up to $\Delta<2\pi$; $S_t$ for $\Delta<\pi$. Error: $dS_g=R(\Delta-\sin\Delta)dR+\tfrac12R^2(1-\cos\Delta)d\Delta$.
 
-**Numerical care.** For $\Delta<0.1$ use $\Delta-\sin\Delta=\dfrac{\Delta^3}{6}\Big(1-\dfrac{\Delta^2}{20}+\dfrac{\Delta^4}{840}\Big)$.
+**Numerical care.** For small $\Delta$ use the series $\Delta-\sin\Delta=\dfrac{\Delta^3}{6}\Big(1-\dfrac{\Delta^2}{20}+\dfrac{\Delta^4}{840}-\cdots\Big)$ with **eight** terms below $\Delta=0.5$ and the plain difference above. (Was: these three terms for $\Delta<0.1$, corrected from cogo finding 2. Three terms are off by $\Delta^6/60480$ of the value, $1.7\cdot10^{-11}$ at 0.1, where the plain difference is still good to about $10^{-13}$.)
 
 **Example (derived).** $R=1100$, $\Delta=16°30'$: $S_c=174227.492580$, $S_g=2398.209034$, $S_t=1214.157805$.
-**Second route.** The shoelace formula over 200 000 chords of the arc: $S_g=2398.209034$; triangle of the tangents minus $S_g$: $S_t=1214.157805$. The series gives 2398.209057 at $\Delta=0.288$, 0.01 ppm off, which shows its limit.
+**Second route.** The shoelace formula over 200 000 chords of the arc: $S_g=2398.209034$; triangle of the tangents minus $S_g$: $S_t=1214.157805$. The series with three terms gives 2398.209057 at $\Delta=0.288$, 0.01 ppm off, which shows its limit.
 
 **Sources.** [UNSW] chapter 7 (segment); the rest is elementary geometry.
 
@@ -1022,7 +1026,8 @@ where $l_1$ is the length from $\mathbf q_0$ to the forward end and $l_2$ to the
 
 **Constants.** None.
 
-**Accuracy and limits.** $b^2<2cS_r$: no solution, the two sides meet before the area is reached. For an inside point the area has a minimum and a maximum over all directions, both where $l_1=l_2$; a target outside them has no solution, and the hinge step fails near them. Then scan $\theta$ over $360°$ in steps of 5° for a change of sign and bisect.
+**Accuracy and limits.** $b^2<2cS_r$: no solution, the two sides meet before the area is reached. For an inside point the area has a minimum and a maximum over all directions, both where $l_1=l_2$; a target outside them has no solution, and the hinge step fails near them. Then scan $\theta$ over $360°$ in steps of 5° for a change of sign and bisect. **The scan alone is not enough** (was given as enough, corrected from cogo finding 7): near the least or greatest area two solutions can lie inside one step, without a change of sign between its ends. So look also at the turning points of the area between the steps ($l_1=l_2$) and at every corner of the figure. A test case: target 400.01 m² where the least area is 400 m².
+**Note (cogo finding 8).** Fan, strips and hinge are written for convex figures, here and in D.6. For any figure, with curves too: the area on the left of the line is $\oint\min(q,x)\,dt$, with $q$ the offset of the boundary from a line of the given azimuth, $x$ the offset of the cut and $t$ the distance along the azimuth; it has a closed form for lines and arcs. The code of `crates/cogo` uses this one method.
 
 **Numerical care.** The form of $x$ given has no $0/0$ at $c=0$ and picks the right root. End by computing the area of the new figure by D.2.
 
@@ -1048,7 +1053,7 @@ Start $x=S_0/\bar w$ with a mean width. For lines radial to the curve: unknown c
 
 **Constants.** None.
 
-**Accuracy and limits.** Quadratic convergence while $w$ is continuous; at a vertex the slope jumps, so keep a bracket and bisect if a step leaves it.
+**Accuracy and limits.** Quadratic convergence while $w$ is continuous; at a vertex the slope jumps, so keep a bracket and bisect if a step leaves it. For figures that are not convex see the note in D.5 (cogo finding 8).
 
 **Numerical care.** The area error divided by $w$ is the position error: 0.01 sq ft on 50 ft is 0.0002 ft.
 
