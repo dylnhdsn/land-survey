@@ -385,3 +385,24 @@ Order: DL1, DL2, DL3, then DL4 and DL5 side by side, then DL6.
 | 7 | Refuse folders that a cloud service keeps in step? | owner | **Refuse network drives. For cloud folders refuse too, unless the caller says yes in a field of `project create`.** They can damage an open database and carry client data out |
 | 8 | Several persons writing one project from several computers? | owner | **Not in the first version.** One computer, one writer at a time. It would need a server or a way to join two copies |
 | 9 | Limit above which a file stays outside the project | exec | **1 GB**, changeable for each project |
+
+## 10. Decisions
+
+Decided by the exec on 2026-12-25, for the unit DL1 and those after it.
+
+| # | Decision |
+|---|---|
+| 1 | **Yes:** SQLite through `rusqlite` with the feature `bundled`. All calls to it stay in one module of `data`, so that another store can take its place. The version is fixed |
+| 2 | **Yes:** a new crate `jobs` between `data`/`formats` and `cli`. DL3 makes it |
+| 3 | **Yes:** the additions to `core` are a small unit of their own beside DL1 |
+| 9 | **Yes:** a file over 1 GB may stay outside the project; the limit can be changed for each project |
+
+Questions 4 to 8 are with the owner and **not answered yet**. Until they are, the code follows the recommendations of section 9, each as one setting or one check that can be changed without changing stored records:
+
+| # | Built for now |
+|---|---|
+| 4 | Agents see no client data until it is opened for a project |
+| 5 | A stated name is enough for a person |
+| 6 | Nothing is erased inside a project |
+| 7 | Network drives are refused; cloud folders too, unless the caller says yes |
+| 8 | One computer, one writer at a time |
