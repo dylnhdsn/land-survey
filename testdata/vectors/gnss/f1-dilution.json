@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Dilutions of six satellites",
+  "operation": "dilution",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "F.1",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "az1_degrees": 40,
+    "el1_degrees": 70,
+    "az2_degrees": 120,
+    "el2_degrees": 35,
+    "az3_degrees": 200,
+    "el3_degrees": 50,
+    "az4_degrees": 290,
+    "el4_degrees": 25,
+    "az5_degrees": 330,
+    "el5_degrees": 60,
+    "az6_degrees": 75,
+    "el6_degrees": 15
+  },
+  "expected": {
+    "gdop": 2.4872,
+    "pdop": 2.1697,
+    "hdop": 1.275,
+    "vdop": 1.7555,
+    "tdop": 1.216
+  },
+  "tolerance": {
+    "gdop": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pdop": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "hdop": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "vdop": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "tdop": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

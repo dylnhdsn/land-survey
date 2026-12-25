@@ -1,0 +1,42 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Delay without weather data",
+  "operation": "mops",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.6",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S2b] session 5.2 exercise 5",
+  "inputs": {
+    "latitude_degrees": 41.388663,
+    "height_m": 166.4546,
+    "day_of_year": 149,
+    "elevation_degrees": 32.971684
+  },
+  "expected": {
+    "hydrostatic_m": 2.265776,
+    "wet_m": 0.170399,
+    "factor": 1.833133,
+    "slant_m": 4.46583
+  },
+  "tolerance": {
+    "hydrostatic_m": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "wet_m": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "factor": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "slant_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

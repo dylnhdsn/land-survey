@@ -512,8 +512,12 @@ dependencies = [
 name = "landsurvey-gnss"
 version = "0.1.0"
 dependencies = [
+ "landsurvey-adjust",
  "landsurvey-core",
+ "landsurvey-geodesy",
+ "landsurvey-observations",
  "landsurvey-testkit",
+ "serde_json",
 ]
 
 [[package]]
