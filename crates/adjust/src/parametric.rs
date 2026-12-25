@@ -12,8 +12,9 @@ use crate::weights::{ObservationCovariance, VarianceFactor, gather, variance_fac
 /// What happens when a step makes the sum of squares larger (`math/03-adjustment.md`, B.6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Damping {
-    /// The step is halved until the sum of squares falls. Not used beside exact constraints, where
-    /// the sum may have to rise.
+    /// The step is halved until the sum of squares falls. A step that the linear form predicts to
+    /// within the stop limits is taken in full: what the sum then rises is rounding. Not used beside
+    /// exact constraints, where the sum may have to rise.
     #[default]
     HalveSteps,
     /// Levenberg-Marquardt: the diagonal of the normal matrix is raised while the start is bad. The
@@ -225,16 +226,19 @@ impl<'a> Adjustment<'a> {
                 let step = solve(&problem, options.method, options.pivot_limit)
                     .map_err(|failure| failure.named(|i| self.unknowns[i].name.clone()))?;
                 crate::error::all_finite("a correction", &step.x)?;
+                let predicted = rows.times_vector(&step.x)?;
+                let gap =
+                    |next: &State, fraction: f64| limits.gap(&predicted, fraction, &state.reduced, next);
                 if constrained || options.damping == Damping::None {
                     let next = state.moved(&step.x, 1.0, equations, covariance)?;
                     break (step, next, 1.0);
                 }
                 if damping == 0.0 {
-                    let (next, fraction) = state.halved(&step.x, equations, covariance, count)?;
+                    let (next, fraction) = state.halved(&step.x, equations, covariance, count, &gap)?;
                     break (step, next, fraction);
                 }
                 match state.moved(&step.x, 1.0, equations, covariance) {
-                    Ok(next) if next.omega <= state.omega => {
+                    Ok(next) if next.omega <= state.omega || gap(&next, 1.0) < 1.0 => {
                         damping = if damping < 1e-9 { 0.0 } else { damping / 10.0 };
                         break (step, next, 1.0);
                     }
@@ -246,13 +250,7 @@ impl<'a> Adjustment<'a> {
             };
             // What the linear form leaves over: (l + v) - f(X), with v = A x - l from the step.
             let predicted = rows.times_vector(&step.x)?;
-            let gap: Vec<f64> = predicted
-                .iter()
-                .zip(&state.reduced)
-                .zip(&next.reduced)
-                .map(|((ax, before), after)| ax - before + after)
-                .collect();
-            let gap = limits.stop.excess(&gap, limits.units.iter().copied());
+            let gap = limits.gap(&predicted, 1.0, &state.reduced, &next);
             last = limits.stop.excess(&step.x, self.unknowns.iter().map(|unknown| unknown.unit));
             let was_damped = damping > 0.0 || fraction < 1.0;
             // Omega from l^T P l - t^T x, as a check of the solution (B.1).
@@ -273,6 +271,19 @@ struct Limits {
     stop: StopRule,
     units: Vec<SiUnit>,
     options: Options,
+}
+
+impl Limits {
+    /// What the linear form leaves over after a share of a step, as a multiple of the stop limits.
+    fn gap(&self, predicted: &[f64], fraction: f64, before: &[f64], next: &State) -> f64 {
+        let gap: Vec<f64> = predicted
+            .iter()
+            .zip(before)
+            .zip(&next.reduced)
+            .map(|((ax, before), after)| fraction * ax - before + after)
+            .collect();
+        self.stop.excess(&gap, self.units.iter().copied())
+    }
 }
 
 struct Run {
@@ -309,12 +320,19 @@ impl State {
         equations: &Stacked<'_>,
         covariance: &ObservationCovariance,
         steps: usize,
+        gap: &dyn Fn(&Self, f64) -> f64,
     ) -> Result<(Self, f64)> {
         let mut fraction = 1.0;
         for _ in 0..12 {
             match self.moved(x, fraction, equations, covariance) {
-                // Near the minimum the sum rises by rounding alone.
-                Ok(next) if next.omega <= self.omega * (1.0 + 1e-9) + 1e-9 => return Ok((next, fraction)),
+                // Near the minimum the sum rises by rounding alone, and by how much depends on the
+                // length of the numbers and on the sigmas. A step that the linear form predicts is good
+                // whatever the sum says.
+                Ok(next)
+                    if next.omega <= self.omega * (1.0 + 1e-9) + 1e-9 || gap(&next, fraction) < 1.0 =>
+                {
+                    return Ok((next, fraction));
+                }
                 Ok(_) | Err(Error::EquationsFailed { .. }) => fraction /= 2.0,
                 Err(error) => return Err(error),
             }
