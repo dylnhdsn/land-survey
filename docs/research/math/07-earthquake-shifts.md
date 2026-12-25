@@ -287,24 +287,24 @@ Per patch $j$ (symbols of A.1 and A.3):
 
 ## B.2 The list
 
-Date, centre, reach and patches are read from the data of [HTE]; name, magnitude and source of the model from [HUG Table 3]. The number is that of the data. All dates, centres and reaches of the guide agree with the data. Kinds: S strike-slip, T thrust, N normal, O oblique, from the slips in the data.
+Date, centre, reach and patches are read from the data of [HTE]; name, magnitude and source of the model from [HUG Table 3]. The number is that of the data. All dates, centres and reaches of the guide agree with the data. Kinds: S strike-slip, T thrust, N normal, O oblique, from the slips in the data; the second letter stands for a smaller part, or for single patches.
 
 | No. | Date (data) | Name | Mag. | Centre N, W (°) | Reach (km) | Patches: first, number | Dip (°) | Kind | Model |
 |---|---|---|---|---|---|---|---|---|---|
 | 9 | 1934-06-08 | Parkfield | 6.0 | 35.8000, 120.3330 | 200 | 18, 98 | 90 | S | Segall and Du 1993 |
-| 1 | 1940-05-19 | El Centro | 6.9 | 32.7330, 115.5000 | 200 | 1, 5 | 75–90 | S, O | Snay and Herbrechtsmeier 1994 |
+| 1 | 1940-05-19 | El Centro | 6.9 | 32.7330, 115.5000 | 200 | 1, 5 | 75–90 | S, O | Snay and Herbrectsmeier 1994 |
 | 6 | 1941-07-01 | Red Mountain | – | 34.3670, 119.5830 | 200 | 10, 1 | 30 | slip set to 0 | not in the guide |
-| 2 | 1942-10-21 | San Jacinto | 6.6 | 32.9670, 116.0000 | 200 | 6, 1 | 90 | S, O | Snay and Herbrechtsmeier 1994 |
+| 2 | 1942-10-21 | San Jacinto | 6.6 | 32.9670, 116.0000 | 200 | 6, 1 | 90 | S, O | Snay and Herbrectsmeier 1994 |
 | 8 | 1952-07-21 | Kern County | 7.5 | 35.0000, 119.1670 | 400 | 15, 3 | 20–75 | T, O | the same |
 | 3 | 1954-03-19 | San Jacinto | 6.4 | 33.2830, 116.1830 | 200 | 7, 1 | 90 | O | the same |
 | 10 | 1966-06-28 | Parkfield | 5.6 | 35.9158, 120.5333 | 200 | 116, 98 | 90 | S | Segall and Du 1993 |
-| 4 | 1968-04-09 | Borrego Mtn. | 6.5 | 33.1900, 116.1287 | 200 | 8, 1 | 83 | S, O | Snay and Herbrechtsmeier 1994 |
+| 4 | 1968-04-09 | Borrego Mtn. | 6.5 | 33.1900, 116.1287 | 200 | 8, 1 | 83 | S, O | Snay and Herbrectsmeier 1994 |
 | 7 | 1971-02-09 | San Fernando | 6.6 | 34.4112, 118.4007 | 200 | 11, 4 | 35–90 | T, O | the same |
 | 22 | 1979-03-15 | Homestead Valley | 5.6 | 34.3300, 116.4400 | 100 | 252, 1 | 85 | S | Stein and Lisowski 1983 |
-| 12 | 1979-08-06 | Coyote Lake | 5.9 | 37.0386, 121.5006 | 200 | 215, 1 | 90 | S | Snay and Herbrechtsmeier 1994 |
+| 12 | 1979-08-06 | Coyote Lake | 5.9 | 37.0386, 121.5006 | 200 | 215, 1 | 90 | S | Snay and Herbrectsmeier 1994 |
 | 5 | 1979-10-15 | Imperial Valley | 6.4 | 32.6137, 115.3182 | 200 | 9, 1 | 90 | S, O | the same |
 | 17 | 1983-05-02 | Coalinga | 6.4 | 36.2210, 120.1500 | 200 | 246, 1 | 17.5 | T | Stein and Ekström 1992 |
-| 11 | 1984-04-24 | Morgan Hill | 6.2 | 37.2031, 121.6081 | 200 | 214, 1 | 85 | S | Snay and Herbrechtsmeier 1994 |
+| 11 | 1984-04-24 | Morgan Hill | 6.2 | 37.2031, 121.6081 | 200 | 214, 1 | 85 | S | Snay and Herbrectsmeier 1994 |
 | 18 | 1985-08-04 | Kettleman Hill | 6.1 | 36.1180, 120.1500 | 200 | 247, 1 | 15 | T | Ekström et al. 1992 |
 | 23 | 1986-07-08 | N. Palm Springs | 5.6 | 33.9400, 116.6400 | 200 | 253, 1 | 46 | O | Savage et al. 1993 |
 | 20 | 1986-07-21 | Chalfant Valley | 6.2 | 37.5833, 118.4167 | 200 | 249, 2 | 55–90 | S | Savage and Gross 1995 |
@@ -353,7 +353,7 @@ Here one year is **365 days** [HT], not 365.25 as for the velocity. The motion h
 
 **The data of NGS use 28 October 2004**: in `ITEQK(28)`, in Table 3 of the guide, and as "October 2004" in the log. It is an error of the month, since version 2.9 of 2006.
 
-**Effect.** Only moves with exactly one date in 28 September to 27 October 2004 are wrong. HTDP misses up to about 0.1 m there, on each side of the fault. For California today it hardly matters; for old surveys it does.
+**Effect.** Only moves with exactly one date in 28 September to 27 October 2004 are wrong. HTDP misses up to about 0.13 m there, on each side of the fault (the model 200 m from the trace). For California today it hardly matters; for old surveys it does.
 
 **Proposal.** Keep the date of NGS and the true date as two fields. Compute with the true date. Mark the result when one end lies in that month ("differs from HTDP").
 
@@ -391,8 +391,8 @@ Here one year is **365 days** [HT], not 365.25 as for the velocity. The motion h
 
 | Case | Proposal | Reason |
 |---|---|---|
-| place within 0.5 m of the trace of a patch with depth 0 | **refuse** | the side is not known; the value of the strip belongs to neither side (example 6) |
-| place near a surface trace: horizontal distance to a patch with depth 0 below 2 km | compute, **mark** | metres of change over short ways; patches of about 1 km are a rough picture of the true rupture |
+| place within 1 m of the trace of a patch with depth 0 | **refuse** | the side is not known: the rounding of the data moves the trace by up to 0.6 m, and the value of the strip belongs to neither side (A.3, example 6) |
+| place near a surface trace: horizontal distance to a patch with depth 0 below 2 km | compute, **mark** | metres of change over short ways; patches 1 to 40 km long are a rough picture of the true rupture |
 | place near the reach circle, or two places of one job on both sides of it | mark | step of up to 3.6 mm (C) |
 | interval that ends after 6 July 2019, or after the date of the data file | mark: "earthquakes after the end of the list are not in it" | the list is of April 2025 and ends in 2019 |
 | $t_1$ or $t_2$ on the day of an earthquake in reach | **refuse** or ask | NGS counts the whole day as after |
@@ -404,7 +404,7 @@ Here one year is **365 days** [HT], not 365.25 as for the velocity. The motion h
 | heights | mark | the vertical part comes from the same models, but the test of NGS covers only north and east |
 | output compared with HTDP before 3.6.0 in reach of Denali | mark | signs reversed there |
 
-The 0.5 m, the 2 km and the choice between refusing and marking are proposals of this document, not of NGS.
+The 1 m, the 2 km and the choice between refusing and marking are proposals of this document, not of NGS.
 
 **Proposal for the default.** Compute the listed shifts, name each one that was applied with its size, and refuse only the cases marked so above. Always show the shift of the earthquakes separately from the steady motion.
 
