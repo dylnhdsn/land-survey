@@ -4,7 +4,7 @@
 //! and B.2 (BeiDou GEO).
 
 use crate::clock::{ClockPolynomial, GroupDelays};
-use crate::error::{Error, Result, finite, within};
+use crate::error::{Result, finite, within};
 use crate::signal::{SPEED_OF_LIGHT_M_PER_S, Satellite};
 use crate::vector::{Row, dot, turned_z};
 use landsurvey_core::{DecimalYear, Ecef, Epoch, Frame};
@@ -268,6 +268,7 @@ pub(crate) fn untilted(position: Row, velocity: Row, rotation_rad_per_s: f64, tk
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::Error;
 
     /// The example of B.2.
     #[test]
