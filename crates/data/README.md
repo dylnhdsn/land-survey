@@ -38,8 +38,8 @@ Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `exp
 | 2.1 nothing is overwritten | done | triggers in `sqlite.rs`; `Writer::{correct, withdraw}` | S `another_tool_cannot_change_or_delete`, `a_correction_adds_a_version_and_needs_a_reason` |
 | 2.1 hash chain | done | `View::last_hash`, `Project::check` | V `hash-chain`; D, all |
 | 2.2 links and trace | done | `Input`, `View::{inputs, trace}` | S `inputs_of_the_action_count_for_records_without_their_own`, `a_very_long_chain_is_no_trouble` |
-| 2.3 states, out of date | done; `new-since` and the next commands are DL4 | `View::{state, out_of_date}`, `Receipt::out_of_date` | V `correction-before-signing`; S `the_receipt_names_what_became_out_of_date` |
-| 2.4 repeating a run | DL4 | – | – |
+| 2.3 states, out of date | done; `new-since` and the next commands are in `jobs` | `View::{state, out_of_date}`, `Receipt::out_of_date` | V `correction-before-signing`; S `the_receipt_names_what_became_out_of_date` |
+| 2.4 repeating a run | in `jobs`, `runs::repeat` | – | – |
 | 3.3 export as text, and back | done | `Project::{export, from_export}` | E, all |
 | 3.3, 3.4 whole actions, one writer, many readers | done | `Project::{write, view}` | P, all |
 | 3.4 layout, place, copy | done | `Project::{create, open, copy_to}` | S `a_new_project_has_one_action_and_its_own_record`, `a_cloud_folder_needs_a_yes`, `a_copy_is_complete_and_sound`; U in `place.rs` |

@@ -17,6 +17,18 @@ use crate::frames;
 /// How many names an answer holds at most. The count is always that of all.
 pub const MOST_NAMES: usize = 1000;
 
+/// The value at a path such as `/covariance/rows`; null when it is not there.
+pub(crate) fn at<'a>(value: &'a Value, path: &str) -> &'a Value {
+    value.pointer(path).unwrap_or(&Value::Null)
+}
+
+/// Sets a field of an object.
+pub(crate) fn set(object: &mut Value, name: &str, value: Value) {
+    if let Some(fields) = object.as_object_mut() {
+        fields.insert(name.to_owned(), value);
+    }
+}
+
 /// Everything that a command which changes a project needs beside its own fields.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Call {
@@ -95,6 +107,18 @@ impl<A> Page<A> {
         } else {
             Err(Error::OutOfRange { field: "limit", expected: "a whole number from 1 to 1000" })
         }
+    }
+}
+
+impl Page<usize> {
+    /// Its part of a list.
+    ///
+    /// # Errors
+    /// [`Error::OutOfRange`] for the limit.
+    pub fn of<'a, T>(&self, list: &'a [T]) -> Result<&'a [T]> {
+        self.check()?;
+        let rest = list.get(self.after.unwrap_or(0)..).unwrap_or_default();
+        Ok(rest.get(..self.limit).unwrap_or(rest))
     }
 }
 

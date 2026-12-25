@@ -11,6 +11,7 @@ use serde_json::{Map, Value, json};
 
 use landsurvey_adjust::Matrix;
 use landsurvey_core::Component;
+use landsurvey_core::coordinates::EcefDifferences;
 use landsurvey_data::kinds::{Control, ControlUse, ObservationType, ReducedTo, Run, Scope, Versioned};
 use landsurvey_data::values::{NorthName, Version};
 use landsurvey_data::{
@@ -19,9 +20,11 @@ use landsurvey_data::{
 };
 
 use crate::bind::{Labels, newest_of};
-use crate::call::{Call, Done, Remark, run};
+use crate::call::{Call, Done, Remark, at, run};
 use crate::error::{Error, Result};
-use crate::nets::{Known, Model, NEEDS_LEVELS, NEEDS_PLANE, Net, Row, Settings, Solved, Use, solve};
+use crate::nets::{
+    Known, Model, NEEDS_LEVELS, NEEDS_PLANE, NEEDS_SPACE, Net, Row, Settings, Solved, Use, VectorRow, solve,
+};
 use crate::records::read;
 
 /// The version of the way from records to a net and back. It goes up when a number changes on purpose.
@@ -163,6 +166,20 @@ fn measured(view: &View<'_>, name: &RecordName) -> Result<Option<Measured>> {
     })
 }
 
+/// Turns a vector into a row of a net in space.
+fn vector_of(view: &View<'_>, labels: &Labels, name: &RecordName) -> Result<(VectorRow, Vec<RecordName>)> {
+    let OfKind::Vector(one) = view.record(name)?.content()?.fields else {
+        return Err(Error::NotForThis { record: name.to_string(), needs: NEEDS_SPACE });
+    };
+    let (from, said_from) = labels.point(None, &one.from)?.clone();
+    let (to, said_to) = labels.point(None, &one.to)?.clone();
+    let difference = EcefDifferences { dx_m: one.dx.metres(), dy_m: one.dy.metres(), dz_m: one.dz.metres() };
+    let covariance = one.needed_covariance()?.clone();
+    let row =
+        VectorRow { input: name.clone(), from, to, difference, frame: one.frame_at_epoch()?, covariance };
+    Ok((row, vec![said_from, said_to]))
+}
+
 /// Turns one input into a row of the net, and names the records that said which points it joins.
 fn row_of(
     view: &View<'_>,
@@ -171,7 +188,11 @@ fn row_of(
     labels: &Labels,
     name: &RecordName,
 ) -> Result<(Row, Vec<RecordName>)> {
-    let needs = if model == Model::Levels { NEEDS_LEVELS } else { NEEDS_PLANE };
+    let needs = match model {
+        Model::Levels => NEEDS_LEVELS,
+        Model::Plane => NEEDS_PLANE,
+        Model::Space => NEEDS_SPACE,
+    };
     let unfit = || Error::NotForThis { record: name.to_string(), needs };
     let one = measured(view, name)?.filter(|one| model.takes(one.kind)).ok_or_else(unfit)?;
     // A distance on the ground is longer than on the grid, and north is not north: never guessed.
@@ -230,9 +251,13 @@ fn compute_net(view: &View<'_>, model: Model, run: &Run, inputs: &[Input]) -> Re
         .map(|name| Ok(view.record(name)?))
         .collect();
     let labels = Labels::of(&said?)?;
-    let mut rows = Vec::new();
+    let (mut rows, mut vectors) = (Vec::new(), Vec::new());
     for name in with_role(inputs, OBSERVATION) {
-        rows.push(row_of(view, model, run, &labels, name)?.0);
+        if model == Model::Space {
+            vectors.push(vector_of(view, &labels, name)?.0);
+        } else {
+            rows.push(row_of(view, model, run, &labels, name)?.0);
+        }
     }
     let mut known = Vec::new();
     for control in &run.control {
@@ -243,7 +268,7 @@ fn compute_net(view: &View<'_>, model: Model, run: &Run, inputs: &[Input]) -> Re
         known.push(coordinate(view, name, Use::Start)?);
     }
     let settings = settings(&run.options.value())?;
-    let solved = solve(&Net { model, rows, known, settings })?;
+    let solved = solve(&Net { model, rows, vectors, known, settings })?;
     let mut remarks = Vec::new();
     if solved.result.redundancy == 0 {
         let message = "nothing checks the observations, because there are no more than needed".to_owned();
@@ -295,7 +320,12 @@ fn exclusions(view: &View<'_>, run: Option<&Thing>) -> Result<Vec<(RecordName, R
 const RULE: &str = "all newest reductions of the types of the model, and all newest observations of these types \
 from which no such reduction was made, without the excluded ones";
 
+const VECTORS: &str = "all newest vectors, without the excluded ones";
+
 fn select(view: &View<'_>, model: Model) -> Result<Vec<RecordName>> {
+    if model == Model::Space {
+        return Ok(newest_of(view, "vector")?.into_iter().map(|record| record.name).collect());
+    }
     let (mut chosen, mut reduced) = (Vec::new(), BTreeSet::new());
     for record in newest_of(view, "reduction")? {
         if let OfKind::Reduction(one) = record.content()?.fields
@@ -331,7 +361,7 @@ fn plan(view: &View<'_>, call: &Call, wish: &Adjust) -> Result<(Run, Vec<Input>,
         .map(|(name, used)| Ok(Control { coordinate: Version::new(name.clone())?, used: *used }));
     let fields = json!({
         "origin": "computed", "model": wish.model.name(), "control": [], "weights": wish.weights,
-        "options": all_settings(settings(&wish.options)?), "method": {"name": "", "version": ""},
+        "options": all_settings(settings(&wish.options)?), "method": {"name": method_of(wish.model).name, "version": NET_METHOD},
         "result": {"redundancy": 0, "observations": []},
     });
     let OfKind::Run(run) = Content::read("run", 1, &Body::from_value(&fields)?)?.fields else {
@@ -348,7 +378,7 @@ fn plan(view: &View<'_>, call: &Call, wish: &Adjust) -> Result<(Run, Vec<Input>,
     let mut chosen = wish.observations.clone();
     if chosen.is_empty() {
         chosen = select(view, wish.model)?;
-        run.selection_rule = Some(RULE.into());
+        run.selection_rule = Some(if wish.model == Model::Space { VECTORS } else { RULE }.into());
     }
     let (mut inputs, mut remarks) = (Vec::new(), Vec::new());
     let excluded = exclusions(view, wish.replaces.as_ref().map(|run| &run.thing))?;
@@ -377,7 +407,12 @@ fn plan(view: &View<'_>, call: &Call, wish: &Adjust) -> Result<(Run, Vec<Input>,
     }
     let labels = Labels::now(view)?;
     for name in &chosen {
-        for said in row_of(view, wish.model, &run, &labels, name)?.1 {
+        let said = if wish.model == Model::Space {
+            vector_of(view, &labels, name)?.1
+        } else {
+            row_of(view, wish.model, &run, &labels, name)?.1
+        };
+        for said in said {
             let role = if said.thing.kind.as_str() == "binding" { BINDING } else { POINT_NAME };
             add_input(&mut inputs, &said, role)?;
         }
@@ -567,15 +602,16 @@ fn places<'a>(all: impl Iterator<Item = (&'a Thing, Value)>) -> Places {
     let mut found = Places::new();
     for (point, fields) in all {
         let of_point = found.entry(point.to_string()).or_default();
-        let rows = fields["covariance"]["rows"].as_array().cloned().unwrap_or_default();
+        let rows = at(&fields, "/covariance/rows").as_array().cloned().unwrap_or_default();
         for name in PLACES {
-            if let Some(value) = fields[name]["si"].as_f64() {
+            if let Some(value) = at(&fields, &format!("/{name}/si")).as_f64() {
                 let row = rows.iter().position(|row| {
                     let row = row.as_str().unwrap_or_default();
                     row == name || row.strip_prefix("ecef-") == Some(name)
                 });
-                let variance =
-                    row.and_then(|row| fields["covariance"]["values"][row * (rows.len() + 1)].as_f64());
+                let variance = row.and_then(|row| {
+                    at(&fields, &format!("/covariance/values/{}", row * (rows.len() + 1))).as_f64()
+                });
                 of_point.insert(name.to_owned(), (value, variance.map(f64::sqrt)));
             }
         }
@@ -777,9 +813,9 @@ pub fn compare(
             let fields = view.record(name)?.body.value();
             let mut all: BTreeMap<String, Value> = ["model", "control", "weights", "selection_rule"]
                 .into_iter()
-                .map(|name| (name.to_owned(), fields[name].clone()))
+                .map(|name| (name.to_owned(), at(&fields, &format!("/{name}")).clone()))
                 .collect();
-            for (name, value) in fields["options"].as_object().into_iter().flatten() {
+            for (name, value) in at(&fields, "/options").as_object().into_iter().flatten() {
                 all.insert(format!("options.{name}"), value.clone());
             }
             Ok(all)

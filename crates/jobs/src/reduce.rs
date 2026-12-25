@@ -18,7 +18,7 @@ use landsurvey_observations::reductions::by_elevation_factor;
 use landsurvey_observations::refraction::Refraction;
 use landsurvey_observations::slope::{SlopeSight, horizontal_by_zenith};
 
-use crate::call::{Call, Done, Remark, run};
+use crate::call::{Call, Done, Remark, run, set};
 use crate::error::{Error, Result};
 use crate::runs::known_options;
 
@@ -192,13 +192,18 @@ fn reduce(view: &View<'_>, wish: &Reduce, settings: &Settings, remarks: &mut Vec
     match (wish.result, slope.is_some()) {
         (ObservationType::HorizontalDistance, true) => {
             let zenith = zenith.ok_or_else(|| missing("observations (a zenith angle)"))?.start()?;
+            // The stated height is that of the middle of the line, so the instrument is half of the
+            // rise away from it. On the ground the length is that at the height of the instrument.
+            let half_rise = value.value() * zenith.value().cos() / 2.0;
+            let (instrument, reference) =
+                settings.grid.map_or((0.0, 0.0), |(height, _)| (height - half_rise, height));
             let sight = SlopeSight {
                 zenith_rad: zenith.as_uncertain(),
-                instrument_height_m: settings.grid.map_or(0.0, |(height, _)| height),
+                instrument_height_m: instrument,
                 refraction,
                 radius_m: settings.radius_m,
             };
-            value = horizontal_by_zenith(&value, &sight, sight.instrument_height_m)?.horizontal;
+            value = horizontal_by_zenith(&value, &sight, reference)?.horizontal;
         }
         (ObservationType::HorizontalDistance, false) => {}
         (ObservationType::HeightDifference, true) => {
@@ -256,13 +261,13 @@ fn finish(
     use landsurvey_observations::reduced::AppliedBy;
     let mut parameters = json!({"earth_radius_m": settings.radius_m, "refraction_k": settings.refraction_k});
     if let Some((height, scale)) = settings.grid {
-        parameters["mean_ellipsoidal_height_m"] = json!(height);
-        parameters["grid_scale_factor"] = json!(scale);
+        set(&mut parameters, "mean_ellipsoidal_height_m", json!(height));
+        set(&mut parameters, "grid_scale_factor", json!(scale));
     }
     if let Some((wavelength, reference, humidity)) = settings.air {
-        parameters["wavelength_um"] = json!(wavelength);
-        parameters["reference_ppm"] = json!(reference);
-        parameters["relative_humidity_percent"] = json!(humidity);
+        set(&mut parameters, "wavelength_um", json!(wavelength));
+        set(&mut parameters, "reference_ppm", json!(reference));
+        set(&mut parameters, "relative_humidity_percent", json!(humidity));
     }
     let corrections: Vec<Value> = before
         .iter()
@@ -281,14 +286,14 @@ fn finish(
         "result": {"unit": "metre", "si": value.value()}, "corrections": corrections,
     });
     if wish.result == ObservationType::HorizontalDistance {
-        fields["reduced_to"] = json!(if settings.grid.is_some() { "grid" } else { "ground" });
+        set(&mut fields, "reduced_to", json!(if settings.grid.is_some() { "grid" } else { "ground" }));
     }
     if let Some((record, _)) = setup {
-        fields["setups"] = json!([record.to_string()]);
+        set(&mut fields, "setups", json!([record.to_string()]));
     }
     if sigmas_known {
         let row = json!({"rows": ["other-metre:distance"], "values": [value.variance()], "correlations_stated": false, "basis": "computed"});
-        fields["uncertainty"] = row;
+        set(&mut fields, "uncertainty", row);
     }
     let mut draft = Draft::of(&Content::read("reduction", 1, &Body::from_value(&fields)?)?)?;
     for sight in sights {

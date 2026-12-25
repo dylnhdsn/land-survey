@@ -216,6 +216,19 @@ pub fn show(folder: &Path, reader: Option<&Actor>, name: &str) -> Result<Shown> 
     read(folder, reader, |_, view, sight| shown(view, sight, &seen(view, sight, name)?))
 }
 
+/// The version that a name means: `point-12.2` itself, or for `point-12` its newest one.
+///
+/// DATA-LAYER.md, 1.1. Only the second looks into the project, as `reader`.
+///
+/// # Errors
+/// `unreadable-name`; for a thing also as [`show`].
+pub fn version(folder: &Path, reader: Option<&Actor>, name: &str) -> Result<RecordName> {
+    match name.parse() {
+        Ok(name) => Ok(name),
+        Err(_) => read(folder, reader, |_, view, sight| Ok(seen(view, sight, name)?.name)),
+    }
+}
+
 /// One version of a thing with its action.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Version {

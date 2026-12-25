@@ -29,6 +29,14 @@ fn the_code_names_no_network_clock_or_screen() {
     }
 }
 
+const KNOWN: &str = "adler2 autocfg bytemuck bytemuck_derive byteorder bzip2-rs crc32fast crunchy defer \
+dyn-stack dyn-stack-macros enum-as-inner equator equator-macro faer faer-traits flate2 gemm gemm-c32 gemm-c64 \
+gemm-common gemm-f16 gemm-f32 gemm-f64 generativity half heck hermit-abi interpol libm miniz_oxide nano-gemm \
+nano-gemm-c32 nano-gemm-c64 nano-gemm-codegen nano-gemm-core nano-gemm-f32 nano-gemm-f64 num-complex num-traits \
+num_cpus once_cell paste private-gemm-x86 pulp pulp-wasm-simd-flag qd raw-cpuid reborrow same-file seq-macro \
+simd-adler32 sysctl thiserror thiserror-impl tinyvec version_check walkdir winapi-util windows-link windows-sys \
+zerocopy zerocopy-derive";
+
 /// All packages behind one.
 fn tree(root: &str) -> BTreeSet<String> {
     let mut needs: HashMap<String, Vec<String>> = HashMap::new();
@@ -49,15 +57,17 @@ fn tree(root: &str) -> BTreeSet<String> {
 }
 
 /// `landsurvey-data` tests its own packages one by one. On top come crates of this project, and what
-/// `geodesy` unpacks grids with; none of it opens connections. A new one has to be looked at.
+/// they bring: `flate2` and `bzip2-rs` unpack files, `faer` solves the equations, and the rest is
+/// behind these three. None of it opens connections (docs/dev/DEPENDENCIES.md). A new one has to be
+/// looked at.
 #[test]
 fn only_known_packages_come_on_top_of_the_data_layer() {
     let data = tree("landsurvey-data");
     let own = tree("landsurvey-jobs");
-    let known = ["adler2", "crc32fast", "flate2", "miniz_oxide", "simd-adler32"];
+    let known = KNOWN.split_whitespace().collect::<BTreeSet<_>>();
     let new: Vec<_> = own
         .difference(&data)
-        .filter(|name| !name.starts_with("landsurvey-") && !known.contains(&name.as_str()))
+        .filter(|name| !name.starts_with("landsurvey-") && !known.contains(name.as_str()))
         .collect();
     assert!(new.is_empty(), "{new:?}");
 }
@@ -86,7 +96,10 @@ fn every_error_name_is_in_the_lists() {
 
     // Nothing in the table that no code gives.
     let mut known = own.clone();
-    known.extend(names("crates/core/src/error.rs"));
+    for library in ["core", "geodesy", "observations", "adjust", "gnss"] {
+        known.extend(names(&format!("crates/{library}/src/error.rs")));
+    }
+    known.extend(landsurvey_jobs::table::FORMATS.iter().map(|name| (*name).to_owned()));
     let request = file("crates/cli/src/request.rs");
     let invented: Vec<_> = given
         .iter()

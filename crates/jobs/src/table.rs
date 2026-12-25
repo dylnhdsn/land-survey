@@ -95,6 +95,111 @@ pub const REQUEST: &[&str] = &[
     "out-of-range",
     "unknown-choice",
 ];
+/// Error names of `core`.
+pub const CORE: &[&str] = &[
+    "unreadable-text",
+    "not-finite",
+    "out-of-range",
+    "unknown-unit",
+    "ambiguous-unit",
+    "frame-mismatch",
+    "epoch-mismatch",
+    "missing-epoch",
+    "utc-before-1972",
+    "not-a-leap-second",
+    "scale-has-no-weeks",
+    "covariance-size",
+    "not-a-covariance",
+    "unknown-component",
+    "component-mismatch",
+];
+/// Error names of `geodesy`.
+pub const GEODESY: &[&str] = &[
+    "not-an-ellipsoid",
+    "unknown-ellipsoid",
+    "outside-method",
+    "no-convergence",
+    "undefined",
+    "missing-height",
+    "other-station",
+    "other-zone",
+    "unknown-zone",
+    "unknown-frame",
+    "not-a-grid",
+    "unreadable-grid",
+    "outside-the-grid",
+    "no-grid-value",
+    "frame-without-realisation",
+    "unknown-plate",
+    "no-path",
+    "same-parameters",
+    "velocity-needed",
+    "earthquakes-between",
+    "outside-the-model",
+    "other-frame-of-velocity",
+    "unreadable-grid-reference",
+    "damaged-table",
+];
+/// Error names of `observations`.
+pub const OBSERVATIONS: &[&str] = &[
+    "applied-twice",
+    "wrong-unit",
+    "outside-method",
+    "undefined",
+    "too-few",
+    "different-lengths",
+    "not-determined",
+    "unknown-name",
+    "frame",
+    "missing-frame",
+    "missing-epoch",
+    "not-reduced",
+];
+/// Error names of `adjust`.
+pub const ADJUST: &[&str] = &[
+    "size-mismatch",
+    "not-finite",
+    "out-of-range",
+    "not-positive-definite",
+    "undetermined",
+    "dependent-conditions",
+    "not-converged",
+    "diverged",
+    "equations-failed",
+    "cannot-remove",
+    "no-unique-solution",
+    "too-large",
+    "linear-algebra",
+];
+/// Error names of `gnss`.
+pub const GNSS: &[&str] = &[
+    "search-too-long",
+    "not-finite",
+    "outside-method",
+    "unknown-signal",
+    "no-group-delay",
+    "no-orbit",
+    "no-clock",
+    "too-few-satellites",
+    "too-few-positions",
+    "weak-geometry",
+    "not-converged",
+];
+/// Error names of `formats`.
+pub const FORMATS: &[&str] = &[
+    "empty-file",
+    "unsupported-compression",
+    "damaged-gzip",
+    "too-large",
+    "not-this-format",
+    "unreadable-version",
+    "unsupported-version",
+    "missing-header-end",
+    "missing-header-record",
+    "unreadable-header-record",
+    "missing-time-scale",
+    "unclear-time-scale",
+];
 const OPEN: &[&str] = &[
     "no-project",
     "place-not-allowed",
@@ -138,6 +243,9 @@ const FIELDS: &[&str] = &[
 ];
 const FILES: &[&str] = &["missing-file", "changed-file"];
 const VERSIONS: &[&str] = &["not-current"];
+/// What a computation can lack.
+const NEEDS: &[&str] = &["not-for-this", "empty-value"];
+const LABELS: &[&str] = &["unbound-label", "ambiguous-name"];
 const PLACE: &[&str] = &["project-exists", "place-not-allowed"];
 
 /// Error names of the crates `data` and `jobs` that no command of the table can give yet, with the
@@ -146,9 +254,6 @@ pub const NOT_GIVEN: &[(&str, &str)] = &[
     ("opened-for-reading", "the commands open a project for what they need"),
     ("view-open", "each command opens the project for itself"),
     ("request-done", "becomes the repeated answer"),
-    ("empty-value", "computations, unit DL4"),
-    ("unknown-uncertainty", "computations, unit DL4"),
-    ("missing-covariance", "computations, unit DL4"),
     ("licence-needed", "decisions, unit DL5"),
 ];
 
@@ -239,9 +344,47 @@ fn record(expected: &str) -> (&'static str, Value) {
     ("record", field("text", expected, false))
 }
 
+fn options(expected: &str) -> (&'static str, Value) {
+    ("options", field("object", expected, true))
+}
+
+fn replaces(what: &str) -> (&'static str, Value) {
+    let expected = format!("{what} whose next version this becomes; without it a new one is made");
+    ("replaces", field("text", expected, true))
+}
+
+fn list(expected: &str, may_be_empty: bool) -> Value {
+    field("list", expected, may_be_empty)
+}
+
+/// The entry of a kind without its `origin`, which the command fills in.
+fn stating(kind: &str) -> Value {
+    let item = with(of_kind(kind), "inputs", inputs());
+    let origin = field("as expected", "entered when it is empty: the actor says it", true);
+    json!({"type": "list of objects", "may_be_empty": false, "each": with(item, "origin", origin)})
+}
+
 const ADD: &[&[&str]] = &[REQUEST, OPEN, NAMES, WRITE, FIELDS];
 const LOOK: &[&[&str]] = &[REQUEST, OPEN, READ];
 const LOOK_AT_RECORD: &[&[&str]] = &[REQUEST, OPEN, READ, NAMES];
+
+/// All that a computation can say, because it runs again.
+const COMPUTE_AGAIN: &[&[&str]] = &[
+    REQUEST,
+    OPEN,
+    READ,
+    NAMES,
+    FILES,
+    CORE,
+    GEODESY,
+    OBSERVATIONS,
+    ADJUST,
+    GNSS,
+    FORMATS,
+    NEEDS,
+    LABELS,
+    &["not-repeatable", "no-reader", "unknown-uncertainty", "missing-covariance", "no-start-value"],
+];
 
 macro_rules! adds {
     ($kind:literal, $does:literal, $example:literal) => {
@@ -262,7 +405,7 @@ macro_rules! adds {
 }
 
 /// The commands of this crate.
-pub const COMMANDS: [Entry; 28] = [
+pub const COMMANDS: [Entry; 38] = [
     Entry {
         name: "project create",
         does: "Makes a folder with an empty project.",
@@ -291,7 +434,7 @@ pub const COMMANDS: [Entry; 28] = [
     },
     Entry {
         name: "project status",
-        does: "Lists what is out of date and why, and the open questions.",
+        does: "Lists what is out of date and why, what is new since a run, the open questions, and the steps to do again in their order.",
         changes: "nothing",
         who: Who::Any,
         fields: || reading(page("how many of the list you have").into()),
@@ -513,6 +656,212 @@ pub const COMMANDS: [Entry; 28] = [
         errors: &[REQUEST, OPEN, READ, FILES, &["project-older"]],
         example: r#"{"project": "Lot-7", "path": "deed.txt"}"#,
     },
+    Entry {
+        name: "file read",
+        does: "Reads a stored GNSS file and adds what its reader counted, repaired and doubts. The epochs stay in the file.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            let scale = "GPS, UTC and others, for a file that does not state its time scale";
+            writing(
+                vec![
+                    ("file", field("text", "the file, such as file-1.1 or file-1", false)),
+                    ("time_scale", field("text", scale, true)),
+                    replaces("the reading"),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, VERSIONS, FILES, FORMATS, &["no-reader"]],
+        example: r#"{"project": "Lot-7", "file": "file-2.1", "actor": {"kind": "person", "name": "A. Example"}}"#,
+    },
+    Entry {
+        name: "point bind",
+        does: "Joins labels of files to points of the project. The same label in two files is not the same point.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || writing(vec![("items", stating("binding"))], false),
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, LABELS],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "items": [{"label": "101", "file": "file-1.1", "point": "point-1", "why": "same description and same place"}]}"#,
+    },
+    Entry {
+        name: "observation exclude",
+        does: "Leaves a measurement out of all runs or of one, with a reason. Runs that used it stay as they are.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || writing(vec![("items", stating("exclusion"))], true),
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, VERSIONS],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "reason": "rod moved, field sheet page 3", "items": [{"observation": "observation-1.1", "scope": "all"}]}"#,
+    },
+    Entry {
+        name: "reduction compute",
+        does: "Reduces measured distances to horizontal ones, on the ground or the grid, or to height differences. Each correction is stored with its size.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            let each = object(vec![
+                (
+                    "observations",
+                    list("one distance, and for a slope distance the zenith angle of the same line", false),
+                ),
+                ("result", field("text", "horizontal-distance or height-difference", false)),
+                replaces("the reduction"),
+            ]);
+            writing(
+                vec![
+                    ("items", json!({"type": "list of objects", "may_be_empty": false, "each": each})),
+                    options(
+                        "`reduced_to` (ground, or grid with `mean_ellipsoidal_height_m` and `grid_scale_factor`), \
+`earth_radius_m` (6371000), `refraction_k` (0.13), and for the air `wavelength_um`, `reference_ppm`, \
+`relative_humidity_percent`",
+                    ),
+                ],
+                false,
+            )
+        },
+        errors: &[REQUEST, OPEN, NAMES, WRITE, FIELDS, VERSIONS, CORE, GEODESY, OBSERVATIONS, NEEDS],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "items": [{"observations": ["observation-7.1", "observation-8.1"], "result": "horizontal-distance"}], "options": {"reduced_to": "grid", "mean_ellipsoidal_height_m": 100.0, "grid_scale_factor": 0.99995}}"#,
+    },
+    Entry {
+        name: "run adjust",
+        does: "Adjusts chosen measurements by least squares with stated weights and control, and writes the run and a coordinate for each computed point.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            let weights = "[{\"of\": type of observation, \"one_sigma\": quantity, \"source\": text}], for \
+measurements without an uncertainty of their own";
+            writing(
+                vec![
+                    (
+                        "model",
+                        field(
+                            "text",
+                            "levels (heights), plane (easting and northing on the grid) or space (X, Y, Z from GNSS vectors)",
+                            false,
+                        ),
+                    ),
+                    (
+                        "observations",
+                        list(
+                            "observations and reductions, or vectors; without it all newest ones that fit, minus the excluded",
+                            true,
+                        ),
+                    ),
+                    (
+                        "control",
+                        list(
+                            "[{\"coordinate\": \"coordinate-1.1\", \"use\": held or weighted}]; without it the net is free and `start` carries its datum",
+                            true,
+                        ),
+                    ),
+                    (
+                        "start",
+                        list("coordinates to start from, for what the net cannot find by itself", true),
+                    ),
+                    ("weights", list(weights, true)),
+                    options("`significance` (0.05), `two_sided` (true), `scale` (a-priori, or a-posteriori)"),
+                    replaces("the run"),
+                ],
+                false,
+            )
+        },
+        errors: &[
+            REQUEST,
+            OPEN,
+            NAMES,
+            WRITE,
+            FIELDS,
+            VERSIONS,
+            CORE,
+            ADJUST,
+            NEEDS,
+            LABELS,
+            &["unknown-uncertainty", "no-start-value"],
+        ],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "model": "levels", "control": [{"coordinate": "coordinate-1.1", "use": "held"}]}"#,
+    },
+    Entry {
+        name: "run position",
+        does: "Computes the position of an antenna from the codes of a GNSS file, to metres, and writes the run with a coordinate.",
+        changes: "the project",
+        who: Who::Any,
+        fields: || {
+            writing(
+                vec![
+                    ("point", field("text", "the point under the antenna, such as point-1", false)),
+                    ("observations", field("text", "the observation file, such as file-2.1", false)),
+                    ("navigation", field("text", "the navigation file; it or `orbits` is needed", true)),
+                    ("orbits", field("text", "an SP3 file", true)),
+                    ("clocks", field("text", "a clock file for them", true)),
+                    ("antennas", field("text", "an ANTEX file", true)),
+                    options(
+                        "as for `gnss position`: `codes`, `epoch` (one instead of the mean of all), \
+`elevation_mask_degrees` (10), `pdop_limit`, `ionosphere` (broadcast or none), `troposphere` (mops, standard or \
+none), `messages` (legacy or modern)",
+                    ),
+                    replaces("the run"),
+                ],
+                false,
+            )
+        },
+        errors: &[
+            REQUEST,
+            OPEN,
+            NAMES,
+            WRITE,
+            FIELDS,
+            VERSIONS,
+            FILES,
+            CORE,
+            GEODESY,
+            OBSERVATIONS,
+            ADJUST,
+            GNSS,
+            FORMATS,
+            NEEDS,
+            &["no-reader"],
+        ],
+        example: r#"{"project": "Lot-7", "actor": {"kind": "person", "name": "A. Example"}, "point": "point-1", "observations": "file-2.1", "navigation": "file-3.1", "options": {"elevation_mask_degrees": 15}}"#,
+    },
+    Entry {
+        name: "run repeat",
+        does: "Computes a run again from its stored inputs and settings, and says whether every digit comes out again.",
+        changes: "nothing",
+        who: Who::Any,
+        fields: || reading(vec![("run", field("text", "run-2.1, or run-2 for its newest version", false))]),
+        errors: COMPUTE_AGAIN,
+        example: r#"{"project": "Lot-7", "run": "run-1"}"#,
+    },
+    Entry {
+        name: "run compare",
+        does: "Says what differs between two runs: inputs, settings, versions and numbers, each apart.",
+        changes: "nothing",
+        who: Who::Any,
+        fields: || {
+            let mut fields = vec![
+                ("first", field("text", "a run, such as run-1.1", false)),
+                ("second", field("text", "another, or another version of it", false)),
+            ];
+            fields.extend(page("how many of the numbers you have"));
+            reading(fields)
+        },
+        errors: LOOK_AT_RECORD,
+        example: r#"{"project": "Lot-7", "first": "run-1.1", "second": "run-2.1"}"#,
+    },
+    Entry {
+        name: "run covariance",
+        does: "Gives the covariance of any chosen points of an adjusted net, also between points that no measurement joins.",
+        changes: "nothing",
+        who: Who::Any,
+        fields: || {
+            reading(vec![
+                ("run", field("text", "run-2.1, or run-2 for its newest version", false)),
+                ("points", list("points that the run computed, such as [\"point-3\"]", false)),
+            ])
+        },
+        errors: COMPUTE_AGAIN,
+        example: r#"{"project": "Lot-7", "run": "run-1", "points": ["point-3", "point-5"]}"#,
+    },
     adds!(
         "plan",
         "Adds plans: points to find or measure, with methods and expected uncertainty.",
@@ -537,6 +886,11 @@ pub const COMMANDS: [Entry; 28] = [
         "observation",
         "Adds observations as they were read in the field.",
         r#"{"origin": "entered", "type": "slope-distance", "setup": "setup-1", "from": "S4", "to": "101", "value": {"stated": "45.72", "unit": "metre", "si": 45.72}, "corrections_applied": "unknown", "reduced_to": "ground"}"#
+    ),
+    adds!(
+        "vector",
+        "Adds GNSS vectors as the program that computed them states them, each with frame and epoch.",
+        r#"{"origin": "entered", "from": "101", "to": "S4", "dx": {"unit": "metre", "si": 12.5}, "dy": {"unit": "metre", "si": -3.25}, "dz": {"unit": "metre", "si": 7.75}, "frame": "ITRF2020", "frame_moves": true, "epoch": 2026.99, "covariance": {"rows": ["ecef-x", "ecef-y", "ecef-z"], "values": [1e-6, 0, 0, 0, 1e-6, 0, 0, 0, 1e-6], "correlations_stated": false, "basis": "maker"}}"#
     ),
     adds!(
         "point",
@@ -568,6 +922,6 @@ pub const COMMANDS: [Entry; 28] = [
 /// The command with this name.
 #[must_use]
 pub fn find(name: &str) -> Option<&'static Entry> {
-    static TABLE: [Entry; 28] = COMMANDS;
+    static TABLE: [Entry; 38] = COMMANDS;
     TABLE.iter().find(|entry| entry.name == name)
 }

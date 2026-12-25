@@ -63,8 +63,26 @@ fn agent() -> Value {
     json!({"kind": "agent", "name": "helper", "acts_for": "A. Example"})
 }
 
-/// The project that the examples of the table work on.
-fn prepared() -> Folder {
+/// From, to, height difference in metres, standard deviation in millimetres.
+const LEVELS: [(&str, &str, f64, f64); 6] = [
+    ("A", "B", 10.5090, 6.0),
+    ("A", "C", 15.8810, 12.0),
+    ("B", "C", 5.3600, 4.0),
+    ("B", "D", -3.1670, 4.0),
+    ("C", "D", -8.5230, 5.0),
+    ("D", "A", -7.3480, 3.0),
+];
+
+fn level(from: &str, to: &str, difference: f64, sigma_mm: f64) -> Value {
+    let variance = (sigma_mm / 1000.0).powi(2);
+    json!({"origin": "entered", "type": "height-difference", "setup": "setup-1", "from": from, "to": to,
+        "value": {"unit": "metre", "si": difference}, "corrections_applied": [],
+        "uncertainty": {"rows": ["other-metre:difference"], "values": [variance],
+            "correlations_stated": false, "basis": "maker"}})
+}
+
+/// A project with one of most things that somebody states.
+fn started() -> Folder {
     let folder = Folder::new();
     copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/examples"), &folder.0);
     std::fs::write(folder.0.join("deed.txt"), "thence N 45 E 60.00 feet").unwrap();
@@ -94,6 +112,48 @@ fn prepared() -> Folder {
         json!({"origin": "entered", "instrument": "instrument-1", "station": "S4", "height_kind": "vertical"}),
     );
     folder.good("project export", &json!({"project": "Lot-7", "to": "export.jsonl", "files": "contained"}));
+    folder
+}
+
+/// The project that the examples of the table work on.
+fn prepared() -> Folder {
+    let folder = started();
+    let add = |kind: &str, item: Value| {
+        let request = json!({"project": "Lot-7", "actor": person(), "items": [item]});
+        folder.good(&format!("{kind} add"), &request);
+    };
+    for path in ["station.obs", "gps.nav"] {
+        add("file", json!({"path": path, "format": "rinex"}));
+    }
+    // The level net K.2 of 03-adjustment.md; `observation-7.1` and `8.1` are a slope distance and its zenith angle.
+    for name in ["A", "B", "C", "D"] {
+        add("point", json!({"origin": "entered", "name": name, "role": "control"}));
+    }
+    add(
+        "coordinate",
+        json!({"origin": "entered", "point": "point-2", "frame": "NAVD88", "frame_moves": false, "epoch": 2010.0,
+            "elevation": {"unit": "metre", "si": 437.5960}}),
+    );
+    for (from, to, difference, sigma_mm) in LEVELS {
+        add("observation", level(from, to, difference, sigma_mm));
+    }
+    let sight = |kind: &str, unit: &str, si: f64, row: &str, variance: f64| {
+        json!({"origin": "entered", "type": kind, "setup": "setup-1", "from": "A", "to": "B",
+            "value": {"unit": unit, "si": si}, "reduced_to": "ground",
+            "corrections_applied": ["prism-constant", "first-velocity"],
+            "uncertainty": {"rows": [row], "values": [variance], "correlations_stated": false, "basis": "maker"}})
+    };
+    add("observation", sight("slope-distance", "metre", 100.0, "other-metre:distance", 4e-6));
+    let mut zenith = sight("zenith-angle", "radian", 1.5, "other-radian:angle", 1e-10);
+    zenith.as_object_mut().unwrap().remove("reduced_to");
+    add("observation", zenith);
+    for model in [json!({"scale": "a-priori"}), json!({"scale": "a-posteriori"})] {
+        let control = json!([{"coordinate": "coordinate-1.1", "use": "held"}]);
+        folder.good(
+            "run adjust",
+            &json!({"project": "Lot-7", "actor": person(), "model": "levels", "control": control, "options": model}),
+        );
+    }
     folder
 }
 
@@ -176,32 +236,40 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
     let ready = prepared();
     let entries = table();
     assert!(entries.len() > landsurvey_jobs::table::COMMANDS.len());
-    for entry in entries {
-        let name = entry["name"].as_str().unwrap();
-        for word in ["does", "changes", "who"] {
-            assert!(!entry[word].as_str().unwrap().is_empty(), "{name}: {word}");
+    // Four at once, because each entry starts the program twice.
+    std::thread::scope(|threads| {
+        for part in entries.chunks(entries.len().div_ceil(4)) {
+            let ready = &ready;
+            threads.spawn(move || part.iter().for_each(|entry| example_of(ready, entry)));
         }
-        assert!(!entry["errors"].as_array().unwrap().is_empty(), "{name}: errors");
-        let shown = ready.good("help", &json!({"command": name}));
-        assert_eq!(shown["result"], entry, "{name}");
+    });
+}
 
-        let folder = Folder::new();
-        copy(&ready.0, &folder.0);
-        let before = bytes(&folder.0);
-        folder.good(name, &entry["example"]);
-        let after = bytes(&folder.0);
-        let old_files_are_the_same = before.iter().all(|file| after.contains(file));
-        match entry["changes"].as_str().unwrap() {
-            "nothing" => assert!(before == after, "{name} changed something"),
-            // An upgrade has nothing to do yet, and the file that is brought back was there.
-            "the project" if ["project upgrade", "file restore"].contains(&name) => assert!(before == after),
-            "the project" if name == "project rebuild-index" => {}
-            "the project" => assert!(before != after, "{name} changed nothing"),
-            "new folder" | "new file" => {
-                assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
-            }
-            other => panic!("{name} changes {other}"),
+fn example_of(ready: &Folder, entry: &Value) {
+    let name = entry["name"].as_str().unwrap();
+    for word in ["does", "changes", "who"] {
+        assert!(!entry[word].as_str().unwrap().is_empty(), "{name}: {word}");
+    }
+    assert!(!entry["errors"].as_array().unwrap().is_empty(), "{name}: errors");
+    let shown = ready.good("help", &json!({"command": name}));
+    assert_eq!(shown["result"], *entry, "{name}");
+
+    let folder = Folder::new();
+    copy(&ready.0, &folder.0);
+    let before = bytes(&folder.0);
+    folder.good(name, &entry["example"]);
+    let after = bytes(&folder.0);
+    let old_files_are_the_same = before.iter().all(|file| after.contains(file));
+    match entry["changes"].as_str().unwrap() {
+        "nothing" => assert!(before == after, "{name} changed something"),
+        // An upgrade has nothing to do yet, and the file that is brought back was there.
+        "the project" if ["project upgrade", "file restore"].contains(&name) => assert!(before == after),
+        "the project" if name == "project rebuild-index" => {}
+        "the project" => assert!(before != after, "{name} changed nothing"),
+        "new folder" | "new file" => {
+            assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
         }
+        other => panic!("{name} changes {other}"),
     }
 }
 
@@ -258,7 +326,7 @@ fn every_field_of_an_example_is_in_its_help() {
 
 #[test]
 fn a_change_answers_with_action_records_and_state() {
-    let folder = prepared();
+    let folder = started();
     let request = json!({"project": "Lot-7", "actor": person(), "reason": "typing error", "request_id": "r-1",
         "record": "document-1.1", "changes": {"title": "Grant deed"}, "expected_action": 7});
     let first = folder.good("record correct", &request);
@@ -322,7 +390,7 @@ fn the_link_offers_the_table_without_what_needs_a_person() {
 
 #[test]
 fn a_project_comes_back_from_its_export_and_a_lost_file_too() {
-    let folder = prepared();
+    let folder = started();
     let show = |project: &str| folder.good("project show", &json!({"project": project}))["result"].clone();
     folder.good("project import", &json!({"project": "again", "from": "export.jsonl"}));
     assert_eq!(show("again"), show("Lot-7"));
@@ -392,4 +460,51 @@ fn the_names_of_errors_are_those_of_the_code() {
         .filter(|name| !listed.contains(*name) && !of_no_command.contains(&name.as_str()))
         .collect();
     assert!(missing.is_empty(), "at no command: {missing:?}");
+}
+
+/// Reading, runs, their comparison and what a correction asks for, as an agent does it. Another
+/// program would see the same after an export and an import.
+#[test]
+fn an_agent_processes_a_net_and_sees_what_to_do_again() {
+    let folder = prepared();
+    let ask = |command: &str, more: Value| {
+        let mut request = json!({"project": "Lot-7"});
+        request.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        folder.good(command, &request)["result"].clone()
+    };
+    let b = ask("record show", json!({"record": "coordinate-2.1"}));
+    assert!((b["fields"]["elevation"]["si"].as_f64().unwrap() - 448.1087).abs() <= 0.5e-4, "{b}");
+    let repeated = ask("run repeat", json!({"run": "run-1"}));
+    assert_eq!((&repeated["verdict"], &repeated["differences"]["count"]), (&json!("same"), &json!(0)));
+    assert!(repeated["not_compared"].as_array().unwrap().contains(&json!("time")));
+
+    // The covariances are scaled by the variance factor in the second run; the heights are the same.
+    let compared = ask("run compare", json!({"first": "run-1", "second": "run-2", "limit": 2}));
+    assert_eq!(compared["settings"][0]["name"], "options.scale", "{compared}");
+    assert_eq!((&compared["numbers"]["different"], &compared["inputs"]), (&json!(0), &json!([])));
+    assert_eq!(compared["numbers"]["list"].as_array().unwrap().len(), 2);
+
+    // The reading changes nothing that was there; a corrected observation puts both runs out of date.
+    let changes = json!({"value": {"unit": "metre", "si": 10.5095}});
+    ask(
+        "record correct",
+        json!({"record": "observation-1.1", "changes": changes, "reason": "misread", "actor": agent()}),
+    );
+    let status = ask("project status", json!({}));
+    assert_eq!(status["out_of_date"]["count"], 2 + 6, "{status}");
+    let steps = json!([{"command": "run adjust", "replaces": "run-1.1"}, {"command": "run adjust", "replaces": "run-2.1"}]);
+    assert_eq!(status["next"], steps);
+    let again = ask(
+        "run adjust",
+        json!({"model": "levels", "control": [{"coordinate": "coordinate-1.1", "use": "held"}],
+            "replaces": "run-1.1", "actor": agent()}),
+    );
+    assert_eq!(again["records"]["first"][0], "run-1.2", "{again}");
+    assert_eq!(ask("run repeat", json!({"run": "run-1.1"}))["verdict"], "same");
+    assert_eq!(ask("run repeat", json!({"run": "run-1"}))["verdict"], "same");
+
+    ask("project export", json!({"to": "all.jsonl", "files": "contained"}));
+    folder.good("project import", &json!({"project": "again", "from": "all.jsonl"}));
+    let other = folder.good("run repeat", &json!({"project": "again", "run": "run-1"}));
+    assert_eq!(other["result"]["verdict"], "same");
 }

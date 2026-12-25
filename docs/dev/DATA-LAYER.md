@@ -228,11 +228,12 @@ Lot-7/
 | `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
 | `file add` | copies a file into the project by its hash | the project |
 | `file read` | reads a stored file and adds what it found and concluded, with the report | the project |
-| `plan add`, `person add`, `instrument add`, `setup add`, `observation add`, `point add`, `coordinate add`, `document add`, `course add`, `evidence add` | add things of one kind that somebody states | the project |
+| `plan add`, `person add`, `instrument add`, `setup add`, `observation add`, `vector add`, `point add`, `coordinate add`, `document add`, `course add`, `evidence add` | add things of one kind that somebody states | the project |
 | `point bind` | joins labels of files to points of the project | the project |
 | `observation exclude` | leaves an observation out, with a reason | the project |
 | `reduction compute` | reduces raw observations | the project |
 | `run adjust` | adjusts chosen observations with stated weights and control | the project |
+| `run position` | position of an antenna from the codes of a GNSS file, as a run | the project |
 | `run repeat` | computes a run again and compares | nothing |
 | `run compare` | differences between two runs, with their significance | nothing |
 | `run covariance` | covariance of any chosen points of a run | nothing |
@@ -264,6 +265,8 @@ Lot-7/
 | `unknown-uncertainty`, `missing-covariance` | a needed uncertainty or block is empty |
 | `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
 | `no-reader` | no reader for this kind of file |
+| `not-for-this` | a record is there but does not fit the computation, such as a distance on the ground in a net on the grid; the message says what is needed |
+| `no-start-value` | an iteration needs a place to start from for a point, and the net does not give one |
 | `not-repeatable` | an input file, such as a grid, is not there any more, or the method is gone |
 | `request-done` | the same request was answered before; the commands turn it into the first answer with `repeated` |
 | `closed-to-agents` | the setting `agent_access` of the project does not open this to agents; the message names the setting |

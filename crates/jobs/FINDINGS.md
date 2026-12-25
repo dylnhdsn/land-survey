@@ -1,6 +1,6 @@
 # Findings
 
-What the design leaves open or has different, seen while building DL3, and what the code does.
+What the design leaves open or has different, seen while building DL3 and DL4, and what the code does.
 
 | Section | What we saw | What the code does |
 |---|---|---|
@@ -10,6 +10,13 @@ What the design leaves open or has different, seen while building DL3, and what 
 | 1.1, 6 | The stored request would carry folders of this computer into each export. | `project`, `to`, `from` at the top, every `path`, and every text that is a full path are cut to the last name. A path in the middle of a free text stays. |
 | 6 | `outside` held the last known place of a file over the limit, with its folders, also in each export. | Closed with DL4: the field is only true or false. The place stands in `local.json`, which goes into no export and no copy. |
 | 6 | `source` of a file can be given as a full path. | Cut to its last name. An address of the web stays. |
+| 1.4 | A run must keep the versions of its program and readers, but the kind `run` had no place for them. | `run` has the optional fields `program`, `readers` and `summary`. Older projects stay readable. |
+| 1.4 | The result of a GNSS run has a row for each observation; a day of codes has some hundred thousand. | The epochs stay in the file (1.6). The record holds the redundancy, the variance factor and the test of all epochs together, and counts in `summary`. |
+| 1.4 | A mean of many GNSS epochs has a scatter, but its uncertainty is not known, because orbits, clocks and air err the same way for hours. | The covariance is empty, with a remark. One epoch has its covariance. |
+| 4.2 | The design has no command for a GNSS position, and none that brings in a vector. | `run position` and `vector add`. |
+| 4.3 | No error says that a record is of the right kind but does not fit the computation, or that an iteration has nowhere to start. | `not-for-this` and `no-start-value`. |
+| 7 | The example gives `coordinate-3.1` to `9.1` as results. A free net also computes the control, and the places to start from are records too. | Other numbers, the same list: reductions, both runs, all their coordinates, parcel, question, decision, output, check. |
+| 7 | "Whether that is more than its uncertainty": two runs share measurements, so their difference has no known covariance. | `run compare` gives the difference divided by the larger deviation and says that it is a guide and no test. |
 | 6 | Whether an agent may read is asked only of those who say that they are agents. | Said openly in the README, in `CLI.md` and in the table itself. |
 
 ## Choices worth knowing
@@ -24,6 +31,13 @@ What the design leaves open or has different, seen while building DL3, and what 
 - **`project import`** runs the full check, so it takes as long as both.
 
 ## Limits
+
+- **Reductions:** the bend of a long line on the grid (arc to chord) is not taken off angles and directions; below 2 km and 50 km from the central meridian it is under 0.3 arc seconds. Means of two faces and of sets are not made. `mean_ellipsoidal_height_m` and `grid_scale_factor` are stated by the caller, not computed from the zone. Distances on the ground are at the height of the instrument.
+- **`corrections_applied` must be known.** With `unknown` a distance is refused, never taken as raw.
+- **`run position`** gives the antenna, not the mark: the height of the antenna is not taken off. A baseline as a run is not here; `gnss baseline` works on files, and `vector add` takes its result.
+- **A net in space** takes vectors only, without scale and rotation, and no joint covariance of a session.
+- **Field files** (raw data of total stations, data sheets) have no reader in `formats` yet, so `file read` answers `no-reader`.
+- `project status` looks at every measurement for every run that has a selection rule.
 
 - `project status` works out the whole list for each page, and `project log` reads every action. `record list` without a search reads every record that fits.
 - A list with `after` in a search begins behind that record; when it is no longer in the result, the page is empty.

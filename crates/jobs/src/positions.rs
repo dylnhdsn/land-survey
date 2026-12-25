@@ -17,7 +17,7 @@ use landsurvey_gnss::model::{IonosphereModel, Models, TroposphereModel};
 use landsurvey_gnss::positioning::{PointPosition, PositionOptions, mean_position, point_position};
 use landsurvey_gnss::signal::System;
 
-use crate::call::{Call, Done, Remark};
+use crate::call::{Call, Done, Remark, set};
 use crate::error::{Error, Result};
 use crate::orbits::{Codes, Sky, SkyFiles, codes_of, doubts, model_settings};
 use crate::reading::{Parsed, bytes_of, reader_of};
@@ -41,6 +41,10 @@ const OPTIONS: [&str; 8] = [
     "troposphere",
     "messages",
 ];
+
+fn method() -> Versioned {
+    Versioned { name: "landsurvey-gnss/point-position".into(), version: METHOD.into() }
+}
 
 /// Which position to compute.
 #[derive(Debug, Clone, PartialEq)]
@@ -129,10 +133,10 @@ fn settings(options: &Value) -> Result<(Settings, Value)> {
         "messages": messages, "leap_seconds": "the table of the program",
     });
     if !settings.codes.is_empty() {
-        all["codes"] = fields.get("codes").cloned().unwrap_or_default();
+        set(&mut all, "codes", fields.get("codes").cloned().unwrap_or_default());
     }
     if settings.epoch.is_some() {
-        all["epoch"] = json!(epoch);
+        set(&mut all, "epoch", json!(epoch));
     }
     Ok((settings, all))
 }
@@ -207,7 +211,7 @@ fn coordinate(point: &Thing, position: &Ecef) -> Value {
         "note": "the antenna, not the mark below it",
     });
     if let Some(epoch) = position.frame().epoch() {
-        fields["epoch"] = json!(epoch.years());
+        set(&mut fields, "epoch", json!(epoch.years()));
     }
     fields
 }
@@ -269,17 +273,24 @@ pub(crate) fn compute(view: &View<'_>, run: &Run, inputs: &[Input]) -> Result<Co
         }
         [one] => {
             let mut fields = coordinate(&settings.point, &one.position);
-            fields["covariance"] = json!({
-                "rows": one.covariance.components().iter().map(|row| row.name()).collect::<Vec<_>>(),
-                "values": one.covariance.values_by_row(),
-                "correlations_stated": one.covariance.correlations_stated(), "basis": "computed",
-            });
+            set(
+                &mut fields,
+                "covariance",
+                json!({
+                    "rows": one.covariance.components().iter().map(|row| row.name()).collect::<Vec<_>>(),
+                    "values": one.covariance.values_by_row(),
+                    "correlations_stated": one.covariance.correlations_stated(), "basis": "computed",
+                }),
+            );
             fields
         }
         _ => {
             let mean = mean_position(&positions)?;
-            summary["scatter_of_one_east_north_up_m"] =
-                json!([mean.scatter_east_m, mean.scatter_north_m, mean.scatter_up_m]);
+            set(
+                &mut summary,
+                "scatter_of_one_east_north_up_m",
+                json!([mean.scatter_east_m, mean.scatter_north_m, mean.scatter_up_m]),
+            );
             let message =
                 "the mean of the epochs has no covariance: errors of orbits, clocks and air stay the \
 same for hours, so the scatter says too little"
@@ -296,7 +307,7 @@ same for hours, so the scatter says too little"
     }
     let mut run = run.clone();
     run.options = Body::from_value(&all)?;
-    run.method = Versioned { name: "landsurvey-gnss/point-position".into(), version: METHOD.into() };
+    run.method = method();
     run.result = result;
     run.readers = Some(readers);
     run.summary = Some(Body::from_value(&summary)?);
@@ -320,7 +331,7 @@ pub fn position(folder: &Path, call: &Call, wish: &Locate) -> Result<Done> {
         fields.insert("point".into(), json!(wish.point.to_string()));
         let fields = json!({
             "origin": "computed", "model": MODEL, "control": [], "weights": [],
-            "options": settings(&options)?.1, "method": {"name": "", "version": ""},
+            "options": settings(&options)?.1, "method": {"name": method().name, "version": METHOD},
             "result": {"redundancy": 0, "observations": []},
         });
         let OfKind::Run(run) = Content::read("run", 1, &Body::from_value(&fields)?)?.fields else {

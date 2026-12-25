@@ -9,12 +9,13 @@ use crate::error::{Error, Result};
 
 /// The kinds that have a command `<kind> add` for things that somebody states. `file add` is in
 /// [`crate::files`]; `ruleset add` comes with the unit DL5.
-pub const KINDS: [&str; 10] = [
+pub const KINDS: [&str; 11] = [
     "plan",
     "person",
     "instrument",
     "setup",
     "observation",
+    "vector",
     "point",
     "coordinate",
     "document",
@@ -25,12 +26,13 @@ pub const KINDS: [&str; 10] = [
 /// The command of a kind.
 #[must_use]
 pub fn command(kind: &str) -> Option<&'static str> {
-    const COMMANDS: [&str; 10] = [
+    const COMMANDS: [&str; 11] = [
         "plan add",
         "person add",
         "instrument add",
         "setup add",
         "observation add",
+        "vector add",
         "point add",
         "coordinate add",
         "document add",

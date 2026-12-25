@@ -1,4 +1,4 @@
-//! Level nets and plane nets out of records, through the crate `adjust` (DATA-LAYER.md, 1.4).
+//! Level nets, plane nets and nets in space out of records, through the crate `adjust` (DATA-LAYER.md, 1.4).
 //!
 //! Everything that the result depends on comes in as an argument, so `run repeat` computes with the
 //! same function as `run adjust`.
@@ -11,18 +11,23 @@ use serde_json::{Value, json};
 use landsurvey_adjust::datum::Motions;
 use landsurvey_adjust::distributions::noncentrality;
 use landsurvey_adjust::plane::Place;
+use landsurvey_adjust::space::{Held, SpaceNet};
 use landsurvey_adjust::testing::{global_test, observation_quality};
 use landsurvey_adjust::{
     Adjustment, Coordinate as Start, Equations, FreeNetwork, LevelNet, Matrix, ObservationCovariance,
     Options, PlaneNet, Solution, Unknown, solve_free_network,
 };
-use landsurvey_core::{Angle, AngleUnit, Azimuth, Component, Covariance, FrameAtEpoch, LengthUnit};
+use landsurvey_core::coordinates::EcefDifferences;
+use landsurvey_core::{Angle, AngleUnit, Azimuth, Component, Covariance, Ecef, FrameAtEpoch, LengthUnit};
 use landsurvey_data::kinds::{
     Coordinate, GlobalTest, ObservationResult, ObservationType, PairCovariance, Position, RunResult,
 };
 use landsurvey_data::values::{About, AngleForm, Quantity, Unit, Version};
 use landsurvey_data::{Error as DataError, RecordName, Thing};
 
+use landsurvey_geodesy::Ellipsoid;
+
+use crate::call::set;
 use crate::error::{Error, Result};
 
 /// Level of the test of one observation, and its power, for the test values.
@@ -36,11 +41,13 @@ pub enum Model {
     Levels,
     /// Easting and northing from grid distances, angles, directions and grid azimuths.
     Plane,
+    /// X, Y and Z from GNSS vectors.
+    Space,
 }
 
 impl Model {
-    /// Both.
-    pub const ALL: [Self; 2] = [Self::Levels, Self::Plane];
+    /// All of them.
+    pub const ALL: [Self; 3] = [Self::Levels, Self::Plane, Self::Space];
 
     /// The word in the record.
     #[must_use]
@@ -48,6 +55,7 @@ impl Model {
         match self {
             Self::Levels => "levels",
             Self::Plane => "plane",
+            Self::Space => "space",
         }
     }
 
@@ -55,6 +63,7 @@ impl Model {
     #[must_use]
     pub const fn takes(self, kind: ObservationType) -> bool {
         match self {
+            Self::Space => false,
             Self::Levels => matches!(kind, ObservationType::HeightDifference),
             Self::Plane => matches!(
                 kind,
@@ -70,6 +79,7 @@ impl Model {
         match self {
             Self::Levels => &[Component::Elevation],
             Self::Plane => &Component::GRID,
+            Self::Space => &Component::ECEF,
         }
     }
 }
@@ -87,6 +97,18 @@ pub(crate) struct Row {
     pub sigma: f64,
     /// Which set of directions it belongs to.
     pub set: String,
+}
+
+/// A GNSS vector with its points instead of labels.
+#[derive(Debug, Clone)]
+pub(crate) struct VectorRow {
+    pub input: RecordName,
+    pub from: Thing,
+    pub to: Thing,
+    /// "To" minus "from" along X, Y and Z, metres.
+    pub difference: EcefDifferences,
+    pub frame: FrameAtEpoch,
+    pub covariance: Covariance,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,9 +138,14 @@ pub(crate) struct Settings {
 pub(crate) struct Net {
     pub model: Model,
     pub rows: Vec<Row>,
+    /// Only for [`Model::Space`].
+    pub vectors: Vec<VectorRow>,
     pub known: Vec<Known>,
     pub settings: Settings,
 }
+
+/// How a free net can move as a whole, at given values.
+type Moves<'a> = dyn Fn(&[f64]) -> Motions + 'a;
 
 enum Adjusted {
     Held(Box<Solution>),
@@ -130,7 +157,7 @@ impl Adjusted {
         unknowns: &[Unknown],
         equations: &dyn Equations,
         covariance: &ObservationCovariance,
-        motions: Option<&dyn Fn(&[f64]) -> Motions>,
+        motions: Option<&Moves<'_>>,
     ) -> Result<Self> {
         Ok(match motions {
             Some(motions) => {
@@ -163,6 +190,12 @@ impl Adjusted {
     }
 }
 
+/// A point of a net in space: where it started, and X, Y and Z by its unknowns.
+struct Turn {
+    start: [f64; 3],
+    axes: Vec<Vec<(usize, f64)>>,
+}
+
 /// A net after its adjustment.
 pub(crate) struct Solved {
     pub result: RunResult,
@@ -171,6 +204,8 @@ pub(crate) struct Solved {
     pub pairs: Vec<PairCovariance>,
     /// The unknowns of each computed point.
     unknowns: Vec<(Thing, Vec<usize>)>,
+    /// For a net in space, whose unknowns are shifts to east, north and up at each point.
+    turns: BTreeMap<Thing, Turn>,
     adjusted: Adjusted,
     factor: f64,
     model: Model,
@@ -191,6 +226,20 @@ impl Solved {
             }
         }
         let mut matrix = self.adjusted.cofactors(&numbers)?;
+        if self.model == Model::Space {
+            let mut turn = Matrix::zeros(numbers.len(), numbers.len());
+            for (block, point) in points.iter().enumerate() {
+                let Some(known) = self.turns.get(point) else { continue };
+                for (axis, row) in known.axes.iter().enumerate() {
+                    for (number, part) in row {
+                        if let Some(column) = numbers.iter().position(|unknown| unknown == number) {
+                            turn[(3 * block + axis, column)] = *part;
+                        }
+                    }
+                }
+            }
+            matrix = turn.congruence(&matrix)?;
+        }
         for a in 0..numbers.len() {
             for b in 0..=a {
                 // Both halves get the same bits.
@@ -206,6 +255,7 @@ impl Solved {
 fn frame_of(model: Model, fields: &Coordinate) -> Result<FrameAtEpoch> {
     match model {
         Model::Levels => Ok(fields.elevation()?.vertical_frame().clone()),
+        Model::Space => Ok(ecef_of(fields)?.frame().clone()),
         Model::Plane => {
             match fields.position()? {
                 Position::Grid(grid) => Ok(grid.frame().clone()),
@@ -213,6 +263,13 @@ fn frame_of(model: Model, fields: &Coordinate) -> Result<FrameAtEpoch> {
                     .into()),
             }
         }
+    }
+}
+
+fn ecef_of(fields: &Coordinate) -> Result<Ecef> {
+    match fields.position()? {
+        Position::Ecef(ecef) => Ok(ecef),
+        _ => Err(DataError::WrongField { field: "control".into(), expected: "x, y and z" }.into()),
     }
 }
 
@@ -227,6 +284,10 @@ fn values_of(model: Model, fields: &Coordinate) -> Result<Vec<f64>> {
             metres(fields.easting.as_ref(), "easting")?,
             metres(fields.northing.as_ref(), "northing")?,
         ]),
+        Model::Space => {
+            let place = ecef_of(fields)?;
+            Ok(vec![place.x_m, place.y_m, place.z_m])
+        }
     }
 }
 
@@ -256,6 +317,25 @@ fn start_heights(rows: &[Row], start: &mut BTreeMap<Thing, Vec<f64>>) {
                 _ => continue,
             };
             start.insert(point.clone(), vec![height]);
+            grows = true;
+        }
+    }
+}
+
+/// Positions to start from: along the vectors from what is known.
+fn start_positions(rows: &[VectorRow], start: &mut BTreeMap<Thing, Vec<f64>>) {
+    let mut grows = true;
+    while grows {
+        grows = false;
+        for row in rows {
+            let d = [row.difference.dx_m, row.difference.dy_m, row.difference.dz_m];
+            let (known, point, sign) = match (start.get(&row.from), start.get(&row.to)) {
+                (Some(from), None) => (from, &row.to, 1.0),
+                (None, Some(to)) => (to, &row.from, -1.0),
+                _ => continue,
+            };
+            let place = known.iter().zip(d).map(|(value, part)| value + sign * part).collect();
+            start.insert(point.clone(), place);
             grows = true;
         }
     }
@@ -377,20 +457,27 @@ pub(crate) fn solve(net: &Net) -> Result<Solved> {
     match model {
         Model::Levels => start_heights(&net.rows, &mut start),
         Model::Plane => start_places(&net.rows, &mut start),
+        Model::Space => start_positions(&net.vectors, &mut start),
+    }
+    for vector in &net.vectors {
+        frame.ensure_same(&vector.frame)?;
     }
     // The points in the order in which they appear, control first.
     let mut points: Vec<Thing> = Vec::new();
     let of_rows = net.rows.iter().flat_map(|row| [Some(&row.from), Some(&row.to), row.backsight.as_ref()]);
-    for point in net.known.iter().map(|known| known.fields.point.name()).chain(of_rows.flatten()) {
+    let of_vectors = net.vectors.iter().flat_map(|row| [&row.from, &row.to]);
+    let of_rows = of_rows.flatten().chain(of_vectors);
+    for point in net.known.iter().map(|known| known.fields.point.name()).chain(of_rows) {
         if !points.contains(point) {
             points.push(point.clone());
         }
     }
     let free = net.known.iter().all(|known| known.used == Use::Start);
-    let mut plan = Plan { equations: Vec::new(), unknowns: Vec::new() };
+    let mut plan = Plan { equations: Vec::new(), unknowns: Vec::new(), turns: BTreeMap::new() };
     let adjusted = match model {
         Model::Levels => plan.levels(net, &points, &start, &control, free)?,
         Model::Plane => plan.plane(net, &points, &start, &control, free)?,
+        Model::Space => plan.space(net, &points, &start, &control, &frame)?,
     };
     finish(net, &first.fields, plan, adjusted)
 }
@@ -398,6 +485,7 @@ pub(crate) fn solve(net: &Net) -> Result<Solved> {
 struct Plan<'a> {
     equations: Vec<Equation<'a>>,
     unknowns: Vec<(Thing, Vec<usize>)>,
+    turns: BTreeMap<Thing, Turn>,
 }
 
 fn place_of<'s>(start: &'s BTreeMap<Thing, Vec<f64>>, point: &Thing) -> Result<&'s [f64]> {
@@ -455,7 +543,7 @@ impl<'a> Plan<'a> {
             self.row(&known.record, Some("elevation"), metre);
         }
         let motions = |x: &[f64]| levels.motions(x, &datum);
-        let motions: Option<&dyn Fn(&[f64]) -> Motions> = if free { Some(&motions) } else { None };
+        let motions: Option<&Moves<'_>> = if free { Some(&motions) } else { None };
         Adjusted::new(&levels.unknowns(), &levels, levels.covariance(), motions)
     }
 
@@ -525,11 +613,74 @@ impl<'a> Plan<'a> {
             self.row(&known.record, Some("northing"), metre);
         }
         let motions = |x: &[f64]| plane.motions(x, &datum);
-        let motions: Option<&dyn Fn(&[f64]) -> Motions> = if free { Some(&motions) } else { None };
+        let motions: Option<&Moves<'_>> = if free { Some(&motions) } else { None };
         Adjusted::new(&plane.unknowns(), &plane, plane.covariance(), motions)
     }
 }
 
+impl<'a> Plan<'a> {
+    fn space(
+        &mut self,
+        net: &'a Net,
+        points: &[Thing],
+        start: &BTreeMap<Thing, Vec<f64>>,
+        control: &BTreeMap<Thing, &'a Known>,
+        frame: &FrameAtEpoch,
+    ) -> Result<Adjusted> {
+        let metre = Unit::Length(LengthUnit::Metre);
+        // The ellipsoid only turns the axes at each point; no result depends on it.
+        let mut space = SpaceNet::new(Ellipsoid::GRS_80);
+        let (mut ids, mut datum) = (Vec::new(), Vec::new());
+        for point in points {
+            let [x, y, z] = *place_of(start, point)? else {
+                return Err(Error::NoStart { point: point.to_string() });
+            };
+            let known = control.get(point);
+            let held = known.is_some_and(|known| known.used == Use::Held);
+            let held = if held { Held::All } else { Held::Nothing };
+            let id = space.add_point(&point.to_string(), &Ecef::from_metres(x, y, z, frame.clone()), held)?;
+            ids.push(id);
+            if known.is_some() {
+                datum.push(id);
+            }
+            let numbers: Vec<usize> = space.shifts(id)?.into_iter().filter_map(unknown).collect();
+            if !numbers.is_empty() {
+                self.unknowns.push((point.clone(), numbers));
+                self.turns.insert(point.clone(), Turn { start: [x, y, z], axes: Vec::new() });
+            }
+        }
+        let group = space.add_vector_group("vectors", false, false);
+        for row in &net.vectors {
+            let (from, to) = (at(points, &ids, &row.from)?, at(points, &ids, &row.to)?);
+            space.vector(from, to, row.difference, &row.covariance, group)?;
+            for name in ["dx", "dy", "dz"] {
+                self.row(&row.input, Some(name), metre);
+            }
+        }
+        for known in net.known.iter().filter(|known| known.used == Use::Weighted) {
+            let id = at(points, &ids, known.fields.point.name())?;
+            space.position(id, &ecef_of(&known.fields)?, &covariance_of(net.model, &known.fields)?)?;
+            for name in ["x", "y", "z"] {
+                self.row(&known.record, Some(name), metre);
+            }
+        }
+        for (point, turn) in &mut self.turns {
+            let rows = space.positions_by_unknowns(&[at(points, &ids, point)?])?;
+            turn.axes = (0..3).map(|axis| rows.row(axis).collect()).collect();
+        }
+        let unknowns = space.unknowns()?;
+        let begin: Vec<f64> = unknowns.iter().map(|unknown| unknown.approximate).collect();
+        // Only points or sizes that do not belong to the net can fail, and that shows here.
+        let first = space.motions(&begin, &datum)?;
+        let motions = |x: &[f64]| space.motions(x, &datum).unwrap_or_else(|_| first.clone());
+        let free = net.known.iter().all(|known| known.used == Use::Start);
+        let motions: Option<&Moves<'_>> = if free { Some(&motions) } else { None };
+        Adjusted::new(&unknowns, &space, space.covariance(), motions)
+    }
+}
+
+/// What a net in space takes, in words.
+pub(crate) const NEEDS_SPACE: &str = "a GNSS vector";
 /// What a plane net takes, in words.
 pub(crate) const NEEDS_PLANE: &str =
     "a grid distance, a horizontal angle or direction, or a grid azimuth; `reduction compute` makes them";
@@ -584,6 +735,7 @@ fn finish(net: &Net, like: &Coordinate, plan: Plan<'_>, adjusted: Adjusted) -> R
         coordinates: Vec::new(),
         pairs: Vec::new(),
         unknowns: plan.unknowns,
+        turns: plan.turns,
         adjusted,
         factor,
         model: net.model,
@@ -598,33 +750,43 @@ fn finish(net: &Net, like: &Coordinate, plan: Plan<'_>, adjusted: Adjusted) -> R
                 "values": matrix.values_by_row(), "correlations_stated": stated, "basis": "computed",
             },
         });
-        for (component, unknown) in net.model.components().iter().zip(unknowns) {
+        if let Some(turn) = solved.turns.get(point) {
+            let shift = |number: usize| solved.adjusted.values().get(number).copied().unwrap_or(f64::NAN);
+            for ((name, start), row) in ["x", "y", "z"].into_iter().zip(turn.start).zip(&turn.axes) {
+                let moved: f64 = row.iter().map(|(number, part)| part * shift(*number)).sum();
+                set(&mut fields, name, json!({"unit": "metre", "si": start + moved}));
+            }
+        }
+        let own = if solved.turns.contains_key(point) { &[] } else { net.model.components() };
+        for (component, unknown) in own.iter().zip(unknowns) {
             let value = solved.adjusted.values().get(*unknown).copied().unwrap_or(f64::NAN);
-            fields[component.name().as_ref()] = json!({"unit": "metre", "si": value});
+            set(&mut fields, &component.name(), json!({"unit": "metre", "si": value}));
         }
         // The frame of the control, by its own words.
         let (frame, moves, epoch) = match (net.model, &like.vertical_frame) {
             (Model::Levels, Some(vertical)) => (vertical, Some(false), like.vertical_epoch),
             _ => (&like.frame, like.frame_moves, like.epoch),
         };
-        fields["frame"] = json!(frame);
+        set(&mut fields, "frame", json!(frame));
         if let Some(moves) = moves {
-            fields["frame_moves"] = json!(moves);
+            set(&mut fields, "frame_moves", json!(moves));
         }
         if let Some(epoch) = epoch {
-            fields["epoch"] = json!(epoch);
+            set(&mut fields, "epoch", json!(epoch));
         }
         solved.coordinates.push((point.clone(), fields));
     }
-    let mut joined: Vec<(&Thing, &Thing)> = Vec::new();
+    let (mut ends, mut joined): (Vec<(&Thing, &Thing)>, Vec<(&Thing, &Thing)>) = (Vec::new(), Vec::new());
     for row in &net.rows {
-        let computed = |point: &&Thing| solved.unknowns.iter().any(|(known, _)| known == *point);
-        let ends = [Some((&row.from, &row.to)), row.backsight.as_ref().map(|back| (&row.from, back))];
-        for (from, to) in ends.into_iter().flatten() {
-            let known = joined.contains(&(from, to)) || joined.contains(&(to, from));
-            if !known && computed(&from) && computed(&to) {
-                joined.push((from, to));
-            }
+        ends.push((&row.from, &row.to));
+        ends.extend(row.backsight.as_ref().map(|back| (&row.from, back)));
+    }
+    ends.extend(net.vectors.iter().map(|row| (&row.from, &row.to)));
+    let computed = |point: &Thing| solved.unknowns.iter().any(|(known, _)| known == point);
+    for (from, to) in ends {
+        let known = joined.contains(&(from, to)) || joined.contains(&(to, from));
+        if !known && computed(from) && computed(to) {
+            joined.push((from, to));
         }
     }
     let rows = net.model.components();

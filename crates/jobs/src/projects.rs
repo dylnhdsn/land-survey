@@ -10,7 +10,7 @@ use landsurvey_data::{
 };
 
 use crate::bind::newest_of;
-use crate::call::{Call, Done, Item, Listed, Page, draft, repeated};
+use crate::call::{Call, Done, Item, Listed, Page, at, draft, repeated};
 use crate::error::Result;
 use crate::records::{Shown, read, shown};
 
@@ -144,7 +144,7 @@ fn next_steps(view: &View<'_>, stale: &[OutOfDate]) -> Result<Vec<Next>> {
             }
             let kind = record.thing.kind.as_str();
             let fields = if kind == "run" { view.record(record)?.body.value() } else { Default::default() };
-            if let Some(command) = command_of(kind, fields["model"].as_str()) {
+            if let Some(command) = command_of(kind, at(&fields, "/model").as_str()) {
                 steps.push(Next { command, replaces: record.clone() });
             }
             done.insert(record.clone());
