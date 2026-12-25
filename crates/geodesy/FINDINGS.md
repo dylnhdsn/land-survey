@@ -31,13 +31,14 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 - **C.6, double stereographic.** The entry gives no convergence. The code uses tan γ = sin ΔΛ (sin χ + sin χ₀)/(cos χ cos χ₀ + (1 + sin χ sin χ₀) cos ΔΛ).
 - **C.5, Laborde.** The entry gives neither scale nor convergence. The code takes them from the derivative of the complex function. Both are tested by differences (`factors_agree_with_differences`).
 - **C.7, azimuthal equal-area.** The inverse and the polar case are missing. The code has the inverse, tested by round trips, and refuses a pole as origin.
+- **C.8, a place far outside its zone.** The entry gives no borders of zones. The crate warns when |k − 1| is above 3000 ppm or the convergence above 8° (`ZoneReach`). The limits are ours: every point that NGS published for a zone lies inside. Four zones or systems have wider ones: SPCS2022 020001 (all of Alaska) and 480001 (all of Texas), SPCS 83 5010 (Aleutian Islands), and UPS. No warning does not mean that the place lies in the zone: a neighbouring state is often not noticed, and in a Transverse Mercator zone a place far to the north or south is not.
 - **C.8, SPCS 27.** No table of zones, so there is none in the crate.
 - **C.8, SPCS 83.** The entry points to Appendix A of NOS NGS 5. The single zone of Kentucky (1600) is younger; its constants are from 10 KAR 5:010 (2001).
 
 ## For `crates/core` and `CONVENTIONS.md`
 
 - `Angle::wrapped_signed` sends small negative angles through 2π and back and loses up to 4.4e-16 rad (2.8 nm on the equator). Every `Longitude` west of Greenwich goes through it. A value that is already in range should come back unchanged, as in `lines::wrapped_signed` here.
-- `Covariance` has no way to carry `correlations_stated() == false` through a propagation: the result of `Matrix3::propagate` always says "stated".
+- Settled: `Covariance::from_propagation` of the core crate carries `correlations_stated() == false` through a propagation, and `Matrix3::propagate` uses it.
 - `CONVENTIONS.md` section 3 is silent about a place without frame and height. Decision here: `SurfacePoint`, for formulas only.
 - **B.4, step 5, cos²β₂ − cos²β₁.** The document does not say how to form it. From sines it loses half the digits when both ends are near opposite poles; the published test set showed 38 µm at the end point. The code uses cosines there and sines near the equator.
 

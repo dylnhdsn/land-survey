@@ -70,7 +70,7 @@ The constants are data, not code: `data/spcs83.tsv`, `data/spcs83-foot.tsv`, `da
 ## For the next parts
 
 - One module for each group beside these, and one `pub mod` line in `lib.rs`. New errors are new variants in `error.rs`; the type is `non_exhaustive`.
-- A `GridZone` checks its frame only by the start of the name ("NAD 83", "NATRF2022"). Part D should replace this by the real frame, and tie UTM and UPS to one.
+- A `GridZone` checks the full name of the frame against `data/frames.tsv` (`frames::find`). A zone on "NAD 83" takes every listed realisation. `UniversalZone::grid_in` ties UTM and UPS to a frame and its ellipsoid.
 - `GridCoordinate` carries system, zone and frame. A change of frame goes over latitude and longitude, never over the grid.
 - SPCS2022 is beta: compare `data/spcs2022.tsv` with the release.
-- The functions take the ellipsoid as an argument, because a frame is only a name. Part D should tie the frame to its ellipsoid.
+- The functions take the ellipsoid as an argument; `frames::find` gives the ellipsoid of a frame.

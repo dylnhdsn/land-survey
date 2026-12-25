@@ -48,12 +48,15 @@ pub mod stereographic;
 pub mod transverse_mercator;
 pub mod utm;
 pub mod zone;
+// Group D: frames and transformations.
+pub mod frames;
 // Group G.3: the norths.
 pub mod norths;
 
 pub mod error;
 pub mod matrix;
 mod series;
+mod table;
 
 pub use deflection::Deflection;
 pub use ellipsoid::Ellipsoid;
@@ -62,4 +65,4 @@ pub use geodesic::Geodesic;
 pub use horizon::LocalHorizon;
 pub use lines::{DirectSolution, InverseSolution, SurfacePoint};
 pub use projection::{Conformal, PlanePoint, Projection};
-pub use zone::{GridCoordinate, GridZone};
+pub use zone::{GridCoordinate, GridZone, ZoneReach};

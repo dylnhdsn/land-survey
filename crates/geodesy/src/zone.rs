@@ -4,6 +4,7 @@
 //! ambiguous, because zones overlap.
 
 use crate::error::{Error, Result};
+use crate::frames;
 use crate::ground::{GroundFactors, ground_factors};
 use crate::lines::SurfacePoint;
 use crate::projection::{Conformal, PlanePoint, PointFactors, Projection};
@@ -15,6 +16,26 @@ pub struct GridZone {
     name: String,
     frame_family: Option<String>,
     projection: Projection,
+    reach: ZoneReach,
+}
+
+/// How far from its central line a zone is used. Zone tables give no borders, so this is a limit for
+/// a warning and not a border: beyond it the place almost surely belongs to another zone.
+///
+/// The document has no such limit. These are set so that every published point of the zones of
+/// SPCS 83 and SPCS2022 lies inside (`FINDINGS.md`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZoneReach {
+    /// Largest |k − 1|.
+    pub scale: f64,
+    /// Largest |γ|, radians.
+    pub convergence_rad: f64,
+}
+
+impl ZoneReach {
+    /// 3000 ppm, about 490 km from the central line, and 8° of convergence, about 1300 km along the
+    /// parallel at 35°.
+    pub const USUAL: Self = Self { scale: 0.003, convergence_rad: 8.0 * std::f64::consts::PI / 180.0 };
 }
 
 /// Easting and northing with their system, zone and frame.
@@ -48,16 +69,44 @@ impl GridCoordinate {
     }
 }
 
-fn plain(text: &str) -> String {
-    text.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase()).collect()
-}
-
 impl GridZone {
-    /// A zone of one's own, such as a low distortion projection (C.10). `frame_family` is the start
-    /// of the frame names that it takes, such as "NAD 83"; `None` for systems like UTM that name none.
+    /// A zone of one's own, such as a low distortion projection (C.10). `frame_family` is the full
+    /// name of the frame that it takes, or the name of a datum, such as "NAD 83", for all its known
+    /// realisations; `None` for systems like UTM that name none.
     #[must_use]
     pub fn new(name: &str, frame_family: Option<&str>, projection: Projection) -> Self {
-        Self { name: name.to_owned(), frame_family: frame_family.map(str::to_owned), projection }
+        Self {
+            name: name.to_owned(),
+            frame_family: frame_family.map(str::to_owned),
+            projection,
+            reach: ZoneReach::USUAL,
+        }
+    }
+
+    /// The same zone with other limits for [`GridZone::is_far_outside`].
+    #[must_use]
+    pub const fn with_reach(mut self, reach: ZoneReach) -> Self {
+        self.reach = reach;
+        self
+    }
+
+    /// The same zone, for one frame only.
+    #[must_use]
+    pub fn in_frame(mut self, frame: &str) -> Self {
+        self.frame_family = Some(frame.to_owned());
+        self
+    }
+
+    /// Whether a place lies so far from the zone that it surely belongs to another one, such as New
+    /// Jersey in a zone of California. The coordinate is still computed: it is right, but hardly
+    /// what was wanted. `false` does not say that the place lies inside the zone.
+    ///
+    /// # Errors
+    /// As [`GridZone::factors`].
+    pub fn is_far_outside(&self, position: &Geodetic) -> Result<bool> {
+        let factors = self.factors(position)?;
+        Ok((factors.scale_factor - 1.0).abs() > self.reach.scale
+            || factors.convergence.east_positive().radians().abs() > self.reach.convergence_rad)
     }
 
     /// The name of the system and zone.
@@ -66,7 +115,7 @@ impl GridZone {
         &self.name
     }
 
-    /// The start of the frame names that the zone takes.
+    /// The frame that the zone takes, or the datum whose realisations it takes.
     #[must_use]
     pub fn frame_family(&self) -> Option<&str> {
         self.frame_family.as_deref()
@@ -80,12 +129,10 @@ impl GridZone {
 
     fn ensure_frame(&self, frame: &FrameAtEpoch) -> Result<()> {
         match &self.frame_family {
-            Some(family) if !plain(frame.frame().name()).starts_with(&plain(family)) => {
-                Err(Error::OtherZone {
-                    wanted: format!("frame {family}"),
-                    found: frame.frame().name().to_owned(),
-                })
-            }
+            Some(family) if !frames::belongs(family, frame.frame().name()) => Err(Error::OtherZone {
+                wanted: format!("frame {family}"),
+                found: frame.frame().name().to_owned(),
+            }),
             _ => Ok(()),
         }
     }

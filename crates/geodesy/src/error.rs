@@ -63,6 +63,11 @@ pub enum Error {
         /// The code as given.
         code: String,
     },
+    /// No frame of this name in the table.
+    UnknownFrame {
+        /// The name as given.
+        name: String,
+    },
     /// The text is no grid reference of MGRS or USNG.
     UnreadableGridReference {
         /// The text.
@@ -92,6 +97,7 @@ impl Error {
             Self::OtherStation => "other-station",
             Self::OtherZone { .. } => "other-zone",
             Self::UnknownZone { .. } => "unknown-zone",
+            Self::UnknownFrame { .. } => "unknown-frame",
             Self::UnreadableGridReference { .. } => "unreadable-grid-reference",
             Self::DamagedTable { .. } => "damaged-table",
         }
@@ -119,6 +125,9 @@ impl Error {
                 "Use the zone and frame that the coordinate names; go over latitude and longitude to change them."
             }
             Self::UnknownZone { .. } => "Look the code up in the zone table of the system.",
+            Self::UnknownFrame { .. } => {
+                "Give the full name with the realisation, such as NAD 83(2011), ITRF2020 or WGS 84(G2296)."
+            }
             Self::UnreadableGridReference { .. } => {
                 "Check the text: zone, band, two letters, then an even number of digits."
             }
@@ -144,6 +153,7 @@ impl fmt::Display for Error {
             Self::OtherStation => f.write_str("the vector belongs to the horizon of another station"),
             Self::OtherZone { wanted, found } => write!(f, "{found} was given where {wanted} is needed"),
             Self::UnknownZone { system, code } => write!(f, "{system} has no zone \"{code}\""),
+            Self::UnknownFrame { name } => write!(f, "no known frame is named \"{name}\""),
             Self::UnreadableGridReference { text, reason } => {
                 write!(f, "cannot read \"{text}\" as a grid reference: {reason}")
             }
