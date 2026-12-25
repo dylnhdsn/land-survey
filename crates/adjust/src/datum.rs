@@ -463,6 +463,9 @@ pub fn compare_control(
 /// Covariance of a published position in the order east, north, up, from the one-sigma values of an
 /// NGS datasheet, which lists north before east (`math/03-adjustment.md`, C.6).
 ///
+/// A datasheet gives the correlation of north and east, but none with the height. Those two enter as
+/// zeros, and [`Covariance::correlations_stated`] of the result is false.
+///
 /// # Errors
 /// [`Error::Core`] when the values are no covariance.
 pub fn datasheet_covariance(
@@ -472,12 +475,13 @@ pub fn datasheet_covariance(
     correlation_north_east: f64,
 ) -> Result<Covariance> {
     let c = correlation_north_east;
-    Ok(Covariance::from_deviations(
+    let all = Covariance::from_deviations(
         &Component::LOCAL,
         &[sigma_east_m, sigma_north_m, sigma_height_m],
         landsurvey_core::Confidence::OneSigma,
         Some(&[1.0, c, 0.0, c, 1.0, 0.0, 0.0, 0.0, 1.0]),
-    )?)
+    )?;
+    Ok(Covariance::from_stored(all.components(), all.values_by_row(), false)?)
 }
 
 /// Rotation from geocentric to local axes, rows east, north, up.
@@ -561,6 +565,20 @@ mod tests {
         assert!((estimated.statistic - 0.087_962 * 3.0 / 1.272_123).abs() < 1e-12);
         assert!(!test_conditions(4.0, 1, Reference::Known, 0.05).unwrap().accepted);
         assert_eq!(test_conditions(1.0, 0, Reference::Known, 0.05).unwrap_err().name(), "out-of-range");
+    }
+
+    /// Two of the three correlations are missing in a datasheet; the turned covariance says so too.
+    #[test]
+    fn a_datasheet_does_not_state_all_correlations() {
+        let local = datasheet_covariance(0.0025, 0.0020, 0.0056, -0.056_873_89).unwrap();
+        assert!(!local.correlations_stated());
+        let given = local.covariance_of(&Component::LocalEast, &Component::LocalNorth).unwrap();
+        assert!((given + 0.056_873_89 * 0.0025 * 0.0020).abs() < 1e-18);
+        let zero = landsurvey_core::Angle::ZERO;
+        let latitude = Latitude::from_north_positive(zero).unwrap();
+        let longitude = Longitude::from_east_positive(zero).unwrap();
+        assert!(!geocentric_covariance(&local, latitude, longitude).unwrap().correlations_stated());
+        assert_eq!(datasheet_covariance(0.1, 0.1, 0.1, 1.5).unwrap_err().name(), "not-a-covariance");
     }
 
     #[test]
