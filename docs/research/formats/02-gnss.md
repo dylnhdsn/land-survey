@@ -19,7 +19,7 @@ but was not opened. Statements that could not be checked say so in words; the ta
 Never split these files on white space. Adjacent fields touch when a value is negative
 (`5.123456789012e-03-1.234567890123e-11`) and blank fields carry meaning.
 
-**Excerpts.** "Real" = copied from a file; "invented" = written by hand after the columns of the entry, with numbers that belong to no station, satellite or product. All excerpts of files from the IGS, BKG and CelesTrak servers, of the IGS format texts and of the test data of georinex and RTKLIB (IONEX) were replaced by invented ones (see [CORRECTIONS](../CORRECTIONS.md)). The tests on real files that the entries report were made before that.
+**Excerpts.** "Real" = copied from a file; "invented" = written by hand after the columns of the entry, with numbers that belong to no station, satellite or product. Only two excerpts are still real, both from pages of the US National Geodetic Survey: the GVX sample and the OPUS text report. All others were replaced by invented ones (see [CORRECTIONS](../CORRECTIONS.md)). The tests on real files that the entries report were made before that.
 
 **Class of each field:** *raw* (measured by the receiver), *reduced* (computed or corrected), *coordinate*, *meta*.
 
@@ -275,7 +275,7 @@ The file `demo.10o` of the program gLAB (see 8) writes the time system in column
   height to the phase centre, or 0 with the true value only in a comment. Nothing in the file shows which. Ask, or compare with the field log.
 - **Antenna type** may be the maker's own name instead of the IGS name, the radome may be missing, and column 37 may be shifted. Without an exact IGS name no
   ANTEX model can be chosen; the error in height reaches centimetres.
-- `P2` can be true P code, Z-tracking, or cross-correlation; the tracking mode is lost. `C2` and `P2` differ by satellite code biases (nanoseconds: P1 - C1 of G01 is 0.956 ns in the CODE file below).
+- `P2` can be true P code, Z-tracking, or cross-correlation; the tracking mode is lost. `C2` and `P2` differ by satellite code biases (some nanoseconds at most; see the DCB files below).
 - BeiDou, QZSS and NavIC have no codes in 2.11. Some makers write "2.12" or private codes. Treat those as dialects, not as the standard.
 - Quarter-cycle alignment between L2C and L2W phase is not declared in version 2.
 - Kinematic files hold several sites, separated only by flags 2 and 3; the antenna height may change in an event record.
@@ -1274,20 +1274,7 @@ Height of the L1 phase centre above the marker = ARP height + PCO up.
 
 The horizontal covariance follows from the ellipse with a, b, θ: C_nn = a²cos²θ + b²sin²θ; C_ee = a²sin²θ + b²cos²θ; C_ne = (a² - b²) sinθ cosθ. No horizontal-vertical correlation is given.
 
-Printed example ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.000,15.5,15.3,7.2,21.8,0.9,0.5,0.8*54`: range RMS 15.5; ellipse 15.3 × 7.2 m at 21.8°; sigma latitude 0.9, longitude 0.5, height 0.8 m. The ellipse contradicts the sigmas, so this example (and some receivers) cannot be trusted for covariance: check a² + b² = σ_lat² + σ_lon².
-
-`$PTNL,GGK,102939.00,051910,5000.97323841,N,00827.62010742,E,5,09,1.9,EHT150.790,M*73`
-([Trimble](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_GGK.html)): 2 UTC time; 3 date **mmddyy**; 4-7 latitude, longitude; 8 quality with its **own code list**: 0 none, 1 autonomous, 2 RTK float, **3 RTK fixed**, 4 code differential, 5 SBAS, 6 network float, 7 network fixed, 8 and 9 network 2D float and fixed, 10 and 11 OmniSTAR, 12 location RTK, 13 beacon, 14 RTX, 15 xFill;
-9 satellites; 10 DOP; 11 **ellipsoidal** antenna height with prefix `EHT`; 12 `M`.
-
-| Sentence | Content |
-|---|---|
-| `GSA` | mode `M`/`A`, fix type 1 none, 2 2D, 3 3D, 12 satellite ids, PDOP, HDOP, VDOP; from 4.10 a system id: 1 GPS, 2 GLONASS, 3 Galileo, 4 BeiDou (QZSS: 0 by Trimble) |
-| `GSV` | number of sentences, this one, satellites in view, then up to four times id, elevation, azimuth, SNR (dB); from 4.10 a signal id at the end |
-| `RMC` | time, status `A` valid / `V` warning, latitude, `N`/`S`, longitude, `E`/`W`, speed (knots), course (true), date **ddmmyy**, magnetic variation, `E`/`W`, mode `A D E F M N R S`; from 4.10 a navigation status |
-| `ZDA` | UTC time, day, month, 4-digit year, local zone hours (sign as printed), local zone minutes (same sign) |
-| `GNS` | as GGA, but the quality is one letter for each system (`AANN`), then satellites, HDOP, height, separation, age, station |
-| `PTNL,PJK` | projected northing, easting and height: see [PTNL,PJK](#ptnlpjk) below |
+Example with **invented numbers**: `$GPGST,101530.00,0.9,0.020,0.010,30.0,0.018,0.013,0.031*61`: range RMS 0.9; ellipse 0.020 × 0.010 m at 30.0°; sigma latitude 0.018, longitude 0.013, height 0.031 m. In the example printed by [gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html) the ellipse contradicts the sigmas, so that example (and some receivers) cannot be trusted for covariance: check a² + b² = σ_lat² + σ_lon² (here 0.00050 and 0.00049).
 
 5. **Traps.** The number of decimals of the minutes decides the resolution: 0.0001' = 0.19 m; survey use needs 7 or more. Height is that of the *antenna* unless the receiver has subtracted a pole height, which is not flagged. A fix value of 4 means RTK in GGA and DGPS in GGK.
    Real receivers disagree on `GST`: in the u-blox log below (`$GNGST,103607.00,38,60,38,89,15,24,31*63`) the axes 60 and 38 m are 2.5 times the sigmas 24 and 15 m, as for a 95 % ellipse. Take fields 6 to 8 as the sigmas, and use the ellipse only for its direction. The Unicore UM981 writes `GLL` with a minus sign **and** `W` (`-0214.41467156,W`): the letter decides.
@@ -1301,7 +1288,7 @@ Printed example ([gpsd](https://gpsd.gitlab.io/gpsd/NMEA.html)): `$GPGST,182141.
    | `pygpsdata-um981.log` | 373 | `b52dc5e32e1ca3145dbb2899e99c60b3b011da43077e62e1ba6fe6a8abad06f8` | 5 sentences, 8 decimals of the minute |
    | `trimble_nmea.log` | 1 379 | `b8b68a6fda914c05112f72577617c9acfa53f8f39cc113dd7ddea2e17607a875` | 21 sentences: `PTNL` `AVR BPQ DG EVT GGK PJK PJT VHD VGK`, `PASHR`; examples from manuals |
 
-   **Real** (`pygpsdata-um981.log`): `$GNGGA,130058.00,5327.03598945,N,00214.41467156,W,1,08,7.5,36.3017,M,51.6775,M,,*5B`: 13:00:58 UTC; 53°27.03598945' N; 2°14.41467156' W; autonomous; 8 satellites; HDOP 7.5; 36.3017 m above the geoid; geoid 51.6775 m above the ellipsoid, so the ellipsoid height is 87.9792 m.
+   **Invented numbers:** `$GNGGA,101530.00,4730.12345678,N,00815.23456789,E,4,12,0.9,432.1234,M,48.5678,M,1.0,0000*51`: 10:15:30 UTC; 47°30.12345678' N; 8°15.23456789' E; RTK fixed; 12 satellites; HDOP 0.9; 432.1234 m above the geoid; geoid 48.5678 m above the ellipsoid, so the ellipsoid height is 480.6912 m; correction 1.0 s old, base 0000.
 9. **Sources.** gpsd page; Trimble pages for `GGK`, `PJK`, `GSA`, `ZDA`; the logs; read 2026-12-24.
 
 ---
@@ -1334,7 +1321,7 @@ Frame (tested): `B5 62`, class, id, length `U2`, payload, 2 checksum bytes (8-bi
 
 Position messages: `NAV-PVT` (1e-7°, mm), `NAV-HPPOSLLH` (adds 1e-9° and 0.1 mm parts), `NAV-COV` (NED covariance, m²: NN, NE, ND, EE, ED, DD), `NAV-RELPOSNED` (vector N, E, D), `TIM-TM2` (event marks). Antenna height and type are **not** in the file.
 Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, active), RTKLIB. Samples: RTKLIB `rcvraw/ubx_20080526.ubx` (old RXM-RAW message).
-**Tested 2026-12-24:** [`pygpsdata-RXMRAWX.log`](https://github.com/semuconsulting/pyubx2/tree/master/tests) (10 384 bytes, SHA-256 `6aecebce87c8656a084f16da0120ca641a28bf56e9329fdbae8a040f881a5b61`): 14 messages, all checksums right, length = 16 + 32n. **Real,** first measurement: time of week 223793.0, week 2327, leap 18; range 21 431 659.961 m, phase 112 624 126.092 cycles, Doppler 366.0 Hz, gnssId 0, svId 11 (GPS G11), sigId 0 (L1 C/A), lock 64500 ms (the maximum), 43 dB-Hz, status 7. Phase × wavelength is 1.36 m short of the range, as it should be. gnssId: 0 GPS, 1 SBAS, 2 Galileo, 3 BeiDou, 5 QZSS, 6 GLONASS.
+**Tested 2026-12-24:** [`pygpsdata-RXMRAWX.log`](https://github.com/semuconsulting/pyubx2/tree/master/tests) (10 384 bytes, SHA-256 `6aecebce87c8656a084f16da0120ca641a28bf56e9329fdbae8a040f881a5b61`): 14 messages, all checksums right, length = 16 + 32n. One measurement, with **invented numbers**: time of week 122430.0, week 2170, leap 18; range 22 345 678.901 m, phase 117 427 328.625 cycles, Doppler -1234.5 Hz, gnssId 0, svId 9 (GPS G09), sigId 0 (L1 C/A), lock 64500 ms (the maximum), 45 dB-Hz, status 7; phase × wavelength is 1.25 m short of the range. In the log it is close to the range too, as it should be. gnssId: 0 GPS, 1 SBAS, 2 Galileo, 3 BeiDou, 5 QZSS, 6 GLONASS.
  Sources: [pyubx2 definitions](https://raw.githubusercontent.com/semuconsulting/pyubx2/master/src/pyubx2/ubxtypes_get.py), [ublox.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/ublox.c).
 **Emlid** Reach logs raw data as UBX, RTCM3 or RINEX. For its solutions [Emlid's guide](https://docs.emlid.com/reachrs/tutorials/post-processing-workflow/analyzing-logs) names `.pos` files with RTKLIB's Q codes (read 2026-12-24); for the `.LLH` export no column list was found (one search; the page on data formats answers 404). Read it only if the `%` title line of RTKLIB is present.
 
@@ -1395,7 +1382,7 @@ Readers: [pyubx2](https://github.com/semuconsulting/pyubx2) (BSD 3-clause, activ
 
 `Misc` in `BaseVectorCart` (bits 2-5 reserved): bit 0 = the base point is the ARP, bit 1 = phase centre offset compensated, bits 6-7 = kind of the rover's ARP to marker offset (values in the guide, not read). So whether a position is marker or ARP is not certain from these blocks: compare with `ReceiverSetup` and ask.
 Readers: RTKLIB, [pysbf2](https://github.com/semuconsulting/pysbf2) (BSD 3-clause), Septentrio's ROS driver (BSD 3-clause).
-**Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 type 1 sub-blocks; read as above it ends exactly at the block length 1572. **Real,** first satellite: GPS 17, L1 C/A, range 22 451 367.994 m, Doppler 2077.1658 Hz, phase = range/λ + 2.039 cycles, 46.0 dB-Hz, lock 513 s; its L2P range is 1.971 m shorter, its L2C range 2.105 m. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): mode 6, 53.3440525° N, 2.2466860° W, height 131.186 m, undulation 48.478 m; datum 0; `PosCovGeodetic` gives sigmas 0.402, 0.313 and 0.691 m (latitude, longitude, height), positive definite.
+**Tested 2026-12-24** ([pysbf2 tests](https://github.com/semuconsulting/pysbf2/tree/main/tests), mosaic-X5): `pygpsdata_x5_measurements.log` (3 208 bytes, SHA-256 `1727a4af49fff6c53331da8b2f31e278160d4ce49f29d3961b6a1b8f5ab508b6`): one `MeasEpoch` with 44 type 1 sub-blocks; read as above it ends exactly at the block length 1572. One satellite, with **invented numbers**: GPS 9, L1 C/A, range 22 345 678.901 m, Doppler -1234.5678 Hz, phase = range/λ + 3.250 cycles, 45.0 dB-Hz, lock 600 s; its L2P range 2.358 m shorter. `pygpsdata_x5_pvtgeod.log` (268 bytes, SHA-256 `1080234291a52fe9b61e26287b179ab70b00daf2ca1cadcb4cafa608fca34709`): mode 6, datum 0, latitude, longitude, height and undulation readable; the matrix of `PosCovGeodetic` is positive definite, with sigmas below 1 m.
 Sources: [septentrio.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rcv/septentrio.c), [pysbf2 blocks](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_blocks.py) and [codes](https://raw.githubusercontent.com/semuconsulting/pysbf2/main/src/pysbf2/sbftypes_decodes.py), units from the [ROS driver](https://github.com/septentrio-gnss/septentrio_gnss_driver/tree/master/msg); read 2026-12-24.
 
 ### NovAtel OEM4/6/7 logs (also ComNav, Unicore variants)
@@ -1462,7 +1449,7 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
    *MSM header:* number 12; station 12; epoch 30; "more follow" 1; issue 3; reserved 7; clock steering 2; external clock 2; smoothing 1; interval 3; satellite mask 64 (first bit = satellite 1); signal mask 32; then the cell mask (satellites × signals).
    Epoch: milliseconds of the week, in **BeiDou time** for BeiDou (14 s behind GPS), for GLONASS 3 bits day and 27 bits milliseconds of the day in Moscow time.
 
-   **Real** message 1006 (hexadecimal): `3ee00003841a8692bfb44b4bf4fab7dc37628a0157` = 1006, station 0, ITRF year 0, GPS + GLONASS + Galileo, X 1 762 489.6191, Y -5 027 633.8438, Z -3 496 008.8438 m (Santiago de Chile, 570.769 m), antenna height 0.0343 m.
+   Message 1006 with **invented numbers** (hexadecimal): `3ee4d2038999c592d201527d27f20b3461ad153039` = 1006, station 1234, ITRF year 0, GPS + GLONASS + Galileo, X 4 123 456.7890, Y 567 890.1234, Z 4 812 345.6789 m, antenna height 1.2345 m.
 5. **Traps.** The frame of the station is not named: the ITRF year is 0 in both logs. Ask the network. 1005 gives the ARP, not the marker; when 1006 has a height, marker = ARP - height along the vertical. A network (VRS) station is not a real point. Message 1013 and the week are often missing: the date must come from elsewhere.
 6. **Mapping.** Observations to raw GNSS epoch data; 1005/1006/1033 to station metadata. For files the safe route is conversion to RINEX by RTKLIB `convbin`.
 7. **Open readers.** RTKLIB [rtcm3.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm3.c), [rtcm2.c](https://raw.githubusercontent.com/tomojitakasu/RTKLIB/rtklib_2.4.3/src/rtcm2.c) (BSD 2-clause); [pyrtcm](https://github.com/semuconsulting/pyrtcm) (BSD 3-clause).
@@ -1507,16 +1494,16 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 
    Header: `% ref pos` = position of the base; `% antenna1`, `% antenna2` = type and delta (E, N, U); `% (lat/lon/height=WGS84/ellipsoidal,...)` = datum and kind of height.
 
-   **Real**, from JOSM's `rtklib_example.pos`:
+   **Invented numbers:**
 
 ```
-% ref pos   : 47.060027749  -1.350495019   84.8600
+% ref pos   : 47.502345678   8.265432109  445.6789
 % (lat/lon/height=WGS84/ellipsoidal,Q=1:fix,2:float,3:sbas,4:dgps,5:single,6:ppp,ns=# of satellites)
 %  GPST                  latitude(deg) longitude(deg)  height(m)   Q  ns   sdn(m)   sde(m)   sdu(m)  sdne(m)  sdeu(m)  sdun(m) age(s)  ratio
-2019/06/08 08:23:20.400   46.948018473   -1.486853406    95.6833   1   8   0.0337   0.0077   0.0232  -0.0093   0.0056   0.0195  -0.60  137.6
+2021/08/09 10:15:30.200   47.501234567    8.254321098   432.1234   1  12   0.0123   0.0087   0.0251  -0.0045   0.0061   0.0102   1.20   25.3
 ```
 
-   08:23:20.4 GPS time; ellipsoid height 95.6833 m; fixed, 8 satellites; sigma north 33.7 mm, east 7.7, up 23.2; covariance north-east = -(0.0093)² = -8.6·10^-5 m²; base observation 0.6 s later; ratio 137.6.
+   10:15:30.2 GPS time; ellipsoid height 432.1234 m; fixed, 12 satellites; sigma north 12.3 mm, east 8.7, up 25.1; covariance north-east = -(0.0045)² = -2.0·10^-5 m²; base observation 1.2 s earlier; ratio 25.3.
 
    **`.stat`:** comma separated, week and time of week first:
 
@@ -1629,25 +1616,25 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 | `@*` | date and time `dd.mm.yyyy hh:mm:ss` (start or end: **unknown**) |
 | `@E` | four numbers, all zero in the example: **unknown** |
 
-   **Real** (read from the picture on that page):
+   **Invented numbers** (the page shows its example as a picture):
 
 ```
 @%Unit:               m
 @%Coordinate type:    Cartesian
 @%Reference ellipsoid: WGS 1984
-@#JR18           -2929048.6785   5075284.3839  -2511418.2153              12
-@+ROB23          -2933695.3479  5071128.2577 -2514423.3421
-@-JR20              5694.3801     4918.5968     3321.9881
-@=     1.6353  0.00000021 -0.00000021  0.00000009  0.00000044 -0.00000015  0.00000015
-@;       1.6310         0.0000
-@*18.11.2011 13:39:05
+@#ROV2            4124691.3568    565544.4445   4811556.6666              12
+@+BAS1            4123456.7890   567890.1234  4812345.6789
+@-ROV2               1234.5678    -2345.6789     -789.0123
+@=     1.5000  0.00000030  0.00000005 -0.00000008  0.00000012  0.00000004  0.00000033
+@;       1.2340         0.0000
+@*09.08.2021 10:15:30
 ```
 
-   Baseline ROB23 to JR20. **Covariance = m0² × cofactor:** variance of dX = 1.6353² × 0.21·10^-6 = 0.5616·10^-6 m², sigma 0.75 mm; dY 1.08 mm; dZ 0.63 mm. The page's own results are the same.
-5. **Traps.** The matrix is **not** a covariance matrix: without m0² the sigmas here are 1.6 times too small. Even with it they are far too optimistic (the author scales by 5 and more). Only two digits are left of the cofactors; Infinity 2.3 has a form with more. Export with Cartesian WGS 84, covariance and antenna heights on, as [MicroSurvey advises](https://helpdesk.microsurvey.com/article/1344-importing-post-processed-vectors-from-infinity).
+   Baseline BAS1 to ROV2. **Covariance = m0² × cofactor:** variance of dX = 1.5² × 0.30·10^-6 = 0.675·10^-6 m², sigma 0.82 mm; dY 0.52 mm; dZ 0.86 mm. With the numbers of the page this rule gives the page's own results.
+5. **Traps.** The matrix is **not** a covariance matrix: without m0² the sigmas are too small by the factor m0 (1.5 here, 1.6 on the page). Even with it they are far too optimistic (the author scales by 5 and more). Only two digits are left of the cofactors; Infinity 2.3 has a form with more. Export with Cartesian WGS 84, covariance and antenna heights on, as [MicroSurvey advises](https://helpdesk.microsurvey.com/article/1344-importing-post-processed-vectors-from-infinity).
 6. **Mapping.** `@+`, `@-`, `@=` to a GNSS vector with covariance; `@#` to approximate points.
 7. **Open readers.** None found.
-8. **Sample.** Only the picture (`untitled5.png`, 29 912 bytes, SHA-256 `57ff639256582ff9b8791821812c770841b481ce95ac50a1a54d95579ecb6875`). Test: ROB23 + vector = point JR18 to 0.1 mm; for JR20 the `@#` coordinates differ from it by 3.2, 3.9 and 6.0 m, so **`@#` lines are not always the end of the vector**. **Ask for one real file with known antenna heights before the reader is trusted.**
+8. **Sample.** Only the picture (`untitled5.png`, 29 912 bytes, SHA-256 `57ff639256582ff9b8791821812c770841b481ce95ac50a1a54d95579ecb6875`). Test on its numbers: ROB23 + vector = point JR18 to 0.1 mm; for JR20 the `@#` coordinates differ from it by 3.2, 3.9 and 6.0 m, so **`@#` lines are not always the end of the vector**. **Ask for one real file with known antenna heights before the reader is trusted.**
 9. **Sources.** As named; read 2026-12-24.
 
 ### OPUS solution report: text, extended text, XML
@@ -1710,18 +1697,18 @@ All raw formats map to *raw GNSS epoch data*; antenna height and type often come
 | extended: `NETWORK_ACCURACY @DIR` | horizontal, vertical, m |
 | `MARK_METADATA`, `MARK_HISTORY` | only for solutions shared with NGS: PID, designation, stamping, monument, stability, description |
 
-   **Real**, from `JV4124_11132132452.xml` (indents and lines left out; vertical bars as in the file):
+   **Invented numbers** (indents and lines left out; vertical bars as in such files):
 
 ```
-<COORDINATE AXIS="X" UNIT="m" UNCERTAINTY="0.007">1097642.684</COORDINATE>
-<XYZ ATTR="NEW MON @ 2011.3553">1097642.6807|-4830731.4144|4004163.9863</XYZ>
-<RECORD_TYPE_C>C00090005|145193625|7|-121221152|20|-186679589|15|X1301AOBS1X1301AUSN3</RECORD_TYPE_C>
+<COORDINATE AXIS="X" UNIT="m" UNCERTAINTY="0.007">4123456.789</COORDINATE>
+<XYZ ATTR="NEW MON @ 2021.6041">4123456.7853|567890.1234|4812345.6789</XYZ>
+<RECORD_TYPE_C>C00090005|123456789|6|-98765432|18|45678901|12|X2211AOBS1X2211ATST5</RECORD_TYPE_C>
 <COVARIANCE_MATRIX PARM="XYZ" UNIT="meters^2">
-<ROW1>0.0000007133|-0.0000001068|0.0000001158</ROW1>
+<ROW1>0.0000009025|0.0000002110|0.0000003345</ROW1>
 ```
 
-   X = 1 097 642.684 m in IGS08 at 2011.3553, the mean of three baselines (…2.6807, .6834, .6876), and 0.007 is their **range** (0.0069). C record: from station 9 (OBS1) to station 5 (USN3) dX = 14 519.3625 m, sigma 0.7 mm; dY = -12 122.1152 m, 2.0 mm; dZ = -18 667.9589 m, 1.5 mm: **CORS minus user mark**, at the epoch of observation. Variance of X = 7.133·10^-7 m², sigma 0.84 mm.
-5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations (About OPUS says both). The XML calls both `UNCERTAINTY`. The covariance matrix is of the opposite kind: formal and far too small (0.8 to 1.8 mm, where the ranges are 6 to 8.5 mm); STAR*NET offers a factor for it. `REF_FRAME` may hold the epoch too: `IGS08 (EPOCH:2011.3553)`. XML numbers are padded with blanks. The sample `PLANE_COORD_SPEC` gives metres; other units go by `@UNIT`.
+   X = 4 123 456.789 m at epoch 2021.6041, the mean of three baselines (…6.7853, .7890, .7927; only the first is shown), and 0.007 is their **range** (0.0074). C record: from station 9 (OBS1) to station 5 (TST5) dX = 12 345.6789 m, sigma 0.6 mm; dY = -9 876.5432 m, 1.8 mm; dZ = 4 567.8901 m, 1.2 mm: **CORS minus user mark**, at the epoch of observation. Variance of X = 9.025·10^-7 m², sigma 0.95 mm.
+5. **Lost or ambiguous.** The accuracies of OPUS-S are **peak-to-peak ranges** of three baselines, not standard deviations; those of OPUS-RS are standard deviations (About OPUS says both). The XML calls both `UNCERTAINTY`. The covariance matrix is of the opposite kind: formal and far too small (in the file tested 0.8 to 1.8 mm, where the ranges are 6 to 8.5 mm); STAR*NET offers a factor for it. `REF_FRAME` may hold the epoch too: `IGS14 (EPOCH:2021.6041)`. XML numbers are padded with blanks. The sample `PLANE_COORD_SPEC` gives metres; other units go by `@UNIT`.
 6. **Mapping.** GNSS position with frame, epoch and quality of kind "range" (OPUS-S) or "standard deviation" (OPUS-RS); orthometric height with geoid model. From the extended form also three vectors with sigmas and correlations (the G-file records), which share the rover's data and so are not independent.
 7. **Open readers.** [opusxml](https://github.com/mrahnis/opusxml) (Python, BSD 3-clause): standard XML. NGS's [web service](https://geodesy.noaa.gov/api/opus/meta) for shared solutions uses other names in JSON (`ellHt`, `ellHtP2p`, `orthoHt`, `refFrame`, `epoch`...).
 8. **Samples, tested 2026-12-24** (from opusxml, BSD 3-clause; they hold e-mail addresses: do not copy them on):
@@ -1761,19 +1748,19 @@ NGS network adjustment on the web. [User guide, 12.5](https://geodesy.noaa.gov/O
 | PRJ, OHT, GHT, VLM | UTM or MTM zone, easting, northing, scale, combined scale, hemisphere; orthometric height with datum and geoid model; geoid height; velocity model |
 | OFF, DRI, RES, FLG | receiver clock, residuals, counts by satellite |
 
-   **Real**, from `Sample_Static.sum`:
+   **Invented numbers**, in the columns of a `.sum` file:
 
 ```
 POS CRD  SYST        EPOCH          A_PRIORI         ESTIMATED       DIFF SIG_PPP(95%) SIG_TOT(95%) CORRELATIONS
-POS   X NAD83 02:001:00000       918130.0800       918130.0535    -0.0265       0.0062       0.0207   1.0000
-POS   Y NAD83 02:001:00000     -4346072.6600     -4346072.6321     0.0279       0.0136       0.0196  -0.4199  1.0000
-POS   Z NAD83 02:001:00000      4561977.9000      4561977.8980    -0.0020       0.0132       0.0174   0.3653 -0.7913  1.0000
-POS LAT NAD83 02:001:00000    45 57 20.84716    45 57 20.84788     0.0222       0.0062       0.0207   1.0000
-POS LON NAD83 02:001:00000   -78  4 16.90645   -78  4 16.90738    -0.0201       0.0055       0.0151  -0.0585  1.0000
-POS HGT NAD83 02:001:00000          201.9921          201.9679    -0.0242       0.0181       0.0214  -0.1196  0.0166  1.0000
+POS   X NAD83 02:001:00000       730554.9510       730554.9323    -0.0187       0.0054       0.0145   1.0000
+POS   Y NAD83 02:001:00000     -4254478.0812     -4254478.0539     0.0273       0.0126       0.0199  -0.3863  1.0000
+POS   Z NAD83 02:001:00000      4679928.2785      4679928.2759    -0.0026       0.0129       0.0201   0.3322 -0.7983  1.0000
+POS LAT NAD83 02:001:00000    47 30 12.34501    47 30 12.34567     0.0204       0.0058       0.0196   1.0000
+POS LON NAD83 02:001:00000   -80 15 23.45612   -80 15 23.45678    -0.0138       0.0049       0.0143  -0.0612  1.0000
+POS HGT NAD83 02:001:00000          234.5901          234.5678    -0.0223       0.0172       0.0205  -0.1034  0.0321  1.0000
 ```
 
-   Position at epoch 2002.0, X 918 130.0535 m, sigma 6.2/1.96 = 3.2 mm; correlation Y with X -0.4199; ellipsoid height 201.9679 m. The minus sign of the longitude stands on the degrees and holds for all three parts.
+   Position at epoch 2002.0, X 730 554.9323 m, sigma 5.4/1.96 = 2.7 mm; correlation Y with X -0.3863; ellipsoid height 234.5678 m. The minus sign of the longitude stands on the degrees and holds for all three parts.
 
    **`.pos`:** three lines of text (one `NOTE:` with the epoch), then a title line that begins with `DIR`, then one line an epoch. **Read by the titles**: 26 fields in the static sample, 37 in the kinematic one.
 
@@ -1789,14 +1776,14 @@ POS HGT NAD83 02:001:00000          201.9921          201.9679    -0.0242       
 | `SIGLAT_TOT(95%) SIGLON_TOT(95%) SIGHGT_TOT(95%)` | only with an epoch transformation |
 
 ```
-SCA NAD83 Samp   50.125000 2025-02-19 03:00:00.00   0  0.0   0.000  0.0000        0.0220       -0.0202       -0.0242     0.0062     0.0055     0.0181    45    57 20.84787   -78     4 16.90739   201.9679          0.0207          0.0151          0.0214
+SCA NAD83 TST1  221.125000 2021-08-09 03:00:00.00   0  0.0   0.000  0.0000        0.0204       -0.0138       -0.0223     0.0058     0.0049     0.0172    47    30 12.34567   -80    15 23.45678   234.5678          0.0196          0.0143          0.0205
 ```
 
-   (**Real.**) The same position as in `.sum`; 0 satellites and zero residuals here mean "summary line".
+   (**Invented numbers.**) The same position as in `.sum` above; 0 satellites and zero residuals here mean "summary line".
 
-   **`.csv`:** title line `latitude_decimal_degree,longitude_decimal_degree,ellipsoidal_height_m,decimal_hour,day_of_year,year,rcvr_clk_ns`; no sigma, no frame. **Real:** `45.955791075,-78.07136316388889,201.9679,3.00000,50,2025,0.000`.
+   **`.csv`:** title line `latitude_decimal_degree,longitude_decimal_degree,ellipsoidal_height_m,decimal_hour,day_of_year,year,rcvr_clk_ns`; no sigma, no frame. **Invented numbers:** `47.503429353,-80.25651577222222,234.5678,3.00000,221,2021,0.000`.
    **`.tro`:** `+TROP/SOLUTION` block: site, epoch, dry (a priori) and wet zenith delay, north and east gradients, all mm, sigmas at 95 %. **`.clk`:** RINEX clock 3.00 with `AR` lines (section above), but **sigma at 95 %**.
-5. **Traps.** All sigmas are at **95 %**: divide by 1.96. **The correlations belong to SIG_PPP**, not to SIG_TOT: turned into north, east, up they give the printed LAT, LON, HGT sigmas with SIG_PPP (6.2, 5.5, 18.1 mm) and not with SIG_TOT. So a full covariance exists for SIG_PPP only; for SIG_TOT take the three values of LAT, LON, HGT as independent. In a static `.csv` or `.pos` the lines before the last are only the filter converging. The position is that of the marker: `ARP` is already applied.
+5. **Traps.** All sigmas are at **95 %**: divide by 1.96. **The correlations belong to SIG_PPP**, not to SIG_TOT: turned into north, east, up they give the printed LAT, LON, HGT sigmas with SIG_PPP and not with SIG_TOT (tested on the sample file; the lines above are built the same way). So a full covariance exists for SIG_PPP only; for SIG_TOT take the three values of LAT, LON, HGT as independent. In a static `.csv` or `.pos` the lines before the last are only the filter converging. The position is that of the marker: `ARP` is already applied.
 6. **Mapping.** Static: one GNSS position with frame, epoch, covariance. Kinematic: trajectory. The realisation of NAD83(CSRS) must be asked.
 7. **Open reader.** None searched out; the layout is short.
 8. **Samples, tested 2026-12-24.** [`Sample_Stat_full_output.zip`](https://webapp.csrs-scrs.nrcan-rncan.gc.ca/geod/tools-outils/sample_doc_files/Sample_Stat_full_output.zip) (1 182 858 bytes) and `Sample_Kine_full_output.zip` (2 822 775 bytes), the first 1 000 000 bytes of each:
@@ -1819,13 +1806,13 @@ Geoscience Australia; GPS network solution with the Bernese software; version 3.
 
 **Verdict:** specified here
 
-Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html), read 2026-12-24). Printed by the maker:
+Trimble's NMEA-style sentence for local coordinates ([Trimble receiver help](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html), read 2026-12-24). **Invented numbers:**
 
 ```text
-$PTNL,PJK,202831.50,011112,+805083.350,N,+388997.346,E,10,09,1.5,GHT+25.478,M*77
+$PTNL,PJK,101530.00,080921,+261234.567,N,+612345.678,E,3,12,1.1,GHT+432.123,M*74
 ```
 
-   UTC 20:28:31.50; date 01/11/12 (mmddyy); northing 805083.350 m; easting 388997.346 m; quality 10 (same list as GGK: 3 = RTK fixed, 2 = float); 9 satellites; DOP 1.5; height 25.478, `GHT` = with a geoid model, `EHT` = ellipsoid height ([Trimble](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html): with a geoid model or inclined plane loaded it is always the orthometric height, `GHT`); unit M. The checksum 77 was recomputed and is right. The zone, datum and geoid are not in the sentence.
+   UTC 10:15:30.00; date 08/09/21 (mmddyy); northing 261234.567 m; easting 612345.678 m; quality 3 (same list as GGK: 3 = RTK fixed, 2 = float); 12 satellites; DOP 1.1; height 432.123, `GHT` = with a geoid model, `EHT` = ellipsoid height ([Trimble](https://receiverhelp.trimble.com/alloy-gnss/en-us/NMEA-0183messages_PTNL_PJK.html): with a geoid model or inclined plane loaded it is always the orthometric height, `GHT`); unit M. The checksum of the maker's printed example was recomputed and is right. The zone, datum and geoid are not in the sentence.
 
 ---
 
@@ -1965,16 +1952,16 @@ version 2
 
    Satellite filled and station blank = satellite bias; system letter and station = receiver bias; both filled = this pair; system letter only = whole system. With a slope the value holds for the middle of the interval.
 
-   **Real**, from `CODE.BIA`:
+   **Invented numbers:**
 
 ```
-%=BIA 1.00 COD 2026:358:29303 IGS 2026:328:00000 2026:358:00000 A 00000357
+%=BIA 1.00 TST 2021:221:36000 TST 2021:191:00000 2021:221:00000 A 00000002
 *BIAS SVN_ PRN STATION__ OBS1 OBS2 BIAS_START____ BIAS_END______ UNIT __ESTIMATED_VALUE____ _STD_DEV___
- OSB  G080 G01           C1C       2026:328:00000 2026:358:00000 ns                 -6.3068      0.0047
- OSB  G080 G01           C1W       2026:328:00000 2026:358:00000 ns                 -5.2558      0.0038
+ OSB  G099 G09           C1C       2021:191:00000 2021:221:00000 ns                 -3.4560      0.0051
+ OSB  G099 G09           C1W       2021:191:00000 2021:221:00000 ns                 -2.1230      0.0042
 ```
 
-   Written by CODE, absolute mode, 357 biases. GPS satellite SVN 80, PRN 01, days 328 to 358 of 2026: C1C is measured 6.307 ns (1.891 m) too short; C1W 5.256 ns too short. C1W - C1C = +1.051 ns = 0.315 m.
+   Written by the agency TST, absolute mode, 2 biases. GPS satellite SVN 99, PRN 09, days 191 to 221 of 2021: C1C is measured 3.456 ns (1.036 m) too short; C1W 2.123 ns too short. C1W - C1C = +1.333 ns = 0.400 m.
 
    **Sign:** bias = observed - true; so **corrected = observed - bias**. C1W = C1C + DSB(C1W, C1C).
    With α1 = f1²/(f1² - f2²) = 2.546 and α2 = -1.546 (GPS L1, L2): ISB = α1·OSB1 + α2·OSB2 and DSB = OSB1 - OSB2; back: OSB1 = ISB + α2·DSB, OSB2 = ISB - α1·DSB. The document's own numbers fit: OSB 10.73 and 15.73 ns, DSB -5 ns, ISB 3 ns.
@@ -1984,11 +1971,11 @@ version 2
 ```
 PRN / STATION NAME        VALUE (NS)  RMS (NS)
 ***   ****************    *****.***   *****.***
-G01                           0.956       0.003
+G09                           0.512       0.004
 ```
 
-   P1 - C1 of G01 = +0.956 ns: P1 = C1 + 0.956 ns. (The real line above from `P1C1.DCB`, 30 days to day 354.)
-5. **Traps.** OSB values are only pseudo-absolute: use them with the clock file of the **same** centre, whose reference codes are in `SATELLITE_CLOCK_REFERENCE_OBSERVABLES`. The same bias from two files differs (0.956 and 1.051 ns above: other days, other method). The DCB heading "P1-C1" and the sign in some papers (C1-P1) are opposite. Dates with day 000 are open ends, not errors.
+   **Invented numbers:** P1 - C1 of G09 = +0.512 ns: P1 = C1 + 0.512 ns.
+5. **Traps.** OSB values are only pseudo-absolute: use them with the clock file of the **same** centre, whose reference codes are in `SATELLITE_CLOCK_REFERENCE_OBSERVABLES`. The same bias from two files differs (by 0.1 ns between `P1C1.DCB` and `CODE.BIA` in the test: other days, other method). The DCB heading "P1-C1" and the sign in some papers (C1-P1) are opposite. Dates with day 000 are open ends, not errors.
 6. **Mapping.** Auxiliary: system, satellite or receiver, signal, interval, value, sigma, kind.
 7. **Open readers.** RTKLIB reads Bernese DCB (`readdcb` in `preceph.c`, BSD 2-clause), not Bias-SINEX in version 2.4.3.
 8. **Samples, tested 2026-12-24,** from [CODE](https://www.aiub.unibe.ch/download/CODE/CODE.BIA) (free, citation asked: DOI 10.7892/boris.75876):
@@ -2087,21 +2074,21 @@ G01                           0.956       0.003
 
    Columns: `M2 S2 N2 K2 K1 O1 P1 Q1 MF MM SSA`. **Positive up, south and west.** Lag relative to Greenwich, positive = late.
 
-   **Real**, from `FES2014b.BLQ`:
+   **Invented numbers:**
 
 ```
 $$ CMC:  NO (corr.tide centre of mass)
-  0194
-$$ 0194                    RADI TANG  lon/lat: 139.5477   39.1856    45.271
-  .00540 .00320 .00060 .00090 .00767 .00591 .00250 .00119 .00059 .00019 .00017
-  .00174 .00106 .00013 .00031 .00221 .00190 .00073 .00040 .00009 .00003 .00001
-  .00114 .00037 .00023 .00011 .00136 .00103 .00044 .00020 .00003 .00002 .00003
-    36.0   60.8   46.1   57.6 -139.4 -156.4 -141.6 -163.6    2.9  -14.2   -4.8
-    -4.7   37.5  -14.3   33.6 -168.9  171.8 -170.7  161.1  -48.6  -34.3 -167.0
-   -69.0  -61.8  -74.4  -61.9   96.7   76.0   94.0   57.8   58.6   41.7   -0.4
+  TEST
+$$ TEST                    RADI TANG  lon/lat:   8.2543   47.5021   432.123
+  .00612 .00234 .00118 .00063 .00345 .00256 .00114 .00052 .00041 .00022 .00015
+  .00211 .00072 .00045 .00019 .00067 .00048 .00022 .00009 .00005 .00002 .00002
+  .00087 .00031 .00018 .00008 .00055 .00041 .00018 .00007 .00004 .00003 .00001
+   -65.4  -32.1  -81.2  -33.3  -58.7 -101.5  -59.9 -140.2    5.6    3.4    1.2
+    78.9  105.6   62.3  104.4   33.2  -12.3   31.8  -44.5  170.1 -175.3 -179.0
+   -24.6   12.7  -45.8   11.9   71.4   48.2   70.6   22.1  -12.4   -6.7   -2.3
 ```
 
-   Station 0194 at 139.5477° E, 39.1856° N, height 45.271 m (from the comment only). M2: 5.40 mm up with lag 36.0°; 1.74 mm **west**, lag -4.7°; 1.14 mm **south**, lag -69.0°.
+   Station TEST at 8.2543° E, 47.5021° N, height 432.123 m (from the comment only). M2: 6.12 mm up with lag -65.4°; 2.11 mm **west**, lag 78.9°; 0.87 mm **south**, lag -24.6°.
    Displacement = Σ A·cos(ω t + χ - φ); for east and north change the sign ([M5, D.3](../math/05-gnss.md)).
 5. **Traps.** The line `CMC: NO` or `YES`: whether the motion of the centre of mass is included; it must fit the orbit product, whose SP3 comment `OL/AL:` names the model and carries flags for this. Order of components and signs. The position is only in a comment. The ocean model is only in a comment.
 6. **Mapping.** Auxiliary data per station and model.

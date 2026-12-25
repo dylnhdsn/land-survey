@@ -84,14 +84,16 @@ All places are in formats/02.
 
 ## Excerpts that were replaced
 
-Lines from files of the servers of the IGS, BKG and CelesTrak, from the IGS format texts, and from the test data of georinex and RTKLIB (data files without a licence of their own) were replaced by lines written by hand. They keep the columns of the format; their numbers are invented and are marked so. The results of tests on the real files stay.
+Lines from files of the servers of the IGS, BKG and CelesTrak, from the IGS format texts, and from the test data of georinex and RTKLIB (data files without a licence of their own) were replaced by lines written by hand. So were all other excerpts in formats/02 that came from somebody's file, picture or manual, because the terms for using them are not clear. The new lines keep the columns of the format; their numbers are invented and are marked so. The results of tests on the real files stay.
 
 | Document | Excerpts |
 |---|---|
-| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; IONEX (from RTKLIB's test data); NTRIP source table line; four places with single numbers in the text |
+| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; IONEX (from RTKLIB's test data); NTRIP source table line; NMEA `GGA`, `GST` and `PTNL,PJK`; RTCM message 1006; RTKLIB `.pos`; Leica SKI ASCII; OPUS XML; CSRS-PPP `.sum`, `.pos` and `.csv`; Bias-SINEX; Bernese DCB; BLQ; the measurements of u-blox and Septentrio logs, the coordinates of the Septentrio log and four other places with single numbers in the text |
 | formats/05 | the example of an IGS site log |
 | math/05 | A.3, the example of an observation line |
 
+Two excerpts in formats/02 are still real, both from pages of the US National Geodetic Survey: the GVX sample and the OPUS text report.
+
 ## Marks
 
-"Read before its robots.txt was seen" stands once in each paragraph or table that cites a server that is closed to our programs today. The text itself was not changed. `data/01-public-data.md` and `data/catalogue.json` have marks of their own, record by record, and were left as they are.
+"Read before its robots.txt was seen" stands once in each paragraph or table that cites a server that is closed to our programs today. The pages of pria.us are marked "refuses automatic reading today" instead. california.public.law has no mark, because its robots.txt bars nothing. The text itself was not changed. `data/01-public-data.md` and `data/catalogue.json` have marks of their own, record by record, and were left as they are.
