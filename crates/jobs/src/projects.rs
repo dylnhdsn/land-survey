@@ -5,10 +5,11 @@ use std::path::Path;
 
 use landsurvey_data::view::Count;
 use landsurvey_data::{
-    Action, Actor, CheckReport, Copied, Error as DataError, FilesInExport, Hash, Kind, OfKind, OutOfDate,
-    Project, RecordName, State, Thing,
+    Action, Actor, CheckReport, Copied, Error as DataError, FilesInExport, Hash, OfKind, OutOfDate, Project,
+    RecordName, State, Thing, View,
 };
 
+use crate::bind::newest_of;
 use crate::call::{Call, Done, Item, Listed, Page, draft, repeated};
 use crate::error::Result;
 use crate::records::{Shown, read, shown};
@@ -88,10 +89,77 @@ pub struct Status {
     pub out_of_date: Vec<OutOfDate>,
     /// Questions without a valid decision.
     pub open_questions: Listed<RecordName>,
+    /// Runs that would choose other measurements now, each with what is new since it.
+    pub new_since: Vec<(RecordName, Listed<RecordName>)>,
+    /// Runs of an older version of their method: the run, its version, the present one. This does not
+    /// put a run out of date.
+    pub older_methods: Vec<(RecordName, String, String)>,
+    /// The steps to do again after a correction, in their order.
+    pub next: Vec<Next>,
 }
 
-/// Lists what is out of date and why, and open questions. What is new since a run, and the commands
-/// to run again, come with the unit DL4.
+/// A step to do again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Next {
+    /// The command.
+    pub command: &'static str,
+    /// The record whose next version it makes.
+    pub replaces: RecordName,
+}
+
+/// The command that makes the next version of a kind. Coordinates come with their run.
+fn command_of(kind: &str, model: Option<&str>) -> Option<&'static str> {
+    Some(match kind {
+        "reading" => "file read",
+        "reduction" => "reduction compute",
+        "run" if model == Some(crate::positions::MODEL) => "run position",
+        "run" => "run adjust",
+        "parcel" => "parcel build",
+        "question" => "question open",
+        "decision" => "decision make",
+        "output" => "output draft",
+        "check" => "ruleset check",
+        "coordinate" => return None,
+        // What somebody stated is stated again.
+        _ => "record correct",
+    })
+}
+
+/// The out-of-date records in an order in which each comes after what it was made from.
+fn next_steps(view: &View<'_>, stale: &[OutOfDate]) -> Result<Vec<Next>> {
+    let names: HashSet<&RecordName> = stale.iter().map(|one| &one.record).collect();
+    let mut waits = Vec::new();
+    for one in stale {
+        let inputs = view.inputs(&one.record)?.into_iter().map(|input| input.record);
+        waits.push((&one.record, inputs.filter(|input| names.contains(input)).collect::<Vec<_>>()));
+    }
+    let (mut done, mut steps) = (HashSet::new(), Vec::new());
+    while !waits.is_empty() {
+        let before = waits.len();
+        let mut later = Vec::new();
+        for (record, inputs) in waits {
+            if !inputs.iter().all(|input| done.contains(input)) {
+                later.push((record, inputs));
+                continue;
+            }
+            let kind = record.thing.kind.as_str();
+            let fields = if kind == "run" { view.record(record)?.body.value() } else { Default::default() };
+            if let Some(command) = command_of(kind, fields["model"].as_str()) {
+                steps.push(Next { command, replaces: record.clone() });
+            }
+            done.insert(record.clone());
+        }
+        waits = later;
+        if waits.len() == before {
+            // Links lead only to older records, so there is no ring; never turn for ever.
+            break;
+        }
+    }
+    Ok(steps)
+}
+
+/// Lists what is out of date and why, open questions, what is new since a run, and the steps to do
+/// again in their order. Nothing is computed by itself, because decisions of a person lie between.
 ///
 /// DATA-LAYER.md, 2.3 and 4.2. `after` counts from the start of the list.
 ///
@@ -101,22 +169,18 @@ pub fn status(folder: &Path, reader: Option<&Actor>, page: &Page<usize>) -> Resu
     page.check()?;
     read(folder, reader, |_, view, _| {
         let all = view.out_of_date()?;
-        let newest = |kind: &str| -> Result<Vec<landsurvey_data::Record>> {
-            let kind = Kind::new(kind)?;
-            let (mut found, mut last): (Vec<landsurvey_data::Record>, Option<RecordName>) =
-                (Vec::new(), None);
-            loop {
-                let records = view.records(&kind, last.as_ref(), 1000)?;
-                let Some(end) = records.last() else { return Ok(found) };
-                last = Some(end.name.clone());
-                for record in records {
-                    let state = view.state(&record.name)?;
-                    if matches!(state, State::Current | State::OutOfDate) {
-                        found.push(record);
-                    }
-                }
+        let newest = |kind: &str| newest_of(view, kind);
+        let (mut new_since, mut older_methods) = (Vec::new(), Vec::new());
+        for run in newest("run")? {
+            let new = crate::runs::new_since(view, &run.name)?;
+            if !new.is_empty() {
+                new_since.push((run.name.clone(), Listed::of(new)));
             }
-        };
+            if let Some((stored, present)) = crate::runs::older_method(view, &run.name)? {
+                older_methods.push((run.name, stored, present));
+            }
+        }
+        let next = next_steps(view, &all)?;
         let mut answered: HashSet<Thing> = HashSet::new();
         for decision in newest("decision")? {
             // A decision that is out of date has to be confirmed, so its question is open again.
@@ -132,6 +196,9 @@ pub fn status(folder: &Path, reader: Option<&Actor>, page: &Page<usize>) -> Resu
             out_of_date_count: all.len() as u64,
             out_of_date: all.into_iter().skip(page.after.unwrap_or(0)).take(page.limit).collect(),
             open_questions: Listed::of(open.filter(|name| !answered.contains(&name.thing)).collect()),
+            new_since,
+            older_methods,
+            next,
         })
     })
 }

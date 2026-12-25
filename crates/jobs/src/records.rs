@@ -17,9 +17,9 @@ use crate::rules::{Sight, may_change};
 /// Kinds that nobody corrects by hand, with the command that makes their next version. A unit that
 /// builds such a command names it here.
 const NOT_STATED: [(&str, Option<&str>); 9] = [
-    ("reading", None),
-    ("reduction", None),
-    ("run", None),
+    ("reading", Some("file read")),
+    ("reduction", Some("reduction compute")),
+    ("run", Some("run adjust")),
     ("parcel", None),
     ("ruleset", None),
     ("check", None),

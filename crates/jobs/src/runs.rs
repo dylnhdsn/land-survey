@@ -14,8 +14,8 @@ use landsurvey_core::Component;
 use landsurvey_data::kinds::{Control, ControlUse, ObservationType, ReducedTo, Run, Scope, Versioned};
 use landsurvey_data::values::{NorthName, Version};
 use landsurvey_data::{
-    Actor, Body, Content, Direction, Draft, Error as DataError, Input, OfKind, Record, RecordName, State,
-    Thing, View,
+    Actor, Body, Content, Direction, Draft, Error as DataError, Input, OfKind, Record, RecordName, Thing,
+    View,
 };
 
 use crate::bind::{Labels, newest_of};
@@ -66,12 +66,19 @@ pub(crate) struct Computed {
     solved: Option<Solved>,
 }
 
+impl Computed {
+    /// A result that keeps no net behind it.
+    pub(crate) const fn new(run: Run, coordinates: Vec<(Thing, Value)>, remarks: Vec<Remark>) -> Self {
+        Self { run, coordinates, remarks, solved: None }
+    }
+}
+
 fn method_of(model: Model) -> Versioned {
     Versioned { name: format!("landsurvey-adjust/{}", model.name()), version: NET_METHOD.into() }
 }
 
 fn wrong(field: &str, expected: &'static str) -> Error {
-    DataError::WrongField { field: field.into(), expected }.into()
+    DataError::WrongField { field: field.to_owned().into(), expected }.into()
 }
 
 /// Reads options of a run: only known names, each with a value that fits.
@@ -318,9 +325,10 @@ fn add_input(inputs: &mut Vec<Input>, record: &RecordName, role: &str) -> Result
 
 /// The record of a net before it is computed, with all its inputs.
 fn plan(view: &View<'_>, call: &Call, wish: &Adjust) -> Result<(Run, Vec<Input>, Vec<Remark>)> {
-    let control = wish.control.iter().map(|(name, used)| {
-        Ok(Control { coordinate: Version::new(name.clone())?, used: *used })
-    });
+    let control = wish
+        .control
+        .iter()
+        .map(|(name, used)| Ok(Control { coordinate: Version::new(name.clone())?, used: *used }));
     let fields = json!({
         "origin": "computed", "model": wish.model.name(), "control": [], "weights": wish.weights,
         "options": all_settings(settings(&wish.options)?), "method": {"name": "", "version": ""},
@@ -566,7 +574,8 @@ fn places<'a>(all: impl Iterator<Item = (&'a Thing, Value)>) -> Places {
                     let row = row.as_str().unwrap_or_default();
                     row == name || row.strip_prefix("ecef-") == Some(name)
                 });
-                let variance = row.and_then(|row| fields["covariance"]["values"][row * (rows.len() + 1)].as_f64());
+                let variance =
+                    row.and_then(|row| fields["covariance"]["values"][row * (rows.len() + 1)].as_f64());
                 of_point.insert(name.to_owned(), (value, variance.map(f64::sqrt)));
             }
         }
@@ -586,8 +595,10 @@ fn numbers(first: (&Run, &Places), second: (&Run, &Places)) -> Vec<Number> {
             }
             let mut number =
                 Number::new(format!("{point} {name}"), "metre", one.map(|one| one.0), two.map(|two| two.0));
-            let sigma = one.and_then(|one| one.1).into_iter().chain(two.and_then(|two| two.1)).fold(0.0, f64::max);
-            number.in_sigmas = number.difference.filter(|_| sigma > 0.0).map(|difference| difference.abs() / sigma);
+            let sigma =
+                one.and_then(|one| one.1).into_iter().chain(two.and_then(|two| two.1)).fold(0.0, f64::max);
+            number.in_sigmas =
+                number.difference.filter(|_| sigma > 0.0).map(|difference| difference.abs() / sigma);
             list.push(number);
         }
     }
@@ -671,7 +682,12 @@ fn not_repeatable(name: &RecordName) -> impl Fn(Error) -> Error {
 ///
 /// # Errors
 /// [`Error::NotRepeatable`] when a file or the method is gone.
-pub fn repeat(folder: &Path, reader: Option<&Actor>, name: &RecordName, program: &Versioned) -> Result<Repeated> {
+pub fn repeat(
+    folder: &Path,
+    reader: Option<&Actor>,
+    name: &RecordName,
+    program: &Versioned,
+) -> Result<Repeated> {
     read(folder, reader, |_, view, sight| {
         if sight.is_narrow() {
             sight.needs_all()?;
@@ -746,7 +762,9 @@ pub fn compare(
         let (one, two) = (run_of(view, first)?, run_of(view, second)?);
         let by_thing = |name: &RecordName| -> Result<BTreeMap<(String, String), RecordName>> {
             let inputs = view.inputs(name)?.into_iter();
-            Ok(inputs.map(|input| ((input.record.thing.to_string(), input.role.to_string()), input.record)).collect())
+            Ok(inputs
+                .map(|input| ((input.record.thing.to_string(), input.role.to_string()), input.record))
+                .collect())
         };
         let (from_one, from_two) = (by_thing(first)?, by_thing(second)?);
         let keys: BTreeSet<_> = from_one.keys().chain(from_two.keys()).collect();
@@ -864,9 +882,4 @@ pub(crate) fn older_method(view: &View<'_>, name: &RecordName) -> Result<Option<
         crate::positions::METHOD
     };
     Ok((run.method.version != present).then(|| (run.method.version, present.to_owned())))
-}
-
-/// Whether a run may be named by its newest version only.
-pub(crate) fn is_newest(view: &View<'_>, name: &RecordName) -> Result<bool> {
-    Ok(!matches!(view.state(name)?, State::Replaced | State::Withdrawn))
 }

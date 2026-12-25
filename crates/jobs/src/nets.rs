@@ -13,8 +13,8 @@ use landsurvey_adjust::distributions::noncentrality;
 use landsurvey_adjust::plane::Place;
 use landsurvey_adjust::testing::{global_test, observation_quality};
 use landsurvey_adjust::{
-    Adjustment, Coordinate as Start, Equations, FreeNetwork, LevelNet, Matrix, ObservationCovariance, Options,
-    PlaneNet, Solution, Unknown, solve_free_network,
+    Adjustment, Coordinate as Start, Equations, FreeNetwork, LevelNet, Matrix, ObservationCovariance,
+    Options, PlaneNet, Solution, Unknown, solve_free_network,
 };
 use landsurvey_core::{Angle, AngleUnit, Azimuth, Component, Covariance, FrameAtEpoch, LengthUnit};
 use landsurvey_data::kinds::{
@@ -206,10 +206,13 @@ impl Solved {
 fn frame_of(model: Model, fields: &Coordinate) -> Result<FrameAtEpoch> {
     match model {
         Model::Levels => Ok(fields.elevation()?.vertical_frame().clone()),
-        Model::Plane => match fields.position()? {
-            Position::Grid(grid) => Ok(grid.frame().clone()),
-            _ => Err(DataError::WrongField { field: "control".into(), expected: "easting and northing" }.into()),
-        },
+        Model::Plane => {
+            match fields.position()? {
+                Position::Grid(grid) => Ok(grid.frame().clone()),
+                _ => Err(DataError::WrongField { field: "control".into(), expected: "easting and northing" }
+                    .into()),
+            }
+        }
     }
 }
 
@@ -321,7 +324,10 @@ fn start_places(rows: &[Row], start: &mut BTreeMap<Thing, Vec<f64>>) {
             if let (Some([east, north]), None, Some(distance)) =
                 (start.get(from).map(Vec::as_slice), start.get(to), distances.get(&(from, to)))
             {
-                new.push((to.clone(), vec![east + distance * bearing.sin(), north + distance * bearing.cos()]));
+                new.push((
+                    to.clone(),
+                    vec![east + distance * bearing.sin(), north + distance * bearing.cos()],
+                ));
             }
         }
         for (point, place) in new {
@@ -631,7 +637,10 @@ fn finish(net: &Net, like: &Coordinate, plan: Plan<'_>, adjusted: Adjusted) -> R
             to: About::new(to.clone())?,
             rows: rows.to_vec(),
             columns: rows.to_vec(),
-            values: (0..size).flat_map(|a| (0..size).map(move |b| (a, size + b))).map(|at| matrix[at]).collect(),
+            values: (0..size)
+                .flat_map(|a| (0..size).map(move |b| (a, size + b)))
+                .map(|at| matrix[at])
+                .collect(),
         });
     }
     solved.pairs = pairs;
