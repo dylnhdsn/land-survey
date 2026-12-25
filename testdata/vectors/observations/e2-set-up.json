@@ -1,0 +1,99 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Scaling and set-up errors, also by the rule of STAR*NET",
+  "operation": "scaled-covariance",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.2",
+    "example": "Example, second part"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.01,
+    "longitude_2_degrees": -104.99,
+    "height_2_m": 1700,
+    "covariance_mm2": [
+      4.0,
+      3.2,
+      -2.5,
+      3.2,
+      14.0,
+      -9.0,
+      -2.5,
+      -9.0,
+      12.0
+    ],
+    "factor": 3,
+    "centring_mm": 1.5,
+    "height_mm": 2
+  },
+  "expected": {
+    "ee_mm2": 32.128857,
+    "nn_mm2": 40.609613,
+    "uu_mm2": 214.26153,
+    "en_mm2": 0.9803,
+    "eu_mm2": -2.3646,
+    "nu_mm2": 1.6122,
+    "sigma_e_mm": 5.668,
+    "sigma_n_mm": 6.373,
+    "sigma_u_mm": 14.638,
+    "star_net_en_mm2": 1.1211,
+    "star_net_eu_mm2": -2.5989,
+    "star_net_nu_mm2": 1.7426
+  },
+  "tolerance": {
+    "ee_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "nn_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "uu_mm2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "en_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "eu_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "nu_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_e_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_n_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_u_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "star_net_en_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "star_net_eu_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "star_net_nu_mm2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

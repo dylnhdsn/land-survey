@@ -1,0 +1,43 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reduced observation of a direction of a set",
+  "operation": "spatial-direction",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.7",
+    "example": "Example, with numbers of our own"
+  },
+  "kind": "derived",
+  "source": "computed for this library with places and measurements of our own; second route outside the crate with 45 digits: axes by cross products, derivatives by central differences",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "x_1_m": 4345890.143,
+    "y_1_m": 614000.781,
+    "z_1_m": 4613950.036,
+    "x_2_m": 4347389.376,
+    "y_2_m": 613388.407,
+    "z_2_m": 4613053.889,
+    "direction_dms": "131-17-42.6",
+    "orientation_dms": "75-17-05.0"
+  },
+  "expected": {
+    "azimuth_degrees": 206.564568033,
+    "computed_direction_degrees": 131.27984581,
+    "misfit_arcsec": 55.1551
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "computed_direction_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "misfit_arcsec": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Stands in place of the example of the entry, whose numbers come from a paper with unknown terms and are not used here."
+}

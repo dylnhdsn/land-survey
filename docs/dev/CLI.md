@@ -146,6 +146,20 @@ A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figu
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
 | `gnss position` | computes the position of a receiver from the codes of one epoch or of a file | nothing |
+| `gyro azimuth` | computes the azimuth of a mark from the turning points of a gyro | nothing |
+| `star azimuth` | computes the azimuth of a mark from Polaris or another star, whose place is an input | nothing |
+| `prism correct` | corrects a distance that was recorded with the wrong prism constant | nothing |
+| `direction from-eccentric` | reduces a direction from an instrument beside the mark to the mark | nothing |
+| `direction to-ellipsoid` | reduces a direction or azimuth to the geodesic on the ellipsoid, with every correction | nothing |
+| `sight compute` | computes distance, azimuth and zenith angle between two marks in 3D, with their derivatives | nothing |
+| `sight to-grid` | reduces azimuth, direction and length from the ellipsoid to the grid of a zone | nothing |
+| `height leap-frog` | computes a height difference from an instrument between two targets | nothing |
+| `level rod` | corrects a levelled difference for scale, temperature and zero of the rods | nothing |
+| `level tide` | corrects a levelled difference for the attraction of Moon and Sun | nothing |
+| `level three-wire` | computes reading and length of a sight from three wires | nothing |
+| `baseline reduce` | reduces a GNSS vector to the marks and scales its covariance | nothing |
+| `baseline repeat` | finds the factors on the errors of a GNSS processor from repeated vectors | nothing |
+| `session plan` | counts sessions, independent vectors and redundancy of a GNSS campaign | nothing |
 
 ### convert
 
@@ -236,8 +250,14 @@ landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
 - **Each reduction** returns the start value, the reduced value, its standard deviation and the list of corrections with their sizes. The start value plus the corrections is the reduced value.
 - **k** is the ratio of the radii of the Earth and the ray, 0.13 without a value. Some programs write k/2 (0.07).
 - Do not give a height difference or a distance in which the instrument has already put the same correction.
+- **Either reduce or model, never both.** `direction to-ellipsoid`, `distance ellipsoid` and `sight to-grid` prepare observations for a net in two dimensions. `sight compute` gives what an instrument would read between two marks, with the derivatives for a net in three dimensions; it needs none of those reductions.
+- **Deflection of the vertical**: `xi_arcsec` to the north, `eta_arcsec` to the east. Without them they count as zero, and a warning says so.
+- `sight to-grid` returns only what was given: azimuth, direction, length. A direction gets the arc-to-chord correction only; the convergence is the same for the whole set.
+- `baseline reduce`: frame, epoch and `ends` have no default (`missing-frame`, `missing-epoch`). For `antenna-reference-points` the vertical antenna heights are needed. `correlations_stated` in the result says whether the input had correlations.
+- `star azimuth` adds the diurnal aberration. The place of the star comes from an almanac: apparent, for the date.
 
 ```
+landsurvey level three-wire --upper-m 1.632 --middle-m 1.411 --lower-m 1.191
 landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-height-m 1.6 --target-height-m 1.5
 landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
 ```

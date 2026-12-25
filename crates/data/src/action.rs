@@ -126,7 +126,8 @@ struct Stored {
 }
 
 fn check_time(text: &str) -> Result<()> {
-    let wrong = Error::WrongField { field: "time", expected: "a time in UTC such as 2026-12-25T08:00:00Z" };
+    let wrong =
+        Error::WrongField { field: "time".into(), expected: "a time in UTC such as 2026-12-25T08:00:00Z" };
     match text.strip_suffix('Z') {
         Some(civil) if text.len() >= 20 && text.get(10..11) == Some("T") && Civil::parse(civil).is_ok() => {
             Ok(())
@@ -145,7 +146,7 @@ impl NewAction {
         self.actor.check()?;
         check_time(&self.time)?;
         if self.command.trim().is_empty() {
-            return Err(Error::MissingField { field: "command" });
+            return Err(Error::MissingField { field: "command".into() });
         }
         let unwritable = |error: serde_json::Error| Error::UnreadableBody { reason: error.to_string() };
         let request: &RawValue = serde_json::from_str(self.request.as_str()).map_err(unwritable)?;

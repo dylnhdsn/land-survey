@@ -1,0 +1,60 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Computed zenith angle with refraction",
+  "operation": "spatial-zenith",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the unit vector of the plumb line",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8,
+    "sigma_slope_mm": 9.14,
+    "sigma_zenith_arcsec": 1.5,
+    "centring_mm": 1.5,
+    "heights_mm": 2,
+    "k": 0.13,
+    "sigma_k": 0.05,
+    "radius_m": 6377433.365
+  },
+  "expected": {
+    "geometric_degrees": 86.854854545,
+    "refraction_arcsec": -11.386601,
+    "computed_degrees": 86.8516916,
+    "refraction_sigma_arcsec": 4.38,
+    "sigma_arcsec": 4.63
+  },
+  "tolerance": {
+    "geometric_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "refraction_arcsec": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "computed_degrees": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "refraction_sigma_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The refraction is -11.3866015 arcsec to seven digits; the entry rounds it to -11.386602, the exact value -11.38660149 rounds to -11.386601."
+}

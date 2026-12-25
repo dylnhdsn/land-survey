@@ -1,0 +1,162 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Values to compute with, from the text and unit of a source",
+  "operation": "stated-quantity",
+  "reference": {
+    "document": "docs/dev/DATA-LAYER.md",
+    "entry": "1.2",
+    "example": "a number as text with its unit"
+  },
+  "kind": "derived",
+  "source": "exact fractions of Python, rounded once; US survey foot 1200/3937 m, international foot 0.3048 m, 1013.25 hPa = 760 mm of mercury (docs/research/math/02-observations.md, B.2), acre 43,560 square feet (docs/research/math/01-geodesy.md, table of units)",
+  "inputs": {
+    "us_feet": {
+      "stated": "60.00",
+      "unit": "foot-us-survey"
+    },
+    "international_feet": {
+      "stated": "60.00",
+      "unit": "foot-international"
+    },
+    "millimetres": {
+      "stated": "-30",
+      "unit": "millimetre"
+    },
+    "fahrenheit": {
+      "stated": "68",
+      "unit": "fahrenheit"
+    },
+    "fahrenheit_below": {
+      "stated": "-40",
+      "unit": "fahrenheit"
+    },
+    "kelvin": {
+      "stated": "293.15",
+      "unit": "kelvin"
+    },
+    "mercury_millimetres": {
+      "stated": "760",
+      "unit": "millimetre-of-mercury"
+    },
+    "mercury_inches": {
+      "stated": "29.92",
+      "unit": "inch-of-mercury"
+    },
+    "pascal": {
+      "stated": "101325",
+      "unit": "pascal"
+    },
+    "ppm": {
+      "stated": "1.5",
+      "unit": "ppm"
+    },
+    "percent": {
+      "stated": "2.5",
+      "unit": "percent"
+    },
+    "hectare": {
+      "stated": "1.25",
+      "unit": "hectare"
+    },
+    "us_acre": {
+      "stated": "1",
+      "unit": "acre-us-survey"
+    },
+    "international_acre": {
+      "stated": "1",
+      "unit": "acre-international"
+    },
+    "degrees": {
+      "stated": "90",
+      "unit": "degree"
+    },
+    "gon": {
+      "stated": "100",
+      "unit": "gon"
+    }
+  },
+  "expected": {
+    "us_feet": 18.288036576073154,
+    "international_feet": 18.288,
+    "millimetres": -0.03,
+    "fahrenheit": 20.0,
+    "fahrenheit_below": -40.0,
+    "kelvin": 20.0,
+    "mercury_millimetres": 1013.25,
+    "mercury_inches": 1013.2073368421053,
+    "pascal": 1013.25,
+    "ppm": 1.5e-06,
+    "percent": 0.025,
+    "hectare": 12500.0,
+    "us_acre": 4046.872609874252,
+    "international_acre": 4046.8564224,
+    "degrees": 1.5707963267948966,
+    "gon": 1.5707963267948966
+  },
+  "tolerance": {
+    "us_feet": {
+      "absolute": 1.8e-14,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "international_feet": {
+      "absolute": 1.8e-14,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "millimetres": {
+      "absolute": 3e-17,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "fahrenheit": {
+      "absolute": 1e-13,
+      "why": "rounding near the zero of the other scale"
+    },
+    "fahrenheit_below": {
+      "absolute": 1e-13,
+      "why": "rounding near the zero of the other scale"
+    },
+    "kelvin": {
+      "absolute": 1e-13,
+      "why": "rounding near the zero of the other scale"
+    },
+    "mercury_millimetres": {
+      "absolute": 1e-12,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "mercury_inches": {
+      "absolute": 1e-12,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "pascal": {
+      "absolute": 1e-12,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "ppm": {
+      "absolute": 1.5e-21,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "percent": {
+      "absolute": 2.5e-17,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "hectare": {
+      "absolute": 1.3e-11,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "us_acre": {
+      "absolute": 4e-12,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "international_acre": {
+      "absolute": 4e-12,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "degrees": {
+      "absolute": 1.6e-15,
+      "why": "1e-15 of the value, a few units of its last bit"
+    },
+    "gon": {
+      "absolute": 1.6e-15,
+      "why": "1e-15 of the value, a few units of its last bit"
+    }
+  }
+}
