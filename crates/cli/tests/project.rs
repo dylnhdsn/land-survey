@@ -66,6 +66,7 @@ fn agent() -> Value {
 /// The project that the examples of the table work on.
 fn prepared() -> Folder {
     let folder = Folder::new();
+    copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/examples"), &folder.0);
     std::fs::write(folder.0.join("deed.txt"), "thence N 45 E 60.00 feet").unwrap();
     folder.good(
         "project create",
@@ -133,7 +134,8 @@ fn table() -> Vec<Value> {
 
 /// The commands on a project, a record or a file.
 fn of_projects() -> Vec<Value> {
-    table().into_iter().filter(|entry| entry.get("example").is_some()).collect()
+    let own = |entry: &Value| landsurvey_jobs::table::find(entry["name"].as_str().unwrap()).is_some();
+    table().into_iter().filter(own).collect()
 }
 
 const CHANGES: [&str; 4] = ["nothing", "the project", "new folder", "new file"];
@@ -172,8 +174,8 @@ fn the_table_is_the_one_of_the_document() {
 #[test]
 fn every_example_runs_and_changes_only_what_the_table_says() {
     let ready = prepared();
-    let entries = of_projects();
-    assert_eq!(entries.len(), landsurvey_jobs::table::COMMANDS.len());
+    let entries = table();
+    assert!(entries.len() > landsurvey_jobs::table::COMMANDS.len());
     for entry in entries {
         let name = entry["name"].as_str().unwrap();
         for word in ["does", "changes", "who"] {
@@ -207,7 +209,7 @@ fn every_example_runs_and_changes_only_what_the_table_says() {
 fn every_command_refuses_an_unknown_field_and_changes_nothing() {
     let ready = prepared();
     let before = bytes(&ready.0);
-    for entry in of_projects() {
+    for entry in table() {
         let name = entry["name"].as_str().unwrap();
         let mut request = entry["example"].clone();
         request["nonsense"] = json!(1);
@@ -348,4 +350,46 @@ fn a_project_comes_back_from_its_export_and_a_lost_file_too() {
     let forged = folder.run("project import", &json!({"project": "forged", "from": "forged.jsonl"}));
     assert_eq!(error_of(&forged), "project-damaged");
     assert!(!folder.0.join("forged").exists());
+}
+
+/// Each name that a library or the program itself can give stands at some command.
+#[test]
+fn the_names_of_errors_are_those_of_the_code() {
+    let quoted =
+        |text: &str| -> BTreeSet<String> { text.split('"').skip(1).step_by(2).map(str::to_owned).collect() };
+    let read = |path: &Path| std::fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut given = BTreeSet::new();
+    for file in ["core", "geodesy", "observations", "adjust", "cogo", "gnss"]
+        .map(|name| format!("{name}/src/error.rs"))
+        .into_iter()
+        .chain(["formats/src/gnss/base.rs".to_owned()])
+    {
+        let text = read(&crates.join(&file));
+        let names = text.split("fn name(&self)").last().unwrap().split("\n    }\n").next().unwrap();
+        assert!(!quoted(names).is_empty(), "{file}");
+        given.extend(quoted(names));
+    }
+    for entry in std::fs::read_dir(crates.join("cli/src")).unwrap() {
+        let text = read(&entry.unwrap().path());
+        let code = text.split("#[cfg(test)]").next().unwrap();
+        for call in code.split("Failure::new(").skip(1) {
+            let first = call.trim_start();
+            if first.starts_with('"') {
+                given.insert(first.split('"').nth(1).unwrap().to_owned());
+            }
+        }
+    }
+    // They say that no command was found, so they belong to none.
+    let of_no_command = ["unknown-command", "missing-verb", "unknown-verb"];
+    let listed: BTreeSet<String> = table()
+        .iter()
+        .flat_map(|entry| entry["errors"].as_array().unwrap().clone())
+        .map(|name| name.as_str().unwrap().to_owned())
+        .collect();
+    let missing: Vec<_> = given
+        .iter()
+        .filter(|name| !listed.contains(*name) && !of_no_command.contains(&name.as_str()))
+        .collect();
+    assert!(missing.is_empty(), "at no command: {missing:?}");
 }

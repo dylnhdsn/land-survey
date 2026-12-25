@@ -15,6 +15,7 @@ mod records;
 mod reductions;
 mod request;
 mod spatial;
+mod table;
 
 use landsurvey_core::LeapSecondTable;
 use request::{Failure, Request};
@@ -848,20 +849,7 @@ fn help(mut request: Request) -> Outcome {
 }
 
 fn describe(commands: &[Command]) -> Vec<Value> {
-    commands
-        .iter()
-        .map(|command| {
-            if let Some(entry) = landsurvey_jobs::table::find(command.name) {
-                return entry.to_json();
-            }
-            json!({
-                "name": command.name,
-                "does": command.does,
-                "changes": command.changes,
-                "fields": (command.fields)(),
-            })
-        })
-        .collect()
+    commands.iter().map(|command| table::entry(command).to_json()).collect()
 }
 
 /// Finds the command that the first one or two arguments name. Returns its name as given, and the

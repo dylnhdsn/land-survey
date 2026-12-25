@@ -48,12 +48,17 @@ fn tree(root: &str) -> BTreeSet<String> {
     tree
 }
 
-/// `landsurvey-data` tests its own packages one by one; here only crates of this project come on top.
+/// `landsurvey-data` tests its own packages one by one. On top come crates of this project, and what
+/// `geodesy` unpacks grids with; none of it opens connections. A new one has to be looked at.
 #[test]
-fn no_foreign_package_comes_on_top_of_the_data_layer() {
+fn only_known_packages_come_on_top_of_the_data_layer() {
     let data = tree("landsurvey-data");
     let own = tree("landsurvey-jobs");
-    let new: Vec<_> = own.difference(&data).filter(|name| !name.starts_with("landsurvey-")).collect();
+    let known = ["adler2", "crc32fast", "flate2", "miniz_oxide", "simd-adler32"];
+    let new: Vec<_> = own
+        .difference(&data)
+        .filter(|name| !name.starts_with("landsurvey-") && !known.contains(&name.as_str()))
+        .collect();
     assert!(new.is_empty(), "{new:?}");
 }
 

@@ -1,0 +1,8 @@
+     3.05           OBSERVATION DATA    M                   RINEX VERSION / TYPE
+TEST                                                        MARKER NAME
+        1.5000        0.0000        0.0000                  ANTENNA: DELTA H/E/N
+G    2 C1C L1C                                              SYS / # / OBS TYPES
+  2024     3     5     0     0    0.0000000     GPS         TIME OF FIRST OBS
+                                                            END OF HEADER
+> 2024 03 05 00 00  0.0000000  0  1
+G07  22000000.125 7 115610000.25017
