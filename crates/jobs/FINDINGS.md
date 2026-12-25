@@ -26,3 +26,21 @@ What the design leaves open or has different, seen while building DL3, and what 
 
 - `project status` works out the whole list for each page, and `project log` reads every action. `record list` without a search reads every record that fits.
 - A list with `after` in a search begins behind that record; when it is no longer in the result, the page is empty.
+
+# Findings of DL5
+
+| Section | What we saw | What the code does |
+|---|---|---|
+| 1.5 | The rule file marks 76 rules as `program`, but has only text; no coded test. | A file of methods beside it. It could go into the rule file with `schema_version` 2. |
+| 1.5 | Most of those rules ask what a drawing shows. No record says that. | They are `open` and name what is missing. DL6 can say it by the roles of an output's inputs (`shown`). |
+| 1.5 | No record holds the day of filing, a monument that was set, reset or removed, or an accuracy that is claimed. | Those rules are `not-judged`. DL6, or the kinds, would need them. |
+| 1.5 | `ca.guide.closure` says feet without naming the foot. | US survey foot, noted in the entry; the two differ by 0.01 micrometre at 0.02 ft. |
+| 1.3 | `question` had no field for what it concerns. | `about`, decided by the exec. |
+| 1.3 | The bearing of a curved course does not say whether it is the tangent, a radial line or the chord. | `parcel build` asks with `bearing_of`; `chord_bearing` needs no answer. |
+| 4.2 | A `line` could be corrected by hand although it is computed. | Refused; `parcel build` makes its next version. |
+| 4.4 | An agent could withdraw an open question, or take its licence or its things away. | Refused with `person-needed`; so is withdrawing an answered check. |
+
+- **Area.** From courses only with an allowed misclosure, on the plane of the document; from coordinates on their grid. Never on the ground.
+- **A parcel from coordinates has no misclosure**: it always closes, which proves nothing about the numbers on a map.
+- **Calls to monuments and adjoiners** count by their numbers. Where they end on the ground is for a person to say.
+- **`material` names every current record of its kinds** as an input, so a correction of any of them puts the check out of date. A record added later does not.

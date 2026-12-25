@@ -15,6 +15,8 @@ pub enum Error {
     Data(landsurvey_data::Error),
     /// An error of the geodesy crate.
     Geodesy(landsurvey_geodesy::Error),
+    /// An error of the cogo crate.
+    Cogo(landsurvey_cogo::Error),
     /// An error in one entry of a list.
     At {
         /// The place, such as `items[3]`.
@@ -43,6 +45,11 @@ pub enum Error {
         /// The command that makes its next version, if there is one yet.
         command: Option<&'static str>,
     },
+    /// A question has no valid decision, and this depends on it.
+    OpenQuestion {
+        /// The question.
+        question: String,
+    },
     /// A value outside its limits.
     OutOfRange {
         /// The field.
@@ -59,10 +66,12 @@ impl Error {
         match self {
             Self::Data(error) => error.name(),
             Self::Geodesy(error) => error.name(),
+            Self::Cogo(error) => error.name(),
             Self::At { error, .. } => error.name(),
             Self::FrameContradiction { .. } => "frame-contradiction",
             Self::ClosedToAgents { .. } => "closed-to-agents",
             Self::NotStated { .. } => "wrong-record-kind",
+            Self::OpenQuestion { .. } => "open-question",
             Self::OutOfRange { .. } => "out-of-range",
         }
     }
@@ -77,6 +86,7 @@ impl Error {
             }
             Self::Data(error) => error.next_step().into(),
             Self::Geodesy(error) => error.next_step().into(),
+            Self::Cogo(error) => error.next_step().into(),
             Self::At { error, .. } => error.next_step(),
             Self::FrameContradiction { .. } => {
                 "Find out which frame the source means, or correct `frame_moves`.".into()
@@ -91,6 +101,9 @@ impl Error {
             Self::NotStated { command: None, .. } => {
                 "Correct the records it was made from. The command for its next version is not built yet."
                     .into()
+            }
+            Self::OpenQuestion { .. } => {
+                "Let a person answer the question with `decision make`; a decision that is out of date has to be confirmed.".into()
             }
             Self::OutOfRange { .. } => "Give a value within the limits.".into(),
         }
@@ -108,6 +121,7 @@ impl fmt::Display for Error {
         match self {
             Self::Data(error) => error.fmt(f),
             Self::Geodesy(error) => error.fmt(f),
+            Self::Cogo(error) => error.fmt(f),
             Self::At { place, error } => write!(f, "{place}: {error}"),
             Self::FrameContradiction { frame, moves } => write!(
                 f,
@@ -123,6 +137,9 @@ impl fmt::Display for Error {
             ),
             Self::NotStated { record, .. } => {
                 write!(f, "{record} was computed or decided; only what somebody stated is corrected")
+            }
+            Self::OpenQuestion { question } => {
+                write!(f, "{question} has no valid answer, and this depends on it")
             }
             Self::OutOfRange { field, expected } => write!(f, "the field \"{field}\" must be {expected}"),
         }
@@ -140,5 +157,11 @@ impl From<landsurvey_data::Error> for Error {
 impl From<landsurvey_geodesy::Error> for Error {
     fn from(error: landsurvey_geodesy::Error) -> Self {
         Self::Geodesy(error)
+    }
+}
+
+impl From<landsurvey_cogo::Error> for Error {
+    fn from(error: landsurvey_cogo::Error) -> Self {
+        Self::Cogo(error)
     }
 }

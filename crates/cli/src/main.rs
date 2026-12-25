@@ -1,6 +1,7 @@
 //! The command line program `landsurvey`: JSON in, JSON out. The rules are in `docs/dev/CLI.md`.
 
 mod adjust;
+mod boundary;
 mod cogo;
 mod convert;
 mod frames;

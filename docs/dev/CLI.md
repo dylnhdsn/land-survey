@@ -206,6 +206,12 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `document add` | adds deeds, maps, corner records, field notes | the project |
 | `course add` | adds the calls of a document | the project |
 | `evidence add` | adds what was searched for in the field, found or not | the project |
+| `parcel build` | makes lines and a parcel from courses or from coordinates, with misclosure and area | the project |
+| `question open` | writes down a question with its options, effects and evidence | the project |
+| `decision make` | the answer of a person to a question, with the reason; only a person | the project |
+| `ruleset add` | takes the rules of a state, with those of a county over them | the project |
+| `ruleset check` | checks parcels or outputs against the rules, one check for each rule | the project |
+| `check answer` | the answer of a person to a rule that is open or prepared; only a person | the project |
 
 `landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works. Every command has such an entry. The errors are those that can come out of the libraries behind it, so the list is longer than what a single request can meet.
 

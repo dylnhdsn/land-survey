@@ -537,6 +537,7 @@ dependencies = [
 name = "landsurvey-jobs"
 version = "0.1.0"
 dependencies = [
+ "landsurvey-cogo",
  "landsurvey-core",
  "landsurvey-data",
  "landsurvey-geodesy",

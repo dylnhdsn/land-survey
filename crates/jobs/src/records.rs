@@ -12,20 +12,21 @@ use landsurvey_data::{
 
 use crate::call::{Call, Done, Item, Page, draft, has_field, run};
 use crate::error::{Error, Result};
-use crate::rules::{Sight, may_change};
+use crate::rules::{Sight, may_change, may_change_question};
 
 /// Kinds that nobody corrects by hand, with the command that makes their next version. A unit that
 /// builds such a command names it here.
-const NOT_STATED: [(&str, Option<&str>); 9] = [
+const NOT_STATED: [(&str, Option<&str>); 10] = [
     ("reading", None),
     ("reduction", None),
     ("run", None),
-    ("parcel", None),
-    ("ruleset", None),
-    ("check", None),
+    ("parcel", Some("parcel build")),
+    ("ruleset", Some("ruleset add")),
+    ("check", Some("ruleset check` or `check answer")),
     ("output", None),
-    ("decision", None),
+    ("decision", Some("decision make")),
     ("signature", None),
+    ("line", Some("parcel build")),
 ];
 
 /// A record as it is shown.
@@ -87,6 +88,14 @@ pub(crate) fn read<T>(
     let view = project.view()?;
     let sight = Sight::of(reader, view.settings()?)?;
     look(&project, &view, sight)
+}
+
+/// The record of a kind that an action wrote last.
+pub(crate) fn of_action(folder: &Path, action: u64, kind: &str) -> Result<RecordName> {
+    let project = Project::open(folder, Access::Read)?;
+    let names = project.view()?.records_of_action(action, 0, u32::MAX)?;
+    let last = names.into_iter().rev().find(|name| name.thing.kind.as_str() == kind);
+    Ok(last.ok_or_else(|| DataError::ProjectDamaged { place: format!("action {action}") })?)
 }
 
 /// What to list.
@@ -397,6 +406,9 @@ pub fn correct(
                 return Err(DataError::WrongField { field: "sha256".into(), expected }.into());
             }
             let inputs = next_inputs(writer.view(), &base, inputs)?;
+            if kind == "question" {
+                may_change_question(&call.actor, &before, &after)?;
+            }
             let draft = draft(kind, &Item { fields: after, inputs }, remarks, "")?;
             writer.correct(record, &draft)?;
             Ok(())
@@ -419,7 +431,10 @@ pub fn withdraw(folder: &Path, call: &Call, record: &RecordName) -> Result<Done>
         call,
         |_, _| Ok(()),
         |writer, (), _, _| {
+            // The next version of a decision needs a person whether or not there is one yet.
             may_change(&call.actor, record, &Value::Null, None)?;
+            let before = writer.view().record(record)?.body.value();
+            may_change(&call.actor, record, &before, None)?;
             writer.withdraw(record)?;
             Ok(())
         },

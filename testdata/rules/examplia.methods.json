@@ -1,0 +1,75 @@
+{
+ "schema": "state-rule-methods",
+ "schema_version": 1,
+ "state": "XA",
+ "for_compiled": "2026-12-20",
+ "notice": "Invented for tests. There is no such state, county or law.",
+ "methods": {
+  "xa.map.closure": {
+   "section": "1",
+   "reviewed": false,
+   "method": "closure",
+   "largest": {
+    "stated": "0.05",
+    "unit": "metre"
+   },
+   "one_in": 5000,
+   "below": false,
+   "condition_known": true
+  },
+  "xa.map.curves": {
+   "section": "2",
+   "reviewed": false,
+   "method": "curve-parts",
+   "parts": [
+    "radius",
+    "arc"
+   ]
+  },
+  "xa.map.reference": {
+   "section": "3",
+   "reviewed": false,
+   "method": "each-has",
+   "kind": "evidence",
+   "having": {
+    "result": "found"
+   },
+   "fields": [
+    "calls"
+   ]
+  },
+  "xa.map.bearings": {
+   "section": "4",
+   "reviewed": false,
+   "method": "shown",
+   "role": "basis-of-bearings",
+   "kind": "document",
+   "field": "basis_of_bearings"
+  },
+  "xa.map.scale": {
+   "section": "5",
+   "reviewed": false,
+   "method": "not-judged",
+   "missing": "what the drawing shows"
+  },
+  "xa.map.witness": {
+   "section": "6",
+   "reviewed": false,
+   "method": "material",
+   "kinds": [
+    "evidence"
+   ]
+  },
+  "xa.corner.form": {
+   "section": "7",
+   "reviewed": false,
+   "method": "not-judged",
+   "missing": "the form"
+  },
+  "xa.duty": {
+   "section": "8",
+   "reviewed": false,
+   "method": "person"
+  }
+ }
+}

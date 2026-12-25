@@ -214,6 +214,19 @@ impl Request {
         self.object(name).map(|object| object.fields)
     }
 
+    /// Takes a list of texts, if it is there.
+    pub fn optional_texts(&mut self, name: &str) -> Result<Option<Vec<String>>, Failure> {
+        if !self.fields.contains_key(name) {
+            return Ok(None);
+        }
+        let place = self.place(name);
+        let value = self.take_json(name)?;
+        let texts = value
+            .as_array()
+            .and_then(|list| list.iter().map(|one| one.as_str().map(str::to_owned)).collect());
+        texts.map(Some).ok_or_else(|| wrong_type(&place, "a list of texts", &value, "Write [\"a\", \"b\"]."))
+    }
+
     /// Takes a whole number from 0, if it is there.
     pub fn optional_count(&mut self, name: &str) -> Result<Option<u64>, Failure> {
         let Some(value) = self.fields.remove(name) else { return Ok(None) };
