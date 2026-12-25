@@ -4,6 +4,9 @@ mod adjust;
 mod cogo;
 mod convert;
 mod geodesy;
+mod gnss_files;
+mod observations;
+mod projection;
 mod request;
 
 use landsurvey_core::LeapSecondTable;
@@ -28,7 +31,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 27] = [
+const COMMANDS: [Command; 57] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -217,6 +220,216 @@ const COMMANDS: [Command; 27] = [
         changes: "nothing",
         fields: cogo::resection_fields,
         run: cogo::resection_command,
+    },
+    Command {
+        name: "gnss-file summary",
+        does: "Says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read.",
+        changes: "nothing",
+        fields: gnss_files::summary_fields,
+        run: gnss_files::summary,
+    },
+    Command {
+        name: "rinex epoch",
+        does: "Reads the observations of one epoch of a RINEX observation file.",
+        changes: "nothing",
+        fields: gnss_files::epoch_fields,
+        run: gnss_files::epoch,
+    },
+    Command {
+        name: "rinex ephemeris",
+        does: "Reads the broadcast messages of one satellite from a RINEX navigation file.",
+        changes: "nothing",
+        fields: gnss_files::ephemeris_fields,
+        run: gnss_files::ephemeris,
+    },
+    Command {
+        name: "sp3 satellite",
+        does: "Reads the positions and clocks of one satellite from an SP3 file.",
+        changes: "nothing",
+        fields: gnss_files::orbit_fields,
+        run: gnss_files::orbit,
+    },
+    Command {
+        name: "rinex-clock values",
+        does: "Reads the clock values of one satellite or station from a RINEX clock file.",
+        changes: "nothing",
+        fields: gnss_files::clock_fields,
+        run: gnss_files::clock,
+    },
+    Command {
+        name: "antex antenna",
+        does: "Reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction.",
+        changes: "nothing",
+        fields: gnss_files::antenna_fields,
+        run: gnss_files::antenna,
+    },
+    Command {
+        name: "grid zones",
+        does: "Lists the zones of a state plane system with their foot and the source of their constants.",
+        changes: "nothing",
+        fields: projection::zones_fields,
+        run: projection::grid_zones,
+    },
+    Command {
+        name: "grid from-geodetic",
+        does: "Computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS.",
+        changes: "nothing",
+        fields: projection::from_geodetic_fields,
+        run: projection::grid_from_geodetic,
+    },
+    Command {
+        name: "grid to-geodetic",
+        does: "Computes latitude and longitude from easting and northing in a zone.",
+        changes: "nothing",
+        fields: projection::to_geodetic_fields,
+        run: projection::grid_to_geodetic,
+    },
+    Command {
+        name: "projection forward",
+        does: "Computes easting and northing in a projection with constants of your own.",
+        changes: "nothing",
+        fields: projection::projection_forward_fields,
+        run: projection::projection_forward,
+    },
+    Command {
+        name: "projection inverse",
+        does: "Computes latitude and longitude from easting and northing in a projection of your own.",
+        changes: "nothing",
+        fields: projection::projection_inverse_fields,
+        run: projection::projection_inverse,
+    },
+    Command {
+        name: "projection line",
+        does: "Computes scale factor, ellipsoidal length and t - T of a line on the grid.",
+        changes: "nothing",
+        fields: projection::projection_line_fields,
+        run: projection::projection_line,
+    },
+    Command {
+        name: "grid-reference encode",
+        does: "Writes the grid reference of MGRS and USNG for a place.",
+        changes: "nothing",
+        fields: projection::encode_fields,
+        run: projection::reference_encode,
+    },
+    Command {
+        name: "grid-reference decode",
+        does: "Reads a grid reference of MGRS or USNG.",
+        changes: "nothing",
+        fields: projection::decode_fields,
+        run: projection::reference_decode,
+    },
+    Command {
+        name: "ground factor",
+        does: "Computes elevation factor and combined factor, and distances between grid and ground.",
+        changes: "nothing",
+        fields: projection::ground_fields,
+        run: projection::ground,
+    },
+    Command {
+        name: "direction two-faces",
+        does: "Reduces a direction and a zenith angle observed in both faces, with the index error.",
+        changes: "nothing",
+        fields: observations::two_faces_fields,
+        run: observations::direction_two_faces,
+    },
+    Command {
+        name: "direction adjust-sets",
+        does: "Adjusts sets of directions of one station, also incomplete ones.",
+        changes: "nothing",
+        fields: observations::adjust_sets_fields,
+        run: observations::direction_adjust_sets,
+    },
+    Command {
+        name: "angle precision",
+        does: "Computes the standard deviation of an angle to expect, by pointing, levelling and centring.",
+        changes: "nothing",
+        fields: observations::angle_precision_fields,
+        run: observations::angle_precision,
+    },
+    Command {
+        name: "sun azimuth",
+        does: "Computes azimuth and altitude of the Sun, to about 1 arc minute.",
+        changes: "nothing",
+        fields: observations::sun_fields,
+        run: observations::sun_azimuth,
+    },
+    Command {
+        name: "air refractivity",
+        does: "Computes the refractivity of the air for light by Ciddor and by the closed form.",
+        changes: "nothing",
+        fields: observations::air_refractivity_fields,
+        run: observations::air_refractivity,
+    },
+    Command {
+        name: "distance first-velocity",
+        does: "Corrects a distance for the air (first velocity correction).",
+        changes: "nothing",
+        fields: observations::first_velocity_fields,
+        run: observations::distance_first_velocity,
+    },
+    Command {
+        name: "distance horizontal",
+        does: "Reduces a slope distance to the horizontal at a chosen elevation, by the zenith angle.",
+        changes: "nothing",
+        fields: observations::horizontal_fields,
+        run: observations::distance_horizontal,
+    },
+    Command {
+        name: "distance ellipsoid",
+        does: "Reduces a slope distance to the ellipsoid, by the ellipsoidal heights of both ends.",
+        changes: "nothing",
+        fields: observations::distance_ellipsoid_fields,
+        run: observations::distance_ellipsoid,
+    },
+    Command {
+        name: "distance calibrate",
+        does: "Finds scale and constant of a distance meter from lengths on a base line.",
+        changes: "nothing",
+        fields: observations::distance_calibrate_fields,
+        run: observations::distance_calibrate,
+    },
+    Command {
+        name: "height trigonometric",
+        does: "Computes a height difference from a slope distance and one zenith angle.",
+        changes: "nothing",
+        fields: observations::height_trigonometric_fields,
+        run: observations::height_trigonometric,
+    },
+    Command {
+        name: "height reciprocal",
+        does: "Computes a height difference from zenith angles at both ends.",
+        changes: "nothing",
+        fields: observations::height_reciprocal_fields,
+        run: observations::height_reciprocal,
+    },
+    Command {
+        name: "level set-up",
+        does: "Reduces one set-up of a level with unequal sights.",
+        changes: "nothing",
+        fields: observations::level_set_up_fields,
+        run: observations::level_set_up,
+    },
+    Command {
+        name: "level collimation-test",
+        does: "Finds the collimation of a level from two set-ups.",
+        changes: "nothing",
+        fields: observations::collimation_test_fields,
+        run: observations::level_collimation_test,
+    },
+    Command {
+        name: "level double-run",
+        does: "Computes means, misclosures, limits and precision of sections levelled twice.",
+        changes: "nothing",
+        fields: observations::double_run_fields,
+        run: observations::level_double_run,
+    },
+    Command {
+        name: "level gravity",
+        does: "Computes geopotential, orthometric and dynamic differences of a levelled line.",
+        changes: "nothing",
+        fields: observations::level_gravity_fields,
+        run: observations::level_gravity,
     },
 ];
 

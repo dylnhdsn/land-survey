@@ -36,7 +36,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 | B.4 Prism constant | done | `distance::PrismConstant`, `symmetry_point_m` | vectors, `b3_and_b4_edges` |
 | B.5 Calibration | done for equal weights; missing: weights, covariances of the published lengths, critical values for other sizes than the document prints | `baseline::*`, `distance::DistanceCalibration` | vectors (2 published), `b5_*` |
 | B.6 Horizontal length | done, all three forms | `slope::horizontal_*`, `slope_from_horizontal_m`, `mark_to_mark_m` | vectors, `b6_*` |
-| B.7 Ellipsoid | **partly**: the grid part waits for the projections of `geodesy` | `slope::ellipsoid_length`, `slope_from_ellipsoid_m`, `ellipsoid_from_horizontal_m`, `radius_in_azimuth_m` | vectors, `b6_and_b7_*` |
+| B.7 Ellipsoid | **partly**: the grid part is a later unit, on the projections of `geodesy` | `slope::ellipsoid_length`, `slope_from_ellipsoid_m`, `ellipsoid_from_horizontal_m`, `radius_in_azimuth_m` | vectors, `b6_and_b7_*` |
 | B.8 Footprint | done | `distance::footprint` | vectors |
 | C.1 Height from one zenith angle | done | `heighting::height_difference`, `height_difference_from_horizontal` | vectors, `c1_*` |
 | C.2 Refraction | done | `refraction::*` | vectors, `c2_*` |
@@ -53,3 +53,14 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 ## Units
 
 Beside those of the conventions, this crate uses, always with the unit in the name or the doc comment: °C and K for temperature, hPa for air pressure, % for humidity, µm for light, ppm for refractivity, m/s² for gravity, m²/s² for geopotential.
+
+## Commands
+
+`direction two-faces`, `direction adjust-sets`, `angle precision`, `sun azimuth`, `air refractivity`, `distance first-velocity`, `distance horizontal`, `distance ellipsoid`, `distance calibrate`, `height trigonometric`, `height reciprocal`, `level set-up`, `level collimation-test`, `level double-run`, `level gravity`. They are in `crates/cli/src/observations.rs`; their rules are in `docs/dev/CLI.md`. The other functions have no command yet.
+
+## For the next parts
+
+- The projections are in `geodesy` now: the grid part of B.7 and F.3 can be added to `slope`.
+- `Reduced` carries the corrections of F and G, too: a new one is a new variant of `Correction`.
+- `precision::centring_in_angle`, `centring_in_direction_rad` and `NetworkCentring` give centring as standard deviations, for the weights of `adjust`.
+- `least_squares` is private and small, because this crate stands before `adjust`.

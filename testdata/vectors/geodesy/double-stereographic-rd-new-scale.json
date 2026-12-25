@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Amersfoort, RD New: scale",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.6",
+    "example": "Double stereographic"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "projection": "double-stereographic",
+    "ellipsoid": "Bessel 1841",
+    "origin_latitude_packed": "52.0922178",
+    "origin_longitude_packed": "5.2315500",
+    "scale": 0.9999079,
+    "false_easting_m": 155000,
+    "false_northing_m": 463000,
+    "latitude_degrees": 53,
+    "longitude_degrees": 6
+  },
+  "expected": {
+    "scale_factor": 0.99997255896
+  },
+  "tolerance": {
+    "scale_factor": {
+      "absolute": 5e-12,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

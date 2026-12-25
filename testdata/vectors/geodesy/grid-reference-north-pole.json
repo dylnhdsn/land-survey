@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A reference near the north pole",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "derived",
+  "source": "computed for the document; the standard scaled the place from a map",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 86.76666666666667,
+    "longitude_degrees": -132.5,
+    "digits": 2
+  },
+  "expected": {
+    "grid_reference": "YXK3542",
+    "easting_m": 1735267.0,
+    "northing_m": 2242583.0
+  },
+  "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    },
+    "easting_m": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The standard prints YXK3543 for coordinates scaled from a map (1735000, 2243000)."
+}

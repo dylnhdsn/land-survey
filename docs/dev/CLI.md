@@ -81,6 +81,36 @@ Errors of the command line itself, beside those of the libraries:
 | `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
 | `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
 | `station resection` | a station from directions to three known points | nothing |
+| `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
+| `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
+| `rinex ephemeris` | reads the broadcast messages of one satellite from a RINEX navigation file | nothing |
+| `sp3 satellite` | reads the positions and clocks of one satellite from an SP3 file | nothing |
+| `rinex-clock values` | reads the clock values of one satellite or station from a RINEX clock file | nothing |
+| `antex antenna` | reads the calibration of a receiver antenna from an ANTEX file, and its correction in one direction | nothing |
+| `grid zones` | lists state plane zones with their foot and the source of their constants | nothing |
+| `grid from-geodetic` | computes easting, northing, scale and convergence in a zone of SPCS 83, SPCS2022, UTM or UPS | nothing |
+| `grid to-geodetic` | computes latitude and longitude from easting and northing in a zone | nothing |
+| `projection forward` | computes easting and northing in a projection with constants of your own | nothing |
+| `projection inverse` | computes latitude and longitude in a projection with constants of your own | nothing |
+| `projection line` | computes scale factor, ellipsoidal length and t - T of a line on the grid | nothing |
+| `grid-reference encode` | writes the grid reference of MGRS and USNG for a place | nothing |
+| `grid-reference decode` | reads a grid reference of MGRS or USNG | nothing |
+| `ground factor` | computes elevation factor and combined factor, and distances between grid and ground | nothing |
+| `direction two-faces` | reduces a direction and a zenith angle observed in both faces, with the index error | nothing |
+| `direction adjust-sets` | adjusts sets of directions of one station, also incomplete ones | nothing |
+| `angle precision` | computes the standard deviation of an angle to expect, by pointing, levelling and centring | nothing |
+| `sun azimuth` | computes azimuth and altitude of the Sun, to about 1 arc minute | nothing |
+| `air refractivity` | computes the refractivity of the air for light by Ciddor and by the closed form | nothing |
+| `distance first-velocity` | corrects a distance for the air (first velocity correction) | nothing |
+| `distance horizontal` | reduces a slope distance to the horizontal at a chosen elevation, by the zenith angle | nothing |
+| `distance ellipsoid` | reduces a slope distance to the ellipsoid, by the ellipsoidal heights of both ends | nothing |
+| `distance calibrate` | finds scale and constant of a distance meter from lengths on a base line | nothing |
+| `height trigonometric` | computes a height difference from a slope distance and one zenith angle | nothing |
+| `height reciprocal` | computes a height difference from zenith angles at both ends | nothing |
+| `level set-up` | reduces one set-up of a level with unequal sights | nothing |
+| `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
+| `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
+| `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
 
 ### convert
 
@@ -117,6 +147,47 @@ landsurvey line fit --x '[0, 1, 2, 3, 4]' --y '[0.1, 0.9, 2.2, 2.9, 4.1]'
 ```
 landsurvey geodesic inverse --ellipsoid "GRS 80" --from-latitude-degrees 40 --from-longitude-degrees -105 --to-latitude-degrees 40.01 --to-longitude-degrees -104.99
 landsurvey geodesic area --json '{"ellipsoid": "GRS 80", "points": [{"latitude_degrees": 40, "longitude_degrees": -105}, {"latitude_degrees": 40, "longitude_degrees": -104.99}, {"latitude_degrees": 40.01, "longitude_degrees": -104.99}]}'
+```
+
+### Commands for GNSS files
+
+All six take `path`, or `text` with the content of the file, and `time_scale` for a file that does not state its own clearly. gzip and Hatanaka compression are undone. Answers name the file without its folders.
+
+| Command | More fields |
+|---|---|
+| `gnss-file summary` | none. `report` lists problems, repairs and warnings with line, column and next step: the first 50 of each, and the count of all |
+| `rinex epoch` | `epoch`: as the file writes it, in its own scale; `satellite`: optional |
+| `rinex ephemeris` | `satellite`. Blank fields are left out of `values` |
+| `sp3 satellite` | `satellite`. A missing position or clock is `null` |
+| `rinex-clock values` | `name`: satellite or station |
+| `antex antenna` | `antenna`, `radome`, `serial` (optional); for the correction in one direction `system`, `band`, `zenith_degrees`, `azimuth_degrees` |
+
+Errors of their own: `unreadable-file`, `unreadable-satellite`, `not-in-file`.
+
+### Grids and projections
+
+- **`grid ...` works with named systems**: `SPCS 83`, `SPCS2022`, `UTM`, `UPS`. A state plane zone refuses a frame that does not belong to it (`other-zone`). UTM and UPS name no datum: give `ellipsoid` too.
+- **The unit is never guessed.** Results are in metres, and in feet (`easting_ft`) when the system names a foot; `foot` says which one and on what basis. `grid to-geodetic` needs `unit`.
+- `convergence_degrees` is positive when grid north lies east of geodetic north. `arc_to_chord_arcsec` is t - T.
+- `projection ...` takes constants of your own, for example for a low distortion projection. Its coordinates have no system, so write the constants down with them.
+- `ground factor`: grid distance = combined factor times ground distance. The height is above the ellipsoid.
+
+```
+landsurvey grid from-geodetic --system "SPCS 83" --zone 0405 --frame "NAD 83(2011)" --latitude-degrees 34.05 --longitude-degrees -118.25
+landsurvey grid zones --system SPCS2022 --find CA
+landsurvey grid-reference encode --ellipsoid "WGS 84" --latitude-degrees 40 --longitude-degrees -103.5
+```
+
+### Observations
+
+- **A value and its standard deviation** are two fields: `slope_m` and `sigma_slope_m`, `zenith_degrees` and `sigma_zenith_arcsec`. Without the second one the value counts as exact.
+- **Each reduction** returns the start value, the reduced value, its standard deviation and the list of corrections with their sizes. The start value plus the corrections is the reduced value.
+- **k** is the ratio of the radii of the Earth and the ray, 0.13 without a value. Some programs write k/2 (0.07).
+- Do not give a height difference or a distance in which the instrument has already put the same correction.
+
+```
+landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-height-m 1.6 --target-height-m 1.5
+landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
 ```
 
 ## Adding a command

@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A reference of four digits in zone 45S",
+  "operation": "grid-reference",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.9",
+    "example": "Examples"
+  },
+  "kind": "published",
+  "source": "NGA standard NGA.STND.0037, Appendix B, as copied into the reference document",
+  "inputs": {
+    "ellipsoid": "WGS 84",
+    "latitude_degrees": 34.25,
+    "longitude_degrees": 88.6,
+    "digits": 2
+  },
+  "expected": {
+    "grid_reference": "45SXT4791"
+  },
+  "tolerance": {
+    "grid_reference": {
+      "why": "text"
+    }
+  }
+}

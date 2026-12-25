@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ETRS89-LAEA",
+  "operation": "equal-area-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.7",
+    "example": "Lambert azimuthal equal-area"
+  },
+  "kind": "published",
+  "source": "EPSG Guidance Note 7-2, as copied into the reference document, section 1.3.11",
+  "inputs": {
+    "projection": "azimuthal",
+    "ellipsoid": "GRS 80",
+    "origin_latitude_degrees": 52,
+    "origin_longitude_degrees": 10,
+    "false_easting_m": 4321000,
+    "false_northing_m": 3210000,
+    "latitude_degrees": 50,
+    "longitude_degrees": 5
+  },
+  "expected": {
+    "easting_m": 3962799.45,
+    "northing_m": 2999718.85
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

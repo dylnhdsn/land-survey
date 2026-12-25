@@ -1,6 +1,6 @@
 //! Readers and writers of survey file formats.
 //!
-//! Empty so far. `README.md` names the reference document and the allowed dependencies.
+//! So far only [`gnss`] has code. `README.md` lists what is implemented, and the allowed dependencies.
 
 pub mod exchange_cad;
 pub mod field_jobs;

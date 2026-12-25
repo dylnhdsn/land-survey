@@ -25,7 +25,8 @@ use std::f64::consts::TAU;
 /// Arc seconds in a radian.
 const ARCSEC: f64 = 648_000.0 / std::f64::consts::PI;
 const SIGMA: &str = "optional: its standard deviation, else the value counts as exact";
-const K: &str = "optional: coefficient of refraction, the ratio of the radii of Earth and ray; 0.13 without it";
+const K: &str =
+    "optional: coefficient of refraction, the ratio of the radii of Earth and ray; 0.13 without it";
 const RADIUS: &str = "optional: radius of the Earth in the azimuth of the line; 6371000 without it";
 
 impl From<Error> for Failure {

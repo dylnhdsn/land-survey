@@ -1,0 +1,48 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A point in Colorado Central",
+  "operation": "projection-forward",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "C.3",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "computed for the document",
+  "inputs": {
+    "projection": "lambert-two-parallels",
+    "ellipsoid": "GRS 80",
+    "south_parallel_packed": "38.27",
+    "north_parallel_packed": "39.45",
+    "origin_latitude_packed": "37.50",
+    "origin_longitude_packed": "-105.30",
+    "false_easting_m": 914401.8289,
+    "false_northing_m": 304800.6096,
+    "latitude_degrees": 39.75,
+    "longitude_degrees": -104.75
+  },
+  "expected": {
+    "easting_m": 978679.44171,
+    "northing_m": 517837.3274,
+    "convergence_degrees": 0.473017166418,
+    "scale_factor": 1.0
+  },
+  "tolerance": {
+    "easting_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_m": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_degrees": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_factor": {
+      "absolute": 5e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

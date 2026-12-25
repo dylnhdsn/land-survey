@@ -3,6 +3,8 @@
 // Tests may unwrap (conventions, section 8); clippy sees that only inside #[test] functions.
 #![allow(clippy::unwrap_used)]
 
+mod sha256;
+
 use landsurvey_core::direction::GeodeticNorth;
 use landsurvey_core::{Angle, Azimuth, DecimalYear, Frame};
 use landsurvey_geodesy::{Ellipsoid, Geodesic, SurfacePoint};
@@ -414,7 +416,10 @@ fn published_test_set() {
         println!("SKIPPED: {FILE} is not in the samples folder; set LANDSURVEY_SAMPLES to the folder");
         return;
     }
-    let text = std::fs::read_to_string(path).unwrap();
+    let bytes = std::fs::read(path).unwrap();
+    // The hash in INDEX.tsv of the samples folder: the limits below belong to exactly this file.
+    assert_eq!(sha256::hex(&bytes), "601de5a47f798a3c4067ca9326e8009c0acd60cd2d355b7ba3080bf114734710");
+    let text = String::from_utf8(bytes).unwrap();
     let geodesic = wgs();
     let e = geodesic.ellipsoid();
     let mut worst = [0.0f64; 5];
