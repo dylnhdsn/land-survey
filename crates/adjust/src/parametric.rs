@@ -470,6 +470,13 @@ impl Solution {
         &self.residuals
     }
 
+    /// Whether every observation and observed parameter came with all its correlations. When one did
+    /// not, all cofactors rest on zeros that nobody stated, and every covariance of this result says so.
+    #[must_use]
+    pub fn correlations_stated(&self) -> bool {
+        self.covariance.correlations_stated()
+    }
+
     fn factor(&self, scale: VarianceFactor) -> Result<f64> {
         match scale {
             VarianceFactor::APriori => Ok(1.0),
@@ -479,7 +486,8 @@ impl Solution {
         }
     }
 
-    /// Covariance of some unknowns at one sigma, with their names, in the order given.
+    /// Covariance of some unknowns at one sigma, with their names, in the order given. It says
+    /// "correlations not stated" when [`Self::correlations_stated`] is false, also for one unknown.
     ///
     /// # Errors
     /// [`Error::SizeMismatch`]; [`Error::NoUniqueSolution`] for the a posteriori factor without
@@ -492,7 +500,8 @@ impl Solution {
             .map(|unknown| Component::Other(self.names[*unknown].0.clone(), self.names[*unknown].1))
             .collect();
         let values: Vec<f64> = cofactors.values_by_row().iter().map(|q| q * factor).collect();
-        Ok(Covariance::from_one_sigma(&names, &values)?)
+        let all = Covariance::from_one_sigma(&names, &values)?;
+        Ok(Covariance::from_stored(all.components(), all.values_by_row(), self.correlations_stated())?)
     }
 
     /// Standard deviation of one unknown.
