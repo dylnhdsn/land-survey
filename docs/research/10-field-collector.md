@@ -3,7 +3,7 @@
 State of 2026-12-25. For the owner's decision and for the design unit that follows. All web pages were read on this date unless a line says otherwise. Not legal advice; a licensed surveyor reviews part 4 before a product relies on it.
 
 **How to read it**
-- **[read]**: the page or document was opened. **[extract]**: seen only in the extract of a search engine; the page itself was not opened. **[ours]**: from a document of this project. **[derived]**: worked out here. **[practice]**: a custom, no source read.
+- **[read]**: the page or document was opened. **[extract]**: seen only in the extract of a search engine; the page itself was not opened. **[ours]**: from a document of this project. **[derived]**: worked out here. **[practice]**: a custom, no source read. **[memory]**: common knowledge of programmers, not confirmed by a source here.
 - "Not found" means that we looked and found nothing, not that it does not exist.
 - Sources stand at the statement; the list of closed or unread ones is in part 7.
 
@@ -121,6 +121,57 @@ Command sets that somebody worked out by listening to an instrument, or by looki
 
 A program that turns an instrument moves a motor beside a person who may have an eye at the telescope, and can sweep a laser. The GeoCOM parts we read hold no safety chapter; the safety text stands in each instrument's user manual, not read for this unit. Until read, our own rules [derived]: no movement without a press on the screen or a running, visible sequence; a stop button always on the screen (`c` in GeoCOM); stop when the link drops; the red laser off after each use; no automatic turn while the operator is said to be at the eyepiece.
 
+---
+
+# 2. The device
+
+## 2.1 What each platform lets an app do
+
+| Link to the instrument | Android | iPhone, iPad | Windows tablet |
+|---|---|---|---|
+| **Classic Bluetooth, serial profile** (what survey instruments commonly speak [practice]) | yes: an app opens an RFCOMM socket to a paired device ([Android](https://developer.android.com/develop/connectivity/bluetooth/connect-bluetooth-devices)) [read] | **only to accessories made under Apple's MFi programme**; others are not even announced to the app ([Apple QA1657](https://developer.apple.com/library/archive/qa/qa1657/_index.html)) [read]. The accessory's maker must also accept the app, as Emlid describes (1.5) | yes, paired devices appear as serial ports [memory] |
+| **Bluetooth low energy** | yes [memory] | yes, without MFi, by Core Bluetooth (the same Apple page) [read]. The instrument must offer it and its services must be known | yes [memory] |
+| **Cable, USB or serial** | USB host mode since Android 3.1 ([Android](https://developer.android.com/develop/connectivity/usb/host)) [read]; the driver for the serial chip comes with the app [memory] | wired accessories fall under the same MFi rule in QA1657; newer rules for USB-C were not found | yes, the usual way of old instruments [practice] |
+| **Wi-Fi** | plain network sockets [memory] | the same, with a permission for the local network [memory] | the same |
+
+Apple's current [Core Bluetooth page](https://developer.apple.com/documentation/corebluetooth.md) [read] also names classic Bluetooth. We do not read this as opening the serial profile; to be tried with a real device.
+
+**What follows.** An iPhone cannot be promised for total stations: we found no statement that any of them carries MFi. For receivers it goes maker by maker: Emlid RX2 yes; Carlson SurvPC and FieldGenius with an RS4 only on Android or Windows. **Android first; Windows second, since Leica's authentication may need it (1.2); iPhone later, for receivers and for viewing.**
+
+## 2.2 Does our core run there?
+
+Rust's own list ([platform support](https://doc.rust-lang.org/nightly/rustc/platform-support.html)) [read]: 64-bit Windows is tier 1; `aarch64-linux-android` and `aarch64-apple-ios` are tier 2 without host tools: built by the project, not tested by it on each change. So the language is no obstacle.
+
+Our crates: the mathematics is Rust. `Cargo.lock` also names `libsqlite3-sys` and `openssl-sys`, that is C code to be built for each target, by the data layer and the fetching. **Nothing was built for a phone in this unit.** The first test: build `core`, `adjust`, `observations`, `cogo` for Android and time a job of 1 000 unknowns.
+
+## 2.3 In the field
+
+- **Without a network** the whole of version 1 must run: plan, checks, adjustment, record. Only NTRIP corrections need the network. The job lies on the device; it is given to the office later, never merged silently.
+- **Sun and gloves.** Few firm numbers were found: one dealer lists a rugged tablet with 1 000 nit [extract]; Trimble only says "sunlight-readable" and keeps physical keys on its controllers ([data collectors](https://geospatial.trimble.com/en/products/hardware/data-collectors)) [read]. For the design unit: black on white, no meaning by colour alone, one main button in reach of a thumb, volume keys as "measure", large steps instead of small fields, sound and vibration for "good" and "stop".
+- **Used today:** Trimble TSC710, TSC510, TSC7, TCU5, TDC6, T70 (6-inch, Android), T110 (the same page) [read]; Leica CS50, CS30, CC180, CC200 and "other Windows tablets" ([Captivate](https://leica-geosystems.com/products/total-stations/software/leica-captivate/new-features)) [read]. Prices were not found on open pages.
+
+---
+
+# 3. What field programs do today
+
+Beyond [02, section 1.5](02-market.md); prices stand there in section 2.
+
+| Program | How it guides | What it checks on the spot |
+|---|---|---|
+| **Trimble Access** | set-up in steps, then measure or stake | same point number outside a tolerance: discard, rename, overwrite, check, or store another for a mean; two faces against each other in a set-up; a new backsight orientation [extract of its help]. "Position compromised" when a static position moves by more than 3 sigma; tilt warnings ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/gnss-survey-messages-and-warnings.htm)) [read]. **For Switzerland and Norway** it checks that each point was measured twice within the tolerance of its class, from an XML file of rules ([help](https://help.fieldsystems.trimble.com/trimble-access/latest/en/cadastral-point-tolerance-checks.htm), version 2026.20) [read] |
+| **Leica Captivate** | apps with a 3D view | shows what is about to be stored so that it can be corrected; on the TS20 the kind of target is recognised and compared with the setting (the page of 2.3) [read]. That finds a wrong prism, at the shot |
+| **FieldGenius** | map | least number of epochs, time, PDOP and quality before a position is taken [extract of its help] |
+| **Emlid Flow** | coding, lines, staking | users ask on the forum for a bar on double point numbers [extract], so it seems not to have one |
+| **Carlson SurvPC, MAGNET Field** | – | not read: Carlson's site is closed to us, nothing found for Topcon |
+
+**Prices, new here:** Emlid lists the RX2 at $2,399, the RS4 at $3,899, the RS4 Pro at $4,599; Flow at $20 to $25 a month for each member ([Emlid](https://emlid.com/emlid-flow/)) [read].
+
+**What users say they miss.** Little evidence. On Emlid's forum: ground distances, fields for attributes, a bar on double numbers [extract]. The surveyors' forum that [02](02-market.md) used bars our reader now, so it was not asked again. **We did not find surveyors asking for blunder checks.** The need is our reading of the trade, not a voice of the market; asking three crews comes before building an app.
+
+**What we did not find in any of them:** the job adjusted as a whole after each shot; the size of a mistake that could still hide; the deed as a guide where to look; a mistake called by its name. Not found is not proven: the full manuals were not read.
+
+---
+
 # 4. Blunders, while they can still be mended
 
 ## 4.1 The tests
@@ -237,6 +288,62 @@ Take the second. Our own table (`crates/adjust/README.md`) has 0.2 s for 20 000 
 
 **Naming the mistake.** The value is in the sentence, not in the $w$. "All three heights are 0.200 m too low: is the instrument height wrong?" comes from comparing the misfits with patterns: the same $\Delta$ in all heights is the instrument height; the same in all distances is the prism; growing with length is scale; a turn is the backsight. Fit each pattern to the misfits, and offer the one that explains them, as `find_blunder` does for a deed. If two explain them equally well, show both. Correct nothing alone.
 
+---
+
+# 5. Guiding the capture
+
+A proposal, built on [09, part 5](09-control-design.md).
+
+## 5.1 From the plan to the next step
+
+The plan is a list of marks and planned sights with sigmas. The program keeps a state for each mark (planned, found, gone, unfit) and for each sight (open, done, failed, not possible with a reason). After each shot it asks one question: **which possible step brings most for its time?**
+
+$$\text{gain}(s)=\frac{\sum_j\max(0,\,q_j-1)-\sum_j\max(0,\,q_j(s)-1)}{t_s},\qquad q_j=\frac{\text{value now}}{\text{limit}}$$
+
+with one $q_j$ for each requirement $j$: the precision of a point or a pair, and the hidden error's effect on it; $q_j(s)$ after adding the sight $s$, which needs geometry and sigmas only (math/03 L, J.5; `Estimate::with`); $t_s$ the time, a new set-up being dearer than a sight [derived]. A lone point has no finite hidden error: give it a fixed large $q$.
+
+Order of steps:
+1. **Anything that spoils what follows:** a failed set-up check, a backsight that moved.
+2. Checks due by time.
+3. Sights possible from **this** set-up, best gain first.
+4. The next set-up, proposed only when nothing from here brings much.
+5. Second occupations by GNSS, when enough time has passed (math/02 E.6).
+
+The person may always do something else. The program follows and plans again; it does not scold. "Cannot see it" is an answer that changes the plan.
+
+## 5.2 When a point is enough
+
+All four must hold; each is shown as done or open:
+
+| Condition | Measure |
+|---|---|
+| fine enough | 95 % measure of the rule against its limit; for a lot by ALTA/NSPS for each **pair** ([09, 2.4](09-control-design.md)) |
+| checked | at least two sights that do not share a set-up **or** a pole height, or two GNSS stops far apart in time |
+| nothing large can hide | effect of the hidden error (math/03 F.8) below the limit. A choice, to be confirmed by a surveyor |
+| nothing fails | no open alarm on the point |
+
+A tree or a fence needs only the first and the last. So the class of the point comes with its code: corner, control, detail. Never repeat a detail shot for the sake of a green mark.
+
+## 5.3 When the crew may leave
+
+Three lists, shortest words, in this order:
+1. **Wrong now:** alarms with the likely cause and the one step that settles it.
+2. **Unchecked:** corners and control with a single sight, "a mistake here would not be seen".
+3. **Not looked for:** marks of the deed, and the place where a corrected call would put one.
+
+With empty lists it says: "All planned checks are done." Not "all is right" (4.3). The crew may leave with open lists. Then the reason is asked for once and stays in the record: "no time", "owner refused entry", "dark".
+
+## 5.4 One record, field and office
+
+- **The raw shot is never changed.** A corrected rod height is a new entry with who, when, why and the old value.
+- What is kept for a shot: the instrument's answer word for word, time, set-up, target, prism and rod height **as set at that moment**, code, tilt, state of the fix, the checks that ran with their numbers, and what the person answered.
+- Coordinates are results, not data: the office must get the same ones from the same shots. **The same core with the same version on both sides is the proof**; the record names the version.
+- Several devices: each writes its own list of entries with names that cannot clash; joining lists loses nothing. A true conflict, such as one number for two places, is a question to a person.
+- The project's data layer holds this for the office. Whether it can live on a phone is not tested.
+- The office sends back: plan, known points with their source, deed and its possible readings, rule. The field never fetches a coordinate without its source.
+
+---
+
 # 6. A proposal
 
 ## 6.1 The family to start with: Leica total stations, by GeoCOM
@@ -244,7 +351,7 @@ Take the second. Our own table (`crates/adjust/README.md`) has 0.2 s for 20 000 
 | Reason | |
 |---|---|
 | Readable | the only complete command set of a robot that we could read, with angles, tilt, distance, prism, heights and motors |
-| Useful without a yes | the basic commands are not marked as needing the key (1.2). A person aims, the program measures and checks. That is already the part nobody sells |
+| Useful without a yes | the basic commands are not marked as needing the key (1.2). A person aims, the program measures and checks. That is already the part we found nowhere in this form (part 3) |
 | Way to the whole | a known way to the motors: Leica's partner network, a free kit, an approval. Others have gone it and sell their programs |
 | Blunders | a total station gives angles, distance and tilt raw. A GNSS receiver gives a finished position, in which most mistakes are hidden already |
 | Testable | lines of text, one question and one answer: a simulator of our own can answer them |
@@ -319,3 +426,46 @@ Nothing of this was asked or bought.
 - Two or three real days of raw data from one crew, with the notes on what went wrong. **This is worth more than an instrument** and costs only a question.
 - One Emlid receiver, one phone or tablet with Android. The standards RTCM 10403.4 and 10410.1 before we claim to follow them.
 
+---
+
+# 7. Open points, licence rows, sources
+
+## 7.1 Open
+
+1. **May a sold program use GeoCOM's basic commands without a contract?** No text found. The first question to Leica.
+2. **Which commands work without the key** on a present instrument: our reading of a manual for the TPS1200 and TS30, to be tried.
+3. Leica's authentication outside Windows; whether the development terms of the DISTO annex govern total stations.
+4. Trimble: does the TPSDK contract keep the bar on programs like Trimble Access?
+5. Topcon, Sokkia robots, Carlson, CHC, South, Hi-Target, Stonex: one or two searches each; "not found" is weak there.
+6. Terms of the command references of Septentrio and Unicore, and whether a receiver lets us reach the board inside.
+7. RTCM, NTRIP, NMEA: a fee or right for building them in was not found; their texts were not bought.
+8. Safety texts of the instruments' user manuals: not read (1.9).
+9. Speed and battery of a whole adjustment on a phone: not measured.
+10. The limits of part 5.2, the 30 minutes or 20 shots, and the times $t_s$ are choices without a source.
+11. False alarms in real work: needs recorded days.
+12. Whether crews want it: no voice found (part 3).
+13. The formula in 5.1 was not run on an example.
+
+**Closed to our reader, seen on 2026-12-25:** `web.carlsonsw.com` and `www.carlsonsw.com`, `rpls.com` (robots.txt bars ClaudeBot); `s3.us-east-1.amazonaws.com` (robots.txt refused, 403); `uksurveyingequipment.com` (robots.txt answered 508). Not reached: `geometh-data.ethz.ch` (no answer). Other project documents cite the first three; what was read there before stays, nothing more should be fetched.
+
+## 7.2 Rows for `docs/dev/licences.tsv`
+
+Shortened columns. Our reading, not legal advice.
+
+| name | kind | licence or terms | may use | may ship | may fetch by itself | duties | open question |
+|---|---|---|---|---|---|---|---|
+| Leica GeoCOM Reference Manual 1.50 | document | maker's document, no licence text found; read in a copy by OpenIndy on GitHub | read only | no | no | – | right to the copy unknown; ask Leica for the current one |
+| GeoCOM command set, basic part | interface | no terms found | **ask first** for a sold program | – | no | – | 7.1, 1 |
+| GeoCOM robotic, imaging, scanning | interface | licence key on the instrument or authentication by Leica; approval | after Leica's yes | – | no | as agreed | price, platforms |
+| Leica terms for the development of software | contract | free kit, single purpose, 24 months, then 3 months' notice | not entered | – | no | hand over the software before launch, support, confidentiality | scope beyond DISTO |
+| Trimble TPSDK, TMM API | kit, interface | Trimble Developer Terms 2.1 (26 June 2026) and own contract | not without contract | no | no | approval before sale | bar on replicating Trimble products |
+| Sokkia two-way commands (2001) | document | none printed; read in a third party's copy | read only | no | no | – | valid for present sets? terms? |
+| Javad GREIS 4.3.00 | document | no use without written consent | **no** | no | no | – | ask, if ever needed |
+| Emlid NMEA sentences, RX2 guide | interface | open pages; no licence text seen | yes, by the maker's guide | our own reader: yes | no | iPhone: ask to be whitelisted | terms of the site not read |
+| RTCM 10403.4, RTCM 10410.1 | standard | sold by RTCM | after purchase | no text | no | – | right to implement |
+| GeoComPy | library | MIT | yes, to compare | yes | no | keep the notice | – |
+| JGeoCOM | library | GPL-3.0 | read only | **no** | no | – | – |
+
+## 7.3 Sources
+
+Links stand at the statements; opened on 2026-12-25 with a neutral client name, robots.txt first, one request at a time. The terms of the sites were not read, except Trimble's and Leica's developer terms; no page or file from them goes into the repository. **Two documents were read as copies of others:** the GeoCOM manual (OpenIndy) and the Sokkia paper (an athletics officials' association). Statements marked [extract] rest on a search engine's extract and need a look at the page before anybody relies on them; those marked [memory] have no source here.
