@@ -53,7 +53,8 @@ What `docs/research/math/01-geodesy.md` has wrong, unclear or silent, seen while
 | printed by NGS | 1.000379818 |
 | this crate | 1.000379816026 |
 | second calculation | 1.000379816026 |
+| third calculation, by the coordinator of the project | 1.0003798160260 |
 
-The second calculation is a separate program. It finds the coefficients α₁ to α₁₀ by numerical integration of the meridian arc instead of the printed series, and forms the scale from the derivative of the complex map. Easting, northing and convergence of NGS agree with the crate at this point. The combined factor and the distortion that NGS prints follow from its printed scale. A cut series for the scale at NGS would explain the difference; this was not confirmed.
+The second calculation is a separate program. It finds the coefficients α₁ to α₁₀ by numerical integration of the meridian arc instead of the printed series, and forms the scale from the derivative of the complex map. The third one does not use the Krüger mapping at all: it integrates the complex latitude along the isometric latitude plus i times the longitude difference, dφ/dw = cos φ (1 − e² sin² φ)/(1 − e²), and gives the same with 50, 200 and 800 steps. Easting, northing and convergence of NGS agree with the crate at this point. The combined factor and the distortion that NGS prints follow from its printed scale. A cut series for the scale at NGS would explain the difference; this was not confirmed.
 
 `every_zone_of_2022_at_its_published_point` tests the difference itself, 1.974e-9 within 1e-12, for this one zone. NGS calls the table beta: look again when it is released.

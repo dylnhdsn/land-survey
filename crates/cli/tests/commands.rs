@@ -82,6 +82,15 @@ fn version_and_help() {
             "figure closure",
             "figure cut",
             "station resection",
+            "grid zones",
+            "grid from-geodetic",
+            "grid to-geodetic",
+            "projection forward",
+            "projection inverse",
+            "projection line",
+            "grid-reference encode",
+            "grid-reference decode",
+            "ground factor",
         ]
     );
 }
