@@ -24,6 +24,7 @@ use landsurvey_testkit::{Actual, Vector, folder_of, load, run_all};
 
 mod part_c;
 mod part_d;
+mod part_f;
 
 /// Arc seconds in a radian.
 const RHO: f64 = 206_264.806_247_096_36;
@@ -237,6 +238,9 @@ fn compute(v: &Vector) -> Result<Actual, String> {
         return Ok(actual);
     }
     if let Some(actual) = part_d::compute(v)? {
+        return Ok(actual);
+    }
+    if let Some(actual) = part_f::compute(v)? {
         return Ok(actual);
     }
     let results = Results(v, Actual::new());

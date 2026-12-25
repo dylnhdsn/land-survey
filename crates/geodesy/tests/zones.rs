@@ -5,7 +5,9 @@
 use landsurvey_core::{Frame, FrameAtEpoch, Geodetic, Length};
 use landsurvey_geodesy::ground::ground_factors;
 use landsurvey_geodesy::projection::PointFactors;
-use landsurvey_geodesy::state_plane::{StatePlaneZone, spcs83, spcs83_zones, spcs2022, spcs2022_zones};
+use landsurvey_geodesy::state_plane::{
+    StatePlaneZone, spcs27, spcs27_zones, spcs83, spcs83_zones, spcs2022, spcs2022_zones,
+};
 use landsurvey_geodesy::utm::UniversalZone;
 use landsurvey_geodesy::{Conformal, Ellipsoid, PlanePoint, SurfacePoint};
 use std::collections::BTreeSet;
@@ -313,4 +315,46 @@ fn a_zone_reads_the_full_name_of_the_frame() {
     assert_eq!(refused(&tied, "NAD 27"), Some("other-zone"));
     assert_eq!(zone.grid_in("NAD 27").unwrap().projection().ellipsoid(), &Ellipsoid::CLARKE_1866);
     assert_eq!(zone.grid_in("my frame").unwrap_err().name(), "unknown-frame");
+}
+
+/// SPCS 27 (SP 13, Appendix B): NGS computed the ratio of each Lambert zone from its parallels, so the
+/// ratio proves that both parallels were read right.
+#[test]
+fn zones_of_1927_give_back_the_printed_ratio() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/spcs27.tsv");
+    let text = std::fs::read_to_string(path).unwrap();
+    let rows: Vec<Vec<&str>> =
+        text.lines().filter(|line| !line.starts_with('#')).map(|line| line.split('\t').collect()).collect();
+    let zones = spcs27_zones().unwrap();
+    assert_eq!((zones.len(), rows.len()), (133, 133));
+    let mut compared = 0;
+    for (zone, row) in zones.iter().zip(&rows) {
+        let projection = zone.grid.projection();
+        let degrees = |text: &str| dms(&format!("{text} 0"));
+        let place = |latitude: f64, west: f64| SurfacePoint::from_degrees(latitude, -west).unwrap();
+        // The origin of a transverse or a Lambert zone has the false coordinates.
+        if row[3] != "OM" {
+            let origin = projection.forward(place(degrees(row[7]), degrees(row[8]))).unwrap();
+            let feet = |metres: f64| metres * 3937.0 / 1200.0;
+            assert!((feet(origin.easting_m) - number(row[9])).abs() < 1e-5, "{}", zone.code);
+            assert!((feet(origin.northing_m) - number(row[10])).abs() < 1e-5, "{}", zone.code);
+        }
+        if row[3] == "LC" && row[5] != row[6] {
+            let scale =
+                |latitude: f64| projection.factors(place(latitude, degrees(row[8]))).unwrap().scale_factor;
+            let (mut low, mut high) = (degrees(row[5]), degrees(row[6]));
+            for _ in 0..80 {
+                let third = (high - low) / 3.0;
+                if scale(low + third) < scale(high - third) { high -= third } else { low += third }
+            }
+            let ratio = 1.0 / (1.0 - scale(low));
+            assert!((ratio - number(row[4])).abs() < 0.51, "{}: {ratio}", zone.code);
+            compared += 1;
+        }
+    }
+    assert_eq!(compared, 74);
+    let zone = spcs27("0405").unwrap();
+    assert_eq!((zone.name.as_str(), zone.datum), ("California 5", Some("NAD 27")));
+    assert_eq!(spcs27("5103").unwrap().datum, Some("Old Hawaiian Datum"));
+    assert_eq!(spcs27("5400").unwrap_err().name(), "unknown-zone");
 }

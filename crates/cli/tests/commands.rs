@@ -165,6 +165,7 @@ fn version_and_help() {
             "site calibrate",
             "line precision",
             "area precision",
+            "magnetic declination",
         ]
     );
 }

@@ -19,6 +19,65 @@ fn near(found: &Value, wanted: f64, within: f64) {
     assert!((number - wanted).abs() <= within, "{number} against {wanted}");
 }
 
+/// D.6: an earthquake between the epochs is refused, and accepted only by the field that says so.
+#[test]
+fn a_change_of_epoch_over_an_earthquake() {
+    let velocity = json!({"east_mm_per_year": -5.84, "north_mm_per_year": 10.55, "up_mm_per_year": -1.26, "frame": "NAD 83(2011)", "source": "exercise"});
+    let mut fields = json!({"latitude_degrees": 35.7267, "longitude_degrees": -117.5753, "height_m": 0, "from_frame": "NAD 83(2011)", "from_epoch": 2012, "to_frame": "NAD 83(2011)", "to_epoch": 2018, "velocity": velocity});
+    let none = run("frame transform", &fields);
+    assert_eq!(none["result"]["earthquakes"]["list_ends"], "2019-07-06", "{none}");
+    assert!(none["warnings"].to_string().contains("none of the list"));
+    fields["to_epoch"] = json!(2020);
+    let refused = run("frame transform", &fields);
+    assert_eq!(refused["error"]["name"], "earthquakes-between");
+    assert!(refused["error"].to_string().contains("2019-07-06 Ridgecrest (magnitude 6.4, 7.1"), "{refused}");
+    fields["accept_position_without_earthquake_shift"] = json!(true);
+    let accepted = run("frame transform", &fields);
+    let found = &accepted["result"]["earthquakes"];
+    assert_eq!(found["shift_computed"], false);
+    assert_eq!(found["between_the_epochs_and_in_reach"][0]["name"], "Ridgecrest");
+    assert_eq!(found["interval_goes_beyond_the_list"], true);
+    assert!(accepted["warnings"].to_string().contains("NOT COMPUTED"));
+    // A model is one of three ways to give the motion, and its files must be readable.
+    fields.as_object_mut().unwrap().remove("velocity");
+    fields["velocity_model"] =
+        json!({"name": "HTDP", "velocities_file": "no-such-file", "limits_file": "no-such-file"});
+    assert_eq!(run("frame transform", &fields)["error"]["name"], "unreadable-file");
+}
+
+/// G.4, Example 3: the sums cut at degree 2, so no real declination. And a file that is no GeoTIFF.
+#[test]
+fn a_declination_from_a_coefficient_file() {
+    let path = std::env::temp_dir().join(format!("landsurvey-wmm-{}.cof", std::process::id()));
+    let rows = "1 0 -29321.8 0 0 0\n1 1 -1386.55 4491.65 0 0\n2 0 -2585.6 0 0 0\n2 1 2938.1 -3202.85 0 0\n2 2 1629.3 -845.35 0 0\n";
+    std::fs::write(&path, format!("2025.0 example 01/01/2025\n{rows}999999999999\n")).unwrap();
+    let mut fields = json!({"coefficients_file": path, "latitude_degrees": -80, "longitude_degrees": 240, "height_m": 100_000, "date": 2027.5});
+    let answer = run("magnetic declination", &fields);
+    let result = &answer["result"];
+    near(&result["north_nt"], 9_180.011_567, 5.01e-7);
+    near(&result["declination_east_degrees"], 10_294.269_264_f64.atan2(9_180.011_567).to_degrees(), 1e-8);
+    assert_eq!(result["model"]["name"], "example");
+    assert!(answer["warnings"].to_string().contains("sets no new ones"));
+    fields["date"] = json!(2031);
+    assert_eq!(run("magnetic declination", &fields)["error"]["name"], "outside-method");
+    let fields =
+        json!({"format": "GeoTIFF", "file": path, "latitude_degrees": 40, "longitude_degrees": -105});
+    assert_eq!(run("datum-grid shift", &fields)["error"]["name"], "unreadable-grid");
+    std::fs::remove_file(&path).unwrap();
+}
+
+/// C.8: SPCS 27, California zone 5 at its origin, in US survey feet, with its warning.
+#[test]
+fn a_zone_of_1927() {
+    let mut fields = json!({"system": "SPCS 27", "zone": "0405", "frame": "NAD 27", "latitude_degrees": 33.5, "longitude_degrees": -118});
+    let answer = run("grid from-geodetic", &fields);
+    near(&answer["result"]["easting_ft"], 2_000_000.0, 1e-5);
+    near(&answer["result"]["northing_ft"], 0.0, 1e-5);
+    assert!(answer["warnings"].to_string().contains("hundredths of a foot"), "{answer}");
+    fields["frame"] = json!("NAD 83(2011)");
+    assert_eq!(run("grid from-geodetic", &fields)["error"]["name"], "other-zone");
+}
+
 /// D.2, example 2: Exercise 5 of HTDP.
 #[test]
 fn a_position_in_another_frame_and_epoch() {

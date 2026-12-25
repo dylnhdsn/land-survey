@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Fully normalised Legendre functions at 40°",
+  "operation": "legendre",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "geocentric_latitude_degrees": 40
+  },
+  "expected": {
+    "p20": 0.267800147301,
+    "p21": 1.907072013316,
+    "p22": 1.136379961603,
+    "p30": -0.794308844275,
+    "p33": 0.940266424407,
+    "p40": -1.28260337254,
+    "p42": 1.862209074468,
+    "p44": 0.763978534041
+  },
+  "tolerance": {
+    "p20": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p21": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p22": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p30": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p33": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p40": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p42": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "p44": {
+      "absolute": 5.01e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

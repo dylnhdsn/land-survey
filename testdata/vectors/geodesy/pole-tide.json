@@ -1,0 +1,38 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Pole tide at 40° N 105° W",
+  "operation": "pole-tide",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "F.4",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "computed in the document with an assumed pole",
+  "inputs": {
+    "latitude_degrees": 40,
+    "longitude_degrees": -105,
+    "julian_year": 2026.978,
+    "x_pole_arcsec": 0.15,
+    "y_pole_arcsec": 0.35
+  },
+  "expected": {
+    "up_mm": 2.423,
+    "south_mm": -0.117,
+    "east_mm": -0.182
+  },
+  "tolerance": {
+    "up_mm": {
+      "absolute": 0.000501,
+      "why": "half a unit of the last printed digit"
+    },
+    "south_mm": {
+      "absolute": 0.000501,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_mm": {
+      "absolute": 0.000501,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
