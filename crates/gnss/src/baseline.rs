@@ -171,21 +171,25 @@ pub struct BaselineOptions {
 }
 
 /// How phases last on a short line, bands apart. Which days set it: README, "The noise model".
-pub const LASTING_PHASE: TimeCorrelation = TimeCorrelation { time_s: 263.0, white_share: 0.2 };
-/// The same for the ionosphere-free pair, which holds more noise that is new in every epoch.
+pub const LASTING_PHASE: TimeCorrelation = TimeCorrelation { time_s: 190.0, white_share: 0.1 };
+/// The same for the ionosphere-free pair: T of El-Rabbany 1994, Table 3.4; the share is that of one band
+/// and was not fitted.
 pub const LASTING_PHASE_IONOSPHERE_FREE: TimeCorrelation =
-    TimeCorrelation { time_s: 169.0, white_share: 0.2 };
+    TimeCorrelation { time_s: 169.0, white_share: 0.1 };
 /// How codes last.
-pub const LASTING_CODE: TimeCorrelation = TimeCorrelation { time_s: 263.0, white_share: 0.5 };
+pub const LASTING_CODE: TimeCorrelation = TimeCorrelation { time_s: 2100.0, white_share: 0.125 };
+/// The noise of one phase that goes with [`LASTING_PHASE`].
+pub const LASTING_PHASE_SIGMA: Sigma = Sigma { constant_m: 0.002, by_sine_m: 0.003 };
 
 impl BaselineOptions {
-    /// Takes the noise model with errors that last (G.4), for the mode that is set.
+    /// Takes the noise model with errors that last (G.4) and its noise of a phase, for the mode that is set.
     pub fn set_lasting_noise(&mut self) {
         self.phase_correlation = Some(match self.mode {
             PhaseMode::Separate => LASTING_PHASE,
             PhaseMode::IonosphereFree => LASTING_PHASE_IONOSPHERE_FREE,
         });
         self.code_correlation = Some(LASTING_CODE);
+        self.phase_sigma = LASTING_PHASE_SIGMA;
     }
 }
 

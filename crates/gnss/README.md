@@ -129,6 +129,8 @@ The covariance goes into the least squares itself, exactly, not as a factor afte
 
 **Values.** T, q, a, b by restricted maximum likelihood on the line 1LSU to SJB1 on **2018-06-24, 2018-07-09 and 2020-06-30**, in 18 windows of two hours, six on each day. Values that the residual test (3.29) leaves out count as if they lay at the limit, so that no set of values gains by leaving more out. A first try without that test was thrown away: single phases of these files are wrong by metres and drove a and b to 0.8 and 0.2 m. No day of 2010 is used. The antenna of 1LSU on those days was another than in 2010, the site is the same.
 
+Found on those days, from 30 sets of values: **T = 190 s, q = 0.1, a = 2 mm, b = 3 mm** for a phase; T = 2100 s and q = 0.125 for a code, whose a and b stay 0.3 m. The search ends at 188 s, 0.1, 2.1 mm and 3.0 mm; its last step was a factor of 1.4, so the values are good to some 20 %. The misfit of the values of El-Rabbany (263 s) is 950 larger at the same share, that of 134 s 890 larger. For the ionosphere-free pair nothing was fitted: T = 169 s from Table 3.4 and the same q.
+
 **Test of agreement**, on **2010-07-01** only: the twelve windows of two hours, each with its integers held. With x the vector of a window, Q its stated covariance and x̄ the weighted mean of all twelve, χ² = Σ (x − x̄)ᵀ Q⁻¹ (x − x̄) has 33 degrees of freedom. The stated uncertainty agrees with the scatter when χ² lies between 19.05 and 50.73 (95 %, both sides). The test rests on the scatter alone and on no published coordinate. What all windows share, such as an error of an antenna calibration, it cannot see. The same sum is formed with the plain sigmas of G.3 for comparison.
 
 ## Real baselines
