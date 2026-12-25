@@ -124,7 +124,7 @@ fn take_noise(request: &mut Request, options: &mut BaselineOptions) -> Result<()
     if request.optional_choice("noise", &[("lasting", true), ("independent", false)])?.unwrap_or(true) {
         options.set_lasting_noise();
     }
-    let mut pair = |name: &str| -> Result<Option<(f64, f64)>, Failure> {
+    let pair = |request: &mut Request, name: &str| -> Result<Option<(f64, f64)>, Failure> {
         let place = request.place(name);
         match request.optional_numbers(name)?.as_deref() {
             None => Ok(None),
@@ -135,15 +135,15 @@ fn take_noise(request: &mut Request, options: &mut BaselineOptions) -> Result<()
             }
         }
     };
-    if let Some((constant_m, by_sine_m)) = pair("phase_sigma_m")? {
+    if let Some((constant_m, by_sine_m)) = pair(request, "phase_sigma_m")? {
         options.phase_sigma = Sigma { constant_m, by_sine_m };
     }
     if let Some(limit) = request.optional_number("residual_limit")? {
         options.residual_limit = limit;
     }
     let model = |(time_s, white_share)| TimeCorrelation { time_s, white_share };
-    options.phase_correlation = pair("phase_correlation")?.map(model).or(options.phase_correlation);
-    options.code_correlation = pair("code_correlation")?.map(model).or(options.code_correlation);
+    options.phase_correlation = pair(request, "phase_correlation")?.map(model).or(options.phase_correlation);
+    options.code_correlation = pair(request, "code_correlation")?.map(model).or(options.code_correlation);
     if let (Some(sigma_m), Some(zenith)) =
         (request.optional_number("relative_zenith_sigma_m")?, &mut options.relative_zenith)
     {
