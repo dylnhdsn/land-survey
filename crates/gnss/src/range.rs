@@ -97,7 +97,7 @@ impl GeometricRange {
 pub fn geometric_range(satellite: &SatelliteAt, receiver: &Ecef) -> Result<GeometricRange> {
     range_between(
         satellite.state.position_row(),
-        [receiver.x_m(), receiver.y_m(), receiver.z_m()],
+        [receiver.x_m, receiver.y_m, receiver.z_m],
         satellite.satellite.system.earth_rotation_rad_per_s(),
     )
 }
