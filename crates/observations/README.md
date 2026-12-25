@@ -34,7 +34,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 | B.2 First velocity | done; missing: the constants of current Trimble instruments, which stand in their files | `air::*` | vectors (4 published), `b2_*` |
 | B.3 Second velocity, curved ray | done after a derivation without an open printed source | `distance::ray_corrections` | vectors, `b3_*` |
 | B.4 Prism constant | done | `distance::PrismConstant`, `symmetry_point_m` | vectors, `b3_and_b4_edges` |
-| B.5 Calibration | done for equal weights; missing: weights, covariances of the published lengths, critical values for other sizes than the document prints | `baseline::*`, `distance::DistanceCalibration` | vectors (2 published), `b5_*` |
+| B.5 Calibration | done for equal weights; missing: weights, covariances of the published lengths, critical values for other sizes than the document prints | `baseline::*`, `distance::DistanceCalibration` | vectors (1 published), `b5_*` |
 | B.6 Horizontal length | done, all three forms | `slope::horizontal_*`, `slope_from_horizontal_m`, `mark_to_mark_m` | vectors, `b6_*` |
 | B.7 Ellipsoid | **partly**: the grid part is a later unit, on the projections of `geodesy` | `slope::ellipsoid_length`, `slope_from_ellipsoid_m`, `ellipsoid_from_horizontal_m`, `radius_in_azimuth_m` | vectors, `b6_and_b7_*` |
 | B.8 Footprint | done | `distance::footprint` | vectors |
