@@ -1,0 +1,135 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Misfits and rows of a GNSS vector between the same marks",
+  "operation": "spatial-vector",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.10",
+    "example": "Example, with numbers of our own"
+  },
+  "kind": "derived",
+  "source": "computed for this library with places and measurements of our own; second route outside the crate with 45 digits: axes by cross products, derivatives by central differences",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "x_1_m": 4345890.143,
+    "y_1_m": 614000.781,
+    "z_1_m": 4613950.036,
+    "x_2_m": 4347389.376,
+    "y_2_m": 613388.407,
+    "z_2_m": 4613053.889,
+    "dx_m": 1499.518,
+    "dy_m": -612.805,
+    "dz_m": -895.989,
+    "epoch": 2026.5
+  },
+  "expected": {
+    "misfit_x_mm": 285.0,
+    "misfit_y_mm": -431.0,
+    "misfit_z_mm": 158.0,
+    "x_by_latitude_1_mm_per_arcsec": 22227.694,
+    "y_by_latitude_1_mm_per_arcsec": 3140.397,
+    "z_by_latitude_1_mm_per_arcsec": -21211.297,
+    "x_by_latitude_2_mm_per_arcsec": -22223.918,
+    "y_by_latitude_2_mm_per_arcsec": -3135.65,
+    "z_by_latitude_2_mm_per_arcsec": 21218.025,
+    "x_by_longitude_1_mm_per_arcsec": 2976.76,
+    "y_by_longitude_1_mm_per_arcsec": -21069.47,
+    "z_by_longitude_1_mm_per_arcsec": 0.0,
+    "x_by_longitude_2_mm_per_arcsec": -2973.791,
+    "y_by_longitude_2_mm_per_arcsec": 21076.738,
+    "z_by_longitude_2_mm_per_arcsec": 0.0,
+    "x_by_height_1": -0.6800409,
+    "y_by_height_1": -0.0960783,
+    "z_by_height_1": -0.7268516,
+    "x_by_height_2": 0.6802432,
+    "y_by_height_2": 0.0959779,
+    "z_by_height_2": 0.7266756
+  },
+  "tolerance": {
+    "misfit_x_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misfit_y_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misfit_z_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_latitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_latitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_latitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_latitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_latitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_latitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_longitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_longitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_longitude_1_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_longitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_longitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_longitude_2_mm_per_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_height_1": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_height_1": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_height_1": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_by_height_2": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_by_height_2": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_by_height_2": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Stands in place of the example of the entry, whose numbers come from a paper with unknown terms and are not used here. The rows at the start hold the minus sign, which the entry leaves out."
+}

@@ -1,0 +1,86 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Azimuth and length from the ellipsoid to a transverse Mercator grid",
+  "operation": "ellipsoid-to-grid",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the grid coordinates of both ends",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "central_meridian_degrees": -106,
+    "central_scale": 0.9999,
+    "false_easting_m": 500000,
+    "azimuth_degrees": 52.0178814164,
+    "length_m": 5414.626044
+  },
+  "expected": {
+    "easting_1_m": 585386.0802,
+    "northing_1_m": 4429565.0669,
+    "easting_2_m": 589616.2137,
+    "northing_2_m": 4432944.9795,
+    "convergence_degrees": 0.642826368,
+    "arc_to_chord_arcsec": -0.74479,
+    "scale": 0.9999942441,
+    "grid_azimuth_degrees": 51.374848163,
+    "from_coordinates_degrees": 51.3748483035,
+    "grid_length_m": 5414.594878,
+    "length_from_coordinates_m": 5414.594878
+  },
+  "tolerance": {
+    "easting_1_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_1_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "easting_2_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "northing_2_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "convergence_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "arc_to_chord_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "grid_azimuth_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "from_coordinates_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "grid_length_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_from_coordinates_m": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Convergence, arc to chord, scale and grid azimuth are recomputed outside the crate, by the series of Krueger to the sixth order with complex numbers; the entry prints 0.6428263683, -0.744703, 0.9999942442 and 51.3748481862 (FINDINGS.md)."
+}

@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Tilts and observations in the form of JAG3D",
+  "operation": "spatial-jag3d",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.12",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document; the equations of JAG3D as the entry gives them",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950,
+    "xi_arcsec": 5,
+    "eta_arcsec": -8,
+    "instrument_m": 1.6,
+    "target_m": 1.8,
+    "latitude_3_degrees": 39.98,
+    "longitude_3_degrees": -104.97,
+    "height_3_m": 1700
+  },
+  "expected": {
+    "tilt_about_north_arcsec": -8.0,
+    "tilt_about_east_arcsec": -5.0,
+    "zenith_degrees": 86.8527461,
+    "direction_difference_arcsec": 6.71299
+  },
+  "tolerance": {
+    "tilt_about_north_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "tilt_about_east_arcsec": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_degrees": {
+      "absolute": 5e-08,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_difference_arcsec": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The entry prints 86.8527461420 for an instrument height along the plumb line; along the normal it is 86.85274614 to 8 digits as well, so 7 are asked for."
+}

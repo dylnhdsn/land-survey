@@ -1,7 +1,7 @@
 //! Corrections and reductions of field observations: angles, distances, trigonometric heights and
-//! levelling.
+//! levelling; GNSS vectors; reductions to the ellipsoid and the grid; and the model in three dimensions.
 //!
-//! Reference: `docs/research/math/02-observations.md`, groups A to D. The table in `README.md` says
+//! Reference: `docs/research/math/02-observations.md`, groups A to F. The table in `README.md` says
 //! which entries are there and which tests prove them; `FINDINGS.md` says where the reference was
 //! wrong or unclear.
 //!
@@ -50,6 +50,13 @@ pub mod gravity;
 pub mod level_runs;
 pub mod levelling;
 pub mod tides;
+// Group E: GNSS results.
+pub mod campaign;
+pub mod gnss_vector;
+pub mod gnss_weights;
+// Group F: reductions to ellipsoid and grid, and the model in three dimensions that needs none.
+pub mod reductions;
+pub mod spatial;
 
 pub mod error;
 mod least_squares;

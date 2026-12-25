@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Two RTK occupations with a common base",
+  "operation": "rtk-occupations",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by simulation",
+  "inputs": {
+    "sigma_mm": 10,
+    "sigma_base_mm": 4,
+    "differences_mm": [
+      12,
+      -8,
+      21
+    ],
+    "sigmas_mm": [
+      10,
+      10,
+      18
+    ]
+  },
+  "expected": {
+    "sigma_mean_mm": 8.12,
+    "ratio_1": 0.85,
+    "ratio_2": -0.57,
+    "ratio_3": 0.82,
+    "all_within": "true"
+  },
+  "tolerance": {
+    "sigma_mean_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "ratio_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "all_within": {
+      "why": "exact"
+    }
+  }
+}

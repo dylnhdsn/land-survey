@@ -1,0 +1,34 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Sessions, vectors and redundancy of a plan",
+  "operation": "session-plan",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "new_marks": 10,
+    "occupations": 2,
+    "receivers": 4,
+    "on_control": 1
+  },
+  "expected": {
+    "sessions": 7,
+    "vectors": 21,
+    "redundancy": 33
+  },
+  "tolerance": {
+    "sessions": {
+      "why": "exact"
+    },
+    "vectors": {
+      "why": "exact"
+    },
+    "redundancy": {
+      "why": "exact"
+    }
+  }
+}

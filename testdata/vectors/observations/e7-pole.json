@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A pole of 2 m tilted by 8 minutes",
+  "operation": "pole-tilt",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "E.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "pole_m": 2,
+    "tilt_arcsec": 480
+  },
+  "expected": {
+    "offset_mm": 4.654,
+    "lowered_mm": 0.0054,
+    "one_axis_mm": 3.291
+  },
+  "tolerance": {
+    "offset_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "lowered_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "one_axis_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
