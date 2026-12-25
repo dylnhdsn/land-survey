@@ -5,33 +5,33 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.3",
-    "example": "Example 1"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "[UNSW] chapter 2",
+  "kind": "derived",
+  "source": "our own numbers; second route, 60 digits outside the crate: both lines as c E - s N = k, solved by Cramer's rule; the distance along is the projection on the line",
   "inputs": {
     "first": {
       "kind": "line",
       "through": {
-        "east": 2589.4,
-        "north": 6717.85
+        "east": 3120.75,
+        "north": 8460.2
       },
-      "azimuth": "62-26-58"
+      "azimuth": "58-14-22"
     },
     "second": {
       "kind": "line",
       "through": {
-        "east": 9307.04,
-        "north": 3423.63
+        "east": 8815.3,
+        "north": 4902.65
       },
-      "azimuth": "359-49-25"
+      "azimuth": "341-07-35"
     }
   },
   "expected": {
     "count": 1,
-    "along_1": 7553.26,
-    "east_1": 9286.143,
-    "north_1": 10211.467
+    "along_1": 4347.071,
+    "east_1": 6816.87,
+    "north_1": 10748.37
   },
   "tolerance": {
     "count": {
@@ -39,15 +39,15 @@
     },
     "along_1": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_1": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   }
 }

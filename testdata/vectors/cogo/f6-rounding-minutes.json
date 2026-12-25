@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Closure to expect from rounding, bearings to minutes",
+  "operation": "rounding-closure",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "rounding error is uniform with variance unit²/12",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "North",
+        "length": 250
+      },
+      {
+        "kind": "line",
+        "azimuth": "East",
+        "length": 300
+      },
+      {
+        "kind": "line",
+        "azimuth": "South",
+        "length": 250
+      },
+      {
+        "kind": "line",
+        "azimuth": "West",
+        "length": 300
+      }
+    ],
+    "length_digit": 0.01,
+    "angle_digit": "0-1-0"
+  },
+  "expected": {
+    "sigma": 0.0467,
+    "longest_even": 34
+  },
+  "tolerance": {
+    "sigma": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "longest_even": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

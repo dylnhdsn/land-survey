@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Six lots of a block by proportion and by the remnant rule",
+  "operation": "single-proportion",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "from": {
+      "east": 0,
+      "north": 0
+    },
+    "to": {
+      "east": 298.02,
+      "north": 0
+    },
+    "record": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      47.32
+    ]
+  },
+  "expected": {
+    "factor": 1.002354366,
+    "part_1": 50.117718,
+    "part_6": 47.431409,
+    "remnant": 48.02
+  },
+  "tolerance": {
+    "factor": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_6": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "remnant": {
+      "absolute": 5e-10,
+      "why": "sum of the record: exact but for rounding"
+    }
+  }
+}

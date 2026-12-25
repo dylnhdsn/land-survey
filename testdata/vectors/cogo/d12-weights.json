@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Weights of four corners, figure 7-12 of the BLM Manual",
+  "operation": "weighted-control",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.12",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[BLM] figure 7-12, p. 179; [BLME] item 14",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "distances": [
+      22.14,
+      20.28,
+      43.74,
+      60.0
+    ]
+  },
+  "expected": {
+    "weight_1": 6.602,
+    "weight_2": 7.207,
+    "weight_4": 2.436
+  },
+  "tolerance": {
+    "weight_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "weight_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The Manual prints the third weight as 3.341, cut and not rounded from 3.341564."
+}

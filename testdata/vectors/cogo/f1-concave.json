@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The side of a curve from the direction to which it is concave",
+  "operation": "read-description",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "start": {
+      "east": 0,
+      "north": 100
+    },
+    "text": "Beginning at a post; thence N 90°00' E 80.00 feet to the beginning of a non-tangent curve concave westerly, radius 120.00 feet, chord bearing S 25°00' W; thence southerly along said curve through a central angle of 50°00'"
+  },
+  "expected": {
+    "readings": 1,
+    "ties": 0,
+    "courses": 2,
+    "turn_2": "right",
+    "centre_east": -40.0,
+    "centre_north": 100.0
+  },
+  "tolerance": {
+    "readings": {
+      "why": "text or whole number: exact"
+    },
+    "ties": {
+      "why": "text or whole number: exact"
+    },
+    "courses": {
+      "why": "text or whole number: exact"
+    },
+    "turn_2": {
+      "why": "text or whole number: exact"
+    },
+    "centre_east": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    },
+    "centre_north": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    }
+  }
+}

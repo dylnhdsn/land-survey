@@ -370,7 +370,7 @@ pub fn strip_depth_m(base_m: f64, lean: f64, area_m2: f64) -> Result<f64> {
 /// The two figures that a cut makes, first the one to the left of the line, then the one to the
 /// right: math/04-cogo.md, D.5 and D.6. Both keep the running sense, corners, records and sources
 /// of the figure; the new line and its two ends get `source`. The record of a side that was divided
-/// is dropped, because it no longer describes the side.
+/// is dropped, because it no longer describes the side; its document, place and words stay.
 ///
 /// Range: a line that crosses the figure in one piece. A crossing within 1 nm of a corner uses the
 /// corner. The areas of the two figures are those of the cut to about 10⁻¹² of the whole.
@@ -439,6 +439,6 @@ fn chain(figure: &Figure, from: Entry, to: Entry, source: &Arc<Provenance>) -> R
         }
         corners.push((point(Entry { t: 0.0, side, along: start }), part));
     }
-    corners.push((point(to), Side { shape: Shape::Straight, record: None, source: Arc::clone(source) }));
+    corners.push((point(to), Side::straight(source)));
     Ok(corners)
 }

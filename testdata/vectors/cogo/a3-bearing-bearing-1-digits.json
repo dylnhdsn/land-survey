@@ -1,53 +1,53 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "Intersection by two bearings",
+  "title": "Intersection by two bearings, another second line",
   "operation": "intersect",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.3",
-    "example": "Example 1"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 2, more digits computed for the document",
+  "source": "our own numbers; second route, 60 digits outside the crate: both lines as c E - s N = k, solved by Cramer's rule; the distance along is the projection on the line",
   "inputs": {
     "first": {
       "kind": "line",
       "through": {
-        "east": 2589.4,
-        "north": 6717.85
+        "east": 3120.75,
+        "north": 8460.2
       },
-      "azimuth": "62-26-58"
+      "azimuth": "58-14-22"
     },
     "second": {
       "kind": "line",
       "through": {
-        "east": 9307.04,
-        "north": 3423.63
+        "east": 8815.3,
+        "north": 4902.65
       },
-      "azimuth": "359-49-25"
+      "azimuth": "2-51-08"
     }
   },
   "expected": {
     "count": 1,
-    "along_1": 7553.25966,
-    "east_1": 9286.14312,
-    "north_1": 10211.46748
+    "along_1": 7125.699233,
+    "east_1": 9179.413301,
+    "north_1": 12210.958398
   },
   "tolerance": {
     "count": {
       "why": "text or whole number: exact"
     },
     "along_1": {
-      "absolute": 5e-06,
-      "why": "half a unit of the last printed digit"
+      "absolute": 5e-07,
+      "why": "half a unit of the last digit given here"
     },
     "east_1": {
-      "absolute": 5e-06,
-      "why": "half a unit of the last printed digit"
+      "absolute": 5e-07,
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
-      "absolute": 5e-06,
-      "why": "half a unit of the last printed digit"
+      "absolute": 5e-07,
+      "why": "half a unit of the last digit given here"
     }
   }
 }

@@ -1,0 +1,56 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Compass rule for a meander line",
+  "operation": "compass-rule",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.11",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[BLM] 7-53, p. 176",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "from": {
+      "east": 0,
+      "north": 0
+    },
+    "to": {
+      "east": 40,
+      "north": -0.4
+    },
+    "courses": [
+      {
+        "bearing": "East",
+        "length": 10
+      },
+      {
+        "bearing": "East",
+        "length": 20
+      },
+      {
+        "bearing": "East",
+        "length": 10
+      }
+    ]
+  },
+  "expected": {
+    "north_1": -0.1,
+    "north_2": -0.3,
+    "east_2": 30.0
+  },
+  "tolerance": {
+    "north_1": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    },
+    "north_2": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    },
+    "east_2": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    }
+  }
+}

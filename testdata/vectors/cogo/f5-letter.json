@@ -1,0 +1,71 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "E written for W in one course",
+  "operation": "find-blunder",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "N 12-30 E",
+        "length": 310.25
+      },
+      {
+        "kind": "line",
+        "azimuth": "S 78-15 E",
+        "length": 245.6
+      },
+      {
+        "kind": "line",
+        "azimuth": "S 5-40 E",
+        "length": 288.4
+      },
+      {
+        "kind": "line",
+        "azimuth": "N 83-02 W",
+        "length": 281.2
+      }
+    ],
+    "length_digit": 0.01,
+    "angle_digit": "0-1-0"
+  },
+  "expected": {
+    "east": 56.957,
+    "north": -0.002,
+    "course": 3,
+    "letters_best": 0.004,
+    "letters_second": 77.3,
+    "only_this_course": "yes"
+  },
+  "tolerance": {
+    "east": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "course": {
+      "why": "text or whole number: exact"
+    },
+    "letters_best": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "letters_second": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "only_this_course": {
+      "why": "text or whole number: exact"
+    }
+  }
+}

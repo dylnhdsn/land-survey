@@ -78,8 +78,8 @@ Errors of the command line itself, beside those of the libraries:
 | `point fit-circle` | best circle through coordinates, by radial residuals; not for observations | nothing |
 | `element intersect` | all intersections of two lines, segments, circles or curves | nothing |
 | `curve solve` | all elements of a circular curve from two of them, with every solution | nothing |
-| `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
-| `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
+| `figure closure` | misclosure of a chain of lines and curves; corners, sides and area when it closes within the given limit; each course may carry its document, place and words | nothing |
+| `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure, given by corners or by courses, and the two parts with the source of each side | nothing |
 | `station resection` | a station from directions to three known points | nothing |
 | `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
 | `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
@@ -116,6 +116,27 @@ Errors of the command line itself, beside those of the libraries:
 | `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
 | `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
 | `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
+| `polyline offset` | the parallel of a line, one offset for all segments or one for each, with the loops that were taken out | nothing |
+| `curve join` | the curve between two lines by radius, tangent or a point on it, or the curve that touches three lines | nothing |
+| `curve check` | every printed element of a curve against each pair of the others, and the one that does not fit | nothing |
+| `figure area` | the area of a figure on the grid, on the ground and on the ellipsoid | nothing |
+| `figure check` | closure against rounding, tangency, crossing sides and printed area of a description | nothing |
+| `figure blunder` | the changes of one call that would close a figure, as proposals | nothing |
+| `description read` | every reading of a metes and bounds description, with closure, area and the reason of each choice | nothing |
+| `description write` | the sides of a figure as calls with rounded numbers, and how these numbers close | nothing |
+| `basis compare` | the rotation between the bearings of two descriptions from common lines | nothing |
+| `record fit` | a record figure on found monuments: rotation, scale, residuals, and the fit without each monument | nothing |
+| `proportion single` | points between two found ones by single proportion, or lots by the remnant rule | nothing |
+| `proportion double` | a lost corner by double proportion, also with one or three found corners | nothing |
+| `proportion boundary` | record courses between two found points: irregular boundary, grant boundary or compass rule | nothing |
+| `proportion weighted` | one place from several by the lengths of the lines that give them | nothing |
+| `section part` | aliquot parts such as S1/2NE1/4SW1/4: nominal acres, place, and corners on a measured section | nothing |
+
+### The source of a course
+
+A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figure blunder` and `description write` may have `written`: `{"document": {"kind": "deed", "name": "..."}, "place": "...", "words": "..."}`. Kinds are `deed`, `map`, `field-book` and `other`. It comes back with the course and with the side made from it; a side that a cut divides keeps it, and its `record` becomes `null`. The courses that `description read` gives can go into these commands as they are.
+
+`last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
 | `gnss satellite` | computes position, velocity and clock of a satellite from a navigation file or an orbit file | nothing |
 | `gnss corrections` | computes every correction of one code measurement, by name and size | nothing |
 | `gnss position` | computes the position of a receiver from the codes of one epoch or of a file | nothing |
