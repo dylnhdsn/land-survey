@@ -1,0 +1,127 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "w-tests with 25 mm in one observation",
+  "operation": "level-quality",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.3",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "omega": 12.253865,
+    "chi_limit": 7.8147,
+    "passes": "no",
+    "w_1": -1.52,
+    "w_2": -1.22,
+    "w_3": 2.46,
+    "w_4": -3.39,
+    "w_5": 1.8,
+    "w_6": -2.08,
+    "blunder_mm_4": 20.62,
+    "x_mm_1": -7.376,
+    "x_mm_2": -1.732,
+    "x_mm_3": 4.702
+  },
+  "tolerance": {
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "chi_limit": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes": {
+      "why": "must agree exactly"
+    },
+    "w_1": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_2": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_3": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_5": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "w_6": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "blunder_mm_4": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -82,6 +82,7 @@ Every crate of this workspace follows this page. Files, programs and people use 
 | Reference variance σ₀² | 1, so weights are inverse variances | 03 A.2 | |
 | Residual | adjusted minus observed | 03 0.1, 02 notation | most programs and texts: the negative |
 | Reduced observation | observed minus computed | 03 0.1 | |
+| Stop limits of the iteration | corrections and what the linear form leaves over: 1e-5 m, **1e-8 rad**, **3e-14 s**, **1e-9 for pure numbers** (each about 1e-5 m: at 1 km, at the speed of light, in 10 km), and at most 1/100 of the smallest sigma of the same unit | 03 B.6 | a program that states other limits: `StopRule` |
 | Refraction coefficient k | Earth radius divided by ray radius, about 0.13 | 02 notation | STAR*NET: half of it |
 | Quantiles | lower tail | 03 0.1 | some texts index by the upper tail |
 | Carrier phase | in cycles, grows when the range grows | 05 0.2 | |

@@ -1,0 +1,155 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "One blunder removed from a level net",
+  "operation": "snooping",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "F.10",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "data of [KR] 2.1, after Ghilani (2010) Ex. 12.6",
+  "inputs": {
+    "approximate": {
+      "A": 437.596,
+      "B": 448.105,
+      "C": 453.465,
+      "D": 444.942
+    },
+    "lines": [
+      [
+        "A",
+        "B",
+        10.509,
+        6
+      ],
+      [
+        "A",
+        "C",
+        15.881,
+        12
+      ],
+      [
+        "B",
+        "C",
+        5.36,
+        4
+      ],
+      [
+        "B",
+        "D",
+        -3.142,
+        4
+      ],
+      [
+        "C",
+        "D",
+        -8.523,
+        5
+      ],
+      [
+        "D",
+        "A",
+        -7.348,
+        3
+      ]
+    ],
+    "line_columns": "from, to, height difference in metres, sigma in millimetres"
+  },
+  "expected": {
+    "removed": 1,
+    "removed_1": 4,
+    "statistic": 3.391,
+    "limit": 3.2905,
+    "rho_1": 0.555,
+    "rho_2": 0.112,
+    "rho_3": -0.624,
+    "rho_4": 1.0,
+    "rho_5": -0.566,
+    "rho_6": 0.58,
+    "x_mm_1": 1.7705,
+    "x_mm_2": 2.5574,
+    "x_mm_3": 2.1475,
+    "omega": 0.754098,
+    "largest_w": 0.841,
+    "difference_mm": -20.623,
+    "difference_sigma_mm": 6.0814,
+    "redundancy": 2,
+    "ending": "clean"
+  },
+  "tolerance": {
+    "removed": {
+      "why": "must agree exactly"
+    },
+    "removed_1": {
+      "why": "must agree exactly"
+    },
+    "statistic": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_5": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "rho_6": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_mm_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "omega": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "largest_w": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_sigma_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "ending": {
+      "why": "must agree exactly"
+    }
+  },
+  "notes": "The document prints 0.556 for rho_1; it is 0.555488, also in a separate calculation."
+}

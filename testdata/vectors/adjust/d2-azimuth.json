@@ -1,0 +1,68 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Row of an azimuth",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "points": [
+      [
+        "i",
+        1000,
+        1000,
+        "free"
+      ],
+      [
+        "j",
+        1173.2,
+        1100,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "azimuth",
+        "i",
+        "j",
+        60.00277777777778,
+        1
+      ]
+    ],
+    "angle_unit": "degree",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "row_1_1": -515.6847,
+    "row_1_2": 893.1659,
+    "row_1_3": 515.6847,
+    "row_1_4": -893.1659,
+    "l_1": 12.62
+  },
+  "tolerance": {
+    "row_1_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "row_1_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

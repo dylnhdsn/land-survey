@@ -97,6 +97,11 @@ fn version_and_help() {
             "grid-reference encode",
             "grid-reference decode",
             "ground factor",
+            "plane adjust",
+            "levels adjust",
+            "ellipse describe",
+            "precision check",
+            "quantile find",
         ]
     );
 }

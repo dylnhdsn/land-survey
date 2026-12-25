@@ -60,6 +60,15 @@ impl Cofactors {
         Ok(())
     }
 
+    /// The product of a few rows with the whole cofactor matrix.
+    pub(crate) fn times(&self, left: &Matrix) -> Result<Matrix> {
+        let mut result = self.base.solve_rows(left)?;
+        if let Some(w) = &self.constrained {
+            result = result.plus(-1.0, &left.times(w)?.times(&w.transposed())?)?;
+        }
+        Ok(result)
+    }
+
     /// The cofactor matrix of some unknowns, in the order given.
     pub(crate) fn block(&self, unknowns: &[usize]) -> Result<Matrix> {
         let size = unknowns.len();

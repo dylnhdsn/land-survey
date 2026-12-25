@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Sigma of a levelled line and the scale of a rod",
+  "operation": "level-model",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "D.6",
+    "example": "Example, weights and scale"
+  },
+  "kind": "derived",
+  "source": "[GHI]",
+  "inputs": {
+    "sigma_km_mm": 0.7,
+    "km": 2.5,
+    "sigma_setup_mm": 0.3,
+    "setups": 16,
+    "scale_ppm": 30,
+    "difference": 10.5
+  },
+  "expected": {
+    "sigma_line_mm": 1.1068,
+    "sigma_setups_mm": 1.2,
+    "model": 10.500315
+  },
+  "tolerance": {
+    "sigma_line_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_setups_mm": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "model": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

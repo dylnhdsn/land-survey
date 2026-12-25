@@ -1,0 +1,330 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published net with distances, angles and an azimuth",
+  "operation": "plane-net",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "K.3",
+    "example": "Published answers"
+  },
+  "kind": "published",
+  "source": "[KR] 3.6.2, after Ghilani (2010) Ex. 16.2",
+  "inputs": {
+    "points": [
+      [
+        "Q",
+        1000,
+        1000,
+        "held"
+      ],
+      [
+        "R",
+        1003.06,
+        2640.01,
+        "free"
+      ],
+      [
+        "S",
+        2323.07,
+        2638.47,
+        "free"
+      ],
+      [
+        "T",
+        2661.75,
+        1096.07,
+        "free"
+      ]
+    ],
+    "observations": [
+      [
+        "distance",
+        "Q",
+        "R",
+        1640.016,
+        26
+      ],
+      [
+        "distance",
+        "Q",
+        "S",
+        2105.962,
+        29
+      ],
+      [
+        "distance",
+        "R",
+        "S",
+        1320.001,
+        24
+      ],
+      [
+        "distance",
+        "R",
+        "T",
+        2266.035,
+        30
+      ],
+      [
+        "distance",
+        "S",
+        "T",
+        1579.123,
+        25
+      ],
+      [
+        "distance",
+        "T",
+        "Q",
+        1664.524,
+        26
+      ],
+      [
+        "angle",
+        "Q",
+        "R",
+        "S",
+        43.126759259259266,
+        1.2345679012345678
+      ],
+      [
+        "angle",
+        "Q",
+        "S",
+        "T",
+        53.077901234567896,
+        1.2345679012345678
+      ],
+      [
+        "angle",
+        "Q",
+        "T",
+        "R",
+        303.7952160493827,
+        1.3580246913580247
+      ],
+      [
+        "angle",
+        "R",
+        "Q",
+        "S",
+        299.95475308641977,
+        1.4506172839506173
+      ],
+      [
+        "angle",
+        "R",
+        "S",
+        "T",
+        47.64537037037037,
+        1.3271604938271604
+      ],
+      [
+        "angle",
+        "R",
+        "S",
+        "Q",
+        100.04527777777778,
+        1.3888888888888888
+      ],
+      [
+        "angle",
+        "S",
+        "R",
+        "T",
+        286.1656790123457,
+        1.4506172839506173
+      ],
+      [
+        "angle",
+        "S",
+        "Q",
+        "R",
+        56.8287037037037,
+        1.3271604938271604
+      ],
+      [
+        "angle",
+        "S",
+        "T",
+        "Q",
+        57.005,
+        1.2345679012345678
+      ],
+      [
+        "angle",
+        "T",
+        "S",
+        "Q",
+        310.0837037037037,
+        1.3888888888888888
+      ],
+      [
+        "angle",
+        "T",
+        "R",
+        "S",
+        38.52027777777778,
+        1.2345679012345678
+      ],
+      [
+        "azimuth",
+        "Q",
+        "R",
+        0.11867283950617284,
+        0.00030864197530864197
+      ]
+    ],
+    "angle_unit": "gon",
+    "units": "metres and millimetres; angles in the angle unit, their sigma in mgon or arc seconds"
+  },
+  "expected": {
+    "value_1": 1003.0572,
+    "value_2": 2640.0051,
+    "value_3": 2323.0626,
+    "value_4": 2638.4742,
+    "value_5": 2661.7386,
+    "value_6": 1096.0867,
+    "sigma_cm_1": 0.001,
+    "sigma_cm_2": 0.597,
+    "sigma_cm_3": 0.549,
+    "sigma_cm_4": 0.66,
+    "sigma_cm_5": 0.59,
+    "sigma_cm_6": 0.727,
+    "major_cm_R": 0.6,
+    "minor_cm_R": 0.0,
+    "azimuth_gon_R": 0.119,
+    "major_cm_S": 0.68,
+    "minor_cm_S": 0.52,
+    "azimuth_gon_S": 173.648263,
+    "major_cm_T": 0.77,
+    "minor_cm_T": 0.54,
+    "azimuth_gon_T": 29.094,
+    "redundancy": 12,
+    "omega": 1.49205,
+    "sigma_0": 0.352616,
+    "group_omega_distance": 0.462,
+    "group_r_distance": 3.72,
+    "group_omega_angle": 1.03,
+    "group_r_angle": 8.28,
+    "group_r_azimuth": 0.0
+  },
+  "tolerance": {
+    "value_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_2": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_3": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "value_6": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_1": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_3": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_4": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_5": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_cm_6": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_cm_R": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_cm_R": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_gon_R": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_cm_S": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_cm_S": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_gon_S": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "major_cm_T": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "minor_cm_T": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_gon_T": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "omega": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_0": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_omega_distance": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_r_distance": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_omega_angle": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_r_angle": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_r_azimuth": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Angles and sigmas in full tenths of a second, as the weights printed by the source show (2.65907e9 for 4.0 seconds). With the rounded values of the document Omega is 1.492044 and the azimuth at S 173.6475."
+}
