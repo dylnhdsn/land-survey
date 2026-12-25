@@ -4,8 +4,8 @@
 //! 4.5; `docs/research/math/05-gnss.md`, A.4.
 
 use super::base::{
-    Error, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result, SatelliteId, SourceFile,
-    Stamp, System, WarningKind, civil, date_fields, stamp,
+    Error, Found, KeepFields, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result, SatelliteId,
+    SourceFile, Stamp, System, WarningKind, civil, date_fields, stamp,
 };
 use super::container;
 use super::header::{FileSystem, LeapSeconds, Version, unsupported, version_line};

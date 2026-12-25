@@ -9,14 +9,15 @@ use crate::linalg::{Cholesky, Matrix};
 /// (`math/03-adjustment.md`, A.4). `outputs` names the rows of the result.
 ///
 /// Exact for linear functions. The result may be singular when there are more functions than
-/// independent inputs. A result without stated input correlations is only as good as their absence.
+/// independent inputs. Correlations that `input` does not state enter as zeros, and the result then says
+/// that they are not stated, also when it is a single variance.
 ///
 /// # Errors
 /// [`Error::SizeMismatch`]; [`Error::Core`] when a name occurs twice.
 pub fn propagate(jacobian: &Matrix, input: &Covariance, outputs: &[Component]) -> Result<Covariance> {
     same_size("names of the results", jacobian.rows(), outputs.len())?;
     let result = propagate_matrix(jacobian, &covariance_matrix(input)?)?;
-    Ok(Covariance::from_one_sigma(outputs, result.values_by_row())?)
+    Ok(Covariance::from_propagation(outputs, result.values_by_row(), &[input])?)
 }
 
 /// F Sigma F^T for plain matrices (`math/03-adjustment.md`, A.4).
@@ -260,6 +261,29 @@ impl NormalDraws {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_correlations_stay_missing() {
+        use crate::datum::{geocentric_covariance, local_covariance};
+        use landsurvey_core::{Angle, Confidence, Latitude, Longitude};
+
+        let latitude = Latitude::from_north_positive(Angle::from_degrees(34.0)).unwrap();
+        let longitude = Longitude::from_east_positive(Angle::from_degrees(-118.0)).unwrap();
+        let sum = [Component::Other("sum".into(), SiUnit::Metre)];
+        let independent = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+        for (correlations, stated) in [(Some(&independent[..]), true), (None, false)] {
+            let sigmas = [0.002, 0.003, 0.005];
+            let local =
+                Covariance::from_deviations(&Component::LOCAL, &sigmas, Confidence::OneSigma, correlations)
+                    .unwrap();
+            let one = propagate(&Matrix::from_rows(1, 3, &[1.0; 3]).unwrap(), &local, &sum).unwrap();
+            assert_eq!(one.correlations_stated(), stated);
+            let there = geocentric_covariance(&local, latitude, longitude).unwrap();
+            assert_eq!(there.correlations_stated(), stated);
+            let back = local_covariance(&there, latitude, longitude).unwrap();
+            assert_eq!(back.correlations_stated(), stated);
+        }
+    }
 
     fn polar(y: &[f64]) -> Result<Vec<f64>> {
         Ok(vec![y[0] * y[1].sin(), y[0] * y[1].cos()])

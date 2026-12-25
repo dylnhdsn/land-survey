@@ -493,7 +493,7 @@ fn local_axes(latitude: Latitude, longitude: Longitude) -> Matrix {
 }
 
 /// Turns a covariance in east, north, up into one in geocentric X, Y, Z, R^T Sigma R
-/// (`math/03-adjustment.md`, C.6).
+/// (`math/03-adjustment.md`, C.6). Correlations that the input does not state stay not stated.
 ///
 /// # Errors
 /// [`Error::Core`] when the components are others.
@@ -504,11 +504,11 @@ pub fn geocentric_covariance(
 ) -> Result<Covariance> {
     let sigma = covariance_matrix(&local.reordered(&Component::LOCAL)?)?;
     let turned = local_axes(latitude, longitude).transposed().congruence(&sigma)?;
-    Ok(Covariance::from_one_sigma(&Component::ECEF, turned.values_by_row())?)
+    Ok(Covariance::from_propagation(&Component::ECEF, turned.values_by_row(), &[local])?)
 }
 
 /// Turns a covariance in geocentric X, Y, Z into one in east, north, up, R Sigma R^T
-/// (`math/03-adjustment.md`, G.3).
+/// (`math/03-adjustment.md`, G.3). Correlations that the input does not state stay not stated.
 ///
 /// # Errors
 /// [`Error::Core`] when the components are others.
@@ -519,7 +519,7 @@ pub fn local_covariance(
 ) -> Result<Covariance> {
     let sigma = covariance_matrix(&geocentric.reordered(&Component::ECEF)?)?;
     let turned = local_axes(latitude, longitude).congruence(&sigma)?;
-    Ok(Covariance::from_one_sigma(&Component::LOCAL, turned.values_by_row())?)
+    Ok(Covariance::from_propagation(&Component::LOCAL, turned.values_by_row(), &[geocentric])?)
 }
 
 #[cfg(test)]

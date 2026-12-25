@@ -52,6 +52,19 @@ pub enum Provenance {
         /// The sources of its inputs. Shared, because many results have the same inputs.
         inputs: Vec<Arc<Provenance>>,
     },
+    /// Entered by a person, not read from a file.
+    Entered {
+        /// Who, as the project names the person, for example `person-1.1`. A name that says
+        /// nothing outside the project keeps personal data out of reports.
+        by: String,
+    },
+    /// Taken from a record of a project.
+    Record {
+        /// The record with its version, for example `coordinate-3.1`.
+        record: String,
+        /// The field of the record, for example `easting`; `None` for the record as a whole.
+        field: Option<String>,
+    },
 }
 
 impl fmt::Display for Provenance {
@@ -72,6 +85,9 @@ impl fmt::Display for Provenance {
             Self::Computation { name, inputs } => {
                 write!(f, "computed by {name} from {} inputs", inputs.len())
             }
+            Self::Entered { by } => write!(f, "entered by {by}"),
+            Self::Record { record, field: None } => f.write_str(record),
+            Self::Record { record, field: Some(field) } => write!(f, "{record}, {field}"),
         }
     }
 }
@@ -109,5 +125,29 @@ mod tests {
         let Provenance::Computation { inputs, .. } = metres.source.as_ref() else { panic!() };
         assert_eq!(inputs[0], read);
         assert_eq!(inputs[0].to_string(), "job.rw5, line 12");
+    }
+
+    #[test]
+    fn a_person_and_a_record_are_sources() {
+        let entered = Provenance::Entered { by: "person-1.1".into() };
+        let record = |field: Option<&str>| Provenance::Record {
+            record: "coordinate-3.1".into(),
+            field: field.map(str::to_owned),
+        };
+        assert_eq!(entered.to_string(), "entered by person-1.1");
+        assert_eq!(record(None).to_string(), "coordinate-3.1");
+        assert_eq!(record(Some("easting")).to_string(), "coordinate-3.1, easting");
+        // A field without a name is not the same as no field.
+        assert_ne!(record(Some("")), record(None));
+
+        let value: f64 = 0.1 + 0.2;
+        let traced = Traced { value, source: Arc::new(entered.clone()) };
+        assert_eq!(traced.value.to_bits(), value.to_bits());
+        let computed = Provenance::Computation {
+            name: "geodesy::inverse".into(),
+            inputs: vec![traced.source, Arc::new(record(None))],
+        };
+        let Provenance::Computation { inputs, .. } = &computed else { panic!() };
+        assert_eq!((inputs[0].as_ref(), inputs[1].as_ref()), (&entered, &record(None)));
     }
 }
