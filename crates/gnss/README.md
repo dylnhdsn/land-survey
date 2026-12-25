@@ -119,6 +119,18 @@ Two more stations, **consistency only**: their "known" place is the approximate 
 
 Not shown with real files: GLONASS, BeiDou, QZSS and NavIC (CEDA has at most 2 GLONASS satellites in an epoch), CNAV messages, a precise clock file for a position (the sample is cut after 55 minutes), antenna offsets from ANTEX. For GLONASS and the BeiDou GEO there are the examples of the document.
 
+## The noise model
+
+**Written down before a window of 2010-07-01 was computed with it.** The model, where its values come from and the test it has to pass were committed first; what was found stands in "Found".
+
+**Model.** The error of one phase of one receiver is σ(E)·(√q·n + √(1−q)·g). σ² = a² + b²/sin²E as in G.3; n is new in every epoch; g is a first-order Gauss-Markov process with the correlation exp(−Δt/T). Every arc of a satellite on a band has a process of its own. Codes have the same form with values of their own. The exponential is the function that A. El-Rabbany, *The Effect of Physical Correlations on the Ambiguity Resolution and Accuracy Estimation in GPS Differential Positioning*, Technical Report 170, University of New Brunswick, 1994, found to fit best: T = 263 s for L1, 270 s for L2, 169 s for the ionosphere-free pair (Table 3.4, page 36; 47 lines up to 100 km). The report has no white part; ours is needed because a part of the noise is new in every epoch, and an exponential alone then gives too short a T and too small a sigma.
+
+The covariance goes into the least squares itself, exactly, not as a factor afterwards (`baseline/lasting.rs`). So the float solution, the ambiguities, the tests of I.8 and the vector all use it, and **no limit of I.8 is changed**.
+
+**Values.** T, q, a, b by restricted maximum likelihood on the line 1LSU to SJB1 on **2018-06-24, 2018-07-09 and 2020-06-30**, in windows of two hours. No day of 2010 is used. The antenna of 1LSU on those days was another than in 2010, the site is the same.
+
+**Test of agreement**, on **2010-07-01** only: the twelve windows of two hours, each with its integers held. With x the vector of a window, Q its stated covariance and x̄ the weighted mean of all twelve, χ² = Σ (x − x̄)ᵀ Q⁻¹ (x − x̄) has 33 degrees of freedom. The stated uncertainty agrees with the scatter when χ² lies between 19.05 and 50.73 (95 %, both sides). The test rests on the scatter alone and on no published coordinate. What all windows share, such as an error of an antenna calibration, it cannot see. The same sum is formed with the plain sigmas of G.3 for comparison.
+
 ## Real baselines
 
 **Expected, written down on 2026-12-25 before the first of these lines was computed.** Stations 1LSU, SJB1 and AWES of the NOAA CORS Network, 2010-07-01, 24 hours at 30 s, GPS, broadcast orbits `brdc1820.10n`. The files and the antenna file `ngs20.atx` are not in the repository; no test rests on their numbers alone.

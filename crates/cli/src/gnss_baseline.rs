@@ -14,8 +14,8 @@ use landsurvey_geodesy::Ellipsoid;
 use landsurvey_geodesy::horizon::LocalHorizon;
 use landsurvey_gnss::antenna::{ReceiverAntenna, SignalCalibration, Variations};
 use landsurvey_gnss::baseline::{
-    Baseline, BaselineOptions, PhaseMode, ReceiverEpoch, RelativeZenith, SatelliteData, SignalData,
-    SlipSource, Station, process_baseline,
+    Baseline, BaselineNote, BaselineOptions, PhaseMode, ReceiverEpoch, RelativeZenith, SatelliteData, Sigma,
+    SignalData, SlipSource, Station, TimeCorrelation, process_baseline,
 };
 use landsurvey_gnss::combinations::Pair;
 use landsurvey_gnss::differences::double_differences;
@@ -117,6 +117,39 @@ fn take_bands(request: &mut Request) -> Result<BTreeMap<System, Vec<u8>>, Failur
         return Err(Failure::new("missing-field", message, "Write such as {\"G\": [1, 2]}.").at(&place));
     }
     Ok(bands)
+}
+
+/// Takes the fields of the noise model.
+fn take_noise(request: &mut Request, options: &mut BaselineOptions) -> Result<(), Failure> {
+    if request.optional_choice("noise", &[("lasting", true), ("independent", false)])?.unwrap_or(true) {
+        options.set_lasting_noise();
+    }
+    let mut pair = |name: &str| -> Result<Option<(f64, f64)>, Failure> {
+        let place = request.place(name);
+        match request.optional_numbers(name)?.as_deref() {
+            None => Ok(None),
+            Some([a, b]) => Ok(Some((*a, *b))),
+            Some(_) => {
+                let message = format!("`{name}` needs two numbers");
+                Err(Failure::new("wrong-size", message, "Write such as [300, 0.2].").at(&place))
+            }
+        }
+    };
+    if let Some((constant_m, by_sine_m)) = pair("phase_sigma_m")? {
+        options.phase_sigma = Sigma { constant_m, by_sine_m };
+    }
+    if let Some(limit) = request.optional_number("residual_limit")? {
+        options.residual_limit = limit;
+    }
+    let model = |(time_s, white_share)| TimeCorrelation { time_s, white_share };
+    options.phase_correlation = pair("phase_correlation")?.map(model).or(options.phase_correlation);
+    options.code_correlation = pair("code_correlation")?.map(model).or(options.code_correlation);
+    if let (Some(sigma_m), Some(zenith)) =
+        (request.optional_number("relative_zenith_sigma_m")?, &mut options.relative_zenith)
+    {
+        zenith.sigma_m = sigma_m;
+    }
+    Ok(())
 }
 
 /// One end of the request: the file, the antenna and the offsets.
@@ -260,6 +293,18 @@ pub fn baseline_fields() -> Value {
             "relative_zenith_hours",
             "one relative zenith delay for each so many hours, 0 for none; without it 2 on lines over 10 km or 100 m of height",
         ),
+        (
+            "noise",
+            "lasting (errors last from epoch to epoch, the default) or independent (every epoch has errors of its own: sigmas are too small)",
+        ),
+        ("phase_sigma_m", "a and b of the noise of one phase, a² + b²/sin²; without it as in `settings`"),
+        (
+            "phase_correlation",
+            "correlation time in seconds and the share of the variance that is new in every epoch, 0.001 to 1",
+        ),
+        ("code_correlation", "the same for the codes"),
+        ("residual_limit", "a normalised residual above it is left out; without it 3.29"),
+        ("relative_zenith_sigma_m", "how large a relative zenith delay may be, one sigma"),
         ("elevation_mask_degrees", "satellites below are left out; without it 10"),
         ("from", "first epoch to use, in GPS time, such as 2010-07-01T02:00:00; without it the first"),
         ("to", "last epoch to use, in GPS time; without it the last"),
@@ -275,7 +320,7 @@ fn differences_json(d: EcefDifferences) -> Value {
     json!([d.dx_m, d.dy_m, d.dz_m])
 }
 
-fn vector_json(vector: &GnssVector, base: &Ecef) -> Result<Value, Failure> {
+fn vector_json(vector: &GnssVector, base: &Ecef, kind: &str) -> Result<Value, Failure> {
     let d = vector.differences();
     let ellipsoid = Ellipsoid::from_name("WGS 84")?;
     let base = Ecef::from_metres(base.x_m, base.y_m, base.z_m, vector.frame().clone());
@@ -290,7 +335,7 @@ fn vector_json(vector: &GnssVector, base: &Ecef) -> Result<Value, Failure> {
         "vector_m": differences_json(d),
         "sigma_m": sigmas,
         "covariance_m2": rows,
-        "covariance_kind": "formal, one sigma, X Y Z",
+        "covariance_kind": kind,
         "east_north_up_m": [along.east_m, along.north_m, along.up_m],
         "length_m": d.dx_m.hypot(d.dy_m).hypot(d.dz_m),
         "frame": vector.frame().frame().name(),
@@ -312,7 +357,12 @@ fn signs_json(signs: &[SlipSign]) -> Value {
 }
 
 fn baseline_json(b: &Baseline, base: &Ecef, table: &LeapSecondTable) -> Result<Value, Failure> {
-    let mut result = vector_json(&b.vector, base)?;
+    let kind = if b.notes.contains(&BaselineNote::CovarianceFormal) {
+        "formal, one sigma, X Y Z"
+    } else {
+        "with errors that last, one sigma, X Y Z"
+    };
+    let mut result = vector_json(&b.vector, base, kind)?;
     let slips = b.slips.iter().take(SHOWN).map(|slip| {
         let found = match &slip.source {
             SlipSource::Receiver { rover, signs } => {
@@ -352,14 +402,15 @@ fn baseline_json(b: &Baseline, base: &Ecef, table: &LeapSecondTable) -> Result<V
             .map(|c| json!({"name": c.name.name(), "value": c.value, "limit": c.limit, "passed": c.passed}))
             .collect();
         json!({
-            "count": a.count, "held_in_search": a.held, "success_rate": a.success_rate,
+            "count": a.count, "held_in_search": a.held_count, "success_rate": a.success_rate,
             "adop_cycles": a.adop_cycles, "ratio": a.ratio, "checks": checks,
-            "vector_with_integers_m": differences_json(a.held_vector),
+            "vector_with_integers_m": differences_json(a.held.differences()),
+            "vector_with_integers_covariance_m2": a.held.covariance().values_by_row().chunks(3).collect::<Vec<_>>(),
         })
     });
     let more = json!({
         "solution": b.solution.name(),
-        "float": vector_json(&b.float, base)?,
+        "float": vector_json(&b.float, base, kind)?,
         "success_rate_of_all": b.success_rate_of_all,
         "ambiguities": ambiguities,
         "session_gps": [label(b.session.0, table)?, label(b.session.1, table)?],
@@ -374,6 +425,7 @@ fn baseline_json(b: &Baseline, base: &Ecef, table: &LeapSecondTable) -> Result<V
         "phase_rms_double_difference_m": b.phase_rms_m,
         "reference_variance": b.reference_variance(),
         "redundancy": b.redundancy,
+        "minus_twice_log_likelihood": b.float_misfit,
         "global_test": {
             "statistic": b.global_test.statistic, "limit": b.global_test.upper,
             "accepted": b.global_test.accepted,
@@ -439,6 +491,7 @@ pub fn baseline(mut request: Request) -> Outcome {
         solid_tide: request.optional_flag("solid_tide")?.unwrap_or(true).then(|| table.clone()),
         ..BaselineOptions::default()
     };
+    take_noise(&mut request, &mut options)?;
     if let Some(mask) = request.optional_number("elevation_mask_degrees")? {
         options.elevation_mask_rad = mask.to_radians();
     }
@@ -497,6 +550,8 @@ pub fn baseline(mut request: Request) -> Outcome {
                 "relative_zenith_hours": hours,
                 "relative_zenith_sigma_m": options.relative_zenith.map(|z| z.sigma_m),
                 "solid_tide": options.solid_tide.is_some(),
+                "phase_correlation": options.phase_correlation.map(|m| [m.time_s, m.white_share]),
+                "code_correlation": options.code_correlation.map(|m| [m.time_s, m.white_share]),
                 "phase_sigma_m": [options.phase_sigma.constant_m, options.phase_sigma.by_sine_m],
                 "code_sigma_m": [options.code_sigma.constant_m, options.code_sigma.by_sine_m],
                 "residual_limit": options.residual_limit,
