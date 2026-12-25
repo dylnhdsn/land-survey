@@ -67,6 +67,7 @@ Every crate of this workspace follows this page. Files, programs and people use 
 - An `Epoch` is an instant with a named scale. Its count is whole numbers, so nanoseconds survive. Clock labels (`Civil`) are not subtracted; `Epoch::since` gives the true elapsed time across leap seconds.
 - GPS, Galileo, QZSS and NavIC time run together, BeiDou time is 14 s behind them, GLONASS time is UTC + 3 h (01 F.1). GLONASS epochs in RINEX files are UTC: use `TimeScale::Utc` and do not take the 3 h off again.
 - Week numbers are full and count from week 0 of the system itself. RINEX numbers Galileo and NavIC weeks like GPS weeks, 1024 more.
+- `GLO` as time system of an SP3 or RINEX clock file is not clear: the documents do not say whether it means UTC or UTC + 3 h. Refuse the file unless the caller names the scale.
 - The leap second table expires on 28 June 2027. After that, load a new one; programs warn.
 
 ## 7. Observations, adjustment, uncertainty
@@ -91,6 +92,8 @@ Every crate of this workspace follows this page. Files, programs and people use 
 - What can fail returns a named error. Each crate has its own error type with `name()` for programs and `next_step()` for people, as `landsurvey_core::Error`.
 - No crate writes to the screen, reads the clock, or keeps global state; `cli` is the only one that prints. A function that needs the leap second table takes it as an argument.
 - All calls to the linear algebra crate `faer` stay in one module of each crate, behind our own small interface (`docs/dev/DEPENDENCIES.md`).
-- Values that come from a file or a person keep their source: `Traced<T>` with a `Provenance`.
+- Values that come from a file or a person keep their source: `Traced<T>` with a `Provenance`. A file reader returns `Found` (what the file says, with line and column) and `Concluded` (what the reader concludes, with its reason), and never mixes the two; `SourceFile::trace` makes a `Traced` from a `Found`.
+- In files with fixed columns, a number other than zero without a decimal point in a decimal field is refused, and so is a number that crosses the border of its field. Both are reported with their place.
+- A known fault of a writing program is read only by a named repair that the report lists, never silently.
 - Constants name their entry in the reference document. A constant that the documents list under "Not confirmed" is not used. That is why the French arpent is missing.
 - Tests use the examples of the documents as vectors: `docs/dev/TEST-VECTORS.md`.

@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Offset and variation of a receiver antenna in one direction",
+  "operation": "antenna-correction",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "D.4",
+    "example": "Example, first part"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "north_mm": 1.1,
+    "east_mm": -0.45,
+    "up_mm": 89.25,
+    "variation_mm": -2.3,
+    "elevation_degrees": 35,
+    "azimuth_degrees": 60
+  },
+  "expected": {
+    "range_correction_mm": -53.623,
+    "offset_part_mm": -51.323
+  },
+  "tolerance": {
+    "range_correction_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit, millimetre"
+    },
+    "offset_part_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit, millimetre"
+    }
+  },
+  "notes": "The test writes the four numbers into an ANTEX file and reads it back. The slant height of the same example belongs to the crate that computes with heights."
+}

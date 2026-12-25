@@ -2,7 +2,39 @@
 
 Readers and writers of survey file formats.
 
-State: empty. The unit that fills it adds its code and its tests here.
+State: the module `gnss` reads the files that a baseline processor needs. The other modules are empty.
+
+## Module `gnss`
+
+Entries of `docs/research/formats/02-gnss.md`. Every reader takes the bytes of a file and `ReadOptions`, and returns typed records and a `Report` of problems, repairs and warnings. All errors in the documents: `FINDINGS.md`.
+
+| Entry | State | Function | Tests |
+|---|---|---|---|
+| RINEX 2.10, 2.11: observation | implemented | `read_observations` | `gnss_observations`, vector `rinex2-observation-first-satellite` |
+| RINEX 2.10, 2.11: navigation (GPS, GLONASS, SBAS) | implemented | `read_navigation` | `gnss_navigation` |
+| RINEX 2 and 3: meteorological | not | – | – |
+| RINEX 3.00 to 3.05: observation | implemented | `read_observations` | `gnss_observations`, vector `rinex3-observation-glab-columns` |
+| RINEX 3.00 to 3.05: navigation, all systems | implemented | `read_navigation` | `gnss_navigation`, vector `rinex3-navigation-galileo-fnav` |
+| RINEX 4.00 to 4.02: observation | implemented, no published sample | `read_observations` | `gnss_observations`, written by hand |
+| RINEX 4.00 to 4.02: navigation, all message types | implemented, no open sample | `read_navigation` | `gnss_navigation`, written by hand |
+| Hatanaka, CRINEX 1 and 3 | implemented | `expand_crinex`; `read_observations` does it by itself | `gnss_observations`, vector `crinex1-three-epochs` |
+| SP3-c, SP3-d | implemented; a and b are refused | `read_orbits` | `gnss_orbits` |
+| RINEX clock 2.00, 3.00, 3.02, 3.04 | implemented; 3.04 without a published sample | `read_clocks` | `gnss_orbits` |
+| ANTEX 1.4 (1.3 with a warning) | implemented, no open sample | `read_antennas`, `Antenna::range_correction_m`, `Pattern::variation_m` | `gnss_antennas`, vector `antex-range-correction` |
+| ANTEX 2.0 | not; refused by name | – | `gnss_antennas` |
+| gzip around any of them | implemented; `.Z`, bzip2 and zip are refused by name | all readers | unit tests of `container.rs` |
+| NMEA, receiver raw formats, RTCM, solutions, IONEX, ERP, Bias-SINEX, SINEX, BLQ | not | – | – |
+
+`identify` says which of these a file is. Writers: none.
+
+The tests `gnss_*` with real files need the samples folder (`docs/dev/SAMPLES.md`); without it they say `SKIPPED` and name the file and `LANDSURVEY_SAMPLES`.
+
+**Rules of the readers**
+
+- What the file says is a `Found` value with line and column; what the reader concludes, such as the time scale, is a `Concluded` value with its reason. `SourceFile::trace` makes a `Traced` value of `core` from a `Found` one.
+- A number other than zero without a decimal point is refused in a field for decimals.
+- Values from a Hatanaka file have a line but no column.
+- A known fault of a writing program is a named repair in the report, never silent.
 
 **Implements:**
 
