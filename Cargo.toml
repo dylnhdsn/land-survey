@@ -19,6 +19,7 @@ landsurvey-formats = { path = "crates/formats" }
 landsurvey-geodesy = { path = "crates/geodesy" }
 landsurvey-gnss = { path = "crates/gnss" }
 landsurvey-imaging = { path = "crates/imaging" }
+landsurvey-jobs = { path = "crates/jobs" }
 landsurvey-observations = { path = "crates/observations" }
 landsurvey-testkit = { path = "crates/testkit" }
 

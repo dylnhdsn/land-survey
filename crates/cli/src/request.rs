@@ -199,6 +199,34 @@ impl Request {
         if self.fields.contains_key(name) { self.number(name).map(Some) } else { Ok(None) }
     }
 
+    /// All fields that nobody has taken yet, as they were given.
+    pub fn whole(&self) -> Value {
+        Value::Object(self.fields.clone())
+    }
+
+    /// Whether a field is there and not taken yet.
+    pub fn has(&self, name: &str) -> bool {
+        self.fields.contains_key(name)
+    }
+
+    /// Takes an object whose fields a library checks.
+    pub fn free_object(&mut self, name: &str) -> Result<Map<String, Value>, Failure> {
+        self.object(name).map(|object| object.fields)
+    }
+
+    /// Takes a whole number from 0, if it is there.
+    pub fn optional_count(&mut self, name: &str) -> Result<Option<u64>, Failure> {
+        let Some(value) = self.fields.remove(name) else { return Ok(None) };
+        let count = match &value {
+            Value::String(text) => text.parse().ok(),
+            other => other.as_u64(),
+        };
+        let place = self.place(name);
+        count.map(Some).ok_or_else(|| {
+            wrong_type(&place, "a whole number from 0", &value, "Give digits without a point or a sign.")
+        })
+    }
+
     /// Takes a list of numbers. It may be empty.
     pub fn numbers(&mut self, name: &str) -> Result<Vec<f64>, Failure> {
         let place = self.place(name);

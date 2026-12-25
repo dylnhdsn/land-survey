@@ -10,11 +10,13 @@ mod gnss_baseline;
 mod gnss_files;
 mod network;
 mod observations;
+mod project;
 mod projection;
 mod records;
 mod reductions;
 mod request;
 mod spatial;
+mod table;
 
 use landsurvey_core::LeapSecondTable;
 use request::{Failure, Request};
@@ -26,6 +28,7 @@ use std::process::ExitCode;
 type Outcome = Result<(Value, Vec<String>), Failure>;
 
 /// One command of the program.
+#[derive(Clone, Copy)]
 struct Command {
     /// One word, or a noun and a verb with one space between them.
     name: &'static str,
@@ -48,9 +51,9 @@ const COMMANDS: [Command; 111] = [
     },
     Command {
         name: "help",
-        does: "Lists all commands with their fields.",
+        does: "Lists all commands, or shows one.",
         changes: "nothing",
-        fields: || json!({}),
+        fields: || json!({"command": "optional: the full name of one command, such as point add"}),
         run: help,
     },
     Command {
@@ -833,31 +836,35 @@ fn version(request: Request) -> Outcome {
     Ok((result, Vec::new()))
 }
 
-fn help(request: Request) -> Outcome {
+/// All commands: those of the mathematics, then those on projects.
+fn commands() -> Vec<Command> {
+    COMMANDS.into_iter().chain(project::commands()).collect()
+}
+
+fn help(mut request: Request) -> Outcome {
+    let wanted = request.optional_text("command")?;
     request.finish()?;
+    let commands = commands();
+    if let Some(wanted) = wanted {
+        let Some(command) = commands.iter().position(|command| command.name == wanted) else {
+            return Err(Failure::new("unknown-command", format!("no command \"{wanted}\""), LIST));
+        };
+        let one = commands.get(command..=command).map(describe).unwrap_or_default().pop();
+        return Ok((one.unwrap_or_default(), Vec::new()));
+    }
     let result = json!({
         "usage": [
             "landsurvey <command> --field value ...",
             "landsurvey <command> --json '{\"field\": \"value\"}'",
             "landsurvey <command> --json -",
         ],
-        "commands": describe(&COMMANDS),
+        "commands": describe(&commands),
     });
     Ok((result, Vec::new()))
 }
 
 fn describe(commands: &[Command]) -> Vec<Value> {
-    commands
-        .iter()
-        .map(|command| {
-            json!({
-                "name": command.name,
-                "does": command.does,
-                "changes": command.changes,
-                "fields": (command.fields)(),
-            })
-        })
-        .collect()
+    commands.iter().map(|command| table::entry(command).to_json()).collect()
 }
 
 /// Finds the command that the first one or two arguments name. Returns its name as given, and the
@@ -918,7 +925,7 @@ fn main() -> ExitCode {
     // Arguments that are not Unicode become readable text and then an error, not a panic.
     let arguments: Vec<String> =
         std::env::args_os().skip(1).map(|argument| argument.to_string_lossy().into_owned()).collect();
-    let (object, ok) = answer(&COMMANDS, &arguments);
+    let (object, ok) = answer(&commands(), &arguments);
     let written = writeln!(std::io::stdout(), "{object}");
     if ok && written.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }

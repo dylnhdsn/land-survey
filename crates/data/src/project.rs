@@ -213,6 +213,27 @@ impl Project {
         self.files.add(source, limit)
     }
 
+    /// Takes back [`Project::add_file`] when the action that should have named the file was refused.
+    /// A file that some record names stays. Another process that adds the same file at this moment
+    /// gets [`Error::MissingFile`] for its record and writes nothing.
+    ///
+    /// DATA-LAYER.md, 3.4.
+    ///
+    /// # Errors
+    /// [`Error::OpenedForReading`], [`Error::ProjectBusy`], [`Error::Disk`]. The file stays then, and
+    /// the check of the project names it as `file-without-record`.
+    pub fn forget_file(&self, facts: &FileFacts) -> Result<()> {
+        self.must_write()?;
+        if facts.outside.is_some() {
+            return Ok(());
+        }
+        let view = View { session: self.database.write()?, files: &self.files };
+        if view.named_files()?.iter().any(|(_, named)| named.sha256 == facts.sha256) {
+            return Ok(());
+        }
+        self.files.remove(&facts.sha256)
+    }
+
     /// Brings back a file that is missing or damaged. The hash proves that it is the right one. A
     /// damaged file is put aside, not deleted.
     ///
@@ -397,6 +418,10 @@ fn write<T>(
 ) -> Result<(T, Receipt)> {
     let body = action.body()?;
     let view = View { session: database.write()?, files };
+    // Before `expected_action`: whoever asks again after a broken call has not seen its own action.
+    if let Some(done) = view.answered(&action.request)? {
+        return Err(Error::RequestDone { action: done });
+    }
     let last = view.last_action()?;
     if let Some(expected) = action.expected_action.filter(|expected| *expected != last) {
         return Err(Error::ProjectChanged { expected, found: last });

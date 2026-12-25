@@ -137,6 +137,16 @@ fn check_time(text: &str) -> Result<()> {
 }
 
 impl NewAction {
+    /// Checks everything that can be checked without the project: actor, time and command
+    /// (DATA-LAYER.md, 1.1). [`crate::Project::write`] does it too; a caller that brings files in
+    /// first asks here before.
+    ///
+    /// # Errors
+    /// [`Error::MissingActor`], [`Error::WrongField`], [`Error::MissingField`].
+    pub fn check(&self) -> Result<()> {
+        self.body().map(|_| ())
+    }
+
     pub(crate) fn has_reason(&self) -> bool {
         self.reason.as_deref().is_some_and(|reason| !reason.trim().is_empty())
     }

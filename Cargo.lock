@@ -457,6 +457,7 @@ dependencies = [
  "landsurvey-geodesy",
  "landsurvey-gnss",
  "landsurvey-imaging",
+ "landsurvey-jobs",
  "landsurvey-observations",
  "serde",
  "serde_json",
@@ -530,6 +531,16 @@ version = "0.1.0"
 dependencies = [
  "landsurvey-core",
  "landsurvey-testkit",
+]
+
+[[package]]
+name = "landsurvey-jobs"
+version = "0.1.0"
+dependencies = [
+ "landsurvey-core",
+ "landsurvey-data",
+ "landsurvey-geodesy",
+ "serde_json",
 ]
 
 [[package]]

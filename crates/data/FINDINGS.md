@@ -51,12 +51,14 @@ Seen while building DL2:
 - **A window** has its borders inside. One that crosses the antimeridian has its western border greater than its eastern one.
 - **Searches** give only the newest versions that are not withdrawn, also those that are out of date; `View::state` tells.
 - **`Draft::unchecked`** writes a body as DL1 did. It is there for tests of the store; DL3 should not offer it.
+- **A `request_id` is checked inside the writing** (added with DL3). The table `index_request` holds the ids; a project without it gets it at its first opening for writing, like the other index tables. The same request again is `request-done`, another one with the same id `repeated-request`.
+- **`Project::forget_file`** (added with DL3) takes a file away that no record names, after its action was refused. It is no way to delete a file of a record.
 
 ## Limits
 
 - **Names are searched as they are**, letter by letter: no other case, no part of a name.
 - **The words of a kind**, such as the types of an observation, are fixed lists in `kinds.rs`. A reader that meets another word has to add it there.
-- **`frame` is a text.** Whether such a frame exists, and whether it moves, is not checked here, because `data` uses `core` only. DL3 can ask `geodesy`.
+- **`frame` is a text.** Whether such a frame exists, and whether it moves, is not checked here, because `data` uses `core` only. `jobs` compares it with `geodesy`.
 - **Actions cut off at the end** leave a shorter chain that is whole. Only a hash noted elsewhere shows it: a `signature`, an export, a copy.
 - **A power cut** was not tested, only killed processes. On Windows the library cannot flush a folder; the code relies on NTFS, which writes the renaming of a file down before the flush of the database that follows it.
 - **Cloud folders** are found by usual names, marks and Windows attributes. A folder that was moved or renamed can go unseen. **Network drives** are found on Windows and Linux; on macOS only by the caller.

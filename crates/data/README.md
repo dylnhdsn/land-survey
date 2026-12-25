@@ -2,7 +2,7 @@
 
 The data layer of a project: records that are only ever added, the links between them, and the files brought in, each named by its hash. The design is `docs/dev/DATA-LAYER.md`.
 
-State: units **DL1, the store**, and **DL2, the kinds**: all 26 kinds of section 1 as checked types, and the index tables. Not here yet: commands (DL3).
+State: units **DL1, the store**, and **DL2, the kinds**: all 26 kinds of section 1 as checked types, and the index tables. The commands are in `jobs` (DL3).
 
 **May depend on:** `core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`, `imaging`; DL1 and DL2 use `core` only. Tests may also use `testkit`. **Conventions:** `docs/dev/CONVENTIONS.md`. **Open points and limits:** `FINDINGS.md`.
 
@@ -44,6 +44,7 @@ Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `exp
 | 3.3, 3.4 whole actions, one writer, many readers | done | `Project::{write, view}` | P, all |
 | 3.4 layout, place, copy | done | `Project::{create, open, copy_to}` | S `a_new_project_has_one_action_and_its_own_record`, `a_cloud_folder_needs_a_yes`, `a_copy_is_complete_and_sound`; U in `place.rs` |
 | 3.4 index tables | done: names, labels, points, coordinates in a window | `View::{find, in_window}`, `Window`, `Search`, `Placed`, `Project::rebuild_index` | I `names_labels_and_points_are_found`, `a_window_has_its_borders_and_nothing_else`, `a_window_over_the_antimeridian_and_the_poles`, `an_index_that_lags_behind_is_completed`, `a_changed_index_is_named_and_built_again` |
+| 4.1 `request_id` | done | `View::answered`, `Error::{RequestDone, RepeatedRequest}` | `tests/requests.rs`, all |
 | 4.2 `project check` | the function is done | `Project::check`, `CheckReport::not_of_form` | D, all; I `a_stored_value_that_contradicts_its_text_is_a_fault` |
 | 5 versions | refusing newer and older stores is done; projects of DL1 open; an upgrade has nothing to do before version 1 | `Project::open`, `Draft::form`, `present_form` | S `a_newer_store_is_refused`; I `a_project_of_dl1_still_opens` |
 | 6 privacy | done for the store | `Settings`, `Settings::agent_may_read` | G, all; S `only_a_person_opens_a_project_to_agents` |
@@ -150,21 +151,35 @@ Each is in one place, and another answer changes no stored record (`DATA-LAYER.m
 
 ## Measured
 
-`examples/million_points.rs`, a release build, against section 3.2 of the design. Both runs were on 2026-12-25, each once:
+`examples/million_points.rs`, release builds, all in one session on 2026-12-25: DL1 (state `20b425e`), then the present code with DL2 and DL3, then DL1 once more. All ran below normal priority on a computer that was busy with other work, so the two runs of DL1 show how far the times scatter.
 
-| What | Design, 3.2 | DL1 | DL2, busy computer | |
+| What | Design, 3.2 | DL1, two runs | Now | |
 |---|---|---|---|---|
-| 1,000,000 points with one coordinate each, one action | 58 s | 51 s | 145 s | **over** in the run of DL2 |
-| Size of the database | 662 MB | 669 MB | 748 MB | **13 % over**: the hash of each record, and now the index tables |
-| One record by its name | 0.07 ms | 0.04 ms | 0.09 ms | over in the run of DL2 |
-| Coordinates in a window, 5,994 of a million | 0.5 s | 8.7 s | **0.03 to 0.05 s** | within, by the index |
-| Full check | 5 s | 17 s | 54 s | **over**: it computes every hash, follows every link, reads every record as its type and compares the index |
-| Export as text | 14 s, 481 MB | 6.6 s, 572 MB | 24 s, 591 MB | **over** in the run of DL2 |
-| The project again from its export | – | 55 s | 128 s | |
-| Copy | – | 3.5 s | 9.3 s | |
-| Correction that puts 1,000,000 records out of date | – | 12 s | 17 s | |
-| Largest memory of the program | – | 230 MB | 351 MB | |
+| 1,000,000 points with one coordinate each, one action | 58 s | 100 s, 77 s | 103 s | **over**; not clearly slower than DL1 |
+| Size of the database | 662 MB | 669 MB | 748 MB | **13 % over**: the hash of each record, and the index tables |
+| One record by its name | 0.07 ms | 0.05 ms, 0.06 ms | 0.06 ms | |
+| Coordinates in a window, 5,994 of a million | 0.5 s | 12.7 s, 10.8 s | **0.03 to 0.04 s** | within, by the index |
+| A window that holds all million | – | – | 3.8 s | |
+| Full check | 5 s | 24 s, 25 s | 50 s | **over**, and twice DL1: see below |
+| Export as text | 14 s, 481 MB | 14 s, 12 s, 572 MB | 11 s, 591 MB | time within, size over |
+| The project again from its export | – | 64 s, 62 s | 112 s | it fills the index tables too |
+| Index tables built again | – | – | 38 s | |
+| Copy | – | 5 s, 23 s | 7 s | |
+| Correction that puts 1,000,000 records out of date | – | 19 s, 20 s | 25 s | |
 
-**The times of the two runs cannot be compared directly.** The run of DL2 had a low priority beside other work. Export and copy, which DL2 hardly changed, took 3.6 and 2.7 times as long as before; the check took 3.2 times as long. So how much of the check is the cost of the types is not known from this run. Sizes and memory do not depend on the load.
+On a quiet computer DL1 alone had taken 51 s for the writing and 17 s for the check. The largest memory was 230 MB for DL1 and 351 MB for DL2; it was not measured again. The trial of the design used its own invented records; their text is not known, so sizes compare only roughly.
 
-New in DL2: a window that holds all million coordinates 6.5 s, a point by its name 1 ms, the index tables built again 23 s. A project of DL1 pays that last time once, at its first opening for writing. The trial of the design used its own invented records; their text is not known, so sizes compare only roughly.
+**Where the time goes**, from a copy of the code with timers. The timers and the load made that run slower as a whole (writing 134 s, check 49 s), so read these as shares:
+
+| Writing | | Full check | |
+|---|---|---|---|
+| inserting the records, with the triggers that guard them | 41 s | reading the records from the database | 13 s |
+| filling the index tables | 15 s | the integrity check of SQLite | 8 s |
+| links, with their trigger | 11 s | links | 7 s |
+| reading the fields as their type | 9 s | reading the JSON | 7 s |
+| reading the JSON again for that | 8 s | hashes | 6 s |
+| hashes | 7 s | reading the fields as their type | 6 s |
+| rules between records, finding inputs | 8 s | comparing the index tables | 2 s |
+| the rest: making the texts, saving to disk | 35 s | | |
+
+**No cheap repair was found.** The largest part guards the records against change, and the hashes, triggers and checks are not weakened for speed. The other parts are of similar size. Reading the JSON once and not twice would save about 6 % of the writing. The check could run the integrity check of SQLite and the walk through the records side by side, which would save up to 8 s of 50; both are left for a unit that needs them.

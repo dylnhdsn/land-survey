@@ -1,0 +1,17 @@
+[package]
+name = "landsurvey-jobs"
+description = "The work on a project: what the program, later screens and the agent link call"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+landsurvey-core.workspace = true
+landsurvey-data.workspace = true
+landsurvey-geodesy.workspace = true
+serde_json.workspace = true

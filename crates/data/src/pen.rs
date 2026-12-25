@@ -5,7 +5,7 @@ use crate::error::{Error, Result};
 use crate::hash::{ActionHasher, Hash, RecordContent};
 use crate::index::entries;
 use crate::names::{Input, RecordName};
-use crate::sqlite::{ActionRow, RecordRow, Session};
+use crate::sqlite::{ActionRow, RecordRow, Session, request_id_of};
 
 pub(crate) struct Pen {
     pub number: u64,
@@ -93,6 +93,9 @@ impl Pen {
             return Err(error);
         }
         let hash = self.hasher.finish(&body);
+        if let Some(id) = request_id_of(&body) {
+            session.add_request(&id, self.number)?;
+        }
         session.add_action(&ActionRow { number: self.number, last: self.last, body, hash })?;
         session.set_indexed(self.last)?;
         Ok(hash)

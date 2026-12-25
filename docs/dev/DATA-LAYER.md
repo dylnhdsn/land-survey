@@ -256,13 +256,24 @@ Lot-7/
 | `project-damaged` | the check failed; `next` names the place and the way to repair |
 | `place-not-allowed` | network drive, or a folder that a cloud service keeps in step (section 3.4) |
 | `missing-file`, `changed-file` | a file is not there, or no longer has its hash |
-| `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist, is of another kind, or is out of date, replaced or withdrawn |
+| `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist; is of another kind, or of one that was computed or decided and that nobody corrects by hand; or is out of date, replaced or withdrawn |
 | `missing-reason`, `missing-actor` | a correction, withdrawal, exclusion or decision without a reason; a change without an actor |
 | `person-needed`, `licence-needed` | an agent or program tried what only a person, or a licensed one, may do |
 | `unknown-uncertainty`, `missing-covariance` | a needed uncertainty or block is empty |
 | `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
 | `no-reader` | no reader for this kind of file |
 | `not-repeatable` | an input file, such as a grid, is not there any more, or the method is gone |
+| `request-done` | the same request was answered before; the commands turn it into the first answer with `repeated` |
+| `closed-to-agents` | the setting `agent_access` of the project does not open this to agents; the message names the setting |
+| `frame-contradiction` | `frame_moves` says something else than the list of known frames |
+| `missing-field`, `unknown-field`, `repeated-field`, `wrong-field`, `reserved-field`, `empty-value` | a field of a record is missing, unknown, given twice, of a wrong form, kept for the program, or empty where a value is needed |
+| `out-of-range` | a value is outside its limits, such as `limit` |
+| `stated-differs` | the stated text and unit of a number do not give its SI value |
+| `missing-input` | a field names a version that is not among the inputs |
+| `unreadable-name`, `unreadable-body` | the name of a record, or the JSON of a record, cannot be read |
+| `record-newer` | a record has fields of a later program |
+| `opened-for-reading`, `view-open` | faults in the use of the library, not of a request |
+| `disk-refused`, `store-refused` | the disk, or the database, refused; nothing was written |
 
 Errors of the libraries, such as `frame-mismatch`, `epoch-mismatch` and `ambiguous-unit`, come through unchanged. An output made from records that are not current is not refused, because a surveyor may need it for comparison; it is marked "out of date" on its face, and `output sign` refuses it with `not-current`.
 
@@ -407,6 +418,16 @@ Decided by the exec on 2026-12-25, for the unit DL2 and those after it:
 
 - **Links between records.** A field that says what a record is **about** names the thing, `point-12`. A field that says what it was **made from** names the version, `setup-4.1`, and that version must be among the inputs. This replaces "References always name the version" of section 1.1. Otherwise a correction of a set-up would put its observations out of date, against section 7.
 - **`frame_moves` may be empty** when nobody said whether the frame moves with the plate. A computation with such a position stops with a named error; empty is never taken for "no". DL3 compares `frame_moves` with the frames that `geodesy` knows.
+
+Decided by the exec on 2026-12-25, for the unit DL3. Three commands come on top of the table of section 4.2, because `project check` advises what they do:
+
+| Command | Does | Changes |
+|---|---|---|
+| `project import` | makes a new project from an export, never into an existing one; computes every hash again and names the files that are missing | new folder |
+| `project rebuild-index` | builds the index tables again from the records | the project |
+| `file restore` | brings back a missing or damaged file, proved by its hash | the project |
+
+The last two change no record, so they are no actions and do not stand in the log. In a repeated answer (`request_id`) the first action and its records are given, and everything about their state is the state of now.
 
 Questions 4 to 8 are with the owner and **not answered yet**. Until they are, the code follows the recommendations of section 9, each as one setting or one check that can be changed without changing stored records:
 

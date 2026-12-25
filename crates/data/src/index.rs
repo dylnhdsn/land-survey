@@ -11,7 +11,7 @@ use crate::error::{Error, Result};
 use crate::names::RecordName;
 
 /// The version of the index tables. Another one is built again at the next opening for writing.
-pub(crate) const INDEX_VERSION: i64 = 1;
+pub(crate) const INDEX_VERSION: i64 = 2;
 
 /// By what a record can be found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -131,6 +131,10 @@ impl Digest {
     pub(crate) fn spot(&mut self, record: i64, system: i64, spot: (&str, f64, f64, Option<f64>)) {
         let (frame, north, east, epoch) = spot;
         self.add(&(record, system, frame, north.to_bits(), east.to_bits(), epoch.map(f64::to_bits)));
+    }
+
+    pub(crate) fn request(&mut self, id: &str, action: i64) {
+        self.add(&("request", id, action));
     }
 
     pub(crate) fn entries(&mut self, record: i64, entries: &Entries<'_>) {

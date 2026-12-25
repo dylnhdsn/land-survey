@@ -9,7 +9,7 @@ use crate::hash::{ActionHasher, Hash, RecordContent};
 use crate::index::{Digest, entries};
 use crate::names::{Input, RecordName};
 use crate::project::Project;
-use crate::sqlite::{ActionRow, Read, RecordRow, Session};
+use crate::sqlite::{ActionRow, Read, RecordRow, Session, request_id_of};
 use crate::view::{FILE, View};
 
 /// Something that the check found.
@@ -54,18 +54,20 @@ impl CheckReport {
     fn fault(&mut self, name: &'static str, place: impl Into<String>) {
         let next = match name {
             "changed-file" | "missing-file" => {
-                "Bring the file back from a copy or from its source; its hash proves that it is the same."
+                "Bring the file back from a copy or from its source with file restore; its hash proves that it is the same."
             }
             "changed-layout" => {
-                "Another program changed the tables. Go back to a copy or build the project from an export."
+                "Another program changed the tables. Go back to a copy, or build the project from an export with project import."
             }
             "changed-index" => {
-                "Build the index again. No record is changed; only searches could give wrong answers."
+                "Build the index again with project rebuild-index. No record is changed; only searches could give wrong answers."
             }
             "stated-differs" => {
                 "Find out whether the stated text or the value to compute with is right, and correct the record."
             }
-            _ => "Do not write into this project. Go back to a copy or build the project from an export.",
+            _ => {
+                "Do not write into this project. Go back to a copy, or build the project from an export with project import."
+            }
         };
         self.faults.push(Finding { name, place: place.into(), next });
     }
@@ -117,6 +119,7 @@ impl Project {
             indexed: report_index(&view)?,
             digest: Digest::default(),
             not_of_form: BTreeMap::new(),
+            requests: HashSet::new(),
         };
         let walked = chain.walk(&view.session);
         let named = std::mem::take(&mut chain.files);
@@ -220,6 +223,8 @@ struct Chain<'r> {
     digest: Digest,
     /// Kind and reason, with the first record and the count.
     not_of_form: BTreeMap<(String, String), (String, u64)>,
+    /// The `request_id` of every action read.
+    requests: HashSet<String>,
 }
 
 impl Chain<'_> {
@@ -257,6 +262,13 @@ impl Chain<'_> {
             };
             number = expected;
             self.report.actions += 1;
+            if self.indexed.is_some()
+                && let Some(id) = request_id_of(&action.body)
+                && !self.requests.contains(&id)
+            {
+                self.digest.request(&id, number);
+                self.requests.insert(id);
+            }
             let computed = self.action(session, &action, &mut last, &previous)?;
             previous = vec![action.hash];
             previous.extend(computed);
