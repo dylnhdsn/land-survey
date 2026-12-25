@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Standard atmosphere and zenith delays at 100 m",
+  "operation": "saastamoinen",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.6",
+    "example": "Example (published), our values"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "latitude_degrees": 35,
+    "height_m": 100,
+    "humidity_percent": 50,
+    "elevation_degrees": 75
+  },
+  "expected": {
+    "pressure_hpa": 1001.292664,
+    "temperature_kelvin": 287.51,
+    "vapour_hpa": 8.226528,
+    "hydrostatic_m": 2.281883026,
+    "wet_m": 0.082702142
+  },
+  "tolerance": {
+    "pressure_hpa": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "temperature_kelvin": {
+      "absolute": 1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "vapour_hpa": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "hydrostatic_m": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "wet_m": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

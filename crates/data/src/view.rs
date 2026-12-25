@@ -4,11 +4,14 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
+use landsurvey_core::Provenance;
+
 use crate::action::Action;
 use crate::body::Body;
 use crate::error::{Error, Result};
 use crate::files::{FileFacts, Files, Found};
 use crate::hash::Hash;
+use crate::index::{Placed, Search, Window};
 use crate::names::{Input, Kind, RecordName, Thing};
 use crate::settings::Settings;
 use crate::sqlite::{RecordRow, Session};
@@ -215,6 +218,41 @@ impl View<'_> {
     pub fn inputs(&self, name: &RecordName) -> Result<Vec<Input>> {
         let inputs = self.session.sound_inputs(self.sequence(name)?)?;
         Ok(inputs.into_iter().map(|(_, input)| input).collect())
+    }
+
+    /// Where a record comes from, or one of its fields, as `core` has it (DATA-LAYER.md, 1.2).
+    ///
+    /// # Errors
+    /// As [`View::record`] and [`Record::content`].
+    pub fn provenance(&self, name: &RecordName, field: Option<&str>) -> Result<Provenance> {
+        let record = self.record(name)?;
+        let mut inputs = self.inputs(name)?;
+        if inputs.is_empty()
+            && let Some(action) = self.action(record.action)?
+        {
+            inputs = action.inputs;
+        }
+        Ok(record.content()?.provenance(field, record.action, &inputs))
+    }
+
+    /// The records with this name, this label, or about this point (DATA-LAYER.md, 3.4): the newest
+    /// versions that are not withdrawn, in the order in which they were written. The text must
+    /// agree in every character. [`View::state`] says whether one is out of date.
+    ///
+    /// # Errors
+    /// As [`View::last_action`].
+    pub fn find(&self, search: Search, text: &str) -> Result<Vec<RecordName>> {
+        self.session.find(search, text)
+    }
+
+    /// The coordinates in a window (DATA-LAYER.md, 3.4): the newest versions that are not
+    /// withdrawn, in the order in which they were written. Earth-centred coordinates and elevations
+    /// alone are in no window.
+    ///
+    /// # Errors
+    /// As [`View::last_action`].
+    pub fn in_window(&self, window: &Window) -> Result<Vec<Placed>> {
+        self.session.placed(window)
     }
 
     /// The state of a record, worked out now (DATA-LAYER.md, 2.3).

@@ -1,0 +1,39 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Antenna phase centre of a satellite",
+  "operation": "satellite-antenna",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.7",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "satellite_x_m": 26560000.0,
+    "sun_y_m": 1e+18,
+    "offset_x_m": 0.394,
+    "offset_y_m": 0.0,
+    "offset_z_m": 1.6
+  },
+  "expected": {
+    "x_m": 26559998.4,
+    "y_m": 0.394,
+    "z_m": 0.0
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The Sun of the example is infinitely far; 1e18 m stands for it."
+}

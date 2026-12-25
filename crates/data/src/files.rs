@@ -43,23 +43,26 @@ impl FileFacts {
 
     pub(crate) fn read(body: &Value) -> Result<Self> {
         let field = |name: &'static str| {
-            body.get(name).filter(|value| !value.is_null()).ok_or(Error::MissingField { field: name })
+            body.get(name).filter(|value| !value.is_null()).ok_or(Error::MissingField { field: name.into() })
         };
-        let sha256 = field("sha256")?
-            .as_str()
-            .and_then(|text| Hash::parse(text).ok())
-            .ok_or(Error::WrongField { field: "sha256", expected: "64 lower case hexadecimal digits" })?;
+        let sha256 =
+            field("sha256")?.as_str().and_then(|text| Hash::parse(text).ok()).ok_or(Error::WrongField {
+                field: "sha256".into(),
+                expected: "64 lower case hexadecimal digits",
+            })?;
         let size = field("size")?
             .as_u64()
-            .ok_or(Error::WrongField { field: "size", expected: "a count of bytes" })?;
-        let name = field("name")?
-            .as_str()
-            .filter(|name| !name.is_empty() && !name.contains(['/', '\\']))
-            .ok_or(Error::WrongField { field: "name", expected: "the name of a file without folders" })?;
+            .ok_or(Error::WrongField { field: "size".into(), expected: "a count of bytes" })?;
+        let name =
+            field("name")?.as_str().filter(|name| !name.is_empty() && !name.contains(['/', '\\'])).ok_or(
+                Error::WrongField { field: "name".into(), expected: "the name of a file without folders" },
+            )?;
         let outside = match body.get("outside") {
             None | Some(Value::Null) => None,
             Some(Value::String(place)) => Some(place.clone()),
-            Some(_) => return Err(Error::WrongField { field: "outside", expected: "a place as text" }),
+            Some(_) => {
+                return Err(Error::WrongField { field: "outside".into(), expected: "a place as text" });
+            }
         };
         Ok(Self { sha256, size, name: name.to_owned(), outside })
     }
@@ -133,7 +136,7 @@ impl Files {
         if size > limit {
             let place = std::path::absolute(source).map_err(Error::disk("find the file"))?;
             let place = place.to_str().ok_or(Error::WrongField {
-                field: "outside",
+                field: "outside".into(),
                 expected: "a place whose name is valid Unicode",
             })?;
             let (sha256, size) = hash_all(&mut file, |_| Ok(())).map_err(Error::disk("read a file"))?;

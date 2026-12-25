@@ -1,5 +1,6 @@
 //! The named errors of the crate.
 
+use std::borrow::Cow;
 use std::fmt;
 
 /// Result with the error of this crate.
@@ -9,7 +10,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// the `Display` text and [`Error::next_step`] are meant for people. Texts name files without
 /// their folders and hold no value of a client beyond the name of the field at fault
 /// (DATA-LAYER.md, 4.3 and 6).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum Error {
     /// The folder holds no project.
@@ -116,18 +117,64 @@ pub enum Error {
         /// The field.
         field: &'static str,
     },
-    /// A field that the store needs is missing.
+    /// A field that must be there is missing or `null`.
     MissingField {
         /// The field.
-        field: &'static str,
+        field: Cow<'static, str>,
     },
-    /// A field that the store reads has a wrong value.
+    /// A field has a wrong value.
     WrongField {
         /// The field.
-        field: &'static str,
+        field: Cow<'static, str>,
         /// What is allowed.
         expected: &'static str,
     },
+    /// A field that the kind does not have.
+    UnknownField {
+        /// The field, with its place.
+        field: String,
+    },
+    /// A value that `core` refuses. Name and advice are those of `core`.
+    Value {
+        /// The field, with its place.
+        field: String,
+        /// What is wrong.
+        error: Box<landsurvey_core::Error>,
+    },
+    /// The number as the source states it and the number to compute with do not agree.
+    StatedDiffers {
+        /// The field, with its place.
+        field: String,
+    },
+    /// A result needs a value that is not known.
+    EmptyValue {
+        /// The field.
+        field: String,
+    },
+    /// A result needs an uncertainty that is not known.
+    UnknownUncertainty {
+        /// Of what.
+        of: String,
+    },
+    /// A result needs the covariance of two points that the run did not keep.
+    MissingCovariance {
+        /// Of what.
+        of: String,
+    },
+    /// The fields name something that the record was made from, but the inputs do not.
+    MissingInput {
+        /// The record that is missing among the inputs.
+        record: String,
+    },
+    /// The fields of a record have a newer form than the program knows.
+    RecordNewer {
+        /// The form of the record.
+        found: u32,
+        /// The newest known form.
+        known: u32,
+    },
+    /// The question needs a licensed person, and the decision names no licence.
+    LicenceNeeded,
     /// The system refused to read or write.
     Disk {
         /// What was tried.
@@ -173,6 +220,15 @@ impl Error {
             Self::ReservedField { .. } => "reserved-field",
             Self::MissingField { .. } => "missing-field",
             Self::WrongField { .. } => "wrong-field",
+            Self::UnknownField { .. } => "unknown-field",
+            Self::Value { error, .. } => error.name(),
+            Self::StatedDiffers { .. } => "stated-differs",
+            Self::EmptyValue { .. } => "empty-value",
+            Self::UnknownUncertainty { .. } => "unknown-uncertainty",
+            Self::MissingCovariance { .. } => "missing-covariance",
+            Self::MissingInput { .. } => "missing-input",
+            Self::RecordNewer { .. } => "record-newer",
+            Self::LicenceNeeded => "licence-needed",
             Self::Disk { .. } => "disk-refused",
             Self::Store { .. } => "store-refused",
         }
@@ -209,6 +265,17 @@ impl Error {
             Self::RepeatedField { .. } => "Give every field once.",
             Self::ReservedField { .. } => "Choose another name for the field.",
             Self::MissingField { .. } | Self::WrongField { .. } => "Give the field with an allowed value.",
+            Self::UnknownField { .. } => "Take the field out, or use the name that the kind has for it.",
+            Self::Value { error, .. } => error.next_step(),
+            Self::StatedDiffers { .. } => {
+                "Compute the value again from the stated text and its unit, and find out which one is right."
+            }
+            Self::EmptyValue { .. } => "Find the value out and correct the record; it is not taken as zero.",
+            Self::UnknownUncertainty { .. } => "State an uncertainty and what it rests on.",
+            Self::MissingCovariance { .. } => "Compute it again from the inputs of the run.",
+            Self::MissingInput { .. } => "Name the record among the inputs, with its role.",
+            Self::RecordNewer { .. } => "Use a newer version of the program.",
+            Self::LicenceNeeded => "Let a licensed person decide, and name the licence.",
             Self::Disk { .. } => "Check the folder, its rights and the free space.",
             Self::Store { .. } => "Run the check of the project.",
         }
@@ -257,6 +324,19 @@ impl fmt::Display for Error {
             Self::ReservedField { field } => write!(f, "the store uses the field \"{field}\" itself"),
             Self::MissingField { field } => write!(f, "the field \"{field}\" is missing"),
             Self::WrongField { field, expected } => write!(f, "the field \"{field}\" must be {expected}"),
+            Self::UnknownField { field } => write!(f, "there is no field \"{field}\" here"),
+            Self::Value { field, error } => write!(f, "the field \"{field}\": {error}"),
+            Self::StatedDiffers { field } => {
+                write!(f, "the field \"{field}\": the stated text and the value to compute with differ")
+            }
+            Self::EmptyValue { field } => write!(f, "\"{field}\" is not known"),
+            Self::UnknownUncertainty { of } => write!(f, "the uncertainty of {of} is not known"),
+            Self::MissingCovariance { of } => write!(f, "the covariance of {of} is not stored"),
+            Self::MissingInput { record } => write!(f, "{record} is missing among the inputs"),
+            Self::RecordNewer { found, known } => {
+                write!(f, "the record has form {found}; this program knows forms up to {known}")
+            }
+            Self::LicenceNeeded => f.write_str("the question needs a licensed person"),
             Self::Disk { what, reason } | Self::Store { what, reason } => write!(f, "{what}: {reason}"),
         }
     }
