@@ -44,7 +44,7 @@ fn a_buried_mass_has_a_field_in_closed_form() {
             let p = legendre(n, m, mass_latitude).unwrap();
             let (sine, cosine) = (f64::from(u32::try_from(m).unwrap()) * lambda).sin_cos();
             // With the field of the ellipsoid added, the program must take exactly that off again.
-            let own = if m == 0 && (2..=8).contains(&n) && n % 2 == 0 { normal[n / 2 - 1] } else { 0.0 };
+            let own = if m == 0 && (2..=8).contains(&n) && n.is_multiple_of(2) { normal[n / 2 - 1] } else { 0.0 };
             coefficients.push([factor * p * cosine + own, factor * p * sine]);
         }
         power *= depth;
@@ -84,7 +84,7 @@ fn a_buried_mass_has_a_field_in_closed_form() {
 fn the_term_of_degree_zero() {
     let normal = even_coefficients(&Ellipsoid::GRS_80, &GRS_80);
     let gm = 3_986_004.415e8;
-    let own = |n: usize, m: usize| if m == 0 && n >= 2 && n % 2 == 0 { normal[n / 2 - 1] } else { 0.0 };
+    let own = |n: usize, m: usize| if m == 0 && n >= 2 && n.is_multiple_of(2) { normal[n / 2 - 1] } else { 0.0 };
     let coefficients = (0..=8).flat_map(|n| (0..=n).map(move |m| [own(n, m), 0.0])).collect();
     let model = GravityModel::new(gm, 6_378_137.0, coefficients).unwrap();
     let frame = frames::find("ITRF2020").unwrap().at(DecimalYear::new(2020.0).unwrap());
