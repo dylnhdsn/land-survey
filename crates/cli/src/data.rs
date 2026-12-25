@@ -53,12 +53,8 @@ pub fn list(mut request: Request) -> Outcome {
         find.as_ref().is_none_or(|text| format!("{} {}", set.id, set.title).to_lowercase().contains(text))
             && state.is_none_or(|state| set.state == state)
     };
-    let sets: Vec<Value> = catalogue
-        .sets
-        .iter()
-        .filter(wanted)
-        .map(|set| json!({"set": set, "needs": set.needs()}))
-        .collect();
+    let sets: Vec<Value> =
+        catalogue.sets.iter().filter(wanted).map(|set| json!({"set": set, "needs": set.needs()})).collect();
     let result = json!({"made_from": catalogue.made_from, "count": sets.len(), "data_sets": sets,
         "needs": catalogue.needs, "terms": catalogue.terms});
     Ok((result, Vec::new()))
@@ -84,7 +80,11 @@ fn words(request: &mut Request, name: &str) -> Result<Vec<String>, Failure> {
     let Some(value) = request.optional_list(name)? else { return Ok(Vec::new()) };
     let texts: Option<Vec<String>> = value.iter().map(|one| one.as_str().map(str::to_owned)).collect();
     texts.ok_or_else(|| {
-        Failure::new("wrong-type", format!("the field \"{place}\" must be a list of texts"), "Write [\"a\", \"b\"].")
+        Failure::new(
+            "wrong-type",
+            format!("the field \"{place}\" must be a list of texts"),
+            "Write [\"a\", \"b\"].",
+        )
     })
 }
 
@@ -127,8 +127,9 @@ pub fn plan(mut request: Request) -> Outcome {
     let mut sizes = vec![None; wishes.len()];
     if ask {
         // Asking for a size takes no file, so the terms are not accepted by it; those servers are left out.
-        let free: Vec<usize> =
-            (0..wishes.len()).filter(|at| made.files.get(*at).is_some_and(|f| f.set.state == State::MayFetch)).collect();
+        let free: Vec<usize> = (0..wishes.len())
+            .filter(|at| made.files.get(*at).is_some_and(|f| f.set.state == State::MayFetch))
+            .collect();
         let asked: Vec<FileWish> = free.iter().filter_map(|at| wishes.get(*at).cloned()).collect();
         if !asked.is_empty() {
             let answers = stated_sizes(&catalogue, &asked, &options(), &SystemClock)?;
@@ -142,10 +143,12 @@ pub fn plan(mut request: Request) -> Outcome {
     }
     let mut files = Vec::new();
     for (file, size) in made.files.iter().zip(&sizes) {
-        files.push(json!({"file": file.wish, "name": file.name, "title": file.set.title, "address": file.address,
+        files.push(
+            json!({"file": file.wish, "name": file.name, "title": file.set.title, "address": file.address,
             "state": file.set.state.word(), "reason": file.set.reason, "terms": catalogue.terms_of(file.set)?,
             "needs_answer": file.set.state == State::TermsToAccept,
-            "stated_bytes": size, "about_bytes": file.set.about_bytes}));
+            "stated_bytes": size, "about_bytes": file.set.about_bytes}),
+        );
     }
     let result = json!({"files": files, "left_out": made.left_out, "stations_near": found,
         "asked_server": ask, "fetch": {"files": wishes}});
@@ -188,7 +191,11 @@ pub fn fetch(mut request: Request) -> Outcome {
         for (set, answer) in request.free_object("accept_terms")? {
             if answer != ANSWER {
                 let message = format!("accept_terms.{set} is {answer}");
-                return Err(Failure::new("needless-answer", message, "Write \"yes\", or leave the data set out."));
+                return Err(Failure::new(
+                    "needless-answer",
+                    message,
+                    "Write \"yes\", or leave the data set out.",
+                ));
             }
             options.accept_terms.insert(set);
         }

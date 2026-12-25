@@ -456,7 +456,7 @@ fn zip(files: &[(&str, &[u8])]) -> Vec<u8> {
 fn packed_files_that_explode_or_climb_do_no_harm() {
     let bench = Bench::new();
     let (from, to) = (bench.folder.join("packed"), bench.folder.join("plain"));
-    let mut run = |bytes: &[u8], member: Option<&str>, limit: u64| {
+    let run = |bytes: &[u8], member: Option<&str>, limit: u64| {
         std::fs::write(&from, bytes).unwrap();
         let done =
             unpack(&from, member, limit, &to).map(|(_, size)| size).map_err(|error: Error| error.name());
