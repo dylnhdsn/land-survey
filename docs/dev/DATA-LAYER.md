@@ -125,3 +125,111 @@ After a correction `project status` lists what is out of date, for each record t
 `run repeat` computes a stored run again from its stored inputs and options, and changes nothing. It answers `same` (equal to the last bit), `within-limit` or `different`, with the largest differences.
 
 Equality to the last bit is promised only for the same build on the same kind of computer, because sine and cosine come from the system. Otherwise the limit counts: 0.001 mm and 0.0001″ are proposed. A method that changes its numbers on purpose gets a new method version, and the answer says so. An older program is not carried along: the present one repeats the run and names both versions.
+
+## 4. Commands and the agent link
+
+### 4.1 Rules beside those of `CLI.md`
+
+- Every command below takes `project`, the folder. Every command that writes also takes `actor`, and may take `reason`, `request_id` and `expected_action`.
+- **`request_id`**: the same id with the same content returns the first answer and writes nothing. So an agent can safely ask again after a broken call.
+- **`expected_action`**: the number of the last action the caller has seen. If there is a newer one, the command stops with `project-changed`.
+- `add` commands take a list `items`: one action, all or nothing. The error names the place in the list.
+- A writing command returns the number of its action, the names of its new records, and what became out of date by it.
+- Lists come in parts: `limit`, `after`, and in the answer the count of all.
+
+### 4.2 The commands
+
+"P" marks what only a person may do. Nouns that exist already keep their commands (`point inverse`); no noun becomes a command.
+
+| Command | Does | Changes |
+|---|---|---|
+| `project create` | makes the folder with an empty project | new folder |
+| `project show` | frame, epoch, zone, units, counts per kind | nothing |
+| `project status` | what is out of date and why, what is new since a run, open questions, next commands | nothing |
+| `project check` | the store, the hash chain, all files against their hashes, links | nothing |
+| `project log` | the actions, by number, actor or time | nothing |
+| `project copy` | a complete copy in a new folder, safe while others read | new folder |
+| `project export` | all records as text, one JSON object per line, for reading without our program | new file |
+| `project upgrade` | brings an older store to the present version, after a copy | the project |
+| `record list` | records by kind, state, name or window of coordinates | nothing |
+| `record show` | one record with its state | nothing |
+| `record history` | all versions of a thing, with their reasons | nothing |
+| `record trace` | all it was made from, back to files and persons, or all that was made from it | nothing |
+| `record correct` | adds a corrected version, with a reason | the project |
+| `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
+| `file add` | copies a file into the project by its hash | the project |
+| `file read` | reads a stored file and adds what it found and concluded, with the report | the project |
+| `plan add`, `person add`, `instrument add`, `setup add`, `observation add`, `point add`, `coordinate add`, `document add`, `course add`, `evidence add` | add things of one kind that somebody states | the project |
+| `point bind` | joins labels of files to points of the project | the project |
+| `observation exclude` | leaves an observation out, with a reason | the project |
+| `reduction compute` | reduces raw observations | the project |
+| `run adjust` | adjusts chosen observations with stated weights and control | the project |
+| `run repeat` | computes a run again and compares | nothing |
+| `run compare` | differences between two runs, with their significance | nothing |
+| `run covariance` | covariance of any chosen points of a run | nothing |
+| `parcel build` | makes lines and a parcel from courses or from points, with misclosure and area | the project |
+| `question open` | writes down a question with its options, effects and evidence | the project |
+| `decision make` **P** | the answer of a person, with the reason | the project |
+| `ruleset add` | takes a state file, and a county file if there is one | the project |
+| `ruleset check` | checks an output or parcel against the rules, one `check` for each rule | the project |
+| `check answer` **P** | the answer of a person to a rule that is open or prepared | the project |
+| `output draft` | makes a drawing, form or report, marked "preliminary" | the project |
+| `output sign` **P** | takes in the signed file and records who signed what | the project |
+| `package build` | puts files, outputs, reports and the export into one folder with a list of hashes | new folder |
+
+### 4.3 Errors of their own
+
+| `error.name` | Means |
+|---|---|
+| `no-project`, `project-exists` | the folder holds no project, or already something |
+| `project-older`, `project-newer` | the store needs `project upgrade`, or a newer program |
+| `project-busy` | another writer did not finish within 5 seconds; ask again |
+| `project-changed`, `repeated-request` | newer action than expected; `request_id` used before with other content |
+| `project-damaged` | the check failed; `next` names the place and the way to repair |
+| `place-not-allowed` | network drive, or a folder that a cloud service keeps in step (section 3.4) |
+| `missing-file`, `changed-file` | a file is not there, or no longer has its hash |
+| `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist, is of another kind, or is out of date, replaced or withdrawn |
+| `missing-reason`, `missing-actor` | a correction, withdrawal, exclusion or decision without a reason; a change without an actor |
+| `person-needed`, `licence-needed` | an agent or program tried what only a person, or a licensed one, may do |
+| `unknown-uncertainty`, `missing-covariance` | a needed uncertainty or block is empty |
+| `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
+| `no-reader` | no reader for this kind of file |
+| `not-repeatable` | an input file, such as a grid, is not there any more, or the method is gone |
+
+Errors of the libraries, such as `frame-mismatch`, `epoch-mismatch` and `ambiguous-unit`, come through unchanged. An output made from records that are not current is not refused, because a surveyor may need it for comparison; it is marked "out of date" on its face, and `output sign` refuses it with `not-current`.
+
+### 4.4 What an agent link needs
+
+The link is a thin layer. It offers the table of commands and calls them; it has no actions of its own.
+
+1. **One table** in the code. Each entry: name, what it does, what it changes, who may (`any` or `person`), fields with type, unit, allowed values and "may be empty", errors, one example. `help` prints it; the link reads the same table.
+2. **`help` with a field `command`** gives one entry, so an agent does not load everything.
+3. **The link sets `actor` itself**, to `agent` with the name of the agent. It does not offer the commands marked P. An agent that needs one opens a question instead.
+4. **Tests that the table is complete:** the names in the table equal those in `CLI.md`, in both directions; each example runs in a fresh project and succeeds; a command that says "nothing" leaves every byte of the project as it was; an unknown field is refused by each command; each error name that the code can give is in the list; what the link offers equals the table without P.
+
+**Limit, in plain words.** The program cannot prove who types. An agent with a free command line can claim to be a person. The record then holds a false statement, but it stays visible with its time and place in the log. The signature of the surveyor is outside the program for that reason too.
+
+## 5. Versions
+
+Two numbers, both whole:
+
+- **Version of the store**: tables and indexes. It stands in the header of the database (`user_version`); `application_id` there says that the file is ours.
+- **`form` of a record**: the fields of one kind. Each kind counts on its own.
+
+Rules:
+
+1. A stored record is never rewritten, also not by an upgrade; otherwise its hash would break. The program keeps a reader for every form ever released and turns older ones into the present one **in memory**.
+2. A new form may add fields that may be empty, or split a kind. It never fills a gap with a guess: what the old form did not know is empty.
+3. An older store can be **read** at once, with no change to it. **Writing** needs `project upgrade`: it makes a copy, changes tables and indexes in one transaction, runs `project check`, and is itself an action in the log.
+4. A newer store is refused with `project-newer`, also for reading, because unknown fields could change the meaning. The text export stays readable.
+5. For each released version a small project lies in `testdata/`. A test opens, upgrades, checks and repeats a run in each.
+6. Before the first release the version is 0, and nothing is promised for such projects.
+
+## 6. Privacy
+
+- The data layer opens no connection: no download, no update check, no report of errors. Lists and files from the web come in through `file add`, fetched by another program or a person. Two tests guard it: the crates `data` and `jobs` (section 8) have no network crate in their tree, and their code does not name `std::net`.
+- Nothing is written outside the project folder, except where the caller names a place. Temporary tables of the database stay in memory.
+- Errors and answers name files without their folders, as the GNSS commands do. No value of a client goes into an error text beyond the field at fault.
+- `private` on a file or person marks names, addresses and phone numbers. `package build` lists such records before they leave the folder.
+- **An agent is a way out.** What an agent reads through the link may go to the company that runs its model. The data layer cannot prevent that. Proposed: a setting of the project, `agent_access`, with `none`, `without-private` or `all`, and `none` as the start. Texas tells its surveyors to know how software uses and stores client data (01, section 8.2).
+- The folder is not encrypted by us; the encryption of Windows does that. Nothing can be deleted from inside a project. Deleting a client's data means deleting the folder and its copies.
