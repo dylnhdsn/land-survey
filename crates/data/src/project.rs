@@ -1,20 +1,23 @@
 //! A project: one folder with a database and files (DATA-LAYER.md, 3.4).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::action::{Actor, NewAction};
 use crate::body::Body;
+use crate::content::{Content, OfKind, present_form};
 use crate::error::{Error, Result};
 use crate::files::{self, FileFacts, Files, Found};
 use crate::hash::hash_all;
+use crate::kinds::Answerer;
 use crate::names::{Input, Kind, RecordName, Thing};
 use crate::pen::Pen;
 use crate::place;
 use crate::settings::{AgentAccess, Settings};
 use crate::sqlite::Database;
 use crate::states::{self, State, States};
+use crate::values::Origin;
 use crate::view::{FILE, PROJECT, View, project_thing};
 
 const DATABASE: &str = "project.db";
@@ -37,19 +40,36 @@ pub enum Access {
 /// The content of a new record.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Draft {
-    /// Its fields. Their types belong to DL2; here they are checked JSON.
+    /// Its fields, stored exactly as this text.
     pub body: Body,
     /// The version of the fields of its kind, from 1.
     pub form: u32,
     /// The records it was made from. Without any, the inputs of the action count.
     pub inputs: Vec<Input>,
+    checked: bool,
 }
 
 impl Draft {
-    /// Form 1, without inputs of its own.
+    /// Form 1, without inputs of its own. Its fields are checked against the type of its kind when
+    /// it is written, and the text is stored as it is.
     #[must_use]
     pub const fn new(body: Body) -> Self {
-        Self { body, form: 1, inputs: Vec::new() }
+        Self { body, form: 1, inputs: Vec::new(), checked: true }
+    }
+
+    /// The fields as a type, in the present form of the kind.
+    ///
+    /// # Errors
+    /// As [`Content::body`].
+    pub fn of(content: &Content) -> Result<Self> {
+        Ok(Self { form: present_form(content.kind()), ..Self::new(content.body()?) })
+    }
+
+    /// A draft as the unit DL1 wrote it: nothing is checked but the JSON. Only for tests of the
+    /// store; whoever reads such a record as a type may get an error.
+    #[must_use]
+    pub const fn unchecked(body: Body) -> Self {
+        Self { body, form: 1, inputs: Vec::new(), checked: false }
     }
 
     /// Adds an input.
@@ -117,10 +137,8 @@ impl Project {
         let settings = Settings::read(&project.body.value())?;
         may_open_to_agents(&action.actor, AgentAccess::None, settings.agent_access)?;
         build(folder, Some(settings.cloud_folder_allowed), |database, files| {
-            write(database, files, action, |writer| {
-                writer.put(project_thing()?.version(1), project.form, false, &project.inputs, &project.body)
-            })
-            .map(|((), receipt)| receipt)
+            write(database, files, action, |writer| writer.put(project_thing()?.version(1), &project, false))
+                .map(|((), receipt)| receipt)
         })
     }
 
@@ -219,6 +237,18 @@ impl Project {
         let mut file = fs::File::open(source).map_err(missing)?;
         self.files.take(&mut file, Some(&sha256))?;
         Ok(named.into_iter().map(|(record, _)| record).collect())
+    }
+
+    /// Builds the index tables again from the records (DATA-LAYER.md, 3.4). No record changes. It is
+    /// the way to repair `changed-index`.
+    ///
+    /// # Errors
+    /// [`Error::OpenedForReading`], [`Error::ProjectBusy`], [`Error::Store`].
+    pub fn rebuild_index(&self) -> Result<()> {
+        self.must_write()?;
+        let session = self.database.write()?;
+        session.build_index()?;
+        session.commit()
     }
 
     /// A complete copy in a new folder, as of one moment, safe while others read and write
@@ -452,7 +482,7 @@ impl<'p> Writer<'p> {
             None => self.view.session.highest_number(&kind)? + 1,
         };
         let name = Thing { kind: kind.clone(), number }.version(1);
-        self.put(name.clone(), draft.form, false, &draft.inputs, &draft.body)?;
+        self.put(name.clone(), draft, false)?;
         self.numbers.insert(kind, number);
         Ok(name)
     }
@@ -494,7 +524,7 @@ impl<'p> Writer<'p> {
                 expected: "any other kind; a project is not withdrawn from itself",
             });
         }
-        self.next_version(old, &Draft::new(Body::empty()), true)
+        self.next_version(old, &Draft::unchecked(Body::empty()), true)
     }
 
     fn must_have_reason(&self) -> Result<()> {
@@ -525,22 +555,23 @@ impl<'p> Writer<'p> {
             }
         }
         let name = old.thing.version(old.version + 1);
-        self.put(name.clone(), draft.form, withdrawn, &draft.inputs, &draft.body)?;
+        self.put(name.clone(), draft, withdrawn)?;
         self.was_current.extend(was_current);
         Ok(name)
     }
 
-    fn put(
-        &mut self,
-        name: RecordName,
-        form: u32,
-        withdrawn: bool,
-        inputs: &[Input],
-        body: &Body,
-    ) -> Result<()> {
+    fn put(&mut self, name: RecordName, draft: &Draft, withdrawn: bool) -> Result<()> {
+        let (inputs, body) = (&draft.inputs, &draft.body);
         let fields = body.without_reserved_fields()?;
-        if form == 0 {
-            return Err(Error::WrongField { field: "form", expected: "a whole number from 1" });
+        if draft.form == 0 {
+            return Err(Error::WrongField { field: "form".into(), expected: "a whole number from 1" });
+        }
+        if draft.checked && !withdrawn {
+            let kind = name.thing.kind.as_str();
+            if draft.form < present_form(kind) {
+                return Err(Error::WrongField { field: "form".into(), expected: "the present form" });
+            }
+            self.check(&Content::from_value(kind, draft.form, &fields)?, inputs)?;
         }
         if name.thing.kind.as_str() == FILE && !withdrawn {
             let facts = FileFacts::read(&fields)?;
@@ -548,9 +579,82 @@ impl<'p> Writer<'p> {
                 return Err(Error::MissingFile { file: facts.name });
             }
         }
-        let used = self.pen.record(&self.view.session, name, form, withdrawn, inputs, body.as_str())?;
+        let session = &self.view.session;
+        let used = self.pen.record(
+            session,
+            name.clone(),
+            draft.form,
+            withdrawn,
+            inputs,
+            (body.as_str(), &fields),
+        )?;
         let before = self.pen.before;
         self.used.extend(used.into_iter().filter(|input| *input <= before));
+        Ok(())
+    }
+
+    /// The rules that need the rest of the project: links lead somewhere, what a record was made
+    /// from is among its inputs, and a decision, a rule set and a signature fit what they name.
+    fn check(&self, content: &Content, own: &[Input]) -> Result<()> {
+        let inputs = if own.is_empty() { &self.action.inputs } else { own };
+        let named: HashSet<&RecordName> = inputs.iter().map(|input| &input.record).collect();
+        for record in content.made_from() {
+            if self.view.session.sequence_of(&record)?.is_none() {
+                return Err(Error::UnknownRecord { record: record.to_string() });
+            }
+            if !named.contains(&record) {
+                return Err(Error::MissingInput { record: record.to_string() });
+            }
+        }
+        for thing in content.about() {
+            if self.view.session.sequence_of(&thing.version(1))?.is_none() {
+                return Err(Error::UnknownRecord { record: thing.to_string() });
+            }
+        }
+        let run = matches!(content.fields, OfKind::Run(_));
+        if inputs.is_empty() && (run || content.origin == Origin::Computed) {
+            return Err(Error::MissingInput { record: "what the values were computed from".into() });
+        }
+        match &content.fields {
+            OfKind::Decision(decision) => {
+                let OfKind::Question(question) =
+                    self.view.record(decision.question.name())?.content()?.fields
+                else {
+                    return Ok(());
+                };
+                if question.who_may_answer == Answerer::LicensedPerson && decision.licence.is_none() {
+                    return Err(Error::LicenceNeeded);
+                }
+                if !question.options.iter().any(|option| option.name == decision.choice) {
+                    let expected = "the name of an option of the question";
+                    return Err(Error::WrongField { field: "choice".into(), expected });
+                }
+            }
+            // Otherwise a corrected set-up would not put the reduction out of date.
+            OfKind::Reduction(reduction) => {
+                for observation in &reduction.observations {
+                    let OfKind::Observation(observation) =
+                        self.view.record(observation.name())?.content()?.fields
+                    else {
+                        continue;
+                    };
+                    if let Some(setup) = &observation.setup
+                        && !named.iter().any(|input| input.thing == *setup.name())
+                    {
+                        return Err(Error::MissingInput { record: setup.name().to_string() });
+                    }
+                }
+            }
+            OfKind::Ruleset(rules) if self.view.file(rules.file.name())?.sha256 != rules.sha256 => {
+                let expected = "the hash of the file of the state";
+                return Err(Error::WrongField { field: "sha256".into(), expected });
+            }
+            OfKind::Signature(signature) if signature.last_hash != self.view.last_hash()? => {
+                let expected = "the hash of the last action before this one";
+                return Err(Error::WrongField { field: "last_hash".into(), expected });
+            }
+            _ => {}
+        }
         Ok(())
     }
 }

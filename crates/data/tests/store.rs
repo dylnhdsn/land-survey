@@ -402,7 +402,7 @@ fn a_record_is_shown_as_the_design_prints_it() {
         .write(&action("x"), |w| {
             let run = w.add("run", &draft(json!({})))?;
             let body = landsurvey_data::Body::parse("{\"origin\":\"computed\", \"easting\": 1969286.2586}")?;
-            w.add("coordinate", &Draft::new(body).with_input(&run, "result-of")?)
+            w.add("coordinate", &Draft::unchecked(body).with_input(&run, "result-of")?)
         })
         .unwrap();
     let view = project.view().unwrap();

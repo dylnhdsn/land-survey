@@ -312,7 +312,8 @@ impl<R: BufRead> Lines<R> {
         if line.action != pen.number {
             return Err(self.wrong());
         }
-        pen.record(session, name, line.form, line.withdrawn, &inputs, body)
+        let value = serde_json::from_str(body).map_err(|_| self.wrong())?;
+        pen.record(session, name.clone(), line.form, line.withdrawn, &inputs, (body, &value))
             .map_err(|error| at_line(error, &self.wrong()))?;
         Ok(())
     }
