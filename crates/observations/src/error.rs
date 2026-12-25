@@ -66,6 +66,18 @@ pub enum Error {
         /// The name as given.
         name: String,
     },
+    /// The source does not say in which frame or at which epoch a vector is.
+    NotStated {
+        /// `frame` or `epoch`.
+        quantity: &'static str,
+    },
+    /// A reduction that must come first is missing.
+    NotReduced {
+        /// What was given.
+        quantity: &'static str,
+        /// What is still in it.
+        missing: &'static str,
+    },
 }
 
 impl Error {
@@ -83,6 +95,11 @@ impl Error {
             Self::DifferentLengths { .. } => "different-lengths",
             Self::NotDetermined { .. } => "not-determined",
             Self::UnknownName { .. } => "unknown-name",
+            Self::NotStated { quantity } => match quantity.as_bytes() {
+                b"frame" => "missing-frame",
+                _ => "missing-epoch",
+            },
+            Self::NotReduced { .. } => "not-reduced",
         }
     }
 
@@ -102,6 +119,10 @@ impl Error {
             Self::DifferentLengths { .. } => "Give one value for each observation in both lists.",
             Self::NotDetermined { .. } => "Add observations that connect or separate the unknowns.",
             Self::UnknownName { .. } => "Use a name of the table in the documentation.",
+            Self::NotStated { .. } => {
+                "Find it in the report of the processor or ask its user; nothing is assumed."
+            }
+            Self::NotReduced { .. } => "Apply the missing reduction first.",
         }
     }
 }
@@ -125,6 +146,8 @@ impl fmt::Display for Error {
             Self::DifferentLengths { lists } => write!(f, "{lists} have different lengths"),
             Self::NotDetermined { reason } => write!(f, "not determined: {reason}"),
             Self::UnknownName { of, name } => write!(f, "unknown {of} \"{name}\""),
+            Self::NotStated { quantity } => write!(f, "the {quantity} of the GNSS vector is not stated"),
+            Self::NotReduced { quantity, missing } => write!(f, "{quantity} still holds {missing}"),
         }
     }
 }

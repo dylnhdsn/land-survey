@@ -1,0 +1,33 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Levelled difference between ellipsoidal heights",
+  "operation": "levelled-difference",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "F.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "height_1_m": 1650,
+    "height_2_m": 1950,
+    "geoid_1_m": -16.8,
+    "geoid_2_m": -16.755,
+    "observed_m": 299.9581
+  },
+  "expected": {
+    "computed_m": 299.955,
+    "misfit_mm": 3.1
+  },
+  "tolerance": {
+    "computed_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misfit_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

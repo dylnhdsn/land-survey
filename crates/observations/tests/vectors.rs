@@ -1,4 +1,4 @@
-//! Runs the worked examples of `docs/research/math/02-observations.md`, entries A.1 to D.7.
+//! Runs the worked examples of `docs/research/math/02-observations.md`, entries A.1 to F.12.
 //! Vectors: `testdata/vectors/observations/`.
 // Tests may unwrap (conventions, section 8); clippy sees that only inside #[test] functions.
 #![allow(clippy::unwrap_used)]
@@ -32,6 +32,8 @@ use landsurvey_testkit::{Actual, Vector, folder_of, load, run_all};
 
 /// Arc seconds in a radian.
 const RHO: f64 = 206_264.806_247_096_36;
+
+mod part_2;
 
 type Answer<T> = Result<T, String>;
 
@@ -816,7 +818,7 @@ fn gravity_line(v: &Vector) -> Answer<Vec<GravitySection>> {
 }
 
 fn compute(v: &Vector) -> Answer<Actual> {
-    for part in [part_a, part_b, part_c] {
+    for part in [part_a, part_b, part_c, part_2::part_e, part_2::part_f] {
         if let Some(actual) = part(v)? {
             return Ok(actual);
         }
@@ -829,7 +831,7 @@ fn examples_of_the_documents() {
     let summary = run_all("observations", compute).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert!(summary.run >= 61, "only {} vectors were found", summary.run);
+    assert!(summary.run >= 84, "only {} vectors were found", summary.run);
 }
 
 /// One unit more or less in the last printed digit of any expected number must be found: twice the
