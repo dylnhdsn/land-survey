@@ -314,7 +314,8 @@ fn from_courses(
     if courses.iter().any(|one| one.last_digit.is_none()) {
         remarks.push(Remark::new(
             "misclosure-not-compared",
-            "a course has no stated digits, so nobody can say whether rounding explains the misclosure".into(),
+            "a course has no stated digits, so nobody can say whether rounding explains the misclosure"
+                .into(),
             "Give `stated` for each number as it is printed.",
         ));
     } else if !check_closure(&courses)?.is_rounding() {
