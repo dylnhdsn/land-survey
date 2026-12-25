@@ -405,6 +405,8 @@ pub(super) fn settle(
 struct Triple {
     link: usize,
     y: f64,
+    /// The step of the phase less that of the code.
+    against_code: f64,
     h: Row,
     used: bool,
 }
@@ -419,6 +421,8 @@ pub(super) fn triple_differences(
     length_m: f64,
     options: &BaselineOptions,
 ) -> Vec<SlipFound> {
+    // More than a code is ever wrong by; what is smaller is left to the least squares.
+    const GROSS_M: f64 = 1_000.0;
     let mut last: BTreeMap<usize, usize> = BTreeMap::new();
     let mut groups: BTreeMap<(usize, usize, usize), Vec<Triple>> = BTreeMap::new();
     for (i, link) in data.links.iter().enumerate() {
@@ -429,12 +433,21 @@ pub(super) fn triple_differences(
             groups.entry((link.carrier, data.links[before].epoch, link.epoch)).or_default().push(Triple {
                 link: i,
                 y: now.phase_m - then.phase_m,
+                against_code: (now.phase_m - then.phase_m) - (now.code_m - then.code_m),
                 h: crate::vector::minus(now.by_place, then.by_place),
                 used: true,
             });
         }
     }
-    let mut groups: Vec<Vec<Triple>> = groups.into_values().filter(|g| g.len() > 1).collect();
+    // A satellite that comes back alone after a missing epoch has no other beside it to be compared with.
+    // Its code shows at least a jump that no code error reaches; with one band nothing else would.
+    let mut groups: Vec<Vec<Triple>> = groups.into_values().collect();
+    for group in &mut groups {
+        if let [alone] = group.as_mut_slice() {
+            alone.used = alone.against_code.abs() < GROSS_M;
+        }
+    }
+    groups.retain(|g| g.len() > 1 || !g[0].used);
     let limit = options.triple_limit_m + options.triple_limit_ppm * 1e-6 * length_m;
     let mut found = Vec::new();
     // Every pass takes at least one value out.
@@ -484,7 +497,7 @@ pub(super) fn triple_differences(
         if largest == 0.0 {
             for (group, mean) in groups.iter().zip(&means) {
                 for t in group.iter().filter(|t| !t.used) {
-                    found.push((t.link, if mean.0.is_finite() { off(t, *mean) } else { f64::NAN }));
+                    found.push((t.link, if mean.0.is_finite() { off(t, *mean) } else { t.against_code }));
                 }
             }
             break;

@@ -436,7 +436,8 @@ pub struct SatelliteSummary {
 pub enum BaselineNote {
     /// The covariance is the formal one (G.4).
     CovarianceFormal,
-    /// The covariance counts errors that last, with the parameters of the settings.
+    /// The covariance counts errors that last, with the parameters of the settings; it is still too small,
+    /// see the README of the crate.
     CovarianceLasting,
     /// An antenna without calibration.
     AntennaMissing,
@@ -462,8 +463,9 @@ impl BaselineNote {
                  the centring; real errors are commonly several times larger."
             }
             Self::CovarianceLasting => {
-                "The covariance counts errors that last from epoch to epoch, by a model whose values were \
-                 set on other days; the centring and what is common to all sessions of a line are not in it."
+                "The stated sigmas are too small. The covariance counts errors that last from epoch to epoch, \
+                 but on the 7 km line that tested it, two-hour vectors scattered about 4 times (east) and 1.7 \
+                 times (up) as much as stated. The centring is not in it either."
             }
             Self::AntennaMissing => {
                 "An antenna has no calibration: with different types centimetres of height are open."
@@ -713,7 +715,8 @@ fn drop_short_arcs(data: &mut Data, options: &BaselineOptions) {
 /// 20 000 km. `start` is a rough place of the rover, needed only when it is far from the base.
 ///
 /// Shown accuracy: the simulated line of I.14 in every printed number; real lines are in the README of
-/// the crate. The covariance is formal, see [`BaselineNote::CovarianceFormal`].
+/// the crate. How far its covariance can be trusted: [`BaselineNote::CovarianceFormal`]
+/// and [`BaselineNote::CovarianceLasting`].
 ///
 /// # Errors
 /// `too-few-satellites` when nothing common is left, `not-converged`, `not-positive-definite` when the

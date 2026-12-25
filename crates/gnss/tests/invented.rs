@@ -2,8 +2,11 @@
 //! time, apart from the crate, so that an error in it cannot cancel.
 #![allow(clippy::unwrap_used)]
 
+use landsurvey_adjust::space::{Held, VectorGroup};
+use landsurvey_adjust::{Cholesky, Matrix, SpaceNet};
 use landsurvey_core::time::WeekTime;
 use landsurvey_core::{Component, DecimalYear, Ecef, Epoch, Frame, Interval, TimeScale};
+use landsurvey_geodesy::Ellipsoid;
 use landsurvey_gnss::Result;
 use landsurvey_gnss::antenna::{ReceiverAntenna, SignalCalibration, Variations};
 use landsurvey_gnss::baseline::{
@@ -17,6 +20,7 @@ use landsurvey_gnss::model::{Models, TroposphereModel};
 use landsurvey_gnss::orbit::SatelliteState;
 use landsurvey_gnss::signal::{Satellite, Signal, System};
 use landsurvey_gnss::troposphere::mops_factor;
+use landsurvey_observations::gnss_vector::{GnssVector, SigmaFactors, VectorEnds, VectorSetUp};
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_3, TAU};
 
@@ -296,6 +300,28 @@ fn slips_are_found_and_change_nothing() {
     assert!(error[0].abs() < 0.002 && error[1].abs() < 0.002 && error[2].abs() < 0.005, "{error:?}");
 }
 
+/// A satellite is missing for one epoch and comes back with another count, without a flag, as G32 at 1LSU
+/// on 2010-07-01 at 15:25. With one band no combination shows the jump, and no other satellite has the
+/// same pause to be compared with.
+#[test]
+fn a_jump_after_a_missing_epoch_on_one_band_is_found() {
+    let (base, rover) = pair();
+    let (mut base, rover) = (with_noise(base), with_noise(rover));
+    let mut options = plain();
+    options.bands = BTreeMap::from([(System::Gps, vec![1])]);
+    let (clean, _) = solve(&base, &rover, 120, &options);
+    let steady = clean.satellites.iter().find(|s| s.epochs == 120 && s.arcs == 1).unwrap().satellite;
+    base.slips = vec![(steady.number, 60, [13_267_054, 0])];
+    let (mut one, two) = (observe(&base, 120, 30.0), observe(&rover, 120, 30.0));
+    one[59].satellites.retain(|s| s.satellite != steady);
+    let (one, two) = (station(&one, None, 0.0), station(&two, None, 0.0));
+    let found = process_baseline(&Circles, &one, &two, &place(base.phase_centre), None, &options).unwrap();
+    let error = error_enu(&found, base.phase_centre, rover.phase_centre);
+    assert_eq!(found.slips.len(), 1, "{:?}", found.slips);
+    assert_eq!(found.slips[0].satellite, steady);
+    assert!(error.iter().all(|e| e.abs() < 0.03), "{error:?}");
+}
+
 /// With normal noise the error stays within the formal covariance: 20 sessions, 60 coordinates.
 #[test]
 fn the_covariance_fits_normal_noise() {
@@ -485,6 +511,74 @@ fn the_model_of_lasting_errors_gives_honest_sigmas() {
     }
     assert!(sums[0] > 3.0 && (0.5..1.7).contains(&sums[1]), "{sums:?}");
     assert!(misfits[1] < misfits[0] - 1000.0, "{misfits:?}");
+}
+
+/// The vector goes as it is into the observation crate and the adjustment: covariance, frame, epoch and
+/// ends. Two sessions of one line with one mark held give the weighted mean, and set-up errors make the
+/// covariance larger.
+#[test]
+fn the_vector_goes_into_an_adjustment() {
+    let (base, rover) = pair();
+    let mut options = plain();
+    options.set_lasting_noise();
+    let ellipsoid = Ellipsoid::from_name("GRS 80").unwrap();
+    let set_up = VectorSetUp {
+        centring_from_m: 0.001,
+        centring_to_m: 0.001,
+        height_from_m: 0.002,
+        height_to_m: 0.002,
+    };
+    let mut net = SpaceNet::new(ellipsoid);
+    let a = net.add_point("A", &place(base.phase_centre), Held::All).unwrap();
+    let near = place(moved(rover.phase_centre, [0.4, -0.3, 0.2]));
+    let b = net.add_point("B", &near, Held::Nothing).unwrap();
+    let mut weights = Matrix::zeros(3, 3);
+    for seed in [51_u64, 52] {
+        let of = |r: &Receiver, more| Receiver { seed: seed + more, ..with_noise(r.clone()) };
+        let (found, _) = solve(&of(&base, 0), &of(&rover, 100), 60, &options);
+        let raw = &found.vector;
+        assert_eq!(raw.ends(), VectorEnds::Marks);
+        assert!(raw.covariance().correlations_stated());
+        let middle = raw.frame().epoch().unwrap().years();
+        assert!((middle - 2024.1).abs() < 0.01, "{middle}");
+        // The base has the epoch of its coordinates, the vector that of the middle of the session: the
+        // program must bring the mark there, and the types see to it.
+        let [x, y, z] = base.phase_centre;
+        let start = ellipsoid.to_geodetic(&Ecef::from_metres(x, y, z, raw.frame().clone())).unwrap();
+        let whole = raw.weighted(&ellipsoid, &start, SigmaFactors::NONE, set_up).unwrap();
+        for c in &Component::ECEF {
+            let sigma = |v: &GnssVector| v.covariance().one_sigma(c).unwrap();
+            assert!(sigma(&whole) > sigma(raw));
+        }
+        let d = whole.differences();
+        net.vector(a, b, d, whole.covariance(), VectorGroup::default()).unwrap();
+        let mut q = Matrix::zeros(3, 3);
+        for (i, one) in Component::ECEF.iter().enumerate() {
+            for (j, other) in Component::ECEF.iter().enumerate() {
+                q[(i, j)] = whole.covariance().covariance_of(one, other).unwrap();
+            }
+        }
+        let inverse = Cholesky::new(&q, "the vector").unwrap().inverse().unwrap();
+        for i in 0..3 {
+            for j in 0..3 {
+                weights[(i, j)] += inverse[(i, j)];
+            }
+        }
+    }
+    let unknowns = net.unknowns().unwrap();
+    let solved = net.adjustment(&unknowns).solve().unwrap();
+    let at = net.position_at(b, solved.values()).unwrap();
+    let off = norm3([at.x_m, at.y_m, at.z_m], rover.phase_centre);
+    assert!(off < 0.01, "{off}");
+    // The trace does not depend on the axes: (P1 + P2) inverse against the covariance of the shifts.
+    let expected = Cholesky::new(&weights, "both").unwrap().inverse().unwrap();
+    let q = solved.cofactors(&[0, 1, 2]).unwrap();
+    let trace = |m: &Matrix| (0..3).map(|i| m[(i, i)]).sum::<f64>();
+    assert!((trace(&q) / trace(&expected) - 1.0).abs() < 1e-6, "{} {}", trace(&q), trace(&expected));
+}
+
+fn norm3(a: Row, b: Row) -> f64 {
+    a.iter().zip(b).map(|(x, y)| (x - y).powi(2)).sum::<f64>().sqrt()
 }
 
 #[test]
