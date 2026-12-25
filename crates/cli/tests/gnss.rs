@@ -326,9 +326,20 @@ fn baseline_and_differences_of_two_files() {
     assert_eq!(result["base"]["antenna"], "TRM41249.00 NONE");
     assert_eq!(result["base"]["antenna_corrected"], true, "{answer}");
     assert_eq!(result["settings"]["mode"], "separate");
-    assert_eq!(result["covariance_kind"], "formal, one sigma, X Y Z");
+    // Without `noise` errors last from epoch to epoch, and the answer says that this is not enough.
+    assert_eq!(result["covariance_kind"], "with errors that last, one sigma, X Y Z");
     assert!(result["residuals"].as_array().unwrap().len() >= 44);
-    assert!(answer["warnings"].to_string().contains("formal"), "{answer}");
+    assert!(answer["warnings"].to_string().contains("sigmas are too small"), "{answer}");
+
+    request["noise"] = json!("independent");
+    let plain = good(["gnss", "baseline"], &request);
+    assert_eq!(plain["result"]["covariance_kind"], "formal, one sigma, X Y Z");
+    assert!(plain["warnings"].to_string().contains("formal"), "{plain}");
+    for k in 0..3 {
+        let sigma = |a: &Value| a["result"]["sigma_m"][k].as_f64().unwrap();
+        assert!(sigma(&plain) < sigma(&answer), "{plain}");
+    }
+    request.as_object_mut().unwrap().remove("noise");
 
     // The window has both its ends; too short a one is an error, not a vector.
     request["from"] = json!("2005-05-29T00:05:30");

@@ -75,7 +75,7 @@ For baselines, in the field `settings` of `gnss baseline`:
 | Choice | Value | Reason |
 |---|---|---|
 | Receiver clocks | taken out by the weighted mean of each epoch and band | the same result as double differences with their full covariance, for any reference satellite |
-| When whole ambiguities count | success rate ≥ 0.99, ratio ≥ 3, step from the float solution ≤ 3.29 formal sigmas, global test, equal integers in both halves where those are strong enough. Constants, no option | I.8. When one fails, the answer is the float solution and says so |
+| When whole ambiguities count | success rate ≥ 0.99, ratio ≥ 3, step from the float solution ≤ 3.29 sigmas of the chosen noise model, global test, equal integers in both halves where those are strong enough. Constants, no option | I.8. When one fails, the answer is the float solution and says so |
 | Noise of one phase and one code | 3 mm and 0.3 m, each as a² + b²/sin² | G.3 |
 | Slip | starts a new ambiguity, is never repaired; whole cycles are only proposed | a wrong repair is worse than one more unknown |
 | Limit of triple differences | 0.07 m + 2 ppm of the length | I.5 |
@@ -219,7 +219,7 @@ I.12 gives (published, 24 h, precise orbits, fixed) 1.9, 2.0 and 7.5 mm for E, N
 | the same, L1 only, antennas corrected | float | −2.1 | 15.0 | 18.2 | consistency only |
 | 1LSU to AWES, ionosphere-free, antennas corrected | float | −12.1 | −8.8 | −0.6 | yes |
 
-**Why the short line is not called fixed.** The integers are most likely right, but the tests of I.8 do not let them pass:
+**Why the short line was not called fixed with the plain noise model** (`noise: independent`, the default before part 3; for the present default see "The noise model"). The integers are most likely right, but the tests of I.8 do not let them pass:
 
 - Over 24 hours the ratio is 1.19. The integers belong to 125 arcs, the errors last some 4 minutes and not 30 seconds, and all arcs add their part to both distances, so that the ratio goes to 1.
 - In twelve windows of two hours, all counted, the ratio passes in eleven, but the step from the float solution is 4 to 12 *formal* sigmas in ten. One window, 20:00 to 22:00, is fixed: E −5.2, N 14.1, U 15.2 mm.
