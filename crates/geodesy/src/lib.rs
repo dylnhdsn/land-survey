@@ -50,6 +50,9 @@ pub mod utm;
 pub mod zone;
 // Group D: frames and transformations.
 pub mod frames;
+pub mod helmert;
+pub mod path;
+pub mod plate;
 // Group G.3: the norths.
 pub mod norths;
 

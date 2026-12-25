@@ -149,11 +149,7 @@ impl Helmert {
     /// position vector convention (D.2). Scale the last four columns before you solve with them.
     #[must_use]
     pub const fn by_parameters([x, y, z]: Row) -> [[f64; 7]; 3] {
-        [
-            [1.0, 0.0, 0.0, x, 0.0, z, -y],
-            [0.0, 1.0, 0.0, y, -z, 0.0, x],
-            [0.0, 0.0, 1.0, z, y, -x, 0.0],
-        ]
+        [[1.0, 0.0, 0.0, x, 0.0, z, -y], [0.0, 1.0, 0.0, y, -z, 0.0, x], [0.0, 0.0, 1.0, z, y, -x, 0.0]]
     }
 
     /// The covariance of X' from that of X, both in the order X, Y, Z (D.9). The errors of the
@@ -215,7 +211,9 @@ impl TimeDependentHelmert {
     }
 
     fn frame_velocity(&self, x_m: Row) -> Row {
-        add(self.per_year.forward(x_m), x_m.map(|v| -v))
+        // Without the full coordinates in between, which would cost seven digits.
+        let rate = &self.per_year;
+        add(rate.translation_m, add(x_m.map(|v| v * rate.scale), cross(rate.rotation_rad, x_m)))
     }
 }
 

@@ -68,6 +68,46 @@ pub enum Error {
         /// The name as given.
         name: String,
     },
+    /// The name of a datum where one of its realisations is needed.
+    FrameWithoutRealisation {
+        /// The datum.
+        name: &'static str,
+    },
+    /// No plate of this name in the table.
+    UnknownPlate {
+        /// The name as given.
+        name: String,
+    },
+    /// No published record leads from one frame to the other.
+    NoPath {
+        /// The source frame.
+        from: String,
+        /// The target frame.
+        to: String,
+    },
+    /// The published parameters of two realisations are equal and cannot tell them apart.
+    SameParameters {
+        /// The source frame.
+        from: &'static str,
+        /// The target frame.
+        to: &'static str,
+    },
+    /// The epochs differ, and nobody said how the mark moves.
+    VelocityNeeded {
+        /// The epoch of the position, decimal year.
+        from: f64,
+        /// The epoch asked for.
+        to: f64,
+    },
+    /// The velocity belongs neither to the source nor to the target frame.
+    OtherFrameOfVelocity {
+        /// The frame of the velocity.
+        velocity: &'static str,
+        /// The source frame.
+        from: &'static str,
+        /// The target frame.
+        to: &'static str,
+    },
     /// The text is no grid reference of MGRS or USNG.
     UnreadableGridReference {
         /// The text.
@@ -98,6 +138,12 @@ impl Error {
             Self::OtherZone { .. } => "other-zone",
             Self::UnknownZone { .. } => "unknown-zone",
             Self::UnknownFrame { .. } => "unknown-frame",
+            Self::FrameWithoutRealisation { .. } => "frame-without-realisation",
+            Self::UnknownPlate { .. } => "unknown-plate",
+            Self::NoPath { .. } => "no-path",
+            Self::SameParameters { .. } => "same-parameters",
+            Self::VelocityNeeded { .. } => "velocity-needed",
+            Self::OtherFrameOfVelocity { .. } => "other-frame-of-velocity",
             Self::UnreadableGridReference { .. } => "unreadable-grid-reference",
             Self::DamagedTable { .. } => "damaged-table",
         }
@@ -125,6 +171,20 @@ impl Error {
                 "Use the zone and frame that the coordinate names; go over latitude and longitude to change them."
             }
             Self::UnknownZone { .. } => "Look the code up in the zone table of the system.",
+            Self::FrameWithoutRealisation { .. } => {
+                "Name the realisation, such as NAD 83(2011) or WGS 84(G2296): they differ by up to a metre."
+            }
+            Self::UnknownPlate { .. } => "Use a plate of the table, or give the velocity of the mark.",
+            Self::NoPath { .. } => "Use the grid of the agency for this change, such as NADCON.",
+            Self::SameParameters { .. } => {
+                "Use the grid of the agency (NADCON 5), or new coordinates of the control points."
+            }
+            Self::VelocityNeeded { .. } => {
+                "Give the velocity of the mark with its frame and source, or name a rigid plate where one holds."
+            }
+            Self::OtherFrameOfVelocity { .. } => {
+                "Give the velocity in the source or in the target frame; transform it first if needed."
+            }
             Self::UnknownFrame { .. } => {
                 "Give the full name with the realisation, such as NAD 83(2011), ITRF2020 or WGS 84(G2296)."
             }
@@ -153,6 +213,20 @@ impl fmt::Display for Error {
             Self::OtherStation => f.write_str("the vector belongs to the horizon of another station"),
             Self::OtherZone { wanted, found } => write!(f, "{found} was given where {wanted} is needed"),
             Self::UnknownZone { system, code } => write!(f, "{system} has no zone \"{code}\""),
+            Self::FrameWithoutRealisation { name } => {
+                write!(f, "{name} is a datum, not one realisation of it")
+            }
+            Self::UnknownPlate { name } => write!(f, "no known plate is named \"{name}\""),
+            Self::NoPath { from, to } => write!(f, "no published parameters lead from {from} to {to}"),
+            Self::SameParameters { from, to } => {
+                write!(f, "{from} and {to} have the same published parameters but differ by centimetres")
+            }
+            Self::VelocityNeeded { from, to } => {
+                write!(f, "a change of epoch from {from} to {to} needs the motion of the mark")
+            }
+            Self::OtherFrameOfVelocity { velocity, from, to } => {
+                write!(f, "the velocity is in {velocity}, the change goes from {from} to {to}")
+            }
             Self::UnknownFrame { name } => write!(f, "no known frame is named \"{name}\""),
             Self::UnreadableGridReference { text, reason } => {
                 write!(f, "cannot read \"{text}\" as a grid reference: {reason}")
