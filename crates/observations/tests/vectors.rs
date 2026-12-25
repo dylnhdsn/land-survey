@@ -757,8 +757,8 @@ fn part_d(v: &Vector) -> Answer<Actual> {
             let line = gravity_line(v)?;
             let (h, ga, gb) =
                 (v.number("start_height_m")?, v.number("start_gravity")?, v.number("end_gravity")?);
-            let change = gravity::geopotential_difference(&line).map_err(say)?.value();
-            let start = gravity::geopotential_from_helmert(h, ga).map_err(say)?;
+            let change = gravity::geopotential_difference_m2_s2(&line).map_err(say)?.value();
+            let start = gravity::geopotential_from_helmert_m2_s2(h, ga).map_err(say)?;
             let height = gravity::helmert_height_m(exact(start + change), exact(gb)).map_err(say)?;
             let other = gravity::orthometric_difference(&line, h, ga, gb).map_err(say)?;
             out.number("difference_m2_s2", change)
@@ -773,8 +773,8 @@ fn part_d(v: &Vector) -> Answer<Actual> {
             let mut line = gravity_line(v)?;
             let up = v.number("other_difference_m")?;
             let g = v.number("other_gravity")?;
-            line.push(GravitySection { difference_m: exact(-up), gravity: exact(g) });
-            let misclosure = gravity::geopotential_difference(&line).map_err(say)?.value();
+            line.push(GravitySection { difference_m: exact(-up), gravity_m_s2: exact(g) });
+            let misclosure = gravity::geopotential_difference_m2_s2(&line).map_err(say)?.value();
             let length = gravity::misclosure_as_length_m(misclosure, g).map_err(say)?;
             let error = gravity::sigma_by_gravity_m(up, v.number("sigma_gravity_mgal")? * 1e-5, g);
             out.number("misclosure_m2_s2", misclosure.abs())
@@ -812,7 +812,7 @@ fn part_d(v: &Vector) -> Answer<Actual> {
 
 fn gravity_line(v: &Vector) -> Answer<Vec<GravitySection>> {
     let sections = list(v, "differences_m")?.into_iter().zip(list(v, "gravities")?);
-    Ok(sections.map(|(dn, g)| GravitySection { difference_m: exact(dn), gravity: exact(g) }).collect())
+    Ok(sections.map(|(dn, g)| GravitySection { difference_m: exact(dn), gravity_m_s2: exact(g) }).collect())
 }
 
 fn compute(v: &Vector) -> Answer<Actual> {

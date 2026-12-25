@@ -53,7 +53,7 @@ pub const GRADIENT_HIRT: f64 = 0.0343;
 pub const GRADIENT_TR57: f64 = 0.0341;
 
 /// k from pressure, temperature and the vertical gradient of temperature, positive when it is warmer
-/// above (math/02-observations.md, C.2): 503 p / T² (g + τ) sin z. `homogeneous_gradient` is
+/// above (math/02-observations.md, C.2): 503 p / T² (g + τ) sin z. `homogeneous_gradient_kelvin_per_m` is
 /// [`GRADIENT_HIRT`] or [`GRADIENT_TR57`].
 ///
 /// Within 0.3 % of the gradient of the full index of air.
@@ -65,11 +65,14 @@ pub fn coefficient_from_gradient(
     temperature_kelvin: f64,
     gradient_kelvin_per_m: f64,
     zenith_rad: f64,
-    homogeneous_gradient: f64,
+    homogeneous_gradient_kelvin_per_m: f64,
 ) -> Result<f64> {
     let kelvin = crate::error::within(temperature_kelvin, 150.0..=400.0, "air temperature", "150 to 400 K")?;
     let factor = 503.0 * positive(pressure_hpa, "air pressure")? / (kelvin * kelvin);
-    finite(factor * (homogeneous_gradient + gradient_kelvin_per_m) * zenith_rad.sin(), "temperature gradient")
+    finite(
+        factor * (homogeneous_gradient_kelvin_per_m + gradient_kelvin_per_m) * zenith_rad.sin(),
+        "temperature gradient",
+    )
 }
 
 /// The refraction angle k D / 2R, positive when the true zenith angle is larger than the observed one

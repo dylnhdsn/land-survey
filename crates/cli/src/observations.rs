@@ -585,14 +585,14 @@ pub fn level_gravity(mut request: Request) -> Outcome {
     for mut section in request.objects("sections")? {
         line.push(GravitySection {
             difference_m: uncertain(&mut section, "difference_m")?,
-            gravity: uncertain(&mut section, "gravity_m_s2")?,
+            gravity_m_s2: uncertain(&mut section, "gravity_m_s2")?,
         });
         section.finish()?;
     }
     let start = request.number("start_height_m")?;
     let (at_start, at_end) = (request.number("start_gravity_m_s2")?, request.number("end_gravity_m_s2")?);
     request.finish()?;
-    let geopotential = gravity::geopotential_difference(&line)?;
+    let geopotential = gravity::geopotential_difference_m2_s2(&line)?;
     let orthometric = gravity::orthometric_difference(&line, start, at_start, at_end)?;
     done(json!({
         "geopotential_difference_m2_s2": geopotential.value(),

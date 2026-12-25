@@ -435,12 +435,15 @@ fn d3_variance_and_index() {
 #[test]
 fn d5_helmert_there_and_back() {
     for height in [-100.0, 0.0, 1650.0, 4000.0] {
-        let c = gravity::geopotential_from_helmert(height, 9.796).unwrap();
+        let c = gravity::geopotential_from_helmert_m2_s2(height, 9.796).unwrap();
         close(gravity::helmert_height_m(exact(c), exact(9.796)).unwrap().value(), height, 1e-9);
     }
-    let section = |g| [GravitySection { difference_m: exact(10.0), gravity: exact(g) }];
-    assert!(gravity::geopotential_difference(&section(979.6)).is_err(), "gravity in gal must be refused");
-    assert!(gravity::geopotential_difference(&[]).is_err());
+    let section = |g| [GravitySection { difference_m: exact(10.0), gravity_m_s2: exact(g) }];
+    assert!(
+        gravity::geopotential_difference_m2_s2(&section(979.6)).is_err(),
+        "gravity in gal must be refused"
+    );
+    assert!(gravity::geopotential_difference_m2_s2(&[]).is_err());
     variance_agrees(&[(16_165.0, 0.1), (9.7958, 1e-4)], |x| {
         metres(gravity::helmert_height_m(x[0], x[1]).unwrap())
     });

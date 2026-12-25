@@ -69,7 +69,7 @@ const KUKKAMAKI: f64 = 70.0;
 const HALF_CENTIMETRES_PER_METRE: f64 = 200.0;
 
 /// Refraction of a section from **predicted** temperatures, metres to add (math/02-observations.md,
-/// D.1, NGS 34 eq. 4). `temperature_difference` is that at 2.5 m minus that at 0.5 m, °C.
+/// D.1, NGS 34 eq. 4). `temperature_difference_kelvin` is that at 2.5 m minus that at 0.5 m.
 ///
 /// The document has no second route for the numbers of this model; the test is a plain evaluation.
 ///
@@ -78,7 +78,7 @@ const HALF_CENTIMETRES_PER_METRE: f64 = 200.0;
 pub fn predicted_refraction_m(
     section_m: f64,
     set_ups: u32,
-    temperature_difference: f64,
+    temperature_difference_kelvin: f64,
     height_difference_m: f64,
     sky: Sky,
 ) -> Result<f64> {
@@ -91,17 +91,17 @@ pub fn predicted_refraction_m(
         Sky::Sunny => 1.5,
     };
     let sight = not_negative(section_m, "length of the section")? / (2.0 * f64::from(set_ups));
-    Ok(factor * observed_refraction_m(sight, temperature_difference, height_difference_m)?)
+    Ok(factor * observed_refraction_m(sight, temperature_difference_kelvin, height_difference_m)?)
 }
 
 /// Refraction of one set-up from **observed** temperatures, metres to add (D.1, NGS 34 eq. 5).
-/// `temperature_difference` is that at 1.3 m minus that at 0.3 m, °C.
+/// `temperature_difference_kelvin` is that at 1.3 m minus that at 0.3 m.
 ///
 /// # Errors
 /// `out-of-range`.
 pub fn observed_refraction_m(
     sight_m: f64,
-    temperature_difference: f64,
+    temperature_difference_kelvin: f64,
     height_difference_m: f64,
 ) -> Result<f64> {
     let ratio = not_negative(sight_m, "sight")? / 50.0;
@@ -109,7 +109,7 @@ pub fn observed_refraction_m(
         * KUKKAMAKI
         * ratio
         * ratio
-        * finite(temperature_difference, "temperature difference")?
+        * finite(temperature_difference_kelvin, "temperature difference")?
         * finite(height_difference_m, "height difference")?
         * HALF_CENTIMETRES_PER_METRE;
     Ok(millimetres / 1000.0)

@@ -52,7 +52,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 
 ## Units
 
-Beside those of the conventions, this crate uses, always with the unit in the name or the doc comment: °C and K for temperature, hPa for air pressure, % for humidity, µm for light, ppm for refractivity, m/s² for gravity, m²/s² for geopotential.
+As `docs/dev/CONVENTIONS.md`, section 1, says. °C is the temperature of air, wet bulb and rods; kelvin is the temperature in `refraction::coefficient_from_gradient`, temperature differences and gradients.
 
 ## Commands
 

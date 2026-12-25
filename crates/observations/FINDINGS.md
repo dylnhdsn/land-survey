@@ -31,4 +31,4 @@ The vectors have the right numbers, each with a note that names the printed one.
 
 ## For `CONVENTIONS.md`
 
-It says nothing about units of temperature, air pressure, humidity, refractivity, gravity and geopotential. The decision here is in `README.md`, section "Units".
+It said nothing about units of temperature, air pressure, humidity, refractivity, gravity and geopotential. Section 1 now has them.
