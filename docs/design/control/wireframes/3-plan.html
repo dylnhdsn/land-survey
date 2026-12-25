@@ -19,7 +19,7 @@
 
 <section>
   <span class="not">not in the core yet</span>
-  <h2>! Passed on a condition</h2>
+  <h2>! Passed on a condition: every antenna height is measured twice</h2>
   <p><strong>How fine: ✓ passed.</strong> Weakest line P1 to P3: 26.4 of 30 mm in height, 12 % left. These two marks are never recorded together.</p>
   <p><strong>How well checked: ! on a condition.</strong> Every occupation is repeated. But a wrong antenna height of up to 81 mm could still stay hidden and move a mark by 41 mm, more than the limit of 30 mm.</p>
   <p class="refused"><strong>The condition:</strong> the crew measures every antenna height twice, in millimetres and in feet, and writes both down. Without that the plan is <strong>not passed</strong>.</p>
@@ -61,8 +61,8 @@
   <h2>The weakest mark and the weakest line</h2>
   <div class="scroll"><table>
     <tr><th></th><th>How fine, 95 %</th><th>How well checked</th><th>Answer</th></tr>
-    <tr><td><strong>Mark P3</strong>, against the datum</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>2 occupations, each checks the other.<br>A height wrong by 81 mm could stay hidden and move P3 by 41 mm</td><td>! on the condition</td></tr>
-    <tr><td><strong>Line P1 to P3</strong>, 890 m, between neighbours</td><td>9.5 of 15 mm across<br>26.4 of 30 mm in height</td><td>both ends twice, but never recorded together</td><td>! on the condition</td></tr>
+    <tr><td><strong>Mark P3</strong>, against the datum</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>2 occupations, each checks the other.<br>A height wrong by 81 mm could stay hidden and move P3 by 41 mm</td><td>! only if every height is measured twice</td></tr>
+    <tr><td><strong>Line P1 to P3</strong>, 890 m, between neighbours</td><td>9.5 of 15 mm across<br>26.4 of 30 mm in height</td><td>both ends twice, but never recorded together</td><td>! only if every height is measured twice</td></tr>
   </table></div>
   <p>The sigmas behind these numbers are partly guesses. GNSS sigmas computed by our core are not used.</p>
   <details>
@@ -70,21 +70,21 @@
   <h2>Each new mark: how fine, and how well checked</h2>
   <div class="scroll"><table>
     <tr><th>Mark</th><th>How fine: against the datum, 95 %</th><th>One&nbsp;sigma</th><th>How well checked</th><th>What could stay hidden</th><th>Answer</th></tr>
-    <tr><td>P1</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8 mm</td><td>2 occupations, each checks the other</td><td>height wrong by 78 mm, moves P1 by 39 mm</td><td>! on the condition</td></tr>
-    <tr><td>P2</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P2 by 41 mm</td><td>! on the condition</td></tr>
-    <tr><td>P3</td><td>6.9 of 15<br>19.3 of 30</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>81 mm, moves P3 by 41 mm</td><td>! on the condition</td></tr>
-    <tr><td>P4</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P4 by 41 mm</td><td>! on the condition</td></tr>
+    <tr><td>P1</td><td>6.9 of 15 mm across<br>19.3 of 30 mm in height</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8 mm</td><td>2 occupations, each checks the other</td><td>height wrong by 78 mm, moves P1 by 39 mm</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P2</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P2 by 41 mm</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P3</td><td>6.9 of 15<br>19.3 of 30</td><td>N&nbsp;2.8<br>E&nbsp;2.9<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>81 mm, moves P3 by 41 mm</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P4</td><td>6.8 of 15<br>19.1 of 30</td><td>N&nbsp;2.7<br>E&nbsp;2.8<br>up&nbsp;9.8</td><td>2 occupations, each checks the other</td><td>80 mm, moves P4 by 41 mm</td><td>! only if every height is measured twice</td></tr>
   </table></div>
   <p>"Hidden" means: a mistake of this size is found with a chance of 80 %, a smaller one less often. No agency gives a limit for it. That it may move a mark by no more than the limit of the rule is <strong>our proposal</strong>, to be confirmed by a surveyor.</p>
   <h2>Each line between neighbours: how fine, and how well checked</h2>
   <div class="scroll"><table>
     <tr><th>Line</th><th>Length</th><th>Recorded together</th><th>How fine: across, 95 %</th><th>How fine: height, 95 %</th><th>Limit used</th><th>How well checked</th><th>Answer</th></tr>
-    <tr><td>P1 to P2</td><td>690 m</td><td>session 1</td><td>8.9 of 15 mm</td><td>24.7 of 30 mm</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
-    <tr><td>P2 to P3</td><td>560 m</td><td>session 2</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
-    <tr><td>P3 to P4</td><td>710 m</td><td>session 3</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
-    <tr><td>P4 to P1</td><td>540 m</td><td>session 4</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! on the condition</td></tr>
-    <tr><td>P2 to P4</td><td>880 m</td><td><strong>never</strong></td><td>9.4 of 15</td><td>26.0 of 30</td><td>87 %</td><td>both ends twice</td><td>! on the condition</td></tr>
-    <tr><td><strong>P1 to P3</strong></td><td>890 m</td><td><strong>never</strong></td><td>9.5 of 15</td><td><strong>26.4 of 30</strong></td><td><strong>88 %</strong></td><td>both ends twice</td><td>! on the condition</td></tr>
+    <tr><td>P1 to P2</td><td>690 m</td><td>session 1</td><td>8.9 of 15 mm</td><td>24.7 of 30 mm</td><td>82 %</td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P2 to P3</td><td>560 m</td><td>session 2</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P3 to P4</td><td>710 m</td><td>session 3</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P4 to P1</td><td>540 m</td><td>session 4</td><td>8.9 of 15</td><td>24.7 of 30</td><td>82 %</td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
+    <tr><td>P2 to P4</td><td>880 m</td><td><strong>never</strong></td><td>9.4 of 15</td><td>26.0 of 30</td><td>87 %</td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
+    <tr><td><strong>P1 to P3</strong></td><td>890 m</td><td><strong>never</strong></td><td>9.5 of 15</td><td><strong>26.4 of 30</strong></td><td><strong>88 %</strong></td><td>both ends twice</td><td>! only if every height is measured twice</td></tr>
   </table></div>
   <p>All six pairs are tested, not only those that are measured together.</p>
   <h2>Where each sigma comes from</h2>

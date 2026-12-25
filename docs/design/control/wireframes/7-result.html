@@ -22,7 +22,7 @@
   <h2>✕ Not passed: P3</h2>
   <p><strong>How fine: ✓ passed.</strong> Weakest line P1 to P3: 26.8 of 30 mm in height, 95 %.</p>
   <p><strong>How well checked: ✕ P3.</strong> In session 3 its antenna height was measured only once. The condition of the plan is not met there. A height wrong by 83 mm could stay hidden and move P3 by 40 mm.</p>
-  <p>P1, P2 and P4: ✓ passed, the condition is met.</p>
+  <p>P1, P2 and P4: ✓ passed. The condition is met: every antenna height there was measured twice.</p>
   <p><strong>Cheapest cure:</strong> occupy P3 once more, 1 set-up and 5 hours. A hidden mistake could then move P3 by 25 mm at most, less than the limit of 30 mm.</p>
   <span class="button">Plan the extra session</span>
 </section>
@@ -50,10 +50,10 @@
   <h2>Each new mark: plan and result</h2>
   <div class="scroll"><table>
     <tr><th>Mark</th><th>How fine, height, 95 %: plan</th><th>Result</th><th>The two occupations differ by (N, E, up)</th><th>How well checked</th><th>Answer</th></tr>
-    <tr><td>P1</td><td>19.3 of 30 mm</td><td>19.3</td><td>3, 5, 7 mm</td><td>both heights measured twice</td><td>✓ passed</td></tr>
-    <tr><td>P2</td><td>19.1</td><td>19.1</td><td>9, 2, 10</td><td>both heights measured twice</td><td>✓ passed</td></tr>
-    <tr><td>P3</td><td>19.3</td><td>19.7</td><td>1, 8, <strong>24</strong></td><td><strong>session 3: height measured once</strong></td><td><strong>✕ not passed</strong></td></tr>
-    <tr><td>P4</td><td>19.1</td><td>19.6</td><td>2, 8, 2</td><td>both heights measured twice</td><td>✓ passed</td></tr>
+    <tr><td>P1</td><td>19.3 of 30 mm</td><td>19.3</td><td>3, 5, 7 mm</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
+    <tr><td>P2</td><td>19.1</td><td>19.1</td><td>9, 2, 10</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
+    <tr><td>P3</td><td>19.3</td><td>19.7</td><td>1, 8, <strong>24</strong></td><td><strong>session 3: height measured once</strong></td><td><strong>✕ not passed, condition not met</strong></td></tr>
+    <tr><td>P4</td><td>19.1</td><td>19.6</td><td>2, 8, 2</td><td>both heights measured twice</td><td>✓ passed, condition met</td></tr>
   </table></div>
   <p>24 mm at P3 is normal for two occupations of this length. But it cannot be said how much of it is a wrong height.</p>
   <p><strong>About the sigmas:</strong> do not trust a GNSS sigma computed by our core yet, they come out too small (unit G3 is open). The sigmas here come from a published time law instead, and are invented for this job.</p>
