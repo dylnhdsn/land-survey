@@ -31,6 +31,7 @@ The tests `gnss_*` with real files need the samples folder (`docs/dev/SAMPLES.md
 
 **Rules of the readers**
 
+- `Found`, `Concluded`, `Basis`, `Place`, `Remark` and `Report` come from `core`, so that all readers share them. The kinds of problems, repairs and warnings belong to the module of the reader.
 - What the file says is a `Found` value with line and column; what the reader concludes, such as the time scale, is a `Concluded` value with its reason. `SourceFile::trace` makes a `Traced` value of `core` from a `Found` one.
 - A number other than zero without a decimal point is refused in a field for decimals.
 - Values from a Hatanaka file have a line but no column.

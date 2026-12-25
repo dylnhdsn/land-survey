@@ -4,8 +4,8 @@
 //! RINEX 4, 4.1. What a reader must handle: `docs/research/math/05-gnss.md`, A.3.
 
 use super::base::{
-    BadField, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result, SatelliteId,
-    SourceFile, Stamp, System, WarningKind, civil, date_fields, stamp,
+    BadField, Found, KeepFields, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result,
+    SatelliteId, SourceFile, Stamp, System, WarningKind, civil, date_fields, stamp,
 };
 use super::codes::{ObservationCode, Quantity};
 use super::container;
