@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A priori error of an angle with a short and a long leg",
+  "operation": "angle-budget",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.6",
+    "example": "Example, angle"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by simulation",
+  "inputs": {
+    "sigma_iso_arcsec": 1,
+    "sets": 2,
+    "distance_1_m": 60,
+    "distance_2_m": 200,
+    "angle_degrees": 110,
+    "centring_m": 0.0015
+  },
+  "expected": {
+    "between_targets_m": 227.61477,
+    "internal_arcsec": 1,
+    "instrument_arcsec": 5.86861,
+    "targets_arcsec": 5.38367,
+    "total_arcsec": 8.02649
+  },
+  "tolerance": {
+    "between_targets_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "internal_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "instrument_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "targets_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "total_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

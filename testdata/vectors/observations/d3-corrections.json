@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Rod scale and temperature over 125 m",
+  "operation": "rod-corrections",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.3",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "difference_m": 125.4321,
+    "scale_mm_per_m": -0.012,
+    "temperature_difference": 6.5,
+    "expansion": 8e-7
+  },
+  "expected": {
+    "scale_mm": -1.5052,
+    "temperature_mm": 0.6522
+  },
+  "tolerance": {
+    "scale_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "temperature_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

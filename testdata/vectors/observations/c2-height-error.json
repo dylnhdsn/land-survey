@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Height error by the coefficient of refraction",
+  "operation": "refraction-error",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "sigma_k": 0.05,
+    "radius_m": 6377433.365
+  },
+  "expected": {
+    "at_500_m_mm": 0.98,
+    "at_5424_m_mm": 115
+  },
+  "tolerance": {
+    "at_500_m_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_5424_m_mm": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

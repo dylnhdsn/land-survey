@@ -7,6 +7,7 @@ Every crate of this workspace follows this page. Files, programs and people use 
 ## 1. Units
 
 - Inside, lengths are **metres**, angles are **radians**, time is **seconds**. Formulas take and return plain `f64` in these units. A field or function that holds a plain length ends in `_m`.
+- Air and gravity keep the units of their formulas, and the name always says the unit: temperature in **degrees Celsius** (`_celsius`) as it is measured, for air, wet bulb and rods; in **kelvin** (`_kelvin`) where a formula takes the absolute temperature as its input, and for temperature differences and gradients (`_kelvin_per_m`); pressure, of vapour too, in **hPa** (`_hpa`); relative humidity in **%** (`_percent`); refractivity (n − 1)·10⁶ in **ppm** (`_ppm`); gravity in **m/s²** (`_m_s2`); geopotential in **m²/s²** (`_m2_s2`).
 - `Length` is for the edges: it keeps the number and the unit as they were stated. It has no arithmetic; call `metres()` once and compute.
 - A bare "foot", "chain", "vara", "arpent" or "mil" is refused with the error `ambiguous-unit` (01 G.1). The foot is a property of the coordinate system or of the file. If neither says it, ask; never guess.
 - Convert in one operation, `value * 1200 / 3937`, and never through rounded feet (01 G.1).

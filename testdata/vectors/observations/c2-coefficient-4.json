@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Coefficient of refraction at a gradient of 0.1 K/m",
+  "operation": "refraction-coefficient",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the full index of air",
+  "inputs": {
+    "pressure_hpa": 1013.25,
+    "temperature_kelvin": 283.15,
+    "gradient": 0.1,
+    "homogeneous_gradient": 0.0341
+  },
+  "expected": {
+    "k": 0.852
+  },
+  "tolerance": {
+    "k": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

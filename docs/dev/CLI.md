@@ -101,6 +101,21 @@ Errors of the command line itself, beside those of the libraries:
 | `ellipse describe` | error ellipse, region of confidence and circular radius of a point | nothing |
 | `precision check` | Relative Positional Precision of two adjacent corners against ALTA/NSPS 2026 | nothing |
 | `quantile find` | quantiles of the normal, chi-squared, Student, F and tau distributions | nothing |
+| `direction two-faces` | reduces a direction and a zenith angle observed in both faces, with the index error | nothing |
+| `direction adjust-sets` | adjusts sets of directions of one station, also incomplete ones | nothing |
+| `angle precision` | computes the standard deviation of an angle to expect, by pointing, levelling and centring | nothing |
+| `sun azimuth` | computes azimuth and altitude of the Sun, to about 1 arc minute | nothing |
+| `air refractivity` | computes the refractivity of the air for light by Ciddor and by the closed form | nothing |
+| `distance first-velocity` | corrects a distance for the air (first velocity correction) | nothing |
+| `distance horizontal` | reduces a slope distance to the horizontal at a chosen elevation, by the zenith angle | nothing |
+| `distance ellipsoid` | reduces a slope distance to the ellipsoid, by the ellipsoidal heights of both ends | nothing |
+| `distance calibrate` | finds scale and constant of a distance meter from lengths on a base line | nothing |
+| `height trigonometric` | computes a height difference from a slope distance and one zenith angle | nothing |
+| `height reciprocal` | computes a height difference from zenith angles at both ends | nothing |
+| `level set-up` | reduces one set-up of a level with unequal sights | nothing |
+| `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
+| `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
+| `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
 
 ### convert
 
@@ -184,6 +199,18 @@ landsurvey quantile find --distribution f --probability 0.95 --degrees '[3, 24]'
 - `ellipse describe`, `precision check`: `redundancy` says that the covariance was scaled with a variance factor estimated with this redundancy; the factor of the region then comes from F.
 - `quantile find`: `probability` is that of a smaller value.
 - Own errors: `unknown-name` (no point has this name), `repeated-name`.
+
+### Observations
+
+- **A value and its standard deviation** are two fields: `slope_m` and `sigma_slope_m`, `zenith_degrees` and `sigma_zenith_arcsec`. Without the second one the value counts as exact.
+- **Each reduction** returns the start value, the reduced value, its standard deviation and the list of corrections with their sizes. The start value plus the corrections is the reduced value.
+- **k** is the ratio of the radii of the Earth and the ray, 0.13 without a value. Some programs write k/2 (0.07).
+- Do not give a height difference or a distance in which the instrument has already put the same correction.
+
+```
+landsurvey height trigonometric --slope-m 500 --zenith-degrees 88 --instrument-height-m 1.6 --target-height-m 1.5
+landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"directions_degrees": {"A": 0, "B": 90.0010}}, {"directions_degrees": {"A": 45, "B": 135.0012}}]}'
+```
 
 ## Adding a command
 

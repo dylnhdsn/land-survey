@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ISO 17123-3 on a Trimble S8, pointed by hand",
+  "operation": "iso-directions",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.5",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[SOK14] table 1",
+  "inputs": {
+    "series_cc": [
+      5.9,
+      5,
+      4.6,
+      5.2
+    ],
+    "stated_cc": 4.2
+  },
+  "expected": {
+    "sigma_cc": 5.2,
+    "limit_cc": 5.046,
+    "agrees": "no"
+  },
+  "tolerance": {
+    "sigma_cc": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_cc": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "agrees": {
+      "why": "exact"
+    }
+  },
+  "notes": "The limit is computed, not published: 4.2 times the root of 46.194/32. The document rounds the root to 1.20 first and prints 5.04."
+}

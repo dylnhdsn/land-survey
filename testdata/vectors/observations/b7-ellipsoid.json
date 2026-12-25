@@ -1,0 +1,71 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reduction to the ellipsoid of 5.4 km",
+  "operation": "ellipsoid-length",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.7",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by Vincenty's inverse",
+  "inputs": {
+    "ellipsoid": "GRS 80",
+    "latitude_1_degrees": 40,
+    "longitude_1_degrees": -105,
+    "height_1_m": 1650,
+    "latitude_2_degrees": 40.03,
+    "longitude_2_degrees": -104.95,
+    "height_2_m": 1950
+  },
+  "expected": {
+    "slope_m": 5424.456246,
+    "azimuth_degrees": 52.017882,
+    "radius_m": 6377433.365,
+    "chord_m": 5414.625879,
+    "length_m": 5414.626042,
+    "geodesic_m": 5414.626044,
+    "with_gaussian_radius_m": 5414.625314,
+    "with_elevations_m": 5414.611782,
+    "by_zenith_m": 5414.626042
+  },
+  "tolerance": {
+    "slope_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "radius_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "chord_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "geodesic_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "with_gaussian_radius_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "with_elevations_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_zenith_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "With elevations: geoid height -16.8 m."
+}

@@ -1,0 +1,43 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Sensitivity of the group refractivity",
+  "operation": "air-sensitivity",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.2",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "wavelength_um": 0.658,
+    "temperature_celsius": 25,
+    "pressure_pa": 95000,
+    "humidity_percent": 50,
+    "co2_ppm": 420
+  },
+  "expected": {
+    "by_temperature": -0.86016,
+    "by_pressure": 0.27059,
+    "by_vapour": -0.0378,
+    "by_humidity": -0.01202
+  },
+  "tolerance": {
+    "by_temperature": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_pressure": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_vapour": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_humidity": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

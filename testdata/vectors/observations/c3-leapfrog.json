@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Leap-frog set-up",
+  "operation": "leapfrog",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.3",
+    "example": "Example 3"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route on the exact sphere",
+  "inputs": {
+    "back_slope_m": 182.431,
+    "back_zenith_degrees": 91.2345,
+    "fore_slope_m": 176.902,
+    "fore_zenith_degrees": 88.4321,
+    "k": 0.13,
+    "radius_m": 6377433
+  },
+  "expected": {
+    "back_m": 3.930371,
+    "fore_m": 4.840322,
+    "curvature_and_refraction_m": -0.000136,
+    "rise_m": 8.770557
+  },
+  "tolerance": {
+    "back_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "fore_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "curvature_and_refraction_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "rise_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

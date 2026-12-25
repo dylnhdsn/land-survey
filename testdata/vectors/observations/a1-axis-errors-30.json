@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Collimation 12″ and trunnion axis 20″ at a zenith angle of 30°",
+  "operation": "axis-errors",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.1",
+    "example": "Example, table"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by three rotation matrices",
+  "inputs": {
+    "collimation_arcsec": 12,
+    "trunnion_arcsec": 20,
+    "zenith_degrees": 30
+  },
+  "expected": {
+    "correction_arcsec": 58.64101,
+    "first_order_arcsec": 58.64102,
+    "zenith_change_arcsec": 0.00461
+  },
+  "tolerance": {
+    "correction_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_order_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_change_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

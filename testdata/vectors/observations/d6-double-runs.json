@@ -1,0 +1,70 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Two double-run sections",
+  "operation": "double-runs",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.6",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by simulation",
+  "inputs": {
+    "sections": [
+      [
+        12.34561,
+        -12.34498,
+        1.21
+      ],
+      [
+        -3.21045,
+        3.21083,
+        0.86
+      ]
+    ]
+  },
+  "expected": {
+    "mean_1_m": 12.345295,
+    "mean_2_m": -3.21064,
+    "misclosure_1_mm": 0.63,
+    "misclosure_2_mm": 0.38,
+    "limit_1_mm": 3.3,
+    "limit_2_mm": 2.78,
+    "mean_1km_mm": 0.249,
+    "single_1km_mm": 0.352
+  },
+  "tolerance": {
+    "mean_1_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_2_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure_1_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure_2_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_1_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_2_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_1km_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "single_1km_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
