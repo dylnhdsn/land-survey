@@ -45,7 +45,7 @@ State: part 1 is here (groups A to D: angles, distances, trigonometric heights, 
 | D.1 Set-up of a level | done; the temperature model has no second route in the entry | `levelling::set_up`, `predicted_refraction_m`, `observed_refraction_m` | vectors, `d1_*` |
 | D.2 Collimation test | done | `levelling::collimation_test`, `section_collimation_m` | vectors, `d2_*` |
 | D.3 Rods | done | `levelling::calibrate_rod`, `rod_corrections`, `rod_index_correction_m` | vectors (1 published), `d3_*` |
-| D.4 Moon and Sun | done; the places of both are inputs | `tides::*` | vectors |
+| D.4 Moon and Sun | done; the places of both are inputs | `tides::*` | vectors, `d4_*` |
 | D.5 Gravity | done; the mean normal gravity is an input | `gravity::*` | vectors, `d5_*` |
 | D.6 Misclosures, classes, weights | done as far as the entry goes: it read two columns of the FGCS table from a cut scan, and ISO 17123-2 from a preview | `level_runs::*` | vectors, `d6_*` |
 | D.7 Three wires, digital levels | done for the arithmetic; the remarks on digital levels have no source in the entry | `levelling::three_wire`, `double_scale`, `repeated_readings` | vectors, `d7_*` |

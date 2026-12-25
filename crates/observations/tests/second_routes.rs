@@ -19,6 +19,7 @@ use landsurvey_observations::precision::{self, Centring};
 use landsurvey_observations::sets::adjust_sets;
 use landsurvey_observations::sky;
 use landsurvey_observations::slope::{self, EndHeights, SlopeSight};
+use landsurvey_observations::tides::{self, AttractingBody};
 use landsurvey_observations::{Correction, Error, Reduced, Refraction, Uncertain, baseline, refraction};
 
 const RHO: f64 = 206_264.806_247_096_36;
@@ -485,4 +486,26 @@ fn d7_wires_scales_and_repeated_readings() {
     close(repeated.value(), 1.0002, 1e-15);
     close(repeated.sigma(), 1e-4 / 3_f64.sqrt(), 1e-12);
     assert!(matches!(levelling::repeated_readings(&[1.0]), Err(Error::TooFew { .. })));
+}
+
+/// D.4: the pull at the station minus the pull at the centre of the Earth, as vectors and without a
+/// series. The zenith angle is that at the centre.
+#[test]
+fn d4_tilt_against_vectors() {
+    let zenith = 45_f64.to_radians();
+    let by_vectors = |gm: f64, distance: f64| {
+        let (x, up) = (distance * zenith.sin(), distance * zenith.cos());
+        let from_station = x.hypot(up - R);
+        // The horizontal parts at both places, brought together before the cubes are subtracted.
+        gm * x * (from_station.powi(-3) - distance.powi(-3)) / 9.80
+    };
+    let body = |distance_m: f64| AttractingBody { distance_m, zenith_rad: zenith, azimuth_rad: 0.0 };
+    let moon = tides::tilt_by_moon_rad(&body(384.4e6), R).unwrap();
+    let sun = tides::tilt_by_sun_rad(&body(149.6e9), R).unwrap();
+    let (exact_moon, exact_sun) = (by_vectors(4.9028e12, 384.4e6), by_vectors(1.327_12e20, 149.6e9));
+    // Values with 50 digits outside the crate.
+    close(exact_moon, 8.566_089e-8, 1e-14);
+    close(exact_sun, 3.865_519e-8, 1e-13);
+    close(moon / exact_moon, 1.0, 1.2e-4);
+    close(sun / exact_sun, 1.0, 5e-5);
 }

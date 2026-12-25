@@ -32,3 +32,22 @@ The vectors have the right numbers, each with a note that names the printed one.
 ## For `CONVENTIONS.md`
 
 It said nothing about units of temperature, air pressure, humidity, refractivity, gravity and geopotential. Section 1 now has them.
+
+# Part 2: groups E and F, and what part 1 left
+
+## D.4, "Second route": which number is old
+
+The line prints 8.5661e-8 and 3.8655e-8 rad and 0.1133 mm for the way by vectors, "against 8.5652, 3.8655 and 0.1132" for the series. Computed again with 50 digits, r = 6371 km, θ = 45° at the centre of the Earth, Sun at 149.6 million km:
+
+| | by vectors, without a series | by the series |
+|---|---|---|
+| Moon | 8.56609e-8 | 8.56515e-8 |
+| Sun | **3.86552e-8** | **3.86534e-8** |
+| Correction | 0.11326 mm | 0.11324 mm |
+
+- The first 3.8655 is right and stays: it is the value by vectors.
+- The second one, after "against", is the series and must be **3.8653** (3.86534). It is the old number of the example, which belongs to 149.59787 million km.
+- The two agree to four digits for the Sun (5e-5 of the value), as the entry says. The rest is the next term of the series, which the formula for the Sun leaves out.
+- The angle is that at the centre of the Earth. Measured at the station, θ = 45° gives 8.5679e-8 for the Moon by vectors. The entry does not say which one θ is; the difference is 0.02 % and does not matter.
+
+The code does not change. The test `d4_tilt_against_vectors` computes the way by vectors.
