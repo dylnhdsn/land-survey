@@ -45,21 +45,24 @@ impl FileFacts {
         let field = |name: &'static str| {
             body.get(name).filter(|value| !value.is_null()).ok_or(Error::MissingField { field: name.into() })
         };
-        let sha256 = field("sha256")?
-            .as_str()
-            .and_then(|text| Hash::parse(text).ok())
-            .ok_or(Error::WrongField { field: "sha256".into(), expected: "64 lower case hexadecimal digits" })?;
+        let sha256 =
+            field("sha256")?.as_str().and_then(|text| Hash::parse(text).ok()).ok_or(Error::WrongField {
+                field: "sha256".into(),
+                expected: "64 lower case hexadecimal digits",
+            })?;
         let size = field("size")?
             .as_u64()
             .ok_or(Error::WrongField { field: "size".into(), expected: "a count of bytes" })?;
-        let name = field("name")?
-            .as_str()
-            .filter(|name| !name.is_empty() && !name.contains(['/', '\\']))
-            .ok_or(Error::WrongField { field: "name".into(), expected: "the name of a file without folders" })?;
+        let name =
+            field("name")?.as_str().filter(|name| !name.is_empty() && !name.contains(['/', '\\'])).ok_or(
+                Error::WrongField { field: "name".into(), expected: "the name of a file without folders" },
+            )?;
         let outside = match body.get("outside") {
             None | Some(Value::Null) => None,
             Some(Value::String(place)) => Some(place.clone()),
-            Some(_) => return Err(Error::WrongField { field: "outside".into(), expected: "a place as text" }),
+            Some(_) => {
+                return Err(Error::WrongField { field: "outside".into(), expected: "a place as text" });
+            }
         };
         Ok(Self { sha256, size, name: name.to_owned(), outside })
     }

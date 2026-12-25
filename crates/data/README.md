@@ -2,17 +2,20 @@
 
 The data layer of a project: records that are only ever added, the links between them, and the files brought in, each named by its hash. The design is `docs/dev/DATA-LAYER.md`.
 
-State: unit **DL1, the store**. The body of a record is checked JSON text for now. Not here yet: the types of the kinds and the index tables (DL2), commands (DL3).
+State: units **DL1, the store**, and **DL2, the kinds**: all 26 kinds of section 1 as checked types, and the index tables. Not here yet: commands (DL3).
 
-**May depend on:** `core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`, `imaging`; DL1 uses `core` only. Tests may also use `testkit`. **Conventions:** `docs/dev/CONVENTIONS.md`. **Open points and limits:** `FINDINGS.md`.
+**May depend on:** `core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`, `imaging`; DL1 and DL2 use `core` only. Tests may also use `testkit`. **Conventions:** `docs/dev/CONVENTIONS.md`. **Open points and limits:** `FINDINGS.md`.
 
 ## How it is used
 
 ```rust
 let project = Project::open(folder, Access::Write)?;
-let (setup, receipt) = project.write(&action, |writer| {
-    writer.correct(&"setup-4.1".parse()?, &Draft::new(Body::parse(r#"{"prism_constant_m":-0.03}"#)?))
-})?;
+let old: RecordName = "setup-4.1".parse()?;
+let mut content = project.view()?.record(&old)?.content()?;
+if let OfKind::Setup(setup) = &mut content.fields {
+    setup.prism_constant = Some(Quantity::stated("-30", Unit::from_name("millimetre")?)?);
+}
+let (setup, receipt) = project.write(&action, |writer| writer.correct(&old, &Draft::of(&content)?))?;
 // receipt.out_of_date: everything that was made from setup-4.1
 ```
 
@@ -20,11 +23,17 @@ let (setup, receipt) = project.write(&action, |writer| {
 
 ## Entries
 
-Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `export.rs` (E), `guard.rs` (G); vectors in `testdata/vectors/data/`, run by `tests/vectors.rs` (V); beside the code (U).
+Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `export.rs` (E), `guard.rs` (G), `kinds.rs` (K), `search.rs` (I); vectors in `testdata/vectors/data/`, run by `tests/vectors.rs` (V); beside the code (U).
 
 | Entry of the design | State | Functions | Tests |
 |---|---|---|---|
-| 1.1 things, records, actions | done; fields of a body not yet | `Project::write`, `Writer::{add, correct, replace, withdraw}`, `NewAction`, `Actor`, `Body` | S `an_action_writes_all_or_nothing`; U in `names.rs`, `body.rs`, `action.rs` |
+| 1.1 things, records, actions | done | `Project::write`, `Writer::{add, correct, replace, withdraw}`, `NewAction`, `Actor`, `Body` | S `an_action_writes_all_or_nothing`; U in `names.rs`, `body.rs`, `action.rs` |
+| 1.1, 10 links: about a thing, made from a version | done | `About`, `Version`, `Content::{about, made_from}`; the checks in `Writer` | K `links_lead_to_the_right_kind_and_say_which_sort_they_are`; I `what_a_record_was_made_from_must_be_an_input`, `a_corrected_setup_leaves_the_observation_and_not_the_reduction` |
+| 1.2 quantities: text, unit and value | done | `Quantity`, `Loose`, `Unit`, `Direction` | V `stated-quantity`; K `the_stated_text_and_the_value_must_agree` |
+| 1.2 positions, uncertainties | done | `Coordinate::{position, elevation, needed_covariance}`, `Vector::{frame_at_epoch, needed_covariance}`, `Uncertainty`, `Run::pair_covariance` | V `coordinate-in-full`; K `positions_of_every_sort`, `numbers_come_back_to_the_last_bit`, `a_covariance_that_a_run_did_not_keep_is_an_error` |
+| 1.2 empty stays empty | done | `needed`, `Error::EmptyValue` | K `an_empty_value_stops_the_result_that_needs_it`, `the_fewest_fields_come_back_and_the_others_stay_empty` |
+| 1.2 origin | done | `Origin`, `Content::{origin_of, provenance}`, `View::provenance` | K `origins_become_those_of_core` |
+| 1.3 the 26 kinds | done | `kinds`, `Content::{new, read, body}`, `OfKind`, `fields_of`, `Record::content`, `Draft::{new, of}` | K `all_fields_come_back`, `each_missing_must_is_refused_by_name`, `every_optional_field_may_be_left_out`, `unknown_fields_blank_texts_and_wrong_values_are_refused`, `rules_that_concern_several_fields`, `a_changed_value_is_seen`; I `a_record_that_does_not_follow_its_kind_is_not_written`, `a_decision_a_rule_set_and_a_signature_fit_what_they_name` |
 | 1.6 files by hash, large files outside | done | `Project::{add_file, restore_file}`, `View::{file, verified_file}`, `FileFacts` | S `files_come_in_by_their_hash`, `a_large_file_stays_outside` |
 | 2.1 nothing is overwritten | done | triggers in `sqlite.rs`; `Writer::{correct, withdraw}` | S `another_tool_cannot_change_or_delete`, `a_correction_adds_a_version_and_needs_a_reason` |
 | 2.1 hash chain | done | `View::last_hash`, `Project::check` | V `hash-chain`; D, all |
@@ -34,10 +43,97 @@ Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `exp
 | 3.3 export as text, and back | done | `Project::{export, from_export}` | E, all |
 | 3.3, 3.4 whole actions, one writer, many readers | done | `Project::{write, view}` | P, all |
 | 3.4 layout, place, copy | done | `Project::{create, open, copy_to}` | S `a_new_project_has_one_action_and_its_own_record`, `a_cloud_folder_needs_a_yes`, `a_copy_is_complete_and_sound`; U in `place.rs` |
-| 3.4 index tables | DL2 | – | – |
-| 4.2 `project check` | the function is done | `Project::check` | D, all |
-| 5 versions | refusing newer and older stores is done; an upgrade has nothing to do before version 1 | `Project::open`, `Draft::form` | S `a_newer_store_is_refused` |
+| 3.4 index tables | done: names, labels, points, coordinates in a window | `View::{find, in_window}`, `Window`, `Search`, `Placed`, `Project::rebuild_index` | I `names_labels_and_points_are_found`, `a_window_has_its_borders_and_nothing_else`, `a_window_over_the_antimeridian_and_the_poles`, `an_index_that_lags_behind_is_completed`, `a_changed_index_is_named_and_built_again` |
+| 4.2 `project check` | the function is done | `Project::check`, `CheckReport::not_of_form` | D, all; I `a_stored_value_that_contradicts_its_text_is_a_fault` |
+| 5 versions | refusing newer and older stores is done; projects of DL1 open; an upgrade has nothing to do before version 1 | `Project::open`, `Draft::form`, `present_form` | S `a_newer_store_is_refused`; I `a_project_of_dl1_still_opens` |
 | 6 privacy | done for the store | `Settings`, `Settings::agent_may_read` | G, all; S `only_a_person_opens_a_project_to_agents` |
+
+## Fields of the kinds
+
+The design names the fields in words; **the names in JSON were chosen here**. Every kind also has `origin` (must), `origins` for fields with an origin of their own, and `note`. `fields_of(kind)` gives the same list with what each field expects.
+
+| Kind | Must | May be empty |
+|---|---|---|
+| `project` | `name`, `state`, `frame`, `epoch`, `zone`, `display_unit`, `display_distances` | `frame_moves`, `county`, `vertical_frame`, `geoid`, `client`, `job`, `agent_access`, `file_limit_bytes`, `cloud_folder_allowed` |
+| `person` | `name`, `role` | `licence`, `licence_state`, `licence_expiry`, `private` |
+| `plan` | `purpose`, `points`, `expected_uncertainty` | `control`, `checks`, `date` |
+| `file` | `sha256`, `size`, `name`, `format` | `outside`, `source`, `fetched`, `terms`, `private` |
+| `reading` | `file`, `reader`, `options`, `counts`, `report` | – |
+| `point` | `name`, `role` | `description`, `code` |
+| `binding` | `label`, `file`, `point`, `why` | – |
+| `coordinate` | `point`, `frame` | `frame_moves`, `epoch`, `easting`, `northing`, `latitude`, `longitude`, `ellipsoidal_height`, `x`, `y`, `z`, `elevation`, `vertical_frame`, `vertical_epoch`, `geoid`, `covariance`, `publisher`, `table_version`, `table_date` |
+| `instrument` | `type` | `maker`, `model`, `serial_number`, `precision`, `calibration`, `antenna_type` |
+| `setup` | `instrument`, `station`, `height_kind` | `time`, `height`, `height_of_target`, `prism_constant`, `temperature`, `pressure`, `crew`, `orientation` |
+| `observation` | `type`, `from`, `to`, `value`, `corrections_applied` | `setup`, `file`, `backsight`, `reduced_to`, `north`, `uncertainty`, `time`, `face`, `set_number` |
+| `vector` | `from`, `to`, `dx`, `dy`, `dz`, `frame` | `frame_moves`, `epoch`, `covariance`, `from_antenna`, `to_antenna`, `from_height`, `to_height`, `program`, `solution` |
+| `exclusion` | `observation`, `scope` | `test_value` |
+| `reduction` | `type`, `observations`, `result`, `corrections` | `setups`, `reduced_to`, `north`, `uncertainty` |
+| `run` | `model`, `control`, `weights`, `options`, `method`, `result` | `selection_rule`, `pair_covariances` |
+| `document` | `kind`, `title` | `file`, `no_file`, `recording`, `date`, `parties`, `basis_of_bearings`, `unit`, `previous` |
+| `course` | `document`, `order`, `text`, `kind` | `bearing`, `distance`, `curve`, `monument`, `adjoiner`, `doubts` |
+| `evidence` | `searched_for`, `result`, `date` | `point`, `description`, `marks`, `photos`, `calls` |
+| `line` | `from`, `to`, `source` | `curve`, `course` |
+| `parcel` | `name`, `lines`, `source` | `area`, `misclosure` |
+| `question` | `question`, `options`, `who_may_answer` | `default_order`, `deadline` |
+| `decision` | `question`, `choice`, `reason`, `person` | `licence`, `spoken` |
+| `ruleset` | `file`, `compiled`, `sha256` | `county_file` |
+| `check` | `rule`, `ruleset`, `checked`, `result` | `measured`, `limit`, `at_fault`, `answered_by` |
+| `output` | `kind`, `file`, `template`, `rounding`, `marking` | – |
+| `signature` | `output`, `signed_file`, `person`, `licence`, `date`, `last_hash` | `recording` |
+
+Rules that concern several fields: a `coordinate` has one position (`easting` and `northing`; `latitude` and `longitude`; or `x`, `y`, `z`) or an elevation alone, and an `epoch` unless `frame_moves` is false. A `document` has `file` or `no_file` with the reason. An `observation` has `setup` or `file`, a horizontal angle its `backsight`, a direction its `north`, a distance `reduced_to`.
+
+Quantities are `{"stated":"60.00","unit":"foot-us-survey","si":18.288036576073154}`. Temperatures and pressures have `celsius` and `hpa` in place of `si`. A length whose foot nobody knows is `{"stated":"60.00","source_unit":"feet"}` and has no value.
+
+### Which kind of link each field is
+
+**About** names a thing (`point-12`) and stays right when the thing is corrected. **Made from** names a version (`setup-4.1`), must be among the inputs of the record, or of the action when the record has none, and puts the record out of date when that version is replaced. The file of an `origin` is made from as well.
+
+| Kind | Field | Link | To |
+|---|---|---|---|
+| `plan` | `control[]` | made from | coordinate |
+| `reading` | `file` | made from | file |
+| `binding` | `file` | made from | file |
+| `binding` | `point` | about | point |
+| `coordinate` | `point` | about | point |
+| `instrument` | `calibration` | made from | file |
+| `setup` | `instrument` | about | instrument |
+| `setup` | `crew[]` | about | person |
+| `observation` | `setup` | about | setup |
+| `observation` | `file` | made from | file |
+| `exclusion` | `observation` | made from | observation, reduction or vector |
+| `exclusion` | `scope` | made from | run (version) or project |
+| `reduction` | `observations[]` | made from | observation, reduction or vector |
+| `reduction` | `setups[]` | made from | setup |
+| `run` | `control[].coordinate` | made from | coordinate |
+| `run` | `result.observations[].input` | made from | observation, reduction or vector |
+| `run` | `pair_covariances[].from` | about | point |
+| `run` | `pair_covariances[].to` | about | point |
+| `document` | `file` | made from | file |
+| `document` | `previous` | about | document |
+| `course` | `document` | made from | document |
+| `evidence` | `point` | about | point |
+| `evidence` | `photos[]` | made from | file |
+| `evidence` | `calls[]` | about | course |
+| `line` | `from` | about | point |
+| `line` | `to` | about | point |
+| `line` | `course` | about | course |
+| `parcel` | `lines[]` | made from | line |
+| `question` | `options[].evidence[]` | made from | any record |
+| `decision` | `question` | made from | question |
+| `decision` | `person` | about | person |
+| `ruleset` | `file` | made from | file |
+| `ruleset` | `county_file` | made from | file |
+| `check` | `ruleset` | made from | ruleset |
+| `check` | `checked[]` | made from | any record |
+| `check` | `at_fault[]` | made from | any record |
+| `check` | `answered_by` | about | person |
+| `output` | `file` | made from | file |
+| `signature` | `output` | made from | output |
+| `signature` | `signed_file` | made from | file |
+| `signature` | `person` | about | person |
+
+A `reduction` must also have the set-up of each of its observations among its inputs, whether or not `setups` names it.
 
 ## Questions that are not decided yet
 

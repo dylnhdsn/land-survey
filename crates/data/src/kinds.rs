@@ -16,7 +16,7 @@ use serde_json::Value;
 use crate::body::Body;
 use crate::error::{Error, Result};
 use crate::hash::Hash;
-use crate::json::{At, Field, Link, object, words};
+use crate::json::{At, Field, Link};
 use crate::names::Thing;
 use crate::settings::AgentAccess;
 use crate::values::{
@@ -51,7 +51,8 @@ fn epoch_or_fixed(epoch: Option<f64>, moves: Option<bool>, at: &At<'_>) -> Resul
 fn frame_of(name: &str, moves: Option<bool>, epoch: Option<f64>) -> Result<FrameAtEpoch> {
     let at = At::TOP;
     let at = at.field("epoch");
-    let frame = if *needed(moves.as_ref(), "frame_moves")? { Frame::moving(name) } else { Frame::fixed(name) };
+    let frame =
+        if *needed(moves.as_ref(), "frame_moves")? { Frame::moving(name) } else { Frame::fixed(name) };
     match epoch {
         Some(years) => Ok(frame.at(DecimalYear::new(years).map_err(at.core())?)),
         None => frame.without_epoch().map_err(at.core()),
@@ -478,8 +479,7 @@ fn coordinate(record: &Coordinate, at: &At<'_>) -> Result<()> {
             // Only a height, or nothing: then a grid position is what is missing.
             present(record.elevation.as_ref(), "easting", at)?;
             if record.vertical_frame.is_some() || record.vertical_epoch.is_some() {
-                let name =
-                    if record.vertical_frame.is_some() { "vertical_frame" } else { "vertical_epoch" };
+                let name = if record.vertical_frame.is_some() { "vertical_frame" } else { "vertical_epoch" };
                 return Err(at.field(name).wrong("empty for an elevation alone, whose frame is in `frame`"));
             }
         }
@@ -683,10 +683,7 @@ impl ObservationType {
     /// Whether its value is an angle. All others are lengths.
     #[must_use]
     pub const fn is_angle(self) -> bool {
-        matches!(
-            self,
-            Self::HorizontalDirection | Self::HorizontalAngle | Self::ZenithAngle | Self::Azimuth
-        )
+        matches!(self, Self::HorizontalDirection | Self::HorizontalAngle | Self::ZenithAngle | Self::Azimuth)
     }
 
     /// Whether it is a distance, which must say what it was reduced to.

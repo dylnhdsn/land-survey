@@ -235,7 +235,10 @@ impl<T: Field> Field for BTreeMap<String, T> {
     const EXPECTED: &'static str = "an object with free names";
 
     fn read(value: &Value, at: &At<'_>) -> Result<Self> {
-        object(value, at)?.keys().map(|name| Ok((name.clone(), must(object(value, at)?, name, at)?))).collect()
+        object(value, at)?
+            .keys()
+            .map(|name| Ok((name.clone(), must(object(value, at)?, name, at)?)))
+            .collect()
     }
 
     fn write(&self, out: &mut String) {
@@ -385,5 +388,3 @@ macro_rules! words {
         }
     };
 }
-
-pub(crate) use {object, words};

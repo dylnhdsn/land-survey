@@ -19,7 +19,6 @@ use crate::body::Body;
 use crate::error::{Error, Result};
 use crate::files::{FileFacts, Files};
 use crate::hash::Hash;
-use crate::index::entries;
 use crate::names::{Input, RecordName};
 use crate::pen::Pen;
 use crate::project::{Project, build};
@@ -314,8 +313,7 @@ impl<R: BufRead> Lines<R> {
             return Err(self.wrong());
         }
         let value = serde_json::from_str(body).map_err(|_| self.wrong())?;
-        let found = entries(name.thing.kind.as_str(), &value);
-        pen.record(session, name.clone(), line.form, line.withdrawn, &inputs, body, &found)
+        pen.record(session, name.clone(), line.form, line.withdrawn, &inputs, (body, &value))
             .map_err(|error| at_line(error, &self.wrong()))?;
         Ok(())
     }

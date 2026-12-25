@@ -10,14 +10,13 @@ use crate::content::{Content, OfKind, present_form};
 use crate::error::{Error, Result};
 use crate::files::{self, FileFacts, Files, Found};
 use crate::hash::hash_all;
-use crate::index::entries;
+use crate::kinds::Answerer;
 use crate::names::{Input, Kind, RecordName, Thing};
 use crate::pen::Pen;
 use crate::place;
 use crate::settings::{AgentAccess, Settings};
 use crate::sqlite::Database;
 use crate::states::{self, State, States};
-use crate::kinds::Answerer;
 use crate::values::Origin;
 use crate::view::{FILE, PROJECT, View, project_thing};
 
@@ -138,10 +137,8 @@ impl Project {
         let settings = Settings::read(&project.body.value())?;
         may_open_to_agents(&action.actor, AgentAccess::None, settings.agent_access)?;
         build(folder, Some(settings.cloud_folder_allowed), |database, files| {
-            write(database, files, action, |writer| {
-                writer.put(project_thing()?.version(1), &project, false)
-            })
-            .map(|((), receipt)| receipt)
+            write(database, files, action, |writer| writer.put(project_thing()?.version(1), &project, false))
+                .map(|((), receipt)| receipt)
         })
     }
 
@@ -582,9 +579,15 @@ impl<'p> Writer<'p> {
                 return Err(Error::MissingFile { file: facts.name });
             }
         }
-        let found = entries(name.thing.kind.as_str(), &fields);
         let session = &self.view.session;
-        let used = self.pen.record(session, name.clone(), draft.form, withdrawn, inputs, body.as_str(), &found)?;
+        let used = self.pen.record(
+            session,
+            name.clone(),
+            draft.form,
+            withdrawn,
+            inputs,
+            (body.as_str(), &fields),
+        )?;
         let before = self.pen.before;
         self.used.extend(used.into_iter().filter(|input| *input <= before));
         Ok(())
@@ -614,7 +617,8 @@ impl<'p> Writer<'p> {
         }
         match &content.fields {
             OfKind::Decision(decision) => {
-                let OfKind::Question(question) = self.view.record(decision.question.name())?.content()?.fields
+                let OfKind::Question(question) =
+                    self.view.record(decision.question.name())?.content()?.fields
                 else {
                     return Ok(());
                 };
@@ -624,6 +628,21 @@ impl<'p> Writer<'p> {
                 if !question.options.iter().any(|option| option.name == decision.choice) {
                     let expected = "the name of an option of the question";
                     return Err(Error::WrongField { field: "choice".into(), expected });
+                }
+            }
+            // Otherwise a corrected set-up would not put the reduction out of date.
+            OfKind::Reduction(reduction) => {
+                for observation in &reduction.observations {
+                    let OfKind::Observation(observation) =
+                        self.view.record(observation.name())?.content()?.fields
+                    else {
+                        continue;
+                    };
+                    if let Some(setup) = &observation.setup
+                        && !named.iter().any(|input| input.thing == *setup.name())
+                    {
+                        return Err(Error::MissingInput { record: setup.name().to_string() });
+                    }
                 }
             }
             OfKind::Ruleset(rules) if self.view.file(rules.file.name())?.sha256 != rules.sha256 => {

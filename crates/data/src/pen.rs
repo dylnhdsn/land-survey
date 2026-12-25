@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::hash::{ActionHasher, Hash, RecordContent};
-use crate::index::Entries;
+use crate::index::entries;
 use crate::names::{Input, RecordName};
 use crate::sqlite::{ActionRow, RecordRow, Session};
 
@@ -59,7 +59,7 @@ impl Pen {
         Ok(Self { number, before, last: before, inputs: found, hasher, broken: None })
     }
 
-    /// Adds a record and returns the sequences of its inputs.
+    /// Adds a record, whose body is given as text and as the value read from it, and returns the sequences of its inputs.
     pub(crate) fn record(
         &mut self,
         session: &Session<'_>,
@@ -67,8 +67,7 @@ impl Pen {
         form: u32,
         withdrawn: bool,
         inputs: &[Input],
-        body: &str,
-        found_in_body: &Entries<'_>,
+        (body, value): (&str, &serde_json::Value),
     ) -> Result<Vec<i64>> {
         let found = find(session, inputs)?;
         let hash = RecordContent { name: &name, action: self.number, form, withdrawn, inputs, body }.hash();
@@ -78,7 +77,7 @@ impl Pen {
         let written = session
             .add_record(&row)
             .and_then(|()| add_inputs(session, sequence, inputs, &found))
-            .and_then(|()| session.add_entries(sequence, found_in_body));
+            .and_then(|()| session.add_entries(sequence, &entries(row.name.thing.kind.as_str(), value)));
         if let Err(error) = written {
             self.broken = Some(error.clone());
             return Err(error);

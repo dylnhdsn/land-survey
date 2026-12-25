@@ -301,7 +301,8 @@ fn full(kind: &str) -> Value {
     let (_, mut body, _) = kinds().into_iter().find(|(name, ..)| *name == kind).unwrap();
     let some = body.as_object().unwrap().keys().next_back().unwrap().clone();
     body["origin"] = json!({"kind": "found", "file": "file-2.1", "line": 12, "column": 5});
-    body["origins"] = json!({ some: {"kind": "concluded", "basis": "rule", "reason": "a rule", "file": "file-2.1"} });
+    body["origins"] =
+        json!({ some: {"kind": "concluded", "basis": "rule", "reason": "a rule", "file": "file-2.1"} });
     body["note"] = json!("Straße, \"quoted\"");
     body
 }
@@ -411,7 +412,10 @@ fn each_missing_must_is_refused_by_name() {
         let special = ["easting", "northing", "file"];
         for name in musts {
             let there = table.iter().any(|field| field.name == *name);
-            assert!(there || (["coordinate", "document"].contains(&kind) && special.contains(name)), "{kind} {name}");
+            assert!(
+                there || (["coordinate", "document"].contains(&kind) && special.contains(name)),
+                "{kind} {name}"
+            );
         }
         assert!(table.iter().skip(1).all(|field| musts.contains(&field.name)), "{kind}");
     }
@@ -431,12 +435,17 @@ fn every_optional_field_may_be_left_out() {
                 // These are needed by the rest of the example.
                 ("observation" | "reduction", "reduced_to")
                 | ("coordinate", "easting" | "northing" | "vertical_frame")
-                | ("document", "file") => {
+                | ("document", "file")
+                | ("vector", "epoch") => {
                     assert_eq!(read(kind, &body).unwrap_err(), missing(field.name));
                 }
                 _ => {
                     let content = read(kind, &body).unwrap_or_else(|error| panic!("{kind}: {error}"));
-                    assert!(content.body().unwrap().value().get(field.name).is_none(), "{kind} {}", field.name);
+                    assert!(
+                        content.body().unwrap().value().get(field.name).is_none(),
+                        "{kind} {}",
+                        field.name
+                    );
                 }
             }
         }
@@ -454,18 +463,28 @@ fn unknown_fields_blank_texts_and_wrong_values_are_refused() {
                 if ["options", "epoch", "vertical_epoch", "test_value"].contains(&field.name) {
                     continue;
                 }
+                // Counts have free names, too.
+                if field.name == "counts" && wrong.is_object() {
+                    assert!(read(kind, &with(&fewest(kind), "counts", wrong)).is_ok());
+                    continue;
+                }
                 let result = read(kind, &with(&fewest(kind), field.name, wrong.clone()));
                 assert!(result.is_err(), "{kind}, {}: {wrong}", field.name);
             }
         }
     }
-    let deep = with(&fewest("run"), "result", json!({"redundancy": 0, "observations": [{"input": "reduction-1.1"}]}));
+    let deep = with(
+        &fewest("run"),
+        "result",
+        json!({"redundancy": 0, "observations": [{"input": "reduction-1.1"}]}),
+    );
     assert_eq!(read("run", &deep).unwrap_err(), missing("result.observations[0].residual"));
 }
 
 #[test]
 fn links_lead_to_the_right_kind_and_say_which_sort_they_are() {
-    let wrong = |kind: &str, field: &str, value: Value| read(kind, &with(&full(kind), field, value)).unwrap_err();
+    let wrong =
+        |kind: &str, field: &str, value: Value| read(kind, &with(&full(kind), field, value)).unwrap_err();
     assert_eq!(wrong("coordinate", "point", json!("line-3")).name(), "wrong-record-kind");
     assert_eq!(wrong("coordinate", "point", json!("point-3.1")).name(), "unreadable-name");
     assert_eq!(wrong("binding", "file", json!("file-2")).name(), "unreadable-name");
@@ -537,7 +556,10 @@ fn an_empty_value_stops_the_result_that_needs_it() {
     let OfKind::Coordinate(coordinate) = read("coordinate", &body).unwrap().fields else { panic!() };
     assert_eq!(coordinate.position().unwrap_err(), empty("frame_moves"));
     assert_eq!(coordinate.elevation().unwrap_err(), empty("elevation"));
-    assert_eq!(coordinate.needed_covariance().unwrap_err(), Error::UnknownUncertainty { of: "point-3".into() });
+    assert_eq!(
+        coordinate.needed_covariance().unwrap_err(),
+        Error::UnknownUncertainty { of: "point-3".into() }
+    );
     // Without an epoch it is refused already, unless somebody says that the frame does not move.
     let none = without(&fewest("coordinate"), "frame_moves");
     assert_eq!(read("coordinate", &none).unwrap_err(), missing("epoch"));
@@ -615,13 +637,19 @@ fn origins_become_those_of_core() {
     let origins = [
         (json!("entered"), "entered by actor of action 21"),
         (json!("computed"), "computed by action 21 from 1 inputs"),
-        (json!({"kind": "found", "file": "file-2.1", "line": 12, "column": 5}), "file-2.1, line 12, column 5"),
+        (
+            json!({"kind": "found", "file": "file-2.1", "line": 12, "column": 5}),
+            "file-2.1, line 12, column 5",
+        ),
         (json!({"kind": "found", "file": "file-2.1", "line": 12}), "file-2.1, line 12"),
         (json!({"kind": "found", "file": "file-2.1", "offset": 0, "length": 8}), "file-2.1, 8 bytes from 0"),
         (json!({"kind": "found", "file": "file-2.1", "element": "/a/b[3]"}), "file-2.1, /a/b[3]"),
         (json!({"kind": "found", "file": "file-2.1"}), "file-2.1"),
         (json!({"kind": "concluded", "basis": "stated", "line": 3, "file": "file-2.1"}), "file-2.1, line 3"),
-        (json!({"kind": "concluded", "basis": "rule", "reason": "a rule"}), "computed by a rule from 0 inputs"),
+        (
+            json!({"kind": "concluded", "basis": "rule", "reason": "a rule"}),
+            "computed by a rule from 0 inputs",
+        ),
         (json!({"kind": "concluded", "basis": "caller"}), "entered by actor of action 21"),
     ];
     let inputs = [landsurvey_data::Input::new(&"run-2.1".parse().unwrap(), "result-of").unwrap()];
@@ -664,7 +692,10 @@ fn rules_that_concern_several_fields() {
     let body = with(&with(&fewest("observation"), "type", json!("azimuth")), "value", azimuth);
     assert_eq!(read("observation", &body).unwrap_err(), missing("north"));
     assert_eq!(read("observation", &without(&fewest("observation"), "setup")).unwrap_err(), missing("setup"));
-    says(refused("observation", "uncertainty", covariance(&["other-radian:x"], &[1.0])), "one row in the unit");
+    says(
+        refused("observation", "uncertainty", covariance(&["other-radian:x"], &[1.0])),
+        "one row in the unit",
+    );
     says(refused("document", "no_file", json!("lost")), "empty when there is a file");
     let lost = with(&without(&fewest("document"), "file"), "no_file", json!("burnt in 1906"));
     assert!(read("document", &lost).is_ok());

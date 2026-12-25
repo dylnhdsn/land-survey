@@ -165,7 +165,11 @@ impl Window {
     ///
     /// # Errors
     /// [`Error::WrongField`] for a border that is not finite or a beginning beyond its end.
-    pub fn grid(frame: &str, easting_m: RangeInclusive<f64>, northing_m: RangeInclusive<f64>) -> Result<Self> {
+    pub fn grid(
+        frame: &str,
+        easting_m: RangeInclusive<f64>,
+        northing_m: RangeInclusive<f64>,
+    ) -> Result<Self> {
         ordered("easting", &easting_m)?;
         ordered("northing", &northing_m)?;
         Ok(Self { system: System::Grid, frame: frame.into(), north: northing_m, east: vec![easting_m] })

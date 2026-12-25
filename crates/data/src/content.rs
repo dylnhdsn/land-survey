@@ -167,11 +167,7 @@ pub fn present_form(kind: &str) -> u32 {
 }
 
 /// Brings the fields of an older form to the present one.
-fn bring_up<'v>(
-    fields: &'v Fields,
-    form: u32,
-    steps: &[Step],
-) -> Result<std::borrow::Cow<'v, Fields>> {
+fn bring_up<'v>(fields: &'v Fields, form: u32, steps: &[Step]) -> Result<std::borrow::Cow<'v, Fields>> {
     let known = u32::try_from(steps.len()).map_or(u32::MAX, |count| count.saturating_add(1));
     let done = match form.checked_sub(1) {
         None => return Err(Error::WrongField { field: "form".into(), expected: "a whole number from 1" }),
@@ -230,7 +226,12 @@ impl Content {
         }
         // The fields of the kind first: their absence says more than that of the origin.
         let read = OfKind::read(kind, fields, &at)?;
-        Ok(Self { origin: must(fields, "origin", &at)?, origins, note: may(fields, "note", &at)?, fields: read })
+        Ok(Self {
+            origin: must(fields, "origin", &at)?,
+            origins,
+            note: may(fields, "note", &at)?,
+            fields: read,
+        })
     }
 
     /// The fields as the text that is stored: `origin`, `origins`, `note`, then those of the kind.

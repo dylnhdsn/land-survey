@@ -2,9 +2,9 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::content::Content;
 use crate::error::{Error, Result};
 use crate::files::{FileFacts, Found};
-use crate::content::Content;
 use crate::hash::{ActionHasher, Hash, RecordContent};
 use crate::index::{Digest, entries};
 use crate::names::{Input, RecordName};
@@ -131,18 +131,16 @@ impl Project {
         }
         // After another fault the bodies themselves are in doubt.
         if report.is_sound() {
-            match report_index(&view)? {
-                Some(last) if last > view.session.last_sequence()? => {
-                    report.fault("changed-index", "the index tables");
-                }
-                Some(_) => {
-                    if report.note(view.session.index_digest())?.is_some_and(|found| found != digest) {
-                        report.fault("changed-index", "the index tables");
-                    }
-                }
-                None => {}
+            let (indexed, end) = (report_index(&view)?, view.session.last_sequence()?);
+            let changed = match indexed {
+                Some(last) if last > end => true,
+                Some(_) => report.note(view.session.index_digest())?.is_some_and(|found| found != digest),
+                None => false,
+            };
+            if changed {
+                report.fault("changed-index", "the index tables");
             }
-            if report_index(&view)?.unwrap_or(0) < view.session.last_sequence()? {
+            if indexed.unwrap_or(0) < end {
                 report.remark(
                     "index-behind",
                     "the index tables".into(),

@@ -8,7 +8,8 @@ use std::path::Path;
 
 use common::{Folder, Numbers, action, all_bytes, because, body, create, draft, open};
 use landsurvey_data::{
-    Access, Draft, Error, FilesInExport, NewAction, Project, RecordName, Result, Search, State, Window, Writer,
+    Access, Draft, Error, FilesInExport, NewAction, Project, RecordName, Result, Search, State, Window,
+    Writer,
 };
 use serde_json::{Value, json};
 
@@ -64,8 +65,12 @@ fn a_record_that_does_not_follow_its_kind_is_not_written() {
     let nameless = json!({"origin": "entered", "role": "control"});
     assert_eq!(refused("point", nameless), Error::MissingField { field: "name".into() });
     assert_eq!(refused("deed", json!({})).name(), "wrong-record-kind");
-    assert_eq!(refused("coordinate", grid("point-1", 1.0, 2.0)), Error::UnknownRecord { record: "point-1".into() });
-    let newer = Draft { form: 2, ..point("1") };
+    assert_eq!(
+        refused("coordinate", grid("point-1", 1.0, 2.0)),
+        Error::UnknownRecord { record: "point-1".into() }
+    );
+    let mut newer = point("1");
+    newer.form = 2;
     assert_eq!(one(&project, "point", &newer).unwrap_err(), Error::RecordNewer { found: 2, known: 1 });
     assert_eq!(project.view().unwrap().last_action().unwrap(), 1);
     let bare = Project::create(&folder.join("q"), &action("x"), checked(common::project_body())).unwrap_err();
@@ -91,7 +96,8 @@ fn the_text_is_stored_as_it_was_given() {
 }
 
 fn fields(writer: &mut Writer<'_>) -> Result<[RecordName; 4]> {
-    let instrument = writer.add("instrument", &checked(json!({"origin": "entered", "type": "total-station"})))?;
+    let instrument =
+        writer.add("instrument", &checked(json!({"origin": "entered", "type": "total-station"})))?;
     let setup = json!({"origin": "entered", "instrument": instrument.thing.to_string(), "station": "S4",
                        "height_kind": "unknown", "prism_constant": metres(0.0)});
     let setup = writer.add("setup", &checked(setup))?;
@@ -102,7 +108,8 @@ fn fields(writer: &mut Writer<'_>) -> Result<[RecordName; 4]> {
     let reduction = json!({"origin": "computed", "type": "slope-distance",
                            "observations": [observation.to_string()], "setups": [setup.to_string()],
                            "result": metres(45.72), "corrections": [], "reduced_to": "ground"});
-    let reduction = checked(reduction).with_input(&observation, "observation")?.with_input(&setup, "station")?;
+    let reduction =
+        checked(reduction).with_input(&observation, "observation")?.with_input(&setup, "station")?;
     Ok([instrument, setup, observation, writer.add("reduction", &reduction)?])
 }
 
@@ -129,7 +136,16 @@ fn what_a_record_was_made_from_must_be_an_input() {
     let ([_, setup, observation, reduction], _) = project.write(&action("x"), fields).unwrap();
     let same = checked(project.view().unwrap().record(&reduction).unwrap().body.value());
     let half = same.clone().with_input(&observation, "observation").unwrap();
-    assert_eq!(one(&project, "reduction", &half).unwrap_err(), Error::MissingInput { record: setup.to_string() });
+    assert_eq!(
+        one(&project, "reduction", &half).unwrap_err(),
+        Error::MissingInput { record: setup.to_string() }
+    );
+    // Leaving the set-up out of the fields as well does not help: the observation names it.
+    let mut silent = project.view().unwrap().record(&reduction).unwrap().body.value();
+    silent.as_object_mut().unwrap().remove("setups");
+    let silent = checked(silent).with_input(&observation, "observation").unwrap();
+    let error = one(&project, "reduction", &silent).unwrap_err();
+    assert_eq!(error, Error::MissingInput { record: setup.thing.to_string() });
     // The inputs of the action count when the record has none of its own.
     let whole = same.clone().with_input(&observation, "a").unwrap().with_input(&setup, "b").unwrap().inputs;
     let by_action = NewAction { inputs: whole, ..action("reduction compute") };
@@ -255,7 +271,9 @@ fn a_window_over_the_antimeridian_and_the_poles() {
     let folder = Folder::new("antimeridian");
     let project = create(&folder.join("p"));
     one(&project, "point", &point("1")).unwrap();
-    for (latitude, longitude) in [(10.0, 179.5), (10.0, -179.5), (10.0, 0.0), (90.0, 45.0), (10.0, 180.0), (10.0, 255.0)] {
+    for (latitude, longitude) in
+        [(10.0, 179.5), (10.0, -179.5), (10.0, 0.0), (90.0, 45.0), (10.0, 180.0), (10.0, 255.0)]
+    {
         let angle = |degrees: f64| json!({"unit": "radian", "si": degrees.to_radians()});
         let new = json!({"origin": "entered", "point": "point-1", "frame": "NAD83(2011)", "epoch": 2010.0,
                          "latitude": angle(latitude), "longitude": angle(longitude)});
@@ -263,7 +281,8 @@ fn a_window_over_the_antimeridian_and_the_poles() {
     }
     let look = |south: f64, north: f64, west: f64, east: f64| {
         let latitudes = south.to_radians()..=north.to_radians();
-        let window = Window::geodetic("NAD83(2011)", latitudes, west.to_radians(), east.to_radians()).unwrap();
+        let window =
+            Window::geodetic("NAD83(2011)", latitudes, west.to_radians(), east.to_radians()).unwrap();
         inside(&project, &window)
     };
     assert_eq!(look(0.0, 20.0, 179.0, -179.0), "coordinate-1.1 coordinate-2.1 coordinate-5.1");
@@ -289,12 +308,20 @@ fn old_project(place: &Path) {
             w.add("point", &draft(json!({"name": "101"})))?;
             w.add("point", &draft(json!({"name": "102"})))?;
             let easting = json!({"si": 5.0});
-            w.add("coordinate", &draft(json!({"point": "point-1", "frame": FRAME, "easting": easting, "northing": easting})))
+            w.add(
+                "coordinate",
+                &draft(json!({"point": "point-1", "frame": FRAME, "easting": easting, "northing": easting})),
+            )
         })
         .unwrap();
-    project.write(&because("x", "y"), |w| w.correct(&name("point-2.1"), &draft(json!({"name": "101"})))).unwrap();
+    project
+        .write(&because("x", "y"), |w| w.correct(&name("point-2.1"), &draft(json!({"name": "101"}))))
+        .unwrap();
     project.close().unwrap();
-    change(place, "DROP TABLE index_state; DROP TABLE index_text; DROP TABLE index_place; DROP TABLE index_frame;");
+    change(
+        place,
+        "DROP TABLE index_state; DROP TABLE index_text; DROP TABLE index_place; DROP TABLE index_frame;",
+    );
 }
 
 #[test]
@@ -402,5 +429,8 @@ fn a_stored_value_that_contradicts_its_text_is_a_fault() {
     // As a program without the check would have written it.
     one(&project, "coordinate", &draft(new)).unwrap();
     let faults = project.check().unwrap().faults;
-    assert_eq!((faults[0].name, faults[0].place.as_str()), ("stated-differs", "record coordinate-1.1, easting"));
+    assert_eq!(
+        (faults[0].name, faults[0].place.as_str()),
+        ("stated-differs", "record coordinate-1.1, easting")
+    );
 }

@@ -12,7 +12,7 @@ use landsurvey_core::{
 };
 
 use crate::error::{Error, Result};
-use crate::json::{At, Field, Fields, Link, may, must, object, only, put, put_some, words};
+use crate::json::{At, Field, Fields, Link, may, must, object, only, put, put_some};
 use crate::kinds::File;
 use crate::names::{RecordName, Thing};
 
@@ -234,9 +234,7 @@ impl Unit {
             Self::Area(AreaUnit::Hectare) => number()? * 10_000.0,
             Self::Area(AreaUnit::SquareFootInternational) => square_feet(Foot::International, number()?),
             Self::Area(AreaUnit::SquareFootUsSurvey) => square_feet(Foot::UsSurvey, number()?),
-            Self::Area(AreaUnit::AcreInternational) => {
-                square_feet(Foot::International, number()? * 43_560.0)
-            }
+            Self::Area(AreaUnit::AcreInternational) => square_feet(Foot::International, number()? * 43_560.0),
             Self::Area(AreaUnit::AcreUsSurvey) => square_feet(Foot::UsSurvey, number()? * 43_560.0),
         })
     }
@@ -266,7 +264,7 @@ pub trait Dimension: std::fmt::Debug + Clone + Copy + PartialEq {
 }
 
 macro_rules! dimensions {
-    ($($(#[$doc:meta])* $name:ident $expected:literal $units:pat;)*) => {$(
+    ($($(#[$doc:meta])* $name:ident $expected:literal $units:pat,)*) => {$(
         $(#[$doc])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct $name;
@@ -283,19 +281,19 @@ macro_rules! dimensions {
 
 dimensions! {
     /// A length.
-    OfLength "a length with its unit" Unit::Length(_);
+    OfLength "a length with its unit" Unit::Length(_),
     /// An angle or a direction.
-    OfAngle "an angle with its unit" Unit::Angle(_);
+    OfAngle "an angle with its unit" Unit::Angle(_),
     /// A temperature.
-    OfTemperature "a temperature with its unit" Unit::Temperature(_);
+    OfTemperature "a temperature with its unit" Unit::Temperature(_),
     /// A pressure.
-    OfPressure "a pressure with its unit" Unit::Pressure(_);
+    OfPressure "a pressure with its unit" Unit::Pressure(_),
     /// A pure number.
-    OfRatio "a pure number with one, percent or ppm as unit" Unit::Ratio(_);
+    OfRatio "a pure number with one, percent or ppm as unit" Unit::Ratio(_),
     /// An area.
-    OfArea "an area with its unit" Unit::Area(_);
+    OfArea "an area with its unit" Unit::Area(_),
     /// Anything that has a unit.
-    OfAny "a quantity with its unit" _;
+    OfAny "a quantity with its unit" _,
 }
 
 /// A number as the source states it, as text and with its unit, beside the value that we compute
@@ -315,7 +313,7 @@ pub struct Quantity<D: Dimension> {
 /// Whether two ways to the same value differ only by rounding: 1e-14 of the value, and for
 /// temperatures, which are counted from different zeros, 1e-12 degrees.
 fn agree(a: f64, b: f64, unit: Unit) -> bool {
-    let zero = if matches!(unit, Unit::Temperature(_)) { 1e-12 } else { 0.0 };
+    let zero: f64 = if matches!(unit, Unit::Temperature(_)) { 1e-12 } else { 0.0 };
     (a - b).abs() <= zero.max(1e-14 * a.abs().max(b.abs()))
 }
 
@@ -750,8 +748,10 @@ impl Origin {
         let (known, position): (&[&str], _) = if has("line") || has("column") {
             (&["line", "column"], place_of(fields, at)?.into())
         } else if has("offset") || has("length") {
-            let bytes =
-                FilePosition::Bytes { offset: must(fields, "offset", at)?, length: must(fields, "length", at)? };
+            let bytes = FilePosition::Bytes {
+                offset: must(fields, "offset", at)?,
+                length: must(fields, "length", at)?,
+            };
             (&["offset", "length"], bytes)
         } else if let Some(path) = may(fields, "element", at)? {
             (&["element"], FilePosition::Element(path))
@@ -883,9 +883,9 @@ impl DateText {
 }
 
 fn read_date(text: &str) -> Option<Date> {
-    let mut parts = text.split('-').map(|part| {
-        part.bytes().all(|b| b.is_ascii_digit()).then(|| part.parse::<u16>().ok()).flatten()
-    });
+    let mut parts = text
+        .split('-')
+        .map(|part| part.bytes().all(|b| b.is_ascii_digit()).then(|| part.parse::<u16>().ok()).flatten());
     let (year, month, day) = (parts.next()??, parts.next()??, parts.next()??);
     if parts.next().is_some() {
         return None;

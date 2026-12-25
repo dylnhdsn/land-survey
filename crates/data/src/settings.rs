@@ -67,9 +67,10 @@ impl Settings {
         };
         let cloud_folder_allowed = match field("cloud_folder_allowed") {
             None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or(Error::WrongField { field: "cloud_folder_allowed".into(), expected: "true or false" })?,
+            Some(value) => value.as_bool().ok_or(Error::WrongField {
+                field: "cloud_folder_allowed".into(),
+                expected: "true or false",
+            })?,
         };
         Ok(Self { agent_access, file_limit_bytes, cloud_folder_allowed })
     }

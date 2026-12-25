@@ -803,14 +803,16 @@ impl<'c> Session<'c> {
             return Ok(list);
         }
         let mut error = None;
-        list.retain(|one| match self.sequence_of(name_of(one)).and_then(|sequence| match sequence {
-            Some(sequence) => self.standing(sequence),
-            None => Ok(None),
-        }) {
-            Ok(standing) => matches!(standing, Some((false, false, _))),
-            Err(refusal) => {
-                error = Some(refusal);
-                false
+        list.retain(|one| {
+            match self.sequence_of(name_of(one)).and_then(|sequence| match sequence {
+                Some(sequence) => self.standing(sequence),
+                None => Ok(None),
+            }) {
+                Ok(standing) => matches!(standing, Some((false, false, _))),
+                Err(refusal) => {
+                    error = Some(refusal);
+                    false
+                }
             }
         });
         error.map_or(Ok(list), Err)
