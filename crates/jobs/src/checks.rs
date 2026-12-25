@@ -59,7 +59,9 @@ impl Checked {
     pub fn counts(&self) -> BTreeMap<&'static str, usize> {
         let mut counts: BTreeMap<_, _> = CheckResult::ALL.iter().map(|result| (result.name(), 0)).collect();
         for line in &self.lines {
-            if let Some(count) = line.fields["result"].as_str().and_then(|word| counts.get_mut(word)) {
+            if let Some(count) =
+                line.fields.get("result").and_then(Value::as_str).and_then(|word| counts.get_mut(word))
+            {
                 *count += 1;
             }
         }
@@ -72,7 +74,7 @@ fn lines(view: &View<'_>, book: &Book, action: u64) -> Result<Vec<Line>> {
     let mut found = Vec::new();
     for name in view.records_of_action(action, 0, u32::MAX)? {
         let fields = view.record(&name)?.body.value();
-        if let Some(rule) = fields["rule"].as_str().and_then(|id| rules.get(id)) {
+        if let Some(rule) = fields.get("rule").and_then(Value::as_str).and_then(|id| rules.get(id)) {
             found.push(Line {
                 state: view.state(&name)?,
                 check: name,

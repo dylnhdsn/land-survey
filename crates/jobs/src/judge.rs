@@ -333,7 +333,7 @@ impl<'v, 'p> Subject<'v, 'p> {
         let (mut count, mut without) = (0, Vec::new());
         for line in self.of("line")? {
             let fields = line.body.value();
-            let Some(curve) = fields["curve"].as_object() else { continue };
+            let Some(curve) = fields.get("curve").and_then(Value::as_object) else { continue };
             count += 1;
             let empty = |part: &&String| curve.get(part.as_str()).is_none_or(Value::is_null);
             without.extend(parts.iter().filter(empty).map(|part| format!("{part} of {}", line.name)));
@@ -350,12 +350,13 @@ impl<'v, 'p> Subject<'v, 'p> {
         let (mut count, mut without, mut inputs) = (0, Vec::new(), Vec::new());
         for (record, _) in newest_of(self.view, kind)? {
             let body = record.body.value();
-            if having.iter().any(|(name, word)| body[name.as_str()] != word.as_str()) {
+            if having.iter().any(|(name, word)| body.get(name).and_then(Value::as_str) != Some(word.as_str()))
+            {
                 continue;
             }
             count += 1;
             inputs.push(Input::new(&record.name, "seen")?);
-            let empty = fields.iter().filter(|name| is_empty(&body[name.as_str()]));
+            let empty = fields.iter().filter(|name| body.get(name.as_str()).is_none_or(is_empty));
             without.extend(empty.map(|name| format!("{name} of {}", record.name)));
         }
         let verdict = match (count, without.is_empty()) {
@@ -384,7 +385,7 @@ impl<'v, 'p> Subject<'v, 'p> {
                 return Ok(Verdict::missing(format!("an input of {} with the role {role}", output.name)));
             }
             for input in named {
-                if is_empty(&self.view.record(&input.record)?.body.value()[field]) {
+                if self.view.record(&input.record)?.body.value().get(field).is_none_or(is_empty) {
                     return Ok(Verdict::missing(format!("{field} of {}", input.record)));
                 }
             }

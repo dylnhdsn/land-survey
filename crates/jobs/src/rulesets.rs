@@ -348,7 +348,7 @@ pub fn add(folder: &Path, call: &Call, new: &NewRuleset) -> Result<Done> {
             let book = assemble(view, &new.file, new.county_file.as_ref(), new.methods_file.as_ref())?;
             let project = view.newest(&"project-1".parse()?)?.body.value();
             let mut differs = |field: &str, name: &str| {
-                if project[field].as_str().is_some_and(|own| own != name) {
+                if project.get(field).and_then(Value::as_str).is_some_and(|own| own != name) {
                     remarks.push(Remark::new(
                         "rules-of-another-place",
                         format!("the rules are those of {name}; the project has another {field}"),
