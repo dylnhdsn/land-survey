@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Zenith angle in two faces",
+  "operation": "two-face-zenith",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "left_dms": "82-14-31.2",
+    "right_dms": "277-45-40.4"
+  },
+  "expected": {
+    "index_arcsec": -5.8,
+    "zenith_seconds_past_82_14": 25.4
+  },
+  "tolerance": {
+    "index_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_seconds_past_82_14": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

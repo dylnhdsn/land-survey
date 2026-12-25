@@ -42,8 +42,8 @@ impl Matrix3 {
     /// The covariance of y = `self` · x from the covariance of x: J Σ Jᵀ. `from` and `to` name the
     /// parts of x and y.
     ///
-    /// Correlations that the source did not state enter as zeros. The result cannot say so, see
-    /// `FINDINGS.md`: ask the input with [`Covariance::correlations_stated`].
+    /// Correlations that the source did not state enter as zeros. The result then says so too:
+    /// [`Covariance::correlations_stated`] is that of the input.
     ///
     /// # Errors
     /// `component-mismatch` when the covariance does not hold the parts `from`.
@@ -60,7 +60,7 @@ impl Matrix3 {
             }
         }
         let result = self.product(&Self(rows)).product(&self.transposed());
-        Ok(Covariance::from_one_sigma(to, result.0.as_flattened())?)
+        Ok(Covariance::from_propagation(to, result.0.as_flattened(), &[covariance])?)
     }
 }
 
@@ -80,4 +80,26 @@ pub const fn cross([ax, ay, az]: Row, [bx, by, bz]: Row) -> Row {
 #[must_use]
 pub fn norm([x, y, z]: Row) -> f64 {
     x.hypot(y).hypot(z)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use landsurvey_core::Confidence;
+
+    #[test]
+    fn missing_correlations_stay_missing() {
+        let turn = Matrix3([[0.6, 0.8, 0.0], [-0.8, 0.6, 0.0], [0.0, 0.0, 1.0]]);
+        let stated = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+        let [with, without] = [Some(&stated[..]), None].map(|correlations| {
+            let sigmas = [0.002, 0.003, 0.005];
+            let given =
+                Covariance::from_deviations(&Component::ECEF, &sigmas, Confidence::OneSigma, correlations)
+                    .unwrap();
+            turn.propagate(&given, &Component::ECEF, &Component::LOCAL).unwrap()
+        });
+        assert!(with.correlations_stated() && !without.correlations_stated());
+        // The numbers are the same; only what they rest on differs.
+        assert_eq!(with.values_by_row(), without.values_by_row());
+    }
 }

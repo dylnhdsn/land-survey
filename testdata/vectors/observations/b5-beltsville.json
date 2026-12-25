@@ -1,0 +1,82 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Beltsville calibration base line",
+  "operation": "baseline-fit",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.5",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[NGS10] pp. 18-21",
+  "inputs": {
+    "published_m": [
+      149.9929,
+      149.9929,
+      449.999,
+      449.999,
+      1649.9959,
+      1649.9959,
+      300.0061,
+      300.0061,
+      1500.003,
+      1500.003,
+      1199.9969,
+      1199.9969
+    ],
+    "observed_m": [
+      149.9899,
+      149.9905,
+      449.9916,
+      449.9849,
+      1649.96,
+      1649.9728,
+      300.0003,
+      299.9984,
+      1499.9739,
+      1499.9906,
+      1199.9866,
+      1199.9858
+    ]
+  },
+  "expected": {
+    "scale_ppm": 13.54482,
+    "additive_mm": 1.6733,
+    "variance_mm2": 43.5518,
+    "sigma_scale_ppm": 3.1946,
+    "sigma_additive_mm": 3.38273,
+    "t_scale": 4.24,
+    "t_additive": 0.495
+  },
+  "tolerance": {
+    "scale_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "additive_mm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "variance_mm2": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_scale_ppm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sigma_additive_mm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "t_scale": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "t_additive": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The paper prints the standard deviation of the scale once with the exponent -5; its t uses -6."
+}

@@ -91,6 +91,11 @@ pub enum Error {
         /// Why not.
         reason: String,
     },
+    /// A name of a component of a covariance that nobody knows.
+    UnknownComponent {
+        /// The name as given.
+        name: String,
+    },
     /// The rows of a covariance do not have the expected order or do not contain a component.
     ComponentMismatch {
         /// What was expected.
@@ -118,6 +123,7 @@ impl Error {
             Self::ScaleHasNoWeeks { .. } => "scale-has-no-weeks",
             Self::CovarianceSize { .. } => "covariance-size",
             Self::NotACovariance { .. } => "not-a-covariance",
+            Self::UnknownComponent { .. } => "unknown-component",
             Self::ComponentMismatch { .. } => "component-mismatch",
         }
     }
@@ -142,6 +148,9 @@ impl Error {
             Self::CovarianceSize { .. } => "Give the full square matrix, row by row.",
             Self::NotACovariance { .. } => {
                 "Check whether the source holds covariances, cofactors or correlations, and in which unit."
+            }
+            Self::UnknownComponent { .. } => {
+                "Use one of the component names of the documentation, such as easting or ellipsoidal-height."
             }
             Self::ComponentMismatch { .. } => "Bring the covariance into the needed order with `reordered`.",
         }
@@ -191,6 +200,7 @@ impl fmt::Display for Error {
                 write!(f, "the covariance needs {expected} values and has {found}")
             }
             Self::NotACovariance { reason } => write!(f, "not a covariance matrix: {reason}"),
+            Self::UnknownComponent { name } => write!(f, "unknown component \"{name}\""),
             Self::ComponentMismatch { expected, found } => {
                 write!(f, "the covariance has the rows {found}; expected was {expected}")
             }

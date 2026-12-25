@@ -1,0 +1,49 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A levelled loop that closes, and its potential",
+  "operation": "gravity-loop",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.5",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "start_height_m": 1500,
+    "start_gravity": 9.7965,
+    "end_gravity": 9.7958,
+    "differences_m": [
+      50,
+      60,
+      40
+    ],
+    "gravities": [
+      9.7964,
+      9.7961,
+      9.7959
+    ],
+    "other_difference_m": 150,
+    "other_gravity": 9.7968,
+    "sigma_gravity_mgal": 2
+  },
+  "expected": {
+    "misclosure_m2_s2": 0.098,
+    "misclosure_mm": 10,
+    "gravity_error_mm": 0.31
+  },
+  "tolerance": {
+    "misclosure_m2_s2": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "gravity_error_mm": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

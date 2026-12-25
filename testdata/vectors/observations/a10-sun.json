@@ -1,0 +1,82 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Azimuth of the Sun",
+  "operation": "sun-azimuth",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.10",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "derived for the document; checked against USNO to 0.02°",
+  "inputs": {
+    "latitude_degrees": 40,
+    "longitude_degrees": -105,
+    "utc": "2026-06-10T16:30:00"
+  },
+  "expected": {
+    "days": 9657.1875,
+    "distance_au": 1.015272,
+    "right_ascension_degrees": 78.920756,
+    "declination_degrees": 23.044706,
+    "semidiameter_degrees": 0.26259,
+    "sidereal_hours": 9.769468654,
+    "hour_angle_degrees": 322.621274,
+    "azimuth_degrees": 106.940368,
+    "altitude_degrees": 54.269379,
+    "by_hour_angle": 0.953063,
+    "arcsec_per_second": 14.335,
+    "limb_degrees": 0.449659
+  },
+  "tolerance": {
+    "days": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "distance_au": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "right_ascension_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "declination_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "semidiameter_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "sidereal_hours": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "hour_angle_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "altitude_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_hour_angle": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "arcsec_per_second": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "limb_degrees": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "UT1 is taken equal to UTC, as in the example. The document prints 14.334 arcsec per second of time; 0.953063 times 15.04107 is 14.3351."
+}

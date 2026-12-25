@@ -3,8 +3,8 @@
 //! Reference: `docs/research/formats/02-gnss.md`, "RINEX clock".
 
 use super::base::{
-    Basis, Concluded, Error, Found, Line, Place, ProblemKind, ReadOptions, RepairKind, Report, Result,
-    SatelliteId, SourceFile, Stamp, System, WarningKind, civil, date_fields, rinex_time_scale, stamp,
+    Basis, Concluded, Error, Found, KeepFields, Line, Place, ProblemKind, ReadOptions, RepairKind, Report,
+    Result, SatelliteId, SourceFile, Stamp, System, WarningKind, civil, date_fields, rinex_time_scale, stamp,
 };
 use super::container;
 use super::header::{FileSystem, Version, unsupported, version_line};

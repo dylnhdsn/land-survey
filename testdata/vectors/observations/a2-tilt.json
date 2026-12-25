@@ -1,0 +1,43 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Vertical axis that leans by 15″",
+  "operation": "axis-tilt",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.2",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by three rotations",
+  "inputs": {
+    "tilt_arcsec": 15,
+    "lean_degrees": 40,
+    "direction_degrees": 100,
+    "zenith_degrees": 60
+  },
+  "expected": {
+    "first_order_direction_arcsec": -7.5,
+    "first_order_zenith_arcsec": 7.5,
+    "direction_arcsec": -7.50039,
+    "zenith_arcsec": 7.49976
+  },
+  "tolerance": {
+    "first_order_direction_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_order_zenith_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "direction_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "zenith_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "100° and 60° are the true values; the readings of the leaning instrument are computed from them first."
+}

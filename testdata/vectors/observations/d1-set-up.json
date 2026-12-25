@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Set-up of a level with unequal sights",
+  "operation": "level-set-up",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by the exact circle",
+  "inputs": {
+    "back_m": 1.6234,
+    "fore_m": 0.98765,
+    "back_sight_m": 48,
+    "fore_sight_m": 31,
+    "collimation_mm_per_m": 0.04,
+    "k": 0.13,
+    "radius_m": 6371000
+  },
+  "expected": {
+    "raw_m": 0.63575,
+    "collimation_mm": -0.68,
+    "curvature_and_refraction_mm": -0.0917,
+    "difference_m": 0.634978
+  },
+  "tolerance": {
+    "raw_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "collimation_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "curvature_and_refraction_mm": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "difference_m": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

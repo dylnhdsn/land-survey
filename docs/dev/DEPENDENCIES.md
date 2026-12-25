@@ -11,7 +11,7 @@ Allowed are crates from crates.io under MIT, Apache 2.0, BSD or a like licence, 
 | `flate2` | 1.1.11 | MIT or Apache 2.0 | `formats` | gzip, in which GNSS files are exchanged. Only the feature `rust_backend`: everything is Rust, no zlib in C |
 | `rusqlite` | 0.44.0, fixed | MIT; SQLite itself: public domain | `data` | the store of a project, see below |
 | `serde` | 1.0.230 | MIT or Apache 2.0 | `testkit`, `cli`, `data` | checks the fields of a test vector while reading it; lets the program refuse a JSON field given twice |
-| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, tests of `adjust` and `formats` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |
+| `serde_json` | 1.0.157 | MIT or Apache 2.0 | `testkit`, `cli`, `data`, tests of `adjust`, `formats` and `observations` | JSON. The feature `float_roundtrip` is on, so a number is read to the last bit. `data` also turns on `raw_value`: a stored text keeps every character, because its hash depends on it |
 | `sha2` | 0.11.3 | MIT or Apache 2.0 | `data` | SHA-256 of files, records and actions |
 
 `core` has none.
@@ -63,6 +63,6 @@ Decided in `DATA-LAYER.md`, sections 3.3 and 10.
 
 ## The whole tree
 
-The lock file is counted with `grep -c '^name' Cargo.lock`: 92 entries, 11 of them our own, so 81 from others. 63 of them are used on Windows (`cargo tree --workspace --prefix none`, each name and version once); the rest are for other systems. All 63 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. `flate2` and what it brings add 5 to the program: `flate2` itself and the four below.
+The lock file is counted with `grep -c '^name' Cargo.lock`: 109 entries, 11 of them our own, so 98 from others. 80 of them are used on Windows (`cargo tree --workspace --prefix none`, each name and version once); the rest are for other systems. All 80 declare MIT, or a choice that includes MIT; `unicode-ident` adds the Unicode licence for its tables. SQLite itself is C code in the package `libsqlite3-sys` and is not counted here. `flate2` and what it brings add 5 to the program: `flate2` itself and the four below.
 
 `flate2` brings `crc32fast` (MIT or Apache 2.0), `miniz_oxide` (MIT, Zlib or Apache 2.0), `adler2` (0BSD, MIT or Apache 2.0) and `simd-adler32` (MIT). `bzip2-rs` brings `crc32fast` and `tinyvec` (Zlib, Apache 2.0 or MIT), for tests only.

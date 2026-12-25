@@ -1,0 +1,46 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Azimuth of Polaris",
+  "operation": "star-azimuth",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.10",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by unit vectors",
+  "inputs": {
+    "latitude_degrees": 40,
+    "declination_dms": "89-22-30",
+    "hour_angle_degrees": 60
+  },
+  "expected": {
+    "azimuth_degrees": 359.2901870573,
+    "azimuth_arcsec": -2555.32659,
+    "altitude_degrees": 40.3103402,
+    "by_hour_angle": -0.007053,
+    "first_order_arcsec": -2543.66
+  },
+  "tolerance": {
+    "azimuth_degrees": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "altitude_degrees": {
+      "absolute": 5e-8,
+      "why": "half a unit of the last printed digit"
+    },
+    "by_hour_angle": {
+      "absolute": 5e-7,
+      "why": "half a unit of the last printed digit"
+    },
+    "first_order_arcsec": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

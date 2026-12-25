@@ -1,0 +1,42 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Reciprocal zenith angles over 5.4 km",
+  "operation": "reciprocal",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "C.3",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "derived for the document from Earth-centred coordinates",
+  "inputs": {
+    "zenith_degrees": 86.850794841,
+    "slope_m": 5424.456246,
+    "k": 0.13,
+    "radius_m": 6377433.365,
+    "instrument_height_m": 1650,
+    "target_height_m": 1950,
+    "zenith_back_degrees": 93.191525003,
+    "length_m": 5414.626042
+  },
+  "expected": {
+    "rise_m": 299.99995,
+    "k_by_slope": 0.1303,
+    "k_by_length": 0.13004
+  },
+  "tolerance": {
+    "rise_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_by_slope": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "k_by_length": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The document prints 0.13031 for the slope form; its formula gives 0.130304."
+}

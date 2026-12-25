@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Constant of a prism in both conventions",
+  "operation": "prism-constant",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "depth_m": 0.04,
+    "group_index": 1.53,
+    "face_to_axis_m": 0.0312,
+    "recorded_m": 152.348
+  },
+  "expected": {
+    "absolute_mm": -30,
+    "leica_mm": 4.4,
+    "corrected_m": 152.3524
+  },
+  "tolerance": {
+    "absolute_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "leica_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    },
+    "corrected_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

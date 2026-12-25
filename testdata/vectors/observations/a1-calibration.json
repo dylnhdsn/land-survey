@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Trunnion axis error from one steep target",
+  "operation": "trunnion-from-target",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.1",
+    "example": "Calibration check"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "half_difference_arcsec": 28.65345,
+    "collimation_arcsec": 12,
+    "zenith_degrees": 55
+  },
+  "expected": {
+    "trunnion_arcsec": 20
+  },
+  "tolerance": {
+    "trunnion_arcsec": {
+      "absolute": 0.000012,
+      "why": "the input is rounded to 5e-6″, which counts with tan 55° = 1.43, and half a unit of the result"
+    }
+  }
+}
