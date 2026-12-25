@@ -180,7 +180,7 @@ The limits of I.8 are the same as before; with the model 11 of the 12 windows ar
 - With the ionosphere-free pair the program holds no integers, so both lines stay float.
 - **BeiDou** is in none of the files; no real line was computed with it.
 
-**The test that repeats them** is `crates/cli/tests/gnss_real_lines.rs`. It reads `gnss/noaa-cors`, `gnss/rtklib` and `gnss/esa` of the samples folder and prints SKIPPED for what is not there. Its expected values are those of this program: they show that nothing moved, not that the vectors are true.
+**The test that repeats them** is `crates/cli/tests/gnss_real_lines.rs`. It reads `gnss/noaa-cors` and `gnss/rtklib` of the samples folder and prints SKIPPED for what is not there. The line with Galileo is marked `ignored`: it needs the orbit file of ESA, whose terms are not clear, so that the file is not in the samples folder. Its expected values are those of this program: they show that nothing moved, not that the vectors are true.
 
 ## The height of a position with one frequency
 
@@ -191,6 +191,8 @@ The limits of I.8 are the same as before; with the model 11 of the 12 windows ar
 | C1, none | +2.87 m |
 | C1, broadcast (Klobuchar, F.4) | −1.65 m |
 | C1 and P2, ionosphere measured | +0.28 m |
+
+How these numbers were made: run singly after a refused chained run (the queue of the computer refused the four checks as one chain, and each was then run by itself). This holds for the row with P2 and for the twelve single epochs below; the first two rows had been computed before as well, with the same result.
 
 So the measured ionosphere moves the height by −2.6 m and the broadcast model by −4.5 m. Orbits, clocks and troposphere are the same in all three. At twelve single epochs of the day the model lies below the measured one each time, by 2.0 m on average. In the four epochs from 22 to 04 h local solar time the model moves the height by −2.9 m, the measured ionosphere by −0.5 m: the model never goes below 5 ns, 1.5 m at the zenith, at night. This is the known limit of the model; the numbers give no sign of a fault in the code. Use two frequencies where they are there.
 

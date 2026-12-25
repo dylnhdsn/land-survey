@@ -98,6 +98,7 @@ fn a_new_count_on_one_band() {
 /// 1LSU to AWES, 39 km, 2026-10-27, orbits of ESA (© Navigation Support Office at ESA/ESOC, 2026):
 /// six hours with GPS and with Galileo, each alone. The two agree within the stated sigmas.
 #[test]
+#[ignore = "needs an orbit file of ESA whose terms are not clear: it is not in the samples folder"]
 fn thirty_nine_kilometres_by_gps_and_by_galileo() {
     let names = [
         "noaa-cors/1lsu3000.26d.gz",
