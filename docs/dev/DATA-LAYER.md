@@ -24,7 +24,7 @@ The `time` comes from the program `landsurvey`, because the libraries do not rea
 
 | Part | Rule |
 |---|---|
-| Quantity | The number **as text and with the unit of the source**, and the value in metres, radians or seconds that we compute with. `project check` compares the two |
+| Quantity | The number **as text and with the unit of the source**, and the value in metres, radians or seconds that we compute with. `project check` compares the two. A computed value has no stated text |
 | Position | Always with frame, epoch and unit. Realisation and zone are part of the name of the frame. An elevation names its vertical frame, and its geoid model if it came from an ellipsoidal height |
 | Distance | Says `ground`, `grid`, `ellipsoid` or `unstated`, and which corrections are already in it |
 | Uncertainty | A covariance at one sigma with named rows, whether the correlations were stated, and `basis`: `stated`, `maker`, `estimated`, `computed` |
@@ -38,7 +38,7 @@ The `time` comes from the program `landsurvey`, because the libraries do not rea
 
 | Kind | Must | May be empty |
 |---|---|---|
-| `project` | name, state, frame, epoch, zone, unit of display with its foot named, ground or grid for display | county, vertical frame, geoid, client, number of the job, closing date |
+| `project` | name, state, frame, epoch, zone, unit of display with its foot named, ground or grid for display | county, vertical frame, geoid, client, number of the job; what agents may read (section 6) |
 | `person` | name, role (surveyor, crew, client, county) | licence and its state and expiry |
 | `plan` | purpose, points to find or measure, method for each, expected uncertainty | control chosen, checks planned, date |
 | `file` | SHA-256, size, name without folders, kind of format | where it came from, date fetched, licence or terms, `private` mark |
@@ -73,7 +73,7 @@ Three rules hold for all of them:
 
 ### 1.4 Results of an adjustment
 
-A `run` holds the statistics (variance factor, redundancy, global test), one row for each observation (residual, redundancy number, test value), and names its `coordinate` records.
+A `run` holds the statistics (variance factor, redundancy, global test), one row for each observation (residual, redundancy number, test value). Its `coordinate` records name it as their input.
 
 The full covariance grows with the square of the unknowns: 2,000 points in two dimensions give 128 MB. Stored are the block of every point and the blocks of the pairs that a measurement or a parcel line joins; `adjust` gives these without the full inverse (03 J.4). For any other pair `run covariance` computes it again from the stored inputs. A missing block is an error, never a zero.
 
@@ -113,11 +113,11 @@ A record has one of four states. They are **worked out when asked, not stored**,
 | `withdrawn` | the newest version says so |
 | `out-of-date` | newest version, but an input, or an input of an input, is not current |
 
-After a correction `project status` lists what is out of date, for each record the chain that leads to the correction, and the commands to run again in their order. Nothing is recomputed by itself, because decisions of a person lie between the steps. Four cases need care:
+After a correction `project status` lists what is out of date, for each record the chain that leads to the correction, and the commands to run again in their order. Nothing is recomputed by itself, because decisions of a person lie between the steps. A command that repeats a step names the record it takes the place of (`replaces`) and writes its next version; without that field it makes a new thing beside the old one. Four cases need care:
 
 - **Decisions** become out of date like results. They stay as they were made; the person confirms or changes them with a new decision.
 - **Signed outputs** become out of date in plain sight. The signed file itself is untouched.
-- **New data** that a run would have chosen by its selection rule do not make it wrong. The status lists them as `new-since`.
+- **New data** that a run would have chosen by its selection rule do not make it wrong, and neither does a later `exclusion`. The status lists them as `new-since`.
 - **A new version of the program or a rule file** does not make a result out of date. The status names both versions as a remark.
 
 ### 2.4 Repeating a run
@@ -125,6 +125,74 @@ After a correction `project status` lists what is out of date, for each record t
 `run repeat` computes a stored run again from its stored inputs and options, and changes nothing. It answers `same` (equal to the last bit), `within-limit` or `different`, with the largest differences.
 
 Equality to the last bit is promised only for the same build on the same kind of computer, because sine and cosine come from the system. Otherwise the limit counts: 0.001 mm and 0.0001″ are proposed. A method that changes its numbers on purpose gets a new method version, and the answer says so. An older program is not carried along: the present one repeats the run and names both versions.
+
+## 3. Where it is kept
+
+### 3.1 Four ways compared
+
+Read at the source on 2026-12-25: sqlite.org, and the packages or package pages on crates.io and docs.rs.
+
+| | **A. SQLite** through `rusqlite` 0.44.0 | **B. `redb`** 5.0.1, a store in Rust | **C. `fjall`** 3.1.13, a store in Rust | **D. Plain text files** in the folder |
+|---|---|---|---|---|
+| Licence | SQLite: public domain ("dedicated to the public domain by the authors"). `rusqlite`, `libsqlite3-sys`: MIT | MIT or Apache 2.0 | MIT or Apache 2.0 | ours |
+| Brings along | `fallible-iterator`, `fallible-streaming-iterator`, `smallvec`, `bitflags` (already here); for building `cc`, `find-msvc-tools`, `shlex`. All MIT or Apache 2.0 | on Windows nothing | about ten packages; not looked at one by one | nothing |
+| To build on Windows | **a C compiler.** The feature `bundled` holds SQLite 3.55.0 as C source. Microsoft's compiler comes with the build tools that the Rust toolchain here needs for linking anyway | Rust only | Rust only | nothing |
+| Crash in the middle of a write | whole transactions; in the mode chosen below also safe after a power cut | whole transactions, "crash-safe by default" | whole batches, but by default "**not** to disk"; each write must ask for it | one file can be replaced safely; **an action over several files cannot**, without a journal of our own |
+| One writer, many readers, in several processes | yes, readers and writer do not block each other | yes, stated for several processes; all must use the same generation of its locks | **no**: a database "may **not** be loaded in parallel from separate *processes*" | readers can see half an action |
+| A million points | measured, section 3.2 | fast by its own figures; we would write every index and search ourselves | as B | the whole text is read at each start, or we build an index, which is a database again |
+| Read and repair without our program | many free tools open it; its own shell has `.recover`; the format is published | no common tool | no common tool | **best**: any editor |
+
+C is out: a person and agents work in several processes at once.
+
+### 3.2 A trial of the layout
+
+The layout of section 3.4 with invented points, SQLite 3.45.1 from Python, on this computer. It is a trial of the size, not a bench of the later program.
+
+| What | Result |
+|---|---|
+| 1,000,000 points with one coordinate each, 2,000,000 records, written as one action | 58 s |
+| Size of the database | 662 MB, about 330 bytes a record |
+| One record by its name | 0.07 ms |
+| All points in a window, without a special index | 0.5 s |
+| Full check of the database | 5 s |
+| All records written out as text | 14 s, 481 MB |
+| Writer killed 20 times at random while another process read | no half action, no damage; 446 reads, none refused, the slowest 0.2 s |
+
+Killing a process is not a power cut. For that we rely on the documents of SQLite.
+
+### 3.3 Recommendation: SQLite
+
+It is the only way that gives all four: whole actions, readers beside a writer in other processes, searching without code of our own, and a file that others can open. The text export (`project export`) adds what is best about plain files.
+
+**What speaks against it:**
+
+- It is **C code**. The project was Rust only, and the first build gets slower. `rusqlite` keeps the C behind an interface without `unsafe` for us. As with `faer`, all calls stay in one module, so that B can take its place.
+- The database does not know the fields inside a record; our types check them. A tool can show the text but not judge it.
+- In the mode with a write-ahead log it **does not work over a network drive**, and beside the database lie two files (`-wal`, `-shm`). Whoever copies only the database during work loses the newest actions. Hence `project copy`.
+- A rare fault in this mode could damage a database when two connections write; it is mended since 3.51.3. The version is therefore fixed by `bundled` and never taken from the system.
+- Numbers of a person or a tool with write access can be changed on purpose. Section 2.1 says what is found.
+
+### 3.4 Layout
+
+```
+Lot-7/
+  project.db            records, actions, links
+  files/3f/3f9a…c1      each file by its SHA-256, read-only, never changed
+  README.txt            what this is, and how to read it without our program
+```
+
+| Table | Columns |
+|---|---|
+| `action` | number, body (JSON text), hash |
+| `record` | sequence, kind, number, version, action, body (JSON text) |
+| `input` | owner (action or record), record used, role |
+| index tables | names, coordinates and labels taken out of the bodies for searching; can be built again at any time |
+
+- **Settings:** write-ahead log, `synchronous=FULL`, wait up to 5 seconds for the writer, triggers against change and deletion on the first three tables.
+- **A long computation holds no lock.** It reads its inputs, computes, and writes in one short transaction. If an input was corrected meanwhile, the result is stored with the versions it used and shows itself out of date at once, with a warning.
+- **Files first, then records.** A file is written under a temporary name, flushed, renamed to its hash, and only then named by a record. A crash in between leaves a file that no record names; `project check` reports it. The other way round cannot happen.
+- **Place.** Network drives are refused. For folders that a cloud service keeps in step see question 7.
+- **New packages:** `rusqlite` with `bundled`, and `sha2` 0.11.3 for the hashes (MIT or Apache 2.0, as are the packages it brings: `digest`, `block-buffer`, `crypto-common`, `hybrid-array`, `typenum`, `const-oid`, `cpufeatures`, `cfg-if`). `serde` and `serde_json` are here already.
 
 ## 4. Commands and the agent link
 
@@ -204,7 +272,7 @@ The link is a thin layer. It offers the table of commands and calls them; it has
 
 1. **One table** in the code. Each entry: name, what it does, what it changes, who may (`any` or `person`), fields with type, unit, allowed values and "may be empty", errors, one example. `help` prints it; the link reads the same table.
 2. **`help` with a field `command`** gives one entry, so an agent does not load everything.
-3. **The link sets `actor` itself**, to `agent` with the name of the agent. It does not offer the commands marked P. An agent that needs one opens a question instead.
+3. **The link sets `actor` itself**, to `agent` with the name of the agent. It does not offer the commands marked P, and it keeps to `agent_access` (section 6). An agent that needs one opens a question instead.
 4. **Tests that the table is complete:** the names in the table equal those in `CLI.md`, in both directions; each example runs in a fresh project and succeeds; a command that says "nothing" leaves every byte of the project as it was; an unknown field is refused by each command; each error name that the code can give is in the list; what the link offers equals the table without P.
 
 **Limit, in plain words.** The program cannot prove who types. An agent with a free command line can claim to be a person. The record then holds a false statement, but it stays visible with its time and place in the log. The signature of the surveyor is outside the program for that reason too.
@@ -231,7 +299,7 @@ Rules:
 - Nothing is written outside the project folder, except where the caller names a place. Temporary tables of the database stay in memory.
 - Errors and answers name files without their folders, as the GNSS commands do. No value of a client goes into an error text beyond the field at fault.
 - `private` on a file or person marks names, addresses and phone numbers. `package build` lists such records before they leave the folder.
-- **An agent is a way out.** What an agent reads through the link may go to the company that runs its model. The data layer cannot prevent that. Proposed: a setting of the project, `agent_access`, with `none`, `without-private` or `all`, and `none` as the start. Texas tells its surveyors to know how software uses and stores client data (01, section 8.2).
+- **An agent is a way out.** What an agent reads through the link may go to the company that runs its model. The data layer cannot prevent that. Proposed: a setting of the project, `agent_access`, with `none`, `without-private` or `all`, and `none` as the start. It binds the link, not an agent that starts the program itself. Texas tells its surveyors to know how software uses and stores client data (01, section 8.2).
 - The folder is not encrypted by us; the encryption of Windows does that. Nothing can be deleted from inside a project. Deleting a client's data means deleting the folder and its copies.
 
 ## 7. Worked example
@@ -273,7 +341,7 @@ One record in full:
 
 1. `record correct` writes `setup-4.2` with the reason "field sheet, page 3". Its answer lists what became out of date.
 2. `project status` shows the chain: `setup-4.1` → `reduction-71.1` to `96.1` → `run-1.1`, `run-2.1` → the coordinates → `parcel-2.1` → `question-1.1` → `decision-1.1` → `output-1.1` → its checks. Observations stay current: what was read in the field did not change. `parcel-1.1` stays current too, because it comes from the deed alone.
-3. `reduction compute` and `run adjust` make new versions. `run compare` says how far each corner moved and whether that is more than its uncertainty.
+3. `reduction compute`, `run adjust` and `parcel build`, each with `replaces`, make new versions: `run-2.2`, `parcel-2.2`. `run compare` says how far each corner moved and whether that is more than its uncertainty.
 4. The question gets its second version with new distances. The surveyor decides again: `decision-1.2`. Only then is a new draft made.
 
 `run repeat` on `run-2.1` still gives the old numbers, because `setup-4.1` is still there.
@@ -312,7 +380,7 @@ Order: DL1, DL2, DL3, then DL4 and DL5 side by side, then DL6.
 | 2 | A new crate `jobs`? | exec | **Yes**. The other way is to put this work into `cli`; then the agent link and screens depend on the program |
 | 3 | May the needs of `core` be built, although its public form is fixed for now? | exec | **Yes, as one small unit before DL2.** They add and change nothing that exists |
 | 4 | Do agents see client data from the start (`agent_access`)? | owner | **Start with `none`; the surveyor opens it for each project.** Safer to sell; costs one step for each job |
-| 5 | Is a stated name enough for a decision of a person? | owner | **Yes for the first version**, with the limit of section 4.3 told openly. A password or key can come later without changing stored records. A surveyor and counsel should look at it before a sale |
+| 5 | Is a stated name enough for a decision of a person? | owner | **Yes for the first version**, with the limit of section 4.4 told openly. A password or key can come later without changing stored records. A surveyor and counsel should look at it before a sale |
 | 6 | Must a client's data be erasable inside a project? | owner | **No: delete the whole folder.** Erasing single records would break the promise that nothing is lost. Ask counsel how long California wants survey records kept; we have not looked |
 | 7 | Refuse folders that a cloud service keeps in step? | owner | **Refuse network drives. For cloud folders refuse too, unless the caller says yes in a field of `project create`.** They can damage an open database and carry client data out |
 | 8 | Several persons writing one project from several computers? | owner | **Not in the first version.** One computer, one writer at a time. It would need a server or a way to join two copies |
