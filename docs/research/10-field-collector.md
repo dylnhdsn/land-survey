@@ -314,7 +314,12 @@ The plan is a list of marks and planned sights with sigmas. The program keeps a 
 
 $$\text{gain}(s)=\frac{\sum_j\max(0,\,q_j-1)-\sum_j\max(0,\,q_j(s)-1)}{t_s},\qquad q_j=\frac{\text{value now}}{\text{limit}}$$
 
-with one $q_j$ for each requirement $j$: the precision of a point or a pair, and the hidden error's effect on it; $q_j(s)$ after adding the sight $s$, which needs geometry and sigmas only (math/03 L, J.5; `Estimate::with`); $t_s$ the time, a new set-up being dearer than a sight [derived]. A lone point has no finite hidden error: give it a fixed large $q$.
+with one $q_j$ for each requirement $j$: the precision of a point or a pair, and the hidden error's effect on it; $q_j(s)$ after adding the sight $s$, which needs geometry and sigmas only (math/03 L, J.5; `Estimate::with`); $t_s$ the time, a new set-up being dearer than a sight [derived]. Three rules make the formula safe; the example in 5.1a shows why:
+- A lone point has no finite hidden error: give it a fixed large $q$ (10 in the example), and **cap every other $q_j$ at the same value**, or a badly checked point counts as worse than an unchecked one.
+- A point not measured yet has no precision at all: the normal matrix is singular and `Estimate::with` cannot start. Give all its $q_j$ the fixed value and compute the first sight to it by a whole adjustment.
+- **"Checked from elsewhere" (5.2) needs a $q_j$ of its own**: the fixed value until two sights that do not share a set-up or a pole height are there, then 0. Without it the formula prefers to repeat the same sight.
+
+The gain looks one step ahead only. A sight that is worth much only together with a second one gets a small number.
 
 Order of steps:
 1. **Anything that spoils what follows:** a failed set-up check, a backsight that moved.
@@ -324,6 +329,28 @@ Order of steps:
 5. Second occupations by GNSS, when enough time has passed (math/02 E.6).
 
 The person may always do something else. The program follows and plans again; it does not scold. "Cannot see it" is an answer that changes the plan.
+
+## 5.1a The formula on a small example
+
+Run here on 2026-12-25 [derived]; invented numbers, heights only. A is known. Measured: A–P and P–Q, each with 2 mm. Limits: 5 mm for the 95 % measure ($1.96\,\sigma$) and 12 mm for the effect of the hidden error, $\lvert\nabla x\rvert$ from $4.132\,\sigma/\sqrt r$. Fixed value 10. The $q$ stand in the order P fine, P hidden, Q fine, Q hidden.
+
+| State | $\sigma_P$, $\sigma_Q$ (mm) | $q$ | Sum of the excess | Time | Gain per minute |
+|---|---|---|---|---|---|
+| now | 2.000, 2.828 | 0.784, 10, 1.109, 10 | 18.109 | – | – |
+| add A–P again (2 mm) | 1.414, 2.449 | 0.554, 0.487, 0.960, 10 | 9.000 | 2 min | **4.554** |
+| add P–Q again (2 mm) | 2.000, 2.449 | 0.784, 10, 0.960, 10 | 18.000 | 2 min | 0.054 |
+| add A–Q, new way (3 mm) | 1.749, 2.058 | 0.686, 1.086, 0.807, 0.752 | 0.086 | 6 min | 3.004 |
+
+**Checked a second way:** the whole adjustment before and after each added sight, against the update of the cofactors as `Estimate::with` does it. The three gains agree within rounding (cofactors to $10^{-15}$ mm²). The example ran in a short script of its own; the crate itself was not run.
+
+**What it shows**
+- The formula works, and time decides: A–Q wins only when it takes less than 3.96 minutes.
+- **It proposed the wrong sight.** A–P again shares everything with the first A–P, so it fails the second condition of 5.2. With the rule "checked from elsewhere" added (one more $q$ of 10 each for P and Q), the gains are 4.554, 0.054 and **6.004**: the new way comes first.
+- P–Q again is worth 0.054 now, but 4.500 after A–P has been repeated: one step ahead does not see a pair.
+- The fixed value is a choice that weighs: with 3, 10 or 100 the first gain is 1.054, 4.554 or 49.554. The order of the three sights stayed the same.
+- The limit of 4.1 holds: for the repeated A–P $r=0.5$ and the hidden error is 11.69 mm $=5.84\,\sigma$; half of it, 5.84 mm, reaches P.
+
+One example is not a proof for a net with angles, distances and correlated sights.
 
 ## 5.2 When a point is enough
 
@@ -458,7 +485,7 @@ Nothing of this was asked or bought.
 10. The limits of part 5.2, the 30 minutes or 20 shots, and the times $t_s$ are choices without a source.
 11. False alarms in real work: needs recorded days.
 12. Whether crews want it: no voice found (part 3).
-13. The formula in 5.1 was not run on an example.
+13. The formula in 5.1 was run on one small height example only (5.1a), not on a net with angles and distances, and not with the crate.
 
 **Closed to our reader, seen on 2026-12-25:** `web.carlsonsw.com` and `www.carlsonsw.com`, `rpls.com` (robots.txt bars ClaudeBot); `s3.us-east-1.amazonaws.com` (robots.txt refused, 403); `uksurveyingequipment.com` (robots.txt answered 508). Not reached: `geometh-data.ethz.ch` (no answer). Other project documents cite the first three; what was read there before stays, nothing more should be fetched.
 
