@@ -1,0 +1,300 @@
+//! The table for agents, and the commands on projects as an agent runs them (DATA-LAYER.md, 4).
+//! All names and numbers are invented.
+#![allow(clippy::unwrap_used)]
+
+use std::collections::BTreeSet;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use serde_json::{Value, json};
+
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new() -> Self {
+        static COUNT: AtomicU32 = AtomicU32::new(0);
+        let name = format!("project-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed));
+        let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+
+    /// Runs a command in this folder, with its request on the standard input.
+    fn run(&self, command: &str, request: &Value) -> Value {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_landsurvey"))
+            .args(command.split(' '))
+            .args(["--json", "-"])
+            .current_dir(&self.0)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = child.stdin.take().unwrap().write_all(request.to_string().as_bytes());
+        let output = child.wait_with_output().unwrap();
+        assert!(output.stderr.is_empty(), "{}", String::from_utf8_lossy(&output.stderr));
+        serde_json::from_slice(&output.stdout).unwrap()
+    }
+
+    fn good(&self, command: &str, request: &Value) -> Value {
+        let answer = self.run(command, request);
+        assert_eq!(answer["ok"], true, "{command}: {answer}");
+        answer
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn error_of(answer: &Value) -> &str {
+    answer["error"]["name"].as_str().unwrap_or("no error")
+}
+
+fn person() -> Value {
+    json!({"kind": "person", "name": "A. Example"})
+}
+
+fn agent() -> Value {
+    json!({"kind": "agent", "name": "helper", "acts_for": "A. Example"})
+}
+
+/// The project that the examples of the table work on.
+fn prepared() -> Folder {
+    let folder = Folder::new();
+    std::fs::write(folder.0.join("deed.txt"), "thence N 45 E 60.00 feet").unwrap();
+    folder.good(
+        "project create",
+        &json!({"project": "Lot-7", "actor": person(), "fields": {
+            "origin": "entered", "name": "Lot 7", "state": "California",
+            "frame": "NAD83(2011) / California zone 5", "frame_moves": false, "epoch": 2010.0,
+            "zone": "California zone 5", "display_unit": "foot-us-survey", "display_distances": "ground"}}),
+    );
+    let add = |kind: &str, item: Value| {
+        let request = json!({"project": "Lot-7", "actor": person(), "items": [item]});
+        folder.good(&format!("{kind} add"), &request);
+    };
+    add("file", json!({"path": "deed.txt", "format": "text"}));
+    add("point", json!({"origin": "entered", "name": "101", "role": "boundary"}));
+    add("document", json!({"origin": "entered", "kind": "deed", "title": "Deed", "file": "file-1.1"}));
+    let origin = json!({"kind": "found", "file": "file-1.1", "line": 1});
+    let text = "N 45 E 60.00 feet";
+    add("course", json!({"origin": origin, "document": "document-1.1", "order": 1, "text": text, "kind": "line"}));
+    add("instrument", json!({"origin": "entered", "type": "total-station"}));
+    add("setup", json!({"origin": "entered", "instrument": "instrument-1", "station": "S4"}));
+    folder
+}
+
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let path = entry.unwrap().path();
+        let target = to.join(path.file_name().unwrap());
+        if path.is_dir() {
+            copy(&path, &target);
+        } else {
+            std::fs::copy(&path, &target).unwrap();
+        }
+    }
+}
+
+fn bytes(folder: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let (mut found, mut open) = (Vec::new(), vec![folder.to_owned()]);
+    while let Some(folder) = open.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            let text = path.to_string_lossy().into_owned();
+            if path.is_dir() {
+                open.push(path);
+            } else if !text.ends_with("-wal") && !text.ends_with("-shm") {
+                found.push((path.clone(), std::fs::read(&path).unwrap()));
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+fn table() -> Vec<Value> {
+    let folder = Folder::new();
+    folder.good("help", &json!({}))["result"]["commands"].as_array().unwrap().clone()
+}
+
+/// The commands on a project, a record or a file.
+fn of_projects() -> Vec<Value> {
+    table().into_iter().filter(|entry| entry.get("example").is_some()).collect()
+}
+
+const CHANGES: [&str; 4] = ["nothing", "the project", "new folder", "new file"];
+
+#[test]
+fn the_table_is_the_one_of_the_document() {
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/dev/CLI.md"));
+    let text = text.unwrap();
+    let mut written = BTreeSet::new();
+    for line in text.lines() {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        if let ["", name, .., changes, ""] = cells.as_slice()
+            && CHANGES.contains(changes)
+        {
+            assert!(written.insert((name.trim_matches('`').to_owned(), (*changes).to_owned())), "twice: {name}");
+        }
+    }
+    let word = |entry: &Value, field: &str| entry[field].as_str().unwrap().to_owned();
+    let known: BTreeSet<_> =
+        table().iter().map(|entry| (word(entry, "name"), word(entry, "changes"))).collect();
+    assert_eq!(known.difference(&written).collect::<Vec<_>>(), Vec::<&(String, String)>::new(), "not in CLI.md");
+    assert_eq!(written.difference(&known).collect::<Vec<_>>(), Vec::<&(String, String)>::new(), "not in the table");
+}
+
+#[test]
+fn every_example_runs_and_changes_only_what_the_table_says() {
+    let ready = prepared();
+    let entries = of_projects();
+    assert_eq!(entries.len(), landsurvey_jobs::table::COMMANDS.len());
+    for entry in entries {
+        let name = entry["name"].as_str().unwrap();
+        for word in ["does", "changes", "who"] {
+            assert!(!entry[word].as_str().unwrap().is_empty(), "{name}: {word}");
+        }
+        assert!(!entry["errors"].as_array().unwrap().is_empty(), "{name}: errors");
+        let shown = ready.good("help", &json!({"command": name}));
+        assert_eq!(shown["result"], entry, "{name}");
+
+        let folder = Folder::new();
+        copy(&ready.0, &folder.0);
+        let before = bytes(&folder.0);
+        folder.good(name, &entry["example"]);
+        let after = bytes(&folder.0);
+        let old_files_are_the_same = before.iter().all(|file| after.contains(file));
+        match entry["changes"].as_str().unwrap() {
+            "nothing" => assert!(before == after, "{name} changed something"),
+            // An upgrade has nothing to do yet.
+            "the project" if name == "project upgrade" => assert!(before == after),
+            "the project" => assert!(before != after, "{name} changed nothing"),
+            "new folder" | "new file" => {
+                assert!(old_files_are_the_same && after.len() > before.len(), "{name}");
+            }
+            other => panic!("{name} changes {other}"),
+        }
+    }
+}
+
+#[test]
+fn every_command_refuses_an_unknown_field_and_changes_nothing() {
+    let ready = prepared();
+    let before = bytes(&ready.0);
+    for entry in of_projects() {
+        let name = entry["name"].as_str().unwrap();
+        let mut request = entry["example"].clone();
+        request["nonsense"] = json!(1);
+        let answer = ready.run(name, &request);
+        assert_eq!(error_of(&answer), "unknown-field", "{name}: {answer}");
+        // The same one level down.
+        for (list, one) in [("items", "/items/0"), ("fields", "/fields"), ("changes", "/changes")] {
+            if entry["example"].get(list).is_some() {
+                let mut request = entry["example"].clone();
+                request.pointer_mut(one).unwrap()["nonsense"] = json!(1);
+                let answer = ready.run(name, &request);
+                assert_eq!(error_of(&answer), "unknown-field", "{name}: {answer}");
+            }
+        }
+        assert!(before == bytes(&ready.0), "{name} changed something");
+    }
+}
+
+#[test]
+fn every_field_of_an_example_is_in_its_help() {
+    for entry in of_projects() {
+        let name = entry["name"].as_str().unwrap();
+        let known = entry["fields"].as_object().unwrap();
+        for (field, value) in entry["example"].as_object().unwrap() {
+            assert!(known.contains_key(field), "{name}: {field}");
+            let (inner, each) = match field.as_str() {
+                "items" => (&value[0], &known[field]["each"]),
+                "fields" => (value, &known[field]["fields"]),
+                _ => continue,
+            };
+            for word in inner.as_object().unwrap().keys() {
+                assert!(each.get(word).is_some(), "{name}: {field}.{word}");
+            }
+        }
+        // A field that must be there is missed.
+        for (field, about) in known.iter().filter(|(_, about)| about["may_be_empty"] == false) {
+            let mut request = entry["example"].clone();
+            request.as_object_mut().unwrap().remove(field);
+            let answer = Folder::new().run(name, &request);
+            let error = error_of(&answer);
+            let expected = ["missing-field", "missing-actor", "missing-reason", "no-project"];
+            assert!(expected.contains(&error), "{name} without {field} ({about}): {answer}");
+        }
+    }
+}
+
+#[test]
+fn a_change_answers_with_action_records_and_state() {
+    let folder = prepared();
+    let request = json!({"project": "Lot-7", "actor": person(), "reason": "typing error", "request_id": "r-1",
+        "record": "document-1.1", "changes": {"title": "Grant deed"}, "expected_action": 7});
+    let first = folder.good("record correct", &request);
+    assert_eq!(
+        first["result"],
+        json!({"action": 8, "records": {"count": 1, "first": ["document-1.2"]},
+            "out_of_date": {"count": 1, "first": ["course-1.1"]}})
+    );
+    let again = folder.good("record correct", &request);
+    assert_eq!(again["result"]["repeated"], true);
+    assert_eq!(again["result"]["records"], first["result"]["records"]);
+    assert_eq!(again["result"]["now"]["last_action"], 8);
+    let status = folder.good("project status", &json!({"project": "Lot-7"}));
+    assert_eq!(
+        status["result"]["out_of_date"],
+        json!({"count": 1, "records": [{"record": "course-1.1", "chain": ["document-1.1"]}]})
+    );
+    let check = folder.good("project check", &json!({"project": "Lot-7"}));
+    assert_eq!(check["result"]["sound"], true, "{check}");
+    let mut late = request.clone();
+    late["request_id"] = json!("r-2");
+    assert_eq!(error_of(&folder.run("record correct", &late)), "project-changed");
+    late["expected_action"] = Value::Null;
+    late["reason"] = Value::Null;
+    let answer = folder.run("record correct", &late);
+    assert!(answer["ok"] == false, "{answer}");
+}
+
+#[test]
+fn an_agent_is_refused_what_only_a_person_may_do() {
+    let folder = prepared();
+    let open = json!({"project": "Lot-7", "actor": agent(), "reason": "to read", "record": "project-1.1",
+        "changes": {"agent_access": "all"}});
+    let before = bytes(&folder.0);
+    assert_eq!(error_of(&folder.run("record correct", &open)), "person-needed");
+    let read = json!({"project": "Lot-7", "actor": agent()});
+    let answer = folder.run("project show", &read);
+    assert_eq!(error_of(&answer), "closed-to-agents");
+    assert!(answer["error"]["message"].as_str().unwrap().contains("agent_access"), "{answer}");
+    assert!(before == bytes(&folder.0));
+    let mut opened = open;
+    opened["actor"] = person();
+    folder.good("record correct", &opened);
+    folder.good("project show", &read);
+}
+
+#[test]
+fn the_link_offers_the_table_without_what_needs_a_person() {
+    let offered: Vec<&str> = landsurvey_jobs::table::offered_to_agents(&landsurvey_jobs::table::COMMANDS)
+        .iter()
+        .map(|entry| entry.name)
+        .collect();
+    let entries = of_projects();
+    let open: Vec<&str> = entries
+        .iter()
+        .filter(|entry| entry["who"] != "person")
+        .map(|entry| entry["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(offered, open);
+}

@@ -63,7 +63,7 @@ impl Remark {
 }
 
 /// The first of many, and how many there are.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listed<T> {
     /// All.
     pub count: u64,
@@ -193,7 +193,7 @@ pub(crate) fn repeated(project: &Project, action: u64) -> Result<Done> {
     Ok(Done {
         action,
         records: Listed::of(names),
-        out_of_date: Listed::default(),
+        out_of_date: Listed::of(Vec::new()),
         inputs_not_current: Vec::new(),
         remarks: Vec::new(),
         repeated: Some(Now { last_action: view.last_action()?, not_current: Listed::of(not_current) }),

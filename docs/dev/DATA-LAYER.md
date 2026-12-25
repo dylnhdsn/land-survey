@@ -263,6 +263,18 @@ Lot-7/
 | `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
 | `no-reader` | no reader for this kind of file |
 | `not-repeatable` | an input file, such as a grid, is not there any more, or the method is gone |
+| `request-done` | the same request was answered before; the commands turn it into the first answer with `repeated` |
+| `closed-to-agents` | the setting `agent_access` of the project does not open this to agents; the message names the setting |
+| `frame-contradiction` | `frame_moves` says something else than the list of known frames |
+| `not-stated` | the record was computed or decided, so nobody corrects it by hand; `next` names the command that makes its next version |
+| `missing-field`, `unknown-field`, `repeated-field`, `wrong-field`, `reserved-field`, `empty-value` | a field of a record is missing, unknown, given twice, of a wrong form, kept for the program, or empty where a value is needed |
+| `out-of-range` | a value is outside its limits, such as `limit` |
+| `stated-differs` | the stated text and unit of a number do not give its SI value |
+| `missing-input` | a field names a version that is not among the inputs |
+| `unreadable-name`, `unreadable-body` | the name of a record, or the JSON of a record, cannot be read |
+| `record-newer` | a record has fields of a later program |
+| `opened-for-reading`, `view-open` | faults in the use of the library, not of a request |
+| `disk-refused`, `store-refused` | the disk, or the database, refused; nothing was written |
 
 Errors of the libraries, such as `frame-mismatch`, `epoch-mismatch` and `ambiguous-unit`, come through unchanged. An output made from records that are not current is not refused, because a surveyor may need it for comparison; it is marked "out of date" on its face, and `output sign` refuses it with `not-current`.
 

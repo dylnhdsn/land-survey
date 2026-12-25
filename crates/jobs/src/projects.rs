@@ -39,7 +39,7 @@ pub fn create(folder: &Path, call: &Call, item: &Item) -> Result<Done> {
     Ok(Done {
         action: receipt.action,
         records: Listed::of(names),
-        out_of_date: Listed::default(),
+        out_of_date: Listed::of(Vec::new()),
         inputs_not_current: Vec::new(),
         remarks,
         repeated: None,
