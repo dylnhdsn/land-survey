@@ -341,13 +341,13 @@ $\epsilon\approx10^{-6}\times$ the size of the variable (at least $10^{-4}$ m fo
 $s=150$ m, $\theta=40°$, $\sigma_s=3$ mm, $\sigma_\theta=5''=2.42407\times10^{-5}$ rad.
 
 $$J=\begin{bmatrix}\sin\theta&s\cos\theta\\ \cos\theta&-s\sin\theta\end{bmatrix}
-=\begin{bmatrix}0.642788&114.906667\\0.766044&-96.418141\end{bmatrix}$$
+=\begin{bmatrix}0.642788&114.906666\\0.766044&-96.418141\end{bmatrix}$$
 
 $$\Sigma_{EN}=\begin{bmatrix}11.477127&-2.078556\\-2.078556&10.744116\end{bmatrix}\ \text{mm}^2$$
 
 The coordinates are $E=96.418141$, $N=114.906666$ m. The error ellipse (G.1) has semi-axes
 3.636 mm at azimuth 130° (that is $s\sigma_\theta$, across the line) and 3.000 mm along the
-line, as expected.
+line, as expected. (The element $s\cos\theta$ of $J$ was 114.906667, corrected from adjust finding A.4: $150\cos40°=114.90666647$.)
 
 **Second route.** The covariance along and across the line, $\mathrm{diag}(\sigma_s^2,s^2\sigma_\theta^2)$, turned by $\theta$: no Jacobian used. All printed digits agree (6 decimals).
 
@@ -537,9 +537,9 @@ which needs only $\mathrm{rk}[B\ A]=m$ and $\mathrm{rk}A=u$.
 **Example (derived): first step of the circle of B.6**, $\varphi_i=(x_i-a)^2+(y_i-b)^2-R^2$, start (0, 0, 10), $Q_\ell=I$.
 Rows of $A$: $(-2x_i,-2y_i,-20)$; of $B$: $(2x_i,2y_i)$; $w=(4.05,\,2.29,\,-5.87,\,-0.55,\,-3.87)$; $M=\mathrm{diag}(416.20,\,409.16,\,376.52,\,397.80,\,384.52)$.
 
-$$A^TM^{-1}A=\begin{bmatrix}2.99968978&0.01978933&-0.10005513\\&2.00031022&2.41636601\\&&5.04683804\end{bmatrix},\qquad x=\begin{bmatrix}0.16884851\\-0.15548416\\0.03138809\end{bmatrix}$$
+$$A^TM^{-1}A=\begin{bmatrix}2.99968978&0.01978933&-0.10005513\\&2.00031022&2.41636601\\&&5.04683804\end{bmatrix},\qquad x=\begin{bmatrix}0.16884850\\-0.15548416\\0.03138809\end{bmatrix}$$
 
-$k=(-0.000021205,\,-0.003833288,\,0.009066795,\,-0.008545345,\,0.003333043)$, $\Omega=v^Tv=-k^Tw=0.07028513$, $r=2$; $v$ of point 2: $(-0.053666,\,-0.055966)$. The bordered system gives the same $x$ and $-k$. The loop goes on in B.6.
+$k=(-0.000021205,\,-0.003833288,\,0.009066795,\,-0.008545345,\,0.003333043)$, $\Omega=v^Tv=-k^Tw=0.07028513$, $r=2$; $v$ of point 2: $(-0.053666,\,-0.055966)$. The bordered system gives the same $x$ and $-k$. The loop goes on in B.6. (The first element of $x$ was 0.16884851, corrected from adjust finding B.3: it is 0.168848504718.)
 
 **Second route.** The bordered system, as given in the example: the same $x$ and $k$ in all 9 decimals.
 
@@ -671,6 +671,8 @@ Stop when both $x$ and the change of $v$ are below the limit.
 **Accuracy and limits.** Gauss-Newton finds a local minimum: with a start far away it may be the wrong one (a resection can have two). Convergence is fast when the residuals are small, slow when they are large.
 
 **Numerical care.** Test the correction $x_j$ for lengths and for angles apart. Use the wrapped difference for every angle in $l_j$.
+
+**Note on the limits (adjust finding B.6).** The entry gives a number for lengths only. The code of `crates/adjust` uses, beside $10^{-5}$ m, the limits $10^{-8}$ rad for angles, $3\cdot10^{-14}$ s for times and $10^{-9}$ for pure numbers, and never more than 1/100 of the smallest $\sigma$. Each is about $10^{-5}$ m: at 1 km, at the speed of light, and in 10 km. This is a choice of the code, not from a source.
 
 **Example (derived): circle through five points**, $\varphi=(x-a)^2+(y-b)^2-R^2$, unit weights,
 start $a=b=0$, $R=10$. Points: (10.2, 0.1), (7.0, 7.3), (−0.2, 9.7), (−7.2, 6.9), (−9.8, −0.3).
@@ -3036,6 +3038,8 @@ Cut-off $\epsilon=\max(n,u)\,\sigma_1\,2.2\times10^{-16}$. The truncated SVD giv
 
 **Why.** The normal equations square the condition number: $\mathrm{cond}(N)=\mathrm{cond}(\bar A)^2$. The error in $x$ is about $\mathrm{cond}\times10^{-16}$. Use Cholesky while $\mathrm{cond}(N)$ after scaling is below $10^{10}$, QR to $10^{14}$, and above that question the network.
 
+**Note (adjust finding J.2, a judgement).** Taken as a hard limit, $10^{10}$ would refuse long level lines that are sound: the condition number of a line of $n$ equal parts grows with $n^2$. The error of J.1 is relative to the *corrections*, which are small, so millimetres stay right. The code of `crates/adjust` therefore reports the condition number and does not stop the solution for it.
+
 **Accuracy and limits.** QR costs about twice as much as Cholesky and fills more in sparse nets. SVD is for small nets and diagnosis.
 
 **Numerical care.** Use Householder reflections or modified Gram-Schmidt, not the classical form. The signs of the rows of $R$ are free: compare $\lvert R\rvert$ with $\lvert L^T\rvert$.
@@ -3168,10 +3172,10 @@ $N=\begin{bmatrix}0.046944&-0.04\\-0.04&0.151111\end{bmatrix}$, $t=(0.083333,\,0
 
 1. Count the flagged pivots, $d'$. For each, set $x_j=0$, skip the column and go on; solve for the null vector: $n_j=1$, and back-substitution for the earlier unknowns.
 2. Compute the expected $G$ (C.1, C.3) and check $\|AG\|$ for each column: the ones that are zero are the **datum defect**.
-3. $d'>d$: the rest is a **configuration defect**. Project the null vectors off $G$; the points with non-zero elements are the ones not determined. Name them in the message.
+3. $d'>d$: the rest is a **configuration defect**. Take from each null vector $n$ the datum motion that leaves the least sum of **absolute** values, $\min_c\sum_j|n_j-(Gc)_j|$ (in the scaling of J.3, over the columns of $G$ with $AG=0$); the points whose rest is not zero are the ones not determined. Name them in the message. (Was "Project the null vectors off $G$", corrected from adjust finding J.6, step 3: an orthogonal projection, that is least squares, shares the motion of one loose point out over all points, and none comes out as zero. With absolute values the rigid majority comes out at zero.)
 4. A pivot of $10^{-7}$ to $10^{-4}$ is a weak place, not a defect: report the point and its ellipse.
 
-**Example (derived).** Quadrilateral of C.1: eigenvalues of $N$ ($10^6$ m$^{-2}$): 0, 0, 0, 0.2222 (four times), 0.4444. Three zeros and $AG=0$ for the shifts and the rotation: datum defect 3, no configuration defect.
+**Example (derived).** Quadrilateral of C.1, all distances with $\sigma=3$ mm (the $\sigma$ was not stated, added from adjust finding J.6, example; the eigenvalues scale with $1/\sigma^2$): eigenvalues of $N$ ($10^6$ m$^{-2}$): 0, 0, 0, 0.2222 (four times), 0.4444. Three zeros and $AG=0$ for the shifts and the rotation: datum defect 3, no configuration defect.
 
 **Second route.** The undivided net by QR; the eigenvalues as squares of the singular values of $A$. All printed digits agree.
 
