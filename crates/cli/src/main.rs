@@ -361,6 +361,8 @@ const COMMANDS: [Command; 62] = [
         changes: "nothing",
         fields: network::quantile_fields,
         run: network::quantile,
+    },
+    Command {
         name: "direction two-faces",
         does: "Reduces a direction and a zenith angle observed in both faces, with the index error.",
         changes: "nothing",
