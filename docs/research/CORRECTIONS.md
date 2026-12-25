@@ -88,7 +88,7 @@ Lines from files of the servers of the IGS, BKG and CelesTrak, from the IGS form
 
 | Document | Excerpts |
 |---|---|
-| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; NTRIP source table line; three single numbers in the text |
+| formats/02 | RINEX 2 observation; RINEX 3 observation in the layout of gLAB, header lines for comparison, navigation; RINEX 4 records (two blocks); CRINEX header and data; meteorological files, versions 2 and 3; SP3; RINEX clock, narrow and wide; ANTEX; ERP; SINEX; NTRIP source table line; four places with single numbers in the text |
 | formats/05 | the example of an IGS site log |
 | math/05 | A.3, the example of an observation line |
 
