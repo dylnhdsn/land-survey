@@ -208,12 +208,12 @@ impl Decorrelated {
         let mut after: Vec<Option<f64>> = vec![None; pairs];
         for _ in 0..REDUCTION_LIMIT {
             let mut best: Option<(usize, f64, f64)> = None;
-            for k in 0..pairs {
+            for (k, slot) in after.iter_mut().enumerate() {
                 let (own, next) = (self.factor.variances[k], self.factor.variances[k + 1]);
                 if own >= next {
                     continue;
                 }
-                let delta = match after[k] {
+                let delta = match *slot {
                     Some(delta) => delta,
                     None => {
                         self.gauss(k + 1, k)?;
@@ -221,7 +221,7 @@ impl Decorrelated {
                         own + l * l * next
                     }
                 };
-                after[k] = Some(delta);
+                *slot = Some(delta);
                 let gain = delta / next;
                 if gain < 1.0 - LEAST_GAIN && best.is_none_or(|(_, _, other)| gain < other) {
                     best = Some((k, delta, gain));
