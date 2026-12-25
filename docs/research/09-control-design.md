@@ -134,3 +134,231 @@ Relative Positional Precision: the semi-major axis of the 95 % error ellipse of 
 
 Texas (TxDOT): 2 h between repeats, one base up to 5 miles. Maryland: closure ratios, own traverse classes. North Carolina: limit on both axes of the 95 % ellipse. Details and sources: [01, sections 1.2 and 7](01-land-surveying.md); as data in `crates/adjust`, `standards` (26 positional and 18 closure rules) [ours].
 
+---
+
+# 2. The mathematics
+
+Symbols: $A$ design matrix ($n\times u$), $\Sigma_\ell$ covariance of the planned measurements, $P=\Sigma_\ell^{-1}$ (variance factor 1), $Q_x$ covariance of the unknowns, $D$ a distance in m, $\rho''=206264.806$. Residual = adjusted minus observed. "math/03 X" is an entry of [math/03](math/03-adjustment.md).
+
+## 2.1 The forecast (math/03 B.1, L.2)
+
+**In.** Approximate places (1 to 10 m is enough for long lines; short sights need better), planned measurements, their sigmas with centring, covariance of the control. **Out.** $Q_x$ and all that follows.
+
+$$N=A^TPA+P_0,\qquad Q_x=N^{-1},\qquad Q_{\hat\ell}=AQ_xA^T,\qquad Q_v=\Sigma_\ell-AQ_xA^T$$
+
+$P_0$ is the weight of the control, block by block $\Sigma_{control}^{-1}$. Rows of $A$ for a line $i\to j$ with azimuth $\alpha$ (from north):
+
+$$\text{distance: }\frac{\partial D}{\partial(E_j,N_j)}=(\sin\alpha,\cos\alpha),\qquad
+\text{azimuth: }\frac{\partial\alpha}{\partial(E_j,N_j)}=\frac{(\cos\alpha,-\sin\alpha)}{D},\qquad \text{for }i\text{ the opposite sign}$$
+
+A direction is an azimuth minus the orientation unknown of its set (column $-1$); an angle is the difference of two azimuths; a GNSS vector or a height difference has $-1$ and $+1$. No measured value appears. There is no a posteriori factor in a plan: use the χ² factors (2.4477 in the plane, 1.9600 in one dimension).
+
+**Run it twice:** with least constraints, to judge the measurements themselves; with weighted control, for network accuracy. **Limits.** It is as good as the sigmas; it knows no gross error, bad sky or refraction. STAR\*NET's manual says the same: preanalysis does not help "if you simulate the network to much greater accuracy than you can actually measure it" (6.5) [read].
+
+## 2.2 The four orders (math/03 L.1)
+
+| Order | Fixed | Free | The question for the user |
+|---|---|---|---|
+| Zero | $A,P$ | datum | which marks do I hold, and how tightly |
+| First | $P$ | $A$ | where do marks and set-ups go, and what do I measure |
+| Second | $A$ | $P$ | which instrument, how many sets, how long an occupation |
+| Third | part of both | additions | what do I add to what exists |
+
+The names are those of [SR], which credits Grafarend 1974. A tool for daily work is mostly third order: a first proposal, then additions.
+
+## 2.3 Precision of points and pairs (math/03 G.1, G.4)
+
+For a point with $\Sigma=\begin{bmatrix}\sigma_E^2&\sigma_{EN}\\&\sigma_N^2\end{bmatrix}$:
+
+$$a^2,b^2=\tfrac12(\sigma_E^2+\sigma_N^2)\pm\sqrt{\tfrac14(\sigma_E^2-\sigma_N^2)^2+\sigma_{EN}^2},\qquad \tan2\theta=\frac{2\sigma_{EN}}{\sigma_N^2-\sigma_E^2}$$
+
+with $\theta$ the azimuth of $a$ (use `atan2`). Between two points the cross blocks are needed:
+
+$$\Sigma_\Delta=\Sigma_{ii}+\Sigma_{jj}-\Sigma_{ij}-\Sigma_{ji}$$
+
+The same formulas on $\Sigma_\Delta$ give the relative ellipse. An absolute ellipse grows away from the held point; a relative one tells what neighbours feel.
+
+## 2.4 From sigma to a rule
+
+| Rule | Value to compare |
+|---|---|
+| ALTA/NSPS | $2.4477\,a_\Delta\le0.020+50\times10^{-6}D$ m |
+| NGS, Caltrans network accuracy, plane | $r=K_pa$, $K_p=1.960790+0.004071c+0.114276c^2+0.371625c^3$, $c=b/a$ (Caltrans 5.2-1(a)) [read]; $a,b$ are of the **one-sigma** ellipse |
+| Local accuracy | the same on $\Sigma_\Delta$ |
+| Heights | $1.9600\,\sigma_h$ |
+| Azimuth pair at the design stage (Caltrans 5.7) [read] | $e=\sqrt{r_a^2+r_b^2}$ (95 %), ratio $1:d/e$, direction $\arctan(e/d)$. Safe: it neglects the correlation of the two marks |
+| Closure ratio | no forecast by covariance alone; Caltrans 5.2-1 calls the relation "at best, only an approximation" [read] |
+
+## 2.5 Criteria for comparing plans (math/03 L.3)
+
+With $\lambda_k$ the eigenvalues of $Q_x$ after orientation unknowns are removed:
+
+- **A-optimal:** least $\operatorname{tr}Q_x=\sum\lambda_k$. **D-optimal:** least $\det Q_x=\prod\lambda_k$. **E-optimal:** least $\lambda_{max}$.
+- **For the functions that matter:** least $\operatorname{tr}(FQ_xF^T)$, or its largest diagonal. $F$ holds, for example, all pairs of adjacent corners.
+
+A and E change with the datum: compare plans in one datum only. **The pass or fail of the rule comes first; these numbers only rank plans that are equal in it.**
+
+**Criterion matrix $C$.** A target covariance: no function may be worse than in $C$. With $C=L_CL_C^T$, the largest eigenvalue of $L_C^{-1}Q_xL_C^{-T}$ must be $\le1$. Both in the same datum (S-transformation, math/03 C.4). A simple $C$ with equal circles: $\sigma^2=s^2$ for each axis, covariance $s^2-\tfrac12d(D)^2$ between two points, where $d(D)$ is the wanted sigma of their difference; it must be positive definite. For a single rule per pair, as ALTA, the test pair by pair is the same thing and easier to explain. **For our tool:** pair tests, no criterion matrix on the screen.
+
+## 2.6 Reliability after Baarda (math/03 F.2, F.6 to F.8)
+
+$$R=Q_vP,\qquad r_i=(R)_{ii},\qquad \sum_ir_i=n-\operatorname{rank}A$$
+
+(control with weight counts as observations here). A blunder $\nabla$ in observation $i$ shows in its residual with $r_i\nabla$ only; $(1-r_i)\nabla$ is absorbed.
+
+**Smallest detectable error**, for a single test with level $\alpha_0$ and power $\gamma$:
+
+$$\nabla_{0,i}=\frac{\delta_0}{\sqrt{e_i^TPQ_vPe_i}}\ \overset{P\text{ diagonal}}{=}\ \frac{\delta_0\,\sigma_i}{\sqrt{r_i}},\qquad \delta_0=4.132\ (\alpha_0=0.001,\ \gamma=0.80)$$
+
+**Its effect** on the coordinates and on any function $h=Fx$ (a corner pair, an area):
+
+$$\nabla x_i=Q_xA^TPe_i\,\nabla_{0,i},\qquad\nabla h=F\nabla x_i,\qquad|\nabla h|\le\sigma_h\,\delta_0\sqrt{\frac{1-r_i}{r_i}}$$
+
+**A group** (all rows $E$ that one mistake touches, $q$ columns in $M$): with $c$ the pattern of the mistake in the observations,
+
+$$\nabla_0(c)=\frac{\delta_0}{\sqrt{c^TPQ_vPc}}$$
+
+A mistake in one set-up is such a pattern: a wrong antenna height enters every vector of that occupation; a wrong prism enters every sight to it.
+
+**"Well controlled"** [practice, not theory]: $r_i$ under 0.1 poor, 0.1 to 0.3 weak, from 0.3 good. $r_i\ge0.32$ keeps the bias under 6 sigma. No agency text that we read sets a limit for $r_i$; they ask for repeats and loops instead. **Proposal:** show the user $\nabla_0$ and its effect on the result in mm, not $r_i$: "a mistake of 17 mm in this distance could stay hidden and move the corner by 8 mm".
+
+Correlated measurements: $r_i$ can leave 0 to 1; use the pattern form.
+
+## 2.7 Total station (math/02 A.6, B.1; math/03 E.3)
+
+One direction, $n$ sets, sight $D$, one-axis centring $\sigma_{cI}$ (instrument), $\sigma_{cT}$ (target), zenith angle $z$, levelling $\sigma_v$:
+
+$$\sigma_d^2=\frac{\sigma_{ISO}^2}{n}+\sigma_v^2\cot^2z+\frac{\sigma_{cI}^2+\sigma_{cT}^2}{D^2}\rho''^2,\qquad
+\sigma_D^2=\sigma_0^2+(k\,D)^2+\sigma_{cI}^2+\sigma_{cT}^2$$
+
+- Below $D=\rho''\sqrt{\sigma_{cI}^2+\sigma_{cT}^2}/\sigma_{ISO}$ centring is the larger part, and more sets do not help. For 1.5 and 2 mm with 3″ this is 172 m [derived]: **every sight of a town lot.**
+- The instrument's centring is one error for the whole set-up. Take it out of the single sigmas and add, for all pairs of observations of the set-up, $\sigma_{cI}^2JJ^T$ ($J$: partials to the station), or give the set-up an unknown offset with prior $\sigma_{cI}$. Both give the same $Q_x$.
+- Centring values: Caltrans 5.5-2(a) gives 2 mm for an adjusted tribrach and 3 mm for a GNSS rod [read]. It does not say one axis or radial; radial is divided by $\sqrt2$.
+- A net of set-ups is planned from marks that see each other. What to count: two set-ups on every point that matters; both ends of every long leg; at least one check to a known point besides the backsight.
+
+## 2.8 Levelling in short (math/02 D.6)
+
+$$\sigma_{\Delta h}=\sigma_{km}\sqrt L\quad(L\text{ in km}),\qquad\text{or } \sigma_{setup}\sqrt{n_s};\qquad \text{limit of a closure: } m\sqrt M$$
+
+FGCS 1984 loops: 4, 5, 6, 8, 12 mm × √km for first I, first II, second I, second II, third [ours]. Redundancy = lines − new marks (with one mark held): one closed loop gives 1 in all, shared by its lines in proportion to length, $r_i=L_i/\sum L$ [derived]. So one loop with many lines finds a blunder but does not tell where; cross lines do.
+
+## 2.9 GNSS networks
+
+**Independent vectors.** A session with $R$ receivers gives $R(R-1)/2$ lines, but $R-1$ independent ones. Caltrans 6A.3-1: dependent baselines "shall not be used" [read].
+
+**The occupation model** [derived]. For each component, one row per occupation of mark $m$ in session $s$:
+
+$$y_{sm}=x_m-t_s,\qquad \sigma_{occ}^2=\tfrac12\sigma_{vec}^2+\sigma_c^2$$
+
+$t_s$ is a free shift of the session. It gives exactly the same $Q_x$ as $R-1$ vectors with their full covariance $\Sigma_{kl}=\sigma_{occ,base}^2+\delta_{kl}\sigma_{occ,k}^2$ (shown in example 2). It is the better form for planning: no choice of base, no trivial lines, and each row is what a crew does. It holds while the sky is the same for all receivers and the lines are short enough for their errors not to grow with length.
+
+**Counting**, per component, $n_o$ occupations, $S$ sessions, $p$ new marks, control held:
+
+$$r=n_o-S-p,\qquad S\ge\Big\lceil\frac{n\,p}{R-q}\Big\rceil$$
+
+($n$ occupations per mark, $q$ receivers on control). Independent loops: vectors − marks + 1. A loop inside one session closes by construction and checks nothing of the set-ups; so a loop needs vectors of two or more sessions (Caltrans 6A.3-1).
+
+**Length and time.** For static work of 4 to 24 h, by the law of Eckl and others, 2001, one component of a **vector**, 26 to 300 km ([ours: math/02 E.5]):
+
+$$\sigma_{vec}=\frac{k}{\sqrt T},\qquad k_N=9.5,\ k_E=9.9,\ k_U=36.5\ \text{mm}\sqrt{\text h}$$
+
+Length does not enter. It rests on GPS data of 1998 and one processor. NGS 92 (4.2) plans by total time $T$ for the same reason. Under 4 h, and for RTK, the law does not hold: use $\sigma=\sqrt{c^2+(p\,D)^2}$ with values from the user's own repeats, or the maker's as a start with a warning.
+
+**Covariance of a session before it is measured** (math/05 F.2, H.4): satellites from an orbit file, rows $-u^s$ (unit vectors to the satellites), one clock per system, one zenith delay for long lines:
+
+$$Q=\sigma_\varphi^2\,\beta\,\Big(\sum_t G_t^TW_tG_t\Big)^{-1}$$
+
+with $\beta$ a factor for errors that last longer than one epoch. Without $\beta$ the result falls as $1/\sqrt{\text{epochs}}$ and is far too good (math/05 G.4). $\beta$ is not known from an office. **So use the sky for shape and for "is this session possible", and the time law or the user's experience for size.** Our `gnss` crate gives formal sigmas that are too small today; a plan must not take them as they are.
+
+**Ties.** Two CORS in each session instead of one is worth more than it seems: it checks the control and doubles the redundancy (example 2). A repeated occupation is a second measurement only with a new set-up and another sky (NGS 92, 4.1; Caltrans 6A.3-3: tripod broken down between sessions) [read].
+
+## 2.10 How a layout is made better
+
+**One more observation** (row $f$, variance $q$) needs no new adjustment (math/03 B.5, L.4):
+
+$$Q_x'=Q_x-\frac{Q_xf^TfQ_x}{q+fQ_xf^T},\qquad r_{new}=\frac{q}{q+fQ_xf^T}$$
+
+**One less:** the same with $-q$; allowed only if $r_i>0$: $Q_x'=Q_x+\dfrac{Q_xf^TfQ_x}{q-fQ_xf^T}$. For a block, matrices in place of the scalars.
+
+**Moving a point:** $A$ changes, so solve again. A search over a grid of allowed places is enough for some tens of marks; the derivative of $Q_x$ is $dQ_x=-Q_x\,dN\,Q_x$.
+
+**Methods by program**
+
+| Method | How | Limits |
+|---|---|---|
+| Trial and error | a person changes the plan and looks | what today's programs support (part 4) |
+| Greedy add, then drop | best gain per minute; then remove what is not needed | not always the best plan; easy to explain |
+| Exchange | add one, drop one, while it helps | the same, better |
+| Weights by convex optimisation | $N$ is linear in the weights; least cost with $FQ_xF^T$ under limits | gives fractions: round, then test again |
+| Simulated annealing, genetic, particle swarm | random search; used for points and weights | [SR] turns to them because local methods "are usually stuck in the local minima or maxima"; result changes with the seed; hard to explain; many runs |
+
+**For our tool:** pattern first (part 5), then greedy with exchange, with the same input giving the same plan. Each step can be told in words: "added a set-up on K2, because corner 3 was measured only once".
+
+## 2.11 Example 1: one lot by total station
+
+**In** (invented). Metres, E and N. Control K1 (0, 0), K2 (120, 0), each with 10 mm in each axis, independent (as from RTK). Corners 1 (20, 60), 2 (65, 60), 3 (65, 90), 4 (20, 90). Direction 3″ (all sets), distance √(2² + (2 ppm·D)²) mm, centring one axis: instrument 1.5 mm for the whole set-up, target 2 mm for each sight. One orientation unknown per set-up.
+
+- **Plan A:** set-up on K1; direction and distance to K2 and the four corners: 10 observations.
+- **Plan B:** the same also from K2: 20 observations.
+
+| | Plan A | Plan B |
+|---|---|---|
+| Redundancy: $n+4$ control $-12-$ set-ups | 1 | 10 |
+| Sum of $r_i$, control included | 1.000000 | 10.000000 |
+| Pair 1-2 (45 m): $a,b$ mm; RPP; limit 22.25 | 6.635, 3.458; 16.24 | 5.971, 2.521; 14.62 |
+| Pair 2-3 (30 m), limit 21.50 | 5.233, 3.747; 12.81 | 4.409, 2.652; 10.79 |
+| Pair 3-4 (45 m), limit 22.25 | 6.705, 3.600; 16.41 | 6.033, 2.617; 14.77 |
+| Pair 4-1 (30 m), limit 21.50 | 4.938, 3.924; 12.09 | 4.381, 2.763; 10.72 |
+| Points 1 to 4 against the datum, $2.4477a$, mm | 28.3, 25.9, 32.6, 34.5 | 27.7, 25.2, 31.9, 33.9 |
+| $r_i$ of the sights to corners | **0** for all eight | 0.344 to 0.557 |
+| $r_i$ of the lines K1-K2 | direction 0, distance 0.049 | 0.353 to 0.613 |
+| $\nabla_0$, sights to corners | none | directions 28.6 to 52.7″, distances 16.2 to 18.3 mm |
+| Largest effect of such an error on a lot line | unlimited | 6.2 to 10.1 mm |
+
+**Reading**
+1. Plan A passes ALTA/NSPS on all lines with room to spare, and would hide any blunder at a corner.
+2. Plan B hardly makes the result finer. What it buys is control: nothing over about 10 mm stays hidden.
+3. Neither plan gives 2 cm against the datum. That comes from K1 and K2; no work at the lot can cure it. **Name the cause of a failure: control, geometry, or instrument.**
+
+**The greedy search from plan A**, eight candidates (corner from K2; tape line between neighbours), first aim fewest observations with $r_i<0.1$, second least sum of traces over the four pairs:
+
+| Step | Added | $r_i<0.1$ | Worst RPP / limit | Sum of traces, mm² |
+|---|---|---|---|---|
+| 0 | plan A | 10 | 0.738 | 195.10 |
+| 1 | set-up K2: K1 and corner 3 | 6 | 0.728 | 183.56 |
+| 2 | distance 1-2 | 3 | 0.725 | 173.36 |
+| 3 | corner 4 from K2 | 1 | 0.724 | 158.46 |
+| 4 | corner 1 from K2 | 0 | 0.698 | 147.20 |
+
+It ends with 17 observations + 2 = 19, one less than plan B, with a distance along a lot line that needs a third set-up or a tape. The search did not know that cost. **Costs must be in set-ups and minutes, not in observations.**
+
+**Second route.** Centring as unknown offsets with a prior instead of a covariance; derivatives by central differences; QR instead of normal equations: $Q_x$ of both plans agrees within $2\times10^{-8}$ mm². The sums of $r_i$ equal the redundancy. The $\nabla_0$ and the greedy table have one route.
+
+## 2.12 Example 2: four new marks by static GNSS
+
+**In** (invented). Marks P1 to P4; two CORS C1, C2 held without error, 26 to 200 km away, recording in every session; two receivers. Sessions: 1: P1 P2, 2: P3 P4, 3: P2 P3, 4: P4 P1. So every mark twice, each time with a new set-up. $\sigma_{vec}=k/\sqrt T$ as in 2.9; at the new marks 1.5 mm centring in each axis and 2 mm in antenna height. $T$ is the length of one session.
+
+**Counting.** 16 occupations − 4 sessions − 4 marks = **8**; by vectors 4 × 3 − 4 = 8. With one CORS: 12 − 4 − 4 = 4.
+
+| | 2 CORS, 4 h | 2 CORS, 10 h | 1 CORS, 4 h | 1 CORS, 10 h |
+|---|---|---|---|---|
+| $\sigma_{occ}$ at a mark, N, E, U, mm | 3.678, 3.808, 13.059 | 2.600, 2.674, 8.403 | as 4 h | as 10 h |
+| Sigma of a mark, N, E, U, mm | 3.028, 3.140, 10.958 | 2.090, 2.155, 7.021 | 3.335, 3.460, 12.164 | 2.277, 2.351, 7.780 |
+| Network accuracy 95 %, horizontal / up, mm | 7.6 / 21.5 | 5.2 / 13.8 | 8.3 / 23.8 | 5.7 / 15.3 |
+| Local, P1-P2 (same session) | 9.8 / 27.6 | 6.9 / 17.7 | 10.2 / 28.6 | 7.1 / 18.4 |
+| Local, P1-P3 (never together) | 10.4 / **29.5** | 7.2 / **18.9** | 11.1 / **31.3** | 7.7 / **20.1** |
+| NGS 92 class, limit horizontal / up | secondary 15 / 30: passes | primary 10 / 20: passes | secondary: **fails** | primary: **fails** |
+| $r_i$ of an occupation at a mark, up | 0.356 | 0.359 | 0.294 | 0.297 |
+| Smallest detectable error of antenna height, mm | 90.4 | 57.9 | 99.5 | 63.7 |
+| Its effect on the height of the mark, mm | 45.2 | 29.0 | 49.8 | 31.9 |
+
+$Q_x$ up, 2 CORS, 4 h, mm²: variance 120.069; covariance 20.816 for marks that shared a session, 6.829 for the others.
+
+**Reading**
+1. The marks pass against the datum with ease, and against each other only just. The pair that never shared a session is the worst. **Test local accuracy for all neighbours, not only for measured lines.** With one CORS both classes fail by 1.3 and 0.1 mm: too near to call with a law from 1998, and a reason to show the margin and not only pass or fail.
+2. If each mark is occupied once (sessions 1 and 2), the sigma up is 15.93 mm, the redundancy 2, and $r_i=0$ at every new mark. Any error of antenna height stays hidden.
+3. Even twice at 4 h, an antenna height wrong by 9 cm can pass the test, and spoil the height by 45 mm. That is why fixed-height tripods, and measuring heights twice in two units, belong in the crew's sheet: **a procedure closes the gap that the network cannot.** NGS asks for the first (9.1), Caltrans for the second (6A.3-3).
+4. All 24 lines entered as if independent give 7.737 mm up instead of 10.958: 29 % too good, with nothing measured more.
+
+**Second route.** Occupation model against vectors with full session covariance: equal within $10^{-13}$ mm². Simulation of 200 000 surveys, up, 2 CORS, 4 h: 10.913, 10.934, 10.940, 10.936 mm against 10.958. Sum of $r_i$ 8.000000 and 4.000000. $\nabla_0$ by one route. Checked against no outside program.
+
