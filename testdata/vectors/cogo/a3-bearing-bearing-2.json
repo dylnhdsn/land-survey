@@ -1,48 +1,53 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "Intersection by two bearings, ISG manual of 1976",
+  "title": "Intersection by two bearings at large coordinates",
   "operation": "intersect",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.3",
-    "example": "Example 2"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "the ISG manual of 1976 quoted in [UNSW]",
+  "kind": "derived",
+  "source": "our own numbers; second route, 60 digits outside the crate: both lines as c E - s N = k, solved by Cramer's rule; the distance along is the projection on the line",
   "inputs": {
     "first": {
       "kind": "line",
       "through": {
-        "east": 422145.515,
-        "north": 1817938.975
+        "east": 351207.482,
+        "north": 2210864.915
       },
-      "azimuth": "237-14-21.6"
+      "azimuth": "224-36-10.4"
     },
     "second": {
       "kind": "line",
       "through": {
-        "east": 398112.145,
-        "north": 1828011.324
+        "east": 330514.206,
+        "north": 2219377.538
       },
-      "azimuth": "165-53-42.8"
+      "azimuth": "152-08-55.7"
     }
   },
   "expected": {
     "count": 1,
-    "east_1": 403635.851,
-    "north_1": 1806028.287
+    "along_1": 15018.0523,
+    "east_1": 340661.9716,
+    "north_1": 2200172.2023
   },
   "tolerance": {
     "count": {
       "why": "text or whole number: exact"
     },
+    "along_1": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last digit given here"
+    },
     "east_1": {
-      "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "absolute": 5e-05,
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
-      "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "absolute": 5e-05,
+      "why": "half a unit of the last digit given here"
     }
   }
 }

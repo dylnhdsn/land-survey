@@ -1,69 +1,68 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "5000 m² cut off by a line perpendicular to a side",
+  "title": "5500 m² cut off by a line perpendicular to a side",
   "operation": "cut-azimuth",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "D.5",
-    "example": "Example 1"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 7, example 1",
+  "source": "our own numbers; second route, 60 digits outside the crate: bisection on the area of the clipped polygon by coordinates, over the easting of the line at northing 3440",
   "inputs": {
     "points": [
       {
-        "east": 2016.27,
-        "north": 4040.38
+        "east": 1200.0,
+        "north": 3400.0
       },
       {
-        "east": 2019.17,
-        "north": 4084.17
+        "east": 1188.5,
+        "north": 3461.25
       },
       {
-        "east": 2086.28,
-        "north": 4107.36
+        "east": 1251.8,
+        "north": 3498.4
       },
       {
-        "east": 2174.37,
-        "north": 4065.28
+        "east": 1340.25,
+        "north": 3470.1
       },
       {
-        "east": 2125.38,
-        "north": 4011.26
+        "east": 1322.7,
+        "north": 3392.65
       }
     ],
     "side_from": 4,
     "side_to": 0,
     "turned": "90-00-00",
-    "area": 5000,
+    "area": 5500,
     "area_holds": {
-      "east": 2020,
-      "north": 4060
+      "east": 1205,
+      "north": 3430
     }
   },
   "expected": {
-    "east_1": 2082.574344,
-    "north_1": 4022.684257,
-    "east_2": 2103.036839,
-    "north_2": 4099.355371
+    "east_1": 1255.985668,
+    "north_1": 3396.646335,
+    "east_2": 1261.887597,
+    "north_2": 3495.172425
   },
   "tolerance": {
     "east_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
-  },
-  "notes": "The source prints (2082.574, 4022.684) and (2103.036, 4099.356); the second point is rounded on the way there."
+  }
 }

@@ -295,7 +295,7 @@ const PARALLEL_SINE: f64 = 1e-10;
 /// A crossing within `tolerance_m` of the end of a segment or curve counts as that end, and its
 /// point is the end point itself.
 ///
-/// The tests agree with the examples of [UNSW] to the last printed digit.
+/// The tests agree with a second computation of 60 digits to the last digit of the vectors.
 ///
 /// # Errors
 /// Those named above, `zero-length`, `out-of-range`, `not-finite`.

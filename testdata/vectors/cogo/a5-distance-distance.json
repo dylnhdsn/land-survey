@@ -5,34 +5,34 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.5",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "[UNSW] chapter 2",
+  "kind": "derived",
+  "source": "our own numbers; second route, 60 digits outside the crate: the common chord of both circles put into the equation of the first, the quadratic in the easting solved",
   "inputs": {
     "first": {
       "kind": "circle",
       "centre": {
-        "east": 1859.75,
-        "north": 3722.63
+        "east": 2240.6,
+        "north": 5118.35
       },
-      "radius": 1537.75
+      "radius": 1412.8
     },
     "second": {
       "kind": "circle",
       "centre": {
-        "east": 1078.37,
-        "north": 2405.38
+        "east": 1385.15,
+        "north": 3904.7
       },
-      "radius": 2487.56
+      "radius": 2106.45
     }
   },
   "expected": {
     "count": 2,
-    "east_1": 850.038,
-    "north_1": 4882.439,
-    "east_2": 3361.66,
-    "north_2": 3392.568
+    "east_1": 1133.524,
+    "north_1": 5996.067,
+    "east_2": 3439.395,
+    "north_2": 4370.757
   },
   "tolerance": {
     "count": {
@@ -40,19 +40,19 @@
     },
     "east_1": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_2": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_2": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   },
   "notes": "The first point lies to the right of the line between the centres."

@@ -1,49 +1,49 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "Intersection by a bearing and a distance, the point of the source",
+  "title": "Intersection by a bearing and a distance, the first point along the line",
   "operation": "intersect-first",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.4",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "[UNSW] chapter 2",
+  "kind": "derived",
+  "source": "our own numbers; second route, 60 digits outside the crate: the line put into the equation of the circle, the quadratic in the distance along solved",
   "inputs": {
     "first": {
       "kind": "line",
       "through": {
-        "east": 100,
-        "north": 500
+        "east": 250.0,
+        "north": 900.0
       },
-      "azimuth": "27-09-47"
+      "azimuth": "48-32-16"
     },
     "second": {
       "kind": "circle",
       "centre": {
-        "east": 673.058,
-        "north": 1055.23
+        "east": 865.4,
+        "north": 1310.75
       },
-      "radius": 438.03
+      "radius": 395.2
     }
   },
   "expected": {
-    "along": 400.448,
-    "east": 282.814,
-    "north": 856.283
+    "along": 350.717,
+    "east": 512.824,
+    "north": 1132.219
   },
   "tolerance": {
     "along": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   }
 }

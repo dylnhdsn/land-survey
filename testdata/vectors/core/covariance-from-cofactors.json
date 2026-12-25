@@ -1,31 +1,31 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "Cofactors and m0 of a Leica SKI ASCII baseline",
+  "title": "Covariance from a cofactor and m0",
   "operation": "cofactor-to-sigma",
   "reference": {
     "document": "docs/research/formats/02-gnss.md",
     "entry": "Leica SKI ASCII",
-    "example": "Baseline ROB23 to JR20"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "example page of the SKI ASCII file cited in the entry",
+  "kind": "derived",
+  "source": "our own numbers; second route: sigma = m0 times the root of the cofactor, 1.3125 x 0.6 mm = 0.7875 mm, and the variance as its square, both exact",
   "inputs": {
-    "m0": 1.6353,
-    "cofactor_m2": 2.1e-07
+    "m0": 1.3125,
+    "cofactor_m2": 3.6e-07
   },
   "expected": {
-    "variance_mm2": 0.5616,
-    "sigma_mm": 0.75
+    "variance_mm2": 0.62015625,
+    "sigma_mm": 0.7875
   },
   "tolerance": {
     "variance_mm2": {
-      "absolute": 5e-05,
-      "why": "half a unit of the last printed digit, square millimetre"
+      "absolute": 5e-09,
+      "why": "half a unit of the last digit given here, square millimetre"
     },
     "sigma_mm": {
-      "absolute": 0.005,
-      "why": "half a unit of the last printed digit, millimetre"
+      "absolute": 5e-05,
+      "why": "half a unit of the last digit given here, millimetre"
     }
   },
-  "notes": "The file prints two digits of the cofactor."
+  "notes": "The variance is m0 squared times the cofactor."
 }

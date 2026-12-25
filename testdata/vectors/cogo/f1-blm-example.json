@@ -1,0 +1,63 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A description with a tie, a numbered list and a curve",
+  "operation": "read-description",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "F.1",
+    "example": "Excerpt A of formats/06-legal-and-records.md"
+  },
+  "kind": "published",
+  "source": "BLM, Specifications for Descriptions of Land (2017), example 1, pages 21 and 22: an example invented for teaching, a work of the US government; shortened as in the document",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "text": "COMMENCING at the corner of sections 15, 16, 21, and 22, marked with a 3 inch diameter iron pipe with cap marked R.L.S. 910,\nTHENCE, South 00° 16' 00\" West, on the line between sections 21 and 22, a distance of 867.90 feet to the center line of a 66 foot wide road parcel and the POINT OF BEGINNING;\nTHENCE, South 00° 16' 00\" West, continuing on the section line, a distance of 450.78 feet to the north 1/16 section corner;\nTHENCE, South 89° 54' 41\" West, a distance of 1325.26 feet to the northeast 1/16 section corner of section 21;\nTHENCE, North 00° 12' 00\" East, a distance of 823.02 feet to the center line;\nTHENCE, along the center line of said road parcel the following four (4) courses and distances:\n1. South 78° 48' 00\" East, a distance of 462.00 feet to a 1/2 inch diameter iron pipe for a point of curvature to the right, concave southwesterly,\n2. With said curve through a central angle of 42° 57' 00\", having a radius of 419.43 feet, an arc distance of 314.42 feet to a 1/2 inch diameter iron pipe,\n3. South 35° 51' 00\" East, a distance of 327.16 feet,\n4. North 70° 20' 02\" East, a distance of 447.26 feet being the POINT OF BEGINNING, containing 17.64 acres of land.\nBASIS OF BEARINGS: South 00° 16' 00\" West, by solar observation, referenced to the true meridian."
+  },
+  "expected": {
+    "readings": 1,
+    "ties": 1,
+    "courses": 7,
+    "printed_acres": 17.64,
+    "acres": 17.642,
+    "misclosure": 0.0,
+    "end_azimuth_4": 101.2,
+    "end_azimuth_5": 144.15,
+    "end_azimuth_7": 70.3339
+  },
+  "tolerance": {
+    "readings": {
+      "why": "text or whole number: exact"
+    },
+    "ties": {
+      "why": "text or whole number: exact"
+    },
+    "courses": {
+      "why": "text or whole number: exact"
+    },
+    "printed_acres": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    },
+    "acres": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "misclosure": {
+      "absolute": 0.01,
+      "why": "under 0.01 ft, as the document says"
+    },
+    "end_azimuth_4": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_azimuth_5": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_azimuth_7": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The acres and azimuths were computed for the document; the text prints 17.64 acres."
+}

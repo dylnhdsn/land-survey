@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "South-west quarter of a measured section",
+  "operation": "aliquot",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "E.5",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[BLM] 3-114 to 3-117",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "text": "the southwest quarter",
+    "section": {
+      "south_west": {
+        "east": 0,
+        "north": 0
+      },
+      "south": {
+        "east": 40.07,
+        "north": 0.01
+      },
+      "south_east": {
+        "east": 80.12,
+        "north": 0.05
+      },
+      "east": {
+        "east": 80.09,
+        "north": 40.14
+      },
+      "north_east": {
+        "east": 80.02,
+        "north": 80.2
+      },
+      "north": {
+        "east": 40.01,
+        "north": 80.1
+      },
+      "north_west": {
+        "east": -0.1,
+        "north": 79.95
+      },
+      "west": {
+        "east": -0.04,
+        "north": 39.96
+      }
+    }
+  },
+  "expected": {
+    "measured_acres": 160.3003,
+    "part_centre_east": 20.017501,
+    "part_centre_north": 20.005008
+  },
+  "tolerance": {
+    "measured_acres": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_centre_east": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "part_centre_north": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

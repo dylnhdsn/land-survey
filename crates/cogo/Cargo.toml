@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 landsurvey-core.workspace = true
+landsurvey-geodesy.workspace = true
 
 [dev-dependencies]
 landsurvey-testkit.workspace = true
