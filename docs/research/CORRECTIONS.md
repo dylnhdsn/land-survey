@@ -4,7 +4,7 @@ State of 2026-12-25. While the crates were built, their code was tested against 
 
 **How to read it.** *Corrected*: the document was wrong or too weak and now states what was proved; the old value stands beside it ("was ..."). *Note*: the document was silent or unclear, or the finding is a judgement; the text says what the code does, which is not a rule of the format or a published formula. *Not changed*: see the reason. *Replaced*: the document was not wrong, but its numbers may not go into a product; the old ones are not repeated here. Findings without a number of their own are named by their entry.
 
-Two rounds are in here. The second one took the findings of the projections (geodesy), of adjustment part 2, of the measurement corrections (observations), of coordinate geometry part 2 (cogo) and of the data layer; its rows stand below the line "second round" of each table. `core` and `formats` had no new findings then.
+Two rounds are in here. The second one took the findings of the projections and of part 3 (geodesy), of adjustment part 2, of the measurement corrections (observations), of coordinate geometry part 2 (cogo) and of the data layer; its rows stand below the line "second round" of each table. `core` and `formats` had no new findings then.
 
 ## core
 
@@ -121,6 +121,17 @@ All places are in formats/02.
 | C.8, SPCS 27 | math/01 C.8 | Note | No table of zones here, so none in the code |
 | C.8, SPCS 83 | math/01 C.8 | Note | The single zone of Kentucky is younger than the manual; its constants are from 10 KAR 5:010 |
 | In the published data of NGS | math/01 C.8, after the example of SPCS2022 | Note | Zone 492020: the scale printed by NGS is 1.974e-9 larger than three calculations; the other 952 zones agree |
+| *part 3 of the crate* | | | From the `FINDINGS.md` of the geodesy crate, part 3 (frames, geoids, heights), read on its branch before it was on `main` |
+| E.2, example 1 | math/01 E.2, example 1 | Corrected | Mean normal gravity 9.7991530929 is now 9.7991530823, by the entry's own formula; N − ζ = −0.41320 is now −0.41319 m |
+| BYN, first value | formats/05, BYN, "Real" | Corrected | `00 00 2C BA` and 11.450 m are now `00 00 2D BA` and 11.706 m |
+| E.1, normal gravity at 45° | math/01 E.1, second route | Corrected | "Met to all its digits" is now 0.51 units of the last digit apart |
+| D.2, full rotation against small angles | math/01 D.2 | Note | 0.12 mm at 1″ depends on the place; at GODE it is 0.21 mm |
+| E.5, which rule GEOID18 needs | math/01 E.5, after the example of the spline | Note | Settled: the natural spline, by ten published heights in the mountains of California; the biquadratic rule is 11 to 14 mm off there |
+| E.5, INTG near the edge | math/01 E.5, rule 2 | Note | Still not confirmed; what the code does |
+| C.8, a place far outside its zone | math/01 C.8 | Note | The limits at which the code warns, our choice |
+| D.5, realisations with equal parameters | math/01 D.5 | Note | The code refuses a way between realisations that share one row |
+| D.8 | math/01 D.8 | Note | No published example to NATRF2022; what the tests show instead |
+| D.3, third value | math/01 D.3 | Not changed | The entry already says that the published Z is 5 mm off |
 
 ## observations
 

@@ -1214,6 +1214,8 @@ With $k$ from the projection and $R_G=a\sqrt{1-e^2}/(1-e^2\sin^2\varphi)$ [D23 E
 
 All values printed by NGS were reproduced to the last digit for these three points; so were three further zones (081010, 081015, 081017), with 0.5 mm as the largest difference in a coordinate.
 
+Note on places far outside a zone (geodesy finding C.8, part 3): no borders of zones are given here. The code of `crates/geodesy` warns when $|k-1|$ is above 3000 ppm or the convergence above 8°. These limits are our choice; every point that NGS published for a zone lies inside. Wider ones hold for SPCS2022 020001 and 480001, SPCS 83 5010 and UPS. No warning does not mean that the place lies in the zone.
+
 Note on zone 492020 (geodesy finding "In the published data of NGS"): the code of `crates/geodesy` reproduces the example points of all 953 zones to half a unit of the last printed digit, except the scale of this one, UT_BRAL. NGS prints 1.000379818; the code and two separate calculations give 1.000379816026, that is $1.974\cdot10^{-9}$ less. Easting, northing and convergence agree. The combined factor and the distortion printed there follow from the printed scale. A cut series at NGS would explain it; that is not confirmed. The table is beta: look again when it is released.
 
 **Design method of NGS** [D23 sec. 3], [NGS22 sec. 6]:
@@ -1434,7 +1436,7 @@ Three parameters: $\mathbf R=0,s=0$. Seven: no rates.
 
 $$\mathbf R_X=\begin{bmatrix}1&0&0\\0&c&-s\\0&s&c\end{bmatrix},\quad\mathbf R_Y=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},\quad\mathbf R_Z=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix}$$
 
-($c,s$ = cosine and sine of the angle of that axis). Published parameters were estimated with the small-angle form, so use the small-angle form with them. The full form is for large rotations, for example a local site calibration. Difference between both, all three angles equal (derived): 0.0001 mm at 0.03″, 0.12 mm at 1″, 12 mm at 10″.
+($c,s$ = cosine and sine of the angle of that axis). Published parameters were estimated with the small-angle form, so use the small-angle form with them. The full form is for large rotations, for example a local site calibration. Difference between both, all three angles equal (derived): 0.0001 mm at 0.03″, 0.12 mm at 1″, 12 mm at 10″. Note (geodesy finding D.2, part 3): this depends on the place, which was not stated; at GODE it is 0.21 mm at 1″. For a test compare with the terms of second order, $\theta^2(-X+Y+Z,\,-Y+Z,\,-Z)$.
 
 **Inverse.** Exact: $\ \mathbf X_A=\big[(1+s)\mathbf I\pm[\mathbf R]_\times\big]^{-1}(\mathbf X_B-\mathbf T)$. Common: apply the same formula with all signs reversed; error of the order $(|s|+|\mathbf R|)|\mathbf T|$, 0.0001 mm in the example below, up to 1 cm for old datums.
 
@@ -1532,6 +1534,8 @@ $$\Delta h=\Delta X\cos\varphi\cos\lambda+\Delta Y\cos\varphi\sin\lambda+\Delta 
 | rate | 0.1 | 0.0 | −1.7 | 0 | 0 | 0 | 0.11 |
 | ITRF97 = ITRF96 = ITRF94 | 6.0 | −0.9 | −62.4 | 0 | 0 | −0.26 | 3.38 |
 | rate | 0.1 | −0.6 | −3.1 | 0 | 0 | −0.02 | 0.12 |
+
+Note (geodesy finding D.5, part 3): NAD 83(2011), (CORS96) and (NSRS2007) share one row. A way there and back would return the same coordinates and hide centimetres, so the code of `crates/geodesy` refuses it (`same-parameters`).
 
 ITRF2020, IGS20, IGb20, ITRF2020-u2023 and WGS 84(G2296) are treated as one frame there.
 
@@ -1695,6 +1699,8 @@ Point at $v=1.3$ (column), $u=1.6$ (row). Bilinear: −19.888340. Biquadratic, w
 
 **Sources.** [HTDP], [NCAT], [NGS22].
 
+Note (geodesy finding D.8, part 3): no published example to NATRF2022 exists. The code is tested in parts: the ITRF2020 half by Exercise 5 of HTDP, the sign and size of the rotation by the velocity of GODE.
+
 ## D.9 Covariance propagation through transformations
 
 **Formulas.** For $\mathbf y=g(\mathbf x,\mathbf p)$ with independent $\mathbf x$ and parameters $\mathbf p$: $\ \boldsymbol\Sigma_y=\mathbf J_x\boldsymbol\Sigma_x\mathbf J_x^T+\mathbf J_p\boldsymbol\Sigma_p\mathbf J_p^T$.
@@ -1754,7 +1760,7 @@ Mean normal gravity between the ellipsoid and normal height $H^*$: $\ \bar\gamma
 
 **Example** (derived; the constants $k,m,U_0$ recompute to the published digits). $\varphi=40°$: $\gamma_0=9.8016982964$ (series 9.8016982965); at $h=1650$ m $\gamma=9.7966084919$ m/s². $\gamma_0(45°)=9.8061992025$.
 
-**Second route.** [M80] prints $\gamma_0(45°)=9.806199203$ m/s², so the last figure above is also a **published** value, met to all its digits. For $\bar\gamma$ see the 87 published lines of E.2.
+**Second route.** [M80] prints $\gamma_0(45°)=9.806199203$ m/s², against 9.80619920249 from the printed constants: 0.51 units of the last digit apart, because the constants are rounded too (was "met to all its digits", corrected from geodesy finding E.1, part 3). For $\bar\gamma$ see the 87 published lines of E.2.
 
 **Numerical care.** Use radians in $\sin^2\varphi$; $h$ up to 10 km only in the second-order form.
 
@@ -1784,7 +1790,7 @@ $$H^*=\frac C{\gamma_0}\Big[1+(1+f+m-2f\sin^2\varphi)\frac C{a\gamma_0}+\Big(\fr
 
 **Partials.** $\partial H/\partial C\approx1/\bar g$; $\partial H/\partial g\approx-H/\bar g$: at 1650 m, 1 mGal changes $H$ by 1.7 mm.
 
-**Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530929$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41320$ m by both forms.
+**Example** (derived). $\varphi=40°$, $C=16168.5$ m²/s² (1616.85 gpu), surface $g=9.7960$ m/s². Helmert: $\bar g=9.7966997708$, $H=1650.40273$ m. Normal: $\bar\gamma=9.7991530823$, $H^*=1649.98953$ m. Dynamic: 1648.80399 m. $N-\zeta=-0.41319$ m by both forms. ($\bar\gamma$ was 9.7991530929 and $N-\zeta$ was $-0.41320$, corrected from geodesy finding E.2, part 3: the old $\bar\gamma$ was $C/H^*$ with $H^*$ from the series, which is 2 µm short, and not the formula of E.1.)
 
 **Example 2** (published values, recomputed here). NGS publishes test points for the beta of NAPGD2022 with $H$, surface gravity, $N-\zeta$ and $H^{dyn}$ [NAPT]. Route A, exact for these data: $H^*=H+(N-\zeta)$, $C=H^*\bar\gamma$ with $\bar\gamma$ of E.1, $H^{dyn}=C/9.806199$. Route B, the Helmert rule: $C=H(g+4.24\cdot10^{-7}H)$.
 
@@ -1862,7 +1868,7 @@ Constraining to bench marks: estimate an offset and tilts, $h_i-H_i-N_i=c+a_n\,n
 **GEOID18 and earlier NGS geoids: what INTG does** [INTG]. NGS's own program does **not** use the biquadratic rule of D.7. With $i=\lfloor u\rfloor$, $j=\lfloor v\rfloor$ (counted from 0 at the south-west node) and $n_\varphi,n_\lambda$ the numbers of rows and columns:
 
 1. If the point is within 0.0001° of node $(i,j)$ in both coordinates, the node value is returned.
-2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$. (These limits fit indices counted from 1. Counted from 0, the window lies inside the grid only for $2\le i\le n_\varphi-4$ and $2\le j\le n_\lambda-4$: use these. Which rule INTG applies in the row and column next to the edge was not read again: "Not confirmed".)
+2. If $3\le i<n_\varphi-2$ and $3\le j<n_\lambda-2$: **natural cubic spline on a 6×6 window**, rows $i-2\ldots i+3$, columns $j-2\ldots j+3$. (These limits fit indices counted from 1. Counted from 0, the window lies inside the grid only for $2\le i\le n_\varphi-4$ and $2\le j\le n_\lambda-4$: use these. Which rule INTG applies in the row and column next to the edge was not read again: "Not confirmed". Note, geodesy finding E.5, INTG near the edge, part 3: the code of `crates/geodesy` takes 6×6 nodes where they exist, then 4×4, then bilinear.)
 3. Nearer to the edge: the same on a 4×4 window; at the edge itself: bilinear.
 
 *Spline on $f_0\ldots f_{n-1}$ with unit spacing.* Second derivatives $r_k$ with $r_0=r_{n-1}=0$ from $\ r_{k-1}+4r_k+r_{k+1}=6(f_{k+1}-2f_k+f_{k-1})$. Solved by one sweep up and one down:
@@ -1887,6 +1893,8 @@ Apply along each of the six rows at $x=2+(v-j)$, then once through the six resul
 | row 5 | −20.620 | −20.568 | −20.511 | −20.451 | −20.391 | −20.334 |
 
 Point $x=2.3$, $y=2.6$. Row results: −19.8562293, −19.9021838, −19.9846927, −20.1149457, −20.2916851, −20.4931811. Value **−20.0568497**; bilinear −20.0656600; the smooth function behind the nodes has −20.0565808. Second route: the same spline from a direct solution of the linear system for $r_k$, in the symmetric form of the cubic; it agrees to all 7 digits. This is not an independent check, and no real GEOID18 value was used.
+
+*Which rule GEOID18 needs: settled* (note, geodesy finding E.5, part 3). Ten heights of the geoid service of NGS in the mountains of California, asked on 2026-12-25, agree with the natural spline within 0.5 mm; the biquadratic rule is 11 to 14 mm off there. 332 geoid heights on datasheets agree within 1.1 mm with the spline and 2.4 mm with the biquadratic rule.
 
 **GEOID2022: format, and which rule the published numbers support.**
 
@@ -2550,7 +2558,7 @@ All links read on 2026-12-24. "PD" = work of the United States government, publi
 - **D.5** The ITRF tables were read through NGS and EPSG, not at the ITRF site, which returned "not found" for the addresses tried. The GDA2020 Technical Manual did not load; its values were read from the EPSG entry.
 - **D.6** The content of the IFDM2022 grids (total or residual motion, fields, interpolation): the NetCDF files offered by the beta NCAT were not opened. The TRANS4D papers (doi 10.1002/2016JB012884, 10.1061/(ASCE)SU.1943-5428.0000377, 10.1515/jag-2023-0004) were read in abstract only.
 - **D.7** The size of the NADCON error for NAD 27 (commonly quoted value). The sign of the longitude shifts in NADCON 5 `.b` files is settled: positive east, see D.7.
-- **E.5** Whether the limits of INTG's 6×6 window count from 0 or from 1; the layout of the xGEOID binary files (`.b` or 44-byte header); the interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation is known only from the source code of INTG (US government work, see [INTG]). **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
+- **E.5** Whether the limits of INTG's 6×6 window count from 0 or from 1; the layout of the xGEOID binary files (`.b` or 44-byte header); the interpolation rule of XINTG for the xGEOID models (technical report: 404 at NGS and in the archive); the BYN field for the interpolation method announced for CGVD2013v1; the accuracy of EGM2008 as a geoid (Pavlis et al. 2012 not read); the GEOID18 interpolation was known only from the source code of INTG (US government work, see [INTG]); it is confirmed by published heights now, see E.5. **E.6** The corrector values per gauge (grids of NGS, not opened); a published example of a corrected IGLD 85 height; the sign of the corrector in use is derived from its definition; the reason for the three sets of constants in the VDatum table.
 - **F.1** The current GLONASS interface document (edition 5.1 and the CDMA set); the older edition 4.0 was read. **F.3** Only an outline. **F.4** No published test case was reached (wanted: DEHANTTIDEINEL of the IERS Conventions).
 - **G.1** The French arpent of 180 French feet, and arpents outside the two regions of the BLM Manual (wanted: a state law). The state list of the foot is that of NGS of 2018; later changes are known only for the ten states of R1. **G.4** A published statement of the linear interpolation between IGRF sets; test values for a past date.
 - **E.5, E.6, F.4, G.3** Statements of size or practice given without a tag (tilt of NAVD 88, 26 gauges of NGVD 29, baseline length at which tides cancel, the end of south azimuths) are general knowledge.

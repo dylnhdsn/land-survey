@@ -15,12 +15,12 @@ State of 2026-12-25. This page says what each document holds, what is still open
 | [formats/02-gnss.md](formats/02-gnss.md) | GNSS: receiver files, orbits, corrections, vectors, processing reports | 30,538 | parsers written from the entries ran on some 70 real files; excerpts are marked real, invented or constructed. RTCM 3, SBF, UBX, GREIS and BINEX come from open decoders. |
 | [formats/03-exchange-and-cad.md](formats/03-exchange-and-cad.md) | LandXML, DXF, DWG, DGN, IFC, GIS exchange, terrain models | 24,267 | every entry against its sources; sample files parsed by script (LandXML 19, DXF 7 and others). Most samples are small test files, not survey office files. |
 | [formats/04-point-clouds-and-imagery.md](formats/04-point-clouds-and-imagery.md) | Point clouds, scanner files, drone images and rasters | 18,629 | scripts written from the entries read real files (LAS 18, E57 8, PTX 4, PTS 4, MRK 2 and others), all small. E57 rests on the open implementation. |
-| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,610 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
-| [formats/06-legal-and-records.md](formats/06-legal-and-records.md) | Deeds, plats, land descriptions, title commitments, recording files, with two grammars | 19,141 | entries against sources, some in parts; grammars run on 14 Federal Register notices and 30 land orders; PRIA tables compared with the DTDs. |
-| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 31,899 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
-| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,030 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
-| [math/03-adjustment.md](math/03-adjustment.md) | Least squares, tests, reliability, accuracy measures, traverses, robust and large nets, calibration to a site | 33,808 | derived examples by two routes; several published ones reproduced. No published whole combined net of GNSS, total station and levelling was found. |
-| [math/04-cogo.md](math/04-cogo.md) | Coordinate geometry, curves, spirals, areas, BLM corners, descriptions, plat tables, volumes, LandXML and DXF geometry | 22,069 | worked examples in every entry, part of them published; the rest derived. LandXML and DXF rules come from formats/03. |
+| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,628 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
+| [formats/06-legal-and-records.md](formats/06-legal-and-records.md) | Deeds, plats, land descriptions, title commitments, recording files, with two grammars | 19,304 | entries against sources, some in parts; grammars run on 14 Federal Register notices and 30 land orders; PRIA tables compared with the DTDs. |
+| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 32,635 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
+| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,408 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
+| [math/03-adjustment.md](math/03-adjustment.md) | Least squares, tests, reliability, accuracy measures, traverses, robust and large nets, calibration to a site | 34,629 | derived examples by two routes; several published ones reproduced. No published whole combined net of GNSS, total station and levelling was found. |
+| [math/04-cogo.md](math/04-cogo.md) | Coordinate geometry, curves, spirals, areas, BLM corners, descriptions, plat tables, volumes, LandXML and DXF geometry | 22,418 | worked examples in every entry, part of them published; the rest derived. LandXML and DXF rules come from formats/03. |
 | [math/05-gnss.md](math/05-gnss.md) | GNSS from the raw signal to the vector: orbits, clocks, delays, tides, ambiguities, PPP, frames, RTK checks | 36,310 | 69 worked examples, 20 published; I.14 recomputed by a second script. No other person or program has checked the derived ones. |
 | [math/06-imaging-lidar-surfaces.md](math/06-imaging-lidar-surfaces.md) | Photogrammetry, laser scanning, point clouds, terrain models, volumes, building outlines | 24,231 | 72 worked examples, 10 published, others with a second route. Bundle, self-calibration and boresight examples are simulations, each with an exact test. |
 | [data/01-public-data.md](data/01-public-data.md) | Public data: grids, frames, control, CORS, orbits, antenna files, magnetic models, elevation; address, login, age, terms, what the program may fetch by itself; the same as records in [catalogue.json](data/catalogue.json) | 26,928 | addresses asked on one day, mostly by header or listing, few files opened. Six fresh readers, 36 data sets; the last six passed in full. Terms are our reading, not legal advice, and were not read for every source. |
@@ -170,7 +170,7 @@ Only points that matter for code: unknown, unverified or not tested. Test them o
 - D.5: ITRF and GDA2020 parameters read through NGS and EPSG, not at the issuer.
 - D.6: content, fields and interpolation of the IFDM2022 grids unknown.
 - E.5: whether the limits of the 6×6 window in NGS's INTG count from 0 or 1; layout of the xGEOID binary files.
-- E.5: interpolation rules for xGEOID and CGVD2013v1 unknown; GEOID18's rule comes from INTG source code only.
+- E.5: interpolation rules for xGEOID and CGVD2013v1 unknown.
 - E.6: sign of the IGLD 85 corrector is derived; no published example; reason for three sets of VDatum constants unknown.
 - F.1: current GLONASS interface document not read; edition 4.0 was used.
 - F.3, F.4: outline only, and no published test case for tides.
@@ -181,7 +181,7 @@ Only points that matter for code: unknown, unverified or not tested. Test them o
 
 - A.5: vertical angle part of ISO 17123-3 not seen.
 - A.9: gyro torque, period and turning-point mean are textbook knowledge without a source read.
-- A.10: diurnal aberration has no source read.
+- A.10: diurnal aberration has no source read; its value follows from the rotation of the Earth.
 - B.2: ppm constants of current Trimble S, SX, R not published; read them from the instrument. Topcon's fraction layout assumed.
 - B.3: second velocity correction is derived; 0.25 for microwaves has no source.
 - B.4: glass index 1.53 and the -34.4 mm constant have no maker source read.
@@ -293,4 +293,4 @@ Open questions, not legal advice. The facts for 1 to 11 are in [formats/06](form
 
 ## Contradictions not settled
 
-1. **Interpolation of older NGS geoids.** NGS's program INTG uses a cubic spline on 6×6 nodes; the page of NGS's VDatum says biquadratic for geoids. See [formats 05](formats/05-gis-and-control.md), start of the grid part, and the rule itself in [math 01](math/01-geodesy.md), E.5. Our documents use the rule of INTG for GEOID18. In the two mountain cases of math 01 a spline (on 4×4 nodes) and the biquadratic rule were 2 to 4 mm apart.
+1. **Interpolation of older NGS geoids.** Settled for GEOID18: published heights in the mountains of California fit the spline of INTG and not the biquadratic rule (math 01, E.5). For older models it is still open. NGS's program INTG uses a cubic spline on 6×6 nodes; the page of NGS's VDatum says biquadratic for geoids. See [formats 05](formats/05-gis-and-control.md), start of the grid part, and the rule itself in [math 01](math/01-geodesy.md), E.5. Our documents use the rule of INTG for GEOID18. In the two mountain cases of math 01 a spline (on 4×4 nodes) and the biquadratic rule were 2 to 4 mm apart.
