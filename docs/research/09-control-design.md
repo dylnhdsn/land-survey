@@ -364,9 +364,53 @@ $Q_x$ up, 2 CORS, 4 h, mm²: variance 120.069; covariance 20.816 for marks that 
 
 ---
 
+# 3. What can be known before going out, from public data
+
+States and terms are those of [data/01](data/01-public-data.md) and of the README of `crates/fetch` [ours], unless marked [read]. "May fetch" is a state of our catalogue.
+
+| What | Source | Terms and state | What it tells | How far to trust it |
+|---|---|---|---|---|
+| Passive marks | NGS data sheets: state archive (California 45 MB) or `geodesy.noaa.gov/api/nde/pid` for one mark; the service also has a call by bounds, `/api/nde/bounds` | public domain by inference; may fetch; the page `ds_mark.prl` is barred to programs | position, height and how it was found, accuracies, stability, description, how to reach it, reports of recovery | The numbers: good, with their tag and epoch. **That the mark is there: only as good as the last report.** An old "good" is a hope. Land may have moved, above all where it subsides |
+| Which height is usable | the same sheet | the same | levelled, by GPS, reset, or from old work (NGS 92, 8.2 ranks five kinds [read]) | Caltrans takes only heights printed to 0.01 ft for vertical project control (9.2) [read] |
+| Shared OPUS solutions | `/api/opus/pid` | by inference; names and photographs left out | that somebody occupied the mark, and when | A sign that the mark lived on that day. NGS says not to use them as control [ours: 02, 1.7] |
+| Stations that run all the time | NOAA CORS network, lists on `noaa-cors-pds` | may fetch; name NOAA | place, speed, equipment | The position: very good. That it records on your day: **not promised**; plan a spare. Caltrans asks for a look at the time series (9.2) [read] |
+| California stations | CSRC table, epoch 2025.00, 1068 stations | terms unclear: ask before shipping | positions in the state's present epoch | Another epoch than NGS (2010.00): never mix |
+| Real-time networks | CRTN and others | account of the user | whether network RTK is possible | Mobile reception at the site is not known |
+| Satellites on a date | GPS broadcast messages of a day before (may fetch). The almanac servers of the Coast Guard and CelesTrak are closed to us | public domain | who is above the horizon, dilution | Direction: enough for weeks ahead by an almanac (math/05 H.4); that old **broadcast** messages serve as well is likely and **not tested**. Health on the day is not known |
+| Horizon from terrain | USGS 3DEP, 1/3 second or 1 m | public domain; may fetch; one tile of 1/3 second is some 520 MB, so read parts of it by range | hills, sight lines over ground | The bare ground: no trees, no buildings. Good enough to **exclude** a sight, never to promise one |
+| Trees and buildings | lidar point clouds of 3DEP; NAIP images | public domain | obstructions at the date of the flight | Some years old. Leaves and new buildings are missing |
+| Corners of the public land survey | BLM CadNSDI service | by inference | where to search | A search position, not control |
+| Parcels, owners | county servers | differ; mostly not read; do not ship | whom to ask for entry | A tax map is no boundary, and public ownership is no right to enter |
+| Records of survey, county bench marks | counties | [states/california.md](states/california.md), section 5 | marks that NGS does not know | By a person, mostly |
+
+**For the planner**
+- Give each mark a *chance to be found*: last seen when, by whom, kind of setting. We have no source for a formula; show the facts, and always plan a **spare** for each mark the plan depends on.
+- Ask: "does the plan still pass if this mark is gone?" That is the plan solved again without it, one run per mark. It costs little and is the most useful warning before a long drive.
+- Marks that anybody can reach with an open sky are worth more than better ones behind a gate [practice].
+
+---
+
+# 4. What the programs of today do
+
+| Program | What it does for a plan | What the user does by hand | Source |
+|---|---|---|---|
+| **STAR\*NET** (manual of version 6) | "Run > Preanalysis" with approximate coordinates and lines without values; gives sigmas and ellipses. Works on an existing job too, to test added measurements | Invents and types the layout; chooses the sigmas; if too large, "add more observations" and run again. No proposal is described | manual 6.5 and example 7 [read, in a copy on the server of a state agency; not checked against the publisher's copy, and old] |
+| **JAG3D** (open, GPL) | names all of zero, first and second order design, and "supports a pre-analysis of an intended network"; has reliability measures | layout and sigmas | [product page](https://software.applied-geodesy.org/en/) [read]; how to run it was not found in the page on configuration |
+| **MOVE3** (Sweco) | "adjustment and design" of 3D, 2D and 1D networks by the Delft theory; "precision and reliability analysis" | not known: the manual was not read | [product page](https://move3software.com/our-product/) [read] |
+| **Leica Infinity** | has a command **"Run Pre-Analysis"**, but it checks observations that exist: missing or problematic data | – | [Leica](https://leica-geosystems.com/products/gnss-systems/software/leica-infinity/network-adjustment) [read] |
+| **Trimble Business Center** | nothing on planning on the one help page read, "[Understanding Network Adjustment](https://help.fieldsystems.trimble.com/tbc/1934.htm)" | – | [read]; the rest of the help was not read, so this proves nothing |
+| **Carlson SurvNET** | the words "preanalysis" and "pre-analysis" do not occur in the manual | – | manual of 2024, searched, not read in full |
+| **OPUS Projects** | the proposal form wants a network sketch, an observation schedule and photographs of mark types uploaded | draws both outside the program | [user guide, section 2](https://geodesy.noaa.gov/OPUS-Projects/user_guide/section2.html) [read] |
+
+**Note the word.** "Pre-analysis" means a forecast in STAR\*NET and JAG3D, and a data check in Infinity. Our screen should say "forecast".
+
+**What is left to the user in all that we read:** choosing marks, inventing the layout, typing it, choosing honest sigmas, reading the rule, turning ellipses into the rule's terms, the schedule, the sketch, and the sheet for the crew. [02, section 1.6](02-market.md) came to the same finding. It is a finding about public pages, not proof that no such program exists.
+
+---
+
 # 5. The process we could automate (proposal)
 
-All of part 5 is a proposal. (Parts 3 and 4 follow it in the order of writing.)
+All of part 5 is a proposal. "Core today" is from the READMEs of the crates and `docs/dev/CLI.md`, read on 2026-12-25; no code was run.
 
 **The promise in one line:** the user draws the site, says what it is for, and gets a plan that passes the rule, or a plain reason why it cannot.
 
@@ -392,10 +436,10 @@ D = the program decides; P = the program proposes, a person can change it; S = o
 | Step | What happens | D / P / S | Core today | Missing (crate) |
 |---|---|---|---|---|
 | 1 Rule to numbers | limits per point, per pair, for repeats, spacing, counts | P; choice of the rule: S | ALTA and state rules in `adjust` `standards` | NGS 92 and Caltrans as data with edition and section (`adjust`, tables) |
-| 2 Find marks | ask for marks and CORS around the site | D (fetching with consent) | nearest CORS from a list in `fetch`; one mark by PID; state file; reader for data sheets in `formats` | marks by box or radius (`fetch`) |
+| 2 Find marks | ask for marks and CORS around the site | D (fetching with consent) | nearest CORS from a list in `fetch`; one mark by PID; state file | marks by box or radius (`fetch`); a reader for data sheets (`formats`: none found by a search for the word) |
 | 3 Rank marks | accuracy, kind of height, stability, last report, distance, quadrant, sky | P; **which marks are held: S** | covariance of a data sheet: `adjust` `datum::datasheet_covariance` | the ranking (new planner module) |
 | 4 First layout | a pattern by purpose (5.3) | P; final place of a new mark: S | – | patterns (planner) |
-| 5 What sees what | sights over terrain; sky at each mark | D from data; confirmed on site: S | orbits and dilution in `gnss`; surfaces in `imaging` [not checked here] | sight line and horizon from terrain, count and DOP behind an obstruction over a day, math/05 H.4 (`gnss`, `imaging`) |
+| 5 What sees what | sights over terrain; sky at each mark | D from data; confirmed on site: S | orbits and dilution in `gnss` | sight line and horizon from terrain, count and DOP behind an obstruction over a day, math/05 H.4 (`gnss`); terrain (`imaging`, which is still empty) |
 | 6 Sigmas | from instruments, centring, session time | P; each shown with its origin | `adjust` `weighting`; `angle precision` | time law of 2.9 and a table of the user's own experience (`gnss` or planner) |
 | 7 Forecast | $Q_x$, ellipses, pairs, $\nabla_0$ and effect | D | all formulas in `adjust`, parts F and G; `session plan` counts | a call that takes a plan **without values**; the covariance **between two points** in the answer of `plane adjust` and `space adjust`; sessions with joint covariance and set-up centring in the commands (library only today); patterns of 2.6 for occupations (`adjust`, `cli`) |
 | 8 Improve | greedy with exchange until all pass; costs in set-ups and minutes | P, each change in words | add, remove and predict one observation: `Estimate::{with, without, predicted}` | math/03 L: candidates, gains, costs, stop (`adjust` for the gain, planner for the rest) |
@@ -456,3 +500,49 @@ Keep the plan unchanged beside the result. The group factors go into the user's 
 
 Whether the mark still exists and has not moved; trees and new buildings; whether one may enter; traffic; radio noise and reflections; how careful the crew is; the state of the ionosphere on the day. Each is a line on the crew sheet, not a hidden assumption.
 
+---
+
+# 6. Open points, and sources
+
+## 6.1 Open
+
+1. **NGS 92, tables 4.3 to 4.5 and 5.6:** cells shifted in the text layer; figure 14 is a chart. A person looks at both pages once.
+2. **Not opened:** the original of FGDC-STD-007.2; the FGCC 1989 text that Caltrans 5.7 rests on; PRC 8813.1 to 8816 at an official source (closed to programs); manuals of MOVE3, Infinity and TBC; the current STAR\*NET manual.
+3. **Caltrans, levelling factors:** chapter 5 and chapter 8 differ (1.5). Which one governs is for Caltrans to say. Chapters 6 to 8 are of 2006; whether new ones are coming is not known.
+4. **Time law for GNSS:** data of 1998, GPS only, 4 to 24 h. No open law was looked for with several systems, for 15 min to 4 h, or for RTK. Until then: the user's own repeats.
+5. **Realistic GNSS sigmas** of our core: part 3 of `gnss` works on it.
+6. **Old broadcast messages as an almanac:** compute one day from messages 7, 14 and 28 days old and compare directions. Cheap to do with our own core.
+7. **Limits for "well checked":** no agency number found. The design unit should start from the effect on the result: hidden error on a lot line at most the size of the limit itself. A choice, to be confirmed by a surveyor.
+8. **Costs** (minutes for a set-up, a sight, a drive): no source. Ask surveyors; until then settings of the user.
+9. **The chance that a mark is gone:** no formula found; not searched in depth.
+10. **Examples:** no published plan with all numbers was recomputed. Both examples are ours, with two routes by the same author, which is no independent check.
+11. **Accuracy of a drone map from a target layout:** outside this unit.
+
+## 6.2 Rows for `docs/dev/licences.tsv`
+
+Columns as in that file, shortened; "exists" means that the server has a row already. Our reading, not legal advice.
+
+| name | kind | licence or terms | may use | may ship | may fetch by itself | duties | open question |
+|---|---|---|---|---|---|---|---|
+| NOAA TM NOS NGS 92, limits of tables 1 to 9 | data | work of a US agency; no condition seen in the document | yes | yes | no need | name document and date | shifted cells (6.1, 1) |
+| FGDC-STD-007.2-1998, table 2.1 | data | US federal standard; terms not read | yes | yes, by inference | no need | name it | original not opened |
+| Caltrans Surveys Manual, chapters 5, 6, 7, 9, limits | data | "© California Department of Transportation" on each page; no licence read | yes, numbers and section names | numbers yes, by inference; **no text or figures** | no | name chapter and date | terms of dot.ca.gov not read; for counsel |
+| Eckl and others 2001, constants $k_N,k_E,k_U$ | data | journal article on an NGS page; terms not read | yes | three numbers, by inference | no | cite | – |
+| BLM and Forest Service GPS standards 2001, polynomial $K_p$ | formula | work of US agencies | yes | yes | no need | cite | – |
+| STAR\*NET manual, version 6 | document | copyright of the maker | read only | no | no | – | read in a copy |
+| AbdAllah and Wang 2022 [SR] | document | CC BY 4.0 [ours: math/03 L.1] | yes | yes | no | credit | – |
+| ALTA/NSPS 2026, 20 mm + 50 ppm | data | copyright of ALTA and NSPS | yes, the numbers | numbers yes, no text | no | cite | in the core already |
+| geodesy.noaa.gov, noaa-cors-pds, prd-tnm, gis.blm.gov | data service | exists | – | – | – | – | `/api/nde/bounds` is not in our catalogue as a data set |
+
+## 6.3 Sources
+
+Read for this document on 2026-12-25; the documents were on this computer from earlier units, the web pages were asked once each after their robots.txt.
+
+- [NGS 92] [NOAA Technical Memorandum NOS NGS 92](https://geodesy.noaa.gov/library/pdfs/NOAA_TM_NOS_NGS_0092.pdf): tables 1 to 13, specifications 1 to 9.
+- [Caltrans] Surveys Manual, [chapter 5](https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/05-surveys-a11y.pdf) (April 2015; the two charts of figure 5.1 are missing in the file), [6](https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/06-surveys-a11y.pdf) (2006, 2012: design, first order, heights, RTK third order), [7](https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/07-surveys-a11y.pdf) (2006), [9](https://dot.ca.gov/-/media/dot-media/programs/right-of-way/documents/ls-manual/09-surveys-a11y.pdf) (December 2016). Chapter 8 was not read again.
+- [Act] [Professional Land Surveyors' Act](https://www.bpelsg.ca.gov/laws/pls_act.pdf), 2026: 8771.5, 8771.6, 8726(a)(14).
+- [SR] M. AbdAllah, Z. Wang, [Scientific Reports](https://www.nature.com/articles/s41598-021-04566-0.pdf): introduction only.
+- STAR\*NET 6 manual, [copy of the Montana Department of Transportation](https://ftp.mdt.mt.gov/other/webdata/external/ESDC/library/STARNET-V6-MANUAL.PDF): section 6.5.
+- Carlson [SurvNET manual](https://www.carlson-us.com/wp-content/uploads/2024/12/survnet-manual.pdf): searched for words.
+- Web pages: linked in part 4.
+- Baarda's theory, the optimality criteria and the propagation law: through math/03, with its sources; the original papers were not opened.
