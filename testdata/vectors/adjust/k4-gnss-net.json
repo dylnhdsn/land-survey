@@ -1,0 +1,335 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published net of GNSS vectors with full covariances",
+  "operation": "space-net-of-vectors",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "K.4",
+    "example": "Published answers"
+  },
+  "kind": "published",
+  "source": "[KR] 4.6, after Ghilani (2010) ch. 17.6",
+  "inputs": {
+    "A": [
+      402.35087,
+      -4652995.30109,
+      4349760.77753
+    ],
+    "B": [
+      8086.03178,
+      -4642712.84739,
+      4360439.08326
+    ],
+    "vectors": [
+      [
+        "A",
+        "C",
+        11644.2232,
+        3601.2165,
+        3399.255,
+        9.884,
+        -0.096,
+        0.095,
+        9.377,
+        -0.095,
+        9.827
+      ],
+      [
+        "A",
+        "E",
+        -5321.7164,
+        3634.0754,
+        3173.6652,
+        2.158,
+        -0.021,
+        0.022,
+        1.919,
+        -0.021,
+        2.005
+      ],
+      [
+        "A",
+        "F",
+        1116.4577,
+        4596.1553,
+        4355.9141,
+        0.662,
+        -0.008,
+        0.009,
+        0.811,
+        -0.008,
+        0.938
+      ],
+      [
+        "B",
+        "C",
+        3960.5442,
+        -6681.2467,
+        -7279.0148,
+        2.305,
+        -0.022,
+        0.021,
+        2.546,
+        -0.022,
+        2.252
+      ],
+      [
+        "B",
+        "D",
+        -11167.6076,
+        -394.5204,
+        -907.9593,
+        2.7,
+        -0.028,
+        0.028,
+        2.721,
+        -0.027,
+        2.67
+      ],
+      [
+        "B",
+        "F",
+        -6567.231,
+        -5686.3033,
+        -6322.3807,
+        0.551,
+        -0.006,
+        0.006,
+        0.747,
+        -0.006,
+        0.663
+      ],
+      [
+        "D",
+        "C",
+        15128.1647,
+        -6286.7054,
+        -6371.0583,
+        1.461,
+        -0.014,
+        0.013,
+        1.614,
+        -0.014,
+        1.308
+      ],
+      [
+        "D",
+        "E",
+        -1837.7459,
+        -6253.8534,
+        -6596.6697,
+        1.231,
+        -0.012,
+        0.012,
+        1.277,
+        -0.012,
+        1.283
+      ],
+      [
+        "F",
+        "A",
+        -1116.4523,
+        -4596.161,
+        -4355.9062,
+        0.748,
+        -0.008,
+        0.009,
+        0.659,
+        -0.008,
+        0.762
+      ],
+      [
+        "F",
+        "B",
+        6567.2311,
+        5686.2926,
+        6322.3917,
+        0.664,
+        -0.007,
+        0.007,
+        0.746,
+        -0.006,
+        0.605
+      ],
+      [
+        "F",
+        "C",
+        10527.7852,
+        -994.9377,
+        -956.6246,
+        2.567,
+        -0.022,
+        0.024,
+        2.163,
+        -0.023,
+        2.397
+      ],
+      [
+        "F",
+        "D",
+        -4600.3787,
+        5291.7785,
+        5414.4311,
+        0.933,
+        -0.01,
+        0.009,
+        0.988,
+        -0.01,
+        1.204
+      ],
+      [
+        "F",
+        "E",
+        -6438.1364,
+        -962.0694,
+        -1182.2305,
+        0.944,
+        -0.009,
+        0.01,
+        0.996,
+        -0.009,
+        0.883
+      ]
+    ],
+    "vector_columns": "from, to, three differences in metres, xx xy xz yy yz zz in cm2"
+  },
+  "expected": {
+    "omega": 13.5145,
+    "sigma_0": 0.707486,
+    "redundancy": 27,
+    "x_c": 12046.5808,
+    "posterior_sigma_x_c_cm": 0.608,
+    "y_c": -4649394.0826,
+    "posterior_sigma_y_c_cm": 0.612,
+    "z_c": 4353160.0644,
+    "posterior_sigma_z_c_cm": 0.597,
+    "x_d": -3081.5831,
+    "posterior_sigma_x_d_cm": 0.494,
+    "y_d": -4643107.3692,
+    "posterior_sigma_y_d_cm": 0.506,
+    "z_d": 4359531.1233,
+    "posterior_sigma_z_d_cm": 0.514,
+    "x_e": -4919.3391,
+    "posterior_sigma_x_e_cm": 0.523,
+    "y_e": -4649361.2199,
+    "posterior_sigma_y_e_cm": 0.526,
+    "z_e": 4352934.4548,
+    "posterior_sigma_z_e_cm": 0.517,
+    "x_f": 1518.8012,
+    "posterior_sigma_x_f_cm": 0.267,
+    "y_f": -4648399.1453,
+    "posterior_sigma_y_f_cm": 0.282,
+    "z_f": 4354116.6914,
+    "posterior_sigma_z_f_cm": 0.28
+  },
+  "tolerance": {
+    "omega": {
+      "absolute": 0.0001,
+      "why": "the held points have five decimals, reconstructed from the printed reduced observations: 13.51443 against 13.5145"
+    },
+    "sigma_0": {
+      "absolute": 2e-06,
+      "why": "as for omega: 0.707485 against 0.707486"
+    },
+    "redundancy": {
+      "why": "must agree exactly"
+    },
+    "x_c": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_x_c_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_c": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_y_c_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_c": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_z_c_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_d": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_x_d_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_d": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_y_d_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_d": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_z_d_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_e": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_x_e_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_e": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_y_e_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_e": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_z_e_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "x_f": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_x_f_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_f": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_y_f_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_f": {
+      "absolute": 6e-05,
+      "why": "half a unit of the last printed digit, and 1e-5 for the reconstructed held points"
+    },
+    "posterior_sigma_z_f_cm": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The held points have the fifth decimal that K.4 derives. Covariances in square centimetres."
+}

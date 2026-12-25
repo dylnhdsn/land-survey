@@ -328,9 +328,7 @@ impl State {
                 // Near the minimum the sum rises by rounding alone, and by how much depends on the
                 // length of the numbers and on the sigmas. A step that the linear form predicts is good
                 // whatever the sum says.
-                Ok(next)
-                    if next.omega <= self.omega * (1.0 + 1e-9) + 1e-9 || gap(&next, fraction) < 1.0 =>
-                {
+                Ok(next) if next.omega <= self.omega * (1.0 + 1e-9) + 1e-9 || gap(&next, fraction) < 1.0 => {
                     return Ok((next, fraction));
                 }
                 Ok(_) | Err(Error::EquationsFailed { .. }) => fraction /= 2.0,
