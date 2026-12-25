@@ -10,10 +10,13 @@
 
 pub mod attitude;
 pub mod clock;
+pub mod combinations;
+pub mod differences;
 pub mod ephemeris;
 mod error;
 pub mod glonass;
 pub mod ionosphere;
+pub mod lambda;
 pub mod mapping;
 pub mod model;
 pub mod orbit;
