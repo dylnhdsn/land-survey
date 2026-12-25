@@ -26,8 +26,8 @@ section { grid-column: span 12; border: 2px solid var(--line); padding: 14px; }
 .not { background: #fff; border: 2px dashed var(--mid); } .not::before { content: "□ "; }
 
 /* Things inside a box */
-.sketch { display: grid; place-items: center; min-height: 240px; padding: 12px; border: 1px solid var(--line); background: var(--fill); color: var(--mid); text-align: center; }
-.scroll { overflow-x: auto; }
+.sketch { margin: 0 0 12px; display: grid; place-items: center; min-height: 240px; padding: 12px; border: 1px solid var(--line); background: var(--fill); color: var(--mid); text-align: center; }
+.scroll { overflow-x: auto; margin: 0 0 12px; }
 table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid #ccc; vertical-align: top; }
 .field { display: block; border: 1px solid var(--line); padding: 10px; margin: 0 0 10px; color: var(--mid); }
 .button { display: inline-block; padding: 11px 16px; margin: 0 6px 6px 0; border: 2px solid var(--ink); text-decoration: none; }
