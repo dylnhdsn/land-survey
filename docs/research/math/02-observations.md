@@ -257,7 +257,7 @@ $\bar x$: 0, 12.63333, 46.23333, 4.26667, 28.80000. $\bar d$: 0.04667, 0.00667, 
 $v$ set 1: −0.04667, 0.18667, −0.91333, 0.92000, −0.14667; set 2: −0.00667, −1.37333, 0.62667, −0.84000, 1.59333; set 3: 0.05333, 1.18667, 0.28667, −0.08000, −1.44667.
 $\sum v^2=10.854667$, $\nu=8$, $s=1.16483''$, $s_{\bar x}=0.67252''$.
 
-**Example (published, recomputed), the ISO test on a Trimble S8** [SOK14 table 1], in cc ($1\,\text{cc}=10^{-4}$ gon $=0.324''$). Four series of directions, pointed by hand: 5.9, 5.0, 4.6, 5.2; together $\sqrt{(5.9^2+5.0^2+4.6^2+5.2^2)/4}=5.20$, printed 5.2. By automatic pointing 4.0, 4.0, 5.2, 4.4: 4.43, printed 4.4. The sheet says 4.2 cc (1.4″), so the limit is $1.20\cdot4.2=5.04$: the hand-pointed test fails, the automatic one passes, as the paper finds.
+**Example (published, recomputed), the ISO test on a Trimble S8** [SOK14 table 1], in cc ($1\,\text{cc}=10^{-4}$ gon $=0.324''$). Four series of directions, pointed by hand: 5.9, 5.0, 4.6, 5.2; together $\sqrt{(5.9^2+5.0^2+4.6^2+5.2^2)/4}=5.20$, printed 5.2. By automatic pointing 4.0, 4.0, 5.2, 4.4: 4.43, printed 4.4. The sheet says 4.2 cc (1.4″), so the limit is $1.20\cdot4.2=5.04$ (note, observations finding A.5: with the unrounded factor $\sqrt{46.194/32}=1.2015$, which the code uses, it is 5.046; the verdicts stay): the hand-pointed test fails, the automatic one passes, as the paper finds.
 
 **Second route.** The derived example by the direct least squares model of step 4 (unknowns $\bar x_2..\bar x_5$, $o_1..o_3$; 15 rows, 7 unknowns, $\nu=8$).
 
@@ -319,7 +319,7 @@ Angle: $\sigma_{ISO}=1''$, $n=2$, $D_1=60$, $D_2=200$ m, $\beta=110°$: $D_3=227
 
 **Numerical care.** None.
 
-**Example (derived).** Both ends 1.5 mm: direction error 8.7510″ at 50 m, 4.3755″ at 100 m, 0.8751″ at 500 m. [TR57] says 8.51″ in the scan for $\sigma_c=1$ mm at 100 m, which its own eq. 2-19 does not give (2.917″); a scan error is likely.
+**Example (derived).** Both ends 1.5 mm: direction error 8.7511″ (was 8.7510″, corrected from observations finding A.7: 8.75107″) at 50 m, 4.3755″ at 100 m, 0.8751″ at 500 m. [TR57] says 8.51″ in the scan for $\sigma_c=1$ mm at 100 m, which its own eq. 2-19 does not give (2.917″); a scan error is likely.
 
 **Second route.** Simulation, 400 000 lines of 50 m: direction 8.755″ (formula 8.751″); right angle with equal legs 12.383″ (formula 12.376″).
 
@@ -376,7 +376,7 @@ $\sigma_A^2=\sigma_M^2+\sigma_N^2+\sigma_E^2$.
 
 **Numerical care.** Use $\eta$ positive east.
 
-**Example (derived).** Turning points 1°12′40″, −1°08′20″, 1°11′40″, −1°07′24″: $N_1=(4360-2\cdot4100+4300)/4=115.00''$, $N_2=(-4100+2\cdot4300-4044)/4=114.00''$, $N=114.50''$. $M=48°20'10.00''$, $E_g=+22.00''$: $A=48°18'37.50''$. With $\eta=+8.7''$, $\varphi=40°$: $\eta\tan\varphi=7.30017''$, $\alpha=48°18'30.19983''$.
+**Example (derived).** Turning points 1°12′40″, −1°08′20″, 1°11′40″, −1°07′24″: $N_1=(4360-2\cdot4100+4300)/4=115.00''$, $N_2=(-4100+2\cdot4300-4044)/4=114.00''$, $N=114.50''$. $M=48°20'10.00''$, $E_g=+22.00''$: $A=48°18'37.50''$. With $\eta=+8.7''$, $\varphi=40°$: $\eta\tan\varphi=7.30017''$, $\alpha=48°18'30.19983''$. Note (observations finding A.9): $\alpha=A-\eta\tan\varphi$ is first order. The exact rotation of the horizon gives 7.300258″ in place of 7.30017″ here ($\xi=0$). The code rotates exactly and takes $\xi$ as well as $\eta$: $\xi$ enters in the second order, and in the first order when the sight is not level.
 
 **Second route.** Least squares through the four turning points with a linear decay, $u_j=N+(-1)^j(a+bj)$: $N=114.50''$, $a=4244.5''$, $b=-29''$ per half swing, residuals 1″. All digits agree.
 
@@ -406,7 +406,7 @@ Sidereal time [USNO2]: $\mathrm{GMST}=18.697375+24.065709824279\,D$ hours, mod 2
 
 *Polaris.* With polar distance $p=90°-\delta$ (below 0.8°): $A\approx-p\sin h/\cos\Phi$ (first order). At elongation $\partial A/\partial h=0$ and time does not matter: $\sin A_{el}=\cos\delta/\cos\Phi$. When the mean of $n$ pointings is used with the mean time, add the curvature correction $\frac12\frac{d^2A}{dh^2}\overline{(\Delta h)^2}$, or simply reduce each pointing on its own.
 
-*Diurnal aberration:* $0.32''\cos\Phi\cos A/\cos a$, to be added to the azimuth of a star.
+*Diurnal aberration:* $0.32''\cos\Phi\cos A/\cos a$, to be added to the azimuth of a star. Note (observations finding A.10, diurnal aberration): 0.32″ follows from the rotation of the Earth, $\omega a/c=0.3200''$; the code of `crates/observations` uses that quotient.
 
 **Constants.** As printed above.
 
@@ -414,7 +414,7 @@ Sidereal time [USNO2]: $\mathrm{GMST}=18.697375+24.065709824279\,D$ hours, mod 2
 
 **Numerical care.** UTC differs from UT1 by up to 0.9 s, up to 14″ on the Sun, almost nothing on Polaris. Keep GMST in double precision: $D$ needs 8 decimals for 1 ms.
 
-**Example 1, Sun (derived).** $\Phi=40°$, $\Lambda=-105°$, 2026-06-10 16:30:00 UT: $D=9657.1875$; $g=155.655704°$, $q=79.040364°$, $L=79.814741°$, $\varepsilon=23.435523°$, $R=1.015272$; $\alpha_*=78.920756°$, $\delta=23.044706°$, $SD=0.262590°$; GMST 9.769468654 h; $h=322.621274°$; $A=106.940368°$, $a=54.269379°$. $\partial A/\partial h=0.953063$, so 14.334″ per second of time. Limb correction $SD/\cos a=0.449659°$. Check: USNO celestial navigation data, to 0.02°.
+**Example 1, Sun (derived).** $\Phi=40°$, $\Lambda=-105°$, 2026-06-10 16:30:00 UT: $D=9657.1875$; $g=155.655704°$, $q=79.040364°$, $L=79.814741°$, $\varepsilon=23.435523°$, $R=1.015272$; $\alpha_*=78.920756°$, $\delta=23.044706°$, $SD=0.262590°$; GMST 9.769468654 h; $h=322.621274°$; $A=106.940368°$, $a=54.269379°$. $\partial A/\partial h=0.953063$, so 14.335″ per second of time (was 14.334″, corrected from observations finding A.10, Sun: $0.953063\cdot15.04107''=14.33509''$; the old number belongs to 15.04″). Limb correction $SD/\cos a=0.449659°$. Check: USNO celestial navigation data, to 0.02°.
 
 **Example 2, Polaris (derived).** Assumed place $\delta=89°22'30''$, $h=60°$, $\Phi=40°$: $A=359.2901870573°$ $(-2555.32659'')$, $a=40.3103402°$, $\partial A/\partial h=-0.007053$ (0.106″ per second of time). First-order form: $-2543.66''$.
 
@@ -453,7 +453,7 @@ $C_0$ additive constant of the pair instrument and prism (B.4), $\kappa$ scale c
 
 **Numerical care.** Keep $S'$ in double precision; compute phase terms from $S'\bmod U$.
 
-**Example (derived).** $f_{mod}=99.902213$ MHz and $n_{ref}=1.0002863$: $U=299792458/(2\cdot99902213\cdot1.0002863)=1.5000000$ m. With $\theta/2\pi=0.4321$ and $m=82$: $S'=123.6482$ m. $f-f_0=+50$ Hz: $\kappa=-0.5005$ ppm. "1 mm + 1.5 ppm" at 500 m: linear 1.7500 mm, quadratic 1.2500 mm.
+**Example (derived).** $f_{mod}=99.902213$ MHz and $n_{ref}=1.0002863$: $U=299792458/(2\cdot99902213\cdot1.0002863)=1.500000065$ m (was 1.5000000, corrected from observations finding B.1). With $\theta/2\pi=0.4321$ and $m=82$: $S'=123.6482$ m. $f-f_0=+50$ Hz: $\kappa=-0.5005$ ppm. "1 mm + 1.5 ppm" at 500 m: linear 1.7500 mm, quadratic 1.2500 mm.
 
 **Second route.** By time: the reading belongs to a travel time of 825.1282 ns, which is 82.4321 periods of the modulation (so $m=82$, $\theta/2\pi=0.4321$), and the pulse formula turns it back to 123.6482 m.
 
@@ -491,7 +491,7 @@ $$r_{as}=10^{-8}\Big[k_1\frac{k_0+\varsigma}{(k_0-\varsigma)^2}+k_3\frac{k_2+\va
 6. Densities, $R_g=8.314472$, $M_v=0.018015$: $\rho_{axs}=\dfrac{101325\,M_a}{0.9995922115\,R_g\,288.15}$; $\rho_v=\dfrac{x_vpM_v}{ZR_gT}$; $\rho_a=\dfrac{(1-x_v)pM_a}{ZR_gT}$; $\rho_{vs}=0.00985938$ kg/m³.
 7. $n_g=1+\dfrac{\rho_a}{\rho_{axs}}r_{axs}+\dfrac{\rho_v}{\rho_{vs}}r_{vs}$.
 
-> **Sign error in the literature.** Eq. (B2) of Ciddor and Hill (1999), the group-index paper that IAG Resolution 3 of 1999 names, has a wrong sign (Pollinger 2020); IAG now recommends the corrected form [EUR]. The definition decides: $n_g=n+\sigma\,dn/d\sigma$ with $\sigma=1/\lambda$. The group form in step 3 is that derivative. For the example below it gives 256.41109 ppm, and a numerical derivative of the phase index gives 256.41109 too. The wrong sign gives 242.98741 ppm: **13 mm per km**. Test every implementation against the numerical derivative.
+> **Sign error in the literature.** Eq. (B2) of Ciddor and Hill (1999), the group-index paper that IAG Resolution 3 of 1999 names, has a wrong sign (Pollinger 2020); IAG now recommends the corrected form [EUR]. The definition decides: $n_g=n+\sigma\,dn/d\sigma$ with $\sigma=1/\lambda$. The group form in step 3 is that derivative. For the example below it gives 256.41108 ppm, and a numerical derivative of the phase index gives 256.41108 too (both were 256.41109, corrected from observations finding B.2, example 2). The wrong sign gives 242.98741 ppm: **13 mm per km**. Test every implementation against the numerical derivative.
 
 **(b) Closed form of IAG Resolution 3 (1999)**, for 1 ppm work [WA eqs. 4.6, 4.7]:
 $$N_G=287.6155+\frac{4.88660}{\lambda^2}+\frac{0.06800}{\lambda^4},\qquad N_{gr}=\frac{273.15}{1013.25}\,\frac{N_G\,p}{T}-\frac{11.27\,e}{T}$$
@@ -549,10 +549,10 @@ So all makers agree with Ciddor within 0.3 ppm once humidity is treated. A formu
 
 **Example 1 (published, recomputed).** Phase index (a) at 633 nm, CO$_2$ 450 ppm [NIST table 1]: 20 °C, 0 %, 101325 Pa: 1.000271800; 20 °C, 0 %, 60000 Pa: 1.000160924; 50 °C, 100 %, 120000 Pa: 1.000287924; 40 °C, 75 %, 120000 Pa: 1.000299418. All four are reproduced to the last digit.
 
-**Example 2 (derived).** $\lambda=0.658$ µm, $t=25$ °C, $p=950$ hPa, $RH=50\%$, $x_c=420$. (a): $\varsigma=2.309660849$, $p_{sv}=3169.746855$ Pa, $f_e=1.003953$, $x_v=0.0167488256$, $r_{as}=2.8360772186\cdot10^{-4}$, $r_{axs}=2.8360317846\cdot10^{-4}$, $r_{vs}=3.1991308159\cdot10^{-6}$, $M_a=0.02896374022$, $Z=0.9996692669$, $\rho_{axs}=1.2254485813$, $\rho_a=1.0917341443$, $\rho_v=0.0115668846$: $N_{gr}=256.41109$ (phase 249.69925).
-(b): $N_G=299.26464$, $E=31.80252$, $e=15.90126$ hPa, $N_{gr}=256.45555$. Barrell and Sears: 256.44528.
+**Example 2 (derived).** $\lambda=0.658$ µm, $t=25$ °C, $p=950$ hPa, $RH=50\%$, $x_c=420$. (a): $\varsigma=2.309660849$, $p_{sv}=3169.746855$ Pa, $f_e=1.003953$, $x_v=0.0167488256$, $r_{as}=2.8360772186\cdot10^{-4}$, $r_{axs}=2.8360317846\cdot10^{-4}$, $r_{vs}=3.1991308159\cdot10^{-6}$, $M_a=0.02896374022$, $Z=0.9996692669$, $\rho_{axs}=1.2254485813$, $\rho_a=1.0917341442$, $\rho_v=0.0115668846$: $N_{gr}=256.41108$ (phase 249.69925). ($\rho_a$ was 1.0917341443 and $N_{gr}$ was 256.41109, corrected from observations finding B.2, example 2: 1.09173414423 and 256.411082.)
+(b): $N_G=299.26464$, $E=31.80252$, $e=15.90126$ hPa, $N_{gr}=256.45555$. Barrell and Sears: 256.44528. Note (observations finding B.2, mmHg): this number takes 1 mmHg = 133.322387415 Pa. With 1013.25 hPa = 760 mmHg, as under "Numerical care", which the code uses, it is 256.44532; the difference has no effect in practice.
 Partials: $-0.86016$ ppm/°C, $+0.27059$ ppm/hPa, $-0.03780$ ppm per hPa of $e$, that is $-0.01202$ ppm per % humidity.
-Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm. Same air by $J,N$: Trimble 5600 $+21.448$, Nikon (273) $+21.540$ ppm; Ciddor with their $C$ and $\lambda$: $+22.097$ and $+22.316$, the gap being the humidity.
+Correction with $C=286.3$: $+29.84445$ ppm; $S'=1234.5678$ m gives $\Delta_{vel}=36.8450$ mm (exact quotient form 36.8355 mm, which the code uses; note, observations finding B.2, correction), $S=1234.6046$ m. Leica formula, same air: $x=1.5005303$, $+29.88086$ ppm. Topcon: $+26.79865$ ppm (another $n_{ref}$). At their zero points the formulas give 0.0010 and 0.0005 ppm. Same air by $J,N$: Trimble 5600 $+21.448$, Nikon (273) $+21.540$ ppm; Ciddor with their $C$ and $\lambda$: $+22.097$ and $+22.316$, the gap being the humidity.
 
 **Second route.** Example 1 is published. Example 2: the closed form (b) and the makers' formulas in (e) are other formulas for the same quantity; they agree with (a) within the 0.3 ppm stated there.
 
@@ -622,7 +622,7 @@ If an instrument was set to $C_{used}$ but the prism was $C_{true}$ (same conven
 **Formulas, known baseline** [NGS10 eqs. 8 to 15]. $\Delta_i=D_{A,i}-D_{H,i}$, model $\Delta_i+v_i=\kappa D_{A,i}+C_0$:
 $$q=n\sum D_A^2-\Big(\sum D_A\Big)^2,\quad \kappa=\frac{n\sum D_A\Delta-\sum D_A\sum\Delta}{q},\quad C_0=\frac{\sum\Delta}{n}-\kappa\frac{\sum D_A}{n}$$
 $$s_0^2=\frac{\sum v^2}{n-2},\quad s_\kappa=s_0\sqrt{n/q},\quad s_C=s_0\sqrt{\textstyle\sum D_A^2/q},\quad t_\kappa=\kappa/s_\kappa,\quad t_C=C_0/s_C$$
-Compare $|t|$ with Student's $t_{0.995;\,n-2}$ (two-sided 1 %). Corrected distance: $D=D_H+C_0+\kappa D_H$. NGS warns not to apply $\kappa$ from one test: near the ground the air alone can give 5 to 6 ppm.
+Compare $|t|$ with Student's $t_{0.995;\,n-2}$ (two-sided 1 %). Corrected distance: $D=D_H+C_0+\kappa D_H$. Note (observations finding B.5, scale): $\kappa$ is fitted to the published length $D_A$ but applied to the observed length $D_H$; the difference, $\kappa^2D$, is below $10^{-6}$ mm for each metre at 20 ppm. NGS warns not to apply $\kappa$ from one test: near the ground the air alone can give 5 to 6 ppm.
 
 *With cyclic error* the row for $\Delta_i$ becomes $[1,\ D,\ \sin\frac{2\pi D}U,\ \cos\frac{2\pi D}U,\ \sin\frac{4\pi D}U,\ \cos\frac{4\pi D}U]$ [WA eq. 3.2]; $D$ is here the slope distance as measured. Needs lengths spread over $U$. Keep only the terms that pass the $t$-test. Weights $1/\sigma_i^2$ and the covariance of the published lengths belong in a strict solution.
 
@@ -676,11 +676,11 @@ $$D_1=Y-\frac{1-k/2}{R}XY,\qquad \Delta H=X+\frac{1-k}{2R}Y^2$$
 $D_1$ refers to the height of the **instrument station**.
 4. *To the marks* when $h_i\ne h_t$: use the heights of the optical centres above. A mark-to-mark slope distance is $S_m=\sqrt{D_0^2(1+H_{m1}'/R')(1+H_{m2}'/R')+(H_{m2}-H_{m1})^2}$, as the inverse of form 1.
 
-**Partials.** $\partial D/\partial S=\sin z$, $\partial D/\partial z=S\cos z$; by heights $\partial D/\partial S=S/D$, $\partial D/\partial\Delta H=-\Delta H/D$.
+**Partials.** $\partial D/\partial S=\sin z$, $\partial D/\partial z=S\cos z$; by heights $\partial D/\partial S=S/D$, $\partial D/\partial\Delta H=-\Delta H/D$. Note (observations finding B.6, partials): the first two leave out the height of the station and the turn of the plumb line along the line. At 1.5 km and 1650 m of height the variance was 0.13 % off; the code uses the exact partials of form 2.
 
 **Constants.** Leica: $k=0.13$, $R=6.378\cdot10^6$ m, $A=1.47\cdot10^{-7}$, $B=6.83\cdot10^{-8}$ m$^{-1}$.
 
-**Accuracy and limits.** Form 3 errs by third-order terms: 1 mm at 5 km in the example. Form 1 needs $\Delta H$ to $\sigma=\sigma_DD/\Delta H$. For steep lines form 2 is better in length, form 1 needs good heights.
+**Accuracy and limits.** Form 3 errs by third-order terms: 1 mm at 5 km in the example. Form 1 needs $\Delta H$ to $\sigma=\sigma_DD/\Delta H$. For steep lines form 2 is better in length, form 1 needs good heights. Note (observations finding B.6, forms 1 and 2): form 1 gives a chord, form 2 an arc.
 
 **Numerical care.** $S^2-\Delta H^2=(S-\Delta H)(S+\Delta H)$. State the height to which a "horizontal distance" refers: 100 m of height is 15.7 ppm.
 
@@ -768,7 +768,7 @@ $\partial\Delta H/\partial S=\cos z$; $\ \partial/\partial z=-S\sin z$; $\ \part
 
 **Numerical care.** Do not apply curvature and refraction when the instrument has done it. A programme that takes "0.07" as coefficient means $k/2$ (notation table): the correction is then $D^2(1-2\cdot0.07)/2R$.
 
-**Example (derived, second route).** The pair of B.7 seen from 1: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$: $S\cos z=297.99971$, curvature and refraction $+2.00099$, $\Delta h=300.00070$ m against the true 300.00000 m of the Earth-centred coordinates. Curvature and refraction alone: 0.68 mm at 100 m, 17.05 mm at 500 m, 68.21 mm at 1 km.
+**Example (derived, second route).** The pair of B.7 seen from 1: $z=86.850794841°$, $S=5424.456246$ m, $k=0.13$, $R=6377433.365$: $S\cos z=297.99971$, curvature and refraction $+2.00098$, $\Delta h=300.00069$ m (were 2.00099 and 300.00070, corrected from observations finding C.1: 2.0009815 and 300.0006905) against the true 300.00000 m of the Earth-centred coordinates. Curvature and refraction alone: 0.68 mm at 100 m, 17.05 mm at 500 m, 68.21 mm at 1 km.
 
 **Sources.** [LTS11] p. 207 (same formula with $k=0.13$); [SN6] C.2 for the angle form. Not checked against the publisher's copy: [SN6], [LTS11].
 
@@ -829,15 +829,17 @@ Leap-frog, equal sights $D$: $2(D\sigma_z)^2+(\cos z_A\sigma_S)^2+(\cos z_B\sigm
 
 **Numerical care.** $\cos z_{12}-\cos z_{21}=2\sin\frac{z_{12}+z_{21}}2\sin\frac{z_{21}-z_{12}}2$ keeps digits.
 
-**Example 1 (derived).** Same pair, $k=0.13$ at both ends: $z_{12}=86.850794841°$, $z_{21}=93.191525003°$. $\Delta h=\frac S2(\cos z_{12}-\cos z_{21})=299.99995$ m (true 300). $k$ recovered: 0.13031 with $D=S\sin z$, 0.13004 with the ellipsoid length in place of $D$.
+**Example 1 (derived).** Same pair, $k=0.13$ at both ends: $z_{12}=86.850794841°$, $z_{21}=93.191525003°$. $\Delta h=\frac S2(\cos z_{12}-\cos z_{21})=299.99995$ m (true 300). $k$ recovered: 0.13030 with $D=S\sin z$ (was 0.13031, corrected from observations finding C.3, example 1: 0.130304), 0.13004 with the ellipsoid length in place of $D$.
 
 **Example 2, budget (derived).** $z=88°$, $\sigma_z=1.5''$, $\sigma_S=1$ mm + 1.5 ppm, $\sigma_k=0.1$, $\sigma_{hi}=\sigma_{ht}=1$ mm, $R=6377433$:
 
-| $D$ | $z$ | $S$ | $k$ | one-way total | 
+| slope distance | $z$ | $S$ | $k$ | one-way total | 
 |---|---|---|---|---|
 | 100 m | 0.727 | 0.040 | 0.078 | 1.592 mm |
 | 500 m | 3.634 | 0.061 | 1.958 | 4.364 mm |
 | 1000 m | 7.268 | 0.087 | 7.831 | 10.777 mm |
+
+(The first column was headed $D$, corrected from observations finding C.3, example 2: the values follow with $S=500$ m and $D=S\sin88°$, which gives 3.634 mm for the zenith part; $D=500$ m would give 3.636 mm. The columns $z$, $S$ and $k$ hold the parts of the budget in mm.)
 
 **Example 3, leap-frog (derived).** $S_A=182.4310$, $z_A=91.2345°$, $S_B=176.9020$, $z_B=88.4321°$, equal pole heights, $k=0.13$: $4.840322+3.930371-0.000136=8.770557$ m.
 
@@ -979,7 +981,7 @@ $$\varepsilon=h/g,\qquad C_a=0.7\,s\,\big[\tan\varepsilon_M\cos(A_M-\alpha)+\tan
 
 **Numerical care.** None.
 
-**Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.8655\cdot10^{-8}$ rad. $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
+**Example (derived).** $r=6371$ km, $d_M=384400$ km, $d_S=149.6\cdot10^6$ km, both $\theta=45°$: $\varepsilon_M=8.5652\cdot10^{-8}$, $\varepsilon_S=3.86534\cdot10^{-8}$ rad (was $3.8655\cdot10^{-8}$, corrected from observations finding D.4: that belongs to 149.59787 million km). $A_M-\alpha=30°$, $A_S-\alpha=80°$, $s=2000$ m: $C_a=+0.1132$ mm.
 
 **Second route.** The difference of the attraction at the station and at the centre of the Earth, as vectors without a series: $8.5661\cdot10^{-8}$, $3.8655\cdot10^{-8}$ rad and 0.1133 mm, against 8.5652, 3.8655 and 0.1132: three to four digits, the rest is the cut series.
 

@@ -976,13 +976,13 @@ $\beta_j$:
 
 **Accuracy and limits.** With $n^4$ (Krüger 1912) the error is below 0.31 µm within 1000 km of the central meridian and 1 mm within 6000 km; with $n^6$ to $n^8$ it is at the rounding level [K11]. The projection becomes singular 90° from the central meridian on the equator. The Redfearn/Thomas/USGS series (C.2) are good to 1 mm inside a UTM zone only.
 
-**Numerical care.** Use $\tau'$, not $\chi$, near the poles. Evaluate the sums by complex Clenshaw: $c_{J+1}=c_{J+2}=0$, $c_j=2c_{j+1}\cos2\zeta'-c_{j+2}+\alpha_j$, $\zeta=\zeta'+c_1\sin2\zeta'$. Reduce $\Delta\lambda$ to $(-\pi,\pi]$. Precompute $\alpha_j,\beta_j,A_r,m(\varphi_0)$ once per zone.
+**Numerical care.** Use $\tau'$, not $\chi$, near the poles. Evaluate the sums by complex Clenshaw: $c_{J+1}=c_{J+2}=0$, $c_j=2c_{j+1}\cos2\zeta'-c_{j+2}+\alpha_j$, $\zeta=\zeta'+c_1\sin2\zeta'$. Reduce $\Delta\lambda$ to $(-\pi,\pi]$. Precompute $\alpha_j,\beta_j,A_r,m(\varphi_0)$ once per zone. Note for all of group C (geodesy finding "Group C, round trips"): a round trip below $10^{-9}$ m is not possible everywhere with radians in double arithmetic, because one step of a latitude or longitude between 1 and 2 rad is $1.4\cdot10^{-9}$ m on the ground, and twice that beyond. Shown for 27000 places in all 1077 zones of SPCS 83 and SPCS2022: 24625 below $10^{-9}$ m, the largest $5.4\cdot10^{-9}$ m, in Alaska.
 
-**Example 1** (published [EPSG 1.3.5.1, "JHS formulas"], recomputed). OSGB 1936 / British National Grid: Airy, $\varphi_0=49°$, $\lambda_0=-2°$, $k_0=0.9996012717$, $E_0=400000$, $N_0=-100000$; point $50°30'$N, $0°30'$E. Published: $\xi'=0.8785743280$, $\eta'=0.0278629616$, $\xi=0.8793956171$, $\eta=0.0278542603$, $A_r=6366914.609$, $m_0=5429228.602$; $E=577274.99$, $N=69740.50$. Recomputed: $m_0=5429228.6015$, $E=577274.9838$, $N=69740.4923$. The printed coordinates differ from the ones their own intermediates give by up to 8 mm; the intermediates agree with this document. Convergence 1.929560856°, $k=0.99998728671$ (derived).
+**Example 1** (published [EPSG 1.3.5.1, "JHS formulas"], recomputed). OSGB 1936 / British National Grid: Airy, $\varphi_0=49°$, $\lambda_0=-2°$, $k_0=0.9996012717$, $E_0=400000$, $N_0=-100000$; point $50°30'$N, $0°30'$E. Published: $\xi'=0.8785743280$, $\eta'=0.0278629616$, $\xi=0.8793956171$, $\eta=0.0278542603$, $A_r=6366914.609$, $m_0=5429228.602$; $E=577274.99$, $N=69740.50$. Recomputed: $m_0=5429228.6015$, $E=577274.9838$, $N=69740.4923$. The printed coordinates differ from the ones their own intermediates give by up to 8 mm; the intermediates agree with this document. Convergence 1.929560856°, $k=0.99998728670$ (derived; was 0.99998728671, corrected from geodesy finding C.1, example 1: 0.99998728670049).
 
 **Example 2** (derived). GRS 80, UTM zone 13 ($\lambda_0=-105°$), $\varphi=40°$, $\lambda=-103.5°$: $\tau'=0.833484957254$, $\xi'=0.694996320804$, $\eta'=0.020110900029$, $\xi=0.695821332866$, $\eta=0.020116903336$; $E=628042.12162$, $N=4428834.70879$ m, $\gamma=0.964312231444°$, $k=0.999801830577$. The inverse returns the input to $10^{-13}$ degree. GRS 80 values: $\alpha_1=8.377318247289\cdot10^{-4}$, $\alpha_2=7.608527848\cdot10^{-7}$, $\alpha_3=1.1976455\cdot10^{-9}$, $\alpha_4=2.42917\cdot10^{-12}$; $\beta_1=8.377321681624\cdot10^{-4}$, $\beta_2=5.90587021\cdot10^{-8}$, $\beta_3=1.6734827\cdot10^{-10}$, $\beta_4=2.164798\cdot10^{-13}$. Check with NCAT or GeographicLib's GeoConvert.
 
-**Second route.** Example 2 by the older series C.2: $E=628042.12162$, $N=4428834.70893$ m (0.1 mm); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
+**Second route.** Example 2 by the older series C.2, with the exact meridian arc: $E=628042.12162$, $N=4428834.70879$ m, the value of the Krüger series (was 4428834.70893, corrected from geodesy finding C.1, second route: that number comes from the arc cut at $e^6$, 0.14 mm off, see C.2 under \"Numerical care\"); $\gamma$ and $k$ by numerical differentiation along the meridian: 0.96431223°, 0.99980183075 (8 and 9 digits).
 
 **Sources.** [K11], [EPSG]. Not checked against the publisher's copy: [EPSG].
 
@@ -1069,15 +1069,15 @@ $$\delta_{12}=\tfrac12(\sin\varphi_3-\sin\varphi_0)(\lambda_2-\lambda_1)$$
 From grid coordinates, with $N_c$ of C.3 and $r_0^2=k_0^2MN$ at $\varphi_0$:
 $$\delta_{12}=\frac{(E_2-E_1)\big[2(N_1-N_c)+(N_2-N_c)\big]}{6r_0^2}$$
 
-**Any conformal projection.** $\delta_{12}\approx\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$ evaluated one third along the line, with $n_\perp$ to the right of the line; use finite differences of $k$. The projected geodesic is always concave towards the line of smallest scale.
+**Any conformal projection.** $\delta_{12}\approx-\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$ evaluated one third along the line, with $n_\perp$ to the right of the line; use finite differences of $k$. (Was $+\dfrac D2\,\dfrac{\partial\ln k}{\partial n_\perp}$, corrected from geodesy finding C.4: both examples below and a geodesic projected point by point need the minus sign.) The projected geodesic is always concave towards the line of smallest scale.
 
 **Accuracy and limits.** At 20 km the errors in the examples are 0.0005″ (Transverse Mercator), 0.0003″ (Lambert, geodetic form), 0.007″ (Lambert, grid form). For $D<2$ km and $|E'|<50$ km the correction is below 0.3″. In a straight traverse the corrections accumulate with the same sign [S89 sec. 4.3].
 
 **Numerical care.** Reverse the line and the sign changes, but not the exact value ($\varphi_3$ or $E_3$ changes).
 
-**Example 1** (derived; "exact" is computed from the projected end points of a rigorous geodesic). UTM 13, from the point of C.1 example 2, $\alpha=35°$, $s=20000$ m: end point $E=639233.84442$, $N=4445405.80833$. Exact $\delta_{12}=-5.54643''$; formula $-5.54592''$ ($r^2=4.0600957538\cdot10^{13}$). Exact $D/s=0.999819982693$; Simpson 0.999819982682 ($k_1=0.999801830577$, $k_m=0.999819854269$, $k_2=0.999838648441$); $G$ form 0.999819983183.
+**Example 1** (derived; "exact" is computed from the projected end points of a rigorous geodesic). UTM 13, from the point of C.1 example 2, $\alpha=35°$, $s=20000$ m: end point $E=639233.84442$, $N=4445405.80833$. Exact $\delta_{12}=-5.54643''$; formula $-5.54592''$ ($r^2=4.060095734\cdot10^{13}$, at the mean latitude of the ends). Exact $D/s=0.999819982693$; Simpson 0.999819982682 ($k_1=0.999801830577$, $k_m=0.999819854269$, $k_2=0.999838648441$); $G$ form 0.999819983184. ($r^2$ was $4.0600957538\cdot10^{13}$ and the $G$ form 0.999819983183, corrected from geodesy finding C.4, example 1.)
 
-**Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. $D/s=1.000003128374$, Simpson 1.000003128330.
+**Example 2** (derived). Zone of C.3 example 2, from its point, $\alpha=80°$, $s=20000$ m: end point $E=998346.38047$, $N=521472.43711$ m. Exact $\delta_{12}=+3.67813''$; geodetic form $+3.67846''$; grid form $+3.67152''$. Exact $D/s=1.000003128380$ (was 1.000003128374, corrected from geodesy finding C.4, example 2, by a geodesic integrated step by step), Simpson 1.000003128330.
 
 **Second route.** The values called exact come from projected end points and are the second route.
 
@@ -1117,7 +1117,7 @@ Lines: use Simpson's rule and the general $t-T$ rule of C.4.
 
 **Laborde (Madagascar)** in short [EPSG 1.3.6.2]: a conformal sphere with $B$ as above, $\varphi_s=\sin^{-1}(\sin\varphi_c/B)$, $R=ak_c\sqrt{1-e^2}/(1-e^2\sin^2\varphi_c)$, $C=\psi(\varphi_s)|_{e=0}-B\psi(\varphi_c)$; $\ L=B(\lambda-\lambda_c)$, $q=C+B\psi$, $P=\tan^{-1}\sinh q$; the unit vector is rotated so that the centre is at the origin, giving
 $$U=\cos P\cos L\cos\varphi_s+\sin P\sin\varphi_s,\ V=\cos P\cos L\sin\varphi_s-\sin P\cos\varphi_s,\ W=\cos P\sin L,$$
-$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start.
+$L'=\operatorname{atan2}(V,U)$, $P'=\operatorname{atan2}(W,\sqrt{U^2+V^2})$, $\ \mathcal H=-L'+i\sinh^{-1}\tan P'$, and a complex cubic $\ N+iE=(N_c+iE_c)+R(\mathcal H+\mathcal G\mathcal H^3)$ with $\mathcal G=\frac1{12}(1-\cos2\alpha_c+i\sin2\alpha_c)$. Inverse: $\mathcal H_0=\frac{(N-N_c)+i(E-E_c)}R$, $\ \mathcal H_1=\mathcal H_0/(\mathcal H_0+\mathcal G\mathcal H_0^3)$, $\ \mathcal H_{k+1}=\frac{\mathcal H_0+2\mathcal G\mathcal H_k^3}{1+3\mathcal G\mathcal H_k^2}$ until the change is below $10^{-11}$, then undo the rotation. Published test [EPSG]: International 1924, $\varphi_c=-21$ grad, $\lambda_c=49$ grad E of Paris, $\alpha_c=21$ grad, $k_c=0.9995$, $E_c=400000$, $N_c=800000$; $16°11'23.280''$S $44°27'27.260''$E gives $E=188333.848$, $N=1098841.091$ m; recomputed 188333.8484, 1098841.0911. $\mathcal H_1$ is printed that way in the source; starting from $\mathcal H_0$ itself is the ordinary Newton start. Note (geodesy finding C.5): neither scale nor convergence is given here. The code of `crates/geodesy` takes both from the derivative of the complex function; differences of coordinates agree.
 
 **Constants.** $a,f$ and the eight zone parameters.
 
@@ -1135,6 +1135,8 @@ $$E=E_0+\frac{2Rk_0\cos\chi\sin\Delta\Lambda}{\mathcal B},\quad N=N_0+\frac{2Rk_
 Inverse: $x=E-E_0$, $y=N-N_0$, $\varrho=\sqrt{x^2+y^2}$, $\vartheta=2\tan^{-1}\frac{\varrho}{2Rk_0}$; $\ \sin\chi=\cos\vartheta\sin\chi_0+\frac{y\sin\vartheta\cos\chi_0}\varrho$, $\ \Delta\Lambda=\operatorname{atan2}(x\sin\vartheta,\ \varrho\cos\chi_0\cos\vartheta-y\sin\chi_0\sin\vartheta)$; $\lambda=\lambda_0+\Delta\Lambda/n$; $\psi=\frac1{2n}\ln\frac{1+\sin\chi}{c(1-\sin\chi)}$; $\varphi(\psi)$. ($\varrho=0$: the origin.) This is the standard spherical inverse and is equivalent to the $g,h,i,j$ form in [EPSG].
 
 Example (published, recomputed): Amersfoort / RD New, Bessel $1/f=299.15281$, $\varphi_0=52°09'22.178''$, $\lambda_0=5°23'15.500''$, $k_0=0.9999079$, $E_0=155000$, $N_0=463000$; 53°N 6°E: $R=6382644.571$, $n=1.000475857$, $c=1.007576465$, $\chi_0=0.909684757$, $\chi=0.924394997$; $E=196105.283$, $N=557057.739$ m. $k=0.99997255896$ (derived).
+
+Note on the convergence (geodesy finding C.6), which the entry did not give: the code of `crates/geodesy` uses $\tan\gamma=\dfrac{\sin\Delta\Lambda\,(\sin\chi+\sin\chi_0)}{\cos\chi\cos\chi_0+(1+\sin\chi\sin\chi_0)\cos\Delta\Lambda}$, tested by differences of coordinates.
 
 **Polar stereographic, north pole** [EPSG 1.3.7.2]:
 $$\varrho=\frac{2ak_0e^{-\psi}}{\sqrt{(1+e)^{1+e}(1-e)^{1-e}}},\quad E=E_0+\varrho\sin(\lambda-\lambda_0),\quad N=N_0-\varrho\cos(\lambda-\lambda_0),\quad k=\frac{\varrho}{a\,m_\varphi},\quad \gamma=\lambda-\lambda_0$$
@@ -1157,7 +1159,7 @@ $q(\varphi)=(1-e^2)\Big[\dfrac{\tanh^{-1}(e\sin\varphi)}e+\dfrac{\sin\varphi}{1-
 **Albers** [EPSG 1.3.13; SN87]. $\nu=\dfrac{m_1^2-m_2^2}{q_2-q_1}$, $\mathcal C=m_1^2+\nu q_1$, $\varrho=\dfrac a\nu\sqrt{\mathcal C-\nu q}$, $\vartheta=\nu(\lambda-\lambda_0)$, $E=E_0+\varrho\sin\vartheta$, $N=N_0+\varrho_0-\varrho\cos\vartheta$. Scale along the parallel $\varrho\nu/(a\,m_\varphi)$, along the meridian its reciprocal. Inverse: $q=(\mathcal C-\varrho^2\nu^2/a^2)/\nu$, $\xi_a$, then table "$\varphi$ from $\xi_a$". Example (published [SN87], recomputed): Clarke 1866, parallels 29.5° and 45.5°, origin 23°N 96°W, point 35°N 75°W: $E=1885472.7$, $N=1535925.0$ m.
 
 **Lambert azimuthal equal-area** [EPSG 1.3.11]. $R_q=a\sqrt{q_P/2}$, $D=\dfrac{a\,m_0}{R_q\cos\xi_0}$, $\mathcal B=R_q\sqrt{\dfrac2{1+\sin\xi_0\sin\xi_a+\cos\xi_0\cos\xi_a\cos\Delta\lambda}}$,
-$E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m.
+$E=E_0+\mathcal BD\cos\xi_a\sin\Delta\lambda$, $\ N=N_0+\dfrac{\mathcal B}D(\cos\xi_0\sin\xi_a-\sin\xi_0\cos\xi_a\cos\Delta\lambda)$. Example (published): ETRS89-LAEA (GRS 80, 52°N 10°E, 4321000, 3210000), point 50°N 5°E: $E=3962799.45$, $N=2999718.85$ m. Note (geodesy finding C.7): the inverse and the polar case are not given here. The code of `crates/geodesy` has the inverse, tested by round trips, and refuses a pole as origin.
 
 Neither may be used for angles or lengths of a survey. For parcel areas use B.4 or the ENU plane.
 
@@ -1171,9 +1173,9 @@ Neither may be used for angles or lengths of a survey. For parcel areas use B.4 
 
 ## C.8 State Plane systems
 
-**SPCS 83** [S89]. Constants of all zones: Appendix A of [S89] (zone code, projection L, T or O, central meridian and scale or standard parallels, grid origin, false coordinates in **metres**). Lambert polynomial constants: Appendix C. Those tables are not repeated here. Alaska zone 1 is oblique Mercator (C.5); the others are C.1 or C.3. Scale at the axis is designed for a grid distortion of at most about 1:10000 in most zones. False coordinates are metric by definition; the foot (US survey or international) is a matter of state law (group G).
+**SPCS 83** [S89]. Constants of all zones: Appendix A of [S89] (zone code, projection L, T or O, central meridian and scale or standard parallels, grid origin, false coordinates in **metres**). Lambert polynomial constants: Appendix C. Those tables are not repeated here. Alaska zone 1 is oblique Mercator (C.5); the others are C.1 or C.3. Scale at the axis is designed for a grid distortion of at most about 1:10000 in most zones. False coordinates are metric by definition; the foot (US survey or international) is a matter of state law (group G). Note (geodesy finding C.8, SPCS 83): the single zone of Kentucky (1600) is younger than [S89]; the code takes its constants from 10 KAR 5:010 (2001).
 
-**SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.)
+**SPCS 27** in short: Clarke 1866, NAD 27, US survey feet, coordinates called $x,y$. The published tables were computed with approximate formulas and rounded constants, so exact formulas reproduce them only to about 0.01 ft or a few hundredths. Use NCAT or the constants of the original publications for legal work. (Statement of size not confirmed.) Note (geodesy finding C.8, SPCS 27): this document has no table of the zones, so the code has none either.
 
 **SPCS 2022**
 
@@ -1211,6 +1213,8 @@ With $k$ from the projection and $R_G=a\sqrt{1-e^2}/(1-e^2\sin^2\varphi)$ [D23 E
 | $\gamma$ | +0°19′26.76″ | +0°04′44.71″ | −0°02′58.71″ |
 
 All values printed by NGS were reproduced to the last digit for these three points; so were three further zones (081010, 081015, 081017), with 0.5 mm as the largest difference in a coordinate.
+
+Note on zone 492020 (geodesy finding "In the published data of NGS"): the code of `crates/geodesy` reproduces the example points of all 953 zones to half a unit of the last printed digit, except the scale of this one, UT_BRAL. NGS prints 1.000379818; the code and two separate calculations give 1.000379816026, that is $1.974\cdot10^{-9}$ less. Easting, northing and convergence agree. The combined factor and the distortion printed there follow from the printed scale. A cut series at NGS would explain it; that is not confirmed. The table is beta: look again when it is released.
 
 **Design method of NGS** [D23 sec. 3], [NGS22 sec. 6]:
 
