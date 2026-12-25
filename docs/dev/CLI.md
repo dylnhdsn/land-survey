@@ -347,6 +347,7 @@ The work is in `landsurvey-fetch`; its README lists the data sets and the rules.
 - `data plan` takes names in `sets` or one `need`. What a need cannot give stands in `left_out` with the reason. `stated_bytes` comes from the server and only with `ask_server`; `about_bytes` is what the research saw once.
 - `result.fetch` of the plan is the input of `data fetch`; add `folder`. It holds no addresses: these come from the catalogue each time.
 - `data fetch` writes `<name>.fetched.json` beside each file. Its `file_add` is an item for `file add`; put the folder before `path`.
+- `file_limit_bytes` lowers the limit of 100 MB for each file; above it, a file is fetched only when `accept_large` names it.
 - A run takes time: 15 s between two requests to one server, and one more request for robots.txt and for each size.
 - `ok` is true when at least one file is there; then look at `complete` and at the `outcome` of each file. A file that is there already with the hash of its record is not asked for again.
 - A server that refused is written down in `landsurvey-refusals.json` in the folder, and later runs with that folder keep away from it.

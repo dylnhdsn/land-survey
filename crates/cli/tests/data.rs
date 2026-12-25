@@ -53,6 +53,8 @@ fn a_plan_goes_into_fetch_and_states_bind() {
         assert_eq!(run("fetch", &request)["error"]["name"], error);
         assert_eq!(run("plan", &json!({"sets": [set]}))["error"]["name"], error);
     }
+    let above = json!({"files": [{"set": "cors-list-nad83"}], "folder": to, "file_limit_bytes": 100_000_001});
+    assert_eq!(run("fetch", &above)["error"]["name"], "out-of-range");
     assert!(!to.exists(), "refused before anything was made");
 }
 

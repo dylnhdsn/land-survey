@@ -165,6 +165,7 @@ pub fn fetch_fields() -> Value {
         "folder": "where the files go; it is made when it is missing",
         "accept_terms": "for data sets with the state terms-to-accept: {\"igs-orbits-final\": \"yes\"}; stands in the record",
         "accept_large": "optional: list of file names that may be over 100 MB",
+        "file_limit_bytes": "optional: a limit for each file below 100 MB; it can only be lowered",
         "accept_run_bytes": "optional: a total over 1 GB that you accept",
         "pause_seconds": "between two requests to one server, 1 to 3600, default 15",
         "unpack": "default true: packed files are unpacked too, beside the packed one",
@@ -201,6 +202,9 @@ pub fn fetch(mut request: Request) -> Outcome {
         }
     }
     options.accept_large = words(&mut request, "accept_large")?.into_iter().collect::<BTreeSet<_>>();
+    if let Some(bytes) = request.optional_count("file_limit_bytes")? {
+        options.file_limit = bytes;
+    }
     options.accept_run_bytes = request.optional_count("accept_run_bytes")?;
     if let Some(seconds) = request.optional_count("pause_seconds")? {
         options.pause = Duration::from_secs(seconds);
