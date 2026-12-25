@@ -388,11 +388,13 @@ fn model_settings(models: &Models) -> Value {
         "ionosphere": match models.ionosphere {
             IonosphereModel::Klobuchar(_) => "broadcast",
             IonosphereModel::None => "none",
+            _ => "other",
         },
         "troposphere": match models.troposphere {
             TroposphereModel::Mops => "mops",
             TroposphereModel::None => "none",
-            _ => "standard",
+            TroposphereModel::StandardAtmosphere { .. } => "standard",
+            _ => "other",
         },
         "satellite_antenna_offsets": models.satellite_antennas.is_some(),
     })
