@@ -127,7 +127,10 @@ pub fn plan<'a>(catalogue: &'a Catalogue, wish: &Wish) -> Result<Plan<'a>> {
 
 pub(crate) fn check_number(files: usize) -> Result<()> {
     if files > MOST_FILES {
-        return Err(Error::new("too-many-files", format!("{files} files; the most in one run are {MOST_FILES}")));
+        return Err(Error::new(
+            "too-many-files",
+            format!("{files} files; the most in one run are {MOST_FILES}"),
+        ));
     }
     Ok(())
 }
@@ -201,7 +204,9 @@ pub fn resolve<'a>(catalogue: &'a Catalogue, wish: &FileWish) -> Result<PlannedF
             },
             _ => None,
         };
-        let date = date.filter(|date| (1980..=2099).contains(&date.year())).ok_or_else(|| unreadable("date", text))?;
+        let date = date
+            .filter(|date| (1980..=2099).contains(&date.year()))
+            .ok_or_else(|| unreadable("date", text))?;
         let first = Date::new(date.year(), 1, 1).map_err(|_| unreadable("date", text))?;
         parts.push(("{year}", format!("{:04}", date.year())));
         parts.push(("{yy}", format!("{:02}", date.year() % 100)));
@@ -296,7 +301,8 @@ pub fn near(list: &str, place: (f64, f64), count: usize) -> Result<Vec<Near>> {
         let half = |angle: f64| (angle / 2.0).sin().powi(2);
         let h = half(a - b) + a.cos() * b.cos() * half((longitude - place.1).to_radians());
         let about_km = 2.0 * 6371.0 * h.sqrt().min(1.0).asin();
-        found.push(Near { station: station.to_ascii_lowercase(), about_km: (about_km * 10.0).round() / 10.0 });
+        found
+            .push(Near { station: station.to_ascii_lowercase(), about_km: (about_km * 10.0).round() / 10.0 });
     }
     if read == 0 {
         return Err(Error::new("unreadable-station-list", "the list holds no station"));

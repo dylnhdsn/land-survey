@@ -2,8 +2,20 @@
 
 /// Agents of AI services. Whoever bars one of them by name bars us.
 const AI_AGENTS: [&str; 14] = [
-    "anthropic-ai", "claudebot", "claude-web", "claude-user", "claude-searchbot", "gptbot", "chatgpt-user",
-    "oai-searchbot", "ccbot", "google-extended", "perplexitybot", "bytespider", "cohere-ai", "ai2bot",
+    "anthropic-ai",
+    "claudebot",
+    "claude-web",
+    "claude-user",
+    "claude-searchbot",
+    "gptbot",
+    "chatgpt-user",
+    "oai-searchbot",
+    "ccbot",
+    "google-extended",
+    "perplexitybot",
+    "bytespider",
+    "cohere-ai",
+    "ai2bot",
 ];
 /// Our own name in a robots.txt.
 const OURS: &str = "landsurvey";
@@ -133,8 +145,13 @@ mod tests {
             "User-agent: a\nUser-agent: *\nDisallow: /private\nAllow: /private/open # why\nDisallow: /*.zip$\nCrawl-delay: 20",
         );
         for (path, allowed) in [
-            ("/", true), ("/private/x", false), ("/private/open/x", true), ("/%70rivate/x", false),
-            ("/a/b.zip", false), ("/a/b.zip?x", true), ("/a.zip/b.zip", false),
+            ("/", true),
+            ("/private/x", false),
+            ("/private/open/x", true),
+            ("/%70rivate/x", false),
+            ("/a/b.zip", false),
+            ("/a/b.zip?x", true),
+            ("/a.zip/b.zip", false),
         ] {
             assert_eq!(robots.allows(path), allowed, "{path}");
         }
@@ -146,7 +163,8 @@ mod tests {
     #[test]
     fn a_bar_for_ai_agents_or_for_us_binds() {
         for agent in ["ClaudeBot", "anthropic-ai", "GPTBot", "landsurvey"] {
-            let robots = Robots::read(&format!("User-agent: *\nAllow: /\n\nUser-agent: {agent}\nDisallow: /data"));
+            let robots =
+                Robots::read(&format!("User-agent: *\nAllow: /\n\nUser-agent: {agent}\nDisallow: /data"));
             assert!(!robots.allows("/data/x"), "{agent}");
             assert!(robots.allows("/other"), "{agent}");
         }

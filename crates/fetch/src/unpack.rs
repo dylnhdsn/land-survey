@@ -43,12 +43,15 @@ fn damaged(why: &str) -> Error {
 /// not left behind.
 pub(crate) fn unpack(from: &Path, member: Option<&str>, limit: u64, to: &Path) -> Result<(String, u64)> {
     let done = match member {
-        None => std::fs::File::open(from).and_then(|file| Ok((file.metadata()?.len(), file))).map_err(|e| Error::files(&e)).and_then(
-            |(packed, file)| pour(&mut MultiGzDecoder::new(std::io::BufReader::new(file)), packed, limit, to),
-        ),
-        Some(member) => {
-            std::fs::read(from).map_err(|error| Error::files(&error)).and_then(|bytes| zip(&bytes, member, limit, to))
-        }
+        None => std::fs::File::open(from)
+            .and_then(|file| Ok((file.metadata()?.len(), file)))
+            .map_err(|e| Error::files(&e))
+            .and_then(|(packed, file)| {
+                pour(&mut MultiGzDecoder::new(std::io::BufReader::new(file)), packed, limit, to)
+            }),
+        Some(member) => std::fs::read(from)
+            .map_err(|error| Error::files(&error))
+            .and_then(|bytes| zip(&bytes, member, limit, to)),
     };
     if done.is_err() {
         let _ = std::fs::remove_file(to);
@@ -84,7 +87,8 @@ fn zip(bytes: &[u8], member: &str, limit: u64, to: &Path) -> Result<(String, u64
         return Err(Error::new("unexpected-archive", message));
     };
     let (flags, method) = (number(bytes, at + 8, 2)?, number(bytes, at + 10, 2)?);
-    let (crc, packed, stated) = (number(bytes, at + 16, 4)?, number(bytes, at + 20, 4)?, number(bytes, at + 24, 4)?);
+    let (crc, packed, stated) =
+        (number(bytes, at + 16, 4)?, number(bytes, at + 20, 4)?, number(bytes, at + 24, 4)?);
     let local = number(bytes, at + 42, 4)?;
     if flags & 1 != 0 || !matches!(method, 0 | 8) || stated == 0xffff_ffff {
         return Err(Error::new("unexpected-archive", "encrypted, zip64 or an unknown method"));

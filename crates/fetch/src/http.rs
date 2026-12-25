@@ -119,8 +119,9 @@ impl Client {
             };
             Error::new(name, format!("{}: {error}", address.host))
         })?;
-        let header =
-            |name: &str| response.headers().get(name).and_then(|value| value.to_str().ok()).map(str::to_owned);
+        let header = |name: &str| {
+            response.headers().get(name).and_then(|value| value.to_str().ok()).map(str::to_owned)
+        };
         Ok(Answer {
             status: response.status().as_u16(),
             length: header("content-length").and_then(|value| value.parse().ok()),
@@ -145,8 +146,13 @@ mod tests {
             assert_eq!(name(text), Err("not-https"), "{text}");
         }
         for text in [
-            "https://u@a.example/", "https:///x", "https://a.example/../x", "https://a.example/%2E%2e/x",
-            "https://a.example/a b", "https://a.example/\u{e9}", "https://a.example\\x",
+            "https://u@a.example/",
+            "https:///x",
+            "https://a.example/../x",
+            "https://a.example/%2E%2e/x",
+            "https://a.example/a b",
+            "https://a.example/\u{e9}",
+            "https://a.example\\x",
         ] {
             assert_eq!(name(text), Err("bad-address"), "{text}");
         }
@@ -177,8 +183,21 @@ mod tests {
             command
         };
         let made = openssl(&[
-            "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "key.pem", "-out", "cert.pem", "-days", "2",
-            "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-keyout",
+            "key.pem",
+            "-out",
+            "cert.pem",
+            "-days",
+            "2",
+            "-subj",
+            "/CN=localhost",
+            "-addext",
+            "subjectAltName=DNS:localhost",
         ])
         .status();
         if !made.is_ok_and(|status| status.success()) {
@@ -187,7 +206,8 @@ mod tests {
         }
         let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let accept = format!("127.0.0.1:{port}");
-        let arguments = ["s_server", "-accept", &accept, "-key", "key.pem", "-cert", "cert.pem", "-www", "-quiet"];
+        let arguments =
+            ["s_server", "-accept", &accept, "-key", "key.pem", "-cert", "cert.pem", "-www", "-quiet"];
         let _server = Ended(openssl(&arguments).spawn().unwrap());
         for _ in 0..100 {
             if std::net::TcpStream::connect(&accept).is_ok() {
@@ -197,14 +217,13 @@ mod tests {
         }
         let pem = std::fs::read(folder.join("cert.pem")).unwrap();
         let trusted = ureq::tls::Certificate::from_pem(&pem).unwrap();
-        let of = |host: &str| Address {
-            host: format!("{host}:{port}"),
-            path: "/".into(),
-            scheme: "https",
-        };
+        let of = |host: &str| Address { host: format!("{host}:{port}"), path: "/".into(), scheme: "https" };
         // Who trusts this very certificate gets an answer, so the server works.
         let trusting = Client::with_roots(RootCerts::from(vec![trusted]));
-        assert_eq!(trusting.ask(false, &of("localhost")).map(|a| a.status).map_err(|e| e.to_string()), Ok(200));
+        assert_eq!(
+            trusting.ask(false, &of("localhost")).map(|a| a.status).map_err(|e| e.to_string()),
+            Ok(200)
+        );
         // The same certificate for another name is refused, and so is it by the client that ships.
         assert_eq!(trusting.ask(false, &of("127.0.0.1")).err().unwrap().name(), "certificate");
         assert_eq!(Client::new().ask(false, &of("localhost")).err().unwrap().name(), "certificate");
