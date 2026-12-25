@@ -344,7 +344,7 @@ pub const COMMANDS: [Entry; 28] = [
                 ("files", field("text", "named: only their hashes; contained: their content too", false)),
             ])
         },
-        errors: &[REQUEST, OPEN, READ, PLACE, FILES],
+        errors: &[REQUEST, OPEN, READ, PLACE, FILES, &["folder-in-record"]],
         example: r#"{"project": "Lot-7", "to": "Lot-7.jsonl", "files": "contained"}"#,
     },
     Entry {
@@ -504,7 +504,7 @@ pub const COMMANDS: [Entry; 28] = [
     },
     Entry {
         name: "file restore",
-        does: "Brings back a file of the project that is missing or damaged. Its hash proves that it is the right one. Nothing goes into the log.",
+        does: "Brings back a file of the project that is missing or damaged, or notes the place of one that stays outside the project. Its hash proves that it is the right one. Nothing goes into the log.",
         changes: "the project",
         who: Who::Any,
         fields: || {

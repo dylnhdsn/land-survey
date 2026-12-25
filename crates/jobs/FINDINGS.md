@@ -8,7 +8,8 @@ What the design leaves open or has different, seen while building DL3, and what 
 | 4.2 | `record correct` for any kind would let somebody enter what was computed or decided. | `reading`, `reduction`, `run`, `parcel`, `ruleset`, `check`, `output`, `decision` and `signature` are refused. The unit that builds their command names it in `records.rs`, `NOT_STATED`. |
 | 4.2 | `project check` advised repairs that no command did. | `project import`, `project rebuild-index` and `file restore`, decided by the exec, section 10. |
 | 1.1, 6 | The stored request would carry folders of this computer into each export. | `project`, `to`, `from` at the top, every `path`, and every text that is a full path are cut to the last name. A path in the middle of a free text stays. |
-| 6 | `outside`, the last known place of a file over the limit, holds its folders. It is in the export, because without it nobody finds the file. | Kept. An agent with `without-private` does not see it. |
+| 6 | `outside` held the last known place of a file over the limit, with its folders, also in each export. | Closed with DL4: the field is only true or false. The place stands in `local.json`, which goes into no export and no copy. |
+| 6 | `source` of a file can be given as a full path. | Cut to its last name. An address of the web stays. |
 | 6 | Whether an agent may read is asked only of those who say that they are agents. | Said openly in the README, in `CLI.md` and in the table itself. |
 
 ## Choices worth knowing

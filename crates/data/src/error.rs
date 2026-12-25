@@ -74,6 +74,11 @@ pub enum Error {
         /// Its name without folders.
         file: String,
     },
+    /// A record from before the unit DL4 holds a folder of this computer, so it cannot be exported.
+    FolderInRecord {
+        /// The record.
+        record: String,
+    },
     /// No record has this name.
     UnknownRecord {
         /// The name.
@@ -220,6 +225,7 @@ impl Error {
             Self::PlaceNotAllowed { .. } => "place-not-allowed",
             Self::MissingFile { .. } => "missing-file",
             Self::ChangedFile { .. } => "changed-file",
+            Self::FolderInRecord { .. } => "folder-in-record",
             Self::UnknownRecord { .. } => "unknown-record",
             Self::WrongRecordKind { .. } => "wrong-record-kind",
             Self::NotCurrent { .. } => "not-current",
@@ -265,9 +271,12 @@ impl Error {
                 "Choose a folder on a disk of this computer. For a cloud folder the project itself must allow it."
             }
             Self::MissingFile { .. } => {
-                "Find the file and bring it back; its hash says whether it is the same."
+                "Find the file and name its place with file restore; its hash says whether it is the same."
             }
             Self::ChangedFile { .. } => "Bring back the unchanged file from a copy or from its source.",
+            Self::FolderInRecord { .. } => {
+                "Make a new project and add the file again with file add; this project stays readable. Nothing is rewritten, because a stored record never changes."
+            }
             Self::UnknownRecord { .. } => "List the records of this kind.",
             Self::WrongRecordKind { .. } => "Name a record of the expected kind.",
             Self::NotCurrent { .. } => "Look at the newest version of the record.",
@@ -328,8 +337,14 @@ impl fmt::Display for Error {
             Self::OpenedForReading => f.write_str("the project was opened for reading only"),
             Self::ViewOpen => f.write_str("a view or an action of this project is still open"),
             Self::PlaceNotAllowed { reason } => write!(f, "a project may not lie here: {reason}"),
-            Self::MissingFile { file } => write!(f, "the file {file} is not there"),
+            Self::MissingFile { file } => write!(f, "the file {file} was not found here"),
             Self::ChangedFile { file } => write!(f, "the file {file} no longer has its hash"),
+            Self::FolderInRecord { record } => {
+                write!(
+                    f,
+                    "this project cannot be exported: {record}, written by an older program, names a folder of this computer"
+                )
+            }
             Self::UnknownRecord { record } => write!(f, "there is no record {record}"),
             Self::WrongRecordKind { record, expected } => write!(f, "{record}: allowed is {expected}"),
             Self::NotCurrent { record, state } => write!(f, "{record} is {state}"),

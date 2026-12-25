@@ -24,6 +24,7 @@ pub mod files;
 pub mod hash;
 pub mod index;
 pub mod kinds;
+mod local;
 pub mod names;
 mod pen;
 mod place;

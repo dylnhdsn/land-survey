@@ -195,7 +195,7 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `record correct` | adds a corrected version, with a reason | the project |
 | `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
 | `file add` | copies files into the project by their hashes | the project |
-| `file restore` | brings back a missing or damaged file, proved by its hash; nothing goes into the log | the project |
+| `file restore` | brings back a missing or damaged file, or notes the place of one that stays outside the project, proved by its hash; nothing goes into the log | the project |
 | `plan add` | adds points to find or measure, with methods | the project |
 | `person add` | adds surveyor, crew, client, county | the project |
 | `instrument add` | adds instruments | the project |

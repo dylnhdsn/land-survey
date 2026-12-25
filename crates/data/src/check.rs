@@ -54,7 +54,7 @@ impl CheckReport {
     fn fault(&mut self, name: &'static str, place: impl Into<String>) {
         let next = match name {
             "changed-file" | "missing-file" => {
-                "Bring the file back from a copy or from its source with file restore; its hash proves that it is the same."
+                "Bring the file back from a copy or from its source with file restore, which also takes the place of a file that stays outside the project; its hash proves that it is the same."
             }
             "changed-layout" => {
                 "Another program changed the tables. Go back to a copy, or build the project from an export with project import."
@@ -161,9 +161,9 @@ impl Project {
         named: &[(RecordName, FileFacts)],
         report: &mut CheckReport,
     ) -> Result<()> {
-        let mut looked: HashMap<(Hash, u64, Option<&str>), Found> = HashMap::new();
+        let mut looked: HashMap<(Hash, u64, bool), Found> = HashMap::new();
         for (record, facts) in named {
-            let key = (facts.sha256, facts.size, facts.outside.as_deref());
+            let key = (facts.sha256, facts.size, facts.outside);
             let found = match looked.get(&key) {
                 Some(found) => *found,
                 None => {
@@ -178,18 +178,18 @@ impl Project {
                 Found::Changed => report.fault("changed-file", place.clone()),
                 Found::Missing => report.fault("missing-file", place.clone()),
             }
-            if facts.outside.is_some() {
+            if facts.outside {
                 report.remark(
                     "file-outside",
                     place,
-                    "The project holds only its hash. Keep the file, and take it along with a copy.",
+                    "The project holds only its hash. Keep the file, take it along with a copy, and name its new place with file restore.",
                 );
             }
         }
         report.files = looked.len() as u64;
         let expected: HashSet<String> = named
             .iter()
-            .filter(|(_, facts)| facts.outside.is_none())
+            .filter(|(_, facts)| !facts.outside)
             .map(|(_, facts)| facts.sha256.to_string())
             .collect();
         for name in self.files().names()? {

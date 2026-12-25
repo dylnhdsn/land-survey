@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use landsurvey_data::content::Content;
 use landsurvey_data::{Access, Actor, Body, Error as DataError, FileFacts, Project, RecordName};
 
-use crate::call::{Call, Done, Item, draft, run};
+use crate::call::{Call, Done, Item, draft, is_path, last_name, run};
 use crate::error::Result;
 
 /// A file to bring in.
@@ -32,6 +32,14 @@ fn fields_with(file: &NewFile, facts: serde_json::Map<String, Value>) -> Result<
         return Err(DataError::UnknownField { field: name.into() }.into());
     }
     let mut fields = given.clone();
+    // Where a file came from may be told, but not the folders of a computer (DATA-LAYER.md, 6).
+    for name in ["source", "note", "terms"] {
+        if let Some(Value::String(text)) = fields.get_mut(name)
+            && is_path(text)
+        {
+            *text = last_name(text);
+        }
+    }
     fields.extend(facts);
     // The actor of the action brought the file.
     fields.entry("origin").or_insert_with(|| json!("entered"));
@@ -101,7 +109,8 @@ pub fn add(folder: &Path, call: &Call, files: &[NewFile]) -> Result<Done> {
 }
 
 /// Brings back a file that is missing or damaged, from `source`. Its hash proves that it is the right
-/// one; a damaged file is put aside and not deleted. Returns the records that name it. No record
+/// one; a damaged file is put aside and not deleted. A file that stays outside the project is not
+/// copied, only its place on this computer is noted. Returns the records that name it. No record
 /// changes, so nothing goes into the log.
 ///
 /// DATA-LAYER.md, 3.4 and 10.

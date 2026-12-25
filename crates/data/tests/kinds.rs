@@ -81,7 +81,7 @@ fn kinds() -> Vec<(&'static str, Value, &'static [&'static str])> {
         (
             "file",
             json!({
-                "sha256": HASH, "size": 3, "name": "Field 1.txt", "format": "text", "outside": "D:/x/Field 1.txt",
+                "sha256": HASH, "size": 3, "name": "Field 1.txt", "format": "text", "outside": true,
                 "source": "controller of the crew", "fetched": "2026-12-28", "terms": "own", "private": true
             }),
             &["sha256", "size", "name", "format"],

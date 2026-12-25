@@ -85,7 +85,7 @@ A `check` has one of five results: `pass`, `fail`, `not-applicable`, `prepared` 
 
 ### 1.6 What stays a file
 
-Raw GNSS epochs, point clouds, images, geoid grids and PDFs are not taken apart into records. The project keeps the file by hash and records of what was concluded from it. Files over a limit (1 GB is proposed) may stay where they are; the project then holds hash, size and last known place, and says so in `project check`.
+Raw GNSS epochs, point clouds, images, geoid grids and PDFs are not taken apart into records. The project keeps the file by hash and records of what was concluded from it. Files over a limit (1 GB is proposed) may stay where they are; a record then holds the last name, hash and size, and `project check` says so. Its place on this computer stands in `local.json` beside the database: no record, export or copy made by the program holds it. After an import the file is not found until `file restore` names its place, and its hash must agree.
 
 ## 2. History and recomputation
 
@@ -178,6 +178,7 @@ It is the only way that gives all four: whole actions, readers beside a writer i
 Lot-7/
   project.db            records, actions, links
   files/3f/3f9a…c1      each file by its SHA-256, read-only, never changed
+  local.json            places of files outside the project, on this computer only (1.6)
   README.txt            what this is, and how to read it without our program
 ```
 
@@ -256,6 +257,7 @@ Lot-7/
 | `project-damaged` | the check failed; `next` names the place and the way to repair |
 | `place-not-allowed` | network drive, or a folder that a cloud service keeps in step (section 3.4) |
 | `missing-file`, `changed-file` | a file is not there, or no longer has its hash |
+| `folder-in-record` | a record from before the unit DL4 names a folder of this computer, so the project cannot be exported |
 | `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist; is of another kind, or of one that was computed or decided and that nobody corrects by hand; or is out of date, replaced or withdrawn |
 | `missing-reason`, `missing-actor` | a correction, withdrawal, exclusion or decision without a reason; a change without an actor |
 | `person-needed`, `licence-needed` | an agent or program tried what only a person, or a licensed one, may do |

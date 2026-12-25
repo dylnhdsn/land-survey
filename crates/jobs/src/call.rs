@@ -125,7 +125,7 @@ pub struct Done {
 }
 
 /// A text that is a full path. Free text with a path in the middle is none.
-fn is_path(text: &str) -> bool {
+pub(crate) fn is_path(text: &str) -> bool {
     let bytes = text.as_bytes();
     let drive = matches!(bytes, [letter, b':', b'/' | b'\\', ..] if letter.is_ascii_alphabetic());
     drive
@@ -135,7 +135,7 @@ fn is_path(text: &str) -> bool {
         || text.starts_with("file:/")
 }
 
-fn last_name(text: &str) -> String {
+pub(crate) fn last_name(text: &str) -> String {
     text.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or_default().to_owned()
 }
 
@@ -172,7 +172,10 @@ impl Call {
             program: self.program.clone(),
             actor: self.actor.clone(),
             time: self.time.clone(),
-            reason: self.reason.clone(),
+            reason: self
+                .reason
+                .as_ref()
+                .map(|text| if is_path(text) { last_name(text) } else { text.clone() }),
             inputs: Vec::new(),
             expected_action: self.expected_action,
         })

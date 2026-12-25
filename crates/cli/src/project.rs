@@ -313,6 +313,15 @@ fn log(mut request: Request) -> Outcome {
     Ok((json!({"count": count, "actions": actions}), notes.into_iter().collect()))
 }
 
+/// Said so that nobody takes a copy or an export for complete.
+fn not_whole(outside: &[RecordName]) -> Vec<String> {
+    let count = outside.len();
+    let warning = format!(
+        "{count} files stay outside the project: neither their content nor their place is in it; take them along, and name their places with file restore"
+    );
+    if count == 0 { Vec::new() } else { vec![warning] }
+}
+
 fn copy(mut request: Request) -> Outcome {
     let (folder, reader, to) = (folder(&mut request)?, reader(&mut request)?, request.text("to")?);
     request.finish()?;
@@ -320,7 +329,7 @@ fn copy(mut request: Request) -> Outcome {
     let result = json!({
         "files": copied.files, "not_copied": names(&copied.not_copied), "outside": names(&copied.outside),
     });
-    Ok((result, Vec::new()))
+    Ok((result, not_whole(&copied.outside)))
 }
 
 fn export(mut request: Request) -> Outcome {
@@ -328,9 +337,9 @@ fn export(mut request: Request) -> Outcome {
     let choices = [("named", FilesInExport::Named), ("contained", FilesInExport::Contained)];
     let files = request.choice("files", &choices)?;
     request.finish()?;
-    projects::export(&folder, reader.as_ref(), Path::new(&to), files)?;
+    let outside = projects::export(&folder, reader.as_ref(), Path::new(&to), files)?;
     let name = Path::new(&to).file_name().unwrap_or_default().to_string_lossy().into_owned();
-    Ok((json!({"file": name}), Vec::new()))
+    Ok((json!({"file": name, "outside": names(&outside)}), not_whole(&outside)))
 }
 
 fn upgrade(mut request: Request) -> Outcome {

@@ -221,17 +221,22 @@ pub fn copy(folder: &Path, reader: Option<&Actor>, to: &Path) -> Result<Copied> 
     Ok(project.copy_to(to)?)
 }
 
-/// Writes all records as text into a new file.
+/// Writes all records as text into a new file. Returns the records of files that stay outside the
+/// project: neither their content nor their place is in the export.
 ///
 /// DATA-LAYER.md, 3.3 and 4.2.
 ///
 /// # Errors
 /// [`DataError::ProjectExists`] when there is a file already, [`crate::Error::ClosedToAgents`].
-pub fn export(folder: &Path, reader: Option<&Actor>, to: &Path, files: FilesInExport) -> Result<()> {
+pub fn export(
+    folder: &Path,
+    reader: Option<&Actor>,
+    to: &Path,
+    files: FilesInExport,
+) -> Result<Vec<RecordName>> {
     let project = Project::open(folder, landsurvey_data::Access::Read)?;
     crate::rules::Sight::of(reader, project.view()?.settings()?)?.needs_all()?;
-    project.export(to, files)?;
-    Ok(())
+    Ok(project.export(to, files)?)
 }
 
 /// Brings an older store to the present version. There is only one version so far, 0, so an answer

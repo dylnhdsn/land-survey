@@ -4,6 +4,10 @@ This folder is a project of the program "landsurvey".
   files/        every file that was brought in, named by the SHA-256 of its content;
                 the first two digits of that name are the folder
 
+  local.json    only when large files stay outside the project: where they lie on this
+                computer. No export and no copy made by the program holds it.
+                Take it out before you pass the folder itself on.
+
 Keep the folder together. To copy it while the program runs, use the program:
 beside project.db there can be project.db-wal and project.db-shm, and the newest
 work may still be in them.
