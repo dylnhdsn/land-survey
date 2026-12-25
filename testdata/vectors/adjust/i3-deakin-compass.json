@@ -1,0 +1,118 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Published traverse by the compass and the transit rule",
+  "operation": "traverse-rules",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.3",
+    "example": "Examples (published), tables 6.1 and 6.2"
+  },
+  "kind": "published",
+  "source": "[DEA] 6.4",
+  "inputs": {
+    "azimuths_degrees": [
+      52.5166666667,
+      152.35,
+      225.5,
+      307.9166666667
+    ],
+    "lengths_m": [
+      51.53,
+      53.86,
+      36.31,
+      54.71
+    ],
+    "end_minus_start_m": [
+      0,
+      0
+    ],
+    "rules": [
+      "compass",
+      "transit"
+    ]
+  },
+  "expected": {
+    "compass_north_1": 33.504,
+    "compass_east_1": 41.723,
+    "compass_north_2": -45.466,
+    "compass_east_2": 25.865,
+    "compass_north_3": -23.938,
+    "compass_east_3": -25.311,
+    "compass_north_4": 35.9,
+    "compass_east_4": -42.277,
+    "transit_north_1": 33.215,
+    "transit_east_1": 41.852,
+    "transit_north_2": -44.883,
+    "transit_east_2": 25.583,
+    "transit_north_3": -23.943,
+    "transit_east_3": -25.289,
+    "transit_north_4": 35.611,
+    "transit_east_4": -42.146
+  },
+  "tolerance": {
+    "compass_north_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_east_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "compass_north_4": {
+      "absolute": 0.001,
+      "why": "the source prints minus the sum of its other three rounded values, so that the column closes; the rule itself gives 35.8990"
+    },
+    "compass_east_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_1": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_2": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_3": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_north_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "transit_east_4": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -2,13 +2,13 @@
 
 Least squares adjustment, statistics, error propagation. Reference: `docs/research/math/03-adjustment.md`.
 
-State: part 1 (groups A, B, J and K.2) and part 2 (C.1 to C.6, D.1 to D.6, E, F, G.1 to G.7, K.3). Later parts: GNSS vectors (D.7) with K.4, G.8, G.9, H, I and L.
+State: part 1 (groups A, B, J and K.2), part 2 (C.1 to C.6, D.1 to D.6, E, F, G.1 to G.7, K.3) and part 3 (D.7, G.8, G.9, H, I, K.4). Later part: L.
 
 **May depend on:** `core`, `geodesy`, `observations`. Tests may also use `testkit`. **Conventions:** `docs/dev/CONVENTIONS.md`. **Differences from the reference document:** `FINDINGS.md`.
 
 ## Entries
 
-"Vector" is a file in `testdata/vectors/adjust/`, run by `tests/vectors.rs`. Other tests are in `tests/level_net.rs` (L), `tests/nonlinear.rs` (N), `tests/published_nets.rs` (P), `tests/correlated_groups.rs` (G) or beside the code (U).
+"Vector" is a file in `testdata/vectors/adjust/`, run by `tests/vectors.rs`. Other tests are in `tests/level_net.rs` (L), `tests/nonlinear.rs` (N), `tests/published_nets.rs` (P), `tests/correlated_groups.rs` (G), `tests/space.rs` (S), `tests/figures.rs` (R) or beside the code (U).
 
 | Entry | State | Functions | Tests |
 |---|---|---|---|
@@ -43,7 +43,7 @@ State: part 1 (groups A, B, J and K.2) and part 2 (C.1 to C.6, D.1 to D.6, E, F,
 | D.4 angle | done | `PlaneNet::angle` | vector `d4-net` (published), `d4-more-digits` |
 | D.5 coordinates and differences | done, in the plane | `PlaneNet::{coordinates, coordinate_differences}` | vector `d5-differences`; tests G |
 | D.6 height difference | done, with rod scale | `LevelNet` | vectors `d6-levels`, `f7-bias` |
-| D.7 GNSS vector | not here: a later part, with K.4 | – | the net of K.4 runs as linear equations in `c5-control`, `f3-gnss-net`, `g3-gnss-net` |
+| D.7 combined net in space | partly: vectors with full covariance, sessions, scale and rotations of a group, positions, slope distances, directions, astronomic azimuths, zenith angles with deflections, levelled differences, elevations over a geoid given by the caller, observed geoid heights, unknown refraction, free nets. Not built: unknown offset and tilt of the geoid model, deflections as unknowns | `space::SpaceNet` | vectors `d7-*`, `k4-*` (published); S, all derivatives against differences |
 | E.1 sigmas and weights | done | `weighting::{distance_sigma, direction_sigma, angle_sigma, zenith_angle_sigma, levelled_line_sigma}` | vectors `e1-distance`, `d6-levels` |
 | E.2 correlated observations | done | `ObservationCovariance`, `weighting::session_covariance` | vectors `e2-block`, `f3-gnss-net`; U `vectors_of_one_session` |
 | E.3 centring | done, for angles and as covariance of a set-up | `weighting::{Centring, instrument_centring_effect, target_centring_effect, setup_covariance}` | vectors `e3-*` (three published); U `a_setup_and_the_closed_form_of_an_angle_agree` |
@@ -65,12 +65,34 @@ State: part 1 (groups A, B, J and K.2) and part 2 (C.1 to C.6, D.1 to D.6, E, F,
 | G.5 circular measures | done | `precision::{drms, circular_error_probable, circular_radius, probability_in_circle, nssda_horizontal, nssda_vertical}` | vectors `g5-*`; U `circles_of_a_circle_and_of_a_line` |
 | G.6 NGS radius | done | `precision::ngs_radius_95` | vector `g6-datasheet` (published) |
 | G.7 Relative Positional Precision | done | `precision::relative_positional_precision` | vectors `g7-*` |
+| G.8 ASPRS | done | `standards::{checked_axis, AsprsAccuracy}` | vector `g8-asprs` (published); U `check_points_show_their_bias` |
+| G.9 rules of the states | done: 26 positional and 18 closure rules, each with its text and date | `standards::{POSITIONAL_RULES, CLOSURE_RULES, PositionalRule, ClosureRule}` | vector `g9-states`; U; R `ohio_looks_at_directions_too` |
+| H.1 distance, azimuth, angle | done | `derived::{line, angle}` | R `derived_quantities_against_differences` |
+| H.2 area | done, straight sides | `derived::area` | vector `h2-area`; R |
+| H.3 height difference | done | `derived::{height_difference_sigma, trigonometric_height}` | vectors `h3-levels` (published), `h3-trigonometric` |
+| H.4 point set out | done, also several points of one set-up | `derived::set_out` | vector `h4-set-out`; R |
+| H.5 intersected point | done | `derived::intersection` | vector `h5-intersection`; R `an_intersection_is_an_adjustment_without_checks` |
+| H.6 transformed point | done, for every plane model | `transform::PlaneFit::point_covariance` | vector `i8-helmert`; R `plane_models_there_and_back` |
+| H.7 through a projection | done | `derived::on_the_grid` | vector `h7-projection`; R |
+| H.8 mean of correlated values | done | `derived::{correlated_mean, autocorrelation}` | vector `h8-rtk-mean`; R against the double sum |
+| I.1 angular misclosure | done | `traverse::{angular_misclosure, angular_limit}` | vector `i1-angles`; R `angular_conditions` |
+| I.2 linear misclosure | done | `traverse::closure` | vector `i2-closure` |
+| I.3 adjustment rules | done | `traverse::{adjust_by_rule, adjust_traverse}` | vectors `i3-deakin-*` (published), `i3-rules`; R `every_rule_closes_a_traverse` |
+| I.4 level loop | done | `traverse::{close_level_line, level_line_sigma}` | vector `i4-level-line` |
+| I.5 resection | done by Cassini; Tienstra is the second route in the tests; Collins gives nothing new | `resection::resection` | vectors `i5-cassini-*` (published), `i5-resection`; R |
+| I.6 free station | done | `resection::free_station` | vector `i6-free-station`; R `free_stations` |
+| I.7 intersection | done | `derived::intersection` | vector `h5-intersection` |
+| I.8 plane Helmert | done | `transform::{fit_plane, PlaneFit}` | vector `i8-helmert`; R |
+| I.9 affine, projective | done | `fit_plane`, `transform::extra_parameters` | vectors `i9-*`; R |
+| I.10 Helmert in space | done: closed form for any rotation, iteration for full covariances | `transform::{space_transformation, fit_space}` | vector `i10-helmert`; R `helmert_in_space` |
+| I.11 site calibration | done for the variants whose formulas the document gives; a height plane needs three points. What Leica and Topcon compute stands in the document from extracts only | `fit_plane`, `transform::fit_heights`, `fit_space` | vector `i11-calibration`; R `heights_of_a_site` |
+| K.4 published net of GNSS vectors | all printed digits, with the five decimals of the held points that the document derives | – | vectors `k4-gnss-net` (published), `k4-printed-points` |
 | K.3 published plane net | all printed digits | – | vectors `k3-net` (published), `k3-more-digits`; P `published_net_of_k3` |
 | K.2 published level net | all printed digits | – | vector `k2-level-net` (published) |
 
 ## Commands
 
-`network adjust` (B.1, B.4, B.5), `covariance propagate` (A.4) and `line fit` (B.7) of the program `landsurvey`: `crates/cli/src/adjust.rs`, tests in `crates/cli/tests/adjust.rs`. `plane adjust` (C.3, D.1 to D.4, F, G.1), `levels adjust` (C.3, D.6, F), `ellipse describe` (G.1, G.2, G.5, G.6), `precision check` (G.7) and `quantile find` (F, G.2): `crates/cli/src/network.rs`, tests in `crates/cli/tests/network.rs`. Fields: `docs/dev/CLI.md`.
+`network adjust` (B.1, B.4, B.5), `covariance propagate` (A.4) and `line fit` (B.7) of the program `landsurvey`: `crates/cli/src/adjust.rs`, tests in `crates/cli/tests/adjust.rs`. `plane adjust` (C.3, D.1 to D.4, F, G.1), `levels adjust` (C.3, D.6, F), `ellipse describe` (G.1, G.2, G.5, G.6), `precision check` (G.7) and `quantile find` (F, G.2): `crates/cli/src/network.rs`, tests in `crates/cli/tests/network.rs`. `space adjust` (D.7), `station free` (I.6), `traverse adjust` (I.1 to I.3), `plane fit` (I.8, I.9, H.6), `space fit` (I.10), `site calibrate` (I.11), `line precision` (H.1, G.9) and `area precision` (H.2): `crates/cli/src/spatial.rs`, tests in `crates/cli/tests/spatial.rs`. H.3 to H.8, G.8, I.4, sessions of vectors and unknown refraction are in the library only. Fields: `docs/dev/CLI.md`.
 
 ## Layout
 
@@ -82,18 +104,23 @@ State: part 1 (groups A, B, J and K.2) and part 2 (C.1 to C.6, D.1 to D.6, E, F,
 | `weights`, `normal`, `propagation` | group A |
 | `sequential`, `blocking`, `defects` | groups J.5 and J.6 |
 | `plane`, `levels` | nets of points or marks with their observations (D) |
+| `space` | nets in three dimensions (D.7) |
 | `datum` | group C |
 | `weighting`, `variance_components` | group E |
 | `distributions`, `testing`, `robust`, `snooping` | group F |
-| `precision` | group G |
+| `precision`, `standards` | group G |
+| `derived` | group H and I.7 |
+| `traverse`, `resection`, `transform` | group I and H.6 |
 | `linalg` | matrices; `linalg/library.rs` is the only file that calls `faer`, and no public item shows it |
 
 New groups get modules of their own beside these.
 
 ## For the next parts
 
-- **D.7, K.4:** implement `Equations` for GNSS vectors in X, Y, Z with scale and rotations, and a `motions` function like that of `PlaneNet`. The operation `gnss-net` in `tests/part_two/mod.rs` has the whole net of K.4 as linear equations and gives its published numbers. Use the held points with five decimals that K.4 derives.
-- **G.8, G.9, L:** `Solution::function_cofactors` and `DatumChange` give what they need; `noncentrality` and `group_detectable` serve planning too.
+- **L:** `Solution::function_cofactors` and `DatumChange` give what it needs; `noncentrality` and `group_detectable` serve planning too.
+- **D.7:** offset and tilt of a geoid model can be added as unknowns of `SpaceNet`, for the kinds `Level` and `Geoid`.
+- **What other crates have too:** `cogo` has a resection, start values of a free station and intersections without covariances; `geodesy` has the Helmert transformation with given parameters. This crate may not use `cogo`, so I.5 and I.7 stand here once more. `SpaceNet` and the model of math/02 F.4 in `observations` should be compared by a test.
+- **Damping:** the default takes a step when the sum of squares does not rise, or when the linear form says that what is left is below the stop limits. So ranges of 20 000 km converge: N `long_ranges_converge_with_every_damping`.
 - **Units:** results of tests are in the unit of the observation, metres or radians. The scale of a distance group is a pure number, not ppm as D.1 advises: scaling (J.3) takes away the reason, and the stop rule has a limit for pure numbers.
 
 ## Size

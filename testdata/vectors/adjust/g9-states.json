@@ -1,0 +1,170 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A pair of corners against the rules of nine states",
+  "operation": "positional-rules",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "the rules cited in the entry; the pair is that of G.7",
+  "inputs": {
+    "joint_mm2": [
+      16,
+      3,
+      9,
+      2,
+      3,
+      25,
+      1,
+      12,
+      9,
+      1,
+      20,
+      -4,
+      2,
+      12,
+      -4,
+      30
+    ],
+    "east": 120,
+    "north": 50
+  },
+  "expected": {
+    "direction_seconds": 17.57,
+    "allowed_ft_mississippi_a": 0.0513,
+    "found_ft_mississippi_a": 0.0266,
+    "passes_mississippi_a": "yes",
+    "allowed_ft_north_carolina_aa": 0.0628,
+    "found_ft_north_carolina_aa": 0.0455,
+    "passes_north_carolina_aa": "yes",
+    "allowed_ft_virginia_urban": 0.0628,
+    "found_ft_virginia_urban": 0.0455,
+    "passes_virginia_urban": "yes",
+    "allowed_ft_ohio": 0.0427,
+    "found_ft_ohio": 0.0266,
+    "passes_ohio": "yes",
+    "allowed_ft_oregon_plat": 0.1,
+    "found_ft_oregon_plat": 0.0266,
+    "passes_oregon_plat": "yes",
+    "allowed_ft_washington": 0.1553,
+    "found_ft_washington": 0.0455,
+    "passes_washington": "yes",
+    "allowed_ft_wisconsin": 0.1727,
+    "found_ft_wisconsin": 0.0455,
+    "passes_wisconsin": "yes",
+    "allowed_ft_iowa_subdivision": 0.1727,
+    "found_ft_iowa_subdivision": 0.0455,
+    "passes_iowa_subdivision": "yes",
+    "allowed_ft_arizona_2001": 0.2927,
+    "found_ft_arizona_2001": 0.0455,
+    "passes_arizona_2001": "yes"
+  },
+  "tolerance": {
+    "direction_seconds": {
+      "absolute": 0.0051,
+      "why": "half a unit of the last printed digit"
+    },
+    "allowed_ft_mississippi_a": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_mississippi_a": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_mississippi_a": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_north_carolina_aa": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_north_carolina_aa": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_north_carolina_aa": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_virginia_urban": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_virginia_urban": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_virginia_urban": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_ohio": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_ohio": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_ohio": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_oregon_plat": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_oregon_plat": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_oregon_plat": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_washington": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_washington": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_washington": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_wisconsin": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_wisconsin": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_wisconsin": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_iowa_subdivision": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_iowa_subdivision": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_iowa_subdivision": {
+      "why": "must agree exactly"
+    },
+    "allowed_ft_arizona_2001": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "found_ft_arizona_2001": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "passes_arizona_2001": {
+      "why": "must agree exactly"
+    }
+  },
+  "notes": "The pair of G.7, example 1."
+}

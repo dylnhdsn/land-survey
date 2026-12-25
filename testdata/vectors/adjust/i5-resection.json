@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Resection from three directions",
+  "operation": "resection",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.5",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived; three routes in the document",
+  "inputs": {
+    "points": [
+      [
+        1000,
+        1000
+      ],
+      [
+        1500,
+        2000
+      ],
+      [
+        2200,
+        1200
+      ]
+    ],
+    "first_degrees": 108.4349488,
+    "second_degrees": 107.5924246
+  },
+  "expected": {
+    "easting": 1600.0,
+    "northing": 1300.0
+  },
+  "tolerance": {
+    "easting": {
+      "absolute": 1e-06,
+      "why": "the angles are printed to 1e-7 degrees, 1e-6 m at this distance"
+    },
+    "northing": {
+      "absolute": 1e-06,
+      "why": "as for the easting"
+    }
+  }
+}

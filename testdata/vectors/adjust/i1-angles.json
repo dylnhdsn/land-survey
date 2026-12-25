@@ -1,0 +1,47 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Angular misclosure of a polygon with five points",
+  "operation": "angular-misclosure",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "I.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived from A.4 and B.2",
+  "inputs": {
+    "angles_degrees": [
+      100,
+      110,
+      120,
+      90,
+      120.005
+    ],
+    "sigma_seconds": 5,
+    "k": 1.96
+  },
+  "expected": {
+    "misclosure_seconds": 18.0,
+    "limit_seconds": 21.9,
+    "correction_seconds": -3.6,
+    "accepted": "yes"
+  },
+  "tolerance": {
+    "misclosure_seconds": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "limit_seconds": {
+      "absolute": 0.051,
+      "why": "half a unit of the last printed digit"
+    },
+    "correction_seconds": {
+      "absolute": 1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "accepted": {
+      "why": "must agree exactly"
+    }
+  },
+  "notes": "The document gives the sum of the five angles; the single angles are ours. The limit is printed as 21.9, it is 21.913."
+}

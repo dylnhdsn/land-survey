@@ -1,5 +1,6 @@
 //! The operations of the vectors for the entries D.7, G.8, G.9, H, I and K.4.
 
+use landsurvey_adjust::derived::GridPoint;
 use landsurvey_adjust::plane::Place;
 use landsurvey_adjust::space::{Held, PointId, SpaceNet, VectorGroup};
 use landsurvey_adjust::*;
@@ -11,6 +12,9 @@ use serde_json::Value as Json;
 
 use super::{Found, numbers, text};
 
+mod figures;
+mod quantities;
+
 type Answer = std::result::Result<Found, String>;
 
 /// `None` when the operation belongs to another part.
@@ -19,8 +23,26 @@ pub fn compute(vector: &Vector) -> Option<Answer> {
         "space-net" => space_net(vector).map_err(text),
         "space-net-of-vectors" => net_of_vectors(vector).map_err(text),
         "vector-group" => vector_group(vector).map_err(text),
-        _ => return None,
+        _ => return quantities::compute(vector).or_else(|| figures::compute(vector)),
     })
+}
+
+fn yes(value: bool) -> &'static str {
+    if value { "yes" } else { "no" }
+}
+
+/// Radians of a number of arc seconds.
+fn arc_second(value: f64) -> f64 {
+    seconds(value).radians()
+}
+
+fn number(vector: &Vector, name: &str) -> f64 {
+    vector.inputs[name].as_f64().unwrap()
+}
+
+fn grid(points: &Json) -> Vec<GridPoint> {
+    let rows = points.as_array().unwrap().iter().map(floats);
+    rows.map(|row| GridPoint { easting_m: row[0], northing_m: row[1] }).collect()
 }
 
 fn floats(value: &Json) -> Vec<f64> {

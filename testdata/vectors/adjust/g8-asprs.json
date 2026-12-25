@@ -1,0 +1,50 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ASPRS accuracy with the error of the check survey",
+  "operation": "asprs",
+  "reference": {
+    "document": "docs/research/math/03-adjustment.md",
+    "entry": "G.8",
+    "example": "Example, p. 63 of the text"
+  },
+  "kind": "published",
+  "source": "[ASPRS] accuracy computation example",
+  "inputs": {
+    "comparison_m": [
+      0.147,
+      0.081
+    ],
+    "check_m": [
+      0.019,
+      0.022
+    ],
+    "classes_m": [
+      0.15,
+      0.1
+    ]
+  },
+  "expected": {
+    "horizontal": 0.148,
+    "vertical": 0.0839,
+    "spatial": 0.17,
+    "meets": "yes"
+  },
+  "tolerance": {
+    "horizontal": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "vertical": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "spatial": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "meets": {
+      "why": "must agree exactly"
+    }
+  },
+  "notes": "The source prints 0.083 for the vertical value; it is 0.0839, as the document says."
+}

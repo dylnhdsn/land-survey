@@ -446,7 +446,7 @@ fn all_vectors() {
     let summary = run_all("adjust", compute_expected).unwrap();
     println!("{summary}");
     assert!(summary.failures.is_empty(), "{summary}");
-    assert_eq!(summary.run, 87);
+    assert_eq!(summary.run, 112);
 }
 
 #[test]
