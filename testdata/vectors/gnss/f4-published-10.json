@@ -104,12 +104,72 @@
   },
   "tolerance": {
     "distance_1": {
-      "absolute": 2e-05,
-      "why": "F.4 gives 2e-5 for this case: distances above 1000 from values printed to 6 digits; the test of the source allows 1e-4"
+      "absolute": 5e-05,
+      "why": "exact fractions give 1506.4358147 and 1612.8117665 for the printed input, 2.6e-5 and 2.9e-5 from the published values; the matrix is nearly singular. The test of the source allows 1e-4"
     },
     "distance_2": {
-      "absolute": 2e-05,
-      "why": "F.4 gives 2e-5 for this case: distances above 1000 from values printed to 6 digits; the test of the source allows 1e-4"
+      "absolute": 5e-05,
+      "why": "exact fractions give 1506.4358147 and 1612.8117665 for the printed input, 2.6e-5 and 2.9e-5 from the published values; the matrix is nearly singular. The test of the source allows 1e-4"
+    },
+    "n_1_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_6": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_7": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_8": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_9": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_10": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_6": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_7": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_8": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_9": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_10": {
+      "why": "text and whole numbers are compared exactly"
     }
   }
 }

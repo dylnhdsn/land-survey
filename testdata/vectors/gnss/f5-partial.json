@@ -51,6 +51,9 @@
     "ratio": {
       "absolute": 0.0051,
       "why": "half a unit of the last printed digit"
+    },
+    "held": {
+      "why": "text and whole numbers are compared exactly"
     }
   }
 }

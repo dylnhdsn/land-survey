@@ -160,6 +160,21 @@
     "nu_mm2": {
       "absolute": 0.00051,
       "why": "half a unit of the last printed digit"
+    },
+    "n_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_5": {
+      "why": "text and whole numbers are compared exactly"
     }
   }
 }

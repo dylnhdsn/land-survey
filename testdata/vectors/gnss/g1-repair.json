@@ -19,5 +19,12 @@
     "n1_cycles": 1,
     "n2_cycles": 0
   },
-  "tolerance": {}
+  "tolerance": {
+    "n1_cycles": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n2_cycles": {
+      "why": "text and whole numbers are compared exactly"
+    }
+  }
 }

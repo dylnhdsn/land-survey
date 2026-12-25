@@ -64,6 +64,42 @@
     "distance_2": {
       "absolute": 5.1e-07,
       "why": "half a unit of the last printed digit"
+    },
+    "n_1_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_1_6": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_1": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_2": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_3": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_4": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_5": {
+      "why": "text and whole numbers are compared exactly"
+    },
+    "n_2_6": {
+      "why": "text and whole numbers are compared exactly"
     }
   }
 }

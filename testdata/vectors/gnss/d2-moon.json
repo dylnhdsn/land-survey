@@ -19,12 +19,12 @@
   },
   "tolerance": {
     "x_km": {
-      "absolute": 0.00051,
-      "why": "half a unit of the last printed digit"
+      "absolute": 0.045,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 43 m at the Moon"
     },
     "y_km": {
-      "absolute": 0.00051,
-      "why": "half a unit of the last printed digit"
+      "absolute": 0.045,
+      "why": "the sidereal time of USNO in the observations crate and that of the document differ by 0.023 arc seconds, 43 m at the Moon"
     },
     "z_km": {
       "absolute": 0.00051,
