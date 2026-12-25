@@ -1,0 +1,28 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Phase index of air at 633 nm, 50 °C, 120000 Pa, 100 %",
+  "operation": "air-phase",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.2",
+    "example": "Example 1"
+  },
+  "kind": "published",
+  "source": "[NIST] table 1",
+  "inputs": {
+    "wavelength_um": 0.633,
+    "temperature_celsius": 50,
+    "pressure_pa": 120000,
+    "humidity_percent": 100,
+    "co2_ppm": 450
+  },
+  "expected": {
+    "phase_index": 1.000287924
+  },
+  "tolerance": {
+    "phase_index": {
+      "absolute": 5e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

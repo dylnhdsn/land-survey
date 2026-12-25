@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A priori error of a direction at 150 m",
+  "operation": "direction-budget",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.6",
+    "example": "Example, direction"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "pointing_arcsec": 1,
+    "reading_arcsec": 0.6,
+    "levelling_arcsec": 0.5,
+    "zenith_degrees": 80,
+    "distance_m": 150,
+    "centring_m": 0.0015
+  },
+  "expected": {
+    "levelling_arcsec": 0.08816,
+    "one_centring_arcsec": 2.06265,
+    "one_pointing_arcsec": 3.14274,
+    "two_sets_arcsec": 2.97604
+  },
+  "tolerance": {
+    "levelling_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "one_centring_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "one_pointing_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "two_sets_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

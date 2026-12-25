@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Calibration of rod 1 of NGS 34",
+  "operation": "rod-calibration",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.3",
+    "example": "Example (published), rod 1"
+  },
+  "kind": "published",
+  "source": "[NGS34] p. 2",
+  "inputs": {
+    "nominal_m": [
+      0.2,
+      1,
+      2,
+      3
+    ],
+    "actual_m": [
+      0.1999,
+      0.99982,
+      1.99985,
+      2.99982
+    ]
+  },
+  "expected": {
+    "scale_mm_per_m": -0.0213,
+    "index_mm": -0.119
+  },
+  "tolerance": {
+    "scale_mm_per_m": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "index_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

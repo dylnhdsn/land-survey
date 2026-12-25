@@ -1,0 +1,66 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Helmert height at the end of a line",
+  "operation": "orthometric",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "D.5",
+    "example": "Example 1 and second route"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "start_height_m": 1500,
+    "start_gravity": 9.7965,
+    "end_gravity": 9.7958,
+    "differences_m": [
+      50,
+      60,
+      40
+    ],
+    "gravities": [
+      9.7964,
+      9.7961,
+      9.7959
+    ]
+  },
+  "expected": {
+    "difference_m2_s2": 1469.422,
+    "start_m2_s2": 14695.704,
+    "end_m2_s2": 16165.126,
+    "height_m": 1650.09203,
+    "dynamic_mm": -153.765,
+    "orthometric_mm": 92.032,
+    "height_by_correction_m": 1650.09203
+  },
+  "tolerance": {
+    "difference_m2_s2": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "start_m2_s2": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "end_m2_s2": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "dynamic_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "orthometric_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_by_correction_m": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Second velocity and arc to chord at 1 km",
+  "operation": "ray-corrections",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document; second route by integration along the ray",
+  "inputs": {
+    "distance_m": 1000,
+    "k": 0.13,
+    "radius_m": 6370000
+  },
+  "expected": {
+    "second_velocity_mm": -0.00023,
+    "arc_to_chord_mm": -0.00002
+  },
+  "tolerance": {
+    "second_velocity_mm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "arc_to_chord_mm": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

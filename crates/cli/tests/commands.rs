@@ -102,6 +102,21 @@ fn version_and_help() {
             "ellipse describe",
             "precision check",
             "quantile find",
+            "direction two-faces",
+            "direction adjust-sets",
+            "angle precision",
+            "sun azimuth",
+            "air refractivity",
+            "distance first-velocity",
+            "distance horizontal",
+            "distance ellipsoid",
+            "distance calibrate",
+            "height trigonometric",
+            "height reciprocal",
+            "level set-up",
+            "level collimation-test",
+            "level double-run",
+            "level gravity",
         ]
     );
 }

@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Eccentric circle",
+  "operation": "circle-eccentricity",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "A.3",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "offset_m": 0.000002,
+    "radius_m": 0.04,
+    "phase_degrees": 75
+  },
+  "expected": {
+    "amplitude_arcsec": 10.3132,
+    "at_30_arcsec": -7.29256,
+    "at_120_arcsec": 7.29256,
+    "at_210_arcsec": 7.29256
+  },
+  "tolerance": {
+    "amplitude_arcsec": {
+      "absolute": 0.00005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_30_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_120_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_210_arcsec": {
+      "absolute": 0.000005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

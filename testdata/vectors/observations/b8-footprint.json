@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Beam on a tilted surface",
+  "operation": "footprint",
+  "reference": {
+    "document": "docs/research/math/02-observations.md",
+    "entry": "B.8",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "derived for the document",
+  "inputs": {
+    "beam_m": 0.002,
+    "divergence_rad": 0.0003,
+    "distance_m": 100,
+    "incidence_degrees": 60
+  },
+  "expected": {
+    "diameter_mm": 32,
+    "along_surface_mm": 64,
+    "range_spread_mm": 27.7
+  },
+  "tolerance": {
+    "diameter_mm": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    },
+    "along_surface_mm": {
+      "absolute": 0.5,
+      "why": "half a unit of the last printed digit"
+    },
+    "range_spread_mm": {
+      "absolute": 0.05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}
