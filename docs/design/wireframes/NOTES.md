@@ -30,4 +30,4 @@ The line with frame, epoch, heights and units stands on every page.
 - Tag: `<span class="has">core has it</span>` or `<span class="not">not in the core yet</span>`.
 - The accent colour is one line at the top of `style.css`.
 
-"Core has it" means that commands for it exist, or are finished and about to land (the boundary side: parcels, questions, decisions, rule check). It does not mean that a screen exists. Adjusting works as a command today, but keeping its runs in the job, and saying what is out of date after a correction, is not checked yet.
+"Core has it" means that commands for it exist. It does not mean that a screen exists. Adjusting works as a command today, but keeping its runs in the job, and saying what is out of date after a correction, is not checked yet.
