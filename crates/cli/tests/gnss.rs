@@ -251,3 +251,116 @@ fn a_request_without_orbits_is_refused() {
     let answer = run(["gnss", "satellite"], &json!({"satellite": "X25", "time": "2005-05-29T00:05:00"}));
     assert_eq!(answer["error"]["name"], "unreadable-satellite");
 }
+
+/// C1 and L1 of one receiver in eleven epochs of 30 seconds, from the codes that `gnss corrections`
+/// models. The phase is the code in cycles and a whole number for each satellite.
+fn observations(place: [f64; 3], seed: i64) -> String {
+    let file = json!({"text": navigation()});
+    let mut text = header("     2.11           OBSERVATION DATA    G (GPS)", "RINEX VERSION / TYPE");
+    // The radome stands in the type field, as receivers and archives write it.
+    text += &header("1                   TRM41249.00     NONE", "ANT # / TYPE");
+    text += &header(&format!("{:14.4}{:14.4}{:14.4}", place[0], place[1], place[2]), "APPROX POSITION XYZ");
+    text += &header("        0.0000        0.0000        0.0000", "ANTENNA: DELTA H/E/N");
+    text += &header("     2    C1    L1", "# / TYPES OF OBSERV");
+    text += &header("  2005     5    29     0     5    0.0000000     GPS", "TIME OF FIRST OBS");
+    text += &header("", "END OF HEADER");
+    let mut last: Vec<(i64, f64)> = [25, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(|n| (n, 2.3e7)).to_vec();
+    for epoch in 0..11 {
+        let (minute, second) = (5 + epoch / 2, epoch % 2 * 30);
+        for _ in 0..2 {
+            last = last
+                .into_iter()
+                .filter_map(|(number, code)| {
+                    let request = json!({"navigation": file, "satellite": format!("G{number:02}"),
+                        "time": format!("2005-05-29T00:{minute:02}:{second:02}"), "receiver_m": place,
+                        "code": "C1C", "code_m": code});
+                    let answer = run(["gnss", "corrections"], &request);
+                    Some((number, answer["result"]["modelled_m"].as_f64()?))
+                })
+                .collect();
+        }
+        let list: String = last.iter().map(|(n, _)| format!("G{n:02}")).collect();
+        writeln!(text, " 05  5 29  0 {minute:>2} {second:>2}.0000000  0{:>3}{list}", last.len()).unwrap();
+        for (number, code) in &last {
+            let phase = code / 0.190_293_672_798_365 + (number * 1000 * seed) as f64;
+            writeln!(text, "{code:14.3}  {phase:14.3}").unwrap();
+        }
+    }
+    text
+}
+
+/// A line of 108 m through two files, with an antenna file, and the differences of the pair.
+#[test]
+fn baseline_and_differences_of_two_files() {
+    let known = [60.0, -80.0, 40.0];
+    let place = [0, 1, 2].map(|k| RECEIVER[k] + known[k]);
+    let (base, rover) = std::thread::scope(|threads| {
+        let one = threads.spawn(|| observations(RECEIVER, 1));
+        let two = observations(place, 2);
+        (one.join().unwrap(), two)
+    });
+    let mut antennas = header("     1.4            M", "ANTEX VERSION / SYST");
+    antennas += &header("A", "PCV TYPE / REFANT");
+    antennas += &header("", "END OF HEADER");
+    antennas += &header("", "START OF ANTENNA");
+    antennas += &header("TRM41249.00     NONE", "TYPE / SERIAL NO");
+    antennas += &header("INVENTED                                 0    29-MAY-05", "METH / BY / # / DATE");
+    antennas += &header("     0.0", "DAZI");
+    antennas += &header("     0.0  90.0  90.0", "ZEN1 / ZEN2 / DZEN");
+    antennas += &header("     1", "# OF FREQUENCIES");
+    antennas += &header("   G01", "START OF FREQUENCY");
+    antennas += &header("      1.00      2.00     60.00", "NORTH / EAST / UP");
+    antennas += "   NOAZI    0.00    0.00\n";
+    antennas += &header("   G01", "END OF FREQUENCY");
+    antennas += &header("", "END OF ANTENNA");
+
+    let mut request = json!({"navigation": {"text": navigation()}, "bands": {"G": [1]},
+        "base_observations": {"text": base}, "rover_observations": {"text": rover},
+        "base_position_m": RECEIVER, "known_vector_m": known, "antennas": {"text": antennas},
+        "residuals": true});
+    let answer = good(["gnss", "baseline"], &request);
+    let result = &answer["result"];
+    let off = result["minus_known_m"].as_array().unwrap();
+    assert!(off.iter().all(|v| v.as_f64().unwrap().abs() < 0.02), "{answer}");
+    assert_eq!(result["epochs"], 11);
+    assert_eq!(result["base"]["antenna"], "TRM41249.00 NONE");
+    assert_eq!(result["base"]["antenna_corrected"], true, "{answer}");
+    assert_eq!(result["settings"]["mode"], "separate");
+    assert_eq!(result["covariance_kind"], "formal, one sigma, X Y Z");
+    assert!(result["residuals"].as_array().unwrap().len() >= 44);
+    assert!(answer["warnings"].to_string().contains("formal"), "{answer}");
+
+    // The window has both its ends; too short a one is an error, not a vector.
+    request["from"] = json!("2005-05-29T00:05:30");
+    request["to"] = json!("2005-05-29T00:06:30");
+    let refused = run(["gnss", "baseline"], &request);
+    assert_eq!(refused["ok"], false, "{refused}");
+    request.as_object_mut().unwrap().remove("from");
+    request.as_object_mut().unwrap().remove("to");
+    // An antenna that is named in the request must be in the file.
+    request["rover_antenna"] = json!("TRM41249.00 SCIT");
+    let refused = run(["gnss", "baseline"], &request);
+    assert_eq!(refused["error"]["name"], "not-in-file");
+    request.as_object_mut().unwrap().remove("base_position_m");
+    let refused = run(["gnss", "baseline"], &request);
+    assert_eq!(refused["error"]["name"], "missing-field");
+
+    // The sixth epoch of the rover, first satellite: the receiver says that it lost lock.
+    let mut lines: Vec<String> = rover.lines().map(str::to_owned).collect();
+    let sixth = lines.iter().position(|l| l.starts_with(" 05  5 29  0  7 30")).unwrap();
+    lines[sixth + 1].push('1');
+    let request = json!({"base_observations": {"text": base}, "bands": {"G": [1]},
+        "rover_observations": {"text": lines.join("\n") + "\n"}, "epochs": 2});
+    let answer = good(["gnss", "differences"], &request);
+    let result = &answer["result"];
+    assert_eq!((&result["common_epochs"], result["epochs"].as_array().unwrap().len()), (&json!(11), 2));
+    assert_eq!(
+        (&result["slips"]["base"]["count"], &result["slips"]["rover"]["count"]),
+        (&json!(0), &json!(1))
+    );
+    // Phase and code hold the same geometry, so their double differences are whole cycles apart.
+    let signal = &result["epochs"][0]["signals"][0];
+    let of = |name: &str| signal[name][0].as_f64().unwrap();
+    let cycles = (of("double_phase_m") - of("double_code_m")) / 0.190_293_672_798_365;
+    assert!(cycles.abs() > 999.0 && (cycles - cycles.round()).abs() < 0.03, "{cycles}");
+}

@@ -8,7 +8,7 @@ use crate::gnss::{
 };
 use crate::request::{Failure, Request};
 use landsurvey_core::coordinates::EcefDifferences;
-use landsurvey_core::{Component, Ecef, Epoch, Frame, LeapSecondTable, TimeScale};
+use landsurvey_core::{Civil, Component, Ecef, Epoch, Frame, LeapSecondTable, TimeScale};
 use landsurvey_formats::gnss::{Antenna, AntennaFile, ObservationFile, read_observations};
 use landsurvey_geodesy::Ellipsoid;
 use landsurvey_geodesy::horizon::LocalHorizon;
@@ -182,16 +182,15 @@ impl End {
         let field = format!("{end}_antenna");
         let place = request.place(&field);
         let stated = request.optional_text(&field)?;
-        let (antenna_type, radome) = match &stated {
-            Some(text) => {
-                let mut words = text.split_whitespace();
-                (words.next().map(str::to_owned), words.next().map(str::to_owned))
-            }
-            None => (
-                header.and_then(|h| h.antenna_type.as_ref()).map(|t| t.value.trim().to_owned()),
-                header.and_then(|h| h.radome.as_ref()).map(|t| t.value.trim().to_owned()),
-            ),
-        };
+        // The type field of RINEX is 20 characters wide and may hold the radome in its last four.
+        let in_file = header.and_then(|h| h.antenna_type.as_ref()).map(|t| t.value.clone());
+        let written = stated.clone().or(in_file).unwrap_or_default();
+        let mut words = written.split_whitespace().map(str::to_owned);
+        let (antenna_type, radome) = (words.next(), words.next());
+        let radome = radome.or_else(|| {
+            let of_file = header.filter(|_| stated.is_none())?.radome.as_ref()?;
+            Some(of_file.value.trim().to_owned())
+        });
         let radome = radome.filter(|r| !r.is_empty()).unwrap_or_else(|| "NONE".into());
         let antenna_name = antenna_type.filter(|t| !t.is_empty()).map(|t| (t, radome));
         let antenna = match (antennas, &antenna_name) {
@@ -262,6 +261,8 @@ pub fn baseline_fields() -> Value {
             "one relative zenith delay for each so many hours, 0 for none; without it 2 on lines over 10 km or 100 m of height",
         ),
         ("elevation_mask_degrees", "satellites below are left out; without it 10"),
+        ("from", "first epoch to use, in GPS time, such as 2010-07-01T02:00:00; without it the first"),
+        ("to", "last epoch to use, in GPS time; without it the last"),
         ("solid_tide", "whether the solid Earth tide is applied; without it true"),
         ("known_vector_m", "dX, dY, dZ in metres to compare with"),
         ("residuals", "whether all residuals are listed; without it false"),
@@ -442,6 +443,11 @@ pub fn baseline(mut request: Request) -> Outcome {
         options.elevation_mask_rad = mask.to_radians();
     }
     let known_place = request.place("known_vector_m");
+    let mut limit = |name: &str| -> Result<Option<Epoch>, Failure> {
+        let Some(text) = request.optional_text(name)? else { return Ok(None) };
+        Ok(Some(Epoch::from_civil(Civil::parse(&text)?, TimeScale::Gps, &table)?))
+    };
+    let (from, to) = (limit("from")?, limit("to")?);
     let known = request.optional_numbers("known_vector_m")?;
     let list = request.optional_flag("residuals")?.unwrap_or(false);
     let choice = take_models(&mut request)?;
@@ -449,7 +455,16 @@ pub fn baseline(mut request: Request) -> Outcome {
     options.models = models(&mut sky, choice);
     warnings.append(&mut sky.warnings);
 
-    let (at_base, at_rover) = (epochs_of(&base.file, &bands), epochs_of(&rover.file, &bands));
+    let (mut at_base, mut at_rover) = (epochs_of(&base.file, &bands), epochs_of(&rover.file, &bands));
+    // A tenth of a second more at both ends, because receivers do not write whole seconds exactly.
+    if let Some(from) = from {
+        at_base.retain(|e| e.time.since(from).seconds() > -0.1);
+        at_rover.retain(|e| e.time.since(from).seconds() > -0.1);
+    }
+    if let Some(to) = to {
+        at_base.retain(|e| e.time.since(to).seconds() < 0.1);
+        at_rover.retain(|e| e.time.since(to).seconds() < 0.1);
+    }
     let found = process_baseline(
         sky.source.as_ref(),
         &base.station(&at_base),

@@ -55,6 +55,8 @@ The vectors have the right numbers, each with a note that names the printed one.
 
 - **G.1, slip of (1, 1).** It changes the geometry-free phase by 54 mm. The limit of the entry is 56 mm at an interval of 30 s and 81 mm at long ones, so the test does not see it, as I.5 also says; the triple differences do.
 - **F.5, I.8, ratio.** Nothing says what holds when the integers fail one test only. Here every test must pass, else the answer is the float solution. The limits are constants.
+- **I.8 against G.4, step from the float solution.** I.8 asks for a step of at most 3.29 sigmas of the float solution, and G.4 says that formal sigmas are several times too small. Both cannot hold. On a real line of 7 km, twelve windows of two hours, the step was 4 to 12 formal sigmas in ten windows, while the vectors with integers agree to 1 to 4 mm. Proposed for a later edition: sigmas that count the time correlation. The code keeps I.8 as it stands.
+- **I.8, ratio of a whole day.** With 125 arcs the ratio was 1.19 although each two-hour window passes or nearly passes. Errors that last add to both distances, so the ratio goes to 1 with the number of arcs. The entry does not say that.
 - **I.8, halves.** Nothing says what holds when a half is too weak to give integers of its own. The answer then says that this check was not made.
 - **G.3, outliers.** "One at a time" would need hundreds of solutions for a day. The code takes the largest residual of every epoch, carrier and kind in one round, at most ten rounds, and measures it against the noise that is there when that is larger than assumed.
 - **G.4, correlation time.** No way to estimate it is given. The code takes the lag at which the mean autocorrelation of the phase residuals falls below 1/e. The factor from it is reported and never applied.
@@ -64,3 +66,7 @@ The vectors have the right numbers, each with a note that names the printed one.
 - A slip counts as **rover minus base** and is named at the first epoch after it (section on signs).
 - An antenna offset is east, north, up inside the crate; ANTEX files have north, east, up. The command turns them.
 - The correction of a receiver antenna has the sign with which it stands in the modelled range.
+
+## Steps of the adjustment
+
+- The point position uses the default damping of `adjust` since its repair. All 2879 epochs of 1LSU on 2010-07-01 converge; before the repair 218 did not. Every printed value of `gnss position` is the same as with full steps.

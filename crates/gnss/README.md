@@ -2,7 +2,7 @@
 
 GNSS positioning and baseline processing.
 
-State: part 1 is here: satellite positions, the code model, single point positioning. Ionosphere maps and NeQuick G, tides and antenna patterns (D), phase, baselines and precise point positioning (E to I) are later parts.
+State: parts 1 and 2 are here: satellite positions, the code model, single point positioning; tides, receiver antennas, combinations, cycle slips, LAMBDA and the static baseline between two receivers. Shown with real files for GPS only. Kinematic lines, several receivers in one session, precise point positioning, ionosphere maps and NeQuick G are later parts.
 
 **Implements:** `docs/research/math/05-gnss.md`. What was wrong or unclear there: `FINDINGS.md`.
 
@@ -17,7 +17,7 @@ State: part 1 is here: satellite positions, the code model, single point positio
 | Entry | State | Functions | Tests |
 |---|---|---|---|
 | A.1 Constellations, frequencies, time scales | done; SBAS is left out | `signal::System`, `carrier_frequency_hz`, `wavelength_m`; the scales are those of `core` | vector, unit |
-| A.2 Observation equations | **partly**: the code. Phase, Doppler and range rate belong to the next part | `model::model_code` | vector of B.9 |
+| A.2 Observation equations | **partly**: code, and phase as difference of two receivers. Doppler and range rate are not here | `model::model_code`, `baseline::process_baseline` | vector of B.9, `tests/baseline.rs` |
 | A.4 Navigation files | done: the selection rule. Reading is in `formats` | `ephemeris::EphemerisSet` | `selection_of_messages` |
 | B.1 Kepler orbit | done, with velocity and the rates of CNAV; those rates have no example | `orbit::KeplerEphemeris` | vector (published), unit |
 | B.2 BeiDou GEO | done | the same | unit (example of the entry) |
@@ -31,12 +31,29 @@ State: part 1 is here: satellite positions, the code model, single point positio
 | C.1 First order, thin shell | done; the pierce point has no example. Higher orders are not here | `ionosphere::first_order_delay_m`, `pierce_point` | vector for the delay |
 | C.2 Klobuchar | done | `ionosphere::Klobuchar` | 4 vectors (published) |
 | C.3 NeQuick G, C.4 ionosphere maps | not here, later part | | |
-| C.5, E.1 Ionosphere-free pair | done; the other combinations of E.1 are a later part | `signal::IonosphereFree` | vector, unit |
+| C.5, E.1 Ionosphere-free pair | done | `signal::IonosphereFree`, `combinations::Pair` | vectors, unit |
 | C.6 Zenith delays | **partly**: standard atmosphere, Saastamoinen, MOPS, Askne and Nordius. Not here: GPT3 (its grid has no licence), Hopfield (not confirmed) | `troposphere::*` | 6 vectors (5 published) |
 | C.7 Mapping functions | **partly**: Niell, GMF; VMF1 with its coefficients as input, without an example; VMF3 with all six coefficients as input. Not here: the table of VMF3, reading and interpolating the grids | `mapping::*` | 5 vectors (4 published) |
-| D.2 Sun | done for the Sun; the Moon is a later part | `attitude::sun_position_m` | vector |
+| D.1 Solid Earth tide | done: step 1 with the degree-3 tide of the Sun, and step 2 (diurnal and long period waves). The permanent tide is not put back, as in the IERS program | `tides::solid_tide`, `solid_tide_at` | vector (published), unit |
+| D.2 Sun and Moon | done | `attitude::sun_position_m`, `moon_position_m` | 2 vectors |
+| D.3 Pole tide, ocean loading | **partly**: the pole tide and the secular pole. Ocean loading is only in outline in the entry. The baseline does not apply the pole tide: it is the same at both ends | `tides::pole_tide_enu_m`, `secular_pole_arcsec` | vector |
+| D.4 Receiver antenna | done: offset, variation by elevation and azimuth, slant height. A signal without values of its own is not corrected silently by another | `antenna::ReceiverAntenna`, `Variations`, `height_from_slant_m` | 2 vectors, unit, `antennas_and_heights_lead_to_the_marks` |
+| E.1 Combinations of two frequencies | done | `combinations::Pair` | 7 vectors |
+| E.2 Three frequencies | **partly**: any combination of phases with its wavelength, ionosphere factor and noise. Resolving three frequencies step by step is not here | `combinations::phase_combination` | vector |
+| E.3 Differences and their covariance | done, single, double and triple | `differences::*` | vector, `the_reference_satellite_does_not_matter` |
+| F.2 Float solution | done | `baseline::process_baseline` | vector, `tests/baseline.rs`, `tests/invented.rs` |
+| F.3, F.4 LAMBDA | done | `lambda::Decorrelated` | 4 vectors (3 published), unit |
+| F.5 Validation, fixed solution, part of the ambiguities | done; a fixed failure rate instead of a fixed ratio is not here | `lambda::Decorrelated::success_rate`, `subset_for`, `hold`, `ratio` | 2 vectors |
+| G.1 Cycle slips | done: lost lock, pause, geometry-free phase, Melbourne and Wuebbena, repair as a proposal | `slips::find_slips`, `Pair::slip_from_jumps` | vector, unit, `slips_are_found_and_change_nothing` |
+| G.2 Multipath | done for the two code indicators | `Pair::multipath_m` | vector |
 | F.1 Point position, dilution | done, through `landsurvey-adjust` | `positioning::point_position`, `dilution`, `mean_position` | vector, `tests/positions.rs` |
-| G.3 Weights and tests | **partly**: weights by elevation, global test, w of each satellite. A wrong satellite is reported and not removed | `positioning::CodeSigma`, `PointPosition` | `global_and_local_test_of_the_example`, `a_wrong_code_is_reported` |
+| G.3 Weights and tests | done for baselines: weights by elevation, global test, residual test with removal. For single points a wrong satellite is reported and not removed; RAIM is not here | `baseline::Sigma`, `positioning::CodeSigma`, `PointPosition` | `global_and_local_test_of_the_example`, `a_wrong_code_is_reported`, `tests/invented.rs` |
+| G.4 Realism of covariances | **partly**: the correlation time of the residuals and the factor that follows are reported and never applied. Comparing sessions belongs to the network | `Baseline::correlation_time_s`, `suggested_variance_factor` | `lasting_errors_are_reported` |
+| I.2 Signals | GPS, Galileo, BeiDou by band; GLONASS is refused, biases between systems are avoided by one clock for each system | `BaselineOptions::bands` | `what_cannot_be_solved_is_an_error_with_a_name`; Galileo and BeiDou lines have no test |
+| I.3 to I.9 Static baseline | done, but not: weighted ionosphere, ionosphere-free line with whole ambiguities, wind-up (below 1 mm under 100 km) | `baseline::process_baseline` | `every_step_of_the_worked_example`, `slip_of_the_worked_example`, `tests/invented.rs` |
+| I.11 Hand-over | done: a `GnssVector` of `observations`, with frame, epoch, ends and formal covariance | `Baseline::vector` | the same |
+| I.12 Proof | see "Real baselines" | commands `gnss baseline`, `gnss differences` | `baseline_and_differences_of_two_files` in the command program |
+| F.6 to F.9, I.10, I.13 | not here, part 3 | | |
 
 ## Choices
 
@@ -52,6 +69,21 @@ The reference leaves these open. Each stands in the field `settings` of the answ
 | Age of a message | 2 hours; GLONASS 15 minutes | A.4 gives these for GPS and GLONASS; 2 hours for the other systems is taken over from GPS |
 | Codes of precise clocks | bands 1 and 2 for GPS and GLONASS, 1 and 5 for Galileo | custom of the analysis centres, **not confirmed**: the files do not say it. A single code with precise clocks is refused |
 | Level of the global test | 0.001 | a good epoch is rarely called wrong; a wrong satellite is reported, not removed |
+
+For baselines, in the field `settings` of `gnss baseline`:
+
+| Choice | Value | Reason |
+|---|---|---|
+| Receiver clocks | taken out by the weighted mean of each epoch and band | the same result as double differences with their full covariance, for any reference satellite |
+| When whole ambiguities count | success rate ≥ 0.99, ratio ≥ 3, step from the float solution ≤ 3.29 formal sigmas, global test, equal integers in both halves where those are strong enough. Constants, no option | I.8. When one fails, the answer is the float solution and says so |
+| Noise of one phase and one code | 3 mm and 0.3 m, each as a² + b²/sin² | G.3 |
+| Slip | starts a new ambiguity, is never repaired; whole cycles are only proposed | a wrong repair is worse than one more unknown |
+| Limit of triple differences | 0.07 m + 2 ppm of the length | I.5 |
+| Least arc | 10 epochs and 5 minutes | short arcs give weak ambiguities |
+| Separate bands or ionosphere-free | separate up to 10 km | I.7 |
+| Relative zenith delay | one for each 2 hours on lines over 10 km or 100 m of height, ± 0.1 m | I.7 |
+| Limit of the integer search | 1 000 000 steps, then float | F.4 proposes 10 000, which a day with over 100 ambiguities can pass |
+| Antenna that the file lacks | not corrected, with a warning; an error when the request names it | a similar type is never taken silently |
 
 ## Accuracy with real files
 
@@ -100,3 +132,26 @@ The known vector is the difference of the published places in ITRF2020 at 2020.0
 | 1LSU to AWES | 39 km | ionosphere-free, float | below 15 mm | below 30 mm |
 
 I.12 gives (published, 24 h, precise orbits, fixed) 1.9, 2.0 and 7.5 mm for E, N, U as one sigma.
+
+**Found on 2026-12-25** with `gnss baseline`, default options. Both ends are the antenna reference points; their height above the mark is 0 in both files. Frame WGS 84 (G1150) at 2010.497. Differences are "computed minus published" in millimetres.
+
+| Line | Solution | E | N | U | As expected? |
+|---|---|---|---|---|---|
+| 1LSU to SJB1, antennas corrected | **float** | −1.0 | 14.2 | 17.9 | **no**: not fixed, N and U too large |
+| the same without antennas | float | −1.8 | 13.3 | 19.1 | **no**: not fixed, N too large |
+| the same, L1 only, antennas corrected | float | −2.1 | 15.0 | 18.2 | consistency only |
+| 1LSU to AWES, ionosphere-free, antennas corrected | float | −12.1 | −8.8 | −0.6 | yes |
+
+**Why the short line is not called fixed.** The integers are most likely right, but the tests of I.8 do not let them pass:
+
+- Over 24 hours the ratio is 1.19. The integers belong to 125 arcs, the errors last some 4 minutes and not 30 seconds, and all arcs add their part to both distances, so that the ratio goes to 1.
+- In twelve windows of two hours, all counted, the ratio passes in eleven, but the step from the float solution is 4 to 12 *formal* sigmas in ten. One window, 20:00 to 22:00, is fixed: E −5.2, N 14.1, U 15.2 mm.
+- With the integers the twelve vectors scatter by 3.5, 1.1 and 3.9 mm in E, N, U (one sigma); the float ones by 21.5, 3.7 and 10.1 mm. Wrong integers would not agree so.
+
+The limits were not changed. A better noise model is work for part 3.
+
+**The difference in N and U is not noise of the processing.** The mean of the twelve vectors with integers is −1.5, 14.1 and 17.7 mm. L1 alone gives the same, and the antenna file moves the line by less than 2 mm. What is left is the published vector at 2010.50: it is carried back over 9.5 years, the published vertical velocities differ by 2.8 mm a year (27 mm in all), and the antenna of 1LSU was changed in 2018. Which of these it is, is **not shown**. Coordinates that were computed from data of 2010 would show it.
+
+The line to AWES in four windows of six hours: E −6 to −39, N −5 to −10, U −6 to 14 mm.
+
+Not shown with real files: systems other than GPS, lines with tilted or differently calibrated antennas over long distances, a baseline with precise orbits. Other systems have no invented line either.

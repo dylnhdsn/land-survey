@@ -11,8 +11,8 @@ use crate::time::decimal_year;
 use crate::vector::{Row, minus, norm};
 use landsurvey_adjust::testing::{GlobalTest, global_test, observation_quality};
 use landsurvey_adjust::{
-    Adjustment, Damping, Equations, LinearEquations, ObservationCovariance, Options as AdjustOptions,
-    Solution, SparseRows, Unknown,
+    Adjustment, Equations, LinearEquations, ObservationCovariance, Options as AdjustOptions, Solution,
+    SparseRows, Unknown,
 };
 use landsurvey_core::{Component, Covariance, Ecef, Epoch, Geodetic, SiUnit};
 use landsurvey_geodesy::Ellipsoid;
@@ -464,12 +464,8 @@ fn solve(
     };
     let sigmas: Vec<f64> = used.iter().map(|i| sigmas[*i]).collect();
     let covariance = ObservationCovariance::from_sigmas(&sigmas)?;
-    // Full steps: they converge from the centre of the Earth. The rule that halves a step compares sums
-    // of squares to 1e-9, but ranges of 2e7 m are rounded to 4e-9 m, so near the minimum it halves for
-    // nothing and never ends.
-    let steps = AdjustOptions { damping: Damping::None, ..AdjustOptions::default() };
     Adjustment::new(&unknowns, &equations, &covariance)
-        .with_options(steps)
+        .with_options(AdjustOptions::default())
         .solve()
         .map_err(|error| as_geometry(error, options.pdop_limit))
 }

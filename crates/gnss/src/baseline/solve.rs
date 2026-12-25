@@ -2,7 +2,7 @@
 //!
 //! The receiver clock of each epoch and carrier is taken out by its weighted mean over the satellites.
 //! That gives exactly the solution of double differences with their full covariance (E.3), with any
-//! reference satellite: `the_reference_satellite_does_not_matter` shows it.
+//! reference satellite: the test `the_reference_satellite_does_not_matter` shows it.
 
 use super::data::{Data, Equation};
 use super::{BaselineOptions, SlipFound, SlipSource};
