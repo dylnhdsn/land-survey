@@ -105,7 +105,8 @@ pub fn moon_position_m(time: Epoch, leap_seconds: &LeapSecondTable) -> Result<[f
                 ],
                 f64::cos,
             ));
-    let (sin_e, cos_e) = (23.439_291 - 0.013_004_2 * t).to_radians().sin_cos();
+    // The obliquity of the Sun formula: the example of D.2 was computed with it.
+    let (sin_e, cos_e) = (23.439 - 0.000_000_36 * 36_525.0 * t).to_radians().sin_cos();
     let ((sin_l, cos_l), (sin_b, cos_b)) = (longitude.sin_cos(), latitude.sin_cos());
     let inertial =
         [cos_b * cos_l, cos_e * cos_b * sin_l - sin_e * sin_b, sin_e * cos_b * sin_l + cos_e * sin_b];
@@ -219,7 +220,7 @@ mod tests {
         let time = Epoch::from_civil(civil, TimeScale::Utc, &table).unwrap();
         let found = moon_position_m(time, &table).unwrap();
         for (f, w) in found.into_iter().zip([350_601_288.0, 29_584_217.0, -136_823_789.0]) {
-            assert!((f - w).abs() < 1000.0, "{found:?}");
+            assert!((f - w).abs() < 501.0, "{found:?}");
         }
         let published = [350_588_081.15, 29_854_134.64, -136_870_369.17];
         assert!(norm(minus(found, published)) < 8e-4 * norm(published));

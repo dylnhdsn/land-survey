@@ -63,7 +63,8 @@ const LONG_PERIOD: [[f64; 9]; 5] = [
 pub struct SolidTide {
     /// Step 1, degree 2, Sun and Moon.
     pub degree_2_m: [f64; 3],
-    /// Step 1, degree 3 of the Moon.
+    /// Step 1, degree 3 of both. D.1 writes it for the Moon alone, but its table holds that of the Sun
+    /// too, 0.2 µm.
     pub degree_3_m: [f64; 3],
     /// Step 1, out of phase, diurnal.
     pub out_of_phase_diurnal_m: [f64; 3],
@@ -172,10 +173,9 @@ pub fn solid_tide(
         let across = plus(to, times(here.up, -k));
         let radial = times(here.up, h2 * (1.5 * k * k - 0.5));
         tide.degree_2_m = plus(tide.degree_2_m, times(plus(radial, times(across, 3.0 * l2 * k)), size));
-        if mass == MOON_MASS {
-            let radial = times(here.up, h3 * (2.5 * k.powi(3) - 1.5 * k));
-            tide.degree_3_m = times(plus(radial, times(across, l3 * (7.5 * k * k - 1.5))), size * ratio);
-        }
+        let radial = times(here.up, h3 * (2.5 * k.powi(3) - 1.5 * k));
+        let part = times(plus(radial, times(across, l3 * (7.5 * k * k - 1.5))), size * ratio);
+        tide.degree_3_m = plus(tide.degree_3_m, part);
         let (sin_b, cos_b) = (to[2], to[0].hypot(to[1]));
         let sin_2b = 2.0 * sin_b * cos_b;
         let ((s1, c1), (s2, c2)) = {
