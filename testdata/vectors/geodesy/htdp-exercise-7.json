@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A velocity in NAD 83(2011) turned into ITRF2008",
+  "operation": "velocity-change",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.2",
+    "example": "Example 3"
+  },
+  "kind": "published",
+  "source": "NGS, HTDP User Guide 3.6.0, Exercise 7",
+  "inputs": {
+    "latitude_degrees": 39,
+    "longitude_degrees": -98,
+    "height_m": 370,
+    "from_frame": "NAD 83(2011)",
+    "to_frame": "ITRF2008",
+    "north_mm_per_year": 0.78,
+    "east_mm_per_year": 2.21,
+    "up_mm_per_year": -1.1
+  },
+  "expected": {
+    "north_mm_per_year": -3.17,
+    "east_mm_per_year": -14.23,
+    "up_mm_per_year": 0.0
+  },
+  "tolerance": {
+    "north_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

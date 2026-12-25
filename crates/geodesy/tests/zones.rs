@@ -2,11 +2,12 @@
 //! (math/01-geodesy.md, C.8). The points are in `testdata/zones/`, each file with its source.
 #![allow(clippy::unwrap_used)]
 
-use landsurvey_core::{Frame, FrameAtEpoch, Length};
+use landsurvey_core::{Frame, FrameAtEpoch, Geodetic, Length};
 use landsurvey_geodesy::ground::ground_factors;
 use landsurvey_geodesy::projection::PointFactors;
 use landsurvey_geodesy::state_plane::{StatePlaneZone, spcs83, spcs83_zones, spcs2022, spcs2022_zones};
-use landsurvey_geodesy::{Conformal, PlanePoint, SurfacePoint};
+use landsurvey_geodesy::utm::UniversalZone;
+use landsurvey_geodesy::{Conformal, Ellipsoid, PlanePoint, SurfacePoint};
 use std::collections::BTreeSet;
 
 fn table(name: &str) -> Vec<Vec<String>> {
@@ -245,4 +246,71 @@ fn a_coordinate_keeps_its_zone_and_frame() {
         .unwrap();
     assert!((feet.plane().easting_m - 978_679.442).abs() < 0.5);
     assert_eq!(spcs83("9999").unwrap_err().name(), "unknown-zone");
+}
+
+fn placed(latitude: f64, longitude: f64, frame: &str) -> Geodetic {
+    let frame = Frame::fixed(frame).without_epoch().unwrap();
+    SurfacePoint::from_degrees(latitude, longitude).unwrap().in_frame(frame)
+}
+
+/// No place that NGS published for a zone gives the warning, and none is refused for its frame.
+#[test]
+fn published_places_are_not_far_outside() {
+    let mut seen = 0;
+    for (name, new) in [("spcs2022-points.tsv", true), ("spcs83-datasheets.tsv", false)] {
+        for line in table(name) {
+            let zone = if new { spcs2022(&line[0]) } else { spcs83(&line[0]) }.unwrap();
+            let [latitude, longitude] = [1, 2].map(|k| number(&line[if new { k } else { k + 1 }]));
+            let frame = if new { zone.grid.frame_family().unwrap() } else { "NAD 83(2011)" };
+            let at = placed(latitude, longitude, frame);
+            assert!(!zone.grid.is_far_outside(&at).unwrap(), "{} at {latitude} {longitude}", zone.code);
+            seen += 1;
+        }
+    }
+    assert!(seen >= 1072, "{seen}");
+}
+
+#[test]
+fn a_place_far_outside_is_noticed_and_still_computed() {
+    let zone = spcs83("0405").unwrap().grid;
+    let far = |latitude, longitude| {
+        let at = placed(latitude, longitude, "NAD 83(2011)");
+        assert!(zone.from_geodetic(&at).is_ok());
+        zone.is_far_outside(&at).unwrap()
+    };
+    assert!(far(40.2, -74.7), "New Jersey");
+    assert!(far(39.75, -104.75), "Colorado");
+    // The corners of the counties of the zone, and a neighbouring zone, which the law allows.
+    assert!(!far(33.3, -121.0) && !far(35.8, -114.1) && !far(37.5, -120.5));
+    // The ends of the wide zones.
+    let wide = |code: &str, latitude, longitude| {
+        spcs2022(code).unwrap().grid.is_far_outside(&placed(latitude, longitude, "NATRF2022")).unwrap()
+    };
+    assert!(!wide("020001", 71.4, -156.5) && !wide("020001", 51.3, -179.0));
+    assert!(!wide("480001", 25.85, -97.4) && !wide("480001", 36.5, -103.0));
+    let aleutians = spcs83("5010").unwrap().grid;
+    assert!(!aleutians.is_far_outside(&placed(52.9, 172.5, "NAD 83(2011)")).unwrap());
+}
+
+#[test]
+fn a_zone_reads_the_full_name_of_the_frame() {
+    let old = spcs83("0405").unwrap().grid;
+    let new = spcs2022("061005").unwrap().grid;
+    let refused = |zone: &landsurvey_geodesy::GridZone, frame: &str| {
+        zone.from_geodetic(&placed(34.7, -117.7, frame)).err().map(|error| error.name())
+    };
+    for frame in ["NAD 83(2011)", "NAD83 (1992)", "NAD 83"] {
+        assert_eq!(refused(&old, frame), None, "{frame}");
+    }
+    for frame in ["NAD 83(2011) moved by hand", "NAD 27", "NATRF2022"] {
+        assert_eq!(refused(&old, frame), Some("other-zone"), "{frame}");
+    }
+    assert_eq!(refused(&new, "NATRF2022"), None);
+    assert_eq!(refused(&new, "NATRF2022 epoch 2025"), Some("other-zone"));
+    let zone = UniversalZone::Utm { number: 11, south: false };
+    let tied = zone.grid_in("NAD83(2011)").unwrap();
+    assert_eq!(refused(&tied, "NAD 83(2011)"), None);
+    assert_eq!(refused(&tied, "NAD 27"), Some("other-zone"));
+    assert_eq!(zone.grid_in("NAD 27").unwrap().projection().ellipsoid(), &Ellipsoid::CLARKE_1866);
+    assert_eq!(zone.grid_in("my frame").unwrap_err().name(), "unknown-frame");
 }

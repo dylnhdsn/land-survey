@@ -1,0 +1,31 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "An IGLD 85 height with a hydraulic corrector",
+  "operation": "igld85",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.6",
+    "example": "Example with a corrector"
+  },
+  "kind": "derived",
+  "source": "computed in the document, invented levels",
+  "inputs": {
+    "level_at_gauge_m": 183.447,
+    "level_at_master_m": 183.412,
+    "dynamic_height_m": 185.2
+  },
+  "expected": {
+    "corrector_m": 0.035,
+    "igld85_m": 185.165
+  },
+  "tolerance": {
+    "corrector_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "igld85_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Motion of tectonic plates in ITRF2020, milliarcseconds per year, right-handed rotation of the PLATE. Fields separated by a tab.
+# plate	x	y	z	source
+North America	0.045	-0.666	-0.098	Altamimi et al. 2023, as given by PROJ; math/01-geodesy.md, D.6
+Pacific	-0.404	1.021	-2.154	Altamimi et al. 2023, as given by PROJ; math/01-geodesy.md, D.6
+Caribbean	0.207	-1.422	0.726	Altamimi et al. 2023, as given by PROJ; math/01-geodesy.md, D.6
+Eurasia	-0.085	-0.519	0.753	Altamimi et al. 2023, as given by PROJ; math/01-geodesy.md, D.6

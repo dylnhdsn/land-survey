@@ -14,8 +14,9 @@ use crate::lambert_conic::LambertConic;
 use crate::lines::SurfacePoint;
 use crate::oblique_mercator::{HotineOrigin, ObliqueMercator};
 use crate::projection::{PlanePoint, Projection};
+use crate::table::{damaged, fields, number, rows};
 use crate::transverse_mercator::TransverseMercator;
-use crate::zone::GridZone;
+use crate::zone::{GridZone, ZoneReach};
 use landsurvey_core::{Angle, Azimuth, Foot, Latitude, LengthUnit, Longitude};
 
 const SPCS_83: &str = include_str!("../data/spcs83.tsv");
@@ -59,22 +60,6 @@ pub enum ZoneFoot {
         /// The day of the list.
         as_of: &'static str,
     },
-}
-
-fn damaged(line: &str) -> Error {
-    Error::DamagedTable { line: line.to_owned() }
-}
-
-fn rows(table: &'static str) -> impl Iterator<Item = &'static str> {
-    table.lines().filter(|line| !line.starts_with('#') && !line.trim().is_empty())
-}
-
-fn fields<const N: usize>(line: &'static str) -> Result<[&'static str; N]> {
-    <[&str; N]>::try_from(line.split('\t').collect::<Vec<_>>()).map_err(|_| damaged(line))
-}
-
-fn number(text: &str, line: &str) -> Result<f64> {
-    text.parse().map_err(|_| damaged(line))
 }
 
 fn north(text: &str) -> Result<Latitude> {
@@ -177,7 +162,11 @@ fn zone83(line: &'static str) -> Result<StatePlaneZone> {
             "K" => "Kentucky administrative regulation 10 KAR 5:010 (2001), Section 2",
             _ => return Err(damaged(line)),
         },
-        grid: GridZone::new(&format!("SPCS 83 {code}"), Some("NAD 83"), projection),
+        grid: GridZone::new(&format!("SPCS 83 {code}"), Some("NAD 83"), projection).with_reach(match code {
+            // Alaska zone 10, the Aleutian Islands: 12 degrees of longitude to the west.
+            "5010" => ZoneReach { scale: 0.003, convergence_rad: 11f64.to_radians() },
+            _ => ZoneReach::USUAL,
+        }),
     })
 }
 
@@ -219,6 +208,11 @@ fn zone2022(line: &'static str) -> Result<StatePlaneZone> {
         abbreviation: abbreviation.to_owned(),
         foot: ZoneFoot::Fixed(LengthUnit::Foot(Foot::International)),
         source: "NGS, SPCS2022 zone definitions (beta), 2026-06-01",
-        grid: GridZone::new(&format!("SPCS2022 {code}"), Some(frame), projection),
+        grid: GridZone::new(&format!("SPCS2022 {code}"), Some(frame), projection).with_reach(match code {
+            // One zone for all of Alaska, and one for all of Texas.
+            "020001" => ZoneReach { scale: 0.013, convergence_rad: 25f64.to_radians() },
+            "480001" => ZoneReach { scale: 0.006, ..ZoneReach::USUAL },
+            _ => ZoneReach::USUAL,
+        }),
     })
 }

@@ -132,6 +132,12 @@ fn version_and_help() {
             "proportion boundary",
             "proportion weighted",
             "section part",
+            "frame list",
+            "frame transform",
+            "frame velocity",
+            "geoid height",
+            "datum-grid shift",
+            "gravity normal",
         ]
     );
 }

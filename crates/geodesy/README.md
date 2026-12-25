@@ -2,7 +2,7 @@
 
 Ellipsoids, geodesics, projections, frame transformations, heights, magnetic declination.
 
-State: parts 1 and 2 are here (groups A, B and C, and G.3). Transformations (D), heights and geoid (E), time and tides (F) and the magnetic model (G.4) are later parts.
+State: parts 1 to 3 are here (groups A to E and G.3). Time and tides (F), the magnetic model (G.4) and spherical harmonics (E.7) are later parts.
 
 **Implements:** `docs/research/math/01-geodesy.md`. What was wrong or unclear there: `FINDINGS.md`.
 
@@ -40,11 +40,28 @@ Tests are in `tests/coordinates.rs` (A), `tests/geodesics.rs` (B.4), `tests/othe
 | C.8 State plane | SPCS 83 all 124 zones, SPCS2022 all 953; **SPCS 27 not**, the entry has no table. The design method of NGS is there only as far as C.10 | `state_plane::spcs83`, `spcs2022`, `GridZone`, `GridCoordinate` | all of `zones.rs`, `feet_of_the_states`, vectors `spcs2022-*` |
 | C.9 UTM, UPS, MGRS, USNG | done, with the old row letters | `UniversalZone`, `grid_reference::from_place`, `parse` | `universal_zones`, `grid_references_all_over_the_earth`, `unreadable_grid_references`, vectors `grid-reference-*` |
 | C.10 Grid and ground | done; for low distortion projections the axis and the scale, not the search of step 5 and the weights of step 6 | `ground_factors`, `ScaledToGround`, `best_axis_offset_m`, `balanced_scale`, `best_distortion_of_width` | `grid_and_ground`, vectors `ground-factors`, `low-distortion-axis-*` |
+| D.1 The 2022 frames | done; **beta of NGS**, said in every answer. The sign is tested with the velocity of GODE | records `ngs-itrf2020-*` in `helmert::published`, `PlateRotation` | `a_mark_on_the_plate_stands_still_in_natrf2022`, `second_publications_agree_with_the_first`, vectors `plate-velocity-*`, `natrf2022-*` |
+| D.2 Helmert, 3, 7, 14 parameters | done, both conventions, exact inverse, full rotation, velocities, partials | `Helmert`, `TimeDependentHelmert` | `every_record_names_known_frames_and_goes_back_exactly`, `full_rotation_against_small_angles`, `the_derivatives_agree_with_differences`, vectors `helmert-*`, `htdp-*` |
+| D.3 Molodensky-Badekas | done | `MolodenskyBadekas` | vectors `molodensky-badekas-*` |
+| D.4 Molodensky | done, standard and abridged, for old results only | `molodensky_shift` | vectors `molodensky-*-ed50` |
+| D.5 Published parameters | done: 32 records, each with its source. Left out: WGS 84(G1150, G1674), whose small biases the entry does not print | `helmert::published`, `frames::all`, `data/frame-parameters.tsv`, `data/frames.tsv` | `nad_83_by_its_definition`, vectors `parameters-*`, `euref-*` |
+| D.6 Motion between epochs | rigid plates and given velocities done. **Not:** velocity grids of HTDP and IFDM2022 (form not published), earthquakes | `path::Motion`, `plate::plates`, `EulerPole` | `epochs_of_california`, `poles_there_and_back` |
+| D.7 Grids | five rules; readers for `.b`, geoid `.bin` and `.asc`, `.las`/`.los`, GTX, NTv2, BYN, EGM2008. **Not:** GeoTIFF, GGXF, ISG, NTv1, CTable2 | `NodeGrid`, `ShiftGrids`, `grid_files::*` | all of `grids.rs`, vectors `interpolation-*`, `biquadratic-*` |
+| D.8 NAD 83(2011) to NATRF2022 | the smooth part, through ITRF2020, **beta**. The official value needs the grid NADCON 6 | `path::transform` | `there_and_back_through_frames_and_epochs`, vector `htdp-exercise-5` |
+| D.9 Covariance | done for one point. Errors of parameters are not published, and a warning says so. **Not:** the joint covariance of many points | `path::transform`, `Helmert::propagate`, `PlateRotation::velocity_by_rotation` | `covariances_go_through`, vector `covariance-after-ten-years` |
+| E.1 Normal gravity | done | `NormalGravity` | vectors `normal-gravity-*` |
+| E.2 Kinds of height | normal height, N − ζ and geopotential numbers here; Helmert and dynamic heights in `landsurvey-observations`, `gravity` | `NormalGravity::normal_height_m`, `geopotential_m2_s2`, `geoid_minus_quasigeoid_m` | vectors `heights-from-geopotential`, `dynamic-height-*` |
+| E.3 Levelling corrections | in `landsurvey-observations`, not repeated | | |
+| E.4 H = h − N | done; the fit of an offset and tilt to bench marks is left to the adjustment | `Geoid::orthometric`, `with_ellipsoidal_height` | `a_geoid_model_takes_only_its_frame_and_epoch`, vector `gnss-height` |
+| E.5 Geoid models | GEOID18 done. For the others the readers and rules, without a ready `GeoidModel` | `Geoid`, `GeoidModel::GEOID18`, `geoid_at_date_m` | `geoid18_against_the_service_of_ngs`, vectors `geoid18-*`, `geoid2022-*` |
+| E.6 Vertical datums | tidal datums, NAVD 88 at a gauge, IGLD 85, low water datums; NGVD 29 with a VERTCON file. **Not:** the uncertainty table of VDatum | `tidal::*`, `grid_files::read_ngs_b` | vectors `tidal-*`, `igld85-corrector` |
 | G.3 Norths | done; convergence, t − T and declination are inputs | `norths::*`, `Deflection::to_geodetic` | `norths::tests` |
 
 ## Commands
 
 `ellipsoid show`, `latitude convert`, `ecef from-geodetic`, `ecef to-geodetic`, `horizon observe`, `geodesic direct`, `geodesic inverse`, `geodesic area`, `rhumb direct`, `rhumb inverse`, `great-ellipse inverse`, `azimuth convert`, in `crates/cli/src/geodesy.rs`; `grid zones`, `grid from-geodetic`, `grid to-geodetic`, `projection forward`, `projection inverse`, `projection line`, `grid-reference encode`, `grid-reference decode`, `ground factor`, in `crates/cli/src/projection.rs`. Their rules are in `docs/dev/CLI.md`.
+
+Those of groups D and E are in `crates/cli/src/frames.rs`: `frame list`, `frame transform`, `frame velocity`, `geoid height`, `datum-grid shift`, `gravity normal`.
 
 ## Zones and what they were compared with
 
@@ -67,10 +84,14 @@ The constants are data, not code: `data/spcs83.tsv`, `data/spcs83-foot.tsv`, `da
 
 `published_test_set` compares with 10000 lines of Karney's test set (doi 10.5281/zenodo.32156, CC0). The file is not in the repository and the test does not fetch it. It is looked for as `geodtest/GeodTest-short.dat` in the samples folder (`docs/dev/SAMPLES.md`); when it is absent the test prints `SKIPPED` and compares nothing.
 
+## Grids
+
+No grid of an agency is in the repository. `tests/grids.rs` makes small files in every format, and reads real ones from the samples folder; what is absent prints `SKIPPED`. For GEOID18 set `LANDSURVEY_GEOID18` to the file `g2018u5.bin` of NGS (24° to 42° N, 130° to 111° W). Ten published heights in the mountains of California agree within 1 mm, their last digit.
+
 ## For the next parts
 
 - One module for each group beside these, and one `pub mod` line in `lib.rs`. New errors are new variants in `error.rs`; the type is `non_exhaustive`.
-- A `GridZone` checks its frame only by the start of the name ("NAD 83", "NATRF2022"). Part D should replace this by the real frame, and tie UTM and UPS to one.
+- A `GridZone` checks the full name of the frame against `data/frames.tsv` (`frames::find`). A zone on "NAD 83" takes every listed realisation. `UniversalZone::grid_in` ties UTM and UPS to a frame and its ellipsoid.
 - `GridCoordinate` carries system, zone and frame. A change of frame goes over latitude and longitude, never over the grid.
 - SPCS2022 is beta: compare `data/spcs2022.tsv` with the release.
-- The functions take the ellipsoid as an argument, because a frame is only a name. Part D should tie the frame to its ellipsoid.
+- The functions take the ellipsoid as an argument; `frames::find` gives the ellipsoid of a frame.
