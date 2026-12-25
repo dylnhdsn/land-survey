@@ -62,6 +62,8 @@ pub enum Error {
         needed: usize,
         /// Number that could be used.
         found: usize,
+        /// Why the first satellite was left out, when its data were the reason.
+        left_out: Option<String>,
     },
     /// A mean needs two positions.
     TooFewPositions {
@@ -149,8 +151,9 @@ impl fmt::Display for Error {
             }
             Self::NoOrbit { satellite, reason } => write!(f, "no orbit for {satellite}: {reason}"),
             Self::NoClock { satellite } => write!(f, "no clock for {satellite} at this time"),
-            Self::TooFewSatellites { needed, found } => {
-                write!(f, "{needed} satellites are needed, {found} can be used")
+            Self::TooFewSatellites { needed, found, left_out } => {
+                write!(f, "{needed} satellites are needed, {found} can be used")?;
+                left_out.as_ref().map_or(Ok(()), |why| write!(f, "; the first one left out: {why}"))
             }
             Self::TooFewPositions { found } => write!(f, "a mean needs 2 positions, {found} given"),
             Self::WeakGeometry { pdop, limit } => {

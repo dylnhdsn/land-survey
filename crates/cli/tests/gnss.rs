@@ -167,6 +167,13 @@ fn position_from_a_file() {
     request["codes"] = json!({"G": "P2"});
     let refused = run(["gnss", "position"], &request);
     assert_eq!(refused["error"]["name"], "too-few-satellites", "{refused}");
+
+    // Messages for 10:00 are too far away, and the error says so.
+    request.as_object_mut().unwrap().remove("codes");
+    request["navigation"] = json!({"text": navigation().replace(&d19(7200.0), &d19(36_000.0))});
+    let refused = run(["gnss", "position"], &request);
+    assert_eq!(refused["error"]["name"], "too-few-satellites", "{refused}");
+    assert!(refused["error"]["message"].as_str().unwrap().contains("no orbit for G"), "{refused}");
 }
 
 fn below(answer: &Value) -> i64 {

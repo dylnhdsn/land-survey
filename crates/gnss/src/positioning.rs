@@ -140,12 +140,20 @@ fn systems_of(all: impl Iterator<Item = System>) -> Vec<System> {
     systems
 }
 
-fn check_count(satellites: usize, systems: usize) -> Result<()> {
+fn check_count(satellites: usize, systems: usize, without: &[Excluded]) -> Result<()> {
     let needed = 3 + systems.max(1);
     if satellites < needed {
-        return Err(Error::TooFewSatellites { needed, found: satellites });
+        return Err(too_few(needed, satellites, without));
     }
     Ok(())
+}
+
+fn too_few(needed: usize, found: usize, without: &[Excluded]) -> Error {
+    let left_out = without.iter().find_map(|excluded| match &excluded.reason {
+        ExcludedBecause::Error(error) => Some(format!("{}, {error}", excluded.satellite)),
+        ExcludedBecause::BelowMask(_) => None,
+    });
+    Error::TooFewSatellites { needed, found, left_out }
 }
 
 /// An undetermined solution is a matter of geometry here.
@@ -399,7 +407,7 @@ pub fn point_position(
         let epoch = decimal_year(received)?;
         if known {
             let frame = first_frame(&(0..prepared.len()).collect::<Vec<_>>())
-                .ok_or(Error::TooFewSatellites { needed: 4, found: 0 })?
+                .ok_or_else(|| too_few(4, 0, &without))?
                 .at(epoch);
             let (_, site) = site_at(place, &frame)?;
             used.clear();
@@ -413,7 +421,7 @@ pub fn point_position(
             }
         }
         let systems = systems_of(used.iter().map(|i| prepared[*i].at.satellite.system));
-        check_count(used.len(), systems.len())?;
+        check_count(used.len(), systems.len(), &without)?;
         clocks.resize(systems.len(), 0.0);
         let solution = solve(&prepared, &used, &airs, &sigmas, &systems, place, &clocks, options)?;
         let values = solution.values();
@@ -422,7 +430,7 @@ pub fn point_position(
         let change = norm(minus(next, place));
         place = next;
         if known && change < SETTLED_M {
-            let frame = first_frame(&used).ok_or(Error::TooFewSatellites { needed: 4, found: 0 })?;
+            let frame = first_frame(&used).ok_or_else(|| too_few(4, 0, &without))?;
             let (position, site) = site_at(place, &frame.at(epoch))?;
             let result = Finish { prepared: &prepared, used: &used, airs: &airs, sigmas: &sigmas };
             return result.position(&solution, &systems, position, &site, received, without, options, round);

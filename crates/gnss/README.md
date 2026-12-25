@@ -49,3 +49,25 @@ Expected, written down on 2026-12-25 **before** the comparison was computed. Fil
 | Station, one epoch, L1 C/A with Klobuchar | 1 to 3 m horizontal, 2 to 6 m vertical |
 | Station, mean of the day | below 1 m horizontal, below 3 m vertical |
 | Frames | WGS 84 of 2010 (G1150) against ITRF2020 at the same epoch: some centimetres, not seen here. NAD 83(2011) differs from ITRF by 1 to 2 m and is not used |
+
+Found on 2026-12-25 with the commands `gnss satellite` and `gnss position`, default options (mask 10°, MOPS, broadcast ionosphere). E, N, U are "computed minus known". No test rests on these files.
+
+| Compared | Found | As expected? |
+|---|---|---|
+| Orbit, broadcast minus precise: 31 satellites, every 2 hours from 02:00 to 22:00, 333 pairs | 1.94 m RMS in space. Radial: mean −0.75 m, RMS 1.01 m. Along track: RMS 1.58 m, largest 5.5 m. Across: RMS 0.53 m | yes; the sign of the radial mean is that of an antenna below the centre of mass |
+| Clock, same pairs, after the common offset (0.07 to 0.48 m) | RMS 1.20 m, largest 4.6 m | yes |
+| 1LSU, C1, broadcast orbits: mean of 2879 epochs | E −0.10, N 0.04, U −0.37 m | yes |
+| the same, RMS of one epoch | E 0.70, N 0.84, U 1.89 m | yes, up a little better than expected |
+| the same without the ionosphere | mean U +3.30 m | the broadcast ionosphere takes away most of it |
+| 1LSU, pair C1+P2, broadcast orbits: mean of 2879 epochs | E −0.26, N −0.21, U 0.84 m; one epoch 1.17, 1.32, 2.82 m | the noise of the pair is about 3 times that of one code; the bias between C1 and P1 is not corrected |
+| 1LSU, pair C1+P2, precise orbits with the clocks of the SP3 file (15 minutes apart), no antenna offsets: mean of 2580 epochs | E −0.06, N 0.20, U 0.74 m; one epoch 0.95, 1.05, 2.81 m | no better than broadcast, because of the clock interval and the missing offsets. The other 299 epochs lie at the ends of the file |
+
+Two more stations, **consistency only**: their "known" place is the approximate one in the header of the file, whose accuracy is not stated.
+
+| Station | Found |
+|---|---|
+| `07590920.05o`, one hour, C1, broadcast | mean E −0.15, N −0.18, U −0.47 m; 120 of 120 epochs |
+| the same, pair C1+P2 | mean E −0.44, N 0.15, U 2.41 m |
+| CEDA (`CEDA00USA_R_20182100000_23H_15S_MO.rnx.gz`), Galileo C1C | **as it stands the file gives positions 2 km off.** Its codes belong to a time 3.0 s after its time tags: the misfit of each satellite is its range rate times 3.0 s, and a separate program with the raw messages gives the same orbits (0.1 mm) and the same 3 s. With 3 s added in a temporary copy: mean E 4.1, N 1.4, U 19.4 m from 215 epochs of 4 to 5 satellites with a PDOP near 10. This supports the Galileo orbits, but shows no accuracy |
+
+Not shown with real files: GLONASS, BeiDou, QZSS and NavIC (CEDA has at most 2 GLONASS satellites in an epoch), CNAV messages, a precise clock file for a position (the sample is cut after 55 minutes), antenna offsets from ANTEX. For GLONASS and the BeiDou GEO there are the examples of the document.

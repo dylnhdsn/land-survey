@@ -302,7 +302,7 @@ fn too_few_and_badly_placed_satellites_have_names() {
         codes.iter().filter(|c| up.iter().take(count).any(|s| *s == c.satellite)).copied().collect()
     };
     let error = point_position(&source, &some(3), tag, Some(&truth), &options).unwrap_err();
-    assert_eq!(error, Error::TooFewSatellites { needed: 4, found: 3 });
+    assert!(matches!(error, Error::TooFewSatellites { needed: 4, found: 3, .. }), "{error:?}");
     let strict = PositionOptions { pdop_limit: 0.5, ..options.clone() };
     let error = point_position(&source, &codes, tag, None, &strict).unwrap_err();
     assert_eq!(error.name(), "weak-geometry");
