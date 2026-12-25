@@ -203,7 +203,8 @@ impl Chain<'_> {
         if session.last_sequence()? > last {
             self.report.fault("changed-store", "records that belong to no action");
         }
-        if session.count_inputs()? != self.inputs {
+        // Those of a record that cannot be read were not counted, and that record is named already.
+        if self.report.is_sound() && session.count_inputs()? != self.inputs {
             self.report.fault("changed-store", "inputs that belong to nothing");
         }
         Ok(())

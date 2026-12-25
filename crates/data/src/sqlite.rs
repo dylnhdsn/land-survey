@@ -335,6 +335,9 @@ impl Drop for Session<'_> {
 
 impl<'c> Session<'c> {
     fn begin(connection: &'c Connection, how: &str) -> Result<Self> {
+        if !connection.is_autocommit() {
+            return Err(Error::ViewOpen);
+        }
         connection.execute_batch(how).map_err(refused("begin"))?;
         Ok(Self { connection, prepared: RefCell::default() })
     }

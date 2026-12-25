@@ -2,10 +2,12 @@
 //!
 //! One JSON object per line, UTF-8, each line ended by a line feed:
 //!
-//! 1. the head, with the count of actions and records and the hash of the last action;
+//! 1. the head, with the count of actions, records and contained files (`null`: files are only
+//!    named) and the hash of the last action;
 //! 2. each action with its hash, followed by its records, in the order in which they were written;
 //! 3. if wanted, the files, each in parts as Base64 (RFC 4648, section 4).
 
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::path::Path;
@@ -15,7 +17,7 @@ use serde_json::value::RawValue;
 
 use crate::body::Body;
 use crate::error::{Error, Result};
-use crate::files::Files;
+use crate::files::{FileFacts, Files};
 use crate::hash::Hash;
 use crate::names::{Input, RecordName};
 use crate::pen::Pen;
@@ -45,6 +47,7 @@ struct Head {
     store: i64,
     actions: u64,
     records: u64,
+    files: Option<u64>,
     last_hash: String,
 }
 
@@ -130,9 +133,19 @@ impl Project {
         let Some(end) = session.last_action()? else {
             return Err(Error::damaged("the project has no action"));
         };
+        let mut contained: Vec<(RecordName, FileFacts)> = Vec::new();
+        if files == FilesInExport::Contained {
+            let mut seen = HashSet::new();
+            contained = view.named_files()?;
+            contained.retain(|(_, facts)| facts.outside.is_none() && seen.insert(facts.sha256));
+        }
+        let count = match files {
+            FilesInExport::Named => "null".to_owned(),
+            FilesInExport::Contained => contained.len().to_string(),
+        };
         writeln!(
             out,
-            "{{\"format\":\"{FORMAT}\",\"store\":{STORE_VERSION},\"actions\":{},\"records\":{},\"last_hash\":\"{}\"}}",
+            "{{\"format\":\"{FORMAT}\",\"store\":{STORE_VERSION},\"actions\":{},\"records\":{},\"files\":{count},\"last_hash\":\"{}\"}}",
             end.number, end.last, end.hash
         )
         .map_err(&refused)?;
@@ -166,14 +179,7 @@ impl Project {
             })?;
             last = action.last;
         }
-        if files == FilesInExport::Named {
-            return Ok(());
-        }
-        let mut done = std::collections::HashSet::new();
-        for (record, facts) in view.named_files()? {
-            if facts.outside.is_some() || !done.insert(facts.sha256) {
-                continue;
-            }
+        for (record, facts) in contained {
             view.verified_file(&record)?;
             let mut file = self.files().reader(&facts.sha256)?;
             let mut from = 0_u64;
@@ -213,9 +219,9 @@ impl Project {
             Lines { from: BufReader::with_capacity(1 << 18, file), number: 0, text: String::new() };
         let (project, ()) = build(folder, None, |database, files| {
             let session = database.write()?;
-            lines.records(&session)?;
+            let count = lines.records(&session)?;
             session.commit()?;
-            lines.files(files)
+            lines.files(files, count)
         })?;
         Ok(project)
     }
@@ -254,7 +260,8 @@ impl<R: BufRead> Lines<R> {
         Error::damaged(format!("line {} of the export", self.number))
     }
 
-    fn records(&mut self, session: &Session<'_>) -> Result<()> {
+    /// Reads the head, the actions and the records. Returns how many files must follow.
+    fn records(&mut self, session: &Session<'_>) -> Result<u64> {
         let head: Head = match self.next()? {
             true => serde_json::from_str(&self.text).map_err(|_| self.wrong())?,
             false => return Err(self.wrong()),
@@ -294,7 +301,7 @@ impl<R: BufRead> Lines<R> {
         if last_hash.to_string() != head.last_hash || count.unsigned_abs() != head.records {
             return Err(Error::damaged("line 1 of the export"));
         }
-        Ok(())
+        Ok(head.files.unwrap_or(0))
     }
 
     fn record(&self, session: &Session<'_>, pen: &mut Pen) -> Result<()> {
@@ -310,9 +317,11 @@ impl<R: BufRead> Lines<R> {
         Ok(())
     }
 
-    fn files(&mut self, files: &Files) -> Result<()> {
-        let mut more = self.next()?;
-        while more {
+    fn files(&mut self, files: &Files, count: u64) -> Result<()> {
+        for _ in 0..count {
+            if !self.next()? {
+                return Err(self.wrong());
+            }
             let first: FileLine = serde_json::from_str(&self.text).map_err(|_| self.wrong())?;
             let sha256 = Hash::parse(&first.file).map_err(|_| self.wrong())?;
             if first.from != 0 {
@@ -331,9 +340,9 @@ impl<R: BufRead> Lines<R> {
                 Ok(_) | Err(Error::ChangedFile { .. }) => return Err(at),
                 Err(other) => return Err(other),
             }
-            more = self.next()?;
         }
-        Ok(())
+        // Nothing may follow.
+        if self.next()? { Err(self.wrong()) } else { Ok(()) }
     }
 }
 

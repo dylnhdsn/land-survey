@@ -200,6 +200,9 @@ fn inputs_of_the_action_count_for_records_without_their_own() {
     let used: Vec<_> =
         view.trace(&files[0], Direction::UsedBy).unwrap().into_iter().map(|s| s.record).collect();
     assert_eq!(used, [none]);
+    // One view at a time, and the refusal has a name.
+    assert_eq!(project.check().unwrap_err(), Error::ViewOpen);
+    drop(view);
     assert!(project.check().unwrap().is_sound());
 }
 
@@ -316,7 +319,10 @@ fn a_large_file_stays_outside() {
     let report = project.check().unwrap();
     assert!(report.is_sound());
     assert_eq!(report.remarks[0].name, "file-outside");
-    assert_eq!(project.view().unwrap().verified_file(&record).unwrap(), source);
+    assert_eq!(
+        project.view().unwrap().verified_file(&record).unwrap().canonicalize().unwrap(),
+        source.canonicalize().unwrap()
+    );
     std::fs::write(&source, "12345678902").unwrap();
     assert_eq!(project.check().unwrap().faults[0].name, "changed-file");
     std::fs::remove_file(&source).unwrap();

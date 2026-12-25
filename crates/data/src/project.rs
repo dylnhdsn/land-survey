@@ -151,10 +151,11 @@ impl Project {
         self.database.close()
     }
 
-    /// The project as of this moment. Reading works beside a writer, also in other processes.
+    /// The project as of this moment. Reading works beside a writer, also in other processes. One
+    /// `Project` has one view or one action at a time; open the project twice for more.
     ///
     /// # Errors
-    /// [`Error::Store`], [`Error::ProjectDamaged`].
+    /// [`Error::ViewOpen`], [`Error::Store`], [`Error::ProjectDamaged`].
     pub fn view(&self) -> Result<View<'_>> {
         Ok(View { session: self.database.read()?, files: &self.files })
     }
@@ -165,7 +166,7 @@ impl Project {
     /// its end nobody else can write. Another writer waits up to 5 seconds.
     ///
     /// # Errors
-    /// [`Error::ProjectBusy`], [`Error::ProjectChanged`], [`Error::MissingActor`],
+    /// [`Error::ProjectBusy`], [`Error::ProjectChanged`], [`Error::MissingActor`], [`Error::ViewOpen`],
     /// [`Error::UnknownRecord`] for an input, [`Error::OpenedForReading`], [`Error::Store`], and
     /// every error of `records`. After an error nothing is written.
     pub fn write<T>(

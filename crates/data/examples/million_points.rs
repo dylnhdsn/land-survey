@@ -86,7 +86,8 @@ fn main() -> Result<()> {
     }
     println!("one record by its name: {:.4} ms", begin.elapsed().as_secs_f64());
     let one: RecordName = "coordinate-1.1".parse()?;
-    step("state of one record", || Ok(assert_eq!(view.state(&one)?, State::Current)))?;
+    let state = step("state of one record", || view.state(&one))?;
+    assert_eq!(state, State::Current);
     step("coordinates in a window, every body read, no index", || {
         let kind = Kind::new("coordinate")?;
         let (mut after, mut inside) = (None, 0);

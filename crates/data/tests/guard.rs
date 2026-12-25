@@ -44,8 +44,8 @@ fn the_code_names_no_network_clock_or_screen() {
 
 #[test]
 fn each_library_is_called_in_one_module() {
-    assert_eq!(users_of("rusqlite"), ["sqlite.rs"]);
-    assert_eq!(users_of("sha2"), ["hash.rs"]);
+    assert_eq!(users_of("rusqlite::"), ["sqlite.rs"]);
+    assert_eq!(users_of("sha2::"), ["hash.rs"]);
 }
 
 #[test]

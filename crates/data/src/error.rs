@@ -46,6 +46,8 @@ pub enum Error {
     },
     /// The project was opened for reading only.
     OpenedForReading,
+    /// The same [`crate::Project`] has a view or an action open already.
+    ViewOpen,
     /// A folder in which a project may not lie.
     PlaceNotAllowed {
         /// Why not, in words.
@@ -155,6 +157,7 @@ impl Error {
             Self::ProjectChanged { .. } => "project-changed",
             Self::ProjectDamaged { .. } => "project-damaged",
             Self::OpenedForReading => "opened-for-reading",
+            Self::ViewOpen => "view-open",
             Self::PlaceNotAllowed { .. } => "place-not-allowed",
             Self::MissingFile { .. } => "missing-file",
             Self::ChangedFile { .. } => "changed-file",
@@ -187,6 +190,7 @@ impl Error {
             Self::ProjectChanged { .. } => "Look at the newer actions, then decide again.",
             Self::ProjectDamaged { .. } => "Run the check of the project and go back to a copy or an export.",
             Self::OpenedForReading => "Open the project for writing.",
+            Self::ViewOpen => "Drop the view first, or open the project a second time.",
             Self::PlaceNotAllowed { .. } => {
                 "Choose a folder on a disk of this computer. For a cloud folder the project itself must allow it."
             }
@@ -237,6 +241,7 @@ impl fmt::Display for Error {
             }
             Self::ProjectDamaged { place } => write!(f, "not as it was written: {place}"),
             Self::OpenedForReading => f.write_str("the project was opened for reading only"),
+            Self::ViewOpen => f.write_str("a view or an action of this project is still open"),
             Self::PlaceNotAllowed { reason } => write!(f, "a project may not lie here: {reason}"),
             Self::MissingFile { file } => write!(f, "the file {file} is not there"),
             Self::ChangedFile { file } => write!(f, "the file {file} no longer has its hash"),
