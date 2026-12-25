@@ -504,8 +504,10 @@ dependencies = [
 name = "landsurvey-geodesy"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "landsurvey-core",
  "landsurvey-testkit",
+ "sha2",
 ]
 
 [[package]]
