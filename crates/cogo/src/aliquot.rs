@@ -129,6 +129,8 @@ impl AliquotPart {
 /// not skipped: lots, exceptions, "the north 20 acres" (an area to be cut off, see [`crate::cut`])
 /// and misprints such as `SE11/4`.
 ///
+/// Range: any number of divisions. Shares are powers of two and exact.
+///
 /// # Errors
 /// `unreadable-call`.
 pub fn read_aliquots(text: &str) -> Result<Vec<AliquotPart>> {

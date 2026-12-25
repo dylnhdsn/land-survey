@@ -25,7 +25,8 @@ fn result(name: &str, fields: &Value) -> Value {
 }
 #[track_caller]
 fn near(value: &Value, expected: f64, tolerance: f64) {
-    let value = value.as_f64().unwrap_or_else(|| panic!("{value} is no number"));
+    assert!(value.is_number(), "{value} is no number");
+    let value = value.as_f64().unwrap();
     assert!((value - expected).abs() <= tolerance, "{value} is not {expected}");
 }
 fn at(east: f64, north: f64) -> Value {

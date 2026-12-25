@@ -434,6 +434,9 @@ pub struct CallEnd {
 /// math/04-cogo.md, F.1 with A.3, A.4 and B.9. The nearest to the end by the numbers comes first.
 /// Which of the two holds is a question of law and evidence.
 ///
+/// Range: a line is prolonged without end, a curve along its whole circle; only points ahead of the
+/// start count. As exact as [`intersect`].
+///
 /// # Errors
 /// Those of [`intersect`]; `no-crossing` when the course meets the line only behind its start.
 pub fn end_at_call(
@@ -444,6 +447,7 @@ pub fn end_at_call(
 ) -> Result<Vec<CallEnd>> {
     let elements = run(start, std::slice::from_ref(course))?;
     let mut ends = Vec::new();
+    let mut gap_m = f64::INFINITY;
     for element in &elements {
         let (whole, by_numbers) = match element {
             Element::Curve(curve) => (
@@ -464,14 +468,15 @@ pub fn end_at_call(
                 }
                 _ => start.to(crossing.point).dot(start.to(by_numbers)) / start.distance_m(by_numbers),
             };
+            let misfit_m = by_numbers.distance_m(crossing.point);
+            gap_m = gap_m.min(misfit_m);
             if length_m > tolerance_m {
-                let misfit_m = by_numbers.distance_m(crossing.point);
                 ends.push(CallEnd { point: crossing.point, length_m, misfit_m });
             }
         }
     }
     if ends.is_empty() {
-        return Err(Error::NoCrossing { what: "the course and the line of its call", gap_m: f64::NAN });
+        return Err(Error::NoCrossing { what: "the course and the line of its call", gap_m });
     }
     ends.sort_by(|a, b| a.misfit_m.total_cmp(&b.misfit_m));
     Ok(ends)

@@ -146,6 +146,9 @@ pub struct WithoutOne {
 /// The fit again without each monument in turn: math/04-cogo.md, F.3. A disturbed monument draws
 /// the fit to itself; left out, it shows its whole misfit.
 ///
+/// Range: as [`fit_record`]. With three monuments and a free scale each fit rests on two and has no
+/// check of its own. Exact to the rounding of the coordinates.
+///
 /// # Errors
 /// As [`fit_record`], with at least three monuments.
 pub fn leaving_one_out(monuments: &[FoundMonument], scale: Scale) -> Result<Vec<WithoutOne>> {
