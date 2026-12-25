@@ -359,6 +359,9 @@ fn baseline_and_differences_of_two_files() {
         (&result["slips"]["base"]["count"], &result["slips"]["rover"]["count"]),
         (&json!(0), &json!(1))
     );
+    let slip = &result["slips"]["rover"]["shown"][0];
+    assert_eq!(slip["time_gps"], "2005-05-29T00:07:30", "{slip}");
+    assert_eq!((&slip["bands"], &slip["signs"][0]["name"]), (&json!([1]), &json!("lost-lock")));
     // Phase and code hold the same geometry, so their double differences are whole cycles apart.
     let signal = &result["epochs"][0]["signals"][0];
     let of = |name: &str| signal[name][0].as_f64().unwrap();

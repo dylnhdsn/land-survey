@@ -560,19 +560,33 @@ fn file_slips(
             with_hz.push((carrier_frequency_hz(system, *band, None)?, *band));
         }
         with_hz.sort_unstable_by(|a, b| b.cmp(a));
-        let [(f1, one), (f2, two), ..] = with_hz[..] else { continue };
-        let pair = Pair::new(f1, f2)?;
+        // With one band only the flag of the receiver and pauses can speak: its difference to itself is
+        // zero, and any valid pair will do.
+        let (pair, one, two) = match with_hz[..] {
+            [] => continue,
+            [(f, only)] => (Pair::new(f, f / 2)?, only, only),
+            [(f1, one), (f2, two), ..] => (Pair::new(f1, f2)?, one, two),
+        };
+        let single = one == two;
         let (l1, l2) = pair.wavelengths_m();
         let mut tracks: BTreeMap<Satellite, Vec<(Epoch, PhaseSample)>> = BTreeMap::new();
+        // A flag in an epoch that lacks one of the bands counts for the next whole one.
+        let mut flags: BTreeMap<Satellite, bool> = BTreeMap::new();
         for epoch in epochs {
             for seen in epoch.satellites.iter().filter(|s| s.satellite.system == system) {
                 let find = |band: u8| seen.signals.iter().find(|s| s.signal.band == band);
+                let flag = flags.entry(seen.satellite).or_default();
+                *flag |= [one, two].into_iter().filter_map(find).any(|s| s.lost_lock);
                 if let (Some(a), Some(b)) = (find(one), find(two)) {
                     let sample = PhaseSample {
                         time_s: epoch.time.since(epochs[0].time).seconds(),
-                        phases_m: (a.phase_cycles * l1, b.phase_cycles * l2),
-                        codes_m: Some((a.code_m, b.code_m)),
-                        lost_lock: a.lost_lock || b.lost_lock,
+                        phases_m: if single {
+                            (0.0, 0.0)
+                        } else {
+                            (a.phase_cycles * l1, b.phase_cycles * l2)
+                        },
+                        codes_m: (!single).then_some((a.code_m, b.code_m)),
+                        lost_lock: std::mem::take(flag),
                     };
                     tracks.entry(seen.satellite).or_default().push((epoch.time, sample));
                 }
@@ -586,7 +600,7 @@ fn file_slips(
                     all.push(json!({
                         "satellite": satellite.to_string(),
                         "time_gps": label(track[slip.sample].0, table)?,
-                        "bands": [one, two],
+                        "bands": if single { vec![one] } else { vec![one, two] },
                         "signs": signs_json(&slip.signs),
                         "proposed_cycles": slip.proposed_cycles.map(|(a, b)| json!([a, b])),
                     }));
