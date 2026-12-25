@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 578 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 581 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|
@@ -17,10 +17,10 @@ The full table is `licences.tsv` in this folder: 578 rows, tab separated, one ro
 |---|---|---|---|---|---|
 | Libraries | 0 | 98 | 0 | 1 | 99 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
-| Test data in the repository | 0 | 2 | 85 | 199 | 286 |
+| Test data in the repository | 0 | 2 | 85 | 202 | 289 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 5 | 66 |
 | Standards and specifications | 2 | 32 | 13 | 3 | 50 |
-| **All** | **21** | **200** | **146** | **211** | **578** |
+| **All** | **21** | **200** | **146** | **214** | **581** |
 
 ## What matters most
 
@@ -32,7 +32,7 @@ The full table is `licences.tsv` in this folder: 578 rows, tab separated, one ro
 6. **ESA** allows use of its own geodetic data in applications, but the data may not be passed on for commercial gain without its written consent: fetch at the user's computer, never bundle.
 7. **GLONASS centre (glonass-iac.ru)**: firms need a written agreement.
 8. **NGS data: the sentence that was missing is found.** It stands on the beta server and speaks of the web servers and sites of NGS in general: "The information on NGS Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose".
-9. **No test vector uses numbers of the UNSW textbook any more.** 14 did; they have numbers of our own since part 2 of the cogo crate. The document `docs/research/math/04-cogo.md` still prints some of the book's numbers as examples.
+9. **No test vector uses numbers of the UNSW textbook any more.** 14 did; they have numbers of our own since part 2 of the cogo crate. The document `docs/research/math/04-cogo.md` prints numbers of our own in those places too, and cites the book for its methods only.
 
 ## 1. Libraries
 
@@ -50,7 +50,7 @@ New for the list of closed servers: `www.buildingsmart.org` and `technical.build
 
 ## 3. Test data in the repository
 
-The table has rows for 282 vectors of `testdata/` and for tests and examples in source files and documents (4 rows). 199 vectors are our own numbers or come from US government works. 2 come from ERFA (BSD). 81 vectors and those 4 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. None comes from the UNSW textbook any more. A product does not contain any of them.
+The table has rows for 282 vectors of `testdata/`, for the 3 tables of points in `testdata/zones/` (numbers of the National Geodetic Survey, free) and for tests and examples in source files and documents (4 rows). 199 vectors are our own numbers or come from US government works. 2 come from ERFA (BSD). 81 vectors and those 4 rows use numbers printed in papers, notes or manuals without a stated licence. A few numbers are facts by our reading, but no source says so. None comes from the UNSW textbook any more. A product does not contain any of them.
 
 ## 4. Samples outside the repository
 
@@ -92,7 +92,7 @@ Also not allowed, inside services that count elsewhere: current forecasts of VMF
 - **Samples (18 sources):** www.federalregister.gov (44), landxml.org (22), github.com/geospace-code/georinex (20), github.com/buildingSMART/IFC4.x-IF (18), webapp.csrs-scrs.nrcan-rncan.gc.ca (10), github.com/International-GNSS-Service/GeodesyML (8), github.com/tomojitakasu/RTKLIB (8), easysurveying.wordpress.com (5), spatialreference.org (4), www.aiub.unibe.ch (4), gis.idwr.idaho.gov (3), gismaps.kingcounty.gov (2), vdatum.noaa.gov (2), ww2.trimble.com (1), services.arcgis.com (1), holt.oso.chalmers.se (1), maia.usno.navy.mil (1), www.denvergov.org (1).
 - **Standards (13):** NMEA 0183; RTCM 2, 3 and NTRIP; UBX, SBF, NovAtel OEM, GREIS, BINEX; Leica SKI ASCII, GSI, DBX, HeXML; AASHTO SDMS; LandXML 1.0 to 2.0; DWG; DGN; IFC 4.3; GeodesyML, IGS site log; MISMO reference model; ALTA/NSPS survey standards 2026; the makers' ppm constants, formulas of ISO 17123-2, -3 and -4 and centring formulas of STAR*NET in the code of crates/observations. Unlike test data, these are part of the product.
 
-The other 211 rows are free: SQLite, 3 data services, 199 test vectors, 5 sources of samples and 3 groups of standards.
+The other 214 rows are free: SQLite, 3 data services, 199 test vectors, 3 tables of points, 5 sources of samples and 3 groups of standards.
 
 ## Whom to ask first
 
