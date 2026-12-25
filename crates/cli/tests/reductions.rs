@@ -29,10 +29,9 @@ fn error(command: &str, fields: &Value) -> String {
 }
 
 /// `fields` with some of them changed, or removed when the new value is null.
-fn with(fields: &Value, changes: Value) -> Value {
+fn with(fields: &Value, changes: &Value) -> Value {
     let mut all = fields.as_object().unwrap().clone();
-    let Value::Object(changes) = changes else { unreachable!() };
-    for (name, value) in changes {
+    for (name, value) in changes.as_object().unwrap().clone() {
         if value.is_null() {
             all.remove(&name);
         } else {
@@ -65,9 +64,9 @@ fn azimuths() {
     let gyro = result("gyro azimuth", &fields);
     near(&gyro["astronomic_azimuth"]["value_degrees"], seconds(48.0, 18.0, 37.5), 1e-9);
     near(&gyro["geodetic_azimuth_degrees"], seconds(48.0, 18.0, 30.199_742), 2e-10);
-    let answer = run("gyro azimuth", &with(&fields, json!({"eta_arcsec": null})));
+    let answer = run("gyro azimuth", &with(&fields, &json!({"eta_arcsec": null})));
     assert!(answer["warnings"][0].as_str().unwrap().contains("deflection"), "{answer}");
-    assert_eq!(error("gyro azimuth", &with(&fields, json!({"turning_points_degrees": [1, 2]}))), "too-few");
+    assert_eq!(error("gyro azimuth", &with(&fields, &json!({"turning_points_degrees": [1, 2]}))), "too-few");
 
     let polaris = json!({"latitude_degrees": 40, "declination_degrees": seconds(89.0, 22.0, 30.0), "hour_angle_degrees": 60});
     let star = result("star azimuth", &polaris);
@@ -75,7 +74,7 @@ fn azimuths() {
     let aberration = star["mark_azimuth"]["value_degrees"].as_f64().unwrap() - 359.290_187_057_3;
     assert!((aberration * 3600.0 - 0.32).abs() < 0.01, "{aberration}");
     let by_time = json!({"hour_angle_degrees": null, "longitude_degrees": -105, "utc": "2026-06-10T03:30:00", "right_ascension_degrees": 46});
-    assert!(result("star azimuth", &with(&polaris, by_time))["hour_angle_degrees"].is_number());
+    assert!(result("star azimuth", &with(&polaris, &by_time))["hour_angle_degrees"].is_number());
 
     let beside = json!({
         "direction_degrees": seconds(63.0, 42.0, 18.75575), "mark_direction_degrees": 35, "offset_m": 2.345,
@@ -83,7 +82,7 @@ fn azimuths() {
     });
     let reduced = result("direction from-eccentric", &beside);
     near(&reduced["direction"]["value_degrees"], seconds(63.0, 46.0, 24.32319), 1e-8);
-    let both = with(&beside, json!({"length_from_instrument_m": 948.10337}));
+    let both = with(&beside, &json!({"length_from_instrument_m": 948.10337}));
     assert_eq!(error("direction from-eccentric", &both), "missing-field");
 }
 
@@ -95,7 +94,7 @@ fn lengths_and_levels() {
         "used_constant_m": 0, "used_convention": "leica",
     });
     near(&result("prism correct", &fields)["distance"]["value_m"], 152.3524, 1e-9);
-    assert_eq!(error("prism correct", &with(&fields, json!({"true_constant_m": -30}))), "out-of-range");
+    assert_eq!(error("prism correct", &with(&fields, &json!({"true_constant_m": -30}))), "out-of-range");
 
     let fields = json!({
         "back": {"slope_m": 182.431, "zenith_degrees": 91.2345}, "fore": {"slope_m": 176.902, "zenith_degrees": 88.4321},
@@ -112,7 +111,7 @@ fn lengths_and_levels() {
     assert!((size(rise, "rod-scale", "m") + 1.5052e-3).abs() < 5e-8, "{rise}");
     assert!((size(rise, "rod-temperature", "m") - 0.6522e-3).abs() < 5e-8, "{rise}");
     near(&rods["index_correction_m"], 0.03e-3, 1e-12);
-    assert_eq!(error("level rod", &with(&fields, json!({"set_ups": 2.5}))), "out-of-range");
+    assert_eq!(error("level rod", &with(&fields, &json!({"set_ups": 2.5}))), "out-of-range");
 
     let fields = json!({
         "height_difference_m": 1.0, "section_m": 2000, "azimuth_degrees": 0,
@@ -145,22 +144,22 @@ fn gnss_vectors() {
     }
     assert_eq!(vector["correlations_stated"], true);
     let without = json!({"covariance_m2": null, "sigmas_m": [0.002, 0.0037, 0.0035]});
-    assert_eq!(result("baseline reduce", &with(&fields, without.clone()))["correlations_stated"], false);
+    assert_eq!(result("baseline reduce", &with(&fields, &without))["correlations_stated"], false);
     let mut stated = without;
     stated["correlations"] = json!([0.4, -0.3, -0.6]);
-    assert_eq!(result("baseline reduce", &with(&fields, stated))["correlations_stated"], true);
-    assert_eq!(error("baseline reduce", &with(&fields, json!({"frame": null}))), "missing-frame");
-    assert_eq!(error("baseline reduce", &with(&fields, json!({"epoch": null}))), "missing-epoch");
+    assert_eq!(result("baseline reduce", &with(&fields, &stated))["correlations_stated"], true);
+    assert_eq!(error("baseline reduce", &with(&fields, &json!({"frame": null}))), "missing-frame");
+    assert_eq!(error("baseline reduce", &with(&fields, &json!({"epoch": null}))), "missing-epoch");
 
     let antennas = json!({
         "ends": "antenna-reference-points", "dx_m": 999.746_218, "dy_m": 431.340_679, "dz_m": 883.180_827,
         "antenna_from_m": 1.532, "antenna_to_m": 2.0,
     });
-    let marks = result("baseline reduce", &with(&fields, antennas.clone()));
+    let marks = result("baseline reduce", &with(&fields, &antennas));
     near(&marks["dx_m"], 999.838_691, 2e-6);
     near(&marks["dz_m"], 882.879_735, 2e-6);
     assert_eq!(marks["steps"].as_array().unwrap().len(), 4);
-    let missing = with(&with(&fields, antennas), json!({"antenna_to_m": null}));
+    let missing = with(&with(&fields, &antennas), &json!({"antenna_to_m": null}));
     assert_eq!(error("baseline reduce", &missing), "missing-field");
 
     let own = json!([[4e-6, 0, 0], [0, 4e-6, 0], [0, 0, 16e-6]]);
@@ -184,17 +183,17 @@ fn reductions_and_the_model_in_space() {
         "xi_arcsec": 5, "eta_arcsec": -8,
     });
     let own = json!({"astronomic_azimuth_degrees": 52.016_118_667_7, "zenith_degrees": 86.854_854_544_7});
-    let azimuth = result("direction to-ellipsoid", &with(&line, own));
+    let azimuth = result("direction to-ellipsoid", &with(&line, &own));
     near(&azimuth["geodesic_azimuth"]["value_degrees"], 52.017_881_556_7, 0.0005 / 3600.0);
-    near(&azimuth["length_from_places_m"], 5414.626_044, 1e-6);
+    near(&azimuth["length_from_places_m"], 5_414.626_044, 1e-6);
     let set = json!({"direction_degrees": 2.016_118_667_7, "orientation_degrees": 50, "zenith_degrees": 86.854_854_544_7});
-    let reading = result("direction to-ellipsoid", &with(&line, set));
+    let reading = result("direction to-ellipsoid", &with(&line, &set));
     let laplace = size(&azimuth["geodesic_azimuth"], "laplace", "arcsec") / 3600.0;
     near(&reading["geodesic_direction"]["value_degrees"], 2.017_881_556_7 - laplace, 0.0005 / 3600.0);
 
     let seen =
-        result("sight compute", &with(&line, json!({"from_height_m": 1650, "radius_m": 6_377_433.365})));
-    near(&seen["slope_m"], 5424.456_246, 5e-7);
+        result("sight compute", &with(&line, &json!({"from_height_m": 1650, "radius_m": 6_377_433.365})));
+    near(&seen["slope_m"], 5_424.456_246, 5e-7);
     near(&seen["astronomic_azimuth_degrees"], 52.016_118_667_7, 1e-10);
     near(&seen["zenith_as_observed_degrees"], 86.851_691_600, 5e-10);
     near(&seen["derivatives"]["azimuth"]["by_target_east_north_up"][0], 23.419_559, 1e-6);
@@ -212,7 +211,7 @@ fn reductions_and_the_model_in_space() {
         "system": "UTM", "zone": "13 north", "ellipsoid": "GRS 80",
         "from_easting_m": from["easting_m"], "from_northing_m": from["northing_m"],
         "to_easting_m": to["easting_m"], "to_northing_m": to["northing_m"],
-        "geodesic_azimuth_degrees": 52.017_881_556_7, "length_m": 5414.626_044,
+        "geodesic_azimuth_degrees": 52.017_881_556_7, "length_m": 5_414.626_044,
     });
     let grid = result("sight to-grid", &ends);
     let part = |name: &str| to[name].as_f64().unwrap() - from[name].as_f64().unwrap();

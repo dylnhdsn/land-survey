@@ -73,7 +73,7 @@ impl Mark {
         })
     }
 
-    /// A mark from its Earth-centred position.
+    /// A mark from its Earth-centred position (math/02-observations.md, F.4).
     ///
     /// # Errors
     /// As [`Mark::new`].

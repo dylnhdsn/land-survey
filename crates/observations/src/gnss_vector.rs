@@ -256,7 +256,7 @@ impl SigmaFactors {
     /// when nothing better is known.
     pub const NONE: Self = Self { horizontal: 1.0, up: 1.0 };
 
-    /// Two factors on sigma. A program that asks for a factor on the variance takes their squares.
+    /// Two factors on sigma (math/02-observations.md, E.2). A program that asks for a factor on the variance takes their squares.
     ///
     /// # Errors
     /// `out-of-range`.

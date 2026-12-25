@@ -150,7 +150,7 @@ fn f7_and_f8_angles_and_orientation() {
     let right = spatial::horizontal_angle(&back, &fore).unwrap();
     let left = spatial::horizontal_angle(&fore, &back).unwrap();
     close(right.value + left.value, std::f64::consts::TAU, 1e-14);
-    for orientation in [0.0, 1.0, 6.283] {
+    for orientation in [0.0, 1.0, 6.2] {
         let azimuths = [back.azimuth().unwrap(), fore.azimuth().unwrap()];
         let read = azimuths.map(|a| spatial::direction_rad(&a, orientation));
         let found = spatial::orientation_rad(&azimuths.map(|a| a.value), &read).unwrap();
@@ -400,7 +400,7 @@ fn f3_and_b7_from_the_instrument_to_the_grid() {
     let back = grid.geodesic_azimuth_rad(azimuth.value());
     close(back - azimuth.start(), (one.geodesic - one.astronomic.value()).abs(), 0.001 / RHO);
 
-    let slope = Reduced::observed(Uncertain::new(5424.456_246, 0.005).unwrap(), SiUnit::Metre);
+    let slope = Reduced::observed(Uncertain::new(5_424.456_246, 0.005).unwrap(), SiUnit::Metre);
     let geodesic = Azimuth::from_north_clockwise(Angle::from_radians(one.geodesic));
     let middle = SurfacePoint::from_degrees(40.015, 0.0).unwrap().latitude;
     let ends = EndHeights { from_m: exact(1650.0), to_m: exact(1950.0) };
