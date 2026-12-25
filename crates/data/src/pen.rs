@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::hash::{ActionHasher, Hash, RecordContent};
+use crate::index::Entries;
 use crate::names::{Input, RecordName};
 use crate::sqlite::{ActionRow, RecordRow, Session};
 
@@ -67,13 +68,17 @@ impl Pen {
         withdrawn: bool,
         inputs: &[Input],
         body: &str,
+        found_in_body: &Entries<'_>,
     ) -> Result<Vec<i64>> {
         let found = find(session, inputs)?;
         let hash = RecordContent { name: &name, action: self.number, form, withdrawn, inputs, body }.hash();
         let sequence = self.last + 1;
         let row =
             RecordRow { sequence, name, action: self.number, form, withdrawn, body: body.to_owned(), hash };
-        let written = session.add_record(&row).and_then(|()| add_inputs(session, sequence, inputs, &found));
+        let written = session
+            .add_record(&row)
+            .and_then(|()| add_inputs(session, sequence, inputs, &found))
+            .and_then(|()| session.add_entries(sequence, found_in_body));
         if let Err(error) = written {
             self.broken = Some(error.clone());
             return Err(error);
@@ -90,6 +95,7 @@ impl Pen {
         }
         let hash = self.hasher.finish(&body);
         session.add_action(&ActionRow { number: self.number, last: self.last, body, hash })?;
+        session.set_indexed(self.last)?;
         Ok(hash)
     }
 }

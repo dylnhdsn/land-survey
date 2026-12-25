@@ -76,15 +76,15 @@ fn compute(v: &Vector) -> Result<Actual, String> {
             states_after_correction(v, &project)
         }
         "hash-chain" => {
-            let first = Draft::new(body("project")?);
+            let first = Draft::unchecked(body("project")?);
             let (project, _) =
                 Project::create(&folder.join("p"), &plain(None, Vec::new()), first).map_err(say)?;
             let name = |text: &str| text.parse::<RecordName>().map_err(say);
             let used = Input::new(&name("project-1.1")?, "project").map_err(say)?;
-            let coordinate = Draft::new(body("coordinate")?);
+            let coordinate = Draft::unchecked(body("coordinate")?);
             project
                 .write(&plain(None, vec![used]), |writer| {
-                    let run = writer.add("run", &Draft::new(Body::empty()))?;
+                    let run = writer.add("run", &Draft::unchecked(Body::empty()))?;
                     writer.add("coordinate", &coordinate.with_input(&run, "result-of")?)
                 })
                 .map_err(say)?;

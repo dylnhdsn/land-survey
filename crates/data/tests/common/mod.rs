@@ -63,8 +63,9 @@ pub fn body(value: Value) -> Body {
     Body::from_value(&value).unwrap()
 }
 
+/// The tests of the store use bodies as short as they can be, so nothing checks their fields.
 pub fn draft(value: Value) -> Draft {
-    Draft::new(body(value))
+    Draft::unchecked(body(value))
 }
 
 pub fn project_body() -> Value {

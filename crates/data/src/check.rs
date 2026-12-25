@@ -1,10 +1,12 @@
 //! The check of a project (DATA-LAYER.md, 2.1 and 4.2).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::error::{Error, Result};
 use crate::files::{FileFacts, Found};
+use crate::content::Content;
 use crate::hash::{ActionHasher, Hash, RecordContent};
+use crate::index::{Digest, entries};
 use crate::names::{Input, RecordName};
 use crate::project::Project;
 use crate::sqlite::{ActionRow, Read, RecordRow, Session};
@@ -14,7 +16,8 @@ use crate::view::{FILE, View};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Finding {
     /// The stable name: `changed-record`, `changed-action`, `changed-store`, `changed-layout`,
-    /// `changed-file`, `missing-file`, and as remarks `file-outside`, `file-without-record`.
+    /// `changed-file`, `missing-file`, `changed-index`, `stated-differs`, and as remarks `file-outside`, `file-without-record`, `index-behind`;
+    /// in the list of its own `fields-not-of-form`.
     pub name: &'static str,
     /// Which one: the name of a record or action, a file without its folders.
     pub place: String,
@@ -29,6 +32,10 @@ pub struct CheckReport {
     pub faults: Vec<Finding>,
     /// What is worth knowing and no fault.
     pub remarks: Vec<Finding>,
+    /// Records whose fields do not follow the form of their kind, such as those that were written
+    /// before the kinds had types: one entry for each kind and reason, with the first record and
+    /// the count. They are as they were written, so this is no fault.
+    pub not_of_form: Vec<Finding>,
     /// Actions read.
     pub actions: u64,
     /// Records read.
@@ -51,6 +58,12 @@ impl CheckReport {
             }
             "changed-layout" => {
                 "Another program changed the tables. Go back to a copy or build the project from an export."
+            }
+            "changed-index" => {
+                "Build the index again. No record is changed; only searches could give wrong answers."
+            }
+            "stated-differs" => {
+                "Find out whether the stated text or the value to compute with is right, and correct the record."
             }
             _ => "Do not write into this project. Go back to a copy or build the project from an export.",
         };
@@ -97,10 +110,46 @@ impl Project {
                 report.fault("changed-layout", name);
             }
         }
-        let mut chain = Chain { report: &mut report, files: Vec::new(), inputs: 0 };
+        let mut chain = Chain {
+            report: &mut report,
+            files: Vec::new(),
+            inputs: 0,
+            indexed: report_index(&view)?,
+            digest: Digest::default(),
+            not_of_form: BTreeMap::new(),
+        };
         let walked = chain.walk(&view.session);
         let named = std::mem::take(&mut chain.files);
+        let (digest, not_of_form) = (chain.digest, std::mem::take(&mut chain.not_of_form));
         report.note(walked)?;
+        for ((kind, reason), (first, count)) in not_of_form {
+            report.not_of_form.push(Finding {
+                name: "fields-not-of-form",
+                place: format!("{first} ({count} of the kind {kind}): {reason}"),
+                next: "Nothing has to be done. To compute with such a record, correct it with all its fields.",
+            });
+        }
+        // After another fault the bodies themselves are in doubt.
+        if report.is_sound() {
+            match report_index(&view)? {
+                Some(last) if last > view.session.last_sequence()? => {
+                    report.fault("changed-index", "the index tables");
+                }
+                Some(_) => {
+                    if report.note(view.session.index_digest())?.is_some_and(|found| found != digest) {
+                        report.fault("changed-index", "the index tables");
+                    }
+                }
+                None => {}
+            }
+            if report_index(&view)?.unwrap_or(0) < view.session.last_sequence()? {
+                report.remark(
+                    "index-behind",
+                    "the index tables".into(),
+                    "Searches read the other records one by one. The next opening for writing adds them.",
+                );
+            }
+        }
         self.check_files(&view, &named, &mut report)?;
         Ok(report)
     }
@@ -155,10 +204,24 @@ impl Project {
     }
 }
 
+/// How far the index reaches.
+fn report_index(view: &View<'_>) -> Result<Option<i64>> {
+    match view.session.indexed() {
+        Err(Error::ProjectDamaged { .. }) => Ok(None),
+        other => other,
+    }
+}
+
 struct Chain<'r> {
     report: &'r mut CheckReport,
     files: Vec<(RecordName, FileFacts)>,
     inputs: u64,
+    /// Up to which record the index tables are complete.
+    indexed: Option<i64>,
+    /// What the index tables should hold.
+    digest: Digest,
+    /// Kind and reason, with the first record and the count.
+    not_of_form: BTreeMap<(String, String), (String, u64)>,
 }
 
 impl Chain<'_> {
@@ -287,12 +350,39 @@ impl Chain<'_> {
         .hash();
         if hash != row.hash || row.sequence != expected || row.action != action {
             self.report.fault("changed-record", place);
-        } else if row.name.thing.kind.as_str() == FILE && !row.withdrawn {
-            match serde_json::from_str(&row.body).ok().and_then(|body| FileFacts::read(&body).ok()) {
-                Some(facts) => self.files.push((row.name.clone(), facts)),
-                None => self.report.fault("changed-record", place),
-            }
+        } else if let Ok(body) = serde_json::from_str(&row.body) {
+            self.fields(row, &body, place);
+        } else {
+            self.report.fault("changed-record", place);
         }
         Ok(Some(hash))
+    }
+
+    /// Looks at the fields of a record that is as it was written.
+    fn fields(&mut self, row: &RecordRow, body: &serde_json::Value, place: String) {
+        let kind = row.name.thing.kind.as_str();
+        if self.indexed.is_some_and(|last| row.sequence <= last) {
+            self.digest.entries(row.sequence, &entries(kind, body));
+        }
+        if row.withdrawn {
+            return;
+        }
+        if kind == FILE {
+            match FileFacts::read(body) {
+                Ok(facts) => self.files.push((row.name.clone(), facts)),
+                Err(_) => return self.report.fault("changed-record", place),
+            }
+        }
+        match Content::from_value(kind, row.form, body) {
+            Ok(_) => {}
+            Err(Error::StatedDiffers { field }) => {
+                self.report.fault("stated-differs", format!("{place}, {field}"));
+            }
+            Err(other) => {
+                let key = (kind.to_owned(), other.to_string());
+                let first = || (row.name.to_string(), 0);
+                self.not_of_form.entry(key).or_insert_with(first).1 += 1;
+            }
+        }
     }
 }
