@@ -4,7 +4,7 @@
 //! `docs/research/formats/06-legal-and-records.md`, "Metes-and-bounds description", for the wording;
 //! the steps in the comments are the steps there.
 //!
-//! [`read_description`] finds what is **written**: every value with its place. What is not written
+//! [`read_description`] finds what is **written**: every value is a [`Found`] with its place. What is not written
 //! but follows from a rule is worked out by [`DescribedFigure::readings`]. A text with two meanings
 //! gives two readings, each with its closure and its area and with the reason for every choice. This
 //! crate computes them all; it does not choose. Text that gives no course is reported and never
@@ -19,6 +19,7 @@ pub use reading::{CallEnd, Choice, MOST_READINGS, Reading, Readings, end_at_call
 use crate::error::{Error, Result};
 use crate::plane::Turn;
 use crate::stated::{Document, Written};
+use landsurvey_core::reading::{Found, Place};
 use landsurvey_core::{Angle, Foot, VaraKind};
 use std::sync::Arc;
 
@@ -30,27 +31,6 @@ pub struct Units {
     pub foot: Foot,
     /// The vara. Without it a length in varas is not read.
     pub vara: Option<VaraKind>,
-}
-
-/// A place in the text.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TextPlace {
-    /// Line, from 1.
-    pub line: usize,
-    /// First byte.
-    pub start: usize,
-    /// The byte after the last one.
-    pub end: usize,
-}
-
-/// A value that is written in the text. A value that is not written stands in a [`Choice`] with the
-/// rule that gave it.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Found<T> {
-    /// The value.
-    pub value: T,
-    /// Where it is written.
-    pub place: TextPlace,
 }
 
 /// One unit of the last printed digit.
@@ -155,7 +135,7 @@ pub struct Call {
     /// The document, the place and the words.
     pub written: Arc<Written>,
     /// The place in the text.
-    pub place: TextPlace,
+    pub place: Place,
     /// The geometry.
     pub shape: CallShape,
     /// What the course runs along, in the words of the text. The numbers are used, not this call.
@@ -170,7 +150,7 @@ pub struct Unread {
     /// The words.
     pub words: String,
     /// Their place.
-    pub place: TextPlace,
+    pub place: Place,
     /// The reason.
     pub reason: &'static str,
 }

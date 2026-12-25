@@ -261,7 +261,7 @@ fn the_example_of_the_blm() {
     // Every course knows its words and its place.
     let written = reading.sides[1].written.as_ref().unwrap();
     assert!(written.words.starts_with("THENCE, South 89° 54' 41\" West"), "{}", written.words);
-    assert!(written.place.starts_with("line 4,"), "{}", written.place);
+    assert!(written.place.starts_with("line 4, column 1"), "{}", written.place);
     assert_eq!(figure.sides[1].to.as_deref(), Some("the northeast 1/16 section corner of section 21"));
     assert!(checks::check_closure(&reading.sides).unwrap().is_rounding());
 }

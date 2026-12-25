@@ -96,7 +96,7 @@ pub fn grid_zones(mut request: Request) -> Outcome {
     Ok((json!({"count": found.len(), "zones": found}), Vec::new()))
 }
 
-const ZONE_HELP: &str = "code of the state plane zone such as 0405 or 061005; 11 north for UTM; north or south for UPS. UTM and UPS find it when it is missing (from-geodetic only)";
+pub(crate) const ZONE_HELP: &str = "code of the state plane zone such as 0405 or 061005; 11 north for UTM; north or south for UPS. UTM and UPS find it when it is missing (from-geodetic only)";
 const FRAME_HELP: &str = "name of the frame, such as NAD 83(2011) or NATRF2022";
 
 fn zone(request: &mut Request, place: Option<SurfacePoint>) -> Result<Zone, Failure> {
@@ -143,6 +143,11 @@ fn zone(request: &mut Request, place: Option<SurfacePoint>) -> Result<Zone, Fail
         (None, None) => return Err(unknown()),
     };
     Ok(Zone { grid: zone.grid(figure).map_err(wrong)?, state_plane: None })
+}
+
+/// The projection of a zone, for commands that take points of its plane.
+pub(crate) fn projection_of_zone(request: &mut Request) -> Result<Projection, Failure> {
+    Ok(zone(request, None)?.grid.projection().clone())
 }
 
 /// The frame is only a name here; a zone of a state plane system refuses the wrong one.

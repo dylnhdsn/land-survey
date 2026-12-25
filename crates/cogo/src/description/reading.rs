@@ -8,20 +8,21 @@ use crate::intersect::{Circle, Element, Line, intersect};
 use crate::plane::{Direction, Point, Turn, inverse};
 use crate::stated::{LastDigit, StatedCourse};
 use landsurvey_core::Angle;
+use landsurvey_core::reading::Basis;
 use std::sync::Arc;
 
 /// The most readings that are computed.
 pub const MOST_READINGS: usize = 256;
 
 /// Something that the text does not say and that this reading takes by a rule.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Choice {
     /// The call, by its place in the tie or in the sides.
     pub call: usize,
     /// Whether it is a call of the tie.
     pub in_tie: bool,
-    /// What was taken, and why.
-    pub reason: &'static str,
+    /// What was taken, and why: always a rule.
+    pub basis: Basis,
     /// Whether other readings take something else here. Otherwise only one meaning is possible.
     pub is_free: bool,
 }
@@ -97,7 +98,7 @@ impl DescribedFigure {
                             grown.push(branch.with(call, one, |reason| Choice {
                                 call: number,
                                 in_tie,
-                                reason,
+                                basis: Basis::Rule(reason),
                                 is_free,
                             }));
                         }
@@ -110,7 +111,12 @@ impl DescribedFigure {
                 let reason = "the first course stands without \"thence\" and is left out";
                 let without = branches.iter().map(|branch| {
                     let mut branch = branch.clone();
-                    branch.choices.push(Choice { call: 0, in_tie, reason, is_free: true });
+                    branch.choices.push(Choice {
+                        call: 0,
+                        in_tie,
+                        basis: Basis::Rule(reason),
+                        is_free: true,
+                    });
                     branch
                 });
                 grown.extend(without);

@@ -3,8 +3,9 @@
 //! Reference: `docs/research/formats/06-legal-and-records.md`, "Grammar". The text is never
 //! changed; the ways to write a sign are settled when tokens are made.
 
-use super::{Digit, Measure, TextPlace, Units};
+use super::{Digit, Measure, Units};
 use landsurvey_core::direction::Bearing;
+use landsurvey_core::reading::Place;
 use landsurvey_core::{Angle, Foot, Length, LengthUnit};
 use std::ops::Range;
 
@@ -258,18 +259,21 @@ impl Scan<'_> {
         end.saturating_sub(start)
     }
 
-    pub fn place(&self, range: Range<usize>) -> TextPlace {
-        let first = self.all.get(range.start).map_or(self.text.len(), |token| token.at.start);
-        let last = range.end.checked_sub(1).and_then(|last| self.all.get(last));
-        let end = last.map_or(first, |token| token.at.end).max(first);
-        let line = 1 + self.text.get(..first).map_or(0, |before| before.matches('\n').count());
-        TextPlace { line, start: first, end }
+    /// Line and column, in characters, of a token.
+    pub fn place(&self, i: usize) -> Place {
+        let first = self.all.get(i).map_or(self.text.len(), |token| token.at.start);
+        let before = self.text.get(..first).unwrap_or_default();
+        let count = |n: usize| u32::try_from(n + 1).unwrap_or(u32::MAX);
+        let start = before.rfind('\n').map_or(0, |at| at + 1);
+        let column = before.get(start..).unwrap_or_default().chars().count();
+        Place::new(count(before.matches('\n').count()), count(column))
     }
 
     pub fn words(&self, range: Range<usize>) -> String {
-        let place = self.place(range);
-        let words = self.text.get(place.start..place.end).unwrap_or_default();
-        words.split_whitespace().collect::<Vec<_>>().join(" ")
+        let last = range.end.checked_sub(1).filter(|last| *last >= range.start);
+        let ends = self.all.get(range.start).zip(last.and_then(|last| self.all.get(last)));
+        let words = ends.and_then(|(first, last)| self.text.get(first.at.start..last.at.end));
+        words.unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ")
     }
 
     /// Degrees, minutes, seconds. Only degrees need their mark.

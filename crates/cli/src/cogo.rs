@@ -9,7 +9,7 @@
 use crate::Outcome;
 use crate::request::{Failure, Request};
 use landsurvey_cogo::course::closure;
-use landsurvey_cogo::cut::{cut_through_point, cut_with_azimuth};
+use landsurvey_cogo::cut::{cut_through_point, cut_with_azimuth, divide};
 use landsurvey_cogo::elements::solve;
 use landsurvey_cogo::fit::{LineHolds, best_circle, best_line};
 use landsurvey_cogo::intersect::intersect;
@@ -29,26 +29,26 @@ impl From<Error> for Failure {
 }
 
 type MakeKnown = fn(f64) -> Known;
-type Read<T> = std::result::Result<T, Failure>;
+pub(crate) type Read<T> = std::result::Result<T, Failure>;
 
-const TURNS: [(&str, Turn); 2] = [("right", Turn::Right), ("left", Turn::Left)];
-const DIRECTION: &str = "text: azimuth 62-26-58 from north clockwise, or bearing N 62-26-58 E";
-const POINT: &str = "{\"east\": 1000, \"north\": 1000}";
+pub(crate) const TURNS: [(&str, Turn); 2] = [("right", Turn::Right), ("left", Turn::Left)];
+pub(crate) const DIRECTION: &str = "text: azimuth 62-26-58 from north clockwise, or bearing N 62-26-58 E";
+pub(crate) const POINT: &str = "{\"east\": 1000, \"north\": 1000}";
 
-fn unit(request: &mut Request) -> Read<LengthUnit> {
+pub(crate) fn unit(request: &mut Request) -> Read<LengthUnit> {
     Ok(LengthUnit::from_name(&request.text("unit")?)?)
 }
 
-fn metres(request: &mut Request, name: &str, unit: LengthUnit) -> Read<f64> {
+pub(crate) fn metres(request: &mut Request, name: &str, unit: LengthUnit) -> Read<f64> {
     Ok(Length::new(request.number(name)?, unit).metres())
 }
 
-fn angle(request: &mut Request, name: &str) -> Read<Angle> {
+pub(crate) fn angle(request: &mut Request, name: &str) -> Read<Angle> {
     let place = request.place(name);
     Angle::parse_dms(&request.text(name)?).map_err(|error| Failure::from(error).at(&place))
 }
 
-fn direction(request: &mut Request, name: &str) -> Read<Direction> {
+pub(crate) fn direction(request: &mut Request, name: &str) -> Read<Direction> {
     let place = request.place(name);
     let text = request.text(name)?;
     let read = if text.trim_start().starts_with(|c: char| c.is_ascii_alphabetic()) {
@@ -59,20 +59,31 @@ fn direction(request: &mut Request, name: &str) -> Read<Direction> {
     read.map_err(|error| Failure::from(error).at(&place))
 }
 
-fn coordinates(request: &mut Request, unit: LengthUnit) -> Read<Point> {
+pub(crate) fn coordinates(request: &mut Request, unit: LengthUnit) -> Read<Point> {
     Ok(Point::from_metres(metres(request, "east", unit)?, metres(request, "north", unit)?))
 }
 
-fn point(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Point> {
+pub(crate) fn point(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Point> {
     let mut inner = request.object(name)?;
     let point = coordinates(&mut inner, unit)?;
     inner.finish()?;
     Ok(point)
 }
 
-fn points(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Vec<Point>> {
+pub(crate) fn optional_point(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Option<Point>> {
+    let Some(mut inner) = request.optional_object(name)? else { return Ok(None) };
+    let point = coordinates(&mut inner, unit)?;
+    inner.finish()?;
+    Ok(Some(point))
+}
+
+pub(crate) fn points(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Vec<Point>> {
+    points_of(request.objects(name)?, unit)
+}
+
+pub(crate) fn points_of(list: Vec<Request>, unit: LengthUnit) -> Read<Vec<Point>> {
     let mut found = Vec::new();
-    for mut inner in request.objects(name)? {
+    for mut inner in list {
         found.push(coordinates(&mut inner, unit)?);
         inner.finish()?;
     }
@@ -85,7 +96,7 @@ fn size(request: &mut Request, unit: LengthUnit) -> Read<CurveElements> {
         .map_err(|error| Failure::from(error).at(&place))
 }
 
-fn element(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Element> {
+pub(crate) fn element(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Element> {
     let mut inner = request.object(name)?;
     let kinds = [("line", 0), ("segment", 1), ("circle", 2), ("curve", 3)];
     let element = match inner.choice("kind", &kinds)? {
@@ -112,10 +123,14 @@ fn element(request: &mut Request, name: &str, unit: LengthUnit) -> Read<Element>
     Ok(element)
 }
 
-fn courses(request: &mut Request, unit: LengthUnit) -> Read<Vec<Course>> {
+pub(crate) const COURSES: &str = "list: kind line (azimuth, length) or curve (radius, central_angle, turn, direction_is: tangent, chord, radial-from-centre with azimuth, or tangent-to-previous); each with optional written: {document: {kind: deed, map, field-book or other, name}, place, words} and optional last_digit: {length, angle}";
+pub(crate) const CHAIN: &str = "corners (list of points, straight sides), or courses with start and allowed_misclosure as in figure closure";
+
+/// Courses with the document, the place and the words of each, when they are given.
+pub(crate) fn courses(request: &mut Request, unit: LengthUnit) -> Read<Vec<StatedCourse>> {
     let mut found = Vec::new();
     for mut inner in request.objects("courses")? {
-        found.push(match inner.choice("kind", &[("line", true), ("curve", false)])? {
+        let course = match inner.choice("kind", &[("line", true), ("curve", false)])? {
             true => Course::Line {
                 azimuth: direction(&mut inner, "azimuth")?,
                 length_m: metres(&mut inner, "length", unit)?,
@@ -133,37 +148,187 @@ fn courses(request: &mut Request, unit: LengthUnit) -> Read<Vec<Course>> {
                 };
                 Course::Curve { elements, turn, direction }
             }
-        });
+        };
+        let mut stated = match inner.optional_object("written")? {
+            Some(mut words) => {
+                let document = document(&mut words)?;
+                let written = Written {
+                    document: Arc::new(document),
+                    place: words.text("place")?,
+                    words: words.text("words")?,
+                };
+                words.finish()?;
+                StatedCourse::read_from(course, Arc::new(written))
+            }
+            None => Traced { value: course, source: source() }.into(),
+        };
+        if let Some(mut digit) = inner.optional_object("last_digit")? {
+            stated.last_digit = Some(LastDigit {
+                length_m: metres(&mut digit, "length", unit)?,
+                angle: angle(&mut digit, "angle")?,
+            });
+            digit.finish()?;
+        }
         inner.finish()?;
+        found.push(stated);
     }
     Ok(found)
 }
 
-fn length(metres: f64, unit: LengthUnit) -> f64 {
+pub(crate) fn document(request: &mut Request) -> Read<Document> {
+    let mut inner = request.object("document")?;
+    let document = Document { kind: inner.choice("kind", &DocumentKind::ALL)?, name: inner.text("name")? };
+    inner.finish()?;
+    Ok(document)
+}
+
+/// A figure from its corners or from its courses, and the misclosure that went into its last side.
+pub(crate) fn chain(request: &mut Request, unit: LengthUnit) -> Read<Figure> {
+    if let Some(corners) = request.optional_objects("corners")? {
+        return Ok(Figure::from_points(frame()?, &points_of(corners, unit)?, &source())?);
+    }
+    let start = point(request, "start", unit)?;
+    let courses = courses(request, unit)?;
+    let allowed = metres(request, "allowed_misclosure", unit)?;
+    let vertex = Vertex { point: start, source: source() };
+    Ok(Figure::from_courses(frame()?, vertex, &courses, allowed)?.0)
+}
+
+/// An angle or bearing with as few decimals as keep it, so that it can be given back.
+fn shortest<T>(value: Angle, write: impl Fn(u8) -> Read<(T, Angle)>) -> Read<T> {
+    let mut last = write(9)?;
+    for decimals in [0, 2, 4, 6] {
+        let shorter = write(decimals)?;
+        if (shorter.1 - value).wrapped_signed().abs().radians() < 1e-14 {
+            last = shorter;
+            break;
+        }
+    }
+    Ok(last.0)
+}
+
+fn bearing_text(direction: Direction) -> Read<String> {
+    shortest(direction.north_clockwise(), |decimals| {
+        let bearing = direction.to_bearing(decimals)?;
+        Ok((
+            bearing.to_string(),
+            bearing.to_azimuth::<landsurvey_core::direction::GridNorth>().north_clockwise(),
+        ))
+    })
+}
+
+fn angle_text(angle: Angle) -> Read<String> {
+    shortest(angle, |decimals| {
+        let dms = angle.to_dms(decimals)?;
+        Ok((dms.to_string(), dms.to_angle()))
+    })
+}
+
+fn show_written(written: Option<&Arc<Written>>) -> Value {
+    written.map_or(Value::Null, |written| {
+        json!({
+            "document": {"kind": written.document.kind.name(), "name": written.document.name},
+            "place": written.place,
+            "words": written.words,
+        })
+    })
+}
+
+/// A course in the form in which `courses` takes it.
+pub(crate) fn show_course(course: &Course, unit: LengthUnit) -> Read<Value> {
+    Ok(match course {
+        Course::Line { azimuth, length_m } => {
+            json!({"kind": "line", "azimuth": bearing_text(*azimuth)?, "length": length(*length_m, unit)})
+        }
+        Course::Curve { elements, turn, direction } => {
+            let (is, azimuth) = match direction {
+                CurveDirection::Tangent(azimuth) => ("tangent", Some(*azimuth)),
+                CurveDirection::Chord(azimuth) => ("chord", Some(*azimuth)),
+                CurveDirection::StartRadial(azimuth) => ("radial-from-centre", Some(*azimuth)),
+                CurveDirection::TangentToPrevious => ("tangent-to-previous", None),
+            };
+            let mut shown = json!({
+                "kind": "curve",
+                "radius": length(elements.radius_m(), unit),
+                "central_angle": angle_text(elements.central_angle())?,
+                "turn": turn.name(),
+                "direction_is": is,
+            });
+            if let Some(azimuth) = azimuth {
+                shown["azimuth"] = json!(bearing_text(azimuth)?);
+            }
+            shown
+        }
+    })
+}
+
+/// A stated course with its source, in the form in which `courses` takes it.
+pub(crate) fn show_stated(stated: &StatedCourse, unit: LengthUnit) -> Read<Value> {
+    let mut shown = show_course(&stated.course, unit)?;
+    if stated.written.is_some() {
+        shown["written"] = show_written(stated.written.as_ref());
+    }
+    if let Some(digit) = stated.last_digit {
+        shown["last_digit"] =
+            json!({"length": length(digit.length_m, unit), "angle": digit.angle.to_dms(9)?.to_string()});
+    }
+    Ok(shown)
+}
+
+/// The sides of a figure as they are, each with its record and with what was written.
+pub(crate) fn show_sides(figure: &Figure, unit: LengthUnit) -> Read<Vec<Value>> {
+    let mut sides = Vec::new();
+    for ((_, side), element) in figure.corners().iter().zip(figure.elements()) {
+        let (course, to) = match element {
+            Element::Curve(curve) => (
+                Course::Curve {
+                    elements: *curve.elements(),
+                    turn: curve.turn(),
+                    direction: CurveDirection::Chord(curve.chord_direction()),
+                },
+                curve.end(),
+            ),
+            Element::Segment(line) => {
+                let along = plane::inverse(line.from, line.to)?;
+                (Course::Line { azimuth: along.azimuth, length_m: along.distance_m }, line.to)
+            }
+            Element::Line(_) | Element::Circle(_) => continue,
+        };
+        sides.push(json!({
+            "to": show_point(to, unit),
+            "course": show_course(&course, unit)?,
+            "record": side.record.as_ref().map(|record| show_course(record, unit)).transpose()?,
+            "written": show_written(side.written.as_ref()),
+        }));
+    }
+    Ok(sides)
+}
+
+pub(crate) fn length(metres: f64, unit: LengthUnit) -> f64 {
     Length::from_metres(metres).in_unit(unit)
 }
 
-fn area(square_metres: f64, unit: LengthUnit) -> f64 {
+pub(crate) fn area(square_metres: f64, unit: LengthUnit) -> f64 {
     let side = Length::new(1.0, unit).metres();
     square_metres / (side * side)
 }
 
-fn show_point(point: Point, unit: LengthUnit) -> Value {
+pub(crate) fn show_point(point: Point, unit: LengthUnit) -> Value {
     json!({"east": length(point.east_m, unit), "north": length(point.north_m, unit)})
 }
 
-fn show_direction(direction: Direction) -> Read<Value> {
+pub(crate) fn show_direction(direction: Direction) -> Read<Value> {
     Ok(json!({
         "azimuth_degrees": direction.north_clockwise().degrees(),
         "bearing": direction.to_bearing(2)?.to_string(),
     }))
 }
 
-fn frame() -> Read<FrameAtEpoch> {
+pub(crate) fn frame() -> Read<FrameAtEpoch> {
     Ok(Frame::fixed("plane of the request").without_epoch()?)
 }
 
-fn source() -> Arc<Provenance> {
+pub(crate) fn source() -> Arc<Provenance> {
     Arc::new(Provenance::Computation { name: "request".to_owned(), inputs: Vec::new() })
 }
 
@@ -292,7 +457,7 @@ pub fn close_figure_fields() -> Value {
     json!({
         "unit": "name of a length unit",
         "start": POINT,
-        "courses": "list: kind line (azimuth, length) or curve (radius, central_angle, turn, direction_is: tangent, chord, radial-from-centre with azimuth, or tangent-to-previous)",
+        "courses": COURSES,
         "allowed_misclosure": "number: up to this the area is computed, with the misclosure in the last side",
     })
 }
@@ -303,7 +468,9 @@ pub fn close_figure(mut request: Request) -> Outcome {
     let courses = courses(&mut request, unit)?;
     let allowed = metres(&mut request, "allowed_misclosure", unit)?;
     request.finish()?;
-    let closing = closure(start, start, &courses)?;
+    let plain: Vec<Course> = courses.iter().map(|stated| stated.course).collect();
+    let closing = closure(start, start, &plain)?;
+    let stated = courses.iter().map(|stated| show_stated(stated, unit)).collect::<Read<Vec<_>>>()?;
     let mut result = json!({
         "misclosure": {
             "east": length(closing.east_m, unit),
@@ -314,13 +481,13 @@ pub fn close_figure(mut request: Request) -> Outcome {
         },
         "perimeter": length(closing.perimeter_m, unit),
         "unit": unit.name(),
+        "courses": stated,
         "figure": null,
     });
     let mut warnings = Vec::new();
     if closing.misclosure_m <= allowed {
-        let traced: Vec<_> = courses.iter().map(|c| Traced { value: *c, source: source() }).collect();
         let vertex = Vertex { point: start, source: source() };
-        let (figure, _) = Figure::from_courses(frame()?, vertex, &traced, allowed)?;
+        let (figure, _) = Figure::from_courses(frame()?, vertex, &courses, allowed)?;
         if let Err(error) = figure.check_crossings() {
             warnings.push(format!("the area is not reliable: {error}"));
         }
@@ -329,6 +496,7 @@ pub fn close_figure(mut request: Request) -> Outcome {
         if let Some(place) = result.get_mut("figure") {
             *place = json!({
                 "corners": corners,
+                "sides": show_sides(&figure, unit)?,
                 "signed_area": area(figure.signed_area_m2(), unit),
                 "area": area(figure.area_m2(), unit),
                 "area_square_metres": figure.area_m2(),
@@ -344,7 +512,7 @@ pub fn close_figure(mut request: Request) -> Outcome {
 pub fn cut_area_fields() -> Value {
     json!({
         "unit": "name of a length unit; areas are in its square",
-        "corners": "list of points of a figure with straight sides",
+        "figure": CHAIN,
         "area": "number",
         "side": ["left", "right"],
         "exactly one of": {"azimuth": DIRECTION, "through": POINT},
@@ -353,21 +521,13 @@ pub fn cut_area_fields() -> Value {
 
 pub fn cut_area(mut request: Request) -> Outcome {
     let unit = unit(&mut request)?;
-    let corners = points(&mut request, "corners", unit)?;
+    let figure = chain(&mut request, unit)?;
     let side = request.choice("side", &TURNS)?;
     let one = Length::new(1.0, unit).metres();
     let wanted = request.number("area")? * one * one;
-    let through = match request.optional_object("through")? {
-        Some(mut inner) => {
-            let point = coordinates(&mut inner, unit)?;
-            inner.finish()?;
-            Some(point)
-        }
-        None => None,
-    };
+    let through = optional_point(&mut request, "through", unit)?;
     let azimuth = if through.is_none() { Some(direction(&mut request, "azimuth")?) } else { None };
     request.finish()?;
-    let figure = Figure::from_points(frame()?, &corners, &source())?;
     figure.check_crossings()?;
     let cuts = match (azimuth, through) {
         (Some(azimuth), _) => vec![cut_with_azimuth(&figure, azimuth, side, wanted)?],
@@ -375,20 +535,30 @@ pub fn cut_area(mut request: Request) -> Outcome {
         (None, None) => Vec::new(),
     };
     let mut solutions = Vec::new();
+    let mut warnings = Vec::new();
     for cut in cuts {
         let pieces: Vec<Value> = cut
             .pieces
             .iter()
             .map(|piece| json!({"from": show_point(piece.from, unit), "to": show_point(piece.to, unit)}))
             .collect();
+        let parts = match divide(&figure, &cut.line, &source()) {
+            Ok(parts) => Some(parts),
+            Err(error) => {
+                warnings.push(format!("the two parts are not listed: {error}"));
+                None
+            }
+        };
         solutions.push(json!({
             "direction": show_direction(cut.line.azimuth)?,
             "pieces": pieces,
             "area_left": area(cut.left_m2, unit),
             "area_right": area(cut.right_m2, unit),
+            "left": parts.as_ref().map(|(left, _)| show_sides(left, unit)).transpose()?,
+            "right": parts.as_ref().map(|(_, right)| show_sides(right, unit)).transpose()?,
         }));
     }
-    Ok((json!({"solutions": solutions, "unit": unit.name()}), Vec::new()))
+    Ok((json!({"solutions": solutions, "unit": unit.name()}), warnings))
 }
 
 pub fn resection_fields() -> Value {

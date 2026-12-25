@@ -2,12 +2,12 @@
 
 use super::scan::{Item, Kind, Scan, Token, tokens};
 use super::{
-    Call, CallShape, CurveCall, CurveKind, DescribedFigure, Digit, Found, Heading, Measure, Reckoned, Units,
-    Unread,
+    Call, CallShape, CurveCall, CurveKind, DescribedFigure, Digit, Heading, Measure, Reckoned, Units, Unread,
 };
 use crate::area::AreaUnit;
 use crate::plane::Turn;
 use crate::stated::{Document, Written};
+use landsurvey_core::reading::Found;
 use landsurvey_core::{Angle, Foot};
 use std::ops::Range;
 use std::sync::Arc;
@@ -15,7 +15,7 @@ use std::sync::Arc;
 const CURVE_WORDS: [&str; 4] = ["curve", "curves", "arc", "curvature"];
 
 fn found<T>(scan: &Scan<'_>, value: T, range: Range<usize>) -> Found<T> {
-    Found { value, place: scan.place(range) }
+    Found { value, place: scan.place(range.start) }
 }
 
 /// Step 2: the start words of figures, by their tokens.
@@ -105,7 +105,7 @@ fn figure(scan: &Scan<'_>, range: Range<usize>, document: &Arc<Document>) -> Opt
     if commences && tie_end.is_none() {
         figure.unread.push(Unread {
             words: figure.start.clone(),
-            place: scan.place(range.start..first),
+            place: scan.place(range.start),
             reason: "no course ends at the point of beginning before the last one: the figure is taken from the point \
                      of commencement",
         });
@@ -240,16 +240,16 @@ impl Walk<'_> {
     fn unread(&mut self, scan: &Scan<'_>, range: Range<usize>, reason: &'static str) {
         self.figure.unread.push(Unread {
             words: scan.words(range.clone()),
-            place: scan.place(range),
+            place: scan.place(range.start),
             reason,
         });
     }
 
     fn call(&mut self, scan: &Scan<'_>, range: Range<usize>, shape: CallShape, after: usize) {
-        let place = scan.place(range.clone());
+        let place = scan.place(range.start);
         let written = Written {
             document: Arc::clone(self.document),
-            place: format!("line {}, characters {} to {}", place.line, place.start, place.end),
+            place: format!("line {}, column {}", place.line(), place.column().unwrap_or(1)),
             words: scan.words(range.clone()),
         };
         // The words of what the course runs along and to; the numbers are used, not they.
@@ -326,7 +326,7 @@ impl Walk<'_> {
     fn beside(&mut self, scan: &Scan<'_>, range: Range<usize>, reason: &'static str) {
         self.figure.beside.push(Unread {
             words: scan.words(range.clone()),
-            place: scan.place(range),
+            place: scan.place(range.start),
             reason,
         });
     }
@@ -634,7 +634,7 @@ fn curve_items(scan: &Scan<'_>, range: &Range<usize>) -> CurveCall {
             range.clone().find_map(|i| {
                 let from = label(&scan, i)?;
                 let (value, end) = scan.after(from, |j| item(&scan, j))?;
-                Some((Found { value: value.ok()?, place: scan.place(i..end) }, i..end))
+                Some((Found { value: value.ok()?, place: scan.place(i) }, i..end))
             })?
         };
         for token in all.get_mut(at).into_iter().flatten() {
