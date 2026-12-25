@@ -20,6 +20,7 @@ What the research and the conventions leave open, and what the code does.
 
 - Whether an agent may give the "yes" for terms, or only a person. The record holds the answer and its time, not who gave it.
 - Commercial use of the products of the IGS and of CODE. Until there is an answer their state stays `terms-to-accept`.
+- `file_add` in the record does not say `private`. A file may name persons, as the header of the observation file of the proof does; the caller has to look and to add `"private": true`.
 - Pauses are kept in whole seconds, and rounded up by one.
 - Files packed with `compress` (`.Z`), as in old archives, are not unpacked.
 - Linux and macOS are not tested.
@@ -42,4 +43,4 @@ Made once by hand with the built program: `data plan`, then `data fetch`, for st
 | default: one frequency, broadcast ionosphere | +0.05 m | +0.57 m | −1.65 m | no |
 | `C1+P2`, ionosphere removed | +0.12 m | +0.07 m | +0.28 m | yes |
 
-The second row was computed after the first, to find the cause: only the codes and the treatment of the ionosphere differ, so the error of the first is that of the broadcast ionosphere model. The point computed is the phase centre, not reduced to the reference point (up to about 0.1 m).
+The second row was computed after the first, to find the cause: only the codes and the treatment of the ionosphere differ. This points to the broadcast ionosphere model, but does not prove it; the cause is left to the GNSS part. The point computed is the phase centre, not reduced to the reference point (up to about 0.1 m).

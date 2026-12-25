@@ -13,7 +13,7 @@ let wishes: Vec<FileWish> = made.files.iter().map(|file| file.wish.clone()).coll
 let report = fetch(&catalogue, &wishes, folder, &Options::new(shared), &clock)?;
 ```
 
-`plan` asks no server. `shared` is one folder for the whole computer; in it the runs of all programs keep the pauses together.
+`plan` asks no server. So `data plan` gives by default only an "about" size, which the research saw once for a file of this kind; the real file may be larger (1.97 MB instead of about 1.3 MB in the proof below). Only with `ask_server` does it ask for the sizes that the servers state. `shared` is one folder for the whole computer; in it the runs of all programs keep the pauses together.
 
 ## Entries
 
@@ -48,6 +48,17 @@ Tests are in `src/tests.rs` (T), `src/http.rs` (H), `src/robots.rs` (R), and `cr
 - **Limits:** 100 MB for a file, 1 GB and 100 files for a run. A packed file may become 1 GB, and 100 times its size.
 - **The proxy of the environment is not used**, because its address may hold a password and it would see all addresses. Behind a proxy that must be used, the program cannot fetch.
 - Nothing fetched is ever run.
+
+## The real proof
+
+On 2026-12-25 the built program fetched two files of one day (2026-12-01) from NOAA: the observations of station P473 in California and the broadcast ephemerides of GPS. It took five requests; the same call again sent none. Our own readers read both files.
+
+The position from them was compared with the one that NGS publishes. Written down before: the mean of the day within 0.5 m level and 1 m in height.
+
+- **One frequency with the broadcast ionosphere** (the default of `gnss position`): 0.57 m off level and 1.65 m in height. **The expectation was not met.**
+- **Two frequencies** (`C1+P2`, ionosphere removed): 0.14 m level and 0.28 m in height, within it. This was computed afterwards.
+
+That points to the ionosphere model, but it is not proven. The cause is left to the GNSS part. Numbers and hashes are in `FINDINGS.md`.
 
 ## Data sets that cannot be fetched
 
