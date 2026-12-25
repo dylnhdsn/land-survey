@@ -1,0 +1,120 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Broadcast orbit of GPS PRN 25",
+  "operation": "broadcast-orbit",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.1",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S2b] session 5.2 exercise 5",
+  "inputs": {
+    "sqrt_a": 5153.704689026,
+    "eccentricity": 0.01204112719279,
+    "m0_rad": -2.255215633503,
+    "delta_n_rad_per_s": 4.825915304457e-09,
+    "omega_rad": -1.460408709553,
+    "omega0_rad": -2.689273653419,
+    "omega_dot_rad_per_s": -8.100337411567e-09,
+    "i0_rad": 0.9492799505545,
+    "i_dot_rad_per_s": -3.6430088888e-11,
+    "cuc_rad": -5.284324288368e-06,
+    "cus_rad": 5.686655640602e-06,
+    "crc_m": 262.5625,
+    "crs_m": -106.1875,
+    "cic_rad": 2.011656761169e-07,
+    "cis_rad": 1.396983861923e-07,
+    "af0_s": 9.40109603107e-05,
+    "af1": 9.094947017729e-13,
+    "af2_per_s": 0.0,
+    "tgd_s": -7.450580596924e-09,
+    "week": 1325,
+    "toe_s": 7200.0,
+    "t_s": 299.92366224
+  },
+  "expected": {
+    "x_m": 6364868.618,
+    "y_m": -14298233.062,
+    "z_m": 21851197.941,
+    "vx_m_per_s": 2443.422,
+    "vy_m_per_s": 1116.567,
+    "vz_m_per_s": 25.641,
+    "tk_s": -6900.07633776,
+    "a_m": 26560672.0217,
+    "n_rad_per_s": 0.0001458561348211,
+    "mean_rad": -3.2616340981,
+    "eccentric_rad": -3.260209168481,
+    "true_rad": 3.024392651148,
+    "u_rad": 1.563989302906,
+    "r_m": 26877981.1866,
+    "i_rad": 0.949280002681,
+    "node_rad": -2.711088539275
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "vx_m_per_s": {
+      "absolute": 0.001,
+      "why": "published from a difference over 1 ms; half a unit is 0.0005, the rounding of the positions adds as much"
+    },
+    "vy_m_per_s": {
+      "absolute": 0.001,
+      "why": "published from a difference over 1 ms; half a unit is 0.0005, the rounding of the positions adds as much"
+    },
+    "vz_m_per_s": {
+      "absolute": 0.001,
+      "why": "published from a difference over 1 ms; half a unit is 0.0005, the rounding of the positions adds as much"
+    },
+    "tk_s": {
+      "absolute": 5.1e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "a_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "n_rad_per_s": {
+      "absolute": 5.1e-17,
+      "why": "half a unit of the last printed digit"
+    },
+    "mean_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "eccentric_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "true_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "u_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "i_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "node_rad": {
+      "absolute": 1e-12,
+      "why": "the inputs have 13 digits; one unit of the last one"
+    },
+    "r_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Satellite clock of GPS PRN 25",
+  "operation": "satellite-clock",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.4",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S2b] session 5.2 exercise 5",
+  "inputs": {
+    "sqrt_a": 5153.704689026,
+    "eccentricity": 0.01204112719279,
+    "m0_rad": -2.255215633503,
+    "delta_n_rad_per_s": 4.825915304457e-09,
+    "omega_rad": -1.460408709553,
+    "omega0_rad": -2.689273653419,
+    "omega_dot_rad_per_s": -8.100337411567e-09,
+    "i0_rad": 0.9492799505545,
+    "i_dot_rad_per_s": -3.6430088888e-11,
+    "cuc_rad": -5.284324288368e-06,
+    "cus_rad": 5.686655640602e-06,
+    "crc_m": 262.5625,
+    "crs_m": -106.1875,
+    "cic_rad": 2.011656761169e-07,
+    "cis_rad": 1.396983861923e-07,
+    "af0_s": 9.40109603107e-05,
+    "af1": 9.094947017729e-13,
+    "af2_per_s": 0.0,
+    "tgd_s": -7.450580596924e-09,
+    "week": 1325,
+    "toe_s": 7200.0,
+    "t_s": 299.92366224
+  },
+  "expected": {
+    "polynomial_m": 28181.8955,
+    "relativity_m": -0.98338,
+    "group_delay_m": -2.23363
+  },
+  "tolerance": {
+    "polynomial_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "relativity_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "group_delay_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The publication prints 28181.89551 m and -0.98342 m, the document adds -0.98336 m as its own value. The polynomial with all digits gives 28181.895498 m; the printed value comes from the seconds rounded to 9 digits. The relativity with the exact velocity is -0.983381 m; -0.98342 m comes from the velocity rounded to 1 mm/s. Both were computed a second time with a separate program."
+}

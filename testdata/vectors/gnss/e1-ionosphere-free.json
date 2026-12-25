@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Ionosphere-free combination of L1 and L2",
+  "operation": "ionosphere-free",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "E.1",
+    "example": "Example (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "l1_m": 0.951468,
+    "l2_m": 0.732631
+  },
+  "expected": {
+    "first": 2.545728,
+    "second": -1.545728,
+    "combined_m": 1.289732
+  },
+  "tolerance": {
+    "first": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "second": {
+      "absolute": 5.1e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "combined_m": {
+      "absolute": 2.1e-06,
+      "why": "inputs rounded to 0.5e-6, times 2.55 and 1.55"
+    }
+  }
+}

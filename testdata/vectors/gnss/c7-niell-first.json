@@ -1,0 +1,32 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Mapping function of Niell",
+  "operation": "niell",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.7",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S7] published test values of RTKLIB",
+  "inputs": {
+    "latitude_degrees": 35,
+    "height_m": 100,
+    "day_of_year": 16.25,
+    "elevation_degrees": 75
+  },
+  "expected": {
+    "hydrostatic": 1.035184526466,
+    "wet": 1.035233787449
+  },
+  "tolerance": {
+    "hydrostatic": {
+      "absolute": 6e-13,
+      "why": "half a unit of the last printed digit"
+    },
+    "wet": {
+      "absolute": 6e-13,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

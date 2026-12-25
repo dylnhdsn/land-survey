@@ -1,0 +1,45 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Third Vienna mapping function from given coefficients",
+  "operation": "mapping-coefficients",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.7",
+    "example": "Example (derived): VMF3 grid, first point"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "elevation_degrees": 10,
+    "height_m": 250,
+    "latitude_degrees": 40.0,
+    "ah": 0.001197035,
+    "bh": 0.002710364,
+    "ch": 0.057809273,
+    "aw": 0.000706195,
+    "bw": 0.001347118,
+    "cw": 0.038787818,
+    "grid_height_m": 252.83,
+    "grid_hydrostatic_m": 2.2552
+  },
+  "expected": {
+    "hydrostatic": 5.5599,
+    "wet": 5.6355,
+    "pressure_hpa": 989.985
+  },
+  "tolerance": {
+    "hydrostatic": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "wet": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "pressure_hpa": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The latitude is that of the station, 40 degrees, also in the step from delay to pressure at the grid point (40.5 degrees); with 40.5 degrees the pressure would be 990.031 hPa. The text of the document does not say which one."
+}

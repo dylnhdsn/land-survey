@@ -138,6 +138,9 @@ fn version_and_help() {
             "geoid height",
             "datum-grid shift",
             "gravity normal",
+            "gnss satellite",
+            "gnss corrections",
+            "gnss position",
         ]
     );
 }
