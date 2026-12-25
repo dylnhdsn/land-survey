@@ -220,6 +220,46 @@ impl Covariance {
         Ok(result)
     }
 
+    /// Builds a covariance again from what [`Covariance::components`],
+    /// [`Covariance::values_by_row`] and [`Covariance::correlations_stated`] gave, for a store. No
+    /// number is changed: every value comes back to the last bit.
+    ///
+    /// Values beside the diagonal may differ from zero although the correlations are not stated: a
+    /// propagation gives such a matrix, see [`Covariance::from_propagation`].
+    ///
+    /// # Errors
+    /// As [`Covariance::from_one_sigma`], and [`Error::NotACovariance`] when two values that mirror
+    /// each other are not equal, because no covariance gives such a matrix.
+    pub fn from_stored(components: &[Component], values: &[f64], correlations_stated: bool) -> Result<Self> {
+        let mut result = Self::from_one_sigma(components, values)?;
+        // The other constructors take the mean of the two sides; here that would change a number.
+        if result.values.iter().zip(values).any(|(kept, given)| kept.to_bits() != given.to_bits()) {
+            return Err(Error::NotACovariance {
+                reason: "the two sides of the stored matrix are not equal".to_owned(),
+            });
+        }
+        result.correlations_stated = correlations_stated;
+        Ok(result)
+    }
+
+    /// The result J Σ Jᵀ of a propagation (`math/03-adjustment.md`, A.4), as a full matrix, row by
+    /// row, together with the covariances that went in.
+    ///
+    /// [`Covariance::correlations_stated`] of the result is true only when it is true for every
+    /// input. Missing correlations enter a propagation as zeros, so all its numbers rest on them,
+    /// also a single variance, such as that of a sum.
+    ///
+    /// # Errors
+    /// As [`Covariance::from_one_sigma`]; [`Error::NotACovariance`] when no input is named.
+    pub fn from_propagation(components: &[Component], values: &[f64], inputs: &[&Self]) -> Result<Self> {
+        if inputs.is_empty() {
+            return Err(Error::NotACovariance { reason: "a propagation needs an input".to_owned() });
+        }
+        let mut result = Self::from_one_sigma(components, values)?;
+        result.correlations_stated = inputs.iter().all(|input| input.correlations_stated);
+        Ok(result)
+    }
+
     /// Callers stay inside the matrix; outside there is no variance.
     fn value(&self, row: usize, column: usize) -> f64 {
         self.values.get(row * self.components.len() + column).copied().unwrap_or(f64::NAN)
@@ -251,7 +291,8 @@ impl Covariance {
         &self.values
     }
 
-    /// Whether the source stated correlations. If not, the zeros beside the diagonal mean "unknown".
+    /// Whether the source stated correlations. If not, the zeros beside the diagonal mean "unknown",
+    /// and the numbers of a propagated covariance hold only if the missing correlations are zero.
     #[must_use]
     pub const fn correlations_stated(&self) -> bool {
         self.correlations_stated
@@ -363,6 +404,79 @@ mod tests {
         .unwrap();
         let covariance = c.covariance_of(&Component::Easting, &Component::Northing).unwrap();
         assert!((covariance - 3.0 * MM2).abs() < 1e-18);
+    }
+
+    fn bits(c: &Covariance) -> Vec<u64> {
+        c.values_by_row().iter().map(|value| value.to_bits()).collect()
+    }
+
+    #[test]
+    fn a_stored_covariance_comes_back_to_the_last_bit() {
+        let deviations = [0.1 + 0.2, 0.0062, 1.0 / 3.0];
+        let read = |confidence, correlations| {
+            Covariance::from_deviations(&Component::LOCAL, &deviations, confidence, correlations).unwrap()
+        };
+        let correlations = [1.0, 0.3, -0.7, 0.3, 1.0, 0.1, -0.7, 0.1, 1.0];
+        for given in [
+            read(Confidence::OneSigma, None),
+            read(Confidence::NinetyFivePercentEach, None),
+            read(Confidence::OneSigma, Some(&correlations)),
+            sample(),
+            Covariance::from_one_sigma(&Component::GRID, &[f64::MIN_POSITIVE, -0.0, 0.0, 5e-324]).unwrap(),
+        ] {
+            let stated = given.correlations_stated();
+            let back = Covariance::from_stored(given.components(), given.values_by_row(), stated).unwrap();
+            assert_eq!(back, given);
+            assert_eq!(bits(&back), bits(&given));
+        }
+    }
+
+    #[test]
+    fn the_way_over_the_root_would_change_a_bit() {
+        let variances: Vec<f64> = (1..=100).map(|k| f64::from(k) * 1e-7).collect();
+        assert!(variances.iter().any(|v| v.sqrt() * v.sqrt() != *v));
+        for v in variances {
+            let back = Covariance::from_stored(&Component::GRID, &[v, 0.0, 0.0, v], false).unwrap();
+            assert_eq!(bits(&back)[0], v.to_bits());
+            assert!(!back.correlations_stated());
+        }
+    }
+
+    #[test]
+    fn a_stored_matrix_is_checked_and_not_mended() {
+        let stored = |values: &[f64]| Covariance::from_stored(&Component::GRID, values, false);
+        let above = f64::from_bits(0.5_f64.to_bits() + 1);
+        // `from_one_sigma` takes the mean of such a pair.
+        assert!(Covariance::from_one_sigma(&Component::GRID, &[1.0, 0.5, above, 1.0]).is_ok());
+        for values in [[1.0, 0.5, above, 1.0], [1.0, f64::NAN, f64::NAN, 1.0], [-1.0, 0.0, 0.0, 1.0]] {
+            assert_eq!(stored(&values).unwrap_err().name(), "not-a-covariance");
+        }
+        // A missing number is an error, not a zero.
+        assert_eq!(stored(&[1.0, 0.0, 1.0]).unwrap_err().name(), "covariance-size");
+    }
+
+    #[test]
+    fn missing_correlations_stay_missing_through_a_propagation() {
+        let of = |correlations| {
+            Covariance::from_deviations(&Component::GRID, &[3.0, 4.0], Confidence::OneSigma, correlations)
+                .unwrap()
+        };
+        let (missing, stated) = (of(None), of(Some(&[1.0, 0.0, 0.0, 1.0])));
+        let sum = [Component::Other("sum".to_owned(), SiUnit::Metre)];
+        let result = |inputs: &[&Covariance]| Covariance::from_propagation(&sum, &[25.0], inputs);
+        assert!(result(&[&stated]).unwrap().correlations_stated());
+        assert!(result(&[&stated, &stated]).unwrap().correlations_stated());
+        // The variance 25 of the sum holds only without a correlation, so even one row says so.
+        assert!(!result(&[&missing]).unwrap().correlations_stated());
+        assert!(!result(&[&stated, &missing]).unwrap().correlations_stated());
+        assert_eq!(result(&[]).unwrap_err().name(), "not-a-covariance");
+        // Nothing can be missing beside a single variance that a source states.
+        let one = Covariance::from_deviations(&sum, &[5.0], Confidence::OneSigma, None).unwrap();
+        assert!(one.correlations_stated() && result(&[&one]).unwrap().correlations_stated());
+        // The answer survives a second propagation and the store.
+        let once = result(&[&missing]).unwrap();
+        assert!(!result(&[&once]).unwrap().correlations_stated());
+        assert!(!Covariance::from_stored(&sum, once.values_by_row(), false).unwrap().correlations_stated());
     }
 
     #[test]
