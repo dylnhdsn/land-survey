@@ -238,6 +238,7 @@ fn the_misclosure_is_that_of_cogo_to_the_last_bit() {
     let courses = [line(90.0, 60.0), line(180.0, 150.0), line(270.0, 60.01), line(0.0, 150.0)];
     let start = Point::from_metres(0.0, 0.0);
     let expected = closure(start, start, &courses).unwrap();
+    assert!(built.done.remarks.iter().all(|remark| remark.name != "misclosure-not-compared"));
     let miss = &built.parcel.fields["misclosure"];
     let bits = |value: &Value| value["si"].as_f64().unwrap().to_bits();
     assert_eq!(bits(&miss["east"]), expected.east_m.to_bits());
@@ -276,7 +277,11 @@ fn a_curve_needs_a_stated_direction() {
     let mut without_arc = curve.clone();
     without_arc["order"] = json!(7);
     without_arc["curve"]["arc"] = Value::Null;
-    lot.add("course", &[curve, back, without_arc]);
+    let mut printed = curve.clone();
+    printed["order"] = json!(8);
+    printed["curve"]["central_angle"] =
+        json!({"stated": "90.0000", "unit": "degree", "si": std::f64::consts::FRAC_PI_2});
+    lot.add("course", &[curve, back, without_arc, printed]);
     let build = |curve: &str, bearing_of| {
         let courses = vec![
             CourseUse { course: name(curve), bearing_of },
@@ -301,16 +306,28 @@ fn a_curve_needs_a_stated_direction() {
     let built = build("course-5.1", Some(BearingOf::Tangent)).unwrap();
     let miss = built.parcel.fields["misclosure"]["east"]["si"].as_f64().unwrap();
     assert!(miss.abs() < 0.001, "{miss}");
-    // 100 ft through a right angle is an arc of 157.08 ft, and the document says 150.00.
-    assert!(built.done.remarks.iter().any(|remark| remark.name == "curve-parts-differ"));
+    // 100 ft through a right angle is an arc of 157.08 ft, and the document says 150.00. Without the
+    // digits of the angle nobody knows what rounding explains, and the answer says so.
+    assert!(built.done.remarks.iter().any(|remark| remark.name == "misclosure-not-compared"));
+    let remarks = |built: &Built| -> Vec<&str> {
+        let all = built.done.remarks.iter().map(|remark| remark.name);
+        all.filter(|name| name.starts_with("curve-parts")).collect()
+    };
+    assert_eq!(remarks(&built), ["curve-parts-not-compared"]);
 
     // The rule on curves sees the parts of a curve, and an arc that is not stated is not a pass.
     let rules = lot
         .rules("testdata/rules/examplia.rules.json", None, Some("testdata/rules/examplia.methods.json"))
         .unwrap();
     let checked = lot.check(&rules, "parcel-1.1", false);
-    assert_eq!(result_of(&checked, "xa.map.curves"), ("pass", "a guideline, not law: 1 curves have radius, arc"));
-    build("course-7.1", Some(BearingOf::Tangent)).unwrap();
+    assert_eq!(
+        result_of(&checked, "xa.map.curves"),
+        ("pass", "a guideline, not law: 1 curves have radius, arc")
+    );
+    let two_parts = build("course-7.1", Some(BearingOf::Tangent)).unwrap();
+    assert!(remarks(&two_parts).is_empty(), "two parts cannot contradict each other");
+    let printed = build("course-8.1", Some(BearingOf::Tangent)).unwrap();
+    assert_eq!(remarks(&printed), ["curve-parts-differ"]);
     let checked = lot.check(&rules, "parcel-2.1", false);
     let (result, note) = result_of(&checked, "xa.map.curves");
     assert!(result == "open" && note.contains("missing: arc of line-"), "{result}: {note}");

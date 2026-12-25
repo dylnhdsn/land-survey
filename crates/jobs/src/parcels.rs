@@ -187,6 +187,13 @@ fn stated(
                 "Compare them with the document. The first two of radius, central angle, arc, chord and tangent were used.",
             ));
         }
+        if known.len() > 2 && printed.len() < known.len() {
+            remarks.push(Remark::new(
+                "curve-parts-not-compared",
+                format!("a part of the curve {} has no stated digits, so it was not compared with the others", one.course),
+                "Give `stated` for each part as it is printed. The first two of radius, central angle, arc, chord and tangent were used.",
+            ));
+        }
         let direction = match (&parts.chord_bearing, one.bearing_of) {
             (Some(chord), None) => CurveDirection::Chord(north.take(chord)?),
             (_, Some(BearingOf::TangentToPrevious)) => CurveDirection::TangentToPrevious,
@@ -304,7 +311,13 @@ fn from_courses(
     computed.misclosure = Some(json!({
         "east": metres(miss.east_m), "north": metres(miss.north_m), "perimeter": metres(miss.perimeter_m),
     }));
-    if courses.iter().all(|one| one.last_digit.is_some()) && !check_closure(&courses)?.is_rounding() {
+    if courses.iter().any(|one| one.last_digit.is_none()) {
+        remarks.push(Remark::new(
+            "misclosure-not-compared",
+            "a course has no stated digits, so nobody can say whether rounding explains the misclosure".into(),
+            "Give `stated` for each number as it is printed.",
+        ));
+    } else if !check_closure(&courses)?.is_rounding() {
         remarks.push(Remark::new(
             "misclosure-beyond-rounding",
             "the misclosure is larger than rounding of the stated numbers explains".into(),

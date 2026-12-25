@@ -44,3 +44,4 @@ What the design leaves open or has different, seen while building DL3, and what 
 - **A parcel from coordinates has no misclosure**: it always closes, which proves nothing about the numbers on a map.
 - **Calls to monuments and adjoiners** count by their numbers. Where they end on the ground is for a person to say.
 - **`material` names every current record of its kinds** as an input, so a correction of any of them puts the check out of date. A record added later does not.
+- **Numbers without `stated`** have no last digit, so rounding cannot be judged. `parcel build` then says `curve-parts-not-compared` or `misclosure-not-compared`; it does not stay silent.
