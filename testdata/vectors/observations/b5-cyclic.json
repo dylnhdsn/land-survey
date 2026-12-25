@@ -49,7 +49,7 @@
     ]
   },
   "expected": {
-    "additive_mm": -3.5063,
+    "additive_mm": -3.50625,
     "sine_mm": 0.6874,
     "cosine_mm": 0.6219,
     "sigma_mm": 0.134,
@@ -65,7 +65,7 @@
   },
   "tolerance": {
     "additive_mm": {
-      "absolute": 0.00005,
+      "absolute": 0.000005,
       "why": "half a unit of the last printed digit"
     },
     "sine_mm": {
@@ -116,5 +116,6 @@
       "absolute": 0.5,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The additive constant is the plain mean of the differences, -3.50625 mm exactly; the document prints it rounded, -3.5063."
 }

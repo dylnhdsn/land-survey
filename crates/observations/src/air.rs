@@ -11,7 +11,8 @@ use crate::reduced::{Correction, Reduced};
 const KELVIN: f64 = 273.15;
 /// Factor of the water vapour in the group refractivity, K·ppm/hPa (B.2 b).
 const VAPOUR: f64 = 11.27;
-/// Millimetres of mercury in one hPa.
+/// Millimetres of mercury in one hPa: 760 mmHg = 1013.25 hPa, as B.2 states it under "Numerical care".
+/// The conventional 1 mmHg = 133.322387415 Pa changes the older formula by 0.00004 ppm.
 const MMHG_PER_HPA: f64 = 760.0 / 1013.25;
 
 /// The air along the line.

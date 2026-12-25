@@ -134,9 +134,12 @@ pub struct HorizontalAndRise {
     pub rise: Reduced,
 }
 
+/// `level_radius_m` is the radius of the arc on which the horizontal length lies. The partials are
+/// those of the exact form 2, for the series as well.
 fn rise_and_length(
     slope: &Reduced,
     sight: &SlopeSight,
+    level_radius_m: f64,
     horizontal_m: f64,
     curvature_m: f64,
     refraction_m: f64,
@@ -144,13 +147,26 @@ fn rise_and_length(
     let s = slope.value();
     let (sin, cos) = sloping(sight.zenith_rad.value())?;
     let k = sight.refraction.uncertain();
-    let half_arc = (s * sin).powi(2) / (2.0 * sight.radius_m);
+    let half = s / (2.0 * sight.radius_m);
+    let (sin_w, cos_w) = (sight.zenith_rad.value() + k.value() * half * sin).sin_cos();
+    let (x, up) = (s * sin_w, sight.radius_m + sight.instrument_height_m + s * cos_w);
+    let from_centre = x.hypot(up);
+    // Partials of length and rise when the target moves by (dx, dy) in the plane of the sight.
+    let moved = |dx: f64, dy: f64| {
+        (level_radius_m * (up * dx - x * dy) / (from_centre * from_centre), (x * dx + up * dy) / from_centre)
+    };
+    let turned = |dw: f64| moved(s * cos_w * dw, -s * sin_w * dw);
+    let bend_by_slope = k.value() * sin / (2.0 * sight.radius_m);
+    let (length_s, rise_s) = moved(sin_w + s * cos_w * bend_by_slope, cos_w - s * sin_w * bend_by_slope);
+    let (length_z, rise_z) = turned(1.0 + k.value() * half * cos);
+    let (length_k, rise_k) = turned(half * sin);
+
     let horizontal = slope
         .clone()
         .corrected(Correction::SlopeToHorizontal, horizontal_m - s)?
-        .with_error(sin, sight.zenith_rad.part(s * cos) + k.part(half_arc * cos / sin))?;
+        .with_error(length_s, sight.zenith_rad.part(length_z) + k.part(length_k))?;
     let start = Reduced::observed(Uncertain::exact(s * cos)?, SiUnit::Metre);
-    let variance = slope.variance() * cos * cos + sight.zenith_rad.part(s * sin) + k.part(half_arc);
+    let variance = slope.variance() * rise_s * rise_s + sight.zenith_rad.part(rise_z) + k.part(rise_k);
     let rise = start
         .corrected(Correction::EarthCurvature, curvature_m)?
         .corrected(Correction::Refraction, refraction_m)?
@@ -181,8 +197,8 @@ pub fn horizontal_by_zenith(
     let psi = x.atan2(up);
     // √(x² + up²) − centre, without the difference of two large numbers.
     let rise = y + x * x / (x.hypot(up) + up);
-    let horizontal = (radius + finite(reference_height_m, "reference height")?) * psi;
-    rise_and_length(slope, sight, horizontal, rise - y, y - s * cos)
+    let level = radius + finite(reference_height_m, "reference height")?;
+    rise_and_length(slope, sight, level, level * psi, rise - y, y - s * cos)
 }
 
 /// The series that instruments use, for a horizontal length at the height of the instrument
@@ -199,7 +215,8 @@ pub fn horizontal_as_instruments(slope: &Reduced, sight: &SlopeSight) -> Result<
     let (y, x) = (s * sin.abs(), s * cos);
     let horizontal = y - (1.0 - k / 2.0) / radius * x * y;
     let half_arc = y * y / (2.0 * radius);
-    rise_and_length(slope, sight, horizontal, half_arc, -k * half_arc)
+    let level = radius + finite(sight.instrument_height_m, "height")?;
+    rise_and_length(slope, sight, level, horizontal, half_arc, -k * half_arc)
 }
 
 /// The length on the ellipsoid.

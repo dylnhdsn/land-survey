@@ -19,8 +19,8 @@
   },
   "expected": {
     "straight_m": 297.99971,
-    "curvature_and_refraction_m": 2.00099,
-    "rise_m": 300.0007,
+    "curvature_and_refraction_m": 2.00098,
+    "rise_m": 300.00069,
     "at_100_m_mm": 0.68,
     "at_500_m_mm": 17.05,
     "at_1000_m_mm": 68.21
@@ -50,5 +50,6 @@
       "absolute": 0.005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 2.00099 and 300.00070; its formula gives 2.000981 and 300.000691."
 }

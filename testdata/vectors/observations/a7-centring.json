@@ -13,7 +13,7 @@
     "centring_m": 0.0015
   },
   "expected": {
-    "at_50_m_arcsec": 8.751,
+    "at_50_m_arcsec": 8.7511,
     "at_100_m_arcsec": 4.3755,
     "at_500_m_arcsec": 0.8751
   },
@@ -30,5 +30,6 @@
       "absolute": 0.00005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 8.7510 at 50 m; the value is 8.75107."
 }

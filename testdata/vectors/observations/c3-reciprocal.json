@@ -21,7 +21,7 @@
   },
   "expected": {
     "rise_m": 299.99995,
-    "k_by_slope": 0.13031,
+    "k_by_slope": 0.1303,
     "k_by_length": 0.13004
   },
   "tolerance": {
@@ -37,5 +37,6 @@
       "absolute": 0.000005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 0.13031 for the slope form; its formula gives 0.130304."
 }

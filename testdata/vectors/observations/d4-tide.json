@@ -20,7 +20,7 @@
   },
   "expected": {
     "moon_tilt_1e8": 8.5652,
-    "sun_tilt_1e8": 3.8655,
+    "sun_tilt_1e8": 3.86534,
     "correction_mm": 0.1132
   },
   "tolerance": {
@@ -29,12 +29,13 @@
       "why": "half a unit of the last printed digit"
     },
     "sun_tilt_1e8": {
-      "absolute": 0.00005,
+      "absolute": 0.000005,
       "why": "half a unit of the last printed digit"
     },
     "correction_mm": {
       "absolute": 0.00005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 3.8655 for the Sun, which belongs to 149.59787 million km; the stated 149.6 million km give 3.86534."
 }

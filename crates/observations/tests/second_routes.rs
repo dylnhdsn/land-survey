@@ -141,7 +141,9 @@ fn a7_opposite_targets_and_shortest_sight() {
     assert!(at(std::f64::consts::PI) > 1e-5);
     let shortest = precision::shortest_sight_m(0.0015, 3.0 / RHO).unwrap();
     let both = Centring { instrument_m: 0.0015, target_m: 0.0015 };
-    close(precision::centring_in_direction_rad(both, shortest).unwrap(), 3.0 / RHO, 1e-12);
+    let straight = std::f64::consts::PI;
+    let angle = precision::centring_in_angle(both, shortest, shortest, straight).unwrap();
+    close(angle.instrument_rad.hypot(angle.targets_rad), 3.0 / RHO, 1e-12);
     assert!(precision::centring_in_direction_rad(both, 0.0).is_err());
 }
 
@@ -229,9 +231,9 @@ fn b5_perfect_lengths_give_the_constants_back() {
         })
         .into();
     let fit = baseline::fit_baseline(&lengths).unwrap();
-    // Observed distance times scale plus constant is the published length.
+    // The entry fits the scale to the published length, not to the observed one.
     for length in &lengths {
-        let back = length.observed_m * (1.0 + fit.scale.value) + fit.additive_m.value;
+        let back = length.observed_m + fit.scale.value * length.published_m + fit.additive_m.value;
         close(back, length.published_m, 1e-8);
     }
     assert!(baseline::fit_baseline(&lengths[..1]).is_err());
@@ -241,12 +243,21 @@ fn b5_perfect_lengths_give_the_constants_back() {
 #[test]
 fn b6_and_b7_there_and_back_with_variances() {
     for (h1, h2) in [(0.0, 0.0), (1650.0, 1950.0), (300.0, -20.0)] {
-        for length in [0.0, 80.0, 5000.0] {
-            let slope = slope::slope_from_ellipsoid_m(length, h1, h2, R).unwrap();
-            if slope == 0.0 {
+        for length in [0.0, 1.0, 80.0, 5000.0] {
+            let ends = EndHeights { from_m: exact(h1), to_m: exact(h2) };
+            if length == 0.0 {
+                if h1 == h2 {
+                    // Both ends in one point: there is no line.
+                    assert!(slope::slope_from_ellipsoid_m(length, h1, h2, R).is_err());
+                } else {
+                    // A plumb line: the error of the length has no bound, so it is refused.
+                    let plumb = metres(exact(slope::slope_from_ellipsoid_m(length, h1, h2, R).unwrap()));
+                    let refused = slope::ellipsoid_length(&plumb, ends, R);
+                    assert!(matches!(refused, Err(Error::OutsideMethod { .. })));
+                }
                 continue;
             }
-            let ends = EndHeights { from_m: exact(h1), to_m: exact(h2) };
+            let slope = slope::slope_from_ellipsoid_m(length, h1, h2, R).unwrap();
             let back = slope::ellipsoid_length(&metres(exact(slope)), ends, R).unwrap();
             close(back.length.value(), length, 2e-6);
             let slope = slope::slope_from_horizontal_m(length, h1, h2, 100.0, R).unwrap();

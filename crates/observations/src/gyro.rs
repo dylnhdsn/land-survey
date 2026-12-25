@@ -3,13 +3,13 @@
 //! Reference: `docs/research/math/02-observations.md` A.9. The azimuth equation is from TR57; torque,
 //! period and turning points are textbook physics that the document marks as not confirmed.
 
-use crate::error::{Error, Result, finite, positive};
+use crate::error::{Error, Result, finite, positive, sloping};
 use crate::reduced::{Correction, Reduced, Uncertain};
 use landsurvey_core::direction::{AstronomicNorth, GeodeticNorth};
-use landsurvey_core::{Angle, Azimuth, Latitude, SiUnit};
+use landsurvey_core::{Angle, Azimuth, Latitude, Longitude, SiUnit};
 use landsurvey_geodesy::Deflection;
-use landsurvey_geodesy::deflection::AstronomicDirection;
 use landsurvey_geodesy::ellipsoid::PhysicalConstants;
+use landsurvey_geodesy::matrix::Matrix3;
 
 /// North from the turning points of a damped swing: the mean of N = ¼ (u₁ + 2 u₂ + u₃) over all three
 /// neighbours (math/02-observations.md, A.9). Returns the mean and the single values.
@@ -47,8 +47,10 @@ pub fn astronomic_azimuth(
         .into_direction())
 }
 
-/// The geodetic azimuth of a line from its astronomic one: the Laplace equation (A.9; the equation
-/// itself is `01-geodesy.md` A.7). For a level sight it is α = A − η tan φ.
+/// The geodetic azimuth of a line from its astronomic one by the exact rotation of `01-geodesy.md` A.7
+/// (math/02-observations.md, A.9). For a level sight it is α = A − η tan φ to first order; in the
+/// example of the document (η = 8.7″, ξ = 0) the first order is 0.0001″ off. Give both parts of the
+/// deflection: ξ counts in the second order, and in the first when the sight is not level.
 ///
 /// # Errors
 /// `undefined` near a pole or for a vertical sight.
@@ -58,8 +60,14 @@ pub fn geodetic_azimuth(
     latitude: Latitude,
     deflection: &Deflection,
 ) -> Result<Azimuth<GeodeticNorth>> {
-    let observed = AstronomicDirection { azimuth: astronomic, zenith_angle: zenith };
-    Ok(deflection.to_geodetic(latitude, observed)?.azimuth)
+    let (sin_z, cos_z) = sloping(zenith.radians())?;
+    let (sin, cos) = astronomic.north_clockwise().sin_cos();
+    // The rotation does not depend on the longitude.
+    let longitude = Longitude::from_east_positive(Angle::ZERO)?;
+    let Matrix3([to_east, to_north, _]) = deflection.rotation_from_astronomic(latitude, longitude)?;
+    let along = |[e, n, u]: [f64; 3]| e * sin_z * sin + n * sin_z * cos + u * cos_z;
+    let azimuth = along(to_east).atan2(along(to_north));
+    Ok(Azimuth::from_north_clockwise(Angle::from_radians(finite(azimuth, "azimuth")?)))
 }
 
 /// E from a line of known astronomic azimuth: A − (M − N), more than −π up to π (A.9).

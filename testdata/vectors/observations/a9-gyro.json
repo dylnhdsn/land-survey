@@ -26,8 +26,8 @@
     "north_2_arcsec": 114,
     "north_arcsec": 114.5,
     "astronomic_seconds_past_48_18": 37.5,
-    "laplace_arcsec": 7.30017,
-    "geodetic_seconds_past_48_18": 30.19983
+    "laplace_arcsec": 7.300258,
+    "geodetic_seconds_past_48_18": 30.199742
   },
   "tolerance": {
     "north_1_arcsec": {
@@ -47,12 +47,13 @@
       "why": "half a unit of the last printed digit"
     },
     "laplace_arcsec": {
-      "absolute": 0.000005,
+      "absolute": 5e-7,
       "why": "half a unit of the last printed digit"
     },
     "geodetic_seconds_past_48_18": {
-      "absolute": 0.000005,
+      "absolute": 5e-7,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The last two are from the exact rotation of the horizon, computed apart from the code. The document prints the first order, 7.30017 and 30.19983."
 }

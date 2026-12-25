@@ -20,15 +20,15 @@
     "saturation_pa": 3169.746855,
     "water_fraction": 0.0167488256,
     "compressibility": 0.9996692669,
-    "dry_density": 1.0917341443,
+    "dry_density": 1.0917341442,
     "vapour_density": 0.0115668846,
-    "group_ppm": 256.41109,
+    "group_ppm": 256.41108,
     "phase_ppm": 249.69925,
     "standard_ppm": 299.26464,
     "saturation_hpa": 31.80252,
     "vapour_hpa": 15.90126,
     "closed_form_ppm": 256.45555,
-    "barrell_sears_ppm": 256.44528
+    "barrell_sears_ppm": 256.44532
   },
   "tolerance": {
     "saturation_pa": {
@@ -80,5 +80,5 @@
       "why": "half a unit of the last printed digit"
     }
   },
-  "notes": "The wrong sign in Ciddor and Hill (1999) would give 242.98741."
+  "notes": "Two last digits differ from the document, which prints 1.0917341443 and 256.41109: a separate calculation of its own formulas gives 1.09173414423 and 256.411082 (also by the derivative of the phase index). Barrell and Sears differs by the definition of mmHg: 256.44532 with 760 mmHg = 1013.25 hPa, as here and under Numerical care of the entry; the document's 256.44528 with 1 mmHg = 133.322387415 Pa. The wrong sign in Ciddor and Hill (1999) would give 242.98741."
 }

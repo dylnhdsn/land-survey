@@ -25,7 +25,7 @@
     "azimuth_degrees": 106.940368,
     "altitude_degrees": 54.269379,
     "by_hour_angle": 0.953063,
-    "arcsec_per_second": 14.334,
+    "arcsec_per_second": 14.335,
     "limb_degrees": 0.449659
   },
   "tolerance": {
@@ -78,5 +78,5 @@
       "why": "half a unit of the last printed digit"
     }
   },
-  "notes": "UT1 is taken equal to UTC, as in the example."
+  "notes": "UT1 is taken equal to UTC, as in the example. The document prints 14.334 arcsec per second of time; 0.953063 times 15.04107 is 14.3351."
 }

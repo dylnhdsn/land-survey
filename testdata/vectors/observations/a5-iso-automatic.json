@@ -20,7 +20,7 @@
   },
   "expected": {
     "sigma_cc": 4.4,
-    "limit_cc": 5.04,
+    "limit_cc": 5.046,
     "agrees": "yes"
   },
   "tolerance": {
@@ -29,11 +29,12 @@
       "why": "half a unit of the last printed digit"
     },
     "limit_cc": {
-      "absolute": 0.005,
+      "absolute": 0.0005,
       "why": "half a unit of the last printed digit"
     },
     "agrees": {
       "why": "exact"
     }
-  }
+  },
+  "notes": "The limit is computed, not published: 4.2 times the root of 46.194/32."
 }

@@ -18,14 +18,14 @@
     "travel_time_ns": 825.1282
   },
   "expected": {
-    "unit_length_m": 1.5,
+    "unit_length_m": 1.500000065,
     "phase_distance_m": 123.6482,
     "pulse_distance_m": 123.6482,
     "scale_ppm": -0.5005
   },
   "tolerance": {
     "unit_length_m": {
-      "absolute": 5e-8,
+      "absolute": 5e-10,
       "why": "half a unit of the last printed digit"
     },
     "phase_distance_m": {
@@ -40,5 +40,6 @@
       "absolute": 0.00005,
       "why": "half a unit of the last printed digit"
     }
-  }
+  },
+  "notes": "The document prints 1.5000000 m; the quotient is 1.500000065 m."
 }
