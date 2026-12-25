@@ -341,6 +341,7 @@ fn baseline_and_differences_of_two_files() {
     request["rover_antenna"] = json!("TRM41249.00 SCIT");
     let refused = run(["gnss", "baseline"], &request);
     assert_eq!(refused["error"]["name"], "not-in-file");
+    request.as_object_mut().unwrap().remove("rover_antenna");
     request.as_object_mut().unwrap().remove("base_position_m");
     let refused = run(["gnss", "baseline"], &request);
     assert_eq!(refused["error"]["name"], "missing-field");
