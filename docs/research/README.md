@@ -1,6 +1,6 @@
 # Research for the land surveying library
 
-State of 2026-12-24. This page says what each document holds, what is still open, and what needs a person. The documents were compared with one another; where two differed, the wrong one was corrected from its source.
+State of 2026-12-25. This page says what each document holds, what is still open, and what needs a person. The documents were compared with one another; where two differed, the wrong one was corrected from its source.
 
 **Where to start.** For a calculation: `math/`. For a file: [the format index](formats/00-index.md), then the entry it names. For rules and the way surveyors work: [01](01-land-surveying.md). For licences of open source parts: [02](02-market.md), section 6.
 
@@ -8,24 +8,26 @@ State of 2026-12-24. This page says what each document holds, what is still open
 
 | Document | What it covers | Words | How far checked, by its own account |
 |---|---|---|---|
-| [01-land-surveying.md](01-land-surveying.md) | How land surveying works in the United States: jobs, instruments, methods, datums, boundary law, the ALTA/NSPS standard, state rules, other countries | 35,363 | linked statements against the opened passage; long texts only in part. Section 9 is a conclusion; state rules need confirmation by a licensed surveyor. |
-| [02-market.md](02-market.md) | The market: programs, prices, wishes and complaints of users, open source parts and their licences | 31,674 | public pages, read on one day; it holds market facts, not formulas or layouts. |
+| [01-land-surveying.md](01-land-surveying.md) | How land surveying works in the United States: jobs, instruments, methods, datums, boundary law, the ALTA/NSPS standard, state rules, other countries | 35,531 | linked statements against the opened passage; long texts only in part. Section 9 is a conclusion; state rules need confirmation by a licensed surveyor. |
+| [02-market.md](02-market.md) | The market: programs, prices, wishes and complaints of users, open source parts and their licences | 31,698 | public pages, read on one day; it holds market facts, not formulas or layouts. |
 | [formats/00-index.md](formats/00-index.md) | Index of all data formats, one row each, with verdict and traps | 7,207 | A summary of the six format files; the rows were compared with their entries and the verdicts counted by script. |
 | [formats/01-total-station-and-field-jobs.md](formats/01-total-station-and-field-jobs.md) | Files of total stations, levels, data collectors and adjustment programs | 28,663 | real files parsed by script for the formats under "Tests on real files"; others only on printed or constructed excerpts. Fresh readers checked JobXML, KOF and DynAdjust. |
-| [formats/02-gnss.md](formats/02-gnss.md) | GNSS: receiver files, orbits, corrections, vectors, processing reports | 29,889 | parsers written from the entries ran on some 70 real files; excerpts are marked real or constructed. RTCM 3, SBF, UBX, GREIS and BINEX come from open decoders. |
+| [formats/02-gnss.md](formats/02-gnss.md) | GNSS: receiver files, orbits, corrections, vectors, processing reports | 30,718 | parsers written from the entries ran on some 70 real files; excerpts are marked real, invented or constructed. RTCM 3, SBF, UBX, GREIS and BINEX come from open decoders. |
 | [formats/03-exchange-and-cad.md](formats/03-exchange-and-cad.md) | LandXML, DXF, DWG, DGN, IFC, GIS exchange, terrain models | 24,267 | every entry against its sources; sample files parsed by script (LandXML 19, DXF 7 and others). Most samples are small test files, not survey office files. |
 | [formats/04-point-clouds-and-imagery.md](formats/04-point-clouds-and-imagery.md) | Point clouds, scanner files, drone images and rasters | 18,629 | scripts written from the entries read real files (LAS 18, E57 8, PTX 4, PTS 4, MRK 2 and others), all small. E57 rests on the open implementation. |
-| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,582 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
-| [formats/06-legal-and-records.md](formats/06-legal-and-records.md) | Deeds, plats, land descriptions, title commitments, recording files, with two grammars | 19,129 | entries against sources, some in parts; grammars run on 14 Federal Register notices and 30 land orders; PRIA tables compared with the DTDs. |
-| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 31,298 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
-| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,024 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
-| [math/03-adjustment.md](math/03-adjustment.md) | Least squares, tests, reliability, accuracy measures, traverses, robust and large nets, calibration to a site | 33,544 | derived examples by two routes; several published ones reproduced. No published whole combined net of GNSS, total station and levelling was found. |
-| [math/04-cogo.md](math/04-cogo.md) | Coordinate geometry, curves, spirals, areas, BLM corners, descriptions, plat tables, volumes, LandXML and DXF geometry | 21,627 | worked examples in every entry, part of them published; the rest derived. LandXML and DXF rules come from formats/03. |
-| [math/05-gnss.md](math/05-gnss.md) | GNSS from the raw signal to the vector: orbits, clocks, delays, tides, ambiguities, PPP, frames, RTK checks | 36,249 | 69 worked examples, 21 published; I.14 recomputed by a second script. No other person or program has checked the derived ones. |
+| [formats/05-gis-and-control.md](formats/05-gis-and-control.md) | NGS datasheets, geoid and shift grids, coordinate system texts, site calibration, BLM and other services | 19,610 | datasheet columns measured on 1 837 marks; all grid kinds read on real files, NADCON 5 against NCAT; WKT, PROJJSON, BLM and services tested. |
+| [formats/06-legal-and-records.md](formats/06-legal-and-records.md) | Deeds, plats, land descriptions, title commitments, recording files, with two grammars | 19,147 | entries against sources, some in parts; grammars run on 14 Federal Register notices and 30 land orders; PRIA tables compared with the DTDs. |
+| [math/01-geodesy.md](math/01-geodesy.md) | Ellipsoid, projections, state plane, datums, geoid, heights, time, tides, units, magnetic field | 31,899 | examples recomputed by the author with small scripts and second routes; some published examples reproduced. No other person and no public calculator checked them. |
+| [math/02-observations.md](math/02-observations.md) | Reduction of angles, distances and levelling; variances; staking; old bearings and chains | 27,030 | 11 published examples recomputed; all others derived here with a second route, except the refraction value in D.1. |
+| [math/03-adjustment.md](math/03-adjustment.md) | Least squares, tests, reliability, accuracy measures, traverses, robust and large nets, calibration to a site | 33,808 | derived examples by two routes; several published ones reproduced. No published whole combined net of GNSS, total station and levelling was found. |
+| [math/04-cogo.md](math/04-cogo.md) | Coordinate geometry, curves, spirals, areas, BLM corners, descriptions, plat tables, volumes, LandXML and DXF geometry | 22,069 | worked examples in every entry, part of them published; the rest derived. LandXML and DXF rules come from formats/03. |
+| [math/05-gnss.md](math/05-gnss.md) | GNSS from the raw signal to the vector: orbits, clocks, delays, tides, ambiguities, PPP, frames, RTK checks | 36,310 | 69 worked examples, 20 published; I.14 recomputed by a second script. No other person or program has checked the derived ones. |
 | [math/06-imaging-lidar-surfaces.md](math/06-imaging-lidar-surfaces.md) | Photogrammetry, laser scanning, point clouds, terrain models, volumes, building outlines | 24,231 | 72 worked examples, 10 published, others with a second route. Bundle, self-calibration and boresight examples are simulations, each with an exact test. |
 | [data/01-public-data.md](data/01-public-data.md) | Public data: grids, frames, control, CORS, orbits, antenna files, magnetic models, elevation; address, login, age, terms, what the program may fetch by itself; the same as records in [catalogue.json](data/catalogue.json) | 26,928 | addresses asked on one day, mostly by header or listing, few files opened. Six fresh readers, 36 data sets; the last six passed in full. Terms are our reading, not legal advice, and were not read for every source. |
 
 Words are counted between blanks, tables and links included.
+
+**Corrections and states.** [CORRECTIONS.md](CORRECTIONS.md) lists what the build of the crates found wrong in these documents and what was changed; [states/](states/README.md) holds the rules of single states, so far California.
 
 **Copies.** Some sources could only be read in a copy that is not the publisher's or issuer's, for example a course page or a state agency. Statements that rest on such a copy are marked "not checked against the publisher's copy". Not marked: copies by the author, arXiv and university repositories, archived captures of the issuer's own page, and library scans of books out of copyright.
 
@@ -78,6 +80,10 @@ Only points that matter for code: unknown, unverified or not tested. Test them o
 
 - RINEX 3.05 and clock 3.04: not tested on a real file; nor CRINEX clock and escape lines.
 - SP3: the text does not define an exponent or base of 0; treat the sigma as unknown.
+- SP3 and RINEX clock: whether `GLO` as time system means UTC or UTC + 3 h; ask the user.
+- RINEX clock 3.04: columns of file type and system in the first line; columns of the epochs of `# OF CLK REF`.
+- ANTEX: time scale of `VALID FROM` and `VALID UNTIL` not named.
+- CRINEX: whether the picosecond digits of RINEX 4.02 are kept.
 - Septentrio SBF: sign and counting of clock jumps unknown; rule for signal 31 not settled; direction and frame of the base vector not stated.
 - Septentrio SBF: marker or ARP position is not certain from the blocks; one receiver-setup layout untested.
 - RTCM MSM: observation cells are not laid out; RTCM 2 not tested.

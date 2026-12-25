@@ -10,7 +10,7 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 |---|---|---|---|---|---|
 | A | Constellations, frequencies, frames, time scales | A.1 | partial | 2 | 1 |
 | A | Observation equations | A.2 | done | 0 | 0 |
-| A | RINEX observation files | A.3 | done | 1 | 1 |
+| A | RINEX observation files | A.3 | done | 1 | 0 |
 | A | RINEX navigation files | A.4 | done | 0 | 0 |
 | A | SP3, CLK, IONEX, ANTEX, SINEX, BIA, ERP, RTCM, SSR (outline) | A.5 | partial | 1 | 0 |
 | B | Keplerian broadcast orbit | B.1 | done | 1 | 1 |
@@ -68,7 +68,7 @@ Read date of every source: 2026-12-24, unless an entry says otherwise. No code i
 | I | Proof and test data | I.12 | partial | 0 | 0 |
 | I | Scientific packages | I.13 | partial | 0 | 0 |
 | I | One line through steps I.3 to I.9 | I.14 | done | 2 | 1 |
-| | **Total** | 60 entries: 45 done, 14 partial, 1 not confirmed | | **69** | **21** |
+| | **Total** | 60 entries: 45 done, 14 partial, 1 not confirmed | | **69** | **20** |
 
 What is missing in each *partial* and *not confirmed* entry, and what we tried, is in the last section.
 
