@@ -85,7 +85,7 @@ pub fn read_wmm(data: &[u8]) -> Result<MagneticModel> {
         if !expected(*n, degree) || !expected(*m, order) || degree > MOST_DEGREES {
             return Err(wrong(format!("line {line} is not the row of degree {degree} and order {order}")));
         }
-        if [g, h, g_change, h_change].iter().any(|value| !(value.abs() < 1e5)) {
+        if [g, h, g_change, h_change].iter().any(|value| !value.is_finite() || value.abs() >= 1e5) {
             return Err(wrong(format!("line {line} holds an impossible number")));
         }
         rows.push(Row { main: [*g, *h], change: [*g_change, *h_change] });
@@ -145,7 +145,7 @@ impl MagneticModel {
                 allowed: "heights from -1000 to 850000 m",
             });
         }
-        if !(latitude_deg.abs() <= 90.0 - 1e-5) || !longitude_deg.is_finite() {
+        if !(-90.0 + 1e-5..=90.0 - 1e-5).contains(&latitude_deg) || !longitude_deg.is_finite() {
             return Err(Error::Undefined {
                 quantity: "the magnetic declination",
                 place: "a pole of the Earth",
