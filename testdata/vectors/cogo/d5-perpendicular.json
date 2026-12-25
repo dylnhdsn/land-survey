@@ -1,0 +1,69 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "5000 m² cut off by a line perpendicular to a side",
+  "operation": "cut-azimuth",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.5",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 7, example 1",
+  "inputs": {
+    "points": [
+      {
+        "east": 2016.27,
+        "north": 4040.38
+      },
+      {
+        "east": 2019.17,
+        "north": 4084.17
+      },
+      {
+        "east": 2086.28,
+        "north": 4107.36
+      },
+      {
+        "east": 2174.37,
+        "north": 4065.28
+      },
+      {
+        "east": 2125.38,
+        "north": 4011.26
+      }
+    ],
+    "side_from": 4,
+    "side_to": 0,
+    "turned": "90-00-00",
+    "area": 5000,
+    "area_holds": {
+      "east": 2020,
+      "north": 4060
+    }
+  },
+  "expected": {
+    "east_1": 2082.574344,
+    "north_1": 4022.684257,
+    "east_2": 2103.036839,
+    "north_2": 4099.355371
+  },
+  "tolerance": {
+    "east_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "The source prints (2082.574, 4022.684) and (2103.036, 4099.356); the second point is rounded on the way there."
+}

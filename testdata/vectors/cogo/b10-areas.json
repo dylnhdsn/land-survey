@@ -1,0 +1,35 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Areas of sector, segment and fillet",
+  "operation": "curve-areas",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.10",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 7 and elementary geometry",
+  "inputs": {
+    "radius": 1100,
+    "central_angle": "16-30-00"
+  },
+  "expected": {
+    "sector": 174227.49258,
+    "segment": 2398.209034,
+    "fillet": 1214.157805
+  },
+  "tolerance": {
+    "sector": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "segment": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "fillet": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Area of a lot with a curve",
+  "operation": "figure-area",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.2",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "[BLM] 9-69, [UNSW] chapter 7",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "courses": [
+      {
+        "kind": "line",
+        "azimuth": "0-00-00",
+        "length": 100
+      },
+      {
+        "kind": "line",
+        "azimuth": "90-00-00",
+        "length": 80
+      },
+      {
+        "kind": "curve",
+        "tangent": "180-00-00",
+        "turn": "right",
+        "radius": 120,
+        "central_angle": "50-00-00"
+      },
+      {
+        "kind": "line",
+        "azimuth": "257-44-00",
+        "length": 38
+      }
+    ]
+  },
+  "expected": {
+    "signed_area": -6301.404302,
+    "acres": 0.14466,
+    "dmd_area": -5533.738985
+  },
+  "tolerance": {
+    "signed_area": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "acres": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "dmd_area": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    }
+  },
+  "notes": "Acres of the US survey foot. dmd_area is the figure of the chords by double meridian distances."
+}

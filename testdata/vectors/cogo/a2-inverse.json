@@ -1,0 +1,36 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Distance and direction from coordinates",
+  "operation": "inverse",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.2",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[UNSW] chapter 2",
+  "inputs": {
+    "from": {
+      "east": 2589.4,
+      "north": 6717.85
+    },
+    "to": {
+      "east": 4717.77,
+      "north": 5625.1
+    }
+  },
+  "expected": {
+    "distance": 2392.501,
+    "azimuth_degrees": 117.17694444444444
+  },
+  "tolerance": {
+    "distance": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "azimuth_degrees": {
+      "absolute": 0.0001388888888888889,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    }
+  }
+}

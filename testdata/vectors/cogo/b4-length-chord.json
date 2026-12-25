@@ -1,0 +1,37 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The curve of B.1 example 2 from length and chord",
+  "operation": "solve-curve",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "B.4",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "elementary geometry",
+  "inputs": {
+    "unit": "foot-us-survey",
+    "first": "length",
+    "first_value": 316.77725923697085,
+    "second": "chord",
+    "second_value": 315.68376838059453
+  },
+  "expected": {
+    "count": 1,
+    "radius": 1100.0,
+    "central_angle_radians": 0.2879793266
+  },
+  "tolerance": {
+    "count": {
+      "why": "text or whole number: exact"
+    },
+    "radius": {
+      "absolute": 1e-06,
+      "why": "inputs are the full values of the curve; the flat pairs lose digits"
+    },
+    "central_angle_radians": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

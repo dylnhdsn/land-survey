@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Grid area to ground area",
+  "operation": "grid-to-ground",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.3",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "[BLM] 2-23, 2-24, 2-26",
+  "inputs": {
+    "area": 6301.404,
+    "factor": 0.99974121
+  },
+  "expected": {
+    "ground": 6304.667
+  },
+  "tolerance": {
+    "ground": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

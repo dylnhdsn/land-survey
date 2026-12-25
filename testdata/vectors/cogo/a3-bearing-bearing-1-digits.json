@@ -1,0 +1,53 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Intersection by two bearings",
+  "operation": "intersect",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.3",
+    "example": "Example 1"
+  },
+  "kind": "derived",
+  "source": "[UNSW] chapter 2, more digits computed for the document",
+  "inputs": {
+    "first": {
+      "kind": "line",
+      "through": {
+        "east": 2589.4,
+        "north": 6717.85
+      },
+      "azimuth": "62-26-58"
+    },
+    "second": {
+      "kind": "line",
+      "through": {
+        "east": 9307.04,
+        "north": 3423.63
+      },
+      "azimuth": "359-49-25"
+    }
+  },
+  "expected": {
+    "count": 1,
+    "along_1": 7553.25966,
+    "east_1": 9286.14312,
+    "north_1": 10211.46748
+  },
+  "tolerance": {
+    "count": {
+      "why": "text or whole number: exact"
+    },
+    "along_1": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_1": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_1": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

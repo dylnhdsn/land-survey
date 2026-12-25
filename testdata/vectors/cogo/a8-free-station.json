@@ -1,0 +1,52 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Free station from two directions and distances",
+  "operation": "free-station",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "A.8",
+    "example": "Example 2"
+  },
+  "kind": "derived",
+  "source": "03-adjustment.md I.8",
+  "inputs": {
+    "targets": [
+      {
+        "east": 1000,
+        "north": 1000,
+        "direction": "178-27-49.5",
+        "distance": 329.8485
+      },
+      {
+        "east": 1200,
+        "north": 1350,
+        "direction": "258-32-15.0",
+        "distance": 295.4657
+      }
+    ]
+  },
+  "expected": {
+    "east": 1320.00004,
+    "north": 1080.00005,
+    "scale": 1.0000000106,
+    "orientation_degrees": 77.5
+  },
+  "tolerance": {
+    "east": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "north": {
+      "absolute": 5e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale": {
+      "absolute": 5e-11,
+      "why": "half a unit of the last printed digit"
+    },
+    "orientation_degrees": {
+      "absolute": 1.388888888888889e-06,
+      "why": "half a unit of the last printed digit of the second, in degrees"
+    }
+  }
+}
