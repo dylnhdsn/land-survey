@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GLONASS orbit after 15 minutes",
+  "operation": "glonass-orbit",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.3",
+    "example": "Example (derived), after 900 s"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "x_m": 7003008.789,
+    "y_m": -12206626.953,
+    "z_m": 21280765.625,
+    "vx_m_per_s": 783.5417,
+    "vy_m_per_s": 2804.253,
+    "vz_m_per_s": 1352.515,
+    "ax_m_per_s2": 0.0,
+    "ay_m_per_s2": 1.7e-06,
+    "az_m_per_s2": -5.41e-06,
+    "after_s": 900.0,
+    "step_s": 60.0
+  },
+  "expected": {
+    "x_m": 7820583.6246,
+    "y_m": -9648082.033,
+    "z_m": 22287577.3536,
+    "vx_m_per_s": 1032.41734,
+    "vy_m_per_s": 2868.77452,
+    "vz_m_per_s": 881.23393
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "vx_m_per_s": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "vy_m_per_s": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "vz_m_per_s": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

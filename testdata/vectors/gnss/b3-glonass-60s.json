@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GLONASS orbit after one step of 60 s",
+  "operation": "glonass-position",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.3",
+    "example": "Example (derived), after one step"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "x_m": 7003008.789,
+    "y_m": -12206626.953,
+    "z_m": 21280765.625,
+    "vx_m_per_s": 783.5417,
+    "vy_m_per_s": 2804.253,
+    "vz_m_per_s": 1352.515,
+    "ax_m_per_s2": 0.0,
+    "ay_m_per_s2": 1.7e-06,
+    "az_m_per_s2": -5.41e-06,
+    "after_s": 60.0,
+    "step_s": 60.0
+  },
+  "expected": {
+    "x_m": 7050522.061,
+    "y_m": -12038170.405,
+    "z_m": 21360995.988
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 0.00051,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

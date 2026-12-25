@@ -1,0 +1,27 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Slant delay with the standard atmosphere and 1/cos z",
+  "operation": "saastamoinen-slant",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.6",
+    "example": "Example (published)"
+  },
+  "kind": "published",
+  "source": "[S7] published test values of RTKLIB",
+  "inputs": {
+    "latitude_degrees": 35,
+    "height_m": 100,
+    "humidity_percent": 50,
+    "elevation_degrees": 3
+  },
+  "expected": {
+    "slant_m": 45.180891651
+  },
+  "tolerance": {
+    "slant_m": {
+      "absolute": 5.1e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

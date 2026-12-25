@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Group delays of GPS CNAV and the pair L1 C/A with L5",
+  "operation": "group-delay-cnav",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "B.4",
+    "example": "Example 2 (derived)"
+  },
+  "kind": "derived",
+  "source": "the document's own example",
+  "inputs": {
+    "tgd_s": -5.5e-09,
+    "isc_l1ca_s": 3e-10,
+    "isc_l2c_s": -2.2e-09,
+    "isc_l5q5_s": 4.1e-09,
+    "l1ca_m": 22000000.0,
+    "l5q_m": 22000004.0
+  },
+  "expected": {
+    "l1ca_correction_m": 1.7388,
+    "l2c_correction_m": 0.9893,
+    "l5q_correction_m": 2.878,
+    "pair_m": 21999995.2603
+  },
+  "tolerance": {
+    "l1ca_correction_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l2c_correction_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "l5q_correction_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "pair_m": {
+      "absolute": 5.1e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

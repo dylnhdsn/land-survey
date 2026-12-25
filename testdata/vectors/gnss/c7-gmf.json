@@ -1,0 +1,33 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Global mapping function",
+  "operation": "gmf",
+  "reference": {
+    "document": "docs/research/math/05-gnss.md",
+    "entry": "C.7",
+    "example": "Example (published, IERS GMF.F)"
+  },
+  "kind": "published",
+  "source": "IERS GMF.F",
+  "inputs": {
+    "mjd": 55055,
+    "latitude_rad": 0.6708665767,
+    "longitude_rad": -1.393397187,
+    "height_m": 844.715,
+    "zenith_distance_rad": 1.278564131
+  },
+  "expected": {
+    "hydrostatic": 3.425245519339139,
+    "wet": 3.449589116182419
+  },
+  "tolerance": {
+    "hydrostatic": {
+      "absolute": 1e-13,
+      "why": "all printed digits but the last two, which differ between machines"
+    },
+    "wet": {
+      "absolute": 1e-13,
+      "why": "all printed digits but the last two, which differ between machines"
+    }
+  }
+}
