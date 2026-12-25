@@ -1,0 +1,54 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Motion of GODE with the North American plate, table of NATRF2022",
+  "operation": "plate-velocity",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.1",
+    "example": "Test, GODE"
+  },
+  "kind": "derived",
+  "source": "NGS beta table of the 2022 frames (December 2026), beta, may change; velocity recomputed in the document",
+  "inputs": {
+    "x_m": 1130776.8,
+    "y_m": -4831255.2,
+    "z_m": 3994198.4,
+    "omega_x_mas_per_year": 0.046,
+    "omega_y_mas_per_year": -0.704,
+    "omega_z_mas_per_year": -0.047
+  },
+  "expected": {
+    "x_mm_per_year": -14.733,
+    "y_mm_per_year": -1.148,
+    "z_mm_per_year": 2.782,
+    "east_mm_per_year": -14.607,
+    "north_mm_per_year": 3.571,
+    "up_mm_per_year": 0.012
+  },
+  "tolerance": {
+    "x_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_mm_per_year": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

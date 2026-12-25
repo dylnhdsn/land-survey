@@ -1,0 +1,61 @@
+# Reference frames that this crate knows. Fields separated by a tab.
+# kind: moving (marks move by centimetres a year, coordinates need an epoch) or fixed. family: the frames that a plane system of that datum takes.
+# state: final; beta (published as beta, may change); no-realisation (the name of a datum: good for a plane system, not for a transformation).
+# NAD 83(1989) to NAD 83(2001) are the names of the state adjustments (HARN and FBN) on datasheets of NGS.
+# name	kind	family	ellipsoid	state	source
+ITRF2020	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+IGS20	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+IGb20	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF2020-u2023	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF2014	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+IGS14	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF2008	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+IGS08	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF2005	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF2000	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF97	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF96	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+ITRF94	moving	ITRF	GRS 80	final	math/01-geodesy.md, D.5
+WGS 84(Transit)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G730)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G873)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G1150)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G1674)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G1762)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G2139)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84(G2296)	moving	WGS 84	WGS 84	final	math/01-geodesy.md, A.1 and D.5
+WGS 84	moving	WGS 84	WGS 84	no-realisation	math/01-geodesy.md, A.1
+NAD 83	fixed	NAD 83	GRS 80	no-realisation	math/01-geodesy.md, D.5 and D.7
+NAD 83(1986)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(HARN)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(FBN)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1989)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1990)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1991)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1992)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1993)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1994)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1995)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1996)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1997)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1998)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(1999)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(2000)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(2001)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(CORS96)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(NSRS2007)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(2011)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(PA11)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(MA11)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(PACP00)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(MARP00)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NAD 83(CSRS)	fixed	NAD 83	GRS 80	final	math/01-geodesy.md, D.5 and D.7
+NATRF2022	fixed	NATRF2022	GRS 80	beta	math/01-geodesy.md, D.1; NGS beta page, read 2026-12-24
+PATRF2022	fixed	PATRF2022	GRS 80	beta	math/01-geodesy.md, D.1; NGS beta page, read 2026-12-24
+CATRF2022	fixed	CATRF2022	GRS 80	beta	math/01-geodesy.md, D.1; NGS beta page, read 2026-12-24
+MATRF2022	fixed	MATRF2022	GRS 80	beta	math/01-geodesy.md, D.1; NGS beta page, read 2026-12-24
+NAD 27	fixed	NAD 27	Clarke 1866	final	math/01-geodesy.md, A.1 and D.7
+ETRF2000	fixed	ETRS89	GRS 80	final	math/01-geodesy.md, D.5
+ETRF2014	fixed	ETRS89	GRS 80	final	math/01-geodesy.md, D.5
+ETRF2020	fixed	ETRS89	GRS 80	final	math/01-geodesy.md, D.5
+GDA2020	fixed	GDA2020	GRS 80	final	math/01-geodesy.md, D.5

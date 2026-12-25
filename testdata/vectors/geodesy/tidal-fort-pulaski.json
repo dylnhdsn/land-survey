@@ -1,0 +1,184 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Tidal datums of Fort Pulaski from twelve months",
+  "operation": "tidal-datums",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.6",
+    "example": "Fort Pulaski"
+  },
+  "kind": "published",
+  "source": "NOAA, Computational Techniques for Tidal Datums Handbook, section 4.2.1",
+  "inputs": {
+    "accepted_mtl_m": 1.622,
+    "accepted_dtl_m": 1.643,
+    "accepted_mn_m": 1.606,
+    "accepted_gt_m": 1.768,
+    "nodes": [
+      [
+        2.156,
+        1.662,
+        2.159,
+        1.672,
+        2.195,
+        1.629,
+        2.335,
+        1.766
+      ],
+      [
+        2.248,
+        1.751,
+        2.259,
+        1.763,
+        2.193,
+        1.646,
+        2.327,
+        1.771
+      ],
+      [
+        2.188,
+        1.673,
+        2.208,
+        1.699,
+        2.235,
+        1.666,
+        2.408,
+        1.82
+      ],
+      [
+        2.291,
+        1.792,
+        2.32,
+        1.818,
+        2.196,
+        1.644,
+        2.377,
+        1.815
+      ],
+      [
+        2.225,
+        1.73,
+        2.253,
+        1.758,
+        2.23,
+        1.653,
+        2.427,
+        1.83
+      ],
+      [
+        2.295,
+        1.789,
+        2.309,
+        1.807,
+        2.153,
+        1.611,
+        2.301,
+        1.751
+      ],
+      [
+        2.353,
+        1.851,
+        2.369,
+        1.87,
+        2.123,
+        1.606,
+        2.252,
+        1.724
+      ],
+      [
+        2.305,
+        1.807,
+        2.321,
+        1.824,
+        2.096,
+        1.586,
+        2.21,
+        1.697
+      ],
+      [
+        2.158,
+        1.669,
+        2.182,
+        1.692,
+        2.15,
+        1.618,
+        2.311,
+        1.774
+      ],
+      [
+        2.118,
+        1.635,
+        2.139,
+        1.661,
+        2.207,
+        1.648,
+        2.394,
+        1.823
+      ],
+      [
+        2.135,
+        1.634,
+        2.152,
+        1.665,
+        2.243,
+        1.674,
+        2.426,
+        1.846
+      ],
+      [
+        2.3,
+        1.811,
+        2.304,
+        1.821,
+        2.222,
+        1.653,
+        2.405,
+        1.807
+      ]
+    ]
+  },
+  "expected": {
+    "mtl_m": 2.119,
+    "dtl_m": 2.137,
+    "mn_m": 2.146,
+    "gt_m": 2.325,
+    "mlw_m": 1.046,
+    "mhw_m": 3.192,
+    "mllw_m": 0.974,
+    "mhhw_m": 3.299
+  },
+  "tolerance": {
+    "mtl_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "dtl_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "mn_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "gt_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "mlw_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "mhw_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "mllw_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    },
+    "mhhw_m": {
+      "absolute": 0.0015,
+      "why": "the handbook rounds each mean to 1 mm"
+    }
+  }
+}

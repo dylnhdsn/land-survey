@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "k and m of GRS 80 from its axes and gravities",
+  "operation": "normal-gravity-constants",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.1",
+    "example": "Constants"
+  },
+  "kind": "published",
+  "source": "H. Moritz, Geodetic Reference System 1980",
+  "inputs": {
+    "equator_m_s2": 9.7803267715,
+    "pole_m_s2": 9.8321863685
+  },
+  "expected": {
+    "k": 0.001931851353,
+    "m": 0.00344978600308
+  },
+  "tolerance": {
+    "k": {
+      "absolute": 1.1e-11,
+      "why": "half a unit of the last printed digit of both gravities"
+    },
+    "m": {
+      "absolute": 5e-15,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

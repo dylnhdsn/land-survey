@@ -799,7 +799,7 @@ Both relatives are used like NTv2: bilinear, shifts added to latitude and subtra
 | 76, 78 | i16 | 0 point values, 1 mean values; spare, zero | 0, 0 |
 
 Data: rows from **north** to south, west to east; value = integer / factor. Rows = (N − S)/step + 1 = 24, columns = (E − W)/step + 1 = 48; size 80 + 24·48·4 = 4688. No value: 32767 (i16) or 9999 × factor (i32).
-**Real:** the first four data bytes are `00 00 2C BA`; the flag at 48 says big-endian: 11450, that is 11.450 m at 88° 20′ N, 168° 20′ W.
+**Real:** the first four data bytes are `00 00 2D BA`; the flag at 48 says big-endian: 11706, that is 11.706 m (was `00 00 2C BA`, 11450 and 11.450 m, corrected from the BYN finding of geodesy, part 3) at 88° 20′ N, 168° 20′ W.
 On the flag at 50: GDAL's code multiplies by 1000, and the sizes it checks fit that; [math 01](../math/01-geodesy.md), E.5, says the same. No file with the flag set was read.
 **5. Ambiguous.** Rounding by the factor; otherwise the best self-description of the binary geoid formats. The reduced sample shows that header codes may be left at 0.
 **7. Readers.** GDAL BYN (MIT, active).

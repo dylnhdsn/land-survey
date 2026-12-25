@@ -1,0 +1,41 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "A velocity in ITRF2014 turned into ETRF2014",
+  "operation": "velocity-change",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.5",
+    "example": "ETRS89 example, velocity"
+  },
+  "kind": "published",
+  "source": "EUREF Technical Note 1, Appendix B",
+  "inputs": {
+    "x_m": 4027893.6719,
+    "y_m": 307045.9064,
+    "z_m": 4919475.1704,
+    "from_frame": "ITRF2014",
+    "to_frame": "ETRF2014",
+    "x_mm_per_year": -13.61,
+    "y_mm_per_year": 16.76,
+    "z_mm_per_year": 10.44
+  },
+  "expected": {
+    "x_mm_per_year": 0.2,
+    "y_mm_per_year": -0.3,
+    "z_mm_per_year": 0.2
+  },
+  "tolerance": {
+    "x_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_mm_per_year": {
+      "absolute": 0.005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

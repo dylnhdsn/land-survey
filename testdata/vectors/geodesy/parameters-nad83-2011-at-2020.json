@@ -1,0 +1,55 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Fourteen parameters brought to an epoch",
+  "operation": "parameters-at-epoch",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.2",
+    "example": "Example 2, step 3"
+  },
+  "kind": "derived",
+  "source": "recomputed in the document from HTDP Table 5",
+  "inputs": {
+    "record": "htdp-itrf2020-nad83-2011",
+    "epoch": 2020.0
+  },
+  "expected": {
+    "tx_m": 1.0118,
+    "ty_m": -1.91661,
+    "tz_m": -0.55357,
+    "rx_mas": 27.44808,
+    "ry_mas": -7.99467,
+    "rz_mas": 10.41876,
+    "scale_ppb": -0.77119
+  },
+  "tolerance": {
+    "tx_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ty_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "tz_m": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "rx_mas": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "ry_mas": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "rz_mas": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    },
+    "scale_ppb": {
+      "absolute": 5.1e-06,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

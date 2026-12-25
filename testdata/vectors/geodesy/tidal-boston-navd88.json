@@ -1,0 +1,43 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Tidal datums of Boston in NAVD 88",
+  "operation": "tidal-to-navd88",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.6",
+    "example": "Boston 8443970"
+  },
+  "kind": "derived",
+  "source": "datums published by NOAA CO-OPS, differences formed in the document",
+  "inputs": {
+    "navd88_zero_m": 2.752,
+    "mhhw_m": 4.205,
+    "msl_m": 2.66,
+    "mllw_m": 1.074,
+    "sounding_above_mllw_m": -5.0
+  },
+  "expected": {
+    "mhhw_navd88_m": 1.453,
+    "msl_navd88_m": -0.092,
+    "mllw_navd88_m": -1.678,
+    "sounding_navd88_m": -6.678
+  },
+  "tolerance": {
+    "mhhw_navd88_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "msl_navd88_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "mllw_navd88_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "sounding_navd88_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

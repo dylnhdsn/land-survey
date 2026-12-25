@@ -1,0 +1,42 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The quadratic through three nodes of a row",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.7",
+    "example": "Example 2, top row"
+  },
+  "kind": "published",
+  "source": "NOAA TM NOS NGS 84, section 2",
+  "inputs": {
+    "row": 1,
+    "column": 1.48,
+    "nodes": [
+      [
+        88,
+        106,
+        93
+      ],
+      [
+        88,
+        106,
+        93
+      ],
+      [
+        88,
+        106,
+        93
+      ]
+    ]
+  },
+  "expected": {
+    "biquadratic": 103.629
+  },
+  "tolerance": {
+    "biquadratic": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

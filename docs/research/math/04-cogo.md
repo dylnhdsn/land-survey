@@ -7,12 +7,12 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | Entry | Title | State | Worked examples | Of these published |
 |---|---|---|---|---|
 | A.1 | Bearings, azimuths, conversions | done | 1 | – |
-| A.2 | Inverse, forward, angle from three points | done | 1 | 1 |
-| A.3 | Bearing-bearing, line-line | done | 2 | 2 |
-| A.4 | Bearing-distance, line-circle | done | 1 | 1 |
-| A.5 | Distance-distance, circle-circle | done | 1 | 1 |
+| A.2 | Inverse, forward, angle from three points | done | 1 | – |
+| A.3 | Bearing-bearing, line-line | done | 2 | – |
+| A.4 | Bearing-distance, line-circle | done | 1 | – |
+| A.5 | Distance-distance, circle-circle | done | 1 | – |
 | A.6 | Station and offset, projection on a line | done | 1 | – |
-| A.7 | Parallel offset, polyline with mitred corners | done | 2 | 1 |
+| A.7 | Parallel offset, polyline with mitred corners | done | 2 | – |
 | A.8 | Resection and free station, closed form | done | 2 | – |
 | A.9 | Best-fit line | done | 1 | – |
 | A.10 | Best-fit circle | done | 1 | – |
@@ -34,10 +34,10 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | C.6 | Superelevation, in short | partial: no agency table read | 1 | – |
 | C.7 | Stationing with station equations | done | 1 | – |
 | D.1 | Closure of lines and curves | done | 1 | – |
-| D.2 | Area: shoelace, segments, DMD, units | done | 3 | 2 |
+| D.2 | Area: shoelace, segments, DMD, units | done | 3 | 1 |
 | D.3 | Grid, ground and ellipsoid area | done | 2 | 1 |
 | D.4 | Centroid and perimeter | done | 1 | – |
-| D.5 | Cutting off an area by a straight line | done | 4 | 2 |
+| D.5 | Cutting off an area by a straight line | done | 4 | – |
 | D.6 | Sliding line with a curved side | done | 1 | – |
 | D.7 | Single proportion; excess and deficiency in a block | done | 1 | – |
 | D.8 | Double proportion, three- and two-point control | done | 1 | 1 |
@@ -80,7 +80,7 @@ Every entry has the same nine parts: purpose; inputs and outputs; symbols; formu
 | H.6 | DXF line, arc, bulge | done | 1 | – |
 | H.7 | DXF ellipse, object coordinates | done | 1 | – |
 
-73 entries, 99 worked examples, 32 of them published.
+73 entries, 99 worked examples, 23 of them published.
 
 ## 0. How to read this document
 
@@ -91,6 +91,7 @@ Examples are marked:
 
 - **published**: input and result are copied from the cited source. "Reproduced" means that the formulas as written here were also run on the input and gave the printed digits.
 - **derived**: computed for this document from the formulas as written, in double precision with a throwaway script. Not yet checked independently.
+- **own numbers of this project**: input chosen for a test vector of `crates/cogo`, with the file named beside it. The vector names the second route, computed with 60 digits outside the crate. These examples stand in place of examples of a textbook that is not for sale; [UNSW] is still cited for its methods.
 
 A line **Second route** says how a derived number was computed again by other formulas. The same author made both routes, so it finds slips, not wrong ideas.
 
@@ -205,7 +206,7 @@ $$\begin{bmatrix}dE_2\\dN_2\end{bmatrix}=\begin{bmatrix}dE_1\\dN_1\end{bmatrix}+
 
 **Numerical care.** Use `hypot`, never $s=\Delta N/\cos\theta$. Difference the coordinates first: with values near $10^7$ m a double keeps 2 nm. The one-step angle avoids a wrapped difference of two azimuths.
 
-**Example (published, [UNSW] chapter 2).** $A=(2589.40,6717.85)$, $B=(4717.77,5625.10)$ m: printed $s=2392.501$ m, $\theta=117°10'37''$. Reproduced: 2392.501080 m, 117°10′36.91018″.
+**Example (own numbers of this project, not of a source; vectors `testdata/vectors/cogo/a2-inverse-digits.json`, `testdata/vectors/cogo/a2-inverse.json`).** $A=(3120.75,8460.20)$, $B=(5402.18,7233.45)$ m: $s=2590.335578$ m, $\theta=118.267408246°$. With $B=(5115.75,5800.20)$, a triangle 3-4-5: $s=3325$ m exactly, $\theta=143.1301023542°$.
 
 **Sources.** [UNSW] chapter 1, "Bearing and distance from coordinates", and chapter 2.
 
@@ -230,8 +231,8 @@ A ray is not a line: $t<0$ is behind the instrument; report it.
 
 **Numerical care.** Do not use the form with $\tan\theta$: it fails for lines due east or west. Use local coordinates.
 
-**Example 1 (published, [UNSW] chapter 2).** $A=(2589.40,6717.85)$, $B=(9307.04,3423.63)$, $\theta_A=62°26'58''$, $\theta_B=359°49'25''$: $t_1=7553.260$, $C=(9286.143,10211.467)$. Reproduced: 7553.25966, (9286.14312, 10211.46748).
-**Example 2 (published, the ISG manual of 1976 quoted in [UNSW]).** $A=(422145.515,1817938.975)$, $B=(398112.145,1828011.324)$, 237°14′21.6″ and 165°53′42.8″: $C=(403635.851,1806028.287)$. Reproduced.
+**Example 1 (own numbers of this project, not of a source; vectors `testdata/vectors/cogo/a3-bearing-bearing-1.json`, `testdata/vectors/cogo/a3-bearing-bearing-1-digits.json`).** $A=(3120.75,8460.20)$, $B=(8815.30,4902.65)$, $\theta_A=58°14'22''$, $\theta_B=341°07'35''$: $t_1=4347.071$, $C=(6816.870,10748.370)$. With $\theta_B=2°51'08''$: $t_1=7125.699233$, $C=(9179.413301,12210.958398)$.
+**Example 2, large coordinates (own numbers of this project, not of a source; vector `testdata/vectors/cogo/a3-bearing-bearing-2.json`).** $A=(351207.482,2210864.915)$, $B=(330514.206,2219377.538)$, 224°36′10.4″ and 152°08′55.7″: $t_1=15018.0523$, $C=(340661.9716,2200172.2023)$.
 
 **Sources.** [UNSW] chapter 2, "Intersection by bearings". The segment form and the error formula: elementary geometry.
 
@@ -252,8 +253,7 @@ $$u=\mathbf d\cdot\mathbf u(\theta),\quad q_c=\mathbf d\cdot\mathbf r(\theta),\q
 
 **Numerical care.** The product form of $h$ avoids the loss of digits in $R^2-q_c^2$. If $|q_c|-R$ is positive but below the coordinate tolerance, set $h=0$.
 
-**Example (published, [UNSW] chapter 2).** $X=(100,500)$, $\theta=27°09'47''$, $Z=(673.058,1055.230)$, $R=438.03$. Printed: $q_c=256.380$, $u=755.609$, $h=355.161$, $t=400.448$, point (282.814, 856.283). Reproduced: 256.379958, 755.609120, 355.161369, 400.447750, (282.814143, 856.282739).
-The second point (derived): $t=1110.770489$, (607.093758, 1488.264640). **Second route.** Its distance to $Z$ is 438.030000.
+**Example (own numbers of this project, not of a source; vector `testdata/vectors/cogo/a4-bearing-distance.json`).** $\mathbf p_1=(250,900)$, $\theta=48°32'16''$, $\mathbf c=(865.40,1310.75)$, $R=395.20$: $t_1=350.716587$, point (512.824364, 1132.218600); $t_2=1115.572223$, point (1086.001406, 1638.649466). So $u=\frac12(t_1+t_2)=733.144405$ and $h=\frac12(t_2-t_1)=382.427818$.
 
 **Sources.** [UNSW] chapter 2, "Intersection by 1 bearing + 1 distance". Limits: elementary geometry.
 
@@ -274,7 +274,7 @@ $$a=\frac{d^2+(R_1-R_2)(R_1+R_2)}{2d},\qquad h=\sqrt{(R_1-a)(R_1+a)},\qquad \mat
 
 **Numerical care.** When $d$ is small against the radii (nearly concentric), $a$ is large and uncertain. Clamp a tiny negative argument of the root to zero only within the coordinate tolerance.
 
-**Example (published, [UNSW] chapter 2).** $A=(1859.75,3722.63)$, $R_1=1537.75$; $B=(1078.37,2405.38)$, $R_2=2487.56$. Printed: (3361.660, 3392.568) and (850.038, 4882.439). Reproduced: $d=1531.568564$, $a=-482.373907$, $h=1460.133719$; $\mathbf p_-=(3361.660210,3392.568214)$, $\mathbf p_+=(850.037569,4882.438549)$.
+**Example (own numbers of this project, not of a source; vectors `testdata/vectors/cogo/a5-distance-distance.json`, `testdata/vectors/cogo/a5-distance-distance-digits.json`).** $A=(2240.60,5118.35)$, $R_1=1412.80$; $B=(1385.15,3904.70)$, $R_2=2106.45$: $\mathbf p_+=(1133.524,5996.067)$, $\mathbf p_-=(3439.395,4370.757)$. $A$ as before, $R_1=905.25$; $B=(3401.95,4487.10)$, $R_2=1033.70$: $\mathbf p_+=(2401.380366,4227.492415)$, $\mathbf p_-=(3075.623653,5467.939847)$.
 
 **Sources.** [UNSW] chapter 2, "Intersection by distances".
 
@@ -323,7 +323,7 @@ The cut of the mitre is for the **outer** side of a corner only (added from cogo
 
 **Numerical care.** Use the first formula when $\delta$ is small: the second is $0/0$ on a straight line. Different widths on collinear segments have no mitre; insert a jog.
 
-**Example 1 (published, [UNSW] chapter 7, road of equal width).** Azimuths 68°55′ and 125°06′, width 20.117 m. Printed deflection 56°11′, corner bearing 187°00′30″. Reproduced; mitre length (derived) 22.803339 m.
+**Example 1, road of equal width (own numbers of this project, not of a source; vector `testdata/vectors/cogo/a7-road.json`).** Azimuths 72°20′ and 118°44′, width 18.25 m: deflection 46°24′, corner bearing 185°32′00″, mitre length 19.855618 m.
 **Example 2 (derived).** (0,0), (100,0), (150,80), $w=+10$: $(0,-10)$, $(105.542476,-10)$, $(158.479983,74.700011)$; $\delta=-57.994617°$, mitre 11.433243. **Second route.** Intersection by A.3: (105.542476, −10.000000).
 
 **Sources.** [UNSW] chapter 7, "Roads of equal width" and "unequal width". Vector form: elementary geometry.
@@ -956,7 +956,7 @@ Area from unbalanced courses depends on the start point: balance first or comput
 **Example 1 (published, [BLM] table 9-2, p. 301).** Balanced latitudes and DMDs give north areas 34.69, south areas 6.375: double area 28.315, printed 14.16 square chains, 1.42 acres. The last steps are reproduced: 14.1575; the courses themselves were not recomputed.
 **Example 2 (derived).** D.1: $S=-5533.738985$ (clockwise), segment 767.665317 outside, total 6301.404302 sq ft $=0.144660$ acre.
 **Second route.** DMDs 0, 80, 117.134513, 37.134513, last $=-\Delta E_4$: half sum $-5533.738985$.
-**Example 3 (published, [UNSW] chapter 7).** The figure of D.5, part ABCS R: printed 4999.964 with coordinates rounded to 1 mm.
+**Example 3 (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d2-area.json`).** Courses in US survey feet: north 120; east 95; curve to the right, tangent to south, $R=150$, $\Delta=40°$; azimuth 248°31′, 64.38. Signed area $-8796.882732$ sq ft (clockwise) $=0.201949$ acre; the figure of the chords alone, by DMD, $-8174.261707$ sq ft.
 
 **Sources.** [BLM] 9-69, pp. 300–301; [UNSW] chapter 7; foot definitions `01-geodesy.md` G.1.
 
@@ -1002,8 +1002,8 @@ Segment: its centroid lies on the bisector of $\Delta$ at distance $\dfrac{4R\si
 
 **Numerical care.** Reduce to vertex 1 first; use the signed $S$.
 
-**Example (derived).** Figure of D.5: $S=9519.247950$ m², centroid (2089.515543, 4059.638861).
-**Second route.** Signed triangles from the outside point (2000,4000), centroids weighted by area: (2089.515543, 4059.638861).
+**Example (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d4-centroid.json`).** Figure of D.5: $S=12052.938750$ m², centroid (1264.427788, 3441.554893).
+**Second route.** Signed triangles from the outside point (1000,3000), centroids weighted by area: the same.
 
 **Sources.** Elementary (integrals over triangles).
 
@@ -1031,11 +1031,11 @@ where $l_1$ is the length from $\mathbf q_0$ to the forward end and $l_2$ to the
 
 **Numerical care.** The form of $x$ given has no $0/0$ at $c=0$ and picks the right root. End by computing the area of the new figure by D.2.
 
-**Example 1 (published, [UNSW] chapter 7, example 1).** A (2016.27,4040.38), B (2019.17,4084.17), C (2086.28,4107.36), D (2174.37,4065.28), E (2125.38,4011.26); 5000 m² in the west, line perpendicular to AE. Printed R (2082.574,4022.684), S (2103.036,4099.356), $x=18.254$. Reproduced: (2082.574344,4022.684257), (2103.036839,4099.355371).
-**Example 2 (published, the same, example 2).** Parallel to AB: R (2090.203,4020.648), S (2095.649,4102.885). Computed here: (2090.204194,4020.647952), (2095.650282,4102.883880): the printed values are 1 mm off by rounding on the way.
-**Example 3 (derived).** Through A: triangles 1435.747950 and 4423.144500; $\lambda=0.805818587$; point (2157.264559,4073.451154).
-**Example 4 (derived), hinge.** Same figure and target, line through the inside point (2095,4030), start at azimuth 10°: 10, $-4.958901$, $-3.684078$, $-3.667237$, $-3.667234357$ degrees; ends (2090.160587, 4105.506270) and (2095.693293, 4019.182985).
-**Second route.** The areas of the new figures of examples 1 to 4 by D.2: 5000.000000. Examples 1 and 2 were computed by bisection on the clipped polygon, not by the quadratic of the source.
+**Example 1 (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d5-perpendicular.json`).** A (1200.00,3400.00), B (1188.50,3461.25), C (1251.80,3498.40), D (1340.25,3470.10), E (1322.70,3392.65); 5500 m² in the west, line perpendicular to AE: ends (1255.985668,3396.646335) on AE and (1261.887597,3495.172425) on CD.
+**Example 2 (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d5-parallel.json`).** The same figure and area, line parallel to AB: ends (1268.500988,3395.896640) on AE and (1249.508015,3497.054862) on BC.
+**Example 3 (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d5-corner.json`).** The same, line through A: triangles ABC 2152.175 and ACD 5084.710, so $\lambda=(5500-2152.175)/5084.710=0.658410$; point (1310.036383,3479.766991) on CD.
+**Example 4, hinge (own numbers of this project, not of a source; vector `testdata/vectors/cogo/d5-hinge.json`).** The same, line through the inside point (1262,3425), start at azimuth 10°: azimuth 352.015004624°; ends (1251.711213,3498.347892) and (1266.061944,3396.042744).
+**Second route.** Examples 1, 2 and 4: bisection on the area of the clipped polygon by coordinates. Example 3: the triangles, added up to the area.
 
 **Sources.** [UNSW] chapter 7.4. The hinge formula: elementary ($dS=\frac12l^2d\theta$).
 
@@ -1584,7 +1584,7 @@ Scale 1: residuals $(-0.0075,0.0117)$, $(0.0326,-0.0290)$, $(-0.0280,-0.0031)$, 
 1. Closure: D.1 against its rounding expectation.
 2. Curve: compute from $R,\Delta$ by B.1 and compare every other printed element. Allowed difference:
 $$|L-R\Delta|\le a_L+\Delta\,a_R+R\,a_\Delta,\qquad|C-2R\sin\tfrac\Delta2|\le a_C+2\sin\tfrac\Delta2\,a_R+R\cos\tfrac\Delta2\,a_\Delta$$
-3. With three elements, find the odd one: solve $(R,\Delta)$ from each pair (B.4) and see which pairs agree.
+3. With **four** elements or more, find the odd one: solve $(R,\Delta)$ from each pair (B.4) and see which pairs agree. (Was "with three elements", corrected from cogo finding 10: any two of three elements agree with each other, so each of the three may be the wrong one. The code of `crates/cogo` names one element only when leaving it out ends every contradiction; with three elements it names all three.)
 4. Tangency: B.3.
 5. Area: D.2 against the printed area; allowed: half unit plus $\frac12\sum$ of the rounding effects, roughly $a\,P/2$ with $a$ the coordinate rounding.
 6. No crossing: test every pair of non-adjacent sides by A.3 with $0\le t\le s$.
@@ -1616,7 +1616,7 @@ $$|L-R\Delta|\le a_L+\Delta\,a_R+R\,a_\Delta,\qquad|C-2R\sin\tfrac\Delta2|\le a_
 - course reversed: $\mathbf f=2\Delta\mathbf p_i$;
 - curve with wrong side: $\kappa$ changed, chord rebuilt.
 
-Rank by $f$ after the change. Accept a candidate only when $f$ falls to rounding level and no other does so.
+Rank by $f$ after the change. Accept a **course** only when a change of it brings $f$ to rounding level and no change of another course does so. (Was "accept a candidate only when ... no other does so", corrected from cogo finding 11: a wrong letter can also be mended by a turned bearing of the same course, so count by courses and not by changes.) When two courses can explain the misclosure, name none as proven; report exchanged digits beside the length. The second example is such a case.
 
 **Constants.** None.
 
@@ -1625,7 +1625,7 @@ Rank by $f$ after the change. Accept a candidate only when $f$ falls to rounding
 **Numerical care.** About 10 changes per course: no need for anything clever.
 
 **Example (derived), ft.** N 12°30′ E 310.25; S 78°15′ E 245.60; S 5°40′ W 288.40; N 83°02′ W 281.20: $f=0.0038$. With course 3 written "S 5°40′ **E**": $\mathbf f=(56.957,-0.002)$, cardinal; $f_E/2=28.478=288.40\sin5°40'$: course 3. Trying all 12 letter changes: 0.004 for course 3 SW; the next best is 77.3.
-Course 2 written 254.60 instead of 245.60: $f=9.004$ at 101.758°, against the course's 101.75°: distance of course 2; 9.00 is an exchange of digits.
+Course 2 written 254.60 instead of 245.60: $f=9.004$ at 101.758°, against the course's 101.75°: distance of course 2; 9.00 is an exchange of digits. But course 1 explains it as well (added from cogo finding 11): the misclosure stands almost square on it, and turned by 1.66° it leaves about $9.004^2/(2\cdot310.25)=0.13$ ft, within three sigma (0.14 ft) of rounding to minutes. Only the exchanged digits speak for course 2.
 **Second route.** Both corrections restore $f=0.0038$.
 
 **Sources.** Elementary; `03-adjustment.md` part F for tests with measured data.
@@ -1662,7 +1662,7 @@ Do not change the last course to make the figure close: it hides the rounding. I
 
 **Symbols.** Read **from right to left**: section, SW¼, its NE¼, its S½.
 
-**Formulas.** Nominal: $640\cdot\prod f_i$ with $f=\frac14$ or $\frac12$; add parts joined by "and" or a comma. Real: start with the corners of E.5; each quarter by the midpoints of its sides and the intersection of the joining lines; each half by the line between the midpoints of opposite sides.
+**Formulas.** Nominal: $640\cdot\prod f_i$ with $f=\frac14$ or $\frac12$; add parts joined by "and" or a comma. Real: start with the corners of E.5; each quarter by the midpoints of its sides and the intersection of the joining lines; each half by the line between the midpoints of opposite sides. Note (cogo finding 12): this leaves open what N½ N½ is when the section is irregular. The code of `crates/cogo` makes a half of a half from the halves of its quarters, so that N½ N½ equals N½ NE¼ and N½ NW¼ together.
 Local coordinates in an ideal section, origin SW, in units of 1 mile: SW $(0,0)$, SE $(\frac12,0)$, NW $(0,\frac12)$, NE $(\frac12,\frac12)$ times the size at every step.
 
 **Constants.** 640 acres $=1$ square mile (survey).
