@@ -1,0 +1,123 @@
+# A field data collector that guides, drives the instrument and finds blunders (unit R7)
+
+State of 2026-12-25. For the owner's decision and for the design unit that follows. All web pages were read on this date unless a line says otherwise. Not legal advice; a licensed surveyor reviews part 4 before a product relies on it.
+
+**How to read it**
+- **[read]**: the page or document was opened. **[extract]**: seen only in the extract of a search engine; the page itself was not opened. **[ours]**: from a document of this project. **[derived]**: worked out here. **[practice]**: a custom, no source read.
+- "Not found" means that we looked and found nothing, not that it does not exist.
+- Sources stand at the statement; the list of closed or unread ones is in part 7.
+
+## The short version
+
+1. **Three open streams carry GNSS** without asking anybody: NMEA out, RTCM and NTRIP corrections in. They bring position, sigma and fix state. They do not set up a receiver.
+2. **No maker of robotic total stations that we checked lets a product turn its robots without its yes.** Leica needs a licence on the instrument or in the program. Trimble needs a signed contract. For Topcon and Sokkia we found no public command set for motors.
+3. **Start with Leica total stations over GeoCOM, first with the basic commands only** (angles, distance, tilt, prism), then the motors once Leica has agreed. It is the only full command set for a robot that we could read. If Leica says no, start with Emlid receivers over NMEA (part 6).
+4. **The blunder checks are the product, not the remote control.** Most mistakes of a set-up can be found before the first new point is shot, if the program insists on a distance to the backsight and a third known point.
+5. **An adjustment after every shot is feasible with the core as it is**: adjust the whole job again. What is missing is around it: readers, the job record, one call that adds a shot and answers with what changed.
+6. Some mistakes cannot be found on the spot at all: a wrong height on a point measured once, a deed read wrongly, a mark that is not the mark.
+
+---
+
+# 1. Driving the instrument
+
+## 1.1 Three different questions
+
+"Published" is not "allowed". For each family there are three questions: can the commands be read; may a sold program use them; does the instrument obey without a key. The table answers them apart.
+
+| Family | Commands readable? | Under which terms? | May a sold program use them? | Key, contract, fee |
+|---|---|---|---|---|
+| **Leica total stations** (GeoCOM) | **Yes**, a full reference manual, in copies held by others (1.2) | no licence text found in the manual; Leica gives documentation to partners | **Probably, after asking.** Leica invites remote control by partners; no text found that allows it without a contract | robot, imaging and scanning commands need a licence key; Leica must approve the order |
+| **GeoMax** (Hexagon) | not found under its own name. A MicroSurvey guide of 2012 for the Zoom 80 asks for "extended GeoCOM" [extract] | not found | ask | licence, usually added by the dealer [extract] |
+| **Trimble, Spectra total stations** | No. Kit only (TPSDK) | kit under contract | only with a signed contract and an approved application | kit and agreement free of cost; each end user needs a product licence |
+| **Topcon total stations** | not found at Topcon. A forum quotes an "interface manual" for the GTS-6A [extract] | not found | not answered | not found |
+| **Sokkia total stations** | **Partly**: basic set of the SET series, a Sokkia support paper of 2001 in a third party's copy. Newer manuals name a "Command Explanations" manual, to be asked of the dealer [extract] | none stated in the paper | not answered; ask | no key named in the paper |
+| **Nikon** | no command manual looked for. The program EDM lists Nikon in "SET mode", which speaks Sokkia's commands [extract] | – | – | – |
+| **Stonex total stations** | not found. A trade paper says that the R80 supports "SDK and external control protocol" [extract] | not found | ask | not found |
+| **Emlid receivers** | **Yes**: NMEA output with its own sentences, on Emlid's site | open pages; no licence text seen | **Yes for the RX and RX2, by their own words**; ask for others | none named; for iPhone the maker whitelists the app |
+| **Trimble, Spectra receivers** | **Partly**: NMEA and GSOF output on Trimble's help site; control through the TMM API or the TPSDK | help pages; developer terms for the interfaces | NMEA: no bar found. API and kit: after Trimble's yes | Application ID on request; fees possible |
+| **Leica receivers** | OWI commands not found in public | – | ask | an "extended OWI" licence for the GR and GM reference receivers [extract]; GS series not settled |
+| **Topcon, Javad receivers** | **Yes** for Javad (GREIS). Topcon's dialect only by asking | the GREIS manual may not be "used … without express written consent" | **not without asking** | not found |
+| **Carlson, CHC, Stonex, South, Hi-Target receivers** | control commands or kit: not found (one search each; Carlson's site is closed to us) | – | ask; NMEA output is usual [practice] | not found |
+| **Receiver boards** (Septentrio, Unicore; also inside other makers' housings) | **Yes**, full command references as PDF on the makers' sites [extract] | not read | not answered | not found |
+
+## 1.2 Leica: GeoCOM
+
+**Where we read it.** *Leica TPS1200+, TS30/TM30 GeoCOM Reference Manual, version 1.50*, in the copy of the open source project [OpenIndy](https://github.com/OpenIndy/docs/tree/master/GeoCom%20manuals) [read, in parts]. The copy is not Leica's. Two university addresses hold others: ETH Zurich did not answer, Arecibo's address answered 404. Newer manuals exist (Viva, Nova, FlexLine); none was read. The manual says that the interface "will be published with this document" (section 1.1). We found no copyright licence in it, so it may be read, and not copied into our repository.
+
+**How it works** [read]: lines of ASCII over a serial link, one request, one answer.
+`%R1Q,<number>:<parameters>` is answered by `%R1P,<link code>,<transaction>:<return code>,<values>`. One request at a time; a long movement is stopped with `c`.
+
+| We want to | Commands (manual 1.50) | Needs the robotic key? |
+|---|---|---|
+| know the instrument, serial number, battery | `CSV_GetInstrumentNo`, `CSV_CheckPower` | not marked |
+| read angles and tilt | `TMC_GetAngle1` (with both inclinations), `TMC_GetInclineSwitch` | not marked |
+| measure a distance | `TMC_DoMeasure`, `BAP_MeasDistanceAngle`, `TMC_QuickDist` | not marked |
+| read and set prism, constant, reflector height, air | `BAP_SetPrismType2`, `TMC_GetPrismCorr`, `TMC_SetHeight`, atmospheric settings | not marked |
+| turn to a direction, change face | `AUT_MakePositioning` | **yes** |
+| aim finely, search | `AUT_FineAdjust`, `AUT_Search`, `AUT_PS_SearchWindow` | **yes** |
+| lock on and follow a prism | `AUS_SetUserLockState`, `AUT_LockIn` | **yes** for `AUT` |
+| take a picture | `IMG_…` | yes, imaging key |
+
+The rule: section 7.2, "Automation RPC's require valid GeoCOM robotic license key"; return code 27 says that the key is missing. "Not marked" is our reading of one old manual, to be tried on an instrument. MicroSurvey, a Hexagon company, says the same for newer ones: without authentication "you will have no trouble connecting to any Leica robot … you just won't be able to search etc." ([article, about April 2019](https://helpdesk.microsurvey.com/article/1501-leica-geocom-authentication)) [read].
+
+**The key.**
+- Price book of Leica Geosystems Inc., [August 2022](https://apps.des.wa.gov/contracting/KRLA1Pricebook.pdf) [read]: "GeoCom Robotics TS/MS … (approval process is needed to order this article)", likewise imaging, video streaming, scanning. For the TS13 another licence connects third-party software, which "must have the authentication dll".
+- So there are two ways: a key on each instrument, or a program that Leica has authorised. MicroSurvey's programs do it the second way on most newer models. The word "dll" points to Windows; whether a form for Android or iPhone exists is **not known and decides our choice of device**.
+- For the TPS1200, TS30 and TM30, Leica stopped selling the robotic key on 7 February 2019 (same MicroSurvey article). An old robot without a key stays without motors for us.
+- Price: one dealer in Bosnia asks [1,010 € before tax](https://geoinfodoo.odoo.com/shop/leica-geocom-license-2087) [read; the page does not say for which model]. A US forum speaks of over $1,000 for a TS13 [extract]. No price of Leica's own was found.
+
+**Leica's own offer.** The [Partner Network](https://leica-geosystems.com/about-us/partners/development-partner) [read] is "for developers … who want to create software … that connect with Leica Geosystems" instruments. It names remote control of total stations, "SDKs, APIs, documentation", and quotes a firm whose sold survey apps use GeoCOM and OWI. Entry is a form ("register interest"); we did not use it.
+
+**Terms.** Leica's [Terms and Conditions for the Development of Software](https://leica-geosystems.com/global/terms-and-conditions-for-development-of-software) [read]: the kit is free of charge and may be used only for the agreed software; the developer supports its users, gives Leica the full software package free of charge before launch, and answers for infringement claims; 24 months, then notice of 3 months without cause; confidentiality; Swiss law. The annex speaks of the DISTO hand meters, so **whether the same text governs GeoCOM is open**. The notice period is a business risk: Leica could end the arrangement.
+
+**Open libraries.** [GeoComPy](https://github.com/MrClock8163/GeoComPy) (MIT, Python) and [JGeoCOM](https://github.com/applied-geodesy/JGeoCOM) (GPL-3.0, Java; names the extended GeoCOM licence as a condition), [DMPACK](https://dabamos.de/dmpack/guide-2.0.0/geocom-api.html) (Fortran) [read]. GeoComPy can serve to compare; copy nothing from the GPL one.
+
+## 1.3 Trimble and Spectra
+
+- **TPSDK** drives total stations, receivers and scanners from .NET, for Windows, Android and iOS. It is free; developers get a timed licence, end users a perpetual product licence, and that needs "a signed TPSDK contract and approval" ([FAQ](https://developer.trimblegeospatial.com/tpsdk_windows/faq/), [partner page](https://geospatial.trimble.com/en/technology-partner-program)) [read].
+- **TMM API**: configures Trimble and Spectra receivers and streams positions through Trimble's own app on the phone. It starts with an Application ID asked by mail; there is a GNSS emulator, also on request ([get started](https://developer.trimble.com/docs/mobile-manager/guides/integrate/)) [read].
+- **Conflict to settle first.** The general [Developer Terms](https://www.trimble.com/en/legal/developer-terms), version 2.1 of 26 June 2026 [read], forbid solutions that "substantially replicate features of a Trimble Offering" (2.5 d) and any sale without a separate agreement or written approval (2.7.1). A data collector does what Trimble Access does. Whether the TPSDK contract keeps these clauses is unknown.
+- **Output only:** receivers send NMEA and [GSOF](https://help.fieldsystems.trimble.com/r780/gsof-messages-overview.htm), which has a message with the covariance of the position (11) [read].
+
+## 1.4 Topcon and Sokkia
+
+- **Sokkia SET2100, 3100, 4100**: "Two way communication commands", Sokkia product support, 15 October 2001, in the [copy of an athletics officials' association](http://www.usatfne.org/officials/electronic/manuals/sokkia/sokkia-two-way-communications.pdf) [read]. One byte asks for angles (00h), one for a distance and angles (11h), one stops (12h). Others read the instrument's name, settings, heights, temperature, pressure, tilt in two axes (`Ee`), and write settings, station, backsight and azimuth. Answers can carry a checksum; the set answers ACK or NAK. **No command turns the instrument.** No terms of use are printed.
+- Whether today's Sokkia and Topcon instruments still obey this set was not found. Command manuals for the robots (iX, SX, GT) were not found.
+- **Receivers:** Javad's [GREIS manual](https://www.javad.com/wp-content/uploads/GREIS-4.3.00.pdf), version 4.3.00, is open to read, but its contents "may not be used, accessed, copied … without express written consent" [read]. UNAVCO sends users to Topcon for Topcon's own language [extract].
+
+## 1.5 Emlid
+
+- Emlid explains [how to build an app](https://docs.emlid.com/reachrx2/api-integration/api-integration-intro/) for the Reach RX2 [read]: classic Bluetooth on Android and iPhone, NMEA out, corrections in. For the App Store "we will whitelist your app" and give the accessory's number. No fee is named.
+- [Sentences](https://docs.emlid.com/reachrs3/specifications/nmea-format/) [read]: GGA, GSA, GST, GSV, RMC, VTG, ZDA, and own ones for the base position (`EBP`) and tilt (`ETC`: state, heading, tilt, warnings such as "fast motion"). The RX2 page adds a trap: with tilt compensation on in Emlid Flow, `GST` stays at 1 m whenever the compensation is not active or there is no fix. Then the sigma does not describe the position.
+- Raw logging, base mode and antenna height are set in Emlid's app or its browser page. A public interface for that was not found; forum answers of past years say there is none [extract].
+- The [RS4 table](https://docs.emlid.com/reachrs4/integration/) [read] lists MicroSurvey FieldGenius and Carlson SurvPC as supported on Android or Windows and not on iPhone.
+
+## 1.6 The open streams
+
+| Stream | Standard | Terms | Enough for |
+|---|---|---|---|
+| NMEA 0183 | sold by NMEA; sentences openly described by makers [ours: [formats/02](formats/02-gnss.md)] | the standard's text was not read | position, fix state, sigmas, satellites, age of corrections |
+| RTCM 3 | RTCM 10403.4 with amendment 1 (1 November 2024) | [sold to non-members, free to members](https://www.rtcm.org/publications) [read]; a fee for building it into a program: not found | passing corrections on needs no decoding |
+| NTRIP | RTCM 10410.1 (version 2) | the same | fetching corrections over the phone's network |
+
+Buying the two RTCM texts is proper before a product claims to follow them. Frame and epoch are in none of the streams: the program must ask ([formats/02](formats/02-gnss.md)).
+
+## 1.7 What published commands alone can do
+
+| Task | Total station | GNSS receiver |
+|---|---|---|
+| measure | Leica, and Sokkia SET: yes, a person aims | yes, by NMEA |
+| read tilt and state | Leica, Sokkia SET: yes | Emlid: yes; others: fix state and sigmas |
+| set prism, heights, air | Leica: yes; Sokkia SET: prism constant, heights, air | no; pole height is best kept in **our** program and the receiver's set to 0, checked on a known mark |
+| turn, search, lock | Leica: described, but behind the key | does not apply |
+| set up the receiver as base or rover | does not apply | no common way; boards inside have their own languages |
+| log raw data | our program logs each answer | in the maker's app |
+
+## 1.8 Protocols known only by listening
+
+Command sets that somebody worked out by listening to an instrument, or by looking into a maker's program, are **not published** and are not recommended: no support, they may break with a firmware, and contracts forbid it (Trimble's terms, 2.5 e). We opened none. The open question of the owner's list on a library of this kind for scans is not touched here.
+
+## 1.9 Motors and people
+
+A program that turns an instrument moves a motor beside a person who may have an eye at the telescope, and can sweep a laser. The GeoCOM parts we read hold no safety chapter; the safety text stands in each instrument's user manual, not read for this unit. Until read, our own rules [derived]: no movement without a press on the screen or a running, visible sequence; a stop button always on the screen (`c` in GeoCOM); stop when the link drops; the red laser off after each use; no automatic turn while the operator is said to be at the eyepiece.
+
