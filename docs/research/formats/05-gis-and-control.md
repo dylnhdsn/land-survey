@@ -469,13 +469,13 @@ To find the antenna for an observation, take the 4.n block with installed ≤ ti
 
 **Tested** on two logs: NGS `1lsu.log.txt` (28 794 bytes, SHA-256 `6ea4d7f62707c2c1`) and IGS `ac2300usa_20260624.log` (13 104, `d1ce0c6162e2f35a`): labels, colon in column 31 and packed angles as above. Dates may lack the time (`2003-03-01`). The older NGS log has both IDs, the IGS one only the nine characters. **Real:** `Latitude (N is +)      : +302426.73` = 30° 24' 26.73" N; `Longitude (E is +)     : -0911048.94` = 91° 10' 48.94" W.
 
-Constructed example, from the blank form's own layout:
+Constructed example (**invented** antenna and numbers), in the layout described above:
 
 ```text
-4.1  Antenna Type             : TRM55971.00     NONE
-     Serial Number            : 1441031450
-     Marker->ARP Up Ecc. (m)  :   0.0083
-     Date Installed           : 2012-06-27T00:00Z
+4.1  Antenna Type             : TESTANT 1       NONE
+     Serial Number            : 0000000001
+     Marker->ARP Up Ecc. (m)  :   0.1234
+     Date Installed           : 2021-08-09T00:00Z
      Date Removed             : (CCYY-MM-DDThh:mmZ)
 ```
 

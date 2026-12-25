@@ -298,7 +298,7 @@ Epoch flags: 0 good; 1 power failure since the last epoch; 2 antenna starts to m
 
 **Limits.** Time tags have 10⁻⁷ s resolution; version 4.02 adds picoseconds in an optional field.
 
-**Example (published, [S4] Table 18):** `G02 22187868.655 7 116598092.03507 ...`: the first field is code 22 187 868.655 m with strength 7; the second is phase 116 598 092.035 cycles with LLI 0 and strength 7. Check (derived): 116 598 092.035 × 0.190 293 672 8 m = 22 187 879.175 m, close to the code as it should be when the receiver starts the count from the code.
+**Example (invented numbers, layout of [S4]):** `G09  21734508.915 7 114215640.73107 ...`: the first field is code 21 734 508.915 m with strength 7; the second is phase 114 215 640.731 cycles with LLI 0 and strength 7. Check (derived): 114 215 640.731 × 0.190 293 672 8 m = 21 734 513.766 m, close to the code as it should be when the receiver starts the count from the code.
 
 **Sources.** [S4] §5, §6, Tables 9–18, A2, A3. Second witness: RTKLIB.
 
