@@ -2,7 +2,7 @@
 
 **This is a list of facts with their sources. It is not legal advice.** Words such as "our reading" mark what the source does not say itself. Read on 2026-12-24.
 
-The full table is `licences.tsv` in this folder: 817 rows, tab separated, one row for each thing. This text gives the results and the three lists.
+The full table is `licences.tsv` in this folder: 850 rows, tab separated, one row for each thing. This text gives the results and the three lists.
 
 | Column | Meaning |
 |---|---|
@@ -15,20 +15,20 @@ The full table is `licences.tsv` in this folder: 817 rows, tab separated, one ro
 
 | Kind | Not allowed | With duties | Not known | Free | Rows |
 |---|---|---|---|---|---|
-| Libraries | 0 | 98 | 0 | 1 | 99 |
+| Libraries | 0 | 131 | 0 | 1 | 132 |
 | Data services | 7 | 37 | 30 | 3 | 77 |
 | Test data in the repository | 0 | 16 | 129 | 367 | 512 |
 | Data built into the program | 0 | 0 | 3 | 6 | 9 |
 | Data that the caller names | 0 | 2 | 0 | 0 | 2 |
 | Samples outside the repository, by source | 12 | 31 | 18 | 6 | 67 |
 | Standards and specifications | 2 | 32 | 14 | 3 | 51 |
-| **All** | **21** | **216** | **194** | **386** | **817** |
+| **All** | **21** | **249** | **194** | **386** | **850** |
 
 ## What matters most
 
-1. **No library bars a sale.** All 98 packages of `Cargo.lock` that are not our own declare MIT or a choice that includes it. SQLite, the C code in `libsqlite3-sys`, is in the public domain. `unicode-ident` adds the Unicode licence. The product must carry a file with all notices.
+1. **No library bars a sale.** All 131 packages of `Cargo.lock` that are not our own declare MIT or a choice that includes it, except `openssl`, which is under Apache 2.0 alone and is used on Linux only. SQLite, the C code in `libsqlite3-sys`, is in the public domain. `unicode-ident` adds the Unicode licence. The product must carry a file with all notices.
 2. **faer** declares MIT, but its package holds parts from Eigen under the Mozilla Public License 2.0, and parts of LAPACK, AMD and COLAMD under BSD. Ship its four `COPYING` files, say where its source is, and keep it unchanged (`DEPENDENCIES.md`).
-3. **12 packages hold no text of the MIT licence they declare**, faer among them: equator 0.2.2, equator-macro 0.2.1, faer 0.24.4, faer-traits 0.24.0, nano-gemm 0.2.2, nano-gemm-c32 0.2.1, nano-gemm-c64 0.2.1, nano-gemm-codegen 0.2.1, nano-gemm-core 0.2.1, nano-gemm-f32 0.2.1, nano-gemm-f64 0.2.1, pulp-wasm-simd-flag 0.1.1. MIT asks that its text and the copyright line go along, so both must be taken from the repositories of these packages before the first sale.
+3. **13 packages hold no text of the MIT licence they declare**, faer among them: equator 0.2.2, equator-macro 0.2.1, faer 0.24.4, faer-traits 0.24.0, nano-gemm 0.2.2, nano-gemm-c32 0.2.1, nano-gemm-c64 0.2.1, nano-gemm-codegen 0.2.1, nano-gemm-core 0.2.1, nano-gemm-f32 0.2.1, nano-gemm-f64 0.2.1, pulp-wasm-simd-flag 0.1.1, r-efi 7.2.0 (not built on Windows). MIT asks that its text and the copyright line go along, so both must be taken from the repositories of these packages before the first sale.
 4. **CODE products (Bern)**: the files ask only for a citation, but the web notice of the University of Bern forbids commercial use of "the information on this website". Whether it covers the products is open. Orbits, clocks, biases and ionosphere maps of CODE wait for an answer.
 5. **IGS products**: the terms ask for a citation and are silent on commercial use and on passing on. The baseline processor needs such orbits, so this is the most urgent question.
 6. **ESA** allows use of its own geodetic data in applications, but the data may not be passed on for commercial gain without its written consent: fetch at the user's computer, never bundle.
@@ -38,7 +38,7 @@ The full table is `licences.tsv` in this folder: 817 rows, tab separated, one ro
 
 ## 1. Libraries
 
-Source: `Cargo.toml` and the licence files in each package. 67 packages of `Cargo.lock` lay in the local cargo registry. 14 did not and came from static.crates.io; the hashes of 13 equal those in `Cargo.lock`. `windows-sys` is 2.5 MB, so only its first part was read and its hash was not checked. Several packages are used only while building or only on other systems; the table does not separate them, because the duties are small.
+Source: `Cargo.toml` and the licence files in each package. The 33 packages that came with the HTTP client of the crate `fetch` were read on 2026-12-25 in the local cargo registry; 17 of them are only for other systems than Windows. Of the others, 67 packages of `Cargo.lock` lay in the local cargo registry. 14 did not and came from static.crates.io; the hashes of 13 equal those in `Cargo.lock`. `windows-sys` is 2.5 MB, so only its first part was read and its hash was not checked. Several packages are used only while building or only on other systems; the table does not separate them, because the duties are small.
 
 ## 2. Data services
 
@@ -78,9 +78,9 @@ The points that wait for counsel stand in `docs/research/formats/06-legal-and-re
 
 Also not allowed, inside services that count elsewhere: current forecasts of VMF ("non-commercial, scientific use only"), and bundling of ESA data. The CC BY-SA grids of Brazil and Hungary at cdn.proj.org stay out until counsel has looked.
 
-## Allowed with duties (216)
+## Allowed with duties (249)
 
-- **Libraries (98):** all packages. Ship the notices; for faer also the MPL 2.0 and BSD files.
+- **Libraries (131):** all packages. Ship the notices; for faer also the MPL 2.0 and BSD files.
 - **Data services (37):** api.tidesandcurrents.noaa.gov, apps.epsg.org, aviationweather.gov, beta.ngs.noaa.gov, cdn.proj.org, data.gnss.ga.gov.au, earth-info.nga.mil, epsg.org, ga-gnss-data-rinex-v1.s3.amazonaws.com, geodesy.noaa.gov, geographiclib.sourceforge.io, gis.blm.gov, gis.utah.gov, github.com, glorecords.blm.gov, gssc.esa.int (FTP), naif.jpl.nasa.gov, noaa-cors-pds.s3.amazonaws.com, noaa-global-hourly-pds.s3.amazonaws.com, noaa-nos-coastal-lidar-pds.s3.amazonaws.com, open.canada.ca, qzss.go.jp, raw.githubusercontent.com, registry.opendata.aws, s3-ap-southeast-2.amazonaws.com, s3-us-west-2.amazonaws.com, services.swpc.noaa.gov, tidesandcurrents.noaa.gov, tnmaccess.nationalmap.gov, vmf.geo.tuwien.ac.at, webapp.csrs-scrs.nrcan-rncan.gc.ca, www.ga.gov.au, www.gsc-europa.eu, www.ncei.noaa.gov, www.ngdc.noaa.gov, www.ngs.noaa.gov, www.swpc.noaa.gov. Mostly: name the source, no hint of endorsement, do not call changed data original.
 - **Data that the caller names (2):** the numbers of HTDP 3.6.0 and of WMM2025. Neither is shipped.
 - **Test vectors (16):** core/date-from-mjd-1996, core/date-to-mjd-2003, geodesy/earth-rotation-angle-erfa and geodesy/polar-motion-erfa of ERFA; the 12 of gnss that take printed values of the RTKLIB unit tests (c2-klobuchar-*, c6-saastamoinen-first, -low and -south, c7-niell-*, f4-published-6 and -10).

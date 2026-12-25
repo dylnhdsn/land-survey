@@ -4,6 +4,7 @@ mod adjust;
 mod boundary;
 mod cogo;
 mod convert;
+mod data;
 mod frames;
 mod geodesy;
 mod gnss;
@@ -42,7 +43,7 @@ struct Command {
 
 const LIST: &str = "Run `landsurvey help` for the list of commands.";
 
-const COMMANDS: [Command; 111] = [
+const COMMANDS: [Command; 114] = [
     Command {
         name: "version",
         does: "Names the program, its version and its leap second table.",
@@ -819,6 +820,27 @@ const COMMANDS: [Command; 111] = [
         changes: "nothing",
         fields: frames::declination_fields,
         run: frames::magnetic_declination,
+    },
+    Command {
+        name: "data list",
+        does: "Lists the public data that the catalogue knows, with terms and state.",
+        changes: "nothing",
+        fields: data::list_fields,
+        run: data::list,
+    },
+    Command {
+        name: "data plan",
+        does: "Says which public files would be fetched from where. Fetches nothing.",
+        changes: "nothing",
+        fields: data::plan_fields,
+        run: data::plan,
+    },
+    Command {
+        name: "data fetch",
+        does: "Fetches the files of a plan into a folder, with a record beside each, by the rules of the servers.",
+        changes: "new folder",
+        fields: data::fetch_fields,
+        run: data::fetch,
     },
 ];
 

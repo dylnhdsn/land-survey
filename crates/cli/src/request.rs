@@ -240,6 +240,16 @@ impl Request {
         })
     }
 
+    /// Takes a list of anything, if it is there.
+    pub fn optional_list(&mut self, name: &str) -> Result<Option<Vec<Value>>, Failure> {
+        if !self.fields.contains_key(name) {
+            return Ok(None);
+        }
+        let place = self.place(name);
+        let value = self.take_json(name)?;
+        list_at(&value, &place, "a list").map(|list| Some(list.to_vec()))
+    }
+
     /// Takes a list of numbers. It may be empty.
     pub fn numbers(&mut self, name: &str) -> Result<Vec<f64>, Failure> {
         let place = self.place(name);
