@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ITRF2014 to ETRF2014 at 2010.0",
+  "operation": "frame-change",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.5",
+    "example": "ETRS89 example"
+  },
+  "kind": "published",
+  "source": "EUREF Technical Note 1, Appendix B",
+  "inputs": {
+    "x_m": 4027893.6719,
+    "y_m": 307045.9064,
+    "z_m": 4919475.1704,
+    "from_frame": "ITRF2014",
+    "from_epoch": 2010.0,
+    "to_frame": "ETRF2014",
+    "to_epoch": 2010.0
+  },
+  "expected": {
+    "x_m": 4027893.962,
+    "y_m": 307045.548,
+    "z_m": 4919474.9553
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.0001,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 0.0001,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 0.0001,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

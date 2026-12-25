@@ -1,0 +1,79 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "GEOID2022 at Pico de Orizaba by five rules",
+  "operation": "interpolate",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.5",
+    "example": "Pico de Orizaba, five rules"
+  },
+  "kind": "derived",
+  "source": "computed in the document from nodes of the NGS beta grid",
+  "inputs": {
+    "row": 1.96268,
+    "column": 2.35713,
+    "nodes": [
+      [
+        -3.136,
+        -3.1883,
+        -3.2515,
+        -3.3339,
+        -3.4082,
+        -3.5026
+      ],
+      [
+        -3.0675,
+        -3.1481,
+        -3.2672,
+        -3.3665,
+        -3.416,
+        -3.4723
+      ],
+      [
+        -3.0026,
+        -3.0988,
+        -3.2447,
+        -3.3633,
+        -3.4073,
+        -3.45
+      ],
+      [
+        -2.9583,
+        -3.0458,
+        -3.1706,
+        -3.2822,
+        -3.3498,
+        -3.4311
+      ]
+    ]
+  },
+  "expected": {
+    "cubic_convolution": -3.29381,
+    "cubic_lagrange": -3.29419,
+    "biquadratic": -3.29188,
+    "natural_spline": -3.29536,
+    "bilinear": -3.28765
+  },
+  "tolerance": {
+    "cubic_convolution": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "cubic_lagrange": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "biquadratic": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "natural_spline": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    },
+    "bilinear": {
+      "absolute": 5e-05,
+      "why": "the nodes are printed to 0.1 mm, the document used them unrounded"
+    }
+  }
+}

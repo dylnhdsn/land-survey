@@ -5,54 +5,54 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "D.2",
-    "example": "Example 2"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[BLM] 9-69, [UNSW] chapter 7",
+  "source": "our own numbers; second route, 60 digits outside the crate: corners from the centre of the curve; triangles by coordinates plus the sector minus its triangle",
   "inputs": {
     "unit": "foot-us-survey",
     "courses": [
       {
         "kind": "line",
         "azimuth": "0-00-00",
-        "length": 100
+        "length": 120
       },
       {
         "kind": "line",
         "azimuth": "90-00-00",
-        "length": 80
+        "length": 95
       },
       {
         "kind": "curve",
         "tangent": "180-00-00",
         "turn": "right",
-        "radius": 120,
-        "central_angle": "50-00-00"
+        "radius": 150,
+        "central_angle": "40-00-00"
       },
       {
         "kind": "line",
-        "azimuth": "257-44-00",
-        "length": 38
+        "azimuth": "248-31-00",
+        "length": 64.38
       }
     ]
   },
   "expected": {
-    "signed_area": -6301.404302,
-    "acres": 0.14466,
-    "dmd_area": -5533.738985
+    "signed_area": -8796.882732,
+    "acres": 0.201949,
+    "dmd_area": -8174.261707
   },
   "tolerance": {
     "signed_area": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "acres": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "dmd_area": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
   },
   "notes": "Acres of the US survey foot. dmd_area is the figure of the chords by double meridian distances."

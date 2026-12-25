@@ -188,7 +188,8 @@ pub struct Inverse {
 /// Distance and direction from one point to another: math/04-cogo.md, A.2.
 ///
 /// Range: all finite points that differ. A coordinate error ε turns the direction by ε/s, so close
-/// points give a valid but weak direction. The tests agree with [UNSW] to its last printed digit.
+/// points give a valid but weak direction. The tests agree with a second
+/// computation of 60 digits to 1 µm in a few kilometres.
 ///
 /// # Errors
 /// `zero-length` when the points are equal: there is no direction, and none is invented.

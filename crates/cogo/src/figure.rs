@@ -10,7 +10,8 @@ use crate::elements::CurveElements;
 use crate::error::{Error, Result};
 use crate::intersect::{Element, Segment, intersect};
 use crate::plane::{Direction, Point, Turn, Vector, inverse};
-use landsurvey_core::{Angle, FrameAtEpoch, Provenance, Traced};
+use crate::stated::{StatedCourse, Written};
+use landsurvey_core::{Angle, FrameAtEpoch, Provenance};
 use std::sync::Arc;
 
 /// A corner of a figure.
@@ -45,8 +46,25 @@ pub struct Side {
     /// What the record says about the side, if there is a record. It is kept as stated and does not
     /// take part in the computing.
     pub record: Option<Course>,
+    /// The document, the place and the words of the record. A side that is only a part of what they
+    /// describe, after a division, keeps them and loses `record`.
+    pub written: Option<Arc<Written>>,
     /// Where the side came from.
     pub source: Arc<Provenance>,
+}
+
+impl Side {
+    /// A straight side without a record.
+    #[must_use]
+    pub fn straight(source: &Arc<Provenance>) -> Self {
+        Self::of(Shape::Straight, source)
+    }
+
+    /// A side without a record.
+    #[must_use]
+    pub fn of(shape: Shape, source: &Arc<Provenance>) -> Self {
+        Self { shape, record: None, written: None, source: Arc::clone(source) }
+    }
 }
 
 /// A closed chain of lines and curves in one frame, such as a parcel or an easement. It has as many
@@ -91,12 +109,8 @@ impl Figure {
     /// # Errors
     /// As [`Self::new`].
     pub fn from_points(frame: FrameAtEpoch, points: &[Point], source: &Arc<Provenance>) -> Result<Self> {
-        let corner = |point: &Point| {
-            (
-                Vertex { point: *point, source: Arc::clone(source) },
-                Side { shape: Shape::Straight, record: None, source: Arc::clone(source) },
-            )
-        };
+        let corner =
+            |point: &Point| (Vertex { point: *point, source: Arc::clone(source) }, Side::straight(source));
         Self::new(frame, points.iter().map(corner).collect())
     }
 
@@ -112,10 +126,10 @@ impl Figure {
     pub fn from_courses(
         frame: FrameAtEpoch,
         start: Vertex,
-        courses: &[Traced<Course>],
+        courses: &[StatedCourse],
         allowed_misclosure_m: f64,
     ) -> Result<(Self, Closure)> {
-        let plain: Vec<Course> = courses.iter().map(|course| course.value).collect();
+        let plain: Vec<Course> = courses.iter().map(|stated| stated.course).collect();
         let closure = closure(start.point, start.point, &plain)?;
         if closure.misclosure_m > allowed_misclosure_m {
             return Err(Error::Misclosure {
@@ -138,7 +152,7 @@ impl Figure {
             let next = Vertex { point: end, source: Arc::clone(&source) };
             corners.push((
                 std::mem::replace(&mut vertex, next),
-                Side { shape, record: Some(course.value), source },
+                Side { shape, record: Some(course.course), written: course.written.clone(), source },
             ));
         }
         Ok((Self::new(frame, corners)?, closure))

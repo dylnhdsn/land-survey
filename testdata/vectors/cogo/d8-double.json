@@ -1,0 +1,75 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Lost corner by double proportion, figure 7-2 of the BLM Manual with its errata",
+  "operation": "double-proportion",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.8",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[BLM] figure 7-2, p. 167; [BLME]",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "north": {
+      "found": {
+        "east": 0,
+        "north": 120.493
+      },
+      "to_lost": {
+        "east": 0,
+        "north": -79.24
+      }
+    },
+    "south": {
+      "found": {
+        "east": 0,
+        "north": 0
+      },
+      "to_lost": {
+        "east": 0,
+        "north": 40.0
+      }
+    },
+    "east": {
+      "found": {
+        "east": 0,
+        "north": 0
+      },
+      "to_lost": {
+        "east": -39.999,
+        "north": 0
+      }
+    },
+    "west": {
+      "found": {
+        "east": -80.569,
+        "north": 0
+      },
+      "to_lost": {
+        "east": 39.98,
+        "north": 0
+      }
+    }
+  },
+  "expected": {
+    "north": 40.42,
+    "east": -40.294,
+    "three_point_east": -40.589
+  },
+  "tolerance": {
+    "north": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "east": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "three_point_east": {
+      "absolute": 0.0005,
+      "why": "derived: retraced 80.569 less record 39.980"
+    }
+  },
+  "notes": "The south corner is N 0, the east corner E 0. The printed 40.420 and 40.294 are the distances from them."
+}

@@ -1,0 +1,25 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Normal gravity of GRS 80 at 45°",
+  "operation": "normal-gravity",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.1",
+    "example": "second route"
+  },
+  "kind": "published",
+  "source": "H. Moritz, Geodetic Reference System 1980",
+  "inputs": {
+    "latitude_degrees": 45,
+    "height_m": 0
+  },
+  "expected": {
+    "on_ellipsoid_m_s2": 9.806199203
+  },
+  "tolerance": {
+    "on_ellipsoid_m_s2": {
+      "absolute": 5.6e-10,
+      "why": "half a unit of the last printed digit, and of that of the gravity at the equator"
+    }
+  }
+}

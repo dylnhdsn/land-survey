@@ -1,0 +1,60 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Grant boundary adjustment, two courses of figure 7-10 of the BLM Manual",
+  "operation": "grant-courses",
+  "reference": {
+    "document": "docs/research/math/04-cogo.md",
+    "entry": "D.10",
+    "example": "Example"
+  },
+  "kind": "published",
+  "source": "[BLM] figure 7-10, p. 177",
+  "inputs": {
+    "unit": "chain-us-survey",
+    "rotation": "1-13-30",
+    "scale": 1.09638,
+    "courses": [
+      {
+        "bearing": "N 50-00-00 W",
+        "length": 13.03
+      },
+      {
+        "bearing": "N 57-00-00 W",
+        "length": 35.77
+      }
+    ]
+  },
+  "expected": {
+    "bearing_1": "N 48°46'30\" W",
+    "bearing_2": "N 55°46'30\" W",
+    "length_1": 14.285831,
+    "length_2": 39.217513,
+    "rotation_degrees": 1.225,
+    "scale": 1.09638
+  },
+  "tolerance": {
+    "bearing_1": {
+      "why": "text or whole number: exact"
+    },
+    "bearing_2": {
+      "why": "text or whole number: exact"
+    },
+    "length_1": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "length_2": {
+      "absolute": 5e-07,
+      "why": "half a unit of the last printed digit"
+    },
+    "rotation_degrees": {
+      "absolute": 5e-10,
+      "why": "exact but for rounding"
+    },
+    "scale": {
+      "absolute": 5e-13,
+      "why": "given"
+    }
+  },
+  "notes": "The bearings are published. The Manual prints the lengths as 14.29 and 39.22; the digits here were computed for the document. The test turns and stretches the closing line of the two courses by the published values and asks for the fit."
+}

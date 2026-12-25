@@ -1,0 +1,58 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "NAD 83(2011) at 2010.0 to ITRF2020 at 2020.0 with the velocity of the mark",
+  "operation": "frame-change",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.2",
+    "example": "Example 2"
+  },
+  "kind": "published",
+  "source": "NGS, HTDP User Guide 3.6.0, Exercise 5",
+  "inputs": {
+    "latitude_degrees": 39,
+    "longitude_degrees": -98,
+    "height_m": 370,
+    "from_frame": "NAD 83(2011)",
+    "from_epoch": 2010.0,
+    "to_frame": "ITRF2020",
+    "to_epoch": 2020.0,
+    "north_mm_per_year": 0.78,
+    "east_mm_per_year": 2.21,
+    "up_mm_per_year": -1.1
+  },
+  "expected": {
+    "x_m": -690802.57,
+    "y_m": -4915307.967,
+    "z_m": 3992549.746,
+    "latitude_degrees": 39.00000603611111,
+    "longitude_degrees": -98.00001241111111,
+    "height_m": 368.974
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "latitude_degrees": {
+      "absolute": 1.388888888888889e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "longitude_degrees": {
+      "absolute": 1.388888888888889e-09,
+      "why": "half a unit of the last printed digit"
+    },
+    "height_m": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

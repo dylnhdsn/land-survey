@@ -1,0 +1,59 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Sigmas after ten years of plate motion",
+  "operation": "covariance-of-motion",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.9",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document, confirmed there by 200000 random draws",
+  "inputs": {
+    "latitude_degrees": 39,
+    "longitude_degrees": -98,
+    "height_m": 0,
+    "sigma_east_mm": 5,
+    "sigma_north_mm": 4,
+    "sigma_up_mm": 12,
+    "sigma_east_mm_per_year": 0.3,
+    "sigma_north_mm_per_year": 0.3,
+    "sigma_up_mm_per_year": 0.5,
+    "sigma_pole_mas_per_year": 0.005,
+    "years": 10
+  },
+  "expected": {
+    "east_mm": 6.032,
+    "north_mm": 5.233,
+    "up_mm": 13.0,
+    "pole_east_mm": 1.544,
+    "pole_north_mm": 1.544,
+    "pole_up_mm": 0.005
+  },
+  "tolerance": {
+    "east_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "north_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "up_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "pole_east_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "pole_north_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    },
+    "pole_up_mm": {
+      "absolute": 0.0005,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

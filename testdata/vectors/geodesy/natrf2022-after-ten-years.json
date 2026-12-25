@@ -1,0 +1,40 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "ITRF2020 to NATRF2022 ten years after the reference epoch",
+  "operation": "frame-change",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.1",
+    "example": "Test, GODE, after ten years"
+  },
+  "kind": "derived",
+  "source": "NGS beta table of the 2022 frames (December 2026), beta, may change; velocity recomputed in the document",
+  "inputs": {
+    "x_m": 1130776.8,
+    "y_m": -4831255.2,
+    "z_m": 3994198.4,
+    "from_frame": "ITRF2020",
+    "from_epoch": 2030.0,
+    "to_frame": "NATRF2022",
+    "to_epoch": 2030.0
+  },
+  "expected": {
+    "x_change_m": 0.1473,
+    "y_change_m": 0.0115,
+    "z_change_m": -0.0278
+  },
+  "tolerance": {
+    "x_change_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_change_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_change_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

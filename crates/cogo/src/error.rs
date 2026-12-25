@@ -126,6 +126,20 @@ pub enum Error {
         /// The greatest area that can be cut off.
         greatest_m2: f64,
     },
+    /// The record and the found points do not allow the proportion.
+    NoProportion {
+        /// Why not.
+        reason: &'static str,
+    },
+    /// Words of a description that cannot be read.
+    UnreadableCall {
+        /// What was expected.
+        expected: &'static str,
+        /// The words.
+        words: String,
+    },
+    /// An error of the geodesy crate: a place outside a projection, an iteration without end.
+    Geodesy(landsurvey_geodesy::Error),
     /// The cut line crosses the figure in several pieces, so it makes more than two parts.
     CutInPieces {
         /// Number of pieces.
@@ -136,6 +150,12 @@ pub enum Error {
 impl From<landsurvey_core::Error> for Error {
     fn from(error: landsurvey_core::Error) -> Self {
         Self::Core(error)
+    }
+}
+
+impl From<landsurvey_geodesy::Error> for Error {
+    fn from(error: landsurvey_geodesy::Error) -> Self {
+        Self::Geodesy(error)
     }
 }
 
@@ -168,6 +188,9 @@ impl Error {
             Self::NotBalanced { .. } => "not-balanced",
             Self::SelfCrossing { .. } => "self-crossing",
             Self::AreaOutOfReach { .. } => "area-out-of-reach",
+            Self::NoProportion { .. } => "no-proportion",
+            Self::UnreadableCall { .. } => "unreadable-call",
+            Self::Geodesy(error) => error.name(),
             Self::CutInPieces { .. } => "cut-in-pieces",
         }
     }
@@ -200,6 +223,11 @@ impl Error {
             Self::NotBalanced { .. } => "Balance the courses first, or compute from coordinates.",
             Self::SelfCrossing { .. } => "Check the order of the corners and the sense of the curves.",
             Self::AreaOutOfReach { .. } => "Ask for an area between the two limits.",
+            Self::NoProportion { .. } => "Check the record courses, their signs and their order.",
+            Self::UnreadableCall { .. } => {
+                "Look at the words in the document; a misprint is for a person to settle."
+            }
+            Self::Geodesy(error) => error.next_step(),
             Self::CutInPieces { .. } => "Choose another direction, or divide the figure first.",
         }
     }
@@ -243,6 +271,9 @@ impl fmt::Display for Error {
                 f,
                 "{wanted_m2} m² cannot be cut off; possible is between {least_m2} and {greatest_m2} m²"
             ),
+            Self::NoProportion { reason } => write!(f, "no proportion: {reason}"),
+            Self::UnreadableCall { expected, words } => write!(f, "expected {expected}, found \"{words}\""),
+            Self::Geodesy(error) => error.fmt(f),
             Self::CutInPieces { pieces } => {
                 write!(f, "the cut line crosses the figure in {pieces} pieces")
             }

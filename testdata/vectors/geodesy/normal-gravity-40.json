@@ -1,0 +1,30 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Normal gravity at 40° and 1650 m",
+  "operation": "normal-gravity",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.1",
+    "example": "Example"
+  },
+  "kind": "derived",
+  "source": "computed in the document",
+  "inputs": {
+    "latitude_degrees": 40,
+    "height_m": 1650
+  },
+  "expected": {
+    "on_ellipsoid_m_s2": 9.8016982964,
+    "at_height_m_s2": 9.7966084919
+  },
+  "tolerance": {
+    "on_ellipsoid_m_s2": {
+      "absolute": 1.01e-10,
+      "why": "half a unit of the last printed digit"
+    },
+    "at_height_m_s2": {
+      "absolute": 1.01e-10,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

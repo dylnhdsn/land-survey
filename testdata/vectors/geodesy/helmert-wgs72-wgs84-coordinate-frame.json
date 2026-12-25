@@ -1,0 +1,44 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "The same with the rotation of the coordinate frame",
+  "operation": "helmert",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "D.2",
+    "example": "Example 1, recomputed"
+  },
+  "kind": "derived",
+  "source": "recomputed in the document",
+  "inputs": {
+    "from_x_m": 3657660.66,
+    "from_y_m": 255768.55,
+    "from_z_m": 5201382.11,
+    "tx_m": 0,
+    "ty_m": 0,
+    "tz_m": 4.5,
+    "rx_arcsec": 0,
+    "ry_arcsec": 0,
+    "rz_arcsec": -0.554,
+    "scale_ppm": 0.219,
+    "convention": "coordinate-frame"
+  },
+  "expected": {
+    "x_m": 3657660.7741,
+    "y_m": 255778.43,
+    "z_m": 5201387.7491
+  },
+  "tolerance": {
+    "x_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "y_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    },
+    "z_m": {
+      "absolute": 5e-05,
+      "why": "half a unit of the last printed digit"
+    }
+  }
+}

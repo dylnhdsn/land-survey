@@ -78,8 +78,8 @@ Errors of the command line itself, beside those of the libraries:
 | `point fit-circle` | best circle through coordinates, by radial residuals; not for observations | nothing |
 | `element intersect` | all intersections of two lines, segments, circles or curves | nothing |
 | `curve solve` | all elements of a circular curve from two of them, with every solution | nothing |
-| `figure closure` | misclosure of a chain of lines and curves; corners and area when it closes within the given limit | nothing |
-| `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure | nothing |
+| `figure closure` | misclosure of a chain of lines and curves; corners, sides and area when it closes within the given limit; each course may carry its document, place and words | nothing |
+| `figure cut` | lines with a given azimuth or through a given point that cut a given area from a figure, given by corners or by courses, and the two parts with the source of each side | nothing |
 | `station resection` | a station from directions to three known points | nothing |
 | `gnss-file summary` | says what a RINEX, SP3, RINEX clock or ANTEX file is and holds, and what in it could not be read | nothing |
 | `rinex epoch` | reads the observations of one epoch of a RINEX observation file | nothing |
@@ -116,6 +116,33 @@ Errors of the command line itself, beside those of the libraries:
 | `level collimation-test` | finds the collimation of a level from two set-ups | nothing |
 | `level double-run` | computes means, misclosures, limits and precision of sections levelled twice | nothing |
 | `level gravity` | computes geopotential, orthometric and dynamic differences of a levelled line | nothing |
+| `polyline offset` | the parallel of a line, one offset for all segments or one for each, with the loops that were taken out | nothing |
+| `curve join` | the curve between two lines by radius, tangent or a point on it, or the curve that touches three lines | nothing |
+| `curve check` | every printed element of a curve against each pair of the others, and the one that does not fit | nothing |
+| `figure area` | the area of a figure on the grid, on the ground and on the ellipsoid | nothing |
+| `figure check` | closure against rounding, tangency, crossing sides and printed area of a description | nothing |
+| `figure blunder` | the changes of one call that would close a figure, as proposals | nothing |
+| `description read` | every reading of a metes and bounds description, with closure, area and the reason of each choice | nothing |
+| `description write` | the sides of a figure as calls with rounded numbers, and how these numbers close | nothing |
+| `basis compare` | the rotation between the bearings of two descriptions from common lines | nothing |
+| `record fit` | a record figure on found monuments: rotation, scale, residuals, and the fit without each monument | nothing |
+| `proportion single` | points between two found ones by single proportion, or lots by the remnant rule | nothing |
+| `proportion double` | a lost corner by double proportion, also with one or three found corners | nothing |
+| `proportion boundary` | record courses between two found points: irregular boundary, grant boundary or compass rule | nothing |
+| `proportion weighted` | one place from several by the lengths of the lines that give them | nothing |
+| `section part` | aliquot parts such as S1/2NE1/4SW1/4: nominal acres, place, and corners on a measured section | nothing |
+
+### The source of a course
+
+A course of `figure closure`, `figure cut`, `figure area`, `figure check`, `figure blunder` and `description write` may have `written`: `{"document": {"kind": "deed", "name": "..."}, "place": "...", "words": "..."}`. Kinds are `deed`, `map`, `field-book` and `other`. It comes back with the course and with the side made from it; a side that a cut divides keeps it, and its `record` becomes `null`. The courses that `description read` gives can go into these commands as they are.
+
+`last_digit`: `{"length": 0.01, "angle": "0-0-1"}` is one unit of the last printed digits. `figure check` needs it.
+| `frame list` | lists the known reference frames with ellipsoid, state and source | nothing |
+| `frame transform` | brings a position to another frame and epoch, and names every step with its parameters and source | nothing |
+| `frame velocity` | turns the velocity of a mark into another frame | nothing |
+| `geoid height` | computes the geoid height, and the orthometric height with its error, from a grid file of the agency | nothing |
+| `datum-grid shift` | shifts a position with an NTv2 file or a pair of NADCON 5 files, there or back | nothing |
+| `gravity normal` | computes normal gravity of GRS 80 on and above the ellipsoid | nothing |
 
 ### convert
 
@@ -215,3 +242,18 @@ landsurvey direction adjust-sets --json '{"first_target": "A", "sets": [{"direct
 ## Adding a command
 
 Put it in a file of its own under `crates/cli/src/`, give it a line in the table of commands in `main.rs`, which `help` prints (a name of two words is written there with one space, such as `"geodesic inverse"`; do not use a noun as a command of its own as well), and tests in `crates/cli/tests/`. The command only translates between JSON and the libraries; the computing belongs into a library crate.
+
+## Frames, epochs, geoid
+
+The computing is in `landsurvey-geodesy` (`docs/research/math/01-geodesy.md`, groups D and E).
+
+- **Frame and epoch are never guessed.** Give the full name with the realisation (`frame list`) and both epochs. A datum alone, such as `NAD 83`, is refused (`frame-without-realisation`).
+- A change of epoch needs `velocity` (with its frame and source) or `plate`, else `velocity-needed`. In California a rigid plate is wrong by tens of millimetres a year.
+- `steps` lists what was done, in order: the record of the parameters, their values at the epoch, their source. A warning marks what is beta or adds an error.
+- `geoid height` and `datum-grid shift` read files of the agencies. None is part of the program, and most do not say what they are: that is the word of the caller.
+- GEOID18 takes NAD 83(2011) at epoch 2010.0 only (`epoch-mismatch`, `frame-mismatch`).
+
+```sh
+landsurvey frame transform --json '{"latitude_degrees": 39, "longitude_degrees": -98, "height_m": 370, "from_frame": "NAD 83(2011)", "from_epoch": 2010, "to_frame": "ITRF2020", "to_epoch": 2010}'
+landsurvey geoid height --model GEOID18 --file g2018u5.bin --latitude-degrees 34.075 --longitude-degrees -116.925 --frame "NAD 83(2011)" --epoch 2010
+```

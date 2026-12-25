@@ -5,36 +5,36 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.4",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 2",
+  "source": "our own numbers; second route, 60 digits outside the crate: the line put into the equation of the circle, the quadratic in the distance along solved",
   "inputs": {
     "first": {
       "kind": "line",
       "through": {
-        "east": 100,
-        "north": 500
+        "east": 250.0,
+        "north": 900.0
       },
-      "azimuth": "27-09-47"
+      "azimuth": "48-32-16"
     },
     "second": {
       "kind": "circle",
       "centre": {
-        "east": 673.058,
-        "north": 1055.23
+        "east": 865.4,
+        "north": 1310.75
       },
-      "radius": 438.03
+      "radius": 395.2
     }
   },
   "expected": {
     "count": 2,
-    "along_1": 400.44775,
-    "east_1": 282.814143,
-    "north_1": 856.282739,
-    "along_2": 1110.770489,
-    "east_2": 607.093758,
-    "north_2": 1488.26464
+    "along_1": 350.716587,
+    "east_1": 512.824364,
+    "north_1": 1132.2186,
+    "along_2": 1115.572223,
+    "east_2": 1086.001406,
+    "north_2": 1638.649466
   },
   "tolerance": {
     "count": {
@@ -42,28 +42,27 @@
     },
     "along_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_1": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "along_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "east_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "north_2": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
-  },
-  "notes": "The source prints the first point as (282.814, 856.283) and 400.448 along the line."
+  }
 }

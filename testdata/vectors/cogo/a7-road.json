@@ -5,33 +5,32 @@
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.7",
-    "example": "Example 1"
+    "example": "numbers of our own, not those of the document"
   },
   "kind": "derived",
-  "source": "[UNSW] chapter 7",
+  "source": "our own numbers; second route, 60 digits outside the crate: the two offset lines crossed by Cramer's rule, then distance and direction of the crossing from the bend",
   "inputs": {
-    "first": "68-55-00",
-    "second": "125-06-00",
-    "width": 20.117
+    "first": "72-20-00",
+    "second": "118-44-00",
+    "width": 18.25
   },
   "expected": {
-    "deflection_degrees": 56.18333333333333,
-    "corner_degrees": 187.00833333333333,
-    "mitre": 22.803339
+    "deflection_degrees": 46.4,
+    "corner_degrees": 185.533333333,
+    "mitre": 19.855618
   },
   "tolerance": {
     "deflection_degrees": {
-      "absolute": 0.0001388888888888889,
-      "why": "half a unit of the last printed digit of the second, in degrees"
+      "absolute": 5e-10,
+      "why": "half a unit of the last digit given here"
     },
     "corner_degrees": {
-      "absolute": 0.0001388888888888889,
-      "why": "half a unit of the last printed digit of the second, in degrees"
+      "absolute": 5e-10,
+      "why": "half a unit of the last digit given here"
     },
     "mitre": {
       "absolute": 5e-07,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     }
-  },
-  "notes": "Deflection and corner bearing are published, the length of the mitre is derived."
+  }
 }

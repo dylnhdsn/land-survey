@@ -1,0 +1,26 @@
+{
+  "format": "landsurvey-vector/1",
+  "title": "Dynamic height of NAPGD2022 at Denver",
+  "operation": "dynamic-from-orthometric",
+  "reference": {
+    "document": "docs/research/math/01-geodesy.md",
+    "entry": "E.2",
+    "example": "Example 2, Denver"
+  },
+  "kind": "published",
+  "source": "NGS test points of the beta of NAPGD2022, may change",
+  "inputs": {
+    "latitude_degrees": 39.75320284,
+    "orthometric_height_m": 1583.519,
+    "geoid_minus_quasigeoid_m": -0.3624
+  },
+  "expected": {
+    "dynamic_height_m": 1582.0006
+  },
+  "tolerance": {
+    "dynamic_height_m": {
+      "absolute": 0.0007,
+      "why": "the inputs are rounded: height to 1 mm, N − ζ to 0.1 mm"
+    }
+  }
+}

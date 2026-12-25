@@ -1,36 +1,36 @@
 {
   "format": "landsurvey-vector/1",
-  "title": "Distance and direction from coordinates",
+  "title": "Distance and direction from coordinates, a 3-4-5 triangle",
   "operation": "inverse",
   "reference": {
     "document": "docs/research/math/04-cogo.md",
     "entry": "A.2",
-    "example": "Example"
+    "example": "numbers of our own, not those of the document"
   },
-  "kind": "published",
-  "source": "[UNSW] chapter 2",
+  "kind": "derived",
+  "source": "our own numbers; second route, 60 digits outside the crate: built from the triangle 3-4-5 times 665, so the distance 3325 is exact; the azimuth is 90 degrees plus the angle with tangent 4/3",
   "inputs": {
     "from": {
-      "east": 2589.4,
-      "north": 6717.85
+      "east": 3120.75,
+      "north": 8460.2
     },
     "to": {
-      "east": 4717.77,
-      "north": 5625.1
+      "east": 5115.75,
+      "north": 5800.2
     }
   },
   "expected": {
-    "distance": 2392.501,
-    "azimuth_degrees": 117.17694444444444
+    "distance": 3325.0,
+    "azimuth_degrees": 143.1301023542
   },
   "tolerance": {
     "distance": {
       "absolute": 0.0005,
-      "why": "half a unit of the last printed digit"
+      "why": "half a unit of the last digit given here"
     },
     "azimuth_degrees": {
-      "absolute": 0.0001388888888888889,
-      "why": "half a unit of the last printed digit of the second, in degrees"
+      "absolute": 5e-11,
+      "why": "half a unit of the last digit given here"
     }
   }
 }
