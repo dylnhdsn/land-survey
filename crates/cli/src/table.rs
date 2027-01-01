@@ -208,6 +208,8 @@ const GNSS_FILE: Errors = &[
 const READERS: Errors =
     &[REQUEST, CORE, FORMATS, &["not-in-file", "unreadable-file", "unreadable-satellite"]];
 const DATA: Errors = &[REQUEST, CORE, FETCH, &["unreadable-file"]];
+const DOCS: Errors =
+    &[REQUEST, &["doc-error", "conflicting-fields", "unknown-cad-standard", "unknown-preset"]];
 const NETWORK: Errors = &[REQUEST, CORE, GEODESY, ADJUST, &["repeated-name", "unknown-name"]];
 const OBSERVATIONS_FILE: Errors = &[REQUEST, CORE, GEODESY, OBSERVATIONS, &["unknown-name"]];
 const PROJECTION: Errors = &[REQUEST, CORE, GEODESY, &["outside-method", "unknown-zone"]];
@@ -726,5 +728,21 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
         "data fetch",
         DATA,
         r#"{"files": [{"set": "calibration-base-lines", "state": "ca"}], "folder": "public"}"#,
+    ),
+    ("doc profiles", DOCS, r#"{}"#),
+    (
+        "doc preset",
+        DOCS,
+        r#"{"preset": "record_of_survey", "profile": "sonoma_ca", "output": "preset-example.json"}"#,
+    ),
+    (
+        "doc audit",
+        DOCS,
+        r#"{"document": {"kind": "plat", "profile_id": "sonoma_ca", "sheet": {"preset": "ca_ros18x26"}, "title_block": {"title": "RECORD OF SURVEY", "subtitle": "EXAMPLE", "location": "SONOMA COUNTY, CA", "firm_name": "EXAMPLE SURVEY", "pls_line": "L.S. 0000", "date_text": "2027"}, "statements": [{"id": "surveyor", "heading": "SURVEYOR'S STATEMENT", "body": "Example."}, {"id": "county_surveyor", "heading": "COUNTY SURVEYOR'S STATEMENT", "body": "Example."}, {"id": "recorder", "heading": "COUNTY RECORDER'S STATEMENT", "body": "Example."}]}}"#,
+    ),
+    (
+        "doc build",
+        DOCS,
+        r#"{"document": {"kind": "report", "title": "EXAMPLE REPORT"}, "output_md": "doc-build-example.md"}"#,
     ),
 ];

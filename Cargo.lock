@@ -555,6 +555,7 @@ dependencies = [
  "landsurvey-cogo",
  "landsurvey-core",
  "landsurvey-data",
+ "landsurvey-docs",
  "landsurvey-fetch",
  "landsurvey-formats",
  "landsurvey-geodesy",
@@ -593,6 +594,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "landsurvey-docs"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "landsurvey-presenter",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -203,6 +203,10 @@ fn version_and_help() {
             "ruleset add",
             "ruleset check",
             "check answer",
+            "doc profiles",
+            "doc preset",
+            "doc audit",
+            "doc build",
         ]
     );
 }
