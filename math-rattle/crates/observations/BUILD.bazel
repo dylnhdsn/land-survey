@@ -1,0 +1,13 @@
+# Copyright 2027 land-survey
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "observations",
+    deps = [
+        "//crates/core",
+        "//crates/geodesy",
+        "@rattle//library/std",
+    ],
+)

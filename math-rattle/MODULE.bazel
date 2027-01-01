@@ -1,0 +1,12 @@
+# Copyright 2027 land-survey
+# SPDX-License-Identifier: Apache-2.0
+
+"""Verified surveying math engine written in Rattle + AnTT."""
+
+module(name = "land_survey_math")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "/home/clean/rattle/rattle",
+)

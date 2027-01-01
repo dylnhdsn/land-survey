@@ -1,0 +1,60 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified COGO computations: signed shoelace area (shift-invariant) and 2D inverse.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Twice the signed area contribution of directed edge `(x1, y1) -> (x2, y2)`.
+#[total]
+pub fn edge_area2(
+    x1: MaybeNan<f64>,
+    y1: MaybeNan<f64>,
+    x2: MaybeNan<f64>,
+    y2: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.edge2 x1 y1 x2 y2 }
+{
+    x1 * y2 - x2 * y1
+}
+
+/// Shift-invariant signed polygon area (subtracts first vertex before summing).
+pub fn signed_area(vertices: &[[MaybeNan<f64>; 2]]) -> MaybeNan<f64>
+    ensures { result ≡ specs.poly_area vertices.now }
+{
+    let n = vertices.len();
+    if n < 3 {
+        return MaybeNan::new(0.0);
+    }
+    let x0 = vertices[0][0];
+    let y0 = vertices[0][1];
+    let mut acc = MaybeNan::new(0.0);
+    let mut i = 0;
+    while i < n {
+        let j = if i + 1 < n { i + 1 } else { 0 };
+        let px = vertices[i][0] - x0;
+        let py = vertices[i][1] - y0;
+        let qx = vertices[j][0] - x0;
+        let qy = vertices[j][1] - y0;
+        acc = acc + edge_area2(px, py, qx, qy);
+        i += 1;
+    }
+    MaybeNan::new(0.5) * acc
+}
+
+/// Horizontal distance between two 2D points.
+#[total]
+pub fn distance_2d(
+    e1: MaybeNan<f64>,
+    n1: MaybeNan<f64>,
+    e2: MaybeNan<f64>,
+    n2: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.dist2 e1 n1 e2 n2 }
+{
+    let de = e2 - e1;
+    let dn = n2 - n1;
+    (de * de + dn * dn).sqrt()
+}

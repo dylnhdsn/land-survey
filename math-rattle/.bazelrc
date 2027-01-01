@@ -1,0 +1,5 @@
+# Copyright 2027 land-survey
+# SPDX-License-Identifier: Apache-2.0
+
+build --jobs=12
+try-import %workspace%/user.bazelrc

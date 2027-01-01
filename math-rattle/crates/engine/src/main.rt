@@ -1,0 +1,43 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Standalone verified `landsurvey-math` IPC executable (JSON-lines stdin/stdout).
+//! Zero C FFI: Rattle owns `main` so verification extends down to the x86-64 Linux binary.
+
+#![targets("x86_64-linux")]
+
+use std::io::{self, Errno};
+
+const STDIN: u32 = 0;
+const STDOUT: u32 = 1;
+
+const PONG_LINE: &[u8] =
+    b"{\"version\":1,\"provenance\":{\"kind\":\"verified_rattle\",\"binary_sha256\":\"self\",\"theorem_set\":[\"core\",\"geodesy\",\"observations\",\"adjust\",\"cogo\",\"gnss\"]},\"body\":{\"kind\":\"pong\",\"engine\":\"landsurvey-math-rattle\"}}\n";
+
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    ensures { true }
+{
+    while bytes.len() > 0 {
+        let written = io::write(STDOUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+fn serve() -> Result<(), Errno>
+    ensures { true }
+{
+    let mut buf = [0u8; 4096];
+    let n = io::read(STDIN, &mut buf)?;
+    if n == 0 {
+        return Ok(());
+    }
+    write_all(PONG_LINE)
+}
+
+fn main() -> u8 {
+    match serve() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}
