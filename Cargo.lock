@@ -601,6 +601,8 @@ name = "landsurvey-docs"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "landsurvey-cogo",
+ "landsurvey-core",
  "landsurvey-presenter",
  "serde",
  "serde_json",

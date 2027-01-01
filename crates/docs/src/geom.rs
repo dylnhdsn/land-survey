@@ -178,21 +178,39 @@ pub fn dms_from_deg(deg: f64) -> String {
 }
 
 /// Computes surveyor quadrant bearing (`N 45°12'34" E`) and planar distance from `from` to `to`.
+///
+/// Rounds to whole arc-seconds modulo `360°` (`1,296,000"`) and normalizes cardinal axes to
+/// canonical survey form (`N 00°00'00" E`, `N 90°00'00" E`, `S 00°00'00" E`, `N 90°00'00" W`),
+/// matching `landsurvey_core::Bearing::normalised`.
 pub fn bearing_and_distance(from: Pt, to: Pt) -> (String, f64) {
+    const FULL_CIRCLE_SEC: i64 = 360 * 3600;
+    const RIGHT_SEC: i64 = 90 * 3600;
+    const HALF_SEC: i64 = 180 * 3600;
+    const THREE_QUARTER_SEC: i64 = 270 * 3600;
+
     let de = to.x - from.x;
     let dn = to.y - from.y;
     let dist = de.hypot(dn);
     let az_deg = de.atan2(dn).to_degrees().rem_euclid(360.0);
-    let (ns, ew, quad) = if az_deg < 90.0 {
-        ('N', 'E', az_deg)
-    } else if az_deg < 180.0 {
-        ('S', 'E', 180.0 - az_deg)
-    } else if az_deg < 270.0 {
-        ('S', 'W', az_deg - 180.0)
+    let total_sec = ((az_deg * 3600.0).round() as i64).rem_euclid(FULL_CIRCLE_SEC);
+
+    let (ns, ew, quad_sec) = if total_sec <= RIGHT_SEC {
+        ('N', 'E', total_sec)
+    } else if total_sec < HALF_SEC {
+        ('S', 'E', HALF_SEC - total_sec)
+    } else if total_sec == HALF_SEC {
+        ('S', 'E', 0)
+    } else if total_sec < THREE_QUARTER_SEC {
+        ('S', 'W', total_sec - HALF_SEC)
+    } else if total_sec == THREE_QUARTER_SEC {
+        ('N', 'W', RIGHT_SEC)
     } else {
-        ('N', 'W', 360.0 - az_deg)
+        ('N', 'W', FULL_CIRCLE_SEC - total_sec)
     };
-    (format!("{ns} {} {ew}", dms_from_deg(quad)), dist)
+    let d = quad_sec / 3600;
+    let m = (quad_sec % 3600) / 60;
+    let s = quad_sec % 60;
+    (format!("{ns} {d:02}\u{00B0}{m:02}'{s:02}\" {ew}"), dist)
 }
 
 /// Computes a readable SVG rotation angle (degrees, kept in `[-90, 90]`) along `(dx, dy)`.
