@@ -220,7 +220,7 @@ pub struct SensorCount {
 /// Live formal-verification & sensor ratchet status.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VerificationSnapshot {
-    /// Whether the verified Rattle `landsurvey-math` binary is connected.
+    /// Whether the verified Rattle `landsurvey_math` binary is connected.
     pub rattle_connected: bool,
     /// SHA-256 prefix of the active Rattle binary, if connected.
     pub binary_sha256: Option<String>,

@@ -11,7 +11,7 @@ pub const PROTOCOL_VERSION: u32 = 1;
 pub enum EngineProvenance {
     /// Standalone verified Rattle x86-64 Linux executable.
     VerifiedRattle {
-        /// SHA-256 hex digest of the compiled `landsurvey-math` binary.
+        /// SHA-256 hex digest of the compiled `landsurvey_math` binary.
         binary_sha256: String,
         /// Named theorems/contracts checked by AnTT for the binary.
         theorem_set: Vec<String>,
@@ -23,7 +23,7 @@ pub enum EngineProvenance {
     },
 }
 
-/// Top-level request envelope sent as a single JSON line to `landsurvey-math`.
+/// Top-level JSON-serializable request envelope bridged to `landsurvey_math` via [`crate::wire`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum MathRequest {

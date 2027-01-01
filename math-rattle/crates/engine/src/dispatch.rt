@@ -1,0 +1,222 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Request dispatcher calling all 6 verified `ls_*` math crates.
+
+use core::num::MaybeNan;
+
+use crate::codec::{Reader, Writer};
+use crate::dispatch_linalg::{
+    handle_check_uni, handle_compass, handle_signed_area, handle_solve_cert,
+};
+
+fn eq_bytes(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < a.len() {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+fn mn(x: f64) -> MaybeNan<f64> {
+    MaybeNan::new(x)
+}
+
+fn mn_to_f64(v: MaybeNan<f64>) -> f64 {
+    f64::from_bits(v.to_bits())
+}
+
+fn norm_angle_rad(rad: f64) -> f64 {
+    let tau = ls_core::TAU;
+    let r = rad % tau;
+    let out = if r < 0.0 { r + tau } else { r };
+    if out >= tau { 0.0 } else { out }
+}
+
+fn to_metres(v: f64, code: u64) -> Option<f64> {
+    match code {
+        0 => Some(v),
+        1 => Some(mn_to_f64(ls_core::us_survey_feet_to_metres(mn(v)))),
+        2 => Some(mn_to_f64(ls_core::intl_feet_to_metres(mn(v)))),
+        _ => None,
+    }
+}
+
+fn from_metres(v: f64, code: u64) -> Option<f64> {
+    match code {
+        0 => Some(v),
+        1 => Some(mn_to_f64(ls_core::metres_to_us_survey_feet(mn(v)))),
+        2 => Some(mn_to_f64(ls_core::metres_to_intl_feet(mn(v)))),
+        _ => None,
+    }
+}
+
+pub(crate) fn dispatch_line(line: &[u8], out: &mut Writer) {
+    let mut r = Reader::new(line);
+    let Some(op) = r.next_token() else {
+        out.write_err(b"empty");
+        return;
+    };
+    if eq_bytes(op, b"PING") {
+        if out.start_ok() && out.push_bytes(b" landsurvey-math-rattle") && out.finish() {
+            return;
+        }
+        out.write_err(b"overflow");
+    } else if eq_bytes(op, b"NORM_RAD") {
+        handle_norm_rad(&mut r, out);
+    } else if eq_bytes(op, b"CONV_LEN") {
+        handle_conv_len(&mut r, out);
+    } else if eq_bytes(op, b"TO_ECEF") {
+        handle_to_ecef(&mut r, out);
+    } else if eq_bytes(op, b"HELMERT_FWD") {
+        handle_helmert(&mut r, out, false);
+    } else if eq_bytes(op, b"HELMERT_INV") {
+        handle_helmert(&mut r, out, true);
+    } else if eq_bytes(op, b"SLOPE_HORIZ") {
+        handle_slope_horiz(&mut r, out);
+    } else if eq_bytes(op, b"COMPASS") {
+        handle_compass(&mut r, out);
+    } else if eq_bytes(op, b"SOLVE_CERT") {
+        handle_solve_cert(&mut r, out);
+    } else if eq_bytes(op, b"SIGNED_AREA") {
+        handle_signed_area(&mut r, out);
+    } else if eq_bytes(op, b"INVERSE_2D") {
+        handle_inverse_2d(&mut r, out);
+    } else if eq_bytes(op, b"CHECK_UNI") {
+        handle_check_uni(&mut r, out);
+    } else {
+        out.write_err(b"unknown_op");
+    }
+}
+
+fn handle_norm_rad(r: &mut Reader<'_>, out: &mut Writer) {
+    let Some(rad) = r.next_f64() else {
+        out.write_err(b"bad_args");
+        return;
+    };
+    let res = norm_angle_rad(rad);
+    if !(out.start_ok() && out.push_f64(res) && out.finish()) {
+        out.write_err(b"overflow");
+    }
+}
+
+fn handle_conv_len(r: &mut Reader<'_>, out: &mut Writer) {
+    let (Some(v), Some(fc), Some(tc)) = (r.next_f64(), r.next_u64_dec(), r.next_u64_dec()) else {
+        out.write_err(b"bad_args");
+        return;
+    };
+    let Some(m) = to_metres(v, fc) else {
+        out.write_err(b"bad_unit");
+        return;
+    };
+    let Some(res) = from_metres(m, tc) else {
+        out.write_err(b"bad_unit");
+        return;
+    };
+    if !(out.start_ok() && out.push_f64(res) && out.finish()) {
+        out.write_err(b"overflow");
+    }
+}
+
+fn handle_to_ecef(r: &mut Reader<'_>, out: &mut Writer) {
+    let (Some(ell), Some(lat), Some(lon), Some(h)) =
+        (r.next_u64_dec(), r.next_f64(), r.next_f64(), r.next_f64())
+    else {
+        out.write_err(b"bad_args");
+        return;
+    };
+    let inv_f = match ell {
+        0 => ls_geodesy::GRS80_INV_F,
+        1 => ls_geodesy::WGS84_INV_F,
+        _ => {
+            out.write_err(b"bad_ellipsoid");
+            return;
+        }
+    };
+    let sl = lat.sin_almost_nearest();
+    let cl = lat.cos_almost_nearest();
+    let sn = lon.sin_almost_nearest();
+    let cn = lon.cos_almost_nearest();
+    let xyz = ls_geodesy::ecef_from_trig(
+        mn(ls_geodesy::GRS80_A_M),
+        mn(inv_f),
+        mn(sl),
+        mn(cl),
+        mn(sn),
+        mn(cn),
+        mn(h),
+    );
+    if !(out.start_ok()
+        && out.push_f64(mn_to_f64(xyz[0]))
+        && out.push_f64(mn_to_f64(xyz[1]))
+        && out.push_f64(mn_to_f64(xyz[2]))
+        && out.finish())
+    {
+        out.write_err(b"overflow");
+    }
+}
+
+fn handle_helmert(r: &mut Reader<'_>, out: &mut Writer, inverse: bool) {
+    let mut vals = [0.0_f64; 10];
+    let mut i = 0;
+    while i < 10 {
+        let Some(v) = r.next_f64() else {
+            out.write_err(b"bad_args");
+            return;
+        };
+        vals[i] = v;
+        i += 1;
+    }
+    let t = [mn(vals[0]), mn(vals[1]), mn(vals[2])];
+    let rot = [mn(vals[3]), mn(vals[4]), mn(vals[5])];
+    let s = mn(vals[6]);
+    let p = [mn(vals[7]), mn(vals[8]), mn(vals[9])];
+    let res = if inverse {
+        ls_geodesy::helmert_inverse(t, rot, s, p)
+    } else {
+        ls_geodesy::helmert_forward(t, rot, s, p)
+    };
+    if !(out.start_ok()
+        && out.push_f64(mn_to_f64(res[0]))
+        && out.push_f64(mn_to_f64(res[1]))
+        && out.push_f64(mn_to_f64(res[2]))
+        && out.finish())
+    {
+        out.write_err(b"overflow");
+    }
+}
+
+fn handle_slope_horiz(r: &mut Reader<'_>, out: &mut Writer) {
+    let (Some(s), Some(fh), Some(th), Some(rh), Some(rad)) =
+        (r.next_f64(), r.next_f64(), r.next_f64(), r.next_f64(), r.next_f64())
+    else {
+        out.write_err(b"bad_args");
+        return;
+    };
+    let h = ls_observations::horizontal_by_heights(mn(s), mn(fh), mn(th), mn(rh), mn(rad));
+    if !(out.start_ok() && out.push_f64(mn_to_f64(h)) && out.finish()) {
+        out.write_err(b"overflow");
+    }
+}
+
+fn handle_inverse_2d(r: &mut Reader<'_>, out: &mut Writer) {
+    let (Some(e1), Some(n1), Some(e2), Some(n2)) =
+        (r.next_f64(), r.next_f64(), r.next_f64(), r.next_f64())
+    else {
+        out.write_err(b"bad_args");
+        return;
+    };
+    let de = e2 - e1;
+    let dn = n2 - n1;
+    let dist = de.hypot_nearest(dn);
+    let az = norm_angle_rad(de.atan2_nearest(dn));
+    if !(out.start_ok() && out.push_f64(az) && out.push_f64(dist) && out.finish()) {
+        out.write_err(b"overflow");
+    }
+}

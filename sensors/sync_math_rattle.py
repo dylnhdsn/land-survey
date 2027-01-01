@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_DEFAULT = REPO_ROOT / "math-rattle"
-SKIP_NAMES = {"bazel-bin", "bazel-out", "bazel-testlogs", "bazel-land-survey-math", ".git"}
+SKIP_NAMES = {"bazel-bin", "bazel-out", "bazel-testlogs", "bazel-land-survey-math", ".git", ".antt-cache"}
 
 
 def sync_dir(src: Path, dst: Path) -> int:

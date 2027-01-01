@@ -1,4 +1,4 @@
-//! Bridge between the Rust application layers and the verified Rattle math engine (`landsurvey-math`).
+//! Bridge between the Rust application layers and the verified Rattle math engine (`landsurvey_math`).
 //!
 //! - [`protocol`] defines the versioned JSON-lines request/response contract across all 6 math
 //!   domains (`core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`).
@@ -14,6 +14,7 @@ pub mod oracle;
 pub mod parity;
 pub mod protocol;
 pub mod rattle;
+pub mod wire;
 
 pub use error::{Error, Result};
 pub use oracle::RustOracleEngine;

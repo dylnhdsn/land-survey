@@ -1,0 +1,26 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_observations`: Face-I/II mean and spherical chord reduction.
+
+from RattleIeee.Arithmetic use add, div, mul, sqrt, sub
+from RattleIeee.Float use Float, binary64, fin
+from RattleIntegers.Integer use pos
+from std.Bool use false
+
+abbrev pub fone : Float
+fone = fin false 1 (pos 0)
+
+abbrev pub ftwo : Float
+ftwo = fin false 1 (pos 1)
+
+abbrev pub mean2 : Float → Float → Float
+mean2 a b = div binary64 (add binary64 a b) ftwo
+
+abbrev pub chord : Float → Float → Float → Float → Float → Float
+chord slope_m from_h to_h ref_h radius_m =
+    let r = add binary64 radius_m ref_h in
+    let rise = sub binary64 to_h from_h in
+    let sq = mul binary64 (sub binary64 slope_m rise) (add binary64 slope_m rise) in
+    let g1 = add binary64 fone (div binary64 (sub binary64 from_h ref_h) r) in
+    let g2 = add binary64 fone (div binary64 (sub binary64 to_h ref_h) r) in
+    sqrt binary64 (div binary64 sq (mul binary64 g1 g2))

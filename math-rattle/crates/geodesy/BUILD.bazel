@@ -4,9 +4,9 @@
 load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
-    name = "geodesy",
+    name = "ls_geodesy",
     deps = [
-        "//crates/core",
+        "//crates/core:ls_core",
         "@rattle//library/std",
     ],
 )

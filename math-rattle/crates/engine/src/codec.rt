@@ -1,0 +1,159 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Bit-exact hex-u64 framing helpers for `landsurvey-math`.
+
+pub const MAX_OUT: usize = 16384;
+
+/// Cursor over a single whitespace-delimited ASCII request line.
+pub struct Reader<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Reader<'a> {
+    pub(crate) fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0 }
+    }
+
+    pub(crate) fn next_token(&mut self) -> Option<&'a [u8]> {
+        while self.pos < self.bytes.len() {
+            let b = self.bytes[self.pos];
+            if b == b' ' || b == b'\t' || b == b'\r' || b == b'\n' {
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+        if self.pos >= self.bytes.len() {
+            return None;
+        }
+        let start = self.pos;
+        while self.pos < self.bytes.len() {
+            let b = self.bytes[self.pos];
+            if b == b' ' || b == b'\t' || b == b'\r' || b == b'\n' {
+                break;
+            }
+            self.pos += 1;
+        }
+        Some(&self.bytes[start..self.pos])
+    }
+
+    pub(crate) fn next_u64_dec(&mut self) -> Option<u64> {
+        let tok = self.next_token()?;
+        if tok.is_empty() {
+            return None;
+        }
+        let mut val: u64 = 0;
+        for &b in tok {
+            if b < b'0' || b > b'9' {
+                return None;
+            }
+            let d = (b - b'0') as u64;
+            val = val.checked_mul(10)?.checked_add(d)?;
+        }
+        Some(val)
+    }
+
+    pub(crate) fn next_u64_hex(&mut self) -> Option<u64> {
+        let tok = self.next_token()?;
+        if tok.len() != 16 {
+            return None;
+        }
+        let mut val: u64 = 0;
+        for &b in tok {
+            let nib = hex_digit(b)?;
+            val = (val << 4) | (nib as u64);
+        }
+        Some(val)
+    }
+
+    pub(crate) fn next_f64(&mut self) -> Option<f64> {
+        let bits = self.next_u64_hex()?;
+        Some(f64::from_bits(bits))
+    }
+
+    pub(crate) fn next_i64(&mut self) -> Option<i64> {
+        let bits = self.next_u64_hex()?;
+        Some(bits as i64)
+    }
+}
+
+fn hex_digit(b: u8) -> Option<u8> {
+    if b >= b'0' && b <= b'9' {
+        Some(b - b'0')
+    } else if b >= b'a' && b <= b'f' {
+        Some(b - b'a' + 10)
+    } else if b >= b'A' && b <= b'F' {
+        Some(b - b'A' + 10)
+    } else {
+        None
+    }
+}
+
+/// Fixed-capacity ASCII output line builder.
+pub struct Writer {
+    buf: [u8; MAX_OUT],
+    len: usize,
+}
+
+impl Writer {
+    pub(crate) fn new() -> Self {
+        Self { buf: [0u8; MAX_OUT], len: 0 }
+    }
+
+    pub(crate) fn as_bytes(&self) -> &[u8] {
+        &self.buf[..self.len]
+    }
+
+    pub(crate) fn push_byte(&mut self, b: u8) -> bool {
+        if self.len >= MAX_OUT {
+            return false;
+        }
+        self.buf[self.len] = b;
+        self.len += 1;
+        true
+    }
+
+    pub(crate) fn push_bytes(&mut self, s: &[u8]) -> bool {
+        for &b in s {
+            if !self.push_byte(b) {
+                return false;
+            }
+        }
+        true
+    }
+
+    pub(crate) fn push_hex_u64(&mut self, val: u64) -> bool {
+        let hex = b"0123456789abcdef";
+        let mut i: usize = 16;
+        while i > 0 {
+            i -= 1;
+            let nib = ((val >> (i * 4)) & 0xf) as usize;
+            if !self.push_byte(hex[nib]) {
+                return false;
+            }
+        }
+        true
+    }
+
+    pub(crate) fn push_f64(&mut self, val: f64) -> bool {
+        self.push_byte(b' ') && self.push_hex_u64(val.to_bits())
+    }
+
+    pub(crate) fn start_ok(&mut self) -> bool {
+        self.len = 0;
+        self.push_bytes(b"OK")
+    }
+
+    pub(crate) fn finish(&mut self) -> bool {
+        self.push_byte(b'\n')
+    }
+
+    pub(crate) fn write_err(&mut self, msg: &[u8]) {
+        self.len = 0;
+        let _ = self.push_bytes(b"ERR ");
+        let _ = self.push_bytes(msg);
+        let _ = self.push_byte(b'\n');
+    }
+}

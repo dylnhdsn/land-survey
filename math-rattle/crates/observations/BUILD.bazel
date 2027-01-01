@@ -4,10 +4,10 @@
 load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
-    name = "observations",
+    name = "ls_observations",
     deps = [
-        "//crates/core",
-        "//crates/geodesy",
+        "//crates/core:ls_core",
+        "//crates/geodesy:ls_geodesy",
         "@rattle//library/std",
     ],
 )

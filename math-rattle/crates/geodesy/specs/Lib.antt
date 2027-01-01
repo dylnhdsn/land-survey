@@ -1,0 +1,67 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_geodesy`: eccentricity squared and small-angle Helmert forward/inverse.
+
+from Prim.Native.Nat use ℕ
+from RattleIeee.Arithmetic use add, div, mul, sqrt, sub
+from RattleIeee.Float use Float, binary64, fin
+from RattleIntegers.Integer use pos
+from native.List use get_or
+from std.Bool use false
+from std.List use List, [], ◌∷◌
+
+abbrev pub fzero : Float
+fzero = fin false 0 (pos 0)
+
+abbrev pub fone : Float
+fone = fin false 1 (pos 0)
+
+abbrev pub ftwo : Float
+ftwo = fin false 1 (pos 1)
+
+abbrev pub at : List Float → ℕ → Float
+at xs i = get_or xs i fzero
+
+abbrev pub ecc_sq : Float → Float
+ecc_sq inv_f =
+    let f = div binary64 fone inv_f in
+    mul binary64 f (sub binary64 ftwo f)
+
+abbrev pub ecef_trig : Float → Float → Float → Float → Float → Float → Float → List Float
+ecef_trig a inv_f sin_lat cos_lat sin_lon cos_lon height_m =
+    let e2 = ecc_sq inv_f in
+    let n = div binary64 a (sqrt binary64 (sub binary64 fone (mul binary64 (mul binary64 e2 sin_lat) sin_lat))) in
+    let r = mul binary64 (add binary64 n height_m) cos_lat in
+    (mul binary64 r cos_lon)
+    ∷ (mul binary64 r sin_lon)
+    ∷ (mul binary64 (add binary64 (mul binary64 n (sub binary64 fone e2)) height_m) sin_lat)
+    ∷ []
+
+abbrev pub helmert_fwd : List Float → List Float → Float → List Float → List Float
+helmert_fwd t r s p =
+    let c = add binary64 fone s in
+    let cx = sub binary64 (mul binary64 (at r 1) (at p 2)) (mul binary64 (at r 2) (at p 1)) in
+    let cy = sub binary64 (mul binary64 (at r 2) (at p 0)) (mul binary64 (at r 0) (at p 2)) in
+    let cz = sub binary64 (mul binary64 (at r 0) (at p 1)) (mul binary64 (at r 1) (at p 0)) in
+    (add binary64 (add binary64 (at t 0) (mul binary64 c (at p 0))) cx)
+    ∷ (add binary64 (add binary64 (at t 1) (mul binary64 c (at p 1))) cy)
+    ∷ (add binary64 (add binary64 (at t 2) (mul binary64 c (at p 2))) cz)
+    ∷ []
+
+abbrev pub helmert_inv : List Float → List Float → Float → List Float → List Float
+helmert_inv t r s p =
+    let y0 = sub binary64 (at p 0) (at t 0) in
+    let y1 = sub binary64 (at p 1) (at t 1) in
+    let y2 = sub binary64 (at p 2) (at t 2) in
+    let c = add binary64 fone s in
+    let r2 = add binary64 (add binary64 (mul binary64 (at r 0) (at r 0)) (mul binary64 (at r 1) (at r 1))) (mul binary64 (at r 2) (at r 2)) in
+    let along = add binary64 (add binary64 (mul binary64 (at r 0) y0) (mul binary64 (at r 1) y1)) (mul binary64 (at r 2) y2) in
+    let denom = mul binary64 c (add binary64 (mul binary64 c c) r2) in
+    let cx = sub binary64 (mul binary64 (at r 1) y2) (mul binary64 (at r 2) y1) in
+    let cy = sub binary64 (mul binary64 (at r 2) y0) (mul binary64 (at r 0) y2) in
+    let cz = sub binary64 (mul binary64 (at r 0) y1) (mul binary64 (at r 1) y0) in
+    let c2 = mul binary64 c c in
+    (div binary64 (add binary64 (sub binary64 (mul binary64 c2 y0) (mul binary64 c cx)) (mul binary64 (at r 0) along)) denom)
+    ∷ (div binary64 (add binary64 (sub binary64 (mul binary64 c2 y1) (mul binary64 c cy)) (mul binary64 (at r 1) along)) denom)
+    ∷ (div binary64 (add binary64 (sub binary64 (mul binary64 c2 y2) (mul binary64 c cz)) (mul binary64 (at r 2) along)) denom)
+    ∷ []

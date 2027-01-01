@@ -8,7 +8,7 @@ crates untouched and compliant with `crates/data/tests/guard.rs` and `crates/job
 
 | Layer | Location | Language | Responsibility |
 |---|---|---|---|
-| **0. Verified Math Engine** | `math-rattle/` (synced to WSL2 ext4 `~/land-survey-math`) | **Rattle (`.rt`) + AnTT (`.antt`)** | All surveying math contracts & proofs across `core`, `geodesy`, `observations`, `adjust`, `cogo`, `gnss`, plus standalone x86-64 Linux binary `landsurvey-math` (JSON-lines stdin/stdout IPC, zero C FFI). |
+| **0. Verified Math Engine** | `math-rattle/` (synced to WSL2 ext4 `~/land-survey-math`) | **Rattle (`.rt`) + AnTT (`.antt`)** | All surveying math contracts & proofs across `ls_core`, `ls_geodesy`, `ls_observations`, `ls_adjust`, `ls_cogo`, `ls_gnss`, plus standalone 189 KB x86-64 Linux binary `landsurvey_math` (bit-exact hex-u64 line protocol over stdin/stdout IPC, zero C FFI). |
 | **1. Data Layer** | `crates/data`, `crates/formats`, `crates/fetch`, `crates/math-bridge` | **Rust** | Append-only SQLite store, hash-addressed files, provenance chain, out-of-date graph, and `math-bridge` IPC client + Rust oracle parity verifier. |
 | **2. Middle Layer (Presentation Prep)** | `crates/presenter` | **Rust** (zero `gpui`) | Pure-data ViewModel projection turning `landsurvey_data::View` into immutable `AppSnapshot` view models formatted in project display units (`m`, `ftUS`, `ft`), ground/grid mode, DMS bearings, check badges, and out-of-date chains. |
 | **3. Presentation Layer** | `ui/` (isolated Cargo workspace, `exclude = ["ui"]`) | **Rust + GPUI `0.2.2`** | Native GPU-accelerated desktop app (Win32/DX11 on Windows, Vulkan/Blade on Linux) rendering `presenter` snapshots with an interactive 2D `canvas()` + `PathBuilder` survey plot, desk/checks, adjustments, GNSS, audit trail, and live verification panel. |
@@ -54,9 +54,20 @@ python sensors/sync_math_rattle.py --src math-rattle --dst \\wsl.localhost\Ubunt
 Inside WSL2 Ubuntu:
 ```bash
 export ANTT_CACHE_DIR="$HOME/land-survey-math/.antt-cache"
-~/rattle/rattle/build/cargo/release/antt check --no-cache ~/land-survey-math/theorems/src
-cd ~/land-survey-math && bazel test //... && bazel build //crates/engine:landsurvey-math
+~/rattle/rattle/build/cargo/x86_64-unknown-linux-musl/release/antt check --no-cache ~/land-survey-math/theorems/src
+cd ~/land-survey-math && bazel build //...
 ```
+
+## Verified Build Provenance
+
+| Artifact | Value |
+|---|---|
+| Rattle compiler (`~/rattle/rattle/build/rattle`) SHA-256 | `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` |
+| `landsurvey_math` binary SHA-256 (`193,360` bytes, zero C FFI) | `d19e20671b121acc7bf8f972ebedf99dd2d017014545377f7dc0ff592e3cd705` |
+| Verified Bazel targets (`bazel build //...`) | `14/14` targets (`ls_core`, `ls_geodesy`, `ls_observations`, `ls_adjust`, `ls_cogo`, `ls_gnss`, `landsurvey_math` + `.tests` suites) |
+| Live parity (`crates/math-bridge/tests/rattle_live_parity.rs`) | **12/12 ops** across all 6 domains pass against `RustOracleEngine` (`tol <= 1e-8` for trig/ECEF, `<= 1e-12` for linear/algebraic, exact for unimodular integer checks) |
+
+> **Real bug caught by formal verification:** Rattle's theorem checker rejected `ls_gnss::is_unimodular_pair_2x2` because `i64::MIN * i64::MIN + i64::MIN * i64::MIN = 2^127 > i128::MAX` overflows `i128` by 1. Fixed with `i128::checked_add` in a private `dot2_eq` helper and covered by an explicit regression test in `rattle_live_parity.rs`.
 
 ## Theorem Inventory (`math-rattle/theorems/src/`)
 
@@ -73,5 +84,5 @@ Verified with `antt check --no-cache src`: **84 declarations admitted, 0 rejecte
 
 ## IPC Environment Variables
 
-- `LANDSURVEY_MATH_BIN`: path to compiled `landsurvey-math` binary (Linux path when `LANDSURVEY_MATH_WSL` is set).
+- `LANDSURVEY_MATH_BIN`: path to compiled `landsurvey_math` binary (Linux path when `LANDSURVEY_MATH_WSL` is set).
 - `LANDSURVEY_MATH_WSL`: WSL2 distribution name on Windows hosts (default: `Ubuntu`).

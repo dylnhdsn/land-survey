@@ -1,0 +1,23 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_gnss`: 2x2 integer determinant and unimodular pair invariant Z*Y^T = I.
+
+from RattleIntegers.Integer use eqb_ℤ, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from std.Bool use Bool, ◌&&◌, ◌||◌
+
+abbrev pub det2_val : ℤ → ℤ → ℤ → ℤ → ℤ
+det2_val a b c d = a *ℤ d -ℤ b *ℤ c
+
+abbrev pub is_0_or_1 : ℤ → Bool
+is_0_or_1 t = eqb_ℤ t (pos 0) || eqb_ℤ t (pos 1)
+
+abbrev pub dot2_eq_val : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+dot2_eq_val a b c d target =
+    eqb_ℤ (a *ℤ b +ℤ c *ℤ d) target
+
+abbrev pub is_uni_val : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+is_uni_val za zb zc zd ya yb yc yd =
+    dot2_eq_val za ya zb yb (pos 1)
+    && dot2_eq_val za yc zb yd (pos 0)
+    && dot2_eq_val zc ya zd yb (pos 0)
+    && dot2_eq_val zc yc zd yd (pos 1)

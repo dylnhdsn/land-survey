@@ -1,4 +1,4 @@
-//! Client invoking the verified Rattle `landsurvey-math` x86-64 Linux binary.
+//! Client invoking the verified Rattle `landsurvey_math` x86-64 Linux binary.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -8,12 +8,13 @@ use sha2::{Digest, Sha256};
 
 use crate::MathEngine;
 use crate::error::{Error, Result};
-use crate::protocol::{EngineProvenance, MathRequest, MathResponse};
+use crate::protocol::{EngineProvenance, MathRequest, MathResponse, PROTOCOL_VERSION};
+use crate::wire;
 
-/// Configuration locating the compiled `landsurvey-math` binary.
+/// Configuration locating the compiled `landsurvey_math` binary.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RattleConfig {
-    /// Path to `landsurvey-math` (Linux path when `wsl_distro` is `Some`).
+    /// Path to `landsurvey_math` (Linux path when `wsl_distro` is `Some`).
     pub binary_path: String,
     /// Optional WSL2 distro name used on Windows hosts (e.g. `"Ubuntu"`).
     pub wsl_distro: Option<String>,
@@ -36,13 +37,13 @@ impl RattleConfig {
     pub fn default_local() -> Self {
         if cfg!(windows) {
             Self {
-                binary_path: "~/land-survey-math/bazel-bin/crates/engine/landsurvey-math".to_owned(),
+                binary_path: "~/land-survey-math/bazel-bin/crates/engine/landsurvey_math".to_owned(),
                 wsl_distro: Some("Ubuntu".to_owned()),
                 theorem_set: default_theorem_set(),
             }
         } else {
             Self {
-                binary_path: PathBuf::from("math-rattle/bazel-bin/crates/engine/landsurvey-math")
+                binary_path: PathBuf::from("math-rattle/bazel-bin/crates/engine/landsurvey_math")
                     .to_string_lossy()
                     .into_owned(),
                 wsl_distro: None,
@@ -64,7 +65,7 @@ fn default_theorem_set() -> Vec<String> {
     ]
 }
 
-/// Engine backed by the verified `landsurvey-math` Rattle executable over stdin/stdout JSON lines.
+/// Engine backed by the verified `landsurvey_math` Rattle executable over stdin/stdout hex-u64 lines.
 #[derive(Debug, Clone)]
 pub struct RattleEngine {
     config: RattleConfig,
@@ -139,9 +140,7 @@ impl MathEngine for RattleEngine {
     }
 
     fn execute(&self, request: &MathRequest) -> Result<MathResponse> {
-        let mut line =
-            serde_json::to_string(request).map_err(|e| Error::Protocol(format!("serialize request: {e}")))?;
-        line.push('\n');
+        let line = wire::encode_request(request)?;
 
         let mut child = self
             .build_command()
@@ -165,9 +164,7 @@ impl MathEngine for RattleEngine {
             return Err(Error::EngineFailed(format!("exit status {status}")));
         }
 
-        let mut resp: MathResponse = serde_json::from_str(response_line.trim())
-            .map_err(|e| Error::Protocol(format!("decode response: {e}")))?;
-        resp.provenance = self.provenance.clone();
-        Ok(resp)
+        let body = wire::decode_response(request, response_line.trim())?;
+        Ok(MathResponse { version: PROTOCOL_VERSION, provenance: self.provenance.clone(), body })
     }
 }

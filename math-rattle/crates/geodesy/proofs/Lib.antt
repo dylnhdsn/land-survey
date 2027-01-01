@@ -1,0 +1,58 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.core.specs.Numbers.F64 use forget_nan_bits
+from Rattle.ls_geodesy.crate.needs use
+    ecef_from_trig-returns-goal, helmert_forward-returns-goal, helmert_inverse-returns-goal
+from Rattle.ls_geodesy.specs use fone, fzero
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Float use Float, binary64
+from native.List use get_elem?, get_or
+from std.List use List, [], ◌∷◌
+from std.Option use none, some
+from std.Path use refl, ◌≡◌
+
+bit_fone : forget_nan_bits (float_of_bits binary64 4607182418800017408) ≡ fone
+bit_fone = refl
+
+pub ecef_from_trig-returns {𝓁} : ecef_from_trig-returns-goal {𝓁}
+ecef_from_trig-returns known =
+    rw (known.r.is, known.n.is, known.sqrt.ensures.value, known.eccentricity_sq-e2.ensures.value, known.new-one.ensures.value, bit_fone) refl
+
+get_or_of_some :
+    (l : List Float) (i : ℕ) (v : Float) → get_elem? l i ≡ some v → get_or l i fzero ≡ v
+get_or_of_some [] _ _ h = grind
+get_or_of_some (x ∷ _) zero v h = grind
+get_or_of_some (_ ∷ xs) (suc i) v h = get_or_of_some xs i v h
+
+pub helmert_forward-returns {𝓁} : helmert_forward-returns-goal {𝓁}
+helmert_forward-returns known =
+    let r0 = get_or_of_some known.args.r 0 known.element-r-3.value known.element-r-3.is in
+    let r1 = get_or_of_some known.args.r 1 known.element-r.value known.element-r.is in
+    let r2 = get_or_of_some known.args.r 2 known.element-r-2.value known.element-r-2.is in
+    let p0 = get_or_of_some known.args.p 0 known.element-p-3.value known.element-p-3.is in
+    let p1 = get_or_of_some known.args.p 1 known.element-p-2.value known.element-p-2.is in
+    let p2 = get_or_of_some known.args.p 2 known.element-p.value known.element-p.is in
+    let t0 = get_or_of_some known.args.t 0 known.element-t.value known.element-t.is in
+    let t1 = get_or_of_some known.args.t 1 known.element-t-2.value known.element-t-2.is in
+    let t2 = get_or_of_some known.args.t 2 known.element-t-3.value known.element-t-3.is in
+    rw (known.c.is, known.cx.is, known.cy.is, known.cz.is, known.new.ensures.value, bit_fone, r0, r1, r2, p0, p1, p2, t0, t1, t2) refl
+
+pub helmert_inverse-returns {𝓁} : helmert_inverse-returns-goal {𝓁}
+helmert_inverse-returns known =
+    let p0 = get_or_of_some known.args.p 0 known.element-p.value known.element-p.is in
+    let p1 = get_or_of_some known.args.p 1 known.element-p-2.value known.element-p-2.is in
+    let p2 = get_or_of_some known.args.p 2 known.element-p-3.value known.element-p-3.is in
+    let t0 = get_or_of_some known.args.t 0 known.element-t.value known.element-t.is in
+    let t1 = get_or_of_some known.args.t 1 known.element-t-2.value known.element-t-2.is in
+    let t2 = get_or_of_some known.args.t 2 known.element-t-3.value known.element-t-3.is in
+    let r0 = get_or_of_some known.args.r 0 known.element-r.value known.element-r.is in
+    let r1 = get_or_of_some known.args.r 1 known.element-r-2.value known.element-r-2.is in
+    let r2 = get_or_of_some known.args.r 2 known.element-r-3.value known.element-r-3.is in
+    rw (known.c2.is, known.cx.is, known.cy.is, known.cz.is, known.denom.is, known.along.is, known.r2.is, known.c.is, known.y0.is, known.y1.is, known.y2.is, known.new.ensures.value, bit_fone, p0, p1, p2, t0, t1, t2, r0, r1, r2) refl

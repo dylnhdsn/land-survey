@@ -1,0 +1,24 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_adjust`: Bowditch leg, 2x2 covariance propagation, residual infinity norm.
+
+from Rattle.core.specs.Numbers.F64 use abs
+from Rattle.core.specs.Numbers.F64.Plain use greatest
+from RattleIeee.Arithmetic use add, div, mul, sub
+from RattleIeee.Float use Float, binary64
+
+abbrev pub compass_leg : Float → Float → Float → Float → Float
+compass_leg delta leg_len total_len misc =
+    sub binary64 delta (mul binary64 misc (div binary64 leg_len total_len))
+
+abbrev pub prop_00 : Float → Float → Float → Float → Float → Float
+prop_00 f00 f01 s00 s01 s11 =
+    let p00 = add binary64 (mul binary64 f00 s00) (mul binary64 f01 s01) in
+    let p01 = add binary64 (mul binary64 f00 s01) (mul binary64 f01 s11) in
+    add binary64 (mul binary64 p00 f00) (mul binary64 p01 f01)
+
+abbrev pub res_inf_2 : Float → Float → Float → Float → Float → Float → Float → Float
+res_inf_2 n00 n01 n11 u0 u1 x0 x1 =
+    let r0 = abs (sub binary64 (add binary64 (mul binary64 n00 x0) (mul binary64 n01 x1)) u0) in
+    let r1 = abs (sub binary64 (add binary64 (mul binary64 n01 x0) (mul binary64 n11 x1)) u1) in
+    greatest r0 r1
