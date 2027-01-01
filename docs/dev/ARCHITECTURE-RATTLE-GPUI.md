@@ -60,14 +60,16 @@ cd ~/land-survey-math && bazel test //... && bazel build //crates/engine:landsur
 
 ## Theorem Inventory (`math-rattle/theorems/src/`)
 
-| Module | Proved Properties | Reference |
-|---|---|---|
-| `Core.antt` | Exact rational round-trips for US survey foot (`1200/3937`), international foot (`3048/10000`), and square chain / acre | `01-geodesy.md` G.1 |
-| `Geodesy.antt` | Ellipsoid `1 - e² = (1 - f)²`; small-angle Helmert exact inverse identity (translation cancellation + numerator/denominator identity) | `01-geodesy.md` A.1, D.2; `08-formal-proof.md` #7 |
-| `Observations.antt` | Face-I/Face-II collimation cancellation, zenith index error isolation, chord difference-of-squares, prism constant cancellation | `02-observations.md` |
-| `Adjust.antt` | Weighted normal-equation completion-of-squares minimizer identity, Bowditch/compass exact closure, shift-invariant variance, redundancy block sum | `03-adjustment.md`; `08-formal-proof.md` #1, #5, #10 |
-| `Cogo.antt` | Shoelace edge reversal, triangle & quad translation invariance, orientation reversal sign-flip, diagonal subdivision additivity | `04-cogo.md`; `08-formal-proof.md` #6 |
-| `Gnss.antt` | LAMBDA shear determinant = 1, swap determinant = -1, `det(XY)=det(X)det(Y)`, Gauss & swap preserve `ZᵀY = I` for EVERY integer `μ` | `05-gnss.md`; `08-formal-proof.md` #2 |
+Verified with `antt check --no-cache src`: **84 declarations admitted, 0 rejected, 0 with holes, 0 warnings** (1.24 s).
+
+| Module | Count | Proved Properties | Reference |
+|---|---|---|---|
+| `Core.antt` | 12 | Exact rational round-trips for US survey foot (`1200/3937`), international foot (`3048/10000`), and square chain / acre | `01-geodesy.md` G.1 |
+| `Geodesy.antt` | 26 | Ellipsoid `1 - e² = (1 - f)²`, vector triple-product (`bac_cab`), `cross_self_dot_zero`, small-angle Helmert exact inverse identity (all 3 axes), Lambert Conic inverse radius & offset recovery | `01-geodesy.md` A.1, C.3, D.2; `08-formal-proof.md` #7, #9 |
+| `Observations.antt` | 4 | Face-I/Face-II collimation cancellation, zenith index error isolation, chord difference-of-squares, prism constant cancellation | `02-observations.md` |
+| `Adjust.antt` | 12 | Weighted normal-equation completion-of-squares minimizer identity, residual certification, linear variance propagation & 2×2 `FΣFᵀ` symmetry, inductive `n`-leg Bowditch/compass exact closure, redundancy block sum | `03-adjustment.md`; `08-formal-proof.md` #1, #4, #5, #10 |
+| `Cogo.antt` | 12 | Shoelace edge reversal, inductive `n`-gon translation invariance, triangle orientation reversal sign-flip, quad diagonal subdivision additivity | `04-cogo.md`; `08-formal-proof.md` #6 |
+| `Gnss.antt` | 18 | LAMBDA shear determinant = 1, swap determinant = -1, `det(XY)=det(X)det(Y)`, Gauss & swap preserve `ZYᵀ = I` for EVERY integer `μ`, branch-pruning soundness, squared residual non-negativity | `05-gnss.md`; `08-formal-proof.md` #2, #3 |
 
 ## IPC Environment Variables
 

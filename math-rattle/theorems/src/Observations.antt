@@ -1,21 +1,20 @@
 -- Copyright 2027 land-survey
 -- SPDX-License-Identifier: Apache-2.0
 -- Observations theorems: Face-I/Face-II collimation & index error cancellation,
--- and horizontal chord reduction identities (docs/research/math/02-observations.md).
+-- horizontal chord reduction, and prism constant cancellation (02-observations.md).
 
-from native.Int use linear, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
+from native.Int use linear, of_nat, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
 from std.Path use ◌≡◌
 
--- Face-I and Face-II readings with collimation error `c` cancel when averaged:
--- 2 * mean = (dir + c) + (dir - c) = 2 * dir.
+-- Face-I and Face-II readings with collimation error `err` cancel when averaged:
+-- (dir + err) + (dir - err) = 2 * dir.
 pub face_mean_cancels_collimation :
-    (dir err : ℤ) → (dir + err) + (dir - err) ≡ 2 * dir
+    (dir err : ℤ) → (dir + err) + (dir - err) ≡ of_nat 2 * dir
 face_mean_cancels_collimation dir err = omega linear
 
--- Zenith index error `i` cancels in (z1 + i) + (z2 + i) = 2π (here represented as turn):
--- 2 * zenith = (z + i) + ((turn - z) + i) - (sum - turn).
+-- Zenith index error `idx` is isolated by adding Face-I and Face-II zenith readings.
 pub zenith_index_error_isolated :
-    (z turn idx : ℤ) → (z + idx) + (turn - z + idx) - turn ≡ 2 * idx
+    (z turn idx : ℤ) → (z + idx) + (turn - z + idx) - turn ≡ of_nat 2 * idx
 zenith_index_error_isolated z turn idx = omega linear
 
 -- Vertical distance difference of squares: d^2 = s^2 - dh^2 = (s - dh)(s + dh).

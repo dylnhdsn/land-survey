@@ -1,34 +1,38 @@
 -- Copyright 2027 land-survey
 -- SPDX-License-Identifier: Apache-2.0
--- Adjustment theorems: normal-equation minimizer identity (08-formal-proof.md #1),
--- residual certification, covariance propagation (#4), inductive n-leg Bowditch/compass
--- exact closure (#5), and redundancy sum (#10).
+-- Adjust theorems: normal-equation minimizer (#1), residual certification (§2.2),
+-- covariance propagation (#4), inductive n-leg Bowditch closure (#5), redundancy sum (#10).
 
-from native.Int use linear, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
+from native.Int use linear, of_nat, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
 from std.List use List, [], ◌∷◌
-from std.Path use ◌≡◌
+from std.Path use sym, ◌≡◌
 
--- 1D weighted normal equation completion of squares (08-formal-proof.md #1):
--- If normal equation holds (p * a * (l - a * x_hat) = 0), then:
--- p * (l - a * x)^2 = p * (l - a * x_hat)^2 + (p * a * a) * (x - x_hat)^2.
+-- 1D weighted normal equation completion of squares (08-formal-proof.md #1).
+-- Split residual into r = l - a * x_hat and step d = x - x_hat.
+pub complete_square_alg :
+    (p a r d : ℤ)
+    → p * (r - a * d) * (r - a * d)
+      ≡ p * r * r - (d * (p * a * r) + d * (p * a * r)) + p * a * a * d * d
+complete_square_alg p a r d = simp ring_laws (omega linear)
+
 pub normal_eq_complete_square_1d :
     (p a l x_hat x : ℤ)
-    → p * a * (l - a * x_hat) ≡ 0
+    → p * a * (l - a * x_hat) ≡ of_nat 0
     → p * (l - a * x) * (l - a * x)
       ≡ p * (l - a * x_hat) * (l - a * x_hat)
         + p * a * a * (x - x_hat) * (x - x_hat)
 normal_eq_complete_square_1d p a l x_hat x h =
-  simp ring_laws (omega linear h)
+  let step1 : l - a * x ≡ (l - a * x_hat) - a * (x - x_hat) = simp ring_laws (omega linear) in
+  rw step1 (rw (complete_square_alg p a (l - a * x_hat) (x - x_hat))
+    (rw h (simp ring_laws (omega linear))))
 
--- 2D residual certification identity (08-formal-proof.md §2.2):
--- For symmetric N = [[n00, n01], [n01, n11]] and gradient g = u - N x = (u - N x_hat) - N (x - x_hat),
--- the objective increase matches the quadratic form in dx = x - x_hat.
+-- 1D residual certification identity (08-formal-proof.md §2.2).
 pub normal_eq_quad_diff_1d :
     (n u x_hat x : ℤ)
     → n * x_hat ≡ u
     → (x - x_hat) * (n * x - u) ≡ n * (x - x_hat) * (x - x_hat)
 normal_eq_quad_diff_1d n u x_hat x h =
-  simp ring_laws (omega linear h)
+  rw (sym h) (simp ring_laws (omega linear))
 
 -- Linear covariance propagation 1D: Var(f * x + c) = f^2 * Var(x) (08-formal-proof.md #4).
 pub linear_prop_1d :
@@ -42,31 +46,27 @@ pub variance_shift_invariant :
     (x mu c : ℤ) → ((x + c) - (mu + c)) * ((x + c) - (mu + c)) ≡ (x - mu) * (x - mu)
 variance_shift_invariant x mu c = simp ring_laws (omega linear)
 
--- General n-leg Bowditch/compass rule closure by structural induction (08-formal-proof.md #5):
--- Each leg is a pair (delta, length). With cleared denominator S = sum lengths and misclosure f,
--- the adjusted scaled deltas are (S * d_i - f * s_i).
+-- General n-leg Bowditch/compass rule closure by structural induction (08-formal-proof.md #5).
 abbrev pub sum_fst : List (ℤ × ℤ) → ℤ
-sum_fst [] = 0
+sum_fst [] = of_nat 0
 sum_fst ((d, s) ∷ rest) = d + sum_fst rest
 
 abbrev pub sum_snd : List (ℤ × ℤ) → ℤ
-sum_snd [] = 0
+sum_snd [] = of_nat 0
 sum_snd ((d, s) ∷ rest) = s + sum_snd rest
 
 abbrev pub sum_compass_scaled : ℤ → ℤ → List (ℤ × ℤ) → ℤ
-sum_compass_scaled total misc [] = 0
+sum_compass_scaled total misc [] = of_nat 0
 sum_compass_scaled total misc ((d, s) ∷ rest) =
   (total * d - misc * s) + sum_compass_scaled total misc rest
 
--- Inductive lemma: sum_i (total * d_i - misc * s_i) = total * (sum d_i) - misc * (sum s_i).
 pub sum_compass_linear :
     (total misc : ℤ) (legs : List (ℤ × ℤ))
     → sum_compass_scaled total misc legs
       ≡ total * sum_fst legs - misc * sum_snd legs
-unfolding sum_compass_scaled sum_fst sum_snd
-sum_compass_linear total misc [] = omega linear
+sum_compass_linear total misc [] = simp ring_laws (omega linear)
 sum_compass_linear total misc ((d, s) ∷ rest) =
-  simp ring_laws (omega linear (sum_compass_linear total misc rest))
+  simp ring_laws (omega (linear, sum_compass_linear total misc rest))
 
 -- Main theorem: for ANY finite list of legs, compass adjustment closes to target b EXACTLY.
 pub compass_closes_any_n :
@@ -74,7 +74,18 @@ pub compass_closes_any_n :
     → sum_compass_scaled (sum_snd legs) (sum_fst legs - b) legs
       ≡ sum_snd legs * b
 compass_closes_any_n legs b =
-  simp ring_laws (omega linear (sum_compass_linear (sum_snd legs) (sum_fst legs - b) legs))
+  rw (sum_compass_linear (sum_snd legs) (sum_fst legs - b) legs) (simp ring_laws (omega linear))
+
+-- 2x2 matrix linear covariance propagation F * Sigma * F^T preserves symmetry (08-formal-proof.md #4):
+-- When Sigma is symmetric (s10 = s01), the off-diagonal entries of F * Sigma * F^T are equal.
+pub cov_prop_2x2_symmetric :
+    (f00 f01 f10 f11 s00 s01 s11 : ℤ)
+    → let p00 = f00 * s00 + f01 * s01 in
+      let p01 = f00 * s01 + f01 * s11 in
+      let p10 = f10 * s00 + f11 * s01 in
+      let p11 = f10 * s01 + f11 * s11 in
+      (p00 * f10 + p01 * f11) ≡ (p10 * f00 + p11 * f01)
+cov_prop_2x2_symmetric f00 f01 f10 f11 s00 s01 s11 = simp ring_laws (omega linear)
 
 -- Redundancy accounting (08-formal-proof.md #10).
 pub redundancy_block_sum :

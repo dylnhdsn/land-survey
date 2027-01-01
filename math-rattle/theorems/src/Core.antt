@@ -2,8 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Core surveying math theorems: exact rational length unit conversions (01-geodesy.md G.1).
 
-from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
-from native.Rat use computes, field_computes, nat, reduce, sound, ℚ, ◌*◌, ◌+◌, ◌-◌, ◌//◌
+from native.Rat use computes, nat, reduce, ℚ, ◌*◌, ◌//◌
 from std.Path use refl, ◌≡◌
 
 -- Exact conversion factors in metres (01-geodesy.md G.1).
@@ -48,7 +47,7 @@ pub intl_10000_is_3048m :
 unfolding computes
 intl_10000_is_3048m = refl
 
--- 1 square chain (66 x 66 ft) equals exactly 1/10 acre (4356 / 43560).
+-- 1 square chain (66 x 66 ft) equals exactly 4356 sq ft, and 10 sq chains equal 1 acre.
 pub sq_chain_is_tenth_acre :
     reduce (chain_us_survey_feet * chain_us_survey_feet) ≡ nat 4356
 unfolding computes
