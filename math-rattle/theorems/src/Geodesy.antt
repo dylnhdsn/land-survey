@@ -1,0 +1,83 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Geodesy theorems: ellipsoid eccentricity identities and small-angle Helmert exact inverse
+-- (docs/research/math/01-geodesy.md A.1, D.2; 08-formal-proof.md Candidate #7).
+
+from native.Int use linear, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
+from std.Path use refl, ◌≡◌
+
+-- Ellipsoid algebraic identity: 1 - e^2 = (1 - f)^2 where e^2 = 2f - f^2.
+pub one_minus_e2_eq_sq :
+    (f : ℤ) → (1 - (2 * f - f * f)) ≡ (1 - f) * (1 - f)
+one_minus_e2_eq_sq f = simp ring_laws (omega linear)
+
+-- Second flattening relationship: (1 - f)^2 = 1 - 2f + f^2.
+pub semi_minor_ratio_sq :
+    (f : ℤ) → (1 - f) * (1 - f) ≡ 1 - 2 * f + f * f
+semi_minor_ratio_sq f = simp ring_laws (omega linear)
+
+-- 3D vector over integers (scales directly to rationals/reals without denominators).
+record Vec3 : Type 0 where
+  x : ℤ
+  y : ℤ
+  z : ℤ
+
+abbrev pub vadd : Vec3 → Vec3 → Vec3
+vadd a b = record { x = a.x + b.x; y = a.y + b.y; z = a.z + b.z }
+
+abbrev pub vsub : Vec3 → Vec3 → Vec3
+vsub a b = record { x = a.x - b.x; y = a.y - b.y; z = a.z - b.z }
+
+abbrev pub vscale : ℤ → Vec3 → Vec3
+vscale c a = record { x = c * a.x; y = c * a.y; z = c * a.z }
+
+abbrev pub dot3 : Vec3 → Vec3 → ℤ
+dot3 a b = a.x * b.x + a.y * b.y + a.z * b.z
+
+abbrev pub cross3 : Vec3 → Vec3 → Vec3
+cross3 a b =
+  record
+    { x = a.y * b.z - a.z * b.y
+    ; y = a.z * b.x - a.x * b.z
+    ; z = a.x * b.y - a.y * b.x
+    }
+
+-- Small-angle Helmert forward map (numerator form): y = c * p + r x p.
+abbrev pub helmert_lin : ℤ → Vec3 → Vec3 → Vec3
+helmert_lin c r p = vadd (vscale c p) (cross3 r p)
+
+-- Small-angle Helmert inverse numerator: c^2 * y - c * (r x y) + r * (r . y).
+abbrev pub helmert_inv_num : ℤ → Vec3 → Vec3 → Vec3
+helmert_inv_num c r y =
+  vadd (vsub (vscale (c * c) y) (vscale c (cross3 r y))) (vscale (dot3 r y) r)
+
+-- Exact denominator scalar: d = c * (c^2 + |r|^2).
+abbrev pub helmert_denom : ℤ → Vec3 → ℤ
+helmert_denom c r = c * (c * c + dot3 r r)
+
+-- Translation cancels before linear inversion: (T + y) - T = y.
+pub helmert_translation_cancels :
+    (t y : Vec3) → vsub (vadd t y) t ≡ y
+helmert_translation_cancels t y =
+  ap3 (omega linear) (omega linear) (omega linear)
+  where
+    ap3 : {a₁ a₂ b₁ b₂ c₁ c₂ : ℤ} → a₁ ≡ a₂ → b₁ ≡ b₂ → c₁ ≡ c₂
+      → (record { x = a₁; y = b₁; z = c₁ } : Vec3) ≡ record { x = a₂; y = b₂; z = c₂ }
+    ap3 p q s = rw (p, q, s) refl
+
+-- Exact algebraic identity: for ALL c, r, p, the inverse numerator equals d * p.
+-- (With d = c * (c^2 + |r|^2) != 0, dividing by d gives exact p back.)
+pub helmert_inv_fwd_x :
+    (c : ℤ) (r p : Vec3)
+    → (helmert_inv_num c r (helmert_lin c r p)).x ≡ helmert_denom c r * p.x
+helmert_inv_fwd_x c r p = simp ring_laws (omega linear)
+
+pub helmert_inv_fwd_y :
+    (c : ℤ) (r p : Vec3)
+    → (helmert_inv_num c r (helmert_lin c r p)).y ≡ helmert_denom c r * p.y
+helmert_inv_fwd_y c r p = simp ring_laws (omega linear)
+
+pub helmert_inv_fwd_z :
+    (c : ℤ) (r p : Vec3)
+    → (helmert_inv_num c r (helmert_lin c r p)).z ≡ helmert_denom c r * p.z
+helmert_inv_fwd_z c r p = simp ring_laws (omega linear)

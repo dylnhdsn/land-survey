@@ -1,0 +1,10 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Root module for machine-checked land surveying mathematical theorems in AnTT.
+
+pub mod Core
+pub mod Geodesy
+pub mod Observations
+pub mod Adjust
+pub mod Cogo
+pub mod Gnss

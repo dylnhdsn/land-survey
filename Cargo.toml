@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["ui"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,7 +22,9 @@ landsurvey-geodesy = { path = "crates/geodesy" }
 landsurvey-gnss = { path = "crates/gnss" }
 landsurvey-imaging = { path = "crates/imaging" }
 landsurvey-jobs = { path = "crates/jobs" }
+landsurvey-math-bridge = { path = "crates/math-bridge" }
 landsurvey-observations = { path = "crates/observations" }
+landsurvey-presenter = { path = "crates/presenter" }
 landsurvey-testkit = { path = "crates/testkit" }
 
 # Every line below is explained in docs/dev/DEPENDENCIES.md.

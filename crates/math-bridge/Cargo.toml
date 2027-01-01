@@ -1,0 +1,21 @@
+[package]
+name = "landsurvey-math-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+landsurvey-adjust.workspace = true
+landsurvey-cogo.workspace = true
+landsurvey-core.workspace = true
+landsurvey-geodesy.workspace = true
+landsurvey-gnss.workspace = true
+landsurvey-observations.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

@@ -43,3 +43,9 @@ The crate `fetch` uses the TLS library of the system, and the certificates come 
 - **Linux:** OpenSSL with its headers and `pkg-config`, for example `libssl-dev` and `pkg-config` on Debian and Ubuntu, `openssl-devel` on Fedora; to run, OpenSSL and the package `ca-certificates`. Not tested.
 - **macOS:** nothing to install (Security framework). Not tested.
 - The test of the certificate check needs the program `openssl`, which comes with Git for Windows (Git Bash has it on its path). Without it the test prints `SKIPPED`.
+
+## GPUI Desktop App (`ui/`), Sensors (`sensors/`), and Rattle Math (`math-rattle/`)
+
+- `ui/` is a standalone Cargo workspace (`exclude = ["ui"]` in root `Cargo.toml`) pinned to `gpui = "=0.2.2"` for Rust 1.95.0 compatibility. Always build it with its own target folder: `CARGO_TARGET_DIR=<parent>/land-survey-target/rattle-gpui-ui`.
+- Run `python sensors/check.py` to enforce the monotonic ratchet guards in `sensors/held/*.json`.
+- Rattle/AnTT math and proofs (`math-rattle/`) build inside WSL2 Ubuntu ext4 (`~/land-survey-math`); sync via `python sensors/sync_math_rattle.py`. See `docs/dev/ARCHITECTURE-RATTLE-GPUI.md` for full commands.

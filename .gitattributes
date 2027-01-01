@@ -1,3 +1,12 @@
 
 # The hash of these files is part of a test.
 crates/cli/tests/examples/public/* -text
+
+# Rattle, AnTT, and Bazel files must keep LF line endings.
+*.rt text eol=lf
+*.antt text eol=lf
+*.bazel text eol=lf
+*.bzl text eol=lf
+MODULE.bazel text eol=lf
+.bazelrc text eol=lf
+.bazelversion text eol=lf
