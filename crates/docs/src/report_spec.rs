@@ -168,6 +168,12 @@ pub struct ReportSpec {
     /// Appendices following main sections.
     #[serde(default)]
     pub appendices: Vec<ReportSection>,
+    /// Optional built-in theme ID (defaults to `"caltrans_monochrome_report"`).
+    #[serde(default)]
+    pub theme_id: Option<String>,
+    /// Optional JSON overrides merged into the resolved `DocTheme`.
+    #[serde(default)]
+    pub theme_overrides: Option<serde_json::Value>,
 }
 
 fn default_true() -> bool {

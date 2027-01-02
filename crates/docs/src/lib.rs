@@ -30,7 +30,20 @@ pub mod report_charts;
 mod report_presets;
 pub mod report_render;
 mod report_spec;
+pub mod semantic;
+pub mod semantic_audit;
+mod semantic_compose;
 pub mod spec;
+pub mod theme;
+mod theme_defs;
+mod tree_blocks;
+mod tree_components;
+pub mod tree_render;
+pub mod viewer;
+mod viewer_charts;
+mod viewer_script;
+mod viewer_specimens;
+mod viewer_template;
 pub mod xml;
 pub mod zip_store;
 
@@ -38,7 +51,7 @@ pub use cad_standards::{
     CadLayerDef, CadRole, CadStandardId, CadStandardProfile, CadUnits, LinetypeDef,
     get_cad_standard, list_cad_standards,
 };
-pub use docx_writer::{export_plat_summary_docx, export_report_docx};
+pub use docx_writer::{export_plat_summary_docx, export_report_docx, export_report_docx_themed};
 pub use dxf_verify::{DxfAuditSummary, verify_dxf_ac1015};
 pub use dxf_writer::export_plat_dxf;
 pub use geom::{MapTransform, Pt, Rect, bearing_and_distance, dms_from_deg};
@@ -56,7 +69,12 @@ pub use profiles::{
     list_jurisdiction_profiles,
 };
 pub use report_charts::render_chart_svg;
-pub use report_render::render_report_html;
+pub use report_render::{render_report_html, render_report_html_themed};
+pub use semantic::{DataSource, DocNode, SemanticRole, Semantics, SizeSpec, SizedNode, compose_plat_tree};
+pub use semantic_audit::{SemanticAuditReport, audit_semantic_tree};
+pub use theme::{DocTheme, PanelFraming, TableStyle, ThemeId, apply_theme_overrides, get_theme, list_themes};
+pub use tree_render::{ResolvedNode, render_plat_html_themed, render_plat_svg_themed, render_tree_html, render_tree_svg};
+pub use viewer::render_component_viewer_html;
 pub use spec::{
     ChartBar, ChartSpec, ChartThreshold, CorsBasisSpec, DocSpec, GisContext, GisPolyline,
     LocationMapSpec, MapTable, ParcelPoly, PlatKind, PlatMetadata, PlatSpec, PointKind,

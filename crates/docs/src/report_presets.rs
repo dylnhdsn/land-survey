@@ -89,6 +89,8 @@ pub fn preset_geodetic_report() -> ReportSpec {
                 ],
             }],
         }],
+        theme_id: None,
+        theme_overrides: None,
     }
 }
 

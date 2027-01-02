@@ -103,3 +103,22 @@ fn presenter_snapshot_adapter_builds_valid_plat_and_report() {
     let docx = export_report_docx(&rep).unwrap();
     assert!(docx.starts_with(b"PK\x03\x04"));
 }
+
+#[test]
+fn component_viewer_html_embeds_valid_catalog_and_all_specimens() {
+    let html = landsurvey_docs::render_component_viewer_html().unwrap();
+    assert!(html.contains("<script id=\"catalog-data\" type=\"application/json\">"));
+    let start_tag = "<script id=\"catalog-data\" type=\"application/json\">";
+    let start = html.find(start_tag).unwrap() + start_tag.len();
+    let end = html[start..].find("</script>").unwrap() + start;
+    let unescaped = html[start..end].replace("<\\/", "</");
+    let catalog: serde_json::Value = serde_json::from_str(&unescaped).unwrap();
+
+    assert_eq!(catalog["presets"].as_array().unwrap().len(), 4);
+    assert_eq!(catalog["plat_specimens"].as_array().unwrap().len(), 8);
+    assert_eq!(catalog["chart_specimens"].as_array().unwrap().len(), 3);
+    assert_eq!(catalog["cad_standards"].as_array().unwrap().len(), 3);
+    assert_eq!(catalog["profiles"].as_array().unwrap().len(), 6);
+    assert_eq!(catalog["dxf_summary"]["acad_ver"], "AC1015");
+    assert_eq!(catalog["dxf_summary"]["dangling_pointers"], 0);
+}

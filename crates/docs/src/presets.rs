@@ -224,6 +224,8 @@ fn base_plat(plat_kind: PlatKind, profile_id: &str, sheet: SheetSize, title: &st
         statements: default_statements_for(profile_id),
         show_buildings: None,
         profile_overrides: None,
+        theme_id: None,
+        theme_overrides: None,
     }
 }
 

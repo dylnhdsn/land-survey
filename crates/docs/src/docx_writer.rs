@@ -2,9 +2,10 @@
 
 use crate::docx_parts::{
     content_types_xml, core_props_xml, document_rels_xml, footer_xml, header_xml, root_rels_xml,
-    settings_xml, styles_xml,
+    settings_xml, styles_xml_themed,
 };
 use crate::spec::{ChartSpec, PlatSpec, ReportBlock, ReportSection, ReportSpec, TableSpec};
+use crate::theme::{DocTheme, apply_theme_overrides, caltrans_monochrome_report, get_theme};
 use crate::xml::escape_xml;
 use crate::zip_store::ZipArchiveBuilder;
 use crate::{Error, Result};
@@ -181,8 +182,20 @@ fn append_section(
     }
 }
 
-/// Exports a `ReportSpec` into a valid, editable OOXML `.docx` ZIP byte vector.
+/// Exports a `ReportSpec` into a valid, editable OOXML `.docx` ZIP byte vector using the spec's theme.
 pub fn export_report_docx(spec: &ReportSpec) -> Result<Vec<u8>> {
+    let mut theme = match &spec.theme_id {
+        Some(id) => get_theme(id)?,
+        None => caltrans_monochrome_report(),
+    };
+    if let Some(ov) = &spec.theme_overrides {
+        apply_theme_overrides(&mut theme, ov)?;
+    }
+    export_report_docx_themed(spec, &theme)
+}
+
+/// Exports a `ReportSpec` into a valid, editable OOXML `.docx` styled with `theme`.
+pub fn export_report_docx_themed(spec: &ReportSpec, theme: &DocTheme) -> Result<Vec<u8>> {
     let mut media: Vec<(String, String, Vec<u8>)> = Vec::new();
     let mut body = String::with_capacity(16 * 1024);
 
@@ -241,7 +254,7 @@ pub fn export_report_docx(spec: &ReportSpec) -> Result<Vec<u8>> {
     zip.add_entry("_rels/.rels", root_rels_xml().as_bytes())?;
     zip.add_entry("docProps/core.xml", core_props_xml(&spec.title, &spec.pls_name).as_bytes())?;
     zip.add_entry("word/_rels/document.xml.rels", document_rels_xml(&media_rels).as_bytes())?;
-    zip.add_entry("word/styles.xml", styles_xml().as_bytes())?;
+    zip.add_entry("word/styles.xml", styles_xml_themed(theme).as_bytes())?;
     zip.add_entry("word/settings.xml", settings_xml().as_bytes())?;
     zip.add_entry("word/header1.xml", header_xml(&spec.running_header).as_bytes())?;
     zip.add_entry("word/footer1.xml", footer_xml(&spec.running_footer).as_bytes())?;
@@ -277,6 +290,8 @@ pub fn export_plat_summary_docx(spec: &PlatSpec) -> Result<Vec<u8>> {
             ],
         }],
         appendices: Vec::new(),
+        theme_id: spec.theme_id.clone(),
+        theme_overrides: spec.theme_overrides.clone(),
     };
     export_report_docx(&report)
 }

@@ -745,4 +745,5 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
         DOCS,
         r#"{"document": {"kind": "report", "title": "EXAMPLE REPORT"}, "output_md": "doc-build-example.md"}"#,
     ),
+    ("doc viewer", DOCS, r#"{"output": "component-viewer.html"}"#),
 ];

@@ -276,4 +276,10 @@ pub struct PlatSpec {
     /// Optional JSON overrides merged into the jurisdiction profile.
     #[serde(default)]
     pub profile_overrides: Option<Value>,
+    /// Optional built-in theme ID (defaults to `"sonoma_modern_archival"`).
+    #[serde(default)]
+    pub theme_id: Option<String>,
+    /// Optional JSON overrides merged into the resolved `DocTheme`.
+    #[serde(default)]
+    pub theme_overrides: Option<Value>,
 }

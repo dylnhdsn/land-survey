@@ -219,6 +219,7 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `doc preset` | emits a starter JSON document spec for a plat or technical report | new file |
 | `doc audit` | runs geometric, statutory, seal-clearance, and forbidden-token checks on a plat spec | nothing |
 | `doc build` | renders HTML, SVG, PDF, AC1015 DXF, editable DOCX, and/or Markdown from a document spec | new file |
+| `doc viewer` | generates a standalone offline interactive HTML component library viewer | new file |
 
 `landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works. Every command has such an entry. The errors are those that can come out of the libraries behind it, so the list is longer than what a single request can meet.
 

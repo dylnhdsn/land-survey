@@ -3,18 +3,19 @@
 use crate::request::{Failure, Request};
 use crate::{Command, Outcome};
 use landsurvey_docs::{
-    CadStandardId, DocSpec, audit_plat, export_plat_dxf, export_plat_markdown,
-    export_plat_summary_docx, export_report_docx, export_report_markdown, get_cad_standard,
-    list_cad_standards, list_jurisdiction_profiles, preset_alta_exhibit, preset_corner_record,
-    preset_geodetic_report, preset_parcel_map, preset_record_of_survey, render_html_to_pdf,
-    render_plat_html, render_plat_svg, render_report_html, render_report_pdf_two_pass,
-    verify_dxf_ac1015,
+    CadStandardId, DocSpec, apply_theme_overrides, audit_plat, export_plat_dxf,
+    export_plat_markdown, export_plat_summary_docx, export_report_docx_themed, get_cad_standard,
+    get_theme, list_cad_standards, list_jurisdiction_profiles, list_themes, preset_alta_exhibit,
+    preset_corner_record, preset_geodetic_report, preset_parcel_map, preset_record_of_survey,
+    render_component_viewer_html, render_html_to_pdf, render_plat_html, render_plat_html_themed,
+    render_plat_svg, render_plat_svg_themed, render_report_html_themed,
+    render_report_pdf_two_pass, verify_dxf_ac1015,
 };
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
-/// Returns the 4 `doc` subcommands chained into the CLI command registry.
-pub(crate) fn commands() -> [Command; 4] {
+/// Returns the 5 `doc` subcommands chained into the CLI command registry.
+pub(crate) fn commands() -> [Command; 5] {
     [
         Command {
             name: "doc profiles",
@@ -44,7 +45,28 @@ pub(crate) fn commands() -> [Command; 4] {
             fields: build_fields,
             run: build,
         },
+        Command {
+            name: "doc viewer",
+            does: "Generates a standalone offline interactive HTML component library viewer.",
+            changes: "new file",
+            fields: viewer_fields,
+            run: viewer,
+        },
     ]
+}
+
+fn viewer_fields() -> Value {
+    json!({
+        "output": "path to write the standalone HTML component library viewer",
+    })
+}
+
+fn viewer(mut request: Request) -> Outcome {
+    let output_path = request.text("output")?;
+    request.finish()?;
+    let html = render_component_viewer_html().map_err(|e| doc_err(e.to_string()))?;
+    write_bytes(&output_path, html.as_bytes())?;
+    Ok((json!({ "output": output_path, "bytes": html.len() }), Vec::new()))
 }
 
 fn preset_fields() -> Value {
@@ -68,6 +90,7 @@ fn build_fields() -> Value {
         "spec": "optional path to a JSON document spec file",
         "document": "optional inline JSON document spec object",
         "cad_standard": "optional override: ncs_v6 | caltrans_cadd | civil3d_survey",
+        "theme": "optional theme override: sonoma_modern_archival | classic_boxed_plat | caltrans_monochrome_report | alta_corporate_color | dark_cad_blueprint",
         "output_html": "optional output path for HTML",
         "output_svg": "optional output path for vector SVG (plats only)",
         "output_pdf": "optional output path for exact-size PDF via headless Chrome/Edge",
@@ -137,6 +160,7 @@ fn profiles(request: Request) -> Outcome {
         json!({
             "jurisdictions": list_jurisdiction_profiles(),
             "cad_standards": list_cad_standards(),
+            "themes": list_themes(),
         }),
         Vec::new(),
     ))
@@ -190,6 +214,7 @@ fn audit(mut request: Request) -> Outcome {
 fn build(mut request: Request) -> Outcome {
     let mut doc = load_doc_spec(&mut request)?;
     let cad_override = request.optional_text("cad_standard")?;
+    let theme_override = request.optional_text("theme")?;
     let out_html = request.optional_text("output_html")?;
     let out_svg = request.optional_text("output_svg")?;
     let out_pdf = request.optional_text("output_pdf")?;
@@ -206,9 +231,23 @@ fn build(mut request: Request) -> Outcome {
                 plat.cad_standard = parse_cad_standard(&name)?;
             }
             let report = audit_plat(plat).map_err(|e| doc_err(e.to_string()))?;
-            let html = render_plat_html(plat).map_err(|e| doc_err(e.to_string()))?;
+            let chosen_theme = theme_override.or_else(|| plat.theme_id.clone());
+            let (html, svg) = if let Some(tid) = &chosen_theme {
+                let mut theme = get_theme(tid).map_err(|e| doc_err(e.to_string()))?;
+                if let Some(ov) = &plat.theme_overrides {
+                    apply_theme_overrides(&mut theme, ov).map_err(|e| doc_err(e.to_string()))?;
+                }
+                (
+                    render_plat_html_themed(plat, &theme).map_err(|e| doc_err(e.to_string()))?,
+                    render_plat_svg_themed(plat, &theme).map_err(|e| doc_err(e.to_string()))?,
+                )
+            } else {
+                (
+                    render_plat_html(plat).map_err(|e| doc_err(e.to_string()))?,
+                    render_plat_svg(plat).map_err(|e| doc_err(e.to_string()))?,
+                )
+            };
             if let Some(path) = out_svg {
-                let svg = render_plat_svg(plat).map_err(|e| doc_err(e.to_string()))?;
                 write_bytes(&path, svg.as_bytes())?;
                 outputs.insert("svg".to_owned(), json!(path));
             }
@@ -253,8 +292,19 @@ fn build(mut request: Request) -> Outcome {
             ))
         }
         DocSpec::Report(rep) => {
+            if let Some(tid) = theme_override {
+                rep.theme_id = Some(tid);
+            }
+            let mut theme = get_theme(
+                rep.theme_id.as_deref().unwrap_or("caltrans_monochrome_report"),
+            )
+            .map_err(|e| doc_err(e.to_string()))?;
+            if let Some(ov) = &rep.theme_overrides {
+                apply_theme_overrides(&mut theme, ov).map_err(|e| doc_err(e.to_string()))?;
+            }
             if let Some(path) = out_html {
-                let html = render_report_html(rep, None).map_err(|e| doc_err(e.to_string()))?;
+                let html = render_report_html_themed(rep, &theme, None)
+                    .map_err(|e| doc_err(e.to_string()))?;
                 write_bytes(&path, html.as_bytes())?;
                 outputs.insert("html".to_owned(), json!(path));
             }
@@ -264,12 +314,13 @@ fn build(mut request: Request) -> Outcome {
                 outputs.insert("pdf".to_owned(), json!(path));
             }
             if let Some(path) = out_docx {
-                let bytes = export_report_docx(rep).map_err(|e| doc_err(e.to_string()))?;
+                let bytes = export_report_docx_themed(rep, &theme)
+                    .map_err(|e| doc_err(e.to_string()))?;
                 write_bytes(&path, &bytes)?;
                 outputs.insert("docx".to_owned(), json!(path));
             }
             if let Some(path) = out_md {
-                write_bytes(&path, export_report_markdown(rep).as_bytes())?;
+                write_bytes(&path, landsurvey_docs::export_report_markdown(rep).as_bytes())?;
                 outputs.insert("md".to_owned(), json!(path));
             }
             if out_svg.is_some() {

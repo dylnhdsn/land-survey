@@ -72,5 +72,9 @@ fn doc_profiles_preset_audit_and_build() {
     for p in [&out_html, &out_svg, &out_dxf, &out_docx, &out_md] {
         assert!(std::fs::metadata(p).unwrap().len() > 100, "missing output: {}", p.display());
     }
+    let out_viewer = tmp.join("viewer.html");
+    let vres = run_json(&["doc", "viewer", "--output", out_viewer.to_str().unwrap()], None);
+    assert!(vres["result"]["bytes"].as_u64().unwrap() > 20_000);
+    assert!(std::fs::metadata(&out_viewer).unwrap().len() > 20_000);
     let _ = std::fs::remove_dir_all(&tmp);
 }

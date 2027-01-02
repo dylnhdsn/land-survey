@@ -78,7 +78,7 @@ pub fn settings_xml() -> &'static str {
 "#
 }
 
-/// Generates monochrome engineering `word/styles.xml` (`Times New Roman` + `Consolas`).
+/// Generates default monochrome engineering `word/styles.xml`.
 pub fn styles_xml() -> &'static str {
     r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
@@ -130,6 +130,31 @@ pub fn styles_xml() -> &'static str {
   </w:style>
 </w:styles>
 "#
+}
+
+/// Generates themed `word/styles.xml` applying `theme` colors and primary font family.
+pub fn styles_xml_themed(theme: &crate::theme::DocTheme) -> String {
+    let strip = |hex: &str| hex.trim_start_matches('#').to_ascii_uppercase();
+    let ink = strip(&theme.palette.ink);
+    let accent = strip(&theme.palette.boundary_ink);
+    let fill = strip(&theme.palette.callout_fill);
+    let first_font = |stack: &str, fallback: &str| -> String {
+        stack
+            .split(',')
+            .next()
+            .map(|s| s.trim().trim_matches('\'').trim_matches('"'))
+            .filter(|s| !s.is_empty())
+            .unwrap_or(fallback)
+            .to_owned()
+    };
+    let body_font = first_font(&theme.typography.body_font, "Times New Roman");
+    let mono_font = first_font(&theme.typography.mono_font, "Consolas");
+    styles_xml()
+        .replace("w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:cs=\"Times New Roman\"", &format!("w:ascii=\"{body_font}\" w:hAnsi=\"{body_font}\" w:cs=\"{body_font}\""))
+        .replace("w:ascii=\"Consolas\" w:hAnsi=\"Consolas\"", &format!("w:ascii=\"{mono_font}\" w:hAnsi=\"{mono_font}\""))
+        .replace("w:val=\"000000\"", &format!("w:val=\"{ink}\""))
+        .replace("w:color=\"000000\"", &format!("w:color=\"{accent}\""))
+        .replace("w:fill=\"F5F5F5\"", &format!("w:fill=\"{fill}\""))
 }
 
 /// Generates `word/header1.xml`.

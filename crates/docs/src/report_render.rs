@@ -2,21 +2,41 @@
 
 use crate::report_charts::render_chart_svg;
 use crate::spec::{ReportBlock, ReportSection, ReportSpec, TableSpec};
+use crate::theme::{DocTheme, apply_theme_overrides, caltrans_monochrome_report, get_theme};
 use crate::xml::{escape_attr, escape_xml};
 use crate::Result;
 use std::collections::BTreeMap;
 
-/// Renders a formal monochrome US Letter (`8.5" x 11"`) HTML technical report.
+/// Renders a formal US Letter (`8.5" x 11"`) HTML technical report using the spec's
+/// configured theme (defaulting to `caltrans_monochrome_report`).
+pub fn render_report_html(
+    spec: &ReportSpec,
+    toc_pages: Option<&BTreeMap<String, usize>>,
+) -> Result<String> {
+    let mut theme = match &spec.theme_id {
+        Some(id) => get_theme(id)?,
+        None => caltrans_monochrome_report(),
+    };
+    if let Some(ov) = &spec.theme_overrides {
+        apply_theme_overrides(&mut theme, ov)?;
+    }
+    render_report_html_themed(spec, &theme, toc_pages)
+}
+
+/// Renders a US Letter (`8.5" x 11"`) HTML technical report styled with `theme`.
 ///
 /// When `toc_pages` is provided (from pass 1 of a 2-pass PDF build), exact page
 /// numbers are printed in the Table of Contents leader lines.
-pub fn render_report_html(
+pub fn render_report_html_themed(
     spec: &ReportSpec,
+    theme: &DocTheme,
     toc_pages: Option<&BTreeMap<String, usize>>,
 ) -> Result<String> {
     let mut html = String::new();
     let hdr_left = escape_xml(&spec.running_header);
     let ftr_left = escape_xml(&spec.running_footer);
+    let pal = &theme.palette;
+    let ty = &theme.typography;
 
     html.push_str(&format!(
         r#"<!DOCTYPE html>
@@ -28,10 +48,10 @@ pub fn render_report_html(
 @page {{
   size: 8.5in 11in;
   margin: 0.9in 0.8in 0.85in 0.8in;
-  @top-left {{ content: "{hdr_left}"; font: 8pt "Times New Roman", Georgia, serif; color: #333; border-bottom: 0.5pt solid #888; padding-bottom: 4pt; width: 100%; }}
-  @top-right {{ content: ""; border-bottom: 0.5pt solid #888; padding-bottom: 4pt; }}
-  @bottom-left {{ content: "{ftr_left}"; font: 8pt "Times New Roman", Georgia, serif; color: #333; border-top: 0.5pt solid #888; padding-top: 4pt; }}
-  @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font: 8pt "Times New Roman", Georgia, serif; color: #333; border-top: 0.5pt solid #888; padding-top: 4pt; }}
+  @top-left {{ content: "{hdr_left}"; font: 8pt {body_font}; color: {muted}; border-bottom: 0.5pt solid {border}; padding-bottom: 4pt; width: 100%; }}
+  @top-right {{ content: ""; border-bottom: 0.5pt solid {border}; padding-bottom: 4pt; }}
+  @bottom-left {{ content: "{ftr_left}"; font: 8pt {body_font}; color: {muted}; border-top: 0.5pt solid {border}; padding-top: 4pt; }}
+  @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font: 8pt {body_font}; color: {muted}; border-top: 0.5pt solid {border}; padding-top: 4pt; }}
 }}
 @page :first {{
   margin: 1in 0.85in 0.9in 0.85in;
@@ -40,43 +60,55 @@ pub fn render_report_html(
   @bottom-left {{ content: none; border: none; }}
   @bottom-right {{ content: none; border: none; }}
 }}
-body {{ font-family: "Times New Roman", Georgia, serif; font-size: 10pt; line-height: 1.38; color: #000; background: #fff; margin: 0; padding: 0; }}
+body {{ font-family: {body_font}; font-size: {body_pt:.1}pt; line-height: 1.38; color: {ink}; background: {paper}; margin: 0; padding: 0; }}
 .cover {{ page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; min-height: 8.9in; }}
-.cover-rule {{ border-top: 2pt solid #000; border-bottom: 0.6pt solid #000; height: 3pt; margin: 18pt 0; }}
-.cover-title {{ font-size: 20pt; font-weight: 700; letter-spacing: 0.6pt; text-transform: uppercase; margin: 0 0 8pt 0; }}
-.cover-sub {{ font-size: 12pt; margin: 0; color: #222; }}
+.cover-rule {{ border-top: 2pt solid {border}; border-bottom: 0.6pt solid {border}; height: 3pt; margin: 18pt 0; }}
+.cover-title {{ font-family: {display_font}; font-size: 20pt; font-weight: 700; letter-spacing: 0.6pt; text-transform: uppercase; margin: 0 0 8pt 0; color: {accent}; }}
+.cover-sub {{ font-size: 12pt; margin: 0; color: {muted}; }}
 .meta-tbl {{ width: 100%; border-collapse: collapse; margin: 24pt 0; font-size: 9.5pt; }}
 .meta-tbl td {{ padding: 5pt 8pt; border-bottom: 0.5pt solid #999; vertical-align: top; }}
 .meta-tbl td:first-child {{ width: 32%; font-weight: 700; text-transform: uppercase; font-size: 8.5pt; letter-spacing: 0.4pt; }}
-.seal-box {{ border: 0.8pt solid #000; padding: 14pt; margin-top: 28pt; min-height: 1.9in; display: flex; justify-content: space-between; align-items: flex-end; }}
+.seal-box {{ border: 0.8pt solid {border}; padding: 14pt; margin-top: 28pt; min-height: 1.9in; display: flex; justify-content: space-between; align-items: flex-end; }}
 .toc-page {{ page-break-after: always; }}
 .toc-row {{ display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.4pt dotted #aaa; padding: 3pt 0; font-size: 9.8pt; }}
-.toc-row a {{ color: #000; text-decoration: none; }}
-h1 {{ font-size: 13pt; font-weight: 700; border-bottom: 1pt solid #000; padding-bottom: 2pt; margin: 16pt 0 8pt 0; page-break-after: avoid; }}
+.toc-row a {{ color: {ink}; text-decoration: none; }}
+h1 {{ font-family: {display_font}; font-size: 13pt; font-weight: 700; color: {accent}; border-bottom: 1pt solid {border}; padding-bottom: 2pt; margin: 16pt 0 8pt 0; page-break-after: avoid; }}
 h2 {{ font-size: 10.5pt; font-weight: 700; margin: 12pt 0 4pt 0; page-break-after: avoid; }}
 p {{ margin: 0 0 7pt 0; text-align: justify; }}
 ul {{ margin: 4pt 0 8pt 18pt; padding: 0; list-style-type: disc; }}
 ol {{ margin: 4pt 0 8pt 18pt; padding: 0; list-style-type: decimal; }}
 li {{ margin-bottom: 3pt; }}
-.formula {{ border-left: 1.8pt solid #000; background: #f6f6f6; padding: 7pt 10pt; margin: 8pt 0; font-family: "Consolas", "Courier New", monospace; font-size: 8.5pt; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }}
-.callout {{ border: 0.75pt solid #000; padding: 7pt 10pt; margin: 9pt 0; break-inside: avoid; }}
-.callout-title {{ font-weight: 700; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.4pt; margin-bottom: 3pt; }}
+.formula {{ border-left: 1.8pt solid {accent}; background: {callout}; padding: 7pt 10pt; margin: 8pt 0; font-family: {mono_font}; font-size: 8.5pt; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }}
+.callout {{ border: 0.75pt solid {border}; background: {callout}; padding: 7pt 10pt; margin: 9pt 0; break-inside: avoid; }}
+.callout-title {{ font-weight: 700; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.4pt; margin-bottom: 3pt; color: {accent}; }}
 .tbl-caption {{ font-weight: 700; font-size: 9pt; margin: 10pt 0 3pt 0; page-break-after: avoid; }}
-table.eng {{ width: 100%; border-collapse: collapse; border-top: 1.1pt solid #000; border-bottom: 1.1pt solid #000; font-size: 8.4pt; margin-bottom: 4pt; }}
-table.eng thead {{ display: table-header-group; }}
-table.eng th {{ text-align: left; border-bottom: 0.75pt solid #000; padding: 3.5pt 5pt; font-weight: 700; }}
+table.eng {{ width: 100%; border-collapse: collapse; border-top: 1.1pt solid {border}; border-bottom: 1.1pt solid {border}; font-size: 8.4pt; margin-bottom: 4pt; }}
+table.eng thead {{ display: table-header-group; background: {th_fill}; }}
+table.eng th {{ text-align: left; border-bottom: 0.75pt solid {border}; padding: 3.5pt 5pt; font-weight: 700; }}
 table.eng td {{ padding: 2.8pt 5pt; border-bottom: 0.35pt solid #d8d8d8; vertical-align: top; }}
 table.eng tr {{ break-inside: avoid; }}
-.num {{ text-align: right !important; font-family: "Consolas", "Courier New", monospace; font-variant-numeric: tabular-nums; }}
-.tbl-note {{ font-size: 7.8pt; color: #333; margin: 2pt 0 9pt 0; font-style: italic; }}
+.num {{ text-align: right !important; font-family: {mono_font}; font-variant-numeric: tabular-nums; }}
+.tbl-note {{ font-size: 7.8pt; color: {muted}; margin: 2pt 0 9pt 0; font-style: italic; }}
 figure {{ margin: 10pt 0; text-align: center; break-inside: avoid; }}
 figcaption {{ font-size: 8.6pt; font-weight: 700; margin-top: 3pt; }}
 .page-break {{ page-break-before: always; }}
 </style>
 </head>
-<body class="paper-doc">
+<body class="paper-doc" data-theme="{theme_id}">
 "#,
-        title = escape_xml(&spec.title)
+        title = escape_xml(&spec.title),
+        body_font = ty.body_font,
+        display_font = ty.display_font,
+        mono_font = ty.mono_font,
+        body_pt = 10.0 * ty.scale,
+        paper = pal.paper,
+        ink = pal.ink,
+        muted = pal.muted_ink,
+        border = pal.border_ink,
+        accent = pal.boundary_ink,
+        callout = pal.callout_fill,
+        th_fill = pal.table_header_fill,
+        theme_id = theme.id.as_str(),
     ));
 
     // Cover Page.

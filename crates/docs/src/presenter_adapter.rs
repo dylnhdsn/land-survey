@@ -155,6 +155,8 @@ pub fn plat_from_snapshot(snapshot: &AppSnapshot, kind: PlatKind, profile_id: &s
         statements,
         show_buildings: None,
         profile_overrides: None,
+        theme_id: None,
+        theme_overrides: None,
     }
 }
 
@@ -210,5 +212,7 @@ pub fn report_from_snapshot(snapshot: &AppSnapshot) -> ReportSpec {
             ],
         }],
         appendices: Vec::new(),
+        theme_id: None,
+        theme_overrides: None,
     }
 }

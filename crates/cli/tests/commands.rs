@@ -207,6 +207,7 @@ fn version_and_help() {
             "doc preset",
             "doc audit",
             "doc build",
+            "doc viewer",
         ]
     );
 }
