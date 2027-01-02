@@ -16,7 +16,10 @@ use crate::report_render::render_report_html_themed;
 use crate::semantic::{DocNode, compose_plat_tree};
 use crate::semantic_audit::{SemanticAuditReport, audit_semantic_tree};
 use crate::spec::{DocSpec, PlatSpec};
-use crate::theme::{DocTheme, alta_corporate_color, caltrans_monochrome_report, list_themes};
+use crate::theme::{
+    DocTheme, alta_corporate_color, caltrans_monochrome_report, historic_linen_archival,
+    list_themes, swiss_minimal_modern,
+};
 use crate::tree_render::{ResolvedNode, render_tree_svg};
 use crate::viewer_specimens::{
     SpecimenCard, build_chart_specimens, build_plat_specimens, serialize_safe_script_json,
@@ -76,6 +79,7 @@ struct ViewerCatalog {
     chart_specimens: Vec<SpecimenCard>,
     report_html: String,
     report_html_color: String,
+    report_themes: BTreeMap<String, String>,
     report_markdown: String,
     cad_standards: Vec<CadStandardProfile>,
     dxf_summary: DxfAuditSummary,
@@ -148,6 +152,15 @@ pub fn render_component_viewer_html() -> Result<String> {
     let report = preset_geodetic_report();
     let report_html = render_report_html_themed(&report, &caltrans_monochrome_report(), None)?;
     let report_html_color = render_report_html_themed(&report, &alta_corporate_color(), None)?;
+    let mut report_themes = BTreeMap::new();
+    for t in [
+        caltrans_monochrome_report(),
+        alta_corporate_color(),
+        swiss_minimal_modern(),
+        historic_linen_archival(),
+    ] {
+        report_themes.insert(t.id.as_str().to_owned(), render_report_html_themed(&report, &t, None)?);
+    }
     let report_markdown = export_report_markdown(&report);
 
     let catalog = ViewerCatalog {
@@ -156,6 +169,7 @@ pub fn render_component_viewer_html() -> Result<String> {
         chart_specimens: build_chart_specimens(),
         report_html,
         report_html_color,
+        report_themes,
         report_markdown,
         cad_standards: list_cad_standards(),
         dxf_summary,

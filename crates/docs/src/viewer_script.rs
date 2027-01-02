@@ -18,7 +18,8 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
     showAudit: false,
     inspected: null,
     reportSub: "html",
-    reportTheme: "mono",
+    reportTheme: "caltrans_monochrome_report",
+    themeCat: "All",
     cadIdx: 0,
     cadFilter: "",
     profIdx: 0
@@ -139,17 +140,20 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
 
   function renderThemesAndSemantics() {
     elTitle.textContent = "Themes & Semantic Component Tree";
-    elSub.textContent = `${data.themes.length} built-in design-token themes • ${data.semantic_audit.node_count} semantic nodes verified`;
-    elCtrl.innerHTML = `<button class="btn" id="copy-tree">Copy Tree JSON</button>`;
-    const themeCards = data.themes.map(t => {
+    elSub.textContent = `${data.themes.length} built-in survey styles • ${data.semantic_audit.node_count} semantic nodes verified`;
+    const cats = ["All", "Archival Print", "Public Works & DOT", "Client Exhibits", "Screen & QA"];
+    elCtrl.innerHTML = cats.map(c => `<button class="btn ${state.themeCat === c ? "active" : ""}" data-tcat="${esc(c)}">${esc(c)}</button>`).join("") +
+      `<button class="btn" id="copy-tree">Copy Tree JSON</button>`;
+    const filtered = data.themes.filter(t => state.themeCat === "All" || t.category === state.themeCat);
+    const themeCards = filtered.map(t => {
       const sw = [t.palette.paper, t.palette.ink, t.palette.boundary_ink, t.palette.control_ink, t.palette.easement_ink, t.palette.gis_ink]
         .map(c => `<span class="swatch" title="${esc(c)}" style="background:${esc(c)};width:20px;height:20px;"></span>`).join("");
-      return `<div class="card"><div class="card-head"><h3>${esc(t.name)}</h3><span class="pill plot">${esc(t.framing)}</span></div>
+      return `<div class="card"><div class="card-head"><h3>${esc(t.name)}</h3><span class="pill plot">${esc(t.category || t.framing)}</span></div>
         <div class="card-foot" style="border-top:0;">
           <div style="margin-bottom:8px;">${sw}</div>
           <div style="margin-bottom:6px;">${esc(t.description)}</div>
-          <code>id: ${esc(t.id)}</code> &bull; <code>table: ${esc(t.table_style)}</code> &bull; <code>density: ${esc(t.density)}</code>
-          <div style="margin-top:8px;"><button class="btn" data-apply-theme="${esc(t.id)}">Preview on Sheet</button></div>
+          <code>border: ${esc(t.border_style || "single")}</code> &bull; <code>arrow: ${esc(t.north_arrow_style || "classic_split")}</code> &bull; <code>title: ${esc(t.title_layout || "open_serif")}</code>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button class="btn active" data-apply-theme="${esc(t.id)}">Preview on Sheet</button><code style="font-size:10px;">${esc(t.id)}</code></div>
         </div></div>`;
     }).join("");
     const nodeRows = data.resolved_nodes.map(n => `<tr>
@@ -169,6 +173,7 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
       </div>
       <div class="table-wrap"><table class="data"><thead><tr><th>Component</th><th>Semantic Role</th><th>Data Source</th><th>Statute</th><th>Resolved Size</th></tr></thead><tbody>${nodeRows}</tbody></table></div>
       <details><summary>Decomposed Semantic DocNode Tree (JSON)</summary><pre class="code">${esc(JSON.stringify(data.semantic_tree, null, 2))}</pre></details>`;
+    elCtrl.querySelectorAll("[data-tcat]").forEach(b => b.addEventListener("click", () => { state.themeCat = b.dataset.tcat; renderThemesAndSemantics(); }));
     elContent.querySelectorAll("[data-apply-theme]").forEach(b => b.addEventListener("click", () => { state.themeId = b.dataset.applyTheme; state.tab = "sheets"; render(); }));
     document.getElementById("copy-tree").addEventListener("click", () => copyText(JSON.stringify(data.semantic_tree, null, 2), "semantic tree JSON"));
   }
@@ -185,9 +190,15 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
   function renderReport() {
     elTitle.textContent = "Technical Report & Charts";
     elSub.textContent = "Themed HTML, PDF, DOCX, and Markdown exports";
+    const repOpts = [
+      ["caltrans_monochrome_report", "Caltrans Mono"],
+      ["alta_corporate_color", "ALTA Color"],
+      ["swiss_minimal_modern", "Swiss Minimal"],
+      ["historic_linen_archival", "Historic Linen"]
+    ];
     elCtrl.innerHTML = [["html", "HTML Report"], ["charts", "Vector Charts (3)"], ["md", "Markdown"], ["docx", "DOCX Manifest"]]
       .map(([id, lbl]) => `<button class="btn ${state.reportSub === id ? "active" : ""}" data-rsub="${id}">${lbl}</button>`).join("") +
-      (state.reportSub === "html" ? `<button class="btn ${state.reportTheme === "color" ? "active" : ""}" id="rep-theme-tog">${state.reportTheme === "color" ? "ALTA Color" : "Caltrans Mono"}</button>` : "");
+      (state.reportSub === "html" ? `<select class="btn" id="rep-theme-sel">${repOpts.map(([k, l]) => `<option value="${k}" ${state.reportTheme === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : "");
     if (state.reportSub === "charts") {
       elContent.innerHTML = `<div class="grid-2">` + data.chart_specimens.map(c => `<div class="card"><div class="card-head"><h3>${esc(c.title)}</h3><span class="dim">${c.size_pt[0]} x ${c.size_pt[1]} pt</span></div><div class="card-body">${c.svg}</div><div class="card-foot">${esc(c.notes)}</div></div>`).join("") + `</div>`;
     } else if (state.reportSub === "md") {
@@ -197,8 +208,8 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
       elContent.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>OOXML Entry</th><th>Purpose</th></tr></thead><tbody><tr><td class="mono">[Content_Types].xml</td><td>MIME declarations</td></tr><tr><td class="mono">word/styles.xml</td><td>Themed typography &amp; accent tokens</td></tr><tr><td class="mono">word/footer1.xml</td><td>Dynamic PAGE / NUMPAGES fields</td></tr><tr><td class="mono">word/document.xml</td><td>Body, cover, TOC, w:tblHeader tables, DrawingML PNG</td></tr></tbody></table></div>`;
     } else {
       elContent.innerHTML = `<iframe class="report-frame" id="rep-frame" sandbox="allow-same-origin"></iframe>`;
-      document.getElementById("rep-frame").srcdoc = state.reportTheme === "color" ? data.report_html_color : data.report_html;
-      document.getElementById("rep-theme-tog").addEventListener("click", () => { state.reportTheme = state.reportTheme === "color" ? "mono" : "color"; renderReport(); });
+      document.getElementById("rep-frame").srcdoc = (data.report_themes && data.report_themes[state.reportTheme]) || data.report_html;
+      document.getElementById("rep-theme-sel").addEventListener("change", (e) => { state.reportTheme = e.target.value; renderReport(); });
     }
     elCtrl.querySelectorAll("[data-rsub]").forEach(b => b.addEventListener("click", () => { state.reportSub = b.dataset.rsub; renderReport(); }));
   }

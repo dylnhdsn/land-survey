@@ -115,10 +115,11 @@ fn component_viewer_html_embeds_valid_catalog_and_all_specimens() {
     let catalog: serde_json::Value = serde_json::from_str(&unescaped).unwrap();
 
     assert_eq!(catalog["presets"].as_array().unwrap().len(), 4);
-    assert_eq!(catalog["plat_specimens"].as_array().unwrap().len(), 8);
+    assert_eq!(catalog["plat_specimens"].as_array().unwrap().len(), 9);
     assert_eq!(catalog["chart_specimens"].as_array().unwrap().len(), 3);
     assert_eq!(catalog["cad_standards"].as_array().unwrap().len(), 3);
     assert_eq!(catalog["profiles"].as_array().unwrap().len(), 6);
+    assert_eq!(catalog["themes"].as_array().unwrap().len(), 12);
     assert_eq!(catalog["dxf_summary"]["acad_ver"], "AC1015");
     assert_eq!(catalog["dxf_summary"]["dangling_pointers"], 0);
 }

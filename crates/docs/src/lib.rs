@@ -36,9 +36,13 @@ mod semantic_compose;
 pub mod spec;
 pub mod theme;
 mod theme_defs;
+mod theme_defs_extra;
+mod theme_defs_screen;
+mod theme_overrides;
 mod tree_blocks;
 mod tree_components;
 pub mod tree_render;
+mod tree_styles;
 pub mod viewer;
 mod viewer_charts;
 mod viewer_script;
@@ -72,7 +76,10 @@ pub use report_charts::render_chart_svg;
 pub use report_render::{render_report_html, render_report_html_themed};
 pub use semantic::{DataSource, DocNode, SemanticRole, Semantics, SizeSpec, SizedNode, compose_plat_tree};
 pub use semantic_audit::{SemanticAuditReport, audit_semantic_tree};
-pub use theme::{DocTheme, PanelFraming, TableStyle, ThemeId, apply_theme_overrides, get_theme, list_themes};
+pub use theme::{
+    BorderStyle, DocTheme, NorthArrowStyle, PanelFraming, TableStyle, ThemeId, TitleLayout,
+    apply_theme_overrides, get_theme, list_themes,
+};
 pub use tree_render::{ResolvedNode, render_plat_html_themed, render_plat_svg_themed, render_tree_html, render_tree_svg};
 pub use viewer::render_component_viewer_html;
 pub use spec::{

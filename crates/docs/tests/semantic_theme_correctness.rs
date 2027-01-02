@@ -11,9 +11,9 @@ use landsurvey_docs::{
 use serde_json::json;
 
 #[test]
-fn all_five_themes_render_all_four_presets_with_semantic_attributes() {
+fn all_twelve_themes_render_all_four_presets_with_semantic_attributes() {
     let themes = list_themes();
-    assert_eq!(themes.len(), 5);
+    assert_eq!(themes.len(), 12);
     let presets = [
         preset_record_of_survey("sonoma_ca"),
         preset_parcel_map("marin_ca"),
@@ -149,4 +149,17 @@ fn theme_overrides_and_themed_report_html_and_docx_work() {
 
     let docx = export_report_docx_themed(&rep, &theme).unwrap();
     assert!(docx.starts_with(b"PK\x03\x04"));
+}
+
+#[test]
+fn structural_border_arrow_and_title_styles_emit_distinct_svg() {
+    let plat = preset_record_of_survey("sonoma_ca");
+    let linen = render_plat_svg_themed(&plat, &get_theme("historic_linen_archival").unwrap()).unwrap();
+    assert!(linen.contains("#f7f3e8") && linen.contains("width=\"10.0\" height=\"10.0\""), "TripleBeauxArts corner brackets");
+    let caltrans = render_plat_svg_themed(&plat, &get_theme("caltrans_right_of_way").unwrap()).unwrap();
+    assert!(caltrans.contains("SCALE") && caltrans.contains("JOB") && caltrans.contains("DATE"), "RuledGrid title cells");
+    let swiss = render_plat_svg_themed(&plat, &get_theme("swiss_minimal_modern").unwrap()).unwrap();
+    assert!(swiss.contains("height=\"24.0\""), "ModernBand accent header band");
+    let cyano = render_plat_svg_themed(&plat, &get_theme("blueprint_cyanotype").unwrap()).unwrap();
+    assert!(cyano.contains("#0d3b66") && cyano.contains("#fde047"));
 }

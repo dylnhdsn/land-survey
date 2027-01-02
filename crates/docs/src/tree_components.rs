@@ -7,7 +7,7 @@ use crate::spec::{
     CorsBasisSpec, LocationMapSpec, MapTable, PlatSpec, PointKind, SurveyLineKind,
 };
 use crate::theme::{DocTheme, PanelFraming, TableStyle};
-pub use crate::tree_blocks::{render_themed_notes, render_themed_statement, render_themed_title_block};
+pub use crate::tree_blocks::{render_themed_notes, render_themed_statement};
 use crate::xml::XmlWriter;
 
 /// Opens a semantic `<g>` element carrying `data-component`, `data-role`, `data-source`,
@@ -155,19 +155,6 @@ pub fn render_themed_map(
         w.close("g").nl();
     }
     w.close("g").nl();
-}
-
-/// Renders a themed North arrow & 1.00" bar scale.
-pub fn render_themed_north_scale(w: &mut XmlWriter, center: Pt, scale: f64, unit_label: &str, theme: &DocTheme) {
-    let (nx, ny, pal, ty) = (center.x, center.y, &theme.palette, &theme.typography);
-    w.empty("line", &[("x1", &format!("{nx:.2}")), ("y1", &format!("{:.2}", ny + 18.0)), ("x2", &format!("{nx:.2}")), ("y2", &format!("{:.2}", ny - 22.0)), ("stroke", &pal.ink), ("stroke-width", "1.0")]).nl();
-    w.empty("polygon", &[("points", &format!("{nx:.2},{:.2} {:.2},{:.2} {nx:.2},{:.2}", ny - 22.0, nx - 5.5, ny - 6.0, ny - 10.0)), ("fill", &pal.ink)]).nl();
-    w.empty("polygon", &[("points", &format!("{nx:.2},{:.2} {:.2},{:.2} {nx:.2},{:.2}", ny - 22.0, nx + 5.5, ny - 6.0, ny - 10.0)), ("fill", &pal.paper), ("stroke", &pal.ink), ("stroke-width", "0.8")]).nl();
-    w.text_elem("text", &[("x", &format!("{nx:.2}")), ("y", &format!("{:.2}", ny - 26.0)), ("text-anchor", "middle"), ("font-family", &ty.display_font), ("font-size", "9.5"), ("font-weight", "700"), ("fill", &pal.ink)], "N").nl();
-    let by = ny + 32.0;
-    w.empty("rect", &[("x", &format!("{:.2}", nx - 36.0)), ("y", &format!("{by:.2}")), ("width", "36.0"), ("height", "3.5"), ("fill", &pal.ink)]).nl();
-    w.empty("rect", &[("x", &format!("{nx:.2}")), ("y", &format!("{by:.2}")), ("width", "36.0"), ("height", "3.5"), ("fill", &pal.paper), ("stroke", &pal.ink), ("stroke-width", "0.7")]).nl();
-    w.text_elem("text", &[("x", &format!("{nx:.2}")), ("y", &format!("{:.2}", by - 5.0)), ("text-anchor", "middle"), ("font-family", &ty.label_font), ("font-size", "6.5"), ("font-weight", "700"), ("fill", &pal.ink)], &format!("SCALE: 1\" = {scale:.0} {unit_label}")).nl();
 }
 
 /// Renders a themed framed Location Map inset.

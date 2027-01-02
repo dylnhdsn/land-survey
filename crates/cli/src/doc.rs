@@ -90,7 +90,7 @@ fn build_fields() -> Value {
         "spec": "optional path to a JSON document spec file",
         "document": "optional inline JSON document spec object",
         "cad_standard": "optional override: ncs_v6 | caltrans_cadd | civil3d_survey",
-        "theme": "optional theme override: sonoma_modern_archival | classic_boxed_plat | caltrans_monochrome_report | alta_corporate_color | dark_cad_blueprint",
+        "theme": "optional built-in theme id (run doc profiles to list all 12 styles)",
         "output_html": "optional output path for HTML",
         "output_svg": "optional output path for vector SVG (plats only)",
         "output_pdf": "optional output path for exact-size PDF via headless Chrome/Edge",

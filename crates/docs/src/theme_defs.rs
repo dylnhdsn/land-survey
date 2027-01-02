@@ -1,11 +1,11 @@
-//! Built-in semantic themes for archival plats, reports, and CAD review.
+//! Core 5 built-in semantic themes for archival plats, reports, and CAD review.
 
 use crate::theme::{
-    Density, DocTheme, PanelFraming, TableStyle, ThemeId, ThemePalette, ThemeTypography,
-    ThemeWeights,
+    BorderStyle, Density, DocTheme, NorthArrowStyle, PanelFraming, TableStyle, ThemeId,
+    ThemePalette, ThemeTypography, ThemeWeights, TitleLayout,
 };
 
-fn base_typography() -> ThemeTypography {
+pub(crate) fn base_typography() -> ThemeTypography {
     ThemeTypography {
         display_font: "'Times New Roman', Georgia, serif".to_owned(),
         body_font: "'Times New Roman', Georgia, serif".to_owned(),
@@ -15,7 +15,7 @@ fn base_typography() -> ThemeTypography {
     }
 }
 
-fn base_weights() -> ThemeWeights {
+pub(crate) fn base_weights() -> ThemeWeights {
     ThemeWeights {
         sheet_border_pt: 1.6,
         subject_boundary_pt: 1.55,
@@ -31,8 +31,12 @@ pub fn sonoma_modern_archival() -> DocTheme {
     DocTheme {
         id: ThemeId::SonomaModernArchival,
         name: "Sonoma Modern Archival".to_owned(),
+        category: "Archival Print".to_owned(),
         description: "Pure monochrome #000/#fff open unboxed drafting modeled on recorded Sonoma County Books 812/13 & 851/7.".to_owned(),
         framing: PanelFraming::Unboxed,
+        border_style: BorderStyle::Single,
+        north_arrow_style: NorthArrowStyle::ClassicSplit,
+        title_layout: TitleLayout::OpenSerif,
         table_style: TableStyle::Booktabs,
         density: Density::Compact,
         palette: ThemePalette {
@@ -59,8 +63,12 @@ pub fn classic_boxed_plat() -> DocTheme {
     DocTheme {
         id: ThemeId::ClassicBoxedPlat,
         name: "Classic Boxed Plat".to_owned(),
-        description: "Traditional monochrome drafting with double sheet border, framed panels, and full grid tables.".to_owned(),
+        category: "Archival Print".to_owned(),
+        description: "Traditional monochrome drafting with double sheet border, framed panels, and ruled grid title block.".to_owned(),
         framing: PanelFraming::DoubleBorder,
+        border_style: BorderStyle::Double,
+        north_arrow_style: NorthArrowStyle::CompassRose,
+        title_layout: TitleLayout::RuledGrid,
         table_style: TableStyle::Grid,
         density: Density::Standard,
         palette: ThemePalette {
@@ -94,8 +102,12 @@ pub fn caltrans_monochrome_report() -> DocTheme {
     DocTheme {
         id: ThemeId::CaltransMonochromeReport,
         name: "Caltrans Monochrome Report".to_owned(),
+        category: "Public Works & DOT".to_owned(),
         description: "Formal black-and-white engineering report style with booktabs tables and left-ruled formula blocks.".to_owned(),
         framing: PanelFraming::Unboxed,
+        border_style: BorderStyle::Single,
+        north_arrow_style: NorthArrowStyle::CaltransDot,
+        title_layout: TitleLayout::RuledGrid,
         table_style: TableStyle::Booktabs,
         density: Density::Standard,
         palette: ThemePalette {
@@ -122,8 +134,12 @@ pub fn alta_corporate_color() -> DocTheme {
     DocTheme {
         id: ThemeId::AltaCorporateColor,
         name: "ALTA Corporate Color".to_owned(),
-        description: "Restrained navy boundary, crimson easements, slate GIS, and soft-tinted headers suitable for client review.".to_owned(),
+        category: "Client Exhibits".to_owned(),
+        description: "Restrained navy boundary, crimson easements, slate GIS, and accent-banded title block.".to_owned(),
         framing: PanelFraming::Boxed,
+        border_style: BorderStyle::Single,
+        north_arrow_style: NorthArrowStyle::ClassicSplit,
+        title_layout: TitleLayout::ModernBand,
         table_style: TableStyle::Ruled,
         density: Density::Airy,
         palette: ThemePalette {
@@ -163,8 +179,12 @@ pub fn dark_cad_blueprint() -> DocTheme {
     DocTheme {
         id: ThemeId::DarkCadBlueprint,
         name: "Dark CAD Blueprint".to_owned(),
+        category: "Screen & QA".to_owned(),
         description: "On-screen dark CAD QA theme mirroring AutoCAD ACI colors before switching to monochrome archival print.".to_owned(),
         framing: PanelFraming::Boxed,
+        border_style: BorderStyle::TickedGrid,
+        north_arrow_style: NorthArrowStyle::MinimalNeedle,
+        title_layout: TitleLayout::RuledGrid,
         table_style: TableStyle::Grid,
         density: Density::Standard,
         palette: ThemePalette {

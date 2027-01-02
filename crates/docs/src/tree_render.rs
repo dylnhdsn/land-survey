@@ -5,11 +5,13 @@ use crate::plat_render::plat_world_bounds;
 use crate::profiles::get_jurisdiction_profile;
 use crate::semantic::{DocNode, Semantics, SizeSpec, SizedNode, compose_plat_tree};
 use crate::spec::PlatSpec;
-use crate::theme::{DocTheme, PanelFraming};
+use crate::theme::DocTheme;
 use crate::tree_components::{
     open_semantic_group, render_themed_cors, render_themed_location_map, render_themed_map,
-    render_themed_north_scale, render_themed_notes, render_themed_statement,
-    render_themed_table, render_themed_title_block,
+    render_themed_notes, render_themed_statement, render_themed_table,
+};
+use crate::tree_styles::{
+    render_north_and_scale_styled, render_sheet_border, render_title_block_styled,
 };
 use crate::xml::XmlWriter;
 use crate::Result;
@@ -73,11 +75,7 @@ fn render_node(st: &mut RenderState<'_>, node: &DocNode, rect: Rect, depth: usiz
             let border = Rect::new(m, m, (sw - 2.0 * m).max(20.0), (sh - 2.0 * m).max(20.0));
             open_semantic_group(st.w, "sheet", semantics);
             st.w.empty("rect", &[("x", "0"), ("y", "0"), ("width", &format!("{sw:.2}")), ("height", &format!("{sh:.2}")), ("fill", &st.theme.palette.paper)]).nl();
-            st.w.empty("rect", &[("x", &format!("{:.2}", border.x)), ("y", &format!("{:.2}", border.y)), ("width", &format!("{:.2}", border.w)), ("height", &format!("{:.2}", border.h)), ("fill", "none"), ("stroke", &st.theme.palette.border_ink), ("stroke-width", &format!("{:.2}", st.theme.weights.sheet_border_pt))]).nl();
-            if st.theme.framing == PanelFraming::DoubleBorder {
-                let inner = border.inset(3.5);
-                st.w.empty("rect", &[("x", &format!("{:.2}", inner.x)), ("y", &format!("{:.2}", inner.y)), ("width", &format!("{:.2}", inner.w)), ("height", &format!("{:.2}", inner.h)), ("fill", "none"), ("stroke", &st.theme.palette.border_ink), ("stroke-width", "0.75")]).nl();
-            }
+            render_sheet_border(st.w, border, st.theme);
             if !st.ctx.metadata.apn.is_empty() {
                 st.w.text_elem("text", &[("x", &format!("{:.2}", border.x)), ("y", &format!("{:.2}", border.bottom() + 14.0)), ("font-family", &st.theme.typography.display_font), ("font-size", "8.5"), ("fill", &st.theme.palette.ink)], &format!("APN: {}", st.ctx.metadata.apn)).nl();
             }
@@ -115,7 +113,7 @@ fn render_node(st: &mut RenderState<'_>, node: &DocNode, rect: Rect, depth: usiz
         }
         DocNode::NorthAndScale { semantics } => {
             open_semantic_group(st.w, "north_and_scale", semantics);
-            render_themed_north_scale(st.w, Pt::new(rect.x + 56.0, rect.y + 56.0), st.effective_scale, st.ctx.units.short_label(), st.theme);
+            render_north_and_scale_styled(st.w, Pt::new(rect.x + 56.0, rect.y + 56.0), st.effective_scale, st.ctx.units.short_label(), st.theme);
             st.w.close("g").nl();
             st.resolved.push(ResolvedNode { component: "north_and_scale".to_owned(), semantics: semantics.clone(), rect: Rect::new(rect.x + 12.0, rect.y + 18.0, 90.0, 88.0), depth });
         }
@@ -158,7 +156,7 @@ fn render_node(st: &mut RenderState<'_>, node: &DocNode, rect: Rect, depth: usiz
         DocNode::TitleBlock { semantics, spec } => {
             let scale_lbl = spec.scale_text.clone().unwrap_or_else(|| format!("1\"={:.0}'", st.effective_scale));
             open_semantic_group(st.w, "title_block", semantics);
-            render_themed_title_block(st.w, spec, rect, &scale_lbl, st.theme);
+            render_title_block_styled(st.w, spec, rect, &scale_lbl, st.theme);
             st.w.close("g").nl();
             st.resolved.push(ResolvedNode { component: "title_block".to_owned(), semantics: semantics.clone(), rect, depth });
         }

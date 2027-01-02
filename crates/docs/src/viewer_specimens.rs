@@ -217,6 +217,45 @@ pub fn build_plat_specimens() -> Vec<SpecimenCard> {
         snippet: serde_json::to_string_pretty(&sample.title_block).unwrap_or_else(|_| "{}".to_owned()),
     });
 
+    // 9. North Arrow Styles (all 4 structural variants).
+    cards.push(SpecimenCard {
+        id: "north_arrow_variants".to_owned(),
+        title: "North Arrow Styles (4 Variants)".to_owned(),
+        api: "render_north_arrow_glyph(&mut w, center, NorthArrowStyle, ink, paper, font)".to_owned(),
+        notes: "Swappable structural cartographic arrows controlled by theme.north_arrow_style.".to_owned(),
+        size_pt: [380.0, 92.0],
+        svg: wrap_svg(380.0, 92.0, |w| {
+            use crate::theme::NorthArrowStyle;
+            use crate::tree_styles::render_north_arrow_glyph;
+            for (i, (st, lbl)) in [
+                (NorthArrowStyle::ClassicSplit, "classic_split"),
+                (NorthArrowStyle::CompassRose, "compass_rose"),
+                (NorthArrowStyle::MinimalNeedle, "minimal_needle"),
+                (NorthArrowStyle::CaltransDot, "caltrans_dot"),
+            ]
+            .iter()
+            .enumerate()
+            {
+                let cx = 48.0 + i as f64 * 94.0;
+                render_north_arrow_glyph(w, Pt::new(cx, 44.0), *st, "#000000", "#ffffff", "'Times New Roman', serif");
+                w.text_elem(
+                    "text",
+                    &[
+                        ("x", &format!("{cx:.1}")),
+                        ("y", "82.0"),
+                        ("text-anchor", "middle"),
+                        ("font-family", "'Consolas', monospace"),
+                        ("font-size", "6.2"),
+                        ("fill", "#333333"),
+                    ],
+                    lbl,
+                )
+                .nl();
+            }
+        }),
+        snippet: "{\"north_arrow_style\": \"classic_split | compass_rose | minimal_needle | caltrans_dot\"}".to_owned(),
+    });
+
     cards
 }
 

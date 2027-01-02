@@ -1,8 +1,8 @@
-//! Themed text-block renderers: notes, statutory statements, and title block.
+//! Themed text-block renderers: notes and statutory statements.
 
 use crate::geom::Rect;
 use crate::plat_blocks::wrap_lines;
-use crate::spec::{StatutoryStatement, TitleBlockSpec};
+use crate::spec::StatutoryStatement;
 use crate::theme::DocTheme;
 use crate::tree_components::draw_panel_frame;
 use crate::xml::XmlWriter;
@@ -44,24 +44,4 @@ pub fn render_themed_statement(w: &mut XmlWriter, stmt: &StatutoryStatement, are
         w.text_elem("text", &[("x", &format!("{:.2}", area.x + pad)), ("y", &format!("{y:.2}")), ("font-family", &ty.body_font), ("font-size", "5.5"), ("fill", &pal.ink)], &ln).nl();
         y += 7.3;
     }
-}
-
-/// Renders a themed title block.
-pub fn render_themed_title_block(w: &mut XmlWriter, tb: &TitleBlockSpec, area: Rect, scale_label: &str, theme: &DocTheme) {
-    draw_panel_frame(w, area, theme, false);
-    let (pal, ty) = (&theme.palette, &theme.typography);
-    w.empty("line", &[("x1", &format!("{:.2}", area.x)), ("y1", &format!("{:.2}", area.y)), ("x2", &format!("{:.2}", area.right())), ("y2", &format!("{:.2}", area.y)), ("stroke", &pal.border_ink), ("stroke-width", "1.0")]).nl();
-    let cx = area.center().x;
-    let mut y = area.y + 20.0;
-    w.text_elem("text", &[("x", &format!("{cx:.2}")), ("y", &format!("{y:.2}")), ("text-anchor", "middle"), ("font-family", &ty.display_font), ("font-size", "16.0"), ("font-weight", "700"), ("letter-spacing", "1.1"), ("fill", &pal.boundary_ink)], &tb.title).nl();
-    y += 14.0;
-    w.text_elem("text", &[("x", &format!("{cx:.2}")), ("y", &format!("{y:.2}")), ("text-anchor", "middle"), ("font-family", &ty.display_font), ("font-size", "7.8"), ("fill", &pal.ink)], &tb.subtitle).nl();
-    y += 11.0;
-    w.text_elem("text", &[("x", &format!("{cx:.2}")), ("y", &format!("{y:.2}")), ("text-anchor", "middle"), ("font-family", &ty.label_font), ("font-size", "6.0"), ("fill", &pal.muted_ink)], &tb.location).nl();
-    y += 8.0;
-    w.empty("line", &[("x1", &format!("{:.2}", area.x + 14.0)), ("y1", &format!("{y:.2}")), ("x2", &format!("{:.2}", area.right() - 14.0)), ("y2", &format!("{y:.2}")), ("stroke", &pal.border_ink), ("stroke-width", "0.55")]).nl();
-    y += 13.0;
-    w.text_elem("text", &[("x", &format!("{cx:.2}")), ("y", &format!("{y:.2}")), ("text-anchor", "middle"), ("font-family", &ty.display_font), ("font-size", "8.3"), ("font-weight", "700"), ("fill", &pal.ink)], &tb.firm_name).nl();
-    y += 10.5;
-    w.text_elem("text", &[("x", &format!("{cx:.2}")), ("y", &format!("{y:.2}")), ("text-anchor", "middle"), ("font-family", &ty.mono_font), ("font-size", "5.8"), ("fill", &pal.muted_ink)], &format!("{}  |  {}  |  {}", tb.pls_line, tb.date_text, scale_label)).nl();
 }

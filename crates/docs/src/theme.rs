@@ -4,11 +4,15 @@ pub use crate::theme_defs::{
     alta_corporate_color, caltrans_monochrome_report, classic_boxed_plat, dark_cad_blueprint,
     sonoma_modern_archival,
 };
+pub use crate::theme_defs_extra::{
+    blueprint_cyanotype, caltrans_right_of_way, client_exhibit_emerald,
+    high_contrast_field_print, historic_linen_archival, swiss_minimal_modern, usgs_topo_quad,
+};
+pub use crate::theme_overrides::apply_theme_overrides;
 use crate::{Error, Result};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
-/// Built-in semantic theme identifiers.
+/// Built-in semantic theme identifiers (12 survey & cartographic styles).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ThemeId {
@@ -23,6 +27,20 @@ pub enum ThemeId {
     AltaCorporateColor,
     /// Dark CAD review canvas with ACI-style semantic colors.
     DarkCadBlueprint,
+    /// Antique linen archival plat with sepia ink and Beaux-Arts border.
+    HistoricLinenArchival,
+    /// Caltrans Right-of-Way sheet style with DOT blue highlights and ticked neatline.
+    CaltransRightOfWay,
+    /// Clean contemporary Swiss minimalist exhibit style.
+    SwissMinimalModern,
+    /// Classic USGS quadrangle topo palette (red/blue/brown/green on cream).
+    UsgsTopoQuad,
+    /// High-contrast bold print theme for field plotters and half-size 11x17 sets.
+    HighContrastFieldPrint,
+    /// Pacific emerald & warm amber client exhibit style.
+    ClientExhibitEmerald,
+    /// Classic Prussian cyanotype blueprint with crisp white/yellow linework.
+    BlueprintCyanotype,
 }
 
 impl ThemeId {
@@ -34,6 +52,13 @@ impl ThemeId {
             Self::CaltransMonochromeReport => "caltrans_monochrome_report",
             Self::AltaCorporateColor => "alta_corporate_color",
             Self::DarkCadBlueprint => "dark_cad_blueprint",
+            Self::HistoricLinenArchival => "historic_linen_archival",
+            Self::CaltransRightOfWay => "caltrans_right_of_way",
+            Self::SwissMinimalModern => "swiss_minimal_modern",
+            Self::UsgsTopoQuad => "usgs_topo_quad",
+            Self::HighContrastFieldPrint => "high_contrast_field_print",
+            Self::ClientExhibitEmerald => "client_exhibit_emerald",
+            Self::BlueprintCyanotype => "blueprint_cyanotype",
         }
     }
 }
@@ -48,6 +73,51 @@ pub enum PanelFraming {
     Boxed,
     /// Double outer border with crisp panel rules.
     DoubleBorder,
+}
+
+/// Structural sheet border ornament style.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BorderStyle {
+    /// Crisp single rectangular border.
+    #[default]
+    Single,
+    /// Classic double-ruled archival border.
+    Double,
+    /// Heavy outer + hairline inner + corner Beaux-Arts brackets.
+    TripleBeauxArts,
+    /// Rectangular neatline with evenly spaced coordinate grid ticks.
+    TickedGrid,
+    /// Subtle hairline architectural frame.
+    Minimal,
+}
+
+/// Structural North arrow graphic variant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NorthArrowStyle {
+    /// Classic half-black / half-white split surveyor arrow.
+    #[default]
+    ClassicSplit,
+    /// Four-point surveyor compass rose.
+    CompassRose,
+    /// Thin Swiss needle inside a minimal circle.
+    MinimalNeedle,
+    /// Bold DOT/highway arrow inside a solid ring.
+    CaltransDot,
+}
+
+/// Structural title block composition style.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TitleLayout {
+    /// Open classic serif centered typography.
+    #[default]
+    OpenSerif,
+    /// Formal DOT/county ruled grid cells (`JOB`, `DATE`, `SCALE`, `PLS`).
+    RuledGrid,
+    /// Modern accent-barred header band layout.
+    ModernBand,
 }
 
 /// Table border styling across SVG plats, HTML reports, and DOCX exports.
@@ -151,10 +221,22 @@ pub struct DocTheme {
     pub id: ThemeId,
     /// Human-readable display name.
     pub name: String,
+    /// Style category (`Archival Print`, `Public Works & DOT`, `Client Exhibits`, `Screen & QA`).
+    #[serde(default)]
+    pub category: String,
     /// Short engineering description.
     pub description: String,
     /// Panel framing style.
     pub framing: PanelFraming,
+    /// Structural sheet border ornament style.
+    #[serde(default)]
+    pub border_style: BorderStyle,
+    /// Structural North arrow graphic variant.
+    #[serde(default)]
+    pub north_arrow_style: NorthArrowStyle,
+    /// Structural title block composition style.
+    #[serde(default)]
+    pub title_layout: TitleLayout,
     /// Table border style.
     pub table_style: TableStyle,
     /// Spacing density.
@@ -169,14 +251,21 @@ pub struct DocTheme {
     pub show_buildings_override: Option<bool>,
 }
 
-/// Returns all 5 built-in themes.
+/// Returns all 12 built-in themes.
 pub fn list_themes() -> Vec<DocTheme> {
     vec![
         sonoma_modern_archival(),
         classic_boxed_plat(),
+        historic_linen_archival(),
+        high_contrast_field_print(),
         caltrans_monochrome_report(),
+        caltrans_right_of_way(),
+        usgs_topo_quad(),
         alta_corporate_color(),
+        swiss_minimal_modern(),
+        client_exhibit_emerald(),
         dark_cad_blueprint(),
+        blueprint_cyanotype(),
     ]
 }
 
@@ -187,52 +276,4 @@ pub fn get_theme(id: &str) -> Result<DocTheme> {
         .into_iter()
         .find(|t| t.id.as_str() == key)
         .ok_or_else(|| Error::new(format!("unknown theme '{id}'")))
-}
-
-/// Applies partial JSON overrides (palette colors, framing, table style, density, font scale).
-pub fn apply_theme_overrides(theme: &mut DocTheme, ov: &Value) -> Result<()> {
-    let obj = ov
-        .as_object()
-        .ok_or_else(|| Error::new("theme_overrides must be a JSON object"))?;
-    if let Some(f) = obj.get("framing").and_then(Value::as_str) {
-        theme.framing = serde_json::from_value(Value::String(f.to_owned()))
-            .map_err(|e| Error::new(format!("invalid framing override '{f}': {e}")))?;
-    }
-    if let Some(ts) = obj.get("table_style").and_then(Value::as_str) {
-        theme.table_style = serde_json::from_value(Value::String(ts.to_owned()))
-            .map_err(|e| Error::new(format!("invalid table_style override '{ts}': {e}")))?;
-    }
-    if let Some(d) = obj.get("density").and_then(Value::as_str) {
-        theme.density = serde_json::from_value(Value::String(d.to_owned()))
-            .map_err(|e| Error::new(format!("invalid density override '{d}': {e}")))?;
-    }
-    if let Some(p) = obj.get("palette").and_then(Value::as_object) {
-        for (k, target) in [
-            ("paper", &mut theme.palette.paper),
-            ("ink", &mut theme.palette.ink),
-            ("muted_ink", &mut theme.palette.muted_ink),
-            ("boundary_ink", &mut theme.palette.boundary_ink),
-            ("control_ink", &mut theme.palette.control_ink),
-            ("easement_ink", &mut theme.palette.easement_ink),
-            ("gis_ink", &mut theme.palette.gis_ink),
-            ("building_fill", &mut theme.palette.building_fill),
-            ("table_header_fill", &mut theme.palette.table_header_fill),
-            ("callout_fill", &mut theme.palette.callout_fill),
-            ("border_ink", &mut theme.palette.border_ink),
-        ] {
-            if let Some(v) = p.get(k).and_then(Value::as_str) {
-                *target = v.to_owned();
-            }
-        }
-    }
-    if let Some(s) = obj.get("font_scale").and_then(Value::as_f64) {
-        if !s.is_finite() || s <= 0.25 || s > 4.0 {
-            return Err(Error::new("font_scale override must be in (0.25, 4.0]"));
-        }
-        theme.typography.scale = s;
-    }
-    if let Some(b) = obj.get("show_buildings_override").and_then(Value::as_bool) {
-        theme.show_buildings_override = Some(b);
-    }
-    Ok(())
 }
