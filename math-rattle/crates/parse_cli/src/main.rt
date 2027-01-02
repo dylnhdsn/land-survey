@@ -1,0 +1,117 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Standalone Rattle x86-64 ELF parser CLI (`landsurvey_parse`).
+//! Protocol: first line `MODE <UBX|SBF|RTCM3|GREIS|RINEX|RW5|STARNET|COLLECTOR|AUTO>\n`,
+//! followed by raw file bytes to EOF on stdin. Emits one JSON line on stdout.
+
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+mod bin_rtcm_greis;
+mod bin_ubx_sbf;
+mod collectors;
+mod out;
+mod rinex;
+mod text_util;
+
+use std::io::{self, Errno};
+
+use out::JsonBuf;
+
+const STDIN: u32 = 0;
+const STDOUT: u32 = 1;
+const CHUNK: usize = 65536;
+const MAX_INPUT: usize = 104_857_600;
+
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno> {
+    while !bytes.is_empty() {
+        let written = io::write(STDOUT, bytes)?;
+        bytes = &bytes[written..];
+    }
+    Ok(())
+}
+
+fn eq_bytes(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < a.len() {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+fn run() -> Result<(), Errno> {
+    let mut data = Vec::<u8>::new();
+    let mut chunk = [0u8; CHUNK];
+    let mut out = JsonBuf::new();
+
+    loop {
+        let n = io::read(STDIN, &mut chunk)?;
+        if n == 0 {
+            break;
+        }
+        if data.len() + n > MAX_INPUT {
+            out.push_bytes(b"{\"ok\":false,\"error\":\"input_too_large\"}\n");
+            write_all(out.as_bytes())?;
+            return Ok(());
+        }
+        let mut i = 0;
+        while i < n {
+            data.push(chunk[i]);
+            i += 1;
+        }
+    }
+
+    let mut nl = 0;
+    while nl < data.len() && data[nl] != b'\n' {
+        nl += 1;
+    }
+    if nl == data.len() {
+        out.push_bytes(b"{\"ok\":false,\"error\":\"missing_mode_header\"}\n");
+        write_all(out.as_bytes())?;
+        return Ok(());
+    }
+    let mut header = &data[..nl];
+    if !header.is_empty() && header[header.len() - 1] == b'\r' {
+        header = &header[..header.len() - 1];
+    }
+    let payload = &data[nl + 1..];
+
+    if eq_bytes(header, b"MODE UBX") {
+        bin_ubx_sbf::parse_ubx(payload, &mut out);
+    } else if eq_bytes(header, b"MODE SBF") {
+        bin_ubx_sbf::parse_sbf(payload, &mut out);
+    } else if eq_bytes(header, b"MODE RTCM3") {
+        bin_rtcm_greis::parse_rtcm3(payload, &mut out);
+    } else if eq_bytes(header, b"MODE GREIS") {
+        bin_rtcm_greis::parse_greis(payload, &mut out);
+    } else if eq_bytes(header, b"MODE RINEX") {
+        rinex::parse_rinex(payload, &mut out);
+    } else if eq_bytes(header, b"MODE RW5") {
+        collectors::parse_rw5(payload, &mut out);
+    } else if eq_bytes(header, b"MODE STARNET") {
+        collectors::parse_starnet(payload, &mut out);
+    } else if eq_bytes(header, b"MODE COLLECTOR") {
+        collectors::parse_collector(payload, &mut out);
+    } else if eq_bytes(header, b"MODE AUTO") {
+        bin_ubx_sbf::parse_auto(payload, &mut out);
+    } else {
+        out.push_bytes(b"{\"ok\":false,\"error\":\"unknown_mode\"}\n");
+    }
+
+    write_all(out.as_bytes())?;
+    Ok(())
+}
+
+fn main() -> u8 {
+    match run() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}

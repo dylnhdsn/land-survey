@@ -1,0 +1,200 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified-kernel RW5, STAR*NET, and generic collector/SP3/CLK/ANTEX text analyzers.
+
+use crate::out::JsonBuf;
+use crate::text_util::{contains_bytes, trim_slice};
+
+pub(crate) fn parse_rw5(buf: &[u8], out: &mut JsonBuf) {
+    let n = buf.len();
+    let mut pos = 0;
+    let mut lines: u64 = 0;
+    let mut oc: u64 = 0;
+    let mut ls: u64 = 0;
+    let mut bk: u64 = 0;
+    let mut ss: u64 = 0;
+    let mut gp: u64 = 0;
+    let mut sp: u64 = 0;
+    let mut comments: u64 = 0;
+    let mut known: u64 = 0;
+
+    while pos < n {
+        let start = pos;
+        while pos < n && buf[pos] != b'\n' {
+            pos += 1;
+        }
+        let line = trim_slice(&buf[start..pos]);
+        if pos < n {
+            pos += 1;
+        }
+        if line.is_empty() {
+            continue;
+        }
+        lines += 1;
+        let c0 = line[0];
+        let c1 = if line.len() > 1 { line[1] } else { b' ' };
+        let k = ls_parsers::rw5_record_kind(c0, c1);
+        if k > 0 {
+            known += 1;
+        }
+        if k == 1 {
+            oc += 1;
+        } else if k == 2 {
+            ls += 1;
+        } else if k == 3 {
+            bk += 1;
+        } else if k == 4 {
+            ss += 1;
+        } else if k == 6 {
+            gp += 1;
+        } else if k == 7 {
+            sp += 1;
+        } else if k == 10 {
+            comments += 1;
+        }
+    }
+
+    out.push_bytes(b"{\"ok\":true,\"mode\":\"RW5\",\"bytes\":");
+    out.push_u64(n as u64);
+    out.push_bytes(b",\"lines\":");
+    out.push_u64(lines);
+    out.push_bytes(b",\"known_records\":");
+    out.push_u64(known);
+    out.push_bytes(b",\"oc\":");
+    out.push_u64(oc);
+    out.push_bytes(b",\"ls\":");
+    out.push_u64(ls);
+    out.push_bytes(b",\"bk\":");
+    out.push_u64(bk);
+    out.push_bytes(b",\"ss\":");
+    out.push_u64(ss);
+    out.push_bytes(b",\"gp\":");
+    out.push_u64(gp);
+    out.push_bytes(b",\"sp\":");
+    out.push_u64(sp);
+    out.push_bytes(b",\"comments\":");
+    out.push_u64(comments);
+    out.push_bytes(b"}\n");
+}
+
+pub(crate) fn parse_starnet(buf: &[u8], out: &mut JsonBuf) {
+    let n = buf.len();
+    let mut pos = 0;
+    let mut lines: u64 = 0;
+    let mut known: u64 = 0;
+    let mut coords: u64 = 0;
+    let mut obs: u64 = 0;
+    let mut dir_blocks: u64 = 0;
+    let mut comments: u64 = 0;
+
+    while pos < n {
+        let start = pos;
+        while pos < n && buf[pos] != b'\n' {
+            pos += 1;
+        }
+        let line = trim_slice(&buf[start..pos]);
+        if pos < n {
+            pos += 1;
+        }
+        if line.is_empty() {
+            continue;
+        }
+        lines += 1;
+        let c0 = line[0];
+        let c1 = if line.len() > 1 { line[1] } else { b' ' };
+        let k = ls_parsers::starnet_record_kind(c0, c1);
+        if k > 0 {
+            known += 1;
+        }
+        if k == 1 {
+            comments += 1;
+        } else if k == 2 || k == 3 || k == 4 || k == 5 {
+            coords += 1;
+        } else if k == 6 || k == 7 || k == 8 || k == 9 || k == 10 || k == 11 {
+            obs += 1;
+        } else if k == 12 || k == 13 || k == 14 {
+            dir_blocks += 1;
+        }
+    }
+
+    out.push_bytes(b"{\"ok\":true,\"mode\":\"STARNET\",\"bytes\":");
+    out.push_u64(n as u64);
+    out.push_bytes(b",\"lines\":");
+    out.push_u64(lines);
+    out.push_bytes(b",\"known_records\":");
+    out.push_u64(known);
+    out.push_bytes(b",\"coords\":");
+    out.push_u64(coords);
+    out.push_bytes(b",\"obs\":");
+    out.push_u64(obs);
+    out.push_bytes(b",\"dir_blocks\":");
+    out.push_u64(dir_blocks);
+    out.push_bytes(b",\"comments\":");
+    out.push_u64(comments);
+    out.push_bytes(b"}\n");
+}
+
+pub(crate) fn parse_collector(buf: &[u8], out: &mut JsonBuf) {
+    let n = buf.len();
+    let mut pos = 0;
+    let mut lines: u64 = 0;
+    let mut sp3_epochs: u64 = 0;
+    let mut sp3_pos_recs: u64 = 0;
+    let mut antex_blocks: u64 = 0;
+    let mut clk_recs: u64 = 0;
+    let mut gsi_lines: u64 = 0;
+    let mut pos_rows: u64 = 0;
+    let mut site_log_marker = false;
+
+    while pos < n {
+        let start = pos;
+        while pos < n && buf[pos] != b'\n' {
+            pos += 1;
+        }
+        let line = trim_slice(&buf[start..pos]);
+        if pos < n {
+            pos += 1;
+        }
+        lines += 1;
+        if line.is_empty() {
+            continue;
+        }
+        let c0 = line[0];
+        if c0 == b'*' && line.len() > 4 && line[1] == b' ' {
+            sp3_epochs += 1;
+        } else if c0 == b'P' && line.len() > 10 && (line[1] == b'G' || line[1] == b'R' || line[1] == b'E' || line[1] == b'C' || line[1] == b'J') {
+            sp3_pos_recs += 1;
+        } else if c0 == b'A' && line.len() > 10 && (line[1] == b'S' || line[1] == b'R') && line[2] == b' ' {
+            clk_recs += 1;
+        } else if contains_bytes(line, b"START OF ANTENNA") {
+            antex_blocks += 1;
+        } else if contains_bytes(line, b"Site Information Form") || contains_bytes(line, b"4-character ID") {
+            site_log_marker = true;
+        } else if c0 == b'1' && line.len() >= 16 && (contains_bytes(line, b"1100") || contains_bytes(line, b"21.")) {
+            gsi_lines += 1;
+        } else if c0 >= b'0' && c0 <= b'9' && contains_bytes(line, b":") {
+            pos_rows += 1;
+        }
+    }
+
+    out.push_bytes(b"{\"ok\":true,\"mode\":\"COLLECTOR\",\"bytes\":");
+    out.push_u64(n as u64);
+    out.push_bytes(b",\"lines\":");
+    out.push_u64(lines);
+    out.push_bytes(b",\"sp3_epochs\":");
+    out.push_u64(sp3_epochs);
+    out.push_bytes(b",\"sp3_pos_recs\":");
+    out.push_u64(sp3_pos_recs);
+    out.push_bytes(b",\"clk_recs\":");
+    out.push_u64(clk_recs);
+    out.push_bytes(b",\"antex_blocks\":");
+    out.push_u64(antex_blocks);
+    out.push_bytes(b",\"gsi_lines\":");
+    out.push_u64(gsi_lines);
+    out.push_bytes(b",\"pos_rows\":");
+    out.push_u64(pos_rows);
+    out.push_bytes(b",\"site_log\":");
+    out.push_bool(site_log_marker);
+    out.push_bytes(b"}\n");
+}
