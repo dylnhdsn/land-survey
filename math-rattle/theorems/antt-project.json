@@ -1,0 +1,8 @@
+{
+  "name": "landsurvey",
+  "mounts": {
+    "std": "/home/clean/rattle/antt/lib",
+    "native": "/home/clean/rattle/antt/lib/native"
+  },
+  "native-extensions": ["nat"]
+}

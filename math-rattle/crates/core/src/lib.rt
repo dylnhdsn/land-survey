@@ -1,0 +1,49 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified core surveying primitives: exact rational length conversion factors
+//! and angle normalization. Matches `docs/research/math/01-geodesy.md` G.1 and G.2.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Exact rational conversion constants (`1200/3937` m per US survey foot; `3048/10000` m per intl foot).
+pub const US_SURVEY_FOOT_NUM: f64 = 1200.0;
+pub const US_SURVEY_FOOT_DEN: f64 = 3937.0;
+pub const INTL_FOOT_NUM: f64 = 3048.0;
+pub const INTL_FOOT_DEN: f64 = 10000.0;
+/// Full turn `2 * pi` in IEEE-754 binary64 (matches `core::f64::consts::TAU`).
+pub const TAU: f64 = 6.283_185_307_179_586;
+
+/// Convert US survey feet to metres (`ft * 1200 / 3937`).
+#[total]
+pub fn us_survey_feet_to_metres(ft: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.us_ft_to_m ft }
+{
+    ft * MaybeNan::new(US_SURVEY_FOOT_NUM) / MaybeNan::new(US_SURVEY_FOOT_DEN)
+}
+
+/// Convert metres to US survey feet (`m * 3937 / 1200`).
+#[total]
+pub fn metres_to_us_survey_feet(m: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.m_to_us_ft m }
+{
+    m * MaybeNan::new(US_SURVEY_FOOT_DEN) / MaybeNan::new(US_SURVEY_FOOT_NUM)
+}
+
+/// Convert international feet to metres (`ft * 3048 / 10000`).
+#[total]
+pub fn intl_feet_to_metres(ft: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.intl_ft_to_m ft }
+{
+    ft * MaybeNan::new(INTL_FOOT_NUM) / MaybeNan::new(INTL_FOOT_DEN)
+}
+
+/// Convert metres to international feet (`m * 10000 / 3048`).
+#[total]
+pub fn metres_to_intl_feet(m: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.m_to_intl_ft m }
+{
+    m * MaybeNan::new(INTL_FOOT_DEN) / MaybeNan::new(INTL_FOOT_NUM)
+}

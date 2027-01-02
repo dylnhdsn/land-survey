@@ -1,0 +1,76 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Standalone verified `landsurvey-math` IPC executable (hex-u64 line protocol over stdin/stdout).
+//! Zero C FFI: Rattle owns `main` so verification extends down to the x86-64 Linux binary.
+
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+mod codec;
+mod dispatch;
+mod dispatch_linalg;
+
+use std::io::{self, Errno};
+
+use codec::Writer;
+
+const STDIN: u32 = 0;
+const STDOUT: u32 = 1;
+const MAX_IN: usize = 32768;
+
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno> {
+    while !bytes.is_empty() {
+        let written = io::write(STDOUT, bytes)?;
+        bytes = &bytes[written..];
+    }
+    Ok(())
+}
+
+fn serve() -> Result<(), Errno> {
+    let mut buf = [0u8; MAX_IN];
+    let mut used: usize = 0;
+    let mut out = Writer::new();
+    loop {
+        if used >= MAX_IN {
+            out.write_err(b"line_too_long");
+            write_all(out.as_bytes())?;
+            return Ok(());
+        }
+        let n = io::read(STDIN, &mut buf[used..])?;
+        if n == 0 {
+            if used > 0 {
+                dispatch::dispatch_line(&buf[..used], &mut out);
+                write_all(out.as_bytes())?;
+            }
+            return Ok(());
+        }
+        used += n;
+        let mut start: usize = 0;
+        let mut i: usize = 0;
+        while i < used {
+            if buf[i] == b'\n' {
+                dispatch::dispatch_line(&buf[start..i], &mut out);
+                write_all(out.as_bytes())?;
+                start = i + 1;
+            }
+            i += 1;
+        }
+        if start > 0 {
+            let rem = used - start;
+            let mut j: usize = 0;
+            while j < rem {
+                buf[j] = buf[start + j];
+                j += 1;
+            }
+            used = rem;
+        }
+    }
+}
+
+fn main() -> u8 {
+    match serve() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}

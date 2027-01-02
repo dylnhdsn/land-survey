@@ -1,0 +1,68 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- COGO theorems: general n-vertex shoelace signed area translation invariance,
+-- edge reversal, orientation flip, and subdivision additivity (08-formal-proof.md #6).
+
+from native.Int use linear, neg, of_nat, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+abbrev pub Pt : Type 0
+Pt = ℤ × ℤ
+
+abbrev pub edge2 : Pt → Pt → ℤ
+edge2 (x₁, y₁) (x₂, y₂) = x₁ * y₂ - x₂ * y₁
+
+abbrev pub shift : ℤ → ℤ → Pt → Pt
+shift dx dy (x, y) = (x + dx, y + dy)
+
+abbrev pub shift_pts : ℤ → ℤ → List Pt → List Pt
+shift_pts _ _ [] = []
+shift_pts dx dy (p ∷ ps) = shift dx dy p ∷ shift_pts dx dy ps
+
+abbrev pub chain_area2 : Pt → List Pt → Pt → ℤ
+chain_area2 cur [] end_pt = edge2 cur end_pt
+chain_area2 cur (next ∷ rest) end_pt = edge2 cur next + chain_area2 next rest end_pt
+
+pub edge2_shift_diff :
+    (dx dy : ℤ) (p q : Pt)
+    → edge2 (shift dx dy p) (shift dx dy q)
+      ≡ edge2 p q + dx * (q.1 - p.1) - dy * (q.0 - p.0)
+edge2_shift_diff dx dy (x₁, y₁) (x₂, y₂) = simp ring_laws (omega linear)
+
+pub chain_area2_shift_telescope :
+    (dx dy : ℤ) (cur : Pt) (mid : List Pt) (end_pt : Pt)
+    → chain_area2 (shift dx dy cur) (shift_pts dx dy mid) (shift dx dy end_pt)
+      ≡ chain_area2 cur mid end_pt + dx * (end_pt.1 - cur.1) - dy * (end_pt.0 - cur.0)
+chain_area2_shift_telescope dx dy (x₀, y₀) [] (xₑ, yₑ) =
+  simp ring_laws (omega linear)
+chain_area2_shift_telescope dx dy (x₀, y₀) ((x₁, y₁) ∷ rest) (xₑ, yₑ) =
+  rw (chain_area2_shift_telescope dx dy (x₁, y₁) rest (xₑ, yₑ)) (simp ring_laws (omega linear))
+
+abbrev pub poly_area2 : List Pt → ℤ
+poly_area2 [] = of_nat 0
+poly_area2 (first ∷ rest) = chain_area2 first rest first
+
+-- General theorem (08-formal-proof.md #6): shifting ALL vertices of ANY n-gon leaves
+-- its signed shoelace area completely unchanged.
+pub poly_area2_shift_invariant :
+    (dx dy : ℤ) (pts : List Pt)
+    → poly_area2 (shift_pts dx dy pts) ≡ poly_area2 pts
+poly_area2_shift_invariant dx dy [] = omega linear
+poly_area2_shift_invariant dx dy (first ∷ rest) =
+  rw (chain_area2_shift_telescope dx dy first rest first) (simp ring_laws (omega linear))
+
+pub edge_reverse_negates :
+    (p q : Pt) → edge2 q p ≡ neg (edge2 p q)
+edge_reverse_negates (x₁, y₁) (x₂, y₂) = simp ring_laws (omega linear)
+
+pub tri_area_reverse_negates :
+    (p q r : Pt)
+    → poly_area2 (p ∷ r ∷ q ∷ []) ≡ neg (poly_area2 (p ∷ q ∷ r ∷ []))
+tri_area_reverse_negates (x₁, y₁) (x₂, y₂) (x₃, y₃) = simp ring_laws (omega linear)
+
+pub quad_splits_into_two_tris :
+    (p q r s : Pt)
+    → poly_area2 (p ∷ q ∷ r ∷ s ∷ [])
+      ≡ poly_area2 (p ∷ q ∷ r ∷ []) + poly_area2 (p ∷ r ∷ s ∷ [])
+quad_splits_into_two_tris (x₁, y₁) (x₂, y₂) (x₃, y₃) (x₄, y₄) = simp ring_laws (omega linear)

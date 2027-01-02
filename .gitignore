@@ -1,2 +1,4 @@
 research-samples/
 target/
+__pycache__/
+*.pyc

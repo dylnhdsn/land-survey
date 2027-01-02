@@ -1,0 +1,36 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified COGO computations: shift-invariant shoelace edge area and 2D horizontal distance.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Twice the signed area contribution of directed edge `(x1, y1) -> (x2, y2)`.
+#[total]
+pub fn edge_area2(
+    x1: MaybeNan<f64>,
+    y1: MaybeNan<f64>,
+    x2: MaybeNan<f64>,
+    y2: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.edge2 x1 y1 x2 y2 }
+{
+    x1 * y2 - x2 * y1
+}
+
+/// Horizontal distance between two 2D points.
+#[total]
+pub fn distance_2d(
+    e1: MaybeNan<f64>,
+    n1: MaybeNan<f64>,
+    e2: MaybeNan<f64>,
+    n2: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.dist2 e1 n1 e2 n2 }
+{
+    let de = e2 - e1;
+    let dn = n2 - n1;
+    (de * de + dn * dn).sqrt()
+}

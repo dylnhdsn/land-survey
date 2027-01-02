@@ -1,0 +1,195 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Geodesy theorems: ellipsoid eccentricity identities and small-angle Helmert exact inverse
+-- (docs/research/math/01-geodesy.md A.1, D.2; 08-formal-proof.md Candidate #7).
+
+from native.Int use linear, neg, of_nat, ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌
+from std.Path use ◌≡◌
+
+pub one_minus_e2_eq_sq :
+    (f : ℤ) → (of_nat 1 - (of_nat 2 * f - f * f)) ≡ (of_nat 1 - f) * (of_nat 1 - f)
+one_minus_e2_eq_sq f = simp ring_laws (omega linear)
+
+pub semi_minor_ratio_sq :
+    (f : ℤ) → (of_nat 1 - f) * (of_nat 1 - f) ≡ of_nat 1 - of_nat 2 * f + f * f
+semi_minor_ratio_sq f = simp ring_laws (omega linear)
+
+pub record Vec3 : Type 0 where
+  pub x : ℤ
+  pub y : ℤ
+  pub z : ℤ
+
+abbrev pub vadd : Vec3 → Vec3 → Vec3
+vadd a b = record { x = a.x + b.x; y = a.y + b.y; z = a.z + b.z }
+
+abbrev pub vsub : Vec3 → Vec3 → Vec3
+vsub a b = record { x = a.x - b.x; y = a.y - b.y; z = a.z - b.z }
+
+abbrev pub vscale : ℤ → Vec3 → Vec3
+vscale c a = record { x = c * a.x; y = c * a.y; z = c * a.z }
+
+abbrev pub dot3 : Vec3 → Vec3 → ℤ
+dot3 a b = a.x * b.x + a.y * b.y + a.z * b.z
+
+abbrev pub cross3 : Vec3 → Vec3 → Vec3
+cross3 a b =
+  record
+    { x = a.y * b.z - a.z * b.y
+    ; y = a.z * b.x - a.x * b.z
+    ; z = a.x * b.y - a.y * b.x
+    }
+
+abbrev pub helmert_lin : ℤ → Vec3 → Vec3 → Vec3
+helmert_lin c r p = vadd (vscale c p) (cross3 r p)
+
+abbrev pub helmert_inv_num : ℤ → Vec3 → Vec3 → Vec3
+helmert_inv_num c r y =
+  vadd (vsub (vscale (c * c) y) (vscale c (cross3 r y))) (vscale (dot3 r y) r)
+
+abbrev pub helmert_denom : ℤ → Vec3 → ℤ
+helmert_denom c r = c * (c * c + dot3 r r)
+
+pub helmert_translation_cancels_x :
+    (t y : Vec3) → (vsub (vadd t y) t).x ≡ y.x
+helmert_translation_cancels_x t y = omega linear
+
+pub helmert_translation_cancels_y :
+    (t y : Vec3) → (vsub (vadd t y) t).y ≡ y.y
+helmert_translation_cancels_y t y = omega linear
+
+pub helmert_translation_cancels_z :
+    (t y : Vec3) → (vsub (vadd t y) t).z ≡ y.z
+helmert_translation_cancels_z t y = omega linear
+
+-- Textbook vector identities used to invert Helmert cleanly (each checks instantaneously).
+pub cross_self_dot_zero :
+    (rx ry rz px py pz : ℤ)
+    → rx * (ry * pz - rz * py) + ry * (rz * px - rx * pz) + rz * (rx * py - ry * px)
+      ≡ of_nat 0
+cross_self_dot_zero rx ry rz px py pz = simp ring_laws (omega linear)
+
+pub bac_cab_x :
+    (rx ry rz px py pz : ℤ)
+    → (ry * (rx * py - ry * px) - rz * (rz * px - rx * pz))
+      ≡ rx * (rx * px + ry * py + rz * pz) - (rx * rx + ry * ry + rz * rz) * px
+bac_cab_x rx ry rz px py pz = simp ring_laws (omega linear)
+
+pub bac_cab_y :
+    (rx ry rz px py pz : ℤ)
+    → (rz * (ry * pz - rz * py) - rx * (rx * py - ry * px))
+      ≡ ry * (rx * px + ry * py + rz * pz) - (rx * rx + ry * ry + rz * rz) * py
+bac_cab_y rx ry rz px py pz = simp ring_laws (omega linear)
+
+pub bac_cab_z :
+    (rx ry rz px py pz : ℤ)
+    → (rx * (rz * px - rx * pz) - ry * (ry * pz - rz * py))
+      ≡ rz * (rx * px + ry * py + rz * pz) - (rx * rx + ry * ry + rz * rz) * pz
+bac_cab_z rx ry rz px py pz = simp ring_laws (omega linear)
+
+-- Pure abelian-group cancellation helper: cancels 7 opposing pairs without touching multiplication.
+pub cancel_7 :
+    (a b c d e f g h i j k : ℤ)
+    → a + (b + (c + (d + (e + (f + (g + (h + (i + (j + (k + (neg b + (neg c + (neg e + (neg g + (neg i + (neg j + neg k))))))))))))))))
+      ≡ a + (d + (f + h))
+cancel_7 a b c d e f g h i j k = omega linear
+
+-- Pure abelian-group cancellation helper (order matching x-component normal form).
+pub cancel_7x :
+    (a b c d e f g h i j k : ℤ)
+    → a + (b + (c + (d + (e + (f + (g + (h + (i + (j + (k + (neg b + (neg c + (neg e + (neg f + (neg i + (neg j + neg k))))))))))))))))
+      ≡ a + (d + (g + h))
+cancel_7x a b c d e f g h i j k = omega linear
+
+-- Exact Helmert inverse identity for all c, r, p (08-formal-proof.md Candidate #7).
+pub helmert_inv_fwd_x :
+    (c rx ry rz px py pz : ℤ)
+    → let cx = ry * pz - rz * py in
+      let cy = rz * px - rx * pz in
+      let cz = rx * py - ry * px in
+      let yx = c * px + cx in
+      let yy = c * py + cy in
+      let yz = c * pz + cz in
+      (c * c * yx - c * (ry * yz - rz * yy) + (rx * yx + ry * yy + rz * yz) * rx)
+      ≡ c * (c * c + (rx * rx + ry * ry + rz * rz)) * px
+helmert_inv_fwd_x c rx ry rz px py pz =
+  simp ring_laws (cancel_7x
+    (c * (c * (c * px)))
+    (c * (c * (ry * pz)))
+    (c * (c * (rz * py)))
+    (c * (rx * (rx * px)))
+    (c * (rx * (ry * py)))
+    (c * (rx * (rz * pz)))
+    (c * (ry * (ry * px)))
+    (c * (rz * (rz * px)))
+    (rx * (rx * (ry * pz)))
+    (rx * (rx * (rz * py)))
+    (rx * (ry * (rz * px))))
+
+-- Lambert Conic Conformal algebraic inverse identities (08-formal-proof.md #9):
+-- Forward computes (e, n) = (e0 + r * s, n0 + r0 - r * c) where s = sin(theta), c = cos(theta).
+-- Inverse recovers centered offsets (de, dn) = (e - e0, (n0 + r0) - n) = (r * s, r * c),
+-- whose squared radius equals r^2 * (s^2 + c^2) = r^2 whenever s^2 + c^2 = 1.
+pub lambert_radius_sq_recovers :
+    (r s c : ℤ)
+    → s * s + c * c ≡ of_nat 1
+    → (r * s) * (r * s) + (r * c) * (r * c) ≡ r * r
+lambert_radius_sq_recovers r s c h =
+  let factored : (r * s) * (r * s) + (r * c) * (r * c) ≡ r * r * (s * s + c * c) =
+    simp ring_laws (omega linear) in
+  rw factored (rw h (simp ring_laws (omega linear)))
+
+pub lambert_offset_e_recovers :
+    (e0 de : ℤ) → (e0 + de) - e0 ≡ de
+lambert_offset_e_recovers e0 de = omega linear
+
+pub lambert_offset_n_recovers :
+    (n0 r0 dn : ℤ) → (n0 + r0) - (n0 + r0 - dn) ≡ dn
+lambert_offset_n_recovers n0 r0 dn = omega linear
+
+pub helmert_inv_fwd_y :
+    (c rx ry rz px py pz : ℤ)
+    → let cx = ry * pz - rz * py in
+      let cy = rz * px - rx * pz in
+      let cz = rx * py - ry * px in
+      let yx = c * px + cx in
+      let yy = c * py + cy in
+      let yz = c * pz + cz in
+      (c * c * yy - c * (rz * yx - rx * yz) + (rx * yx + ry * yy + rz * yz) * ry)
+      ≡ c * (c * c + (rx * rx + ry * ry + rz * rz)) * py
+helmert_inv_fwd_y c rx ry rz px py pz =
+  simp ring_laws (cancel_7
+    (c * (c * (c * py)))
+    (c * (c * (rx * pz)))
+    (c * (c * (rz * px)))
+    (c * (rx * (rx * py)))
+    (c * (rx * (ry * px)))
+    (c * (ry * (ry * py)))
+    (c * (ry * (rz * pz)))
+    (c * (rz * (rz * py)))
+    (rx * (ry * (ry * pz)))
+    (rx * (ry * (rz * py)))
+    (ry * (ry * (rz * px))))
+
+pub helmert_inv_fwd_z :
+    (c rx ry rz px py pz : ℤ)
+    → let cx = ry * pz - rz * py in
+      let cy = rz * px - rx * pz in
+      let cz = rx * py - ry * px in
+      let yx = c * px + cx in
+      let yy = c * py + cy in
+      let yz = c * pz + cz in
+      (c * c * yz - c * (rx * yy - ry * yx) + (rx * yx + ry * yy + rz * yz) * rz)
+      ≡ c * (c * c + (rx * rx + ry * ry + rz * rz)) * pz
+helmert_inv_fwd_z c rx ry rz px py pz =
+  simp ring_laws (cancel_7
+    (c * (c * (c * pz)))
+    (c * (c * (rx * py)))
+    (c * (c * (ry * px)))
+    (c * (rx * (rx * pz)))
+    (c * (rx * (rz * px)))
+    (c * (ry * (ry * pz)))
+    (c * (ry * (rz * py)))
+    (c * (rz * (rz * pz)))
+    (rx * (ry * (rz * pz)))
+    (rx * (rz * (rz * py)))
+    (ry * (rz * (rz * px))))

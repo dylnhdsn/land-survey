@@ -660,12 +660,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "landsurvey-math-bridge"
+version = "0.1.0"
+dependencies = [
+ "landsurvey-adjust",
+ "landsurvey-cogo",
+ "landsurvey-core",
+ "landsurvey-geodesy",
+ "landsurvey-gnss",
+ "landsurvey-observations",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "landsurvey-observations"
 version = "0.1.0"
 dependencies = [
  "landsurvey-core",
  "landsurvey-geodesy",
  "landsurvey-testkit",
+ "serde_json",
+]
+
+[[package]]
+name = "landsurvey-presenter"
+version = "0.1.0"
+dependencies = [
+ "landsurvey-core",
+ "landsurvey-data",
+ "serde",
  "serde_json",
 ]
 

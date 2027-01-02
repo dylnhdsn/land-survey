@@ -1,0 +1,35 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified observation reductions: slope-to-horizontal chord and Face-I/II averaging.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Mean of Face-I and Face-II readings cancelling collimation error.
+#[total]
+pub fn face_mean(face1: MaybeNan<f64>, face2: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.mean2 face1 face2 }
+{
+    (face1 + face2) / MaybeNan::new(2.0)
+}
+
+/// Reduce slope distance `s` to horizontal chord at `ref_h` on sphere of radius `radius_m`.
+#[total]
+pub fn horizontal_by_heights(
+    slope_m: MaybeNan<f64>,
+    from_h: MaybeNan<f64>,
+    to_h: MaybeNan<f64>,
+    ref_h: MaybeNan<f64>,
+    radius_m: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.chord slope_m from_h to_h ref_h radius_m }
+{
+    let r = radius_m + ref_h;
+    let rise = to_h - from_h;
+    let sq = (slope_m - rise) * (slope_m + rise);
+    let g1 = MaybeNan::new(1.0) + (from_h - ref_h) / r;
+    let g2 = MaybeNan::new(1.0) + (to_h - ref_h) / r;
+    (sq / (g1 * g2)).sqrt()
+}

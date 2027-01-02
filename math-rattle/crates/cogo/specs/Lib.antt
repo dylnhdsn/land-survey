@@ -1,0 +1,16 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_cogo`: signed edge area and 2D horizontal distance.
+
+from RattleIeee.Arithmetic use add, mul, sqrt, sub
+from RattleIeee.Float use Float, binary64
+
+abbrev pub edge2 : Float → Float → Float → Float → Float
+edge2 x1 y1 x2 y2 =
+    sub binary64 (mul binary64 x1 y2) (mul binary64 x2 y1)
+
+abbrev pub dist2 : Float → Float → Float → Float → Float
+dist2 e1 n1 e2 n2 =
+    let de = sub binary64 e2 e1 in
+    let dn = sub binary64 n2 n1 in
+    sqrt binary64 (add binary64 (mul binary64 de de) (mul binary64 dn dn))

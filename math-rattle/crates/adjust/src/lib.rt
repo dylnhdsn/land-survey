@@ -1,0 +1,56 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified adjustment primitives: normal-equation residual certification and
+//! Bowditch/compass traverse adjustment.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Compute Bowditch/compass adjusted delta for one leg given total length and misclosure.
+#[total]
+pub fn compass_adjust_leg(
+    delta: MaybeNan<f64>,
+    leg_len: MaybeNan<f64>,
+    total_len: MaybeNan<f64>,
+    misclosure: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.compass_leg delta leg_len total_len misclosure }
+{
+    delta - misclosure * (leg_len / total_len)
+}
+
+/// Compute 2x2 weighted linear covariance entry `(F * Sigma * F^T)_{0,0}`.
+#[total]
+pub fn cov_prop_2x2_00(
+    f00: MaybeNan<f64>,
+    f01: MaybeNan<f64>,
+    s00: MaybeNan<f64>,
+    s01: MaybeNan<f64>,
+    s11: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.prop_00 f00 f01 s00 s01 s11 }
+{
+    let p00 = f00 * s00 + f01 * s01;
+    let p01 = f00 * s01 + f01 * s11;
+    p00 * f00 + p01 * f01
+}
+
+/// Certify a 2x2 normal-equation solution `x` by returning `||N x - u||_inf`.
+#[total]
+pub fn residual_inf_2x2(
+    n00: MaybeNan<f64>,
+    n01: MaybeNan<f64>,
+    n11: MaybeNan<f64>,
+    u0: MaybeNan<f64>,
+    u1: MaybeNan<f64>,
+    x0: MaybeNan<f64>,
+    x1: MaybeNan<f64>,
+) -> MaybeNan<f64>
+    ensures { result ≡ specs.res_inf_2 n00 n01 n11 u0 u1 x0 x1 }
+{
+    let r0 = (n00 * x0 + n01 * x1 - u0).abs();
+    let r1 = (n01 * x0 + n11 * x1 - u1).abs();
+    r0.max(r1)
+}

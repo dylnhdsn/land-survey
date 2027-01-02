@@ -1,0 +1,17 @@
+# Copyright 2027 land-survey
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "landsurvey_math",
+    deps = [
+        "//crates/adjust:ls_adjust",
+        "//crates/cogo:ls_cogo",
+        "//crates/core:ls_core",
+        "//crates/geodesy:ls_geodesy",
+        "//crates/gnss:ls_gnss",
+        "//crates/observations:ls_observations",
+        "@rattle//library/std",
+    ],
+)

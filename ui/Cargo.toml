@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "landsurvey-ui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["land-survey"]
+publish = false
+
+[dependencies]
+gpui = "=0.2.2"
+landsurvey-data = { path = "../crates/data" }
+landsurvey-math-bridge = { path = "../crates/math-bridge" }
+landsurvey-presenter = { path = "../crates/presenter" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

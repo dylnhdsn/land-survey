@@ -1,0 +1,90 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified geodesy formulas: GRS80/WGS84 ellipsoid radii, geodetic -> ECEF,
+//! and small-angle 7-parameter Helmert forward/inverse transforms.
+
+#![targets("x86_64-linux")]
+
+use core::num::MaybeNan;
+
+/// Semi-major axis `a` of GRS80 / WGS84 (metres).
+pub const GRS80_A_M: f64 = 6_378_137.0;
+/// Inverse flattening `1/f` of GRS80.
+pub const GRS80_INV_F: f64 = 298.257_222_101;
+/// Inverse flattening `1/f` of WGS84.
+pub const WGS84_INV_F: f64 = 298.257_223_563;
+
+/// Compute first eccentricity squared `e^2 = f * (2 - f)`.
+#[total]
+pub fn eccentricity_sq(inv_f: MaybeNan<f64>) -> MaybeNan<f64>
+    ensures { result ≡ specs.ecc_sq inv_f }
+{
+    let f = MaybeNan::new(1.0) / inv_f;
+    f * (MaybeNan::new(2.0) - f)
+}
+
+/// Convert geodetic `(lat, lon, height_m)` to ECEF `[x, y, z]` given verified trig values.
+#[total]
+pub fn ecef_from_trig(
+    a: MaybeNan<f64>,
+    inv_f: MaybeNan<f64>,
+    sin_lat: MaybeNan<f64>,
+    cos_lat: MaybeNan<f64>,
+    sin_lon: MaybeNan<f64>,
+    cos_lon: MaybeNan<f64>,
+    height_m: MaybeNan<f64>,
+) -> [MaybeNan<f64>; 3]
+    ensures { result ≡ specs.ecef_trig a inv_f sin_lat cos_lat sin_lon cos_lon height_m }
+{
+    let one = MaybeNan::new(1.0);
+    let e2 = eccentricity_sq(inv_f);
+    let n = a / (one - e2 * sin_lat * sin_lat).sqrt();
+    let r = (n + height_m) * cos_lat;
+    [r * cos_lon, r * sin_lon, (n * (one - e2) + height_m) * sin_lat]
+}
+
+/// Forward small-angle 7-parameter Helmert: `X' = T + (1 + s) * X + R x X`.
+#[total]
+pub fn helmert_forward(
+    t: [MaybeNan<f64>; 3],
+    r: [MaybeNan<f64>; 3],
+    s: MaybeNan<f64>,
+    p: [MaybeNan<f64>; 3],
+) -> [MaybeNan<f64>; 3]
+    ensures { result ≡ specs.helmert_fwd t r s p }
+{
+    let c = MaybeNan::new(1.0) + s;
+    let cx = r[1] * p[2] - r[2] * p[1];
+    let cy = r[2] * p[0] - r[0] * p[2];
+    let cz = r[0] * p[1] - r[1] * p[0];
+    [t[0] + c * p[0] + cx, t[1] + c * p[1] + cy, t[2] + c * p[2] + cz]
+}
+
+/// Exact inverse of `helmert_forward`.
+#[total]
+pub fn helmert_inverse(
+    t: [MaybeNan<f64>; 3],
+    r: [MaybeNan<f64>; 3],
+    s: MaybeNan<f64>,
+    p: [MaybeNan<f64>; 3],
+) -> [MaybeNan<f64>; 3]
+    ensures { result ≡ specs.helmert_inv t r s p }
+{
+    let y0 = p[0] - t[0];
+    let y1 = p[1] - t[1];
+    let y2 = p[2] - t[2];
+    let c = MaybeNan::new(1.0) + s;
+    let r2 = r[0] * r[0] + r[1] * r[1] + r[2] * r[2];
+    let along = r[0] * y0 + r[1] * y1 + r[2] * y2;
+    let denom = c * (c * c + r2);
+    let cx = r[1] * y2 - r[2] * y1;
+    let cy = r[2] * y0 - r[0] * y2;
+    let cz = r[0] * y1 - r[1] * y0;
+    let c2 = c * c;
+    [
+        (c2 * y0 - c * cx + r[0] * along) / denom,
+        (c2 * y1 - c * cy + r[1] * along) / denom,
+        (c2 * y2 - c * cz + r[2] * along) / denom,
+    ]
+}

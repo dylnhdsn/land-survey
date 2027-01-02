@@ -1,0 +1,114 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- GNSS LAMBDA theorems:
+--   #2: unimodularity invariant Z * Y^T = I preserved by every column Gauss step
+--       (Z' = Z * G(mu), Y' = Y * G(-mu)^T, for ANY integer mu) and every column swap.
+--   #3: branch-pruning soundness and non-negativity for LAMBDA nearest-integer search.
+
+from native.Int use
+    cases, linear, mul-neg, mul_nonneg, neg, neg-mul, neg-neg, neg_succ, of_nat, of_nat_nonneg,
+    ring_laws, ℤ, ◌*◌, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use refl, ◌≡◌
+
+pub record Mat2 : Type 0 where
+  pub a : ℤ
+  pub b : ℤ
+  pub c : ℤ
+  pub d : ℤ
+
+abbrev pub det2 : Mat2 → ℤ
+det2 m = m.a * m.d - m.b * m.c
+
+abbrev pub mul2 : Mat2 → Mat2 → Mat2
+mul2 x y =
+  record
+    { a = x.a * y.a + x.b * y.c
+    ; b = x.a * y.b + x.b * y.d
+    ; c = x.c * y.a + x.d * y.c
+    ; d = x.c * y.b + x.d * y.d
+    }
+
+abbrev pub transpose2 : Mat2 → Mat2
+transpose2 m = record { a = m.a; b = m.c; c = m.b; d = m.d }
+
+-- Elementary Gauss shear matrix G(mu) = [[1, mu], [0, 1]].
+abbrev pub shear : ℤ → Mat2
+shear mu = record { a = of_nat 1; b = mu; c = of_nat 0; d = of_nat 1 }
+
+-- Permutation swap matrix P = [[0, 1], [1, 0]].
+abbrev pub swap2 : Mat2
+swap2 = record { a = of_nat 0; b = of_nat 1; c = of_nat 1; d = of_nat 0 }
+
+pub shear_det_one : (mu : ℤ) → det2 (shear mu) ≡ of_nat 1
+shear_det_one mu = simp ring_laws (omega linear)
+
+pub swap_det_neg_one : det2 swap2 ≡ of_nat 0 - of_nat 1
+swap_det_neg_one = omega linear
+
+pub det2_mul : (x y : Mat2) → det2 (mul2 x y) ≡ det2 x * det2 y
+det2_mul x y = simp ring_laws (omega linear)
+
+pub gauss_step_preserves_det : (z : Mat2) (mu : ℤ) → det2 (mul2 z (shear mu)) ≡ det2 z
+gauss_step_preserves_det z mu = simp ring_laws (omega linear)
+
+-- Every column Gauss step + counter-step preserves Z * Y^T = I identically for ANY integer mu.
+pub gauss_preserves_inv_pair_a :
+    (z y : Mat2) (mu : ℤ)
+    → (mul2 (mul2 z (shear mu)) (transpose2 (mul2 y (transpose2 (shear (of_nat 0 - mu)))))).a
+      ≡ (mul2 z (transpose2 y)).a
+gauss_preserves_inv_pair_a z y mu = simp ring_laws (simp ring_laws (omega linear))
+
+pub gauss_preserves_inv_pair_b :
+    (z y : Mat2) (mu : ℤ)
+    → (mul2 (mul2 z (shear mu)) (transpose2 (mul2 y (transpose2 (shear (of_nat 0 - mu)))))).b
+      ≡ (mul2 z (transpose2 y)).b
+gauss_preserves_inv_pair_b z y mu = simp ring_laws (simp ring_laws (omega linear))
+
+pub gauss_preserves_inv_pair_c :
+    (z y : Mat2) (mu : ℤ)
+    → (mul2 (mul2 z (shear mu)) (transpose2 (mul2 y (transpose2 (shear (of_nat 0 - mu)))))).c
+      ≡ (mul2 z (transpose2 y)).c
+gauss_preserves_inv_pair_c z y mu = simp ring_laws (simp ring_laws (omega linear))
+
+pub gauss_preserves_inv_pair_d :
+    (z y : Mat2) (mu : ℤ)
+    → (mul2 (mul2 z (shear mu)) (transpose2 (mul2 y (transpose2 (shear (of_nat 0 - mu)))))).d
+      ≡ (mul2 z (transpose2 y)).d
+gauss_preserves_inv_pair_d z y mu = simp ring_laws (simp ring_laws (omega linear))
+
+-- Column swap preserves Z * Y^T = I identically (since P * P^T = I).
+pub swap_preserves_inv_pair_a :
+    (z y : Mat2)
+    → (mul2 (mul2 z swap2) (transpose2 (mul2 y swap2))).a ≡ (mul2 z (transpose2 y)).a
+swap_preserves_inv_pair_a z y = simp ring_laws refl
+
+pub swap_preserves_inv_pair_d :
+    (z y : Mat2)
+    → (mul2 (mul2 z swap2) (transpose2 (mul2 y swap2))).d ≡ (mul2 z (transpose2 y)).d
+swap_preserves_inv_pair_d z y = simp ring_laws refl
+
+-- LAMBDA search branch-pruning soundness (08-formal-proof.md #3).
+pub lambda_prune_sound :
+    (partial_dist tail chi2 : ℤ)
+    → chi2 ≤ partial_dist
+    → of_nat 0 ≤ tail
+    → chi2 ≤ partial_dist + tail
+lambda_prune_sound partial_dist tail chi2 h_over h_nonneg = omega (linear, h_over, h_nonneg)
+
+-- Non-negativity of a single squared integer residual.
+pub lambda_level_square_nonneg :
+    (z z_bar : ℤ) → of_nat 0 ≤ (z - z_bar) * (z - z_bar)
+lambda_level_square_nonneg z z_bar =
+  cases {motive = λ d. of_nat 0 ≤ d * d}
+    (λ n. mul_nonneg (of_nat_nonneg n) (of_nat_nonneg n))
+    (λ n.
+      let m : ℤ = of_nat n + of_nat 1 in
+      let hm : of_nat 0 ≤ m = omega linear in
+      let heq : neg_succ n * neg_succ n ≡ m * m =
+        rw (show_neg_succ n) (rw (neg-mul m (neg m)) (rw (mul-neg m m) (neg-neg (m * m))))
+      in
+      rw heq (mul_nonneg hm hm))
+    (z - z_bar)
+  where
+    show_neg_succ : (n : Prim.Native.Nat.ℕ) → neg_succ n ≡ neg (of_nat n + of_nat 1)
+    show_neg_succ n = omega linear

@@ -1,0 +1,32 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_core` surveying primitives.
+
+from RattleIeee.Arithmetic use div, mul
+from RattleIeee.Float use Float, binary64, fin
+from RattleIntegers.Integer use pos
+from std.Bool use false
+
+abbrev pub us_num : Float
+us_num = fin false 75 (pos 4)
+
+abbrev pub us_den : Float
+us_den = fin false 3937 (pos 0)
+
+abbrev pub intl_num : Float
+intl_num = fin false 381 (pos 3)
+
+abbrev pub intl_den : Float
+intl_den = fin false 625 (pos 4)
+
+abbrev pub us_ft_to_m : Float → Float
+us_ft_to_m x = div binary64 (mul binary64 x us_num) us_den
+
+abbrev pub m_to_us_ft : Float → Float
+m_to_us_ft x = div binary64 (mul binary64 x us_den) us_num
+
+abbrev pub intl_ft_to_m : Float → Float
+intl_ft_to_m x = div binary64 (mul binary64 x intl_num) intl_den
+
+abbrev pub m_to_intl_ft : Float → Float
+m_to_intl_ft x = div binary64 (mul binary64 x intl_den) intl_num

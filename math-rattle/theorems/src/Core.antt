@@ -1,0 +1,59 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Core surveying math theorems: exact rational length unit conversions (01-geodesy.md G.1).
+
+from native.Rat use computes, nat, reduce, ℚ, ◌*◌, ◌//◌
+from std.Path use refl, ◌≡◌
+
+-- Exact conversion factors in metres (01-geodesy.md G.1).
+abbrev pub international_foot_m : ℚ
+international_foot_m = 3048 // 10000
+
+abbrev pub metres_per_intl_foot_inv : ℚ
+metres_per_intl_foot_inv = 10000 // 3048
+
+abbrev pub us_survey_foot_m : ℚ
+us_survey_foot_m = 1200 // 3937
+
+abbrev pub metres_per_us_foot_inv : ℚ
+metres_per_us_foot_inv = 3937 // 1200
+
+abbrev pub chain_us_survey_feet : ℚ
+chain_us_survey_feet = nat 66
+
+abbrev pub acre_sq_feet : ℚ
+acre_sq_feet = nat 43560
+
+-- Exact factor identities (no floating-point rounding).
+pub intl_foot_roundtrip_one :
+    reduce (international_foot_m * metres_per_intl_foot_inv) ≡ nat 1
+unfolding computes
+intl_foot_roundtrip_one = refl
+
+pub us_survey_foot_roundtrip_one :
+    reduce (us_survey_foot_m * metres_per_us_foot_inv) ≡ nat 1
+unfolding computes
+us_survey_foot_roundtrip_one = refl
+
+-- 3937 US survey feet equal exactly 1200 metres.
+pub us_survey_3937_is_1200m :
+    reduce (nat 3937 * us_survey_foot_m) ≡ nat 1200
+unfolding computes
+us_survey_3937_is_1200m = refl
+
+-- 10000 international feet equal exactly 3048 metres.
+pub intl_10000_is_3048m :
+    reduce (nat 10000 * international_foot_m) ≡ nat 3048
+unfolding computes
+intl_10000_is_3048m = refl
+
+-- 1 square chain (66 x 66 ft) equals exactly 4356 sq ft, and 10 sq chains equal 1 acre.
+pub sq_chain_is_tenth_acre :
+    reduce (chain_us_survey_feet * chain_us_survey_feet) ≡ nat 4356
+unfolding computes
+sq_chain_is_tenth_acre = refl
+
+pub ten_sq_chains_is_acre :
+    reduce (nat 10 * (chain_us_survey_feet * chain_us_survey_feet)) ≡ acre_sq_feet
+unfolding computes
+ten_sq_chains_is_acre = refl

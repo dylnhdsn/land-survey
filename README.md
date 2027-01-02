@@ -31,3 +31,4 @@ Crates with the same number do not depend on each other. Package names are `land
 - `docs/dev/CLI.md`: the rules for commands
 - `docs/dev/DEPENDENCIES.md`: what we use from others, and why
 - `docs/dev/BUILDING.md`: build folder, commands, toolchain
+- `docs/dev/ARCHITECTURE-RATTLE-GPUI.md`: verified Rattle math engine, `math-bridge`, `presenter`, GPUI `ui/`, and `sensors/` ratchets
