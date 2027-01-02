@@ -38,7 +38,7 @@ MATH_DAG_ORDER = {
 }
 
 FILE_LINE_LIMIT = 300
-NEW_RUST_CRATES = ("crates/math-bridge", "crates/presenter", "ui")
+NEW_RUST_CRATES = ("crates/math-bridge", "crates/presenter", "crates/docs", "ui")
 
 HELD_FILES = (
     "rattle-unproved.json",

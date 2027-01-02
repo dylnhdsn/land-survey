@@ -2,10 +2,7 @@
 //! They join the readers of `landsurvey-formats` to the processor of `landsurvey-gnss`.
 
 use crate::Outcome;
-use crate::gnss::{
-    MODEL_FIELDS, Sky, doubts, model_settings, models, read_field, satellite_of, signal, system_of,
-    take_models, take_place, with_orbits,
-};
+use crate::gnss::{MODEL_FIELDS, models, read_field, take_models, take_place, take_sky, with_orbits};
 use crate::request::{Failure, Request};
 use landsurvey_core::coordinates::EcefDifferences;
 use landsurvey_core::{Civil, Component, Ecef, Epoch, Frame, LeapSecondTable, TimeScale};
@@ -22,6 +19,7 @@ use landsurvey_gnss::differences::double_differences;
 use landsurvey_gnss::signal::{Satellite, System, carrier_frequency_hz};
 use landsurvey_gnss::slips::{PhaseSample, SlipLimits, SlipSign, find_slips};
 use landsurvey_gnss::time::decimal_year;
+use landsurvey_jobs::orbits::{doubts, model_settings, satellite_of, signal, system_of};
 use landsurvey_observations::gnss_vector::{GnssVector, VectorEnds};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -452,7 +450,7 @@ pub fn baseline(mut request: Request) -> Outcome {
     })?;
     let bands = take_bands(&mut request)?;
     let fnav = bands.get(&System::Galileo).is_some_and(|b| b.contains(&5));
-    let mut sky = Sky::take(&mut request, &table, fnav, first)?;
+    let mut sky = take_sky(&mut request, &table, fnav, first)?;
     let antennas = sky.antenna_file.take();
     let base = End::take(&mut request, "base", base_file, antennas.as_ref(), &mut warnings)?;
     let rover = End::take(&mut request, "rover", rover_file, antennas.as_ref(), &mut warnings)?;

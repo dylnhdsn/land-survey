@@ -1,0 +1,192 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Specifications for `ls_parsers`: verified binary framing, checksums, RINEX/blunder invariants,
+-- and field-collector ASCII record classifiers.
+
+from Prim.Native.Nat use suc, zero
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, pos, ℤ, ◌-ℤ◌
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], bit_and, bit_or, bit_xor, cond, eqb, false, leb, ltb,
+    true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌, ◌&&◌, ◌||◌
+
+-- Format magic codes:
+-- 0=unknown, 1=SBF, 2=UBX, 3=RTCM3, 4=GREIS/JPS, 5=T02, 6=T00, 7=TGD/DAT,
+-- 8=NOVATEL_OEMV, 9=CRESCENT_BIN, 10=GZIP, 11=LZW_Z, 12=PDF, 13=PARQUET
+abbrev pub magic_code : ℕ → ℕ → ℕ → ℕ → ℕ
+magic_code b0 b1 b2 b3 =
+    cond (eqb b0 0x24 && eqb b1 0x40) 1
+    (cond (eqb b0 0xB5 && eqb b1 0x62) 2
+    (cond (eqb b0 0xD3 && eqb (bit_and b1 0xFC) 0) 3
+    (cond (eqb b0 0x4A && eqb b1 0x50) 4
+    (cond (eqb b0 0x00 && eqb b1 0x00 && eqb b2 0x00 && eqb b3 0x0D) 5
+    (cond (eqb b0 0x02) 6
+    (cond (eqb b0 0x74 && eqb b1 0x18) 7
+    (cond (eqb b0 0xAA && eqb b1 0x44 && eqb b2 0x12) 8
+    (cond (eqb b0 0x24 && eqb b1 0x42 && eqb b2 0x49 && eqb b3 0x4E) 9
+    (cond (eqb b0 0x1F && eqb b1 0x8B) 10
+    (cond (eqb b0 0x1F && eqb b1 0x9D) 11
+    (cond (eqb b0 0x25 && eqb b1 0x50 && eqb b2 0x44 && eqb b3 0x46) 12
+    (cond (eqb b0 0x50 && eqb b1 0x41 && eqb b2 0x52 && eqb b3 0x31) 13
+    0))))))))))))
+
+-- UBX framing & Fletcher-8 (UBX-18010854)
+abbrev pub ubx_next_offset : ℕ → ℕ → ℕ → Option ℕ
+ubx_next_offset off plen blen =
+    cond (leb (off + 8 + plen) blen) (Some (off + 8 + plen)) None
+
+abbrev pub fletcher_a : ℕ → ℕ → ℕ
+fletcher_a a b = (a + b) % 256
+
+abbrev pub fletcher_b : ℕ → ℕ → ℕ → ℕ
+fletcher_b a ck_b b = (ck_b + ((a + b) % 256)) % 256
+
+abbrev pub ubx_rawx_len_ok : ℕ → ℕ → Bool
+ubx_rawx_len_ok plen nmeas = eqb plen (16 + 32 * nmeas)
+
+-- SBF framing & CRC-16-CCITT (poly 0x1021)
+abbrev pub sbf_next_offset : ℕ → ℕ → ℕ → Option ℕ
+sbf_next_offset off len blen =
+    cond (leb 8 len && eqb (len % 4) 0 && leb (off + len) blen) (Some (off + len)) None
+
+abbrev pub sbf_block_id_val : ℕ → ℕ
+sbf_block_id_val id_rev = bit_and id_rev 0x1FFF
+
+abbrev pub crc16_bit_step : ℕ → ℕ
+crc16_bit_step c =
+    let s = bit_and (c * 2) 0xFFFF in
+    cond (eqb (bit_and c 0x8000) 0) s (bit_xor s 0x1021)
+
+abbrev pub crc16_byte_spec : ℕ → ℕ → ℕ
+crc16_byte_spec crc byte =
+    let c0 = bit_xor crc (byte * 256) in
+    let c1 = crc16_bit_step c0 in
+    let c2 = crc16_bit_step c1 in
+    let c3 = crc16_bit_step c2 in
+    let c4 = crc16_bit_step c3 in
+    let c5 = crc16_bit_step c4 in
+    let c6 = crc16_bit_step c5 in
+    let c7 = crc16_bit_step c6 in
+    crc16_bit_step c7
+
+-- RTCM3 framing & CRC-24Q (poly 0x1864CFB)
+abbrev pub rtcm3_len_from_hdr : ℕ → ℕ → ℕ
+rtcm3_len_from_hdr b1 b2 = (bit_and b1 3) * 256 + b2
+
+abbrev pub rtcm3_next_offset : ℕ → ℕ → ℕ → ℕ → Option ℕ
+rtcm3_next_offset off b1 b2 blen =
+    let len = rtcm3_len_from_hdr b1 b2 in
+    cond (eqb (bit_and b1 0xFC) 0 && leb (off + 6 + len) blen) (Some (off + 6 + len)) None
+
+abbrev pub rtcm3_msg_type_val : ℕ → ℕ → ℕ
+rtcm3_msg_type_val p0 p1 = p0 * 16 + p1 / 16
+
+abbrev pub crc24q_bit_step : ℕ → ℕ
+crc24q_bit_step c =
+    let s = (bit_and c 0xFFFFFF) * 2 in
+    let x = cond (eqb (bit_and s 0x1000000) 0) s (bit_xor s 0x1864CFB) in
+    bit_and x 0xFFFFFF
+
+abbrev pub crc24q_byte_spec : ℕ → ℕ → ℕ
+crc24q_byte_spec crc byte =
+    let c0 = bit_xor (bit_and crc 0xFFFFFF) (byte * 65536) in
+    let c1 = crc24q_bit_step c0 in
+    let c2 = crc24q_bit_step c1 in
+    let c3 = crc24q_bit_step c2 in
+    let c4 = crc24q_bit_step c3 in
+    let c5 = crc24q_bit_step c4 in
+    let c6 = crc24q_bit_step c5 in
+    let c7 = crc24q_bit_step c6 in
+    crc24q_bit_step c7
+
+-- GREIS (.jps / .tps, GREIS-4.6.00)
+abbrev pub greis_hex_nib : ℕ → Option ℕ
+greis_hex_nib b =
+    cond (leb 48 b && leb b 57) (Some (b - 48))
+    (cond (leb 65 b && leb b 70) (Some (b - 55))
+    (cond (leb 97 b && leb b 102) (Some (b - 87))
+    None))
+
+abbrev opt_bind_nat : Option ℕ → (ℕ → Option ℕ) → Option ℕ
+opt_bind_nat None _ = None
+opt_bind_nat (Some x) f = f x
+
+abbrev pub greis_hex3_len_val : ℕ → ℕ → ℕ → Option ℕ
+greis_hex3_len_val h0 h1 h2 =
+    opt_bind_nat (greis_hex_nib h0) (λ n0 .
+    opt_bind_nat (greis_hex_nib h1) (λ n1 .
+    opt_bind_nat (greis_hex_nib h2) (λ n2 .
+        Some (n0 * 256 + n1 * 16 + n2))))
+
+abbrev pub greis_next_offset : ℕ → ℕ → ℕ → Option ℕ
+greis_next_offset off body_len blen =
+    cond (leb (off + 5 + body_len) blen) (Some (off + 5 + body_len)) None
+
+abbrev pub greis_cs_byte : ℕ → ℕ → ℕ
+greis_cs_byte res b =
+    let rot = bit_and ((res * 4) + (res / 64)) 0xFF in
+    bit_xor rot b
+
+-- RINEX & Blunder Invariants
+-- 0=OK, 1=DUPLICATE, 2=BACKWARD_JITTER, 3=DATA_GAP
+abbrev pub epoch_status : ℤ → ℤ → ℤ → ℕ
+epoch_status prev curr max_gap =
+    cond (ltb_ℤ curr prev) 2
+    (cond (ltb_ℤ prev curr) (cond (ltb_ℤ max_gap (curr -ℤ prev)) 3 0)
+    1)
+
+abbrev pub header_mask_val : Bool → Bool → Bool → Bool → Bool → Bool → ℕ
+header_mask_val hv hm ha hd hx hf =
+    cond hv 1 0
+    + cond hm 2 0
+    + cond ha 4 0
+    + cond hd 8 0
+    + cond hx 16 0
+    + cond hf 32 0
+
+abbrev pub xyz_zero_val : ℤ → ℤ → ℤ → Bool
+xyz_zero_val x y z =
+    eqb_ℤ x (pos 0) && eqb_ℤ y (pos 0) && eqb_ℤ z (pos 0)
+
+abbrev pub abs_z : ℤ → ℤ
+abs_z v = cond (ltb_ℤ v (pos 0)) (pos 0 -ℤ v) v
+
+abbrev pub exceeds_thresh : ℤ → ℤ → Bool
+exceeds_thresh delta thresh = ltb_ℤ thresh (abs_z delta)
+
+abbrev pub step_exceeds_thresh : ℤ → ℤ → ℤ → Bool
+step_exceeds_thresh before after thresh = ltb_ℤ thresh (abs_z (after -ℤ before))
+
+-- Field-collector ASCII record classifiers
+-- RW5: 0=OTHER, 1=OC, 2=LS, 3=BK, 4=SS, 5=TR, 6=GP, 7=SP, 8=JB, 9=MO, 10=COMMENT(--)
+abbrev pub rw5_kind_val : ℕ → ℕ → ℕ
+rw5_kind_val c0 c1 =
+    cond (eqb c0 79 && eqb c1 67) 1
+    (cond (eqb c0 76 && eqb c1 83) 2
+    (cond (eqb c0 66 && eqb c1 75) 3
+    (cond (eqb c0 83 && eqb c1 83) 4
+    (cond (eqb c0 84 && eqb c1 82) 5
+    (cond (eqb c0 71 && eqb c1 80) 6
+    (cond (eqb c0 83 && eqb c1 80) 7
+    (cond (eqb c0 74 && eqb c1 66) 8
+    (cond (eqb c0 77 && eqb c1 79) 9
+    (cond (eqb c0 45 && eqb c1 45) 10
+    0)))))))))
+
+-- STAR*NET: 0=OTHER, 1=COMMENT(#), 2=C, 3=CH, 4=P, 5=E, 6=A, 7=D, 8=V, 9=M, 10=B, 11=G, 12=DB, 13=DM, 14=DE
+abbrev pub starnet_kind_val : ℕ → ℕ → ℕ
+starnet_kind_val c0 c1 =
+    cond (eqb c0 35) 1
+    (cond (eqb c0 67 && eqb c1 72) 3
+    (cond (eqb c0 67 && (eqb c1 32 || eqb c1 9)) 2
+    (cond (eqb c0 80 && (eqb c1 32 || eqb c1 9)) 4
+    (cond (eqb c0 69 && (eqb c1 32 || eqb c1 9)) 5
+    (cond (eqb c0 65 && (eqb c1 32 || eqb c1 9)) 6
+    (cond (eqb c0 68 && eqb c1 66) 12
+    (cond (eqb c0 68 && eqb c1 77) 13
+    (cond (eqb c0 68 && eqb c1 69) 14
+    (cond (eqb c0 68 && (eqb c1 32 || eqb c1 9)) 7
+    (cond (eqb c0 86 && (eqb c1 32 || eqb c1 9)) 8
+    (cond (eqb c0 77 && (eqb c1 32 || eqb c1 9)) 9
+    (cond (eqb c0 66 && (eqb c1 32 || eqb c1 9)) 10
+    (cond (eqb c0 71 && (eqb c1 32 || eqb c1 9)) 11
+    0)))))))))))))

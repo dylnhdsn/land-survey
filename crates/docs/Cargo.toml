@@ -1,0 +1,21 @@
+[package]
+name = "landsurvey-docs"
+description = "Composable archival plats, monochrome technical reports, CAD DXF, and editable DOCX/Markdown exports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+flate2.workspace = true
+landsurvey-presenter.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+landsurvey-cogo.workspace = true
+landsurvey-core.workspace = true

@@ -17,9 +17,9 @@ use crate::rules::{Sight, may_change, may_change_question};
 /// Kinds that nobody corrects by hand, with the command that makes their next version. A unit that
 /// builds such a command names it here.
 const NOT_STATED: [(&str, Option<&str>); 10] = [
-    ("reading", None),
-    ("reduction", None),
-    ("run", None),
+    ("reading", Some("file read")),
+    ("reduction", Some("reduction compute")),
+    ("run", Some("run adjust")),
     ("parcel", Some("parcel build")),
     ("ruleset", Some("ruleset add")),
     ("check", Some("ruleset check` or `check answer")),
@@ -223,6 +223,19 @@ fn order(name: &RecordName) -> (Option<usize>, u64, u64) {
 /// [`DataError::UnknownRecord`], [`Error::ClosedToAgents`].
 pub fn show(folder: &Path, reader: Option<&Actor>, name: &str) -> Result<Shown> {
     read(folder, reader, |_, view, sight| shown(view, sight, &seen(view, sight, name)?))
+}
+
+/// The version that a name means: `point-12.2` itself, or for `point-12` its newest one.
+///
+/// DATA-LAYER.md, 1.1. Only the second looks into the project, as `reader`.
+///
+/// # Errors
+/// `unreadable-name`; for a thing also as [`show`].
+pub fn version(folder: &Path, reader: Option<&Actor>, name: &str) -> Result<RecordName> {
+    match name.parse() {
+        Ok(name) => Ok(name),
+        Err(_) => read(folder, reader, |_, view, sight| Ok(seen(view, sight, name)?.name)),
+    }
 }
 
 /// One version of a thing with its action.

@@ -6,88 +6,12 @@
 //! those of a book or paper without a licence (`docs/dev/LICENCES.md`). The files that some examples
 //! read are in `crates/cli/tests/examples/`.
 
-use landsurvey_jobs::table::{Entry, REQUEST, Who};
+use landsurvey_jobs::table::{ADJUST, CORE, Entry, FORMATS, GEODESY, GNSS, OBSERVATIONS, REQUEST, Who};
 
 use crate::Command;
 
 type Errors = &'static [&'static [&'static str]];
 
-/// The names of `core`.
-const CORE: &[&str] = &[
-    "unreadable-text",
-    "not-finite",
-    "out-of-range",
-    "unknown-unit",
-    "ambiguous-unit",
-    "frame-mismatch",
-    "epoch-mismatch",
-    "missing-epoch",
-    "utc-before-1972",
-    "not-a-leap-second",
-    "scale-has-no-weeks",
-    "covariance-size",
-    "not-a-covariance",
-    "unknown-component",
-    "component-mismatch",
-];
-/// The names of `geodesy`.
-const GEODESY: &[&str] = &[
-    "not-an-ellipsoid",
-    "unknown-ellipsoid",
-    "outside-method",
-    "no-convergence",
-    "undefined",
-    "missing-height",
-    "other-station",
-    "other-zone",
-    "unknown-zone",
-    "unknown-frame",
-    "not-a-grid",
-    "unreadable-grid",
-    "outside-the-grid",
-    "no-grid-value",
-    "frame-without-realisation",
-    "unknown-plate",
-    "no-path",
-    "same-parameters",
-    "velocity-needed",
-    "earthquakes-between",
-    "outside-the-model",
-    "other-frame-of-velocity",
-    "unreadable-grid-reference",
-    "damaged-table",
-];
-/// The names of `observations`.
-const OBSERVATIONS: &[&str] = &[
-    "applied-twice",
-    "wrong-unit",
-    "outside-method",
-    "undefined",
-    "too-few",
-    "different-lengths",
-    "not-determined",
-    "unknown-name",
-    "frame",
-    "missing-frame",
-    "missing-epoch",
-    "not-reduced",
-];
-/// The names of `adjust`.
-const ADJUST: &[&str] = &[
-    "size-mismatch",
-    "not-finite",
-    "out-of-range",
-    "not-positive-definite",
-    "undetermined",
-    "dependent-conditions",
-    "not-converged",
-    "diverged",
-    "equations-failed",
-    "cannot-remove",
-    "no-unique-solution",
-    "too-large",
-    "linear-algebra",
-];
 /// The names of `cogo`.
 const COGO: &[&str] = &[
     "zero-length",
@@ -116,35 +40,6 @@ const COGO: &[&str] = &[
     "no-proportion",
     "unreadable-call",
     "cut-in-pieces",
-];
-/// The names of `gnss`.
-const GNSS: &[&str] = &[
-    "search-too-long",
-    "not-finite",
-    "outside-method",
-    "unknown-signal",
-    "no-group-delay",
-    "no-orbit",
-    "no-clock",
-    "too-few-satellites",
-    "too-few-positions",
-    "weak-geometry",
-    "not-converged",
-];
-/// The names of `formats`.
-const FORMATS: &[&str] = &[
-    "empty-file",
-    "unsupported-compression",
-    "damaged-gzip",
-    "too-large",
-    "not-this-format",
-    "unreadable-version",
-    "unsupported-version",
-    "missing-header-end",
-    "missing-header-record",
-    "unreadable-header-record",
-    "missing-time-scale",
-    "unclear-time-scale",
 ];
 
 /// The names of `fetch`.
@@ -208,6 +103,8 @@ const GNSS_FILE: Errors = &[
 const READERS: Errors =
     &[REQUEST, CORE, FORMATS, &["not-in-file", "unreadable-file", "unreadable-satellite"]];
 const DATA: Errors = &[REQUEST, CORE, FETCH, &["unreadable-file"]];
+const DOCS: Errors =
+    &[REQUEST, &["doc-error", "conflicting-fields", "unknown-cad-standard", "unknown-preset"]];
 const NETWORK: Errors = &[REQUEST, CORE, GEODESY, ADJUST, &["repeated-name", "unknown-name"]];
 const OBSERVATIONS_FILE: Errors = &[REQUEST, CORE, GEODESY, OBSERVATIONS, &["unknown-name"]];
 const PROJECTION: Errors = &[REQUEST, CORE, GEODESY, &["outside-method", "unknown-zone"]];
@@ -592,17 +489,17 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
     (
         "gnss corrections",
         GNSS_FILE,
-        r#"{"code": "C1C", "code_m": 23000000.0, "navigation": {"path": "gps.nav"}, "receiver_m": [4789032.6277, 176595.0498, 4195013.2503], "satellite": "G25", "time": "2005-05-29T00:05:00"}"#,
+        r#"{"code": "C1C", "code_m": 23000000.0, "navigation": {"path": "gps.nav"}, "receiver_m": [-2510889.1, -4624482.4, 3592376.9], "satellite": "G01", "time": "2005-05-29T00:05:00"}"#,
     ),
     (
         "gnss position",
         GNSS_FILE,
-        r#"{"known_position_m": [4789032.6277, 176595.0498, 4195013.2503], "navigation": {"path": "gps.nav"}, "observations": {"path": "station.obs"}, "pdop_limit": 50}"#,
+        r#"{"known_position_m": [-2510889.1, -4624482.4, 3592376.9], "navigation": {"path": "gps.nav"}, "observations": {"path": "station.obs"}}"#,
     ),
     (
         "gnss baseline",
         GNSS_FILE,
-        r#"{"base_observations": {"path": "base.obs"}, "rover_observations": {"path": "rover.obs"}, "bands": {"G": [1]}, "navigation": {"path": "gps.nav"}, "base_position_m": [4789032.6277, 176595.0498, 4195013.2503]}"#,
+        r#"{"base_observations": {"path": "base.obs"}, "rover_observations": {"path": "rover.obs"}, "bands": {"G": [1]}, "navigation": {"path": "gps.nav"}, "base_position_m": [-2510889.1, -4624482.4, 3592376.9]}"#,
     ),
     (
         "gnss differences",
@@ -727,4 +624,21 @@ const MATHEMATICS: &[(&str, Errors, &str)] = &[
         DATA,
         r#"{"files": [{"set": "calibration-base-lines", "state": "ca"}], "folder": "public"}"#,
     ),
+    ("doc profiles", DOCS, r#"{}"#),
+    (
+        "doc preset",
+        DOCS,
+        r#"{"preset": "record_of_survey", "profile": "sonoma_ca", "output": "preset-example.json"}"#,
+    ),
+    (
+        "doc audit",
+        DOCS,
+        r#"{"document": {"kind": "plat", "profile_id": "sonoma_ca", "sheet": {"preset": "ca_ros18x26"}, "title_block": {"title": "RECORD OF SURVEY", "subtitle": "EXAMPLE", "location": "SONOMA COUNTY, CA", "firm_name": "EXAMPLE SURVEY", "pls_line": "L.S. 0000", "date_text": "2027"}, "statements": [{"id": "surveyor", "heading": "SURVEYOR'S STATEMENT", "body": "Example."}, {"id": "county_surveyor", "heading": "COUNTY SURVEYOR'S STATEMENT", "body": "Example."}, {"id": "recorder", "heading": "COUNTY RECORDER'S STATEMENT", "body": "Example."}]}}"#,
+    ),
+    (
+        "doc build",
+        DOCS,
+        r#"{"document": {"kind": "report", "title": "EXAMPLE REPORT"}, "output_md": "doc-build-example.md"}"#,
+    ),
+    ("doc viewer", DOCS, r#"{"output": "component-viewer.html"}"#),
 ];

@@ -52,7 +52,7 @@ The `time` comes from the program `landsurvey`, because the libraries do not rea
 | `vector` | from, to, X, Y, Z differences, frame | epoch, covariance, antennas, heights, program, kind of solution |
 | `exclusion` | observation left out, scope (one run or all) | the test value that led to it |
 | `reduction` | observations used, result, each correction with its size, its formula entry and its parameters | uncertainty, when an input has none |
-| `run` | model, input records, held and weighted control, weights and where they came from, options, method with version, result (section 1.4) | selection rule by which the inputs were chosen |
+| `run` | model, input records, held and weighted control, weights and where they came from, options, method with version, result (section 1.4) | selection rule by which the inputs were chosen; program and readers with their versions; a summary of the method |
 | `document` | kind (deed, map, corner record, field notes), title, file or statement that there is none | recording data, date, parties, basis of bearings, unit, grantor's document before it |
 | `course` | document, order, text as written, kind (line, curve, call to a monument, call to an adjoiner) | bearing and which north, distance and unit, curve parts, monument called for, doubts of the reader |
 | `evidence` | what was searched for, result (`found`, `not-found`, `not-searched`), date | point, physical description, marks and tags, photos, record calls it may answer |
@@ -85,7 +85,7 @@ A `check` has one of five results: `pass`, `fail`, `not-applicable`, `prepared` 
 
 ### 1.6 What stays a file
 
-Raw GNSS epochs, point clouds, images, geoid grids and PDFs are not taken apart into records. The project keeps the file by hash and records of what was concluded from it. Files over a limit (1 GB is proposed) may stay where they are; the project then holds hash, size and last known place, and says so in `project check`.
+Raw GNSS epochs, point clouds, images, geoid grids and PDFs are not taken apart into records. The project keeps the file by hash and records of what was concluded from it. Files over a limit (1 GB is proposed) may stay where they are; a record then holds the last name, hash and size, and `project check` says so. Its place on this computer stands in `local.json` beside the database: no record, export or copy made by the program holds it. After an import the file is not found until `file restore` names its place, and its hash must agree.
 
 ## 2. History and recomputation
 
@@ -178,6 +178,7 @@ It is the only way that gives all four: whole actions, readers beside a writer i
 Lot-7/
   project.db            records, actions, links
   files/3f/3f9a…c1      each file by its SHA-256, read-only, never changed
+  local.json            places of files outside the project, on this computer only (1.6)
   README.txt            what this is, and how to read it without our program
 ```
 
@@ -227,11 +228,12 @@ Lot-7/
 | `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
 | `file add` | copies a file into the project by its hash | the project |
 | `file read` | reads a stored file and adds what it found and concluded, with the report | the project |
-| `plan add`, `person add`, `instrument add`, `setup add`, `observation add`, `point add`, `coordinate add`, `document add`, `course add`, `evidence add` | add things of one kind that somebody states | the project |
+| `plan add`, `person add`, `instrument add`, `setup add`, `observation add`, `vector add`, `point add`, `coordinate add`, `document add`, `course add`, `evidence add` | add things of one kind that somebody states | the project |
 | `point bind` | joins labels of files to points of the project | the project |
 | `observation exclude` | leaves an observation out, with a reason | the project |
 | `reduction compute` | reduces raw observations | the project |
 | `run adjust` | adjusts chosen observations with stated weights and control | the project |
+| `run position` | position of an antenna from the codes of a GNSS file, as a run | the project |
 | `run repeat` | computes a run again and compares | nothing |
 | `run compare` | differences between two runs, with their significance | nothing |
 | `run covariance` | covariance of any chosen points of a run | nothing |
@@ -256,6 +258,7 @@ Lot-7/
 | `project-damaged` | the check failed; `next` names the place and the way to repair |
 | `place-not-allowed` | network drive, or a folder that a cloud service keeps in step (section 3.4) |
 | `missing-file`, `changed-file` | a file is not there, or no longer has its hash |
+| `folder-in-record` | a record from before the unit DL4 names a folder of this computer, so the project cannot be exported |
 | `unknown-record`, `wrong-record-kind`, `not-current` | the record does not exist; is of another kind, or of one that was computed or decided and that nobody corrects by hand; or is out of date, replaced or withdrawn |
 | `missing-reason`, `missing-actor` | a correction, withdrawal, exclusion or decision without a reason; a change without an actor |
 | `person-needed`, `licence-needed` | an agent or program tried what only a person, or a licensed one, may do |
@@ -263,6 +266,8 @@ Lot-7/
 | `unknown-uncertainty`, `missing-covariance` | a needed uncertainty or block is empty |
 | `unbound-label`, `ambiguous-name` | a label of a file is not joined to a point; a name fits several things |
 | `no-reader` | no reader for this kind of file |
+| `not-for-this` | a record is there but does not fit the computation, such as a distance on the ground in a net on the grid; the message says what is needed |
+| `no-start-value` | an iteration needs a place to start from for a point, and the net does not give one |
 | `not-repeatable` | an input file, such as a grid, is not there any more, or the method is gone |
 | `request-done` | the same request was answered before; the commands turn it into the first answer with `repeated` |
 | `closed-to-agents` | the setting `agent_access` of the project does not open this to agents; the message names the setting |

@@ -16,6 +16,7 @@ landsurvey-cli = { path = "crates/cli" }
 landsurvey-cogo = { path = "crates/cogo" }
 landsurvey-core = { path = "crates/core" }
 landsurvey-data = { path = "crates/data" }
+landsurvey-docs = { path = "crates/docs" }
 landsurvey-fetch = { path = "crates/fetch" }
 landsurvey-formats = { path = "crates/formats" }
 landsurvey-geodesy = { path = "crates/geodesy" }

@@ -329,19 +329,33 @@ impl View<'_> {
         FileFacts::read(&self.record(name)?.body.value())
     }
 
-    /// The place of a stored file, after its whole content was compared with its hash.
+    /// The place of a stored file, after its whole content was compared with its hash. A file outside
+    /// the project whose place is not known on this computer is missing.
     ///
     /// # Errors
     /// [`Error::MissingFile`], [`Error::ChangedFile`], and as [`View::file`].
     pub fn verified_file(&self, name: &RecordName) -> Result<PathBuf> {
         let facts = self.file(name)?;
         match self.files.look(&facts)? {
-            Found::Unchanged => Ok(match &facts.outside {
-                Some(place) => PathBuf::from(place),
-                None => self.files.path(&facts.sha256),
-            }),
+            Found::Unchanged => self.files.place(&facts).ok_or(Error::MissingFile { file: facts.name }),
             Found::Changed => Err(Error::ChangedFile { file: facts.name }),
             Found::Missing => Err(Error::MissingFile { file: facts.name }),
+        }
+    }
+
+    /// Refuses when a record holds the folder of a file outside the project, as DL3 wrote it.
+    pub(crate) fn refuse_folders(&self) -> Result<()> {
+        let kind = Kind::new(FILE)?;
+        let mut after: Option<RecordName> = None;
+        loop {
+            let rows = self.records(&kind, after.as_ref(), 1000)?;
+            let Some(last) = rows.last() else { return Ok(()) };
+            after = Some(last.name.clone());
+            if let Some(row) =
+                rows.iter().find(|row| row.body.value().get("outside").is_some_and(Value::is_string))
+            {
+                return Err(Error::FolderInRecord { record: row.name.to_string() });
+            }
         }
     }
 

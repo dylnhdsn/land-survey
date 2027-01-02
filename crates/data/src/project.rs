@@ -103,7 +103,8 @@ pub struct Copied {
     pub files: u64,
     /// Files inside the project that could not be copied, because they are missing or changed.
     pub not_copied: Vec<RecordName>,
-    /// Files that lie outside the project and stay there.
+    /// Files that lie outside the project and stay there. The copy does not know their places,
+    /// because it may go to somebody else; [`Project::restore_file`] tells it.
     pub outside: Vec<RecordName>,
 }
 
@@ -202,7 +203,8 @@ impl Project {
 
     /// Copies a file into the project by its hash, before a record names it (DATA-LAYER.md, 1.6 and
     /// 3.4). Put [`FileFacts::fields`] into the body of a `file` record then. The same file twice is
-    /// kept once. A file over the limit of the project is only read and stays where it is.
+    /// kept once. A file over the limit of the project is only read and stays where it is; its place
+    /// is noted in the local settings of the project, which no record, export or copy holds.
     ///
     /// # Errors
     /// [`Error::MissingFile`], [`Error::ChangedFile`] when the project holds a damaged file of this
@@ -210,7 +212,12 @@ impl Project {
     pub fn add_file(&self, source: &Path) -> Result<FileFacts> {
         self.must_write()?;
         let limit = self.view()?.settings()?.file_limit_bytes;
-        self.files.add(source, limit)
+        let facts = self.files.add(source, limit)?;
+        if facts.outside {
+            let _turn = self.database.write()?;
+            self.files.note_place(&facts.sha256, Some(source))?;
+        }
+        Ok(facts)
     }
 
     /// Takes back [`Project::add_file`] when the action that should have named the file was refused.
@@ -224,18 +231,19 @@ impl Project {
     /// the check of the project names it as `file-without-record`.
     pub fn forget_file(&self, facts: &FileFacts) -> Result<()> {
         self.must_write()?;
-        if facts.outside.is_some() {
-            return Ok(());
-        }
         let view = View { session: self.database.write()?, files: &self.files };
         if view.named_files()?.iter().any(|(_, named)| named.sha256 == facts.sha256) {
             return Ok(());
+        }
+        if facts.outside {
+            return self.files.note_place(&facts.sha256, None);
         }
         self.files.remove(&facts.sha256)
     }
 
     /// Brings back a file that is missing or damaged. The hash proves that it is the right one. A
-    /// damaged file is put aside, not deleted.
+    /// damaged file is put aside, not deleted. A file that stays outside the project is not copied:
+    /// its place on this computer is noted.
     ///
     /// # Errors
     /// [`Error::ChangedFile`] when no record names a file with this content, and as
@@ -247,17 +255,22 @@ impl Project {
         let mut file = fs::File::open(source).map_err(missing)?;
         let (sha256, _) = hash_all(&mut file, |_| Ok(())).map_err(Error::disk("read a file"))?;
         let named = self.view()?.named_files()?;
-        let named: Vec<_> = named
-            .into_iter()
-            .filter(|(_, facts)| facts.sha256 == sha256 && facts.outside.is_none())
-            .collect();
-        let Some((_, facts)) = named.first() else { return Err(Error::ChangedFile { file: name }) };
+        let named: Vec<_> = named.into_iter().filter(|(_, facts)| facts.sha256 == sha256).collect();
+        if named.is_empty() {
+            return Err(Error::ChangedFile { file: name });
+        }
+        if named.iter().any(|(_, facts)| facts.outside) {
+            let _turn = self.database.write()?;
+            self.files.note_place(&sha256, Some(source))?;
+        }
+        let records = named.iter().map(|(record, _)| record.clone()).collect();
+        let Some((_, facts)) = named.iter().find(|(_, facts)| !facts.outside) else { return Ok(records) };
         if self.files.look(facts)? == Found::Changed {
             self.files.put_aside(&sha256)?;
         }
         let mut file = fs::File::open(source).map_err(missing)?;
         self.files.take(&mut file, Some(&sha256))?;
-        Ok(named.into_iter().map(|(record, _)| record).collect())
+        Ok(records)
     }
 
     /// Builds the index tables again from the records (DATA-LAYER.md, 3.4). No record changes. It is
@@ -288,7 +301,7 @@ impl Project {
             let mut copied = Copied { files: 0, not_copied: Vec::new(), outside: Vec::new() };
             let mut done = BTreeSet::new();
             for (record, facts) in named {
-                if facts.outside.is_some() {
+                if facts.outside {
                     copied.outside.push(record);
                 } else if !done.contains(&facts.sha256) {
                     let taken = self
@@ -600,7 +613,7 @@ impl<'p> Writer<'p> {
         }
         if name.thing.kind.as_str() == FILE && !withdrawn {
             let facts = FileFacts::read(&fields)?;
-            if facts.outside.is_none() && !self.view.files.holds(&facts) {
+            if !facts.outside && !self.view.files.holds(&facts) {
                 return Err(Error::MissingFile { file: facts.name });
             }
         }

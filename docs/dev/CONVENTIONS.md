@@ -95,6 +95,7 @@ Every crate of this workspace follows this page. Files, programs and people use 
 ## 8. Code
 
 - Library code does not panic and has no `unsafe`. The lints in `Cargo.toml` refuse `unsafe`, `unwrap`, `expect`, `panic!`, `todo!` and `unreachable!`; `core` also refuses `[index]`. Tests may use them.
+- **Order of the crates.** A crate may use those before it, never one behind it: `core`; `geodesy`; `observations`; `adjust`; `cogo`, `gnss`, `imaging`; `formats`, `data`; `jobs`; `cli`. `formats` and `data` do not use each other: `jobs` joins them. `testkit` is for tests only.
 - What can fail returns a named error. Each crate has its own error type with `name()` for programs and `next_step()` for people, as `landsurvey_core::Error`.
 - No crate writes to the screen, reads the clock, or keeps global state; `cli` is the only one that prints. A function that needs the leap second table takes it as an argument.
 - All calls to the linear algebra crate `faer` stay in one module of each crate, behind our own small interface (`docs/dev/DEPENDENCIES.md`).

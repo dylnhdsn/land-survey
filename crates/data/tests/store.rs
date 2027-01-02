@@ -313,7 +313,7 @@ fn a_large_file_stays_outside() {
     let source = folder.join("cloud.las");
     std::fs::write(&source, "12345678901").unwrap();
     let facts = project.add_file(&source).unwrap();
-    assert!(facts.outside.is_some());
+    assert!(facts.outside);
     let (record, _) =
         project.write(&action("file add"), |w| w.add("file", &draft(facts.fields().into()))).unwrap();
     let report = project.check().unwrap();

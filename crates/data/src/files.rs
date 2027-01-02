@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::error::{Error, Result};
 use crate::hash::{Hash, hash_all};
+use crate::local::Local;
 
 /// The folder in a project that holds the files.
 pub(crate) const FOLDER: &str = "files";
@@ -23,8 +24,9 @@ pub struct FileFacts {
     pub size: u64,
     /// Its name without folders.
     pub name: String,
-    /// For a file over the limit of the project, which stays where it is: its last known place.
-    pub outside: Option<String>,
+    /// Whether it is over the limit of the project and stays where it is. Its place is known only on
+    /// this computer (`local.json`) and stands in no record.
+    pub outside: bool,
 }
 
 impl FileFacts {
@@ -35,8 +37,8 @@ impl FileFacts {
         fields.insert("name".into(), json!(self.name));
         fields.insert("sha256".into(), json!(self.sha256.to_string()));
         fields.insert("size".into(), json!(self.size));
-        if let Some(place) = &self.outside {
-            fields.insert("outside".into(), json!(place));
+        if self.outside {
+            fields.insert("outside".into(), json!(true));
         }
         fields
     }
@@ -58,10 +60,12 @@ impl FileFacts {
                 Error::WrongField { field: "name".into(), expected: "the name of a file without folders" },
             )?;
         let outside = match body.get("outside") {
-            None | Some(Value::Null) => None,
-            Some(Value::String(place)) => Some(place.clone()),
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(outside)) => *outside,
+            // Records from before DL4 hold the place itself.
+            Some(Value::String(_)) => true,
             Some(_) => {
-                return Err(Error::WrongField { field: "outside".into(), expected: "a place as text" });
+                return Err(Error::WrongField { field: "outside".into(), expected: "true or false" });
             }
         };
         Ok(Self { sha256, size, name: name.to_owned(), outside })
@@ -80,6 +84,7 @@ pub(crate) enum Found {
 #[derive(Debug, Clone)]
 pub(crate) struct Files {
     folder: PathBuf,
+    local: Local,
 }
 
 fn name_of(path: &Path) -> String {
@@ -107,7 +112,7 @@ fn look(path: &Path, sha256: &Hash, size: u64) -> Result<Found> {
 
 impl Files {
     pub(crate) fn of_project(project: &Path) -> Self {
-        Self { folder: project.join(FOLDER) }
+        Self { folder: project.join(FOLDER), local: Local::of_project(project) }
     }
 
     /// Where a file with this hash lies: `files/3f/3f9a…`.
@@ -120,30 +125,37 @@ impl Files {
         fs::metadata(self.path(&facts.sha256)).is_ok_and(|data| data.is_file() && data.len() == facts.size)
     }
 
-    /// Compares the content with the hash.
-    pub(crate) fn look(&self, facts: &FileFacts) -> Result<Found> {
-        match &facts.outside {
-            None => look(&self.path(&facts.sha256), &facts.sha256, facts.size),
-            Some(place) => look(Path::new(place), &facts.sha256, facts.size),
+    /// Where a file lies on this computer; `None` for one outside whose place nobody has named here.
+    pub(crate) fn place(&self, facts: &FileFacts) -> Option<PathBuf> {
+        if facts.outside && !self.holds(facts) {
+            self.local.place(&facts.sha256)
+        } else {
+            Some(self.path(&facts.sha256))
         }
     }
 
-    /// Copies a file in by its hash. A file over the limit is only read.
+    /// Compares the content with the hash.
+    pub(crate) fn look(&self, facts: &FileFacts) -> Result<Found> {
+        self.place(facts).map_or(Ok(Found::Missing), |place| look(&place, &facts.sha256, facts.size))
+    }
+
+    /// Notes where a file outside the project lies on this computer, or forgets it. Only during the
+    /// turn of the writer.
+    pub(crate) fn note_place(&self, sha256: &Hash, place: Option<&Path>) -> Result<()> {
+        self.local.note(sha256, place)
+    }
+
+    /// Copies a file in by its hash. A file over the limit is only read; the caller notes its place.
     pub(crate) fn add(&self, source: &Path, limit: u64) -> Result<FileFacts> {
         let mut file = open(source)?;
         let size = file.metadata().map_err(Error::disk("read a file"))?.len();
         let name = name_of(source);
         if size > limit {
-            let place = std::path::absolute(source).map_err(Error::disk("find the file"))?;
-            let place = place.to_str().ok_or(Error::WrongField {
-                field: "outside".into(),
-                expected: "a place whose name is valid Unicode",
-            })?;
             let (sha256, size) = hash_all(&mut file, |_| Ok(())).map_err(Error::disk("read a file"))?;
-            return Ok(FileFacts { sha256, size, name, outside: Some(place.to_owned()) });
+            return Ok(FileFacts { sha256, size, name, outside: true });
         }
         let (sha256, size) = self.take(&mut file, None)?;
-        Ok(FileFacts { sha256, size, name, outside: None })
+        Ok(FileFacts { sha256, size, name, outside: false })
     }
 
     /// Writes the bytes under a temporary name, flushes them, and renames the file to its hash. With

@@ -34,12 +34,12 @@ Tests are in `tests/`: `store.rs` (S), `processes.rs` (P), `damage.rs` (D), `exp
 | 1.2 empty stays empty | done | `needed`, `Error::EmptyValue` | K `an_empty_value_stops_the_result_that_needs_it`, `the_fewest_fields_come_back_and_the_others_stay_empty` |
 | 1.2 origin | done | `Origin`, `Content::{origin_of, provenance}`, `View::provenance` | K `origins_become_those_of_core` |
 | 1.3 the 26 kinds | done | `kinds`, `Content::{new, read, body}`, `OfKind`, `fields_of`, `Record::content`, `Draft::{new, of}` | K `all_fields_come_back`, `each_missing_must_is_refused_by_name`, `every_optional_field_may_be_left_out`, `unknown_fields_blank_texts_and_wrong_values_are_refused`, `rules_that_concern_several_fields`, `a_changed_value_is_seen`; I `a_record_that_does_not_follow_its_kind_is_not_written`, `a_decision_a_rule_set_and_a_signature_fit_what_they_name` |
-| 1.6 files by hash, large files outside | done | `Project::{add_file, restore_file}`, `View::{file, verified_file}`, `FileFacts` | S `files_come_in_by_their_hash`, `a_large_file_stays_outside` |
+| 1.6, 6 files by hash, large files outside, their place on this computer only | done | `Project::{add_file, restore_file}`, `View::{file, verified_file}`, `FileFacts`, `local.rs` | S `files_come_in_by_their_hash`, `a_large_file_stays_outside`; `jobs`, W `the_place_of_a_file_outside_the_project_leaves_this_computer_with_no_export`, `a_project_with_a_folder_in_a_record_is_read_and_not_exported` |
 | 2.1 nothing is overwritten | done | triggers in `sqlite.rs`; `Writer::{correct, withdraw}` | S `another_tool_cannot_change_or_delete`, `a_correction_adds_a_version_and_needs_a_reason` |
 | 2.1 hash chain | done | `View::last_hash`, `Project::check` | V `hash-chain`; D, all |
 | 2.2 links and trace | done | `Input`, `View::{inputs, trace}` | S `inputs_of_the_action_count_for_records_without_their_own`, `a_very_long_chain_is_no_trouble` |
-| 2.3 states, out of date | done; `new-since` and the next commands are DL4 | `View::{state, out_of_date}`, `Receipt::out_of_date` | V `correction-before-signing`; S `the_receipt_names_what_became_out_of_date` |
-| 2.4 repeating a run | DL4 | – | – |
+| 2.3 states, out of date | done; `new-since` and the next commands are in `jobs` | `View::{state, out_of_date}`, `Receipt::out_of_date` | V `correction-before-signing`; S `the_receipt_names_what_became_out_of_date` |
+| 2.4 repeating a run | in `jobs`, `runs::repeat` | – | – |
 | 3.3 export as text, and back | done | `Project::{export, from_export}` | E, all |
 | 3.3, 3.4 whole actions, one writer, many readers | done | `Project::{write, view}` | P, all |
 | 3.4 layout, place, copy | done | `Project::{create, open, copy_to}` | S `a_new_project_has_one_action_and_its_own_record`, `a_cloud_folder_needs_a_yes`, `a_copy_is_complete_and_sound`; U in `place.rs` |
@@ -136,6 +136,12 @@ Quantities are `{"stated":"60.00","unit":"foot-us-survey","si":18.28803657607315
 | `signature` | `person` | about | person |
 
 A `reduction` must also have the set-up of each of its observations among its inputs, whether or not `setups` names it.
+
+## Large files outside the project
+
+A record and an export hold the last name, the size and the hash of such a file. Its place stands in `local.json` in the folder of the project, which goes into no export and no copy; both answers name the files that are not in them. There the file is not found until `file restore` names its place, and its hash must agree.
+
+**A project written by DL3 with such a file is read but not exported** (`folder-in-record`): its record holds the folder, and the text of a record cannot change without breaking its hash. Make a new project and add the file again. No version had been released.
 
 ## Questions that are not decided yet
 

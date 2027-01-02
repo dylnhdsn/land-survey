@@ -1,0 +1,56 @@
+-- Copyright 2027 land-survey
+-- SPDX-License-Identifier: Apache-2.0
+-- Standalone machine-checked theorems for GNSS binary framing termination,
+-- UBX-RXM-RAWX record slice bounds, RTCM3 length bounds, and epoch classification.
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌<◌, ◌≤◌
+
+-- UBX framing: next offset advances strictly by >= 8 bytes and never exceeds buffer length.
+pub ubx_frame_progress :
+    (off plen blen : ℕ)
+    → off + 8 + plen ≤ blen
+    → (off < off + 8 + plen) × (off + 8 + plen ≤ blen)
+ubx_frame_progress off plen blen h = (omega, h)
+
+-- UBX-RXM-RAWX: for any measurement index i < n, byte slice [16 + 32*i, 16 + 32*(i+1)) fits in payload.
+pub rawx_meas_slice_in_bounds :
+    (i n : ℕ)
+    → i < n
+    → 16 + 32 * (i + 1) ≤ 16 + 32 * n
+rawx_meas_slice_in_bounds i n h = omega h
+
+-- SBF framing: any valid block advances strictly by >= 8 bytes and stays within buffer.
+pub sbf_frame_progress :
+    (off len blen : ℕ)
+    → 8 ≤ len
+    → off + len ≤ blen
+    → (off < off + len) × (off + len ≤ blen)
+sbf_frame_progress off len blen hlen hbound = (omega hlen, hbound)
+
+-- RTCM3 10-bit length bound: max frame size is 1029 bytes (3 header + 1023 payload + 3 CRC).
+pub rtcm3_max_frame_len :
+    (len : ℕ)
+    → len ≤ 1023
+    → 6 + len ≤ 1029
+rtcm3_max_frame_len len h = omega h
+
+-- RTCM3 strict forward progress (>= 6 bytes per frame).
+pub rtcm3_frame_progress :
+    (off len blen : ℕ)
+    → off + 6 + len ≤ blen
+    → (off < off + 6 + len) × (off + 6 + len ≤ blen)
+rtcm3_frame_progress off len blen h = (omega, h)
+
+-- GREIS strict forward progress (>= 5 bytes per message).
+pub greis_frame_progress :
+    (off body_len blen : ℕ)
+    → off + 5 + body_len ≤ blen
+    → (off < off + 5 + body_len) × (off + 5 + body_len ≤ blen)
+greis_frame_progress off body_len blen h = (omega, h)
+
+-- Complete 6-field RINEX header bitmask equals 0x3F (63).
+pub rinex_mask_max_63 :
+    (m0 m1 m2 m3 m4 m5 : ℕ)
+    → m0 ≤ 1 → m1 ≤ 2 → m2 ≤ 4 → m3 ≤ 8 → m4 ≤ 16 → m5 ≤ 32
+    → m0 + m1 + m2 + m3 + m4 + m5 ≤ 63
+rinex_mask_max_63 m0 m1 m2 m3 m4 m5 h0 h1 h2 h3 h4 h5 = omega (h0, h1, h2, h3, h4, h5)

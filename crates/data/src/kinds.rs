@@ -240,7 +240,7 @@ fn plan(plan: &Plan, at: &At<'_>) -> Result<()> {
 
 object! {
     /// `file`: a file that the project knows by its hash. The store reads `sha256`, `size`, `name`
-    /// and `outside` itself.
+    /// and `outside` itself. No field says where a file lies on this computer.
     File check file {
         /// SHA-256 of its content.
         must sha256: Hash,
@@ -250,8 +250,8 @@ object! {
         must name: String,
         /// The kind of format, such as `rinex-3` or `pdf`.
         must format: String,
-        /// Its last known place, when it stays outside the project.
-        may outside: String,
+        /// Whether it stays outside the project. Its place is known only on this computer.
+        may outside: bool,
         /// Where it came from.
         may source: String,
         /// The day on which it was fetched.
@@ -1124,6 +1124,12 @@ object! {
         may selection_rule: String,
         /// The covariances of the pairs of points that a measurement or a parcel line joins.
         may pair_covariances: Vec<PairCovariance>,
+        /// The program that computed it.
+        may program: Versioned,
+        /// The readers of the files that went in.
+        may readers: Vec<Versioned>,
+        /// What else the method gives, each with its unit in the name.
+        may summary: Body,
     }
 }
 
