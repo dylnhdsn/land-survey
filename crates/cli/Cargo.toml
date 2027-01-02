@@ -19,6 +19,7 @@ landsurvey-adjust.workspace = true
 landsurvey-cogo.workspace = true
 landsurvey-core.workspace = true
 landsurvey-data.workspace = true
+landsurvey-docs.workspace = true
 landsurvey-fetch.workspace = true
 landsurvey-formats.workspace = true
 landsurvey-geodesy.workspace = true

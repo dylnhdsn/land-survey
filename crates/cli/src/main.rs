@@ -5,6 +5,7 @@ mod boundary;
 mod cogo;
 mod convert;
 mod data;
+mod doc;
 mod frames;
 mod geodesy;
 mod gnss;
@@ -859,9 +860,9 @@ fn version(request: Request) -> Outcome {
     Ok((result, Vec::new()))
 }
 
-/// All commands: those of the mathematics, then those on projects.
+/// All commands: those of the mathematics, then those on projects, then document exports.
 fn commands() -> Vec<Command> {
-    COMMANDS.into_iter().chain(project::commands()).collect()
+    COMMANDS.into_iter().chain(project::commands()).chain(doc::commands()).collect()
 }
 
 fn help(mut request: Request) -> Outcome {
