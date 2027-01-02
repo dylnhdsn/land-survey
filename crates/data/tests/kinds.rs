@@ -81,7 +81,7 @@ fn kinds() -> Vec<(&'static str, Value, &'static [&'static str])> {
         (
             "file",
             json!({
-                "sha256": HASH, "size": 3, "name": "Field 1.txt", "format": "text", "outside": "D:/x/Field 1.txt",
+                "sha256": HASH, "size": 3, "name": "Field 1.txt", "format": "text", "outside": true,
                 "source": "controller of the crew", "fetched": "2026-12-28", "terms": "own", "private": true
             }),
             &["sha256", "size", "name", "format"],
@@ -201,7 +201,10 @@ fn kinds() -> Vec<(&'static str, Value, &'static [&'static str])> {
                 "pair_covariances": [{
                     "from": "point-3", "to": "point-4", "rows": ["easting", "northing"], "columns": ["elevation"],
                     "values": [1e-6, 2e-6]
-                }]
+                }],
+                "program": {"name": "landsurvey", "version": "0.1.0"},
+                "readers": [{"name": "rinex-observations", "version": "0.1.0"}],
+                "summary": {"positions": 3}
             }),
             &["model", "control", "weights", "options", "method", "result"],
         ),
@@ -463,9 +466,9 @@ fn unknown_fields_blank_texts_and_wrong_values_are_refused() {
                 if ["options", "epoch", "vertical_epoch", "test_value"].contains(&field.name) {
                     continue;
                 }
-                // Counts have free names, too.
-                if field.name == "counts" && wrong.is_object() {
-                    assert!(read(kind, &with(&fewest(kind), "counts", wrong)).is_ok());
+                // Counts and the summary of a run have free names, too.
+                if ["counts", "summary"].contains(&field.name) && wrong.is_object() {
+                    assert!(read(kind, &with(&fewest(kind), field.name, wrong)).is_ok());
                     continue;
                 }
                 let result = read(kind, &with(&fewest(kind), field.name, wrong.clone()));

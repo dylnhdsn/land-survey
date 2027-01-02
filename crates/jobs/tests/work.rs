@@ -413,6 +413,106 @@ fn no_folder_of_this_computer_is_in_an_export() {
     );
 }
 
+/// A file over the limit stays where it is. Its place is known on this computer only, and no export
+/// holds the folder. After an import the caller names the place, and the hash must agree.
+#[test]
+fn the_place_of_a_file_outside_the_project_leaves_this_computer_with_no_export() {
+    let folder = Folder::new();
+    let place = new_project(&folder);
+    change(&place, &because(person()), "project-1.1", json!({"file_limit_bytes": 10})).unwrap();
+    std::fs::create_dir(folder.join("C. Example")).unwrap();
+    let path = folder.join("C. Example").join("cloud.las");
+    std::fs::write(&path, "more than ten bytes").unwrap();
+    let new = NewFile { path: path.clone(), fields: json!({"format": "las", "source": path}) };
+    let done = files::add(&place, &call(person()), &[new]).unwrap();
+    assert_eq!(done.records.first, [name("file-1.1")]);
+    assert!(projects::check(&place, None).unwrap().is_sound(), "the place is known here");
+
+    let own = folder.0.file_name().unwrap().to_str().unwrap();
+    for (to, how) in [("named.jsonl", FilesInExport::Named), ("contained.jsonl", FilesInExport::Contained)] {
+        let outside = projects::export(&place, None, &folder.join(to), how).unwrap();
+        assert_eq!(outside, [name("file-1.1")], "the answer says that the file is not in it");
+        let text = std::fs::read_to_string(folder.join(to)).unwrap();
+        assert!(text.contains("cloud.las"));
+        assert!(!text.contains(own) && !text.contains("C. Example\\\\"), "a folder is in the export: {text}");
+    }
+
+    let again = folder.join("again");
+    let missing = projects::import(&folder.join("contained.jsonl"), &again).unwrap().missing_files;
+    assert!(missing.len() == 1 && missing[0].starts_with("file-1.1, cloud.las"), "{missing:?}");
+    std::fs::write(folder.join("cloud.las"), "other than ten bytes").unwrap();
+    let wrong = files::restore(&again, None, &folder.join("cloud.las")).unwrap_err();
+    assert_eq!(wrong.name(), "changed-file");
+    assert!(!projects::check(&again, None).unwrap().is_sound());
+    assert_eq!(files::restore(&again, None, &path).unwrap(), [name("file-1.1")]);
+    assert!(projects::check(&again, None).unwrap().is_sound());
+
+    // A copy may go to another computer too.
+    let copy = folder.join("copy");
+    assert_eq!(projects::copy(&place, None, &copy).unwrap().outside, [name("file-1.1")]);
+    for (file, content) in bytes(&copy) {
+        let holds = content.windows(own.len()).any(|part| part == own.as_bytes());
+        assert!(!holds, "a folder is in {}", file.display());
+    }
+}
+
+/// Paths of Windows, of a network share and of Linux, wherever a caller can put one as a whole text.
+#[test]
+fn no_form_of_path_reaches_an_export() {
+    let folder = Folder::new();
+    let place = new_project(&folder);
+    let paths = [
+        "C:\\Clients\\B. Private\\cloud.las",
+        "C:/Clients/B. Private/cloud.las",
+        "\\\\server\\B. Private\\cloud.las",
+        "/home/B. Private/cloud.las",
+        "file:///home/B. Private/cloud.las",
+    ];
+    for (number, path) in paths.into_iter().enumerate() {
+        let own = folder.join(&format!("{number}.txt"));
+        std::fs::write(&own, path).unwrap();
+        let request = json!({"items": [{"path": path, "note": path}], "reason": path});
+        let asked = Call { request, reason: Some(path.into()), ..call(person()) };
+        let fields = json!({"format": "las", "source": path, "note": path, "terms": path});
+        files::add(&place, &asked, &[NewFile { path: own, fields }]).unwrap();
+        let shown = records::show(&place, None, &format!("file-{}", number + 1)).unwrap();
+        assert_eq!(shown.fields["source"], "cloud.las", "{path}");
+    }
+    let to = folder.join("out.jsonl");
+    projects::export(&place, None, &to, FilesInExport::Named).unwrap();
+    let text = std::fs::read_to_string(&to).unwrap();
+    assert!(!text.contains("B. Private"), "{text}");
+}
+
+/// DL3 wrote the folder into the record. Such a project is read, and refused for an export.
+#[test]
+fn a_project_with_a_folder_in_a_record_is_read_and_not_exported() {
+    let folder = Folder::new();
+    let place = new_project(&folder);
+    let old = json!({"origin": "entered", "sha256": "0".repeat(64), "size": 11, "name": "cloud.las",
+        "format": "las", "outside": "D:/B. Private/cloud.las"});
+    let project = landsurvey_data::Project::open(&place, landsurvey_data::Access::Write).unwrap();
+    let action = landsurvey_data::NewAction {
+        command: "file add".into(),
+        request: landsurvey_data::Body::from_value(&json!({})).unwrap(),
+        program: call(person()).program,
+        actor: person(),
+        time: call(person()).time,
+        reason: None,
+        inputs: Vec::new(),
+        expected_action: None,
+    };
+    let body = landsurvey_data::Body::from_value(&old).unwrap();
+    project.write(&action, |writer| writer.add("file", &landsurvey_data::Draft::unchecked(body))).unwrap();
+    project.close().unwrap();
+    assert_eq!(records::show(&place, None, "file-1").unwrap().fields["name"], "cloud.las");
+    let to = folder.join("out.jsonl");
+    let refused = projects::export(&place, None, &to, FilesInExport::Named).unwrap_err();
+    assert_eq!(refused.name(), "folder-in-record");
+    assert!(refused.to_string().contains("file-1.1") && !refused.to_string().contains("B. Private"));
+    assert!(!to.exists());
+}
+
 #[test]
 fn an_unknown_frame_is_a_remark() {
     let folder = Folder::new();

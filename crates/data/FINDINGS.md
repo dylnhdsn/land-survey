@@ -62,5 +62,6 @@ Seen while building DL2:
 - **Actions cut off at the end** leave a shorter chain that is whole. Only a hash noted elsewhere shows it: a `signature`, an export, a copy.
 - **A power cut** was not tested, only killed processes. On Windows the library cannot flush a folder; the code relies on NTFS, which writes the renaming of a file down before the flush of the database that follows it.
 - **Cloud folders** are found by usual names, marks and Windows attributes. A folder that was moved or renamed can go unseen. **Network drives** are found on Windows and Linux; on macOS only by the caller.
-- **The last known place** of a file outside the project holds its folders, also in an export. Whoever passes an export on should look at the field `outside`.
+- **The last known place** of a file outside the project stands in `local.json` and in no record, export or copy (decided with DL4). Whoever passes on the folder itself takes that file out first. A project of DL3 that names such a place in a record can be read, but its export is refused with `folder-in-record`, because the text of a record never changes.
+- **`local.json` is no part of the chain of hashes.** When it is missing or cannot be read, the places are unknown and `file restore` names them again.
 - `project check` reads every file. With many large files that takes as long as reading them.

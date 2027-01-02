@@ -198,17 +198,27 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 | `record correct` | adds a corrected version, with a reason | the project |
 | `record withdraw` | adds a version that says "no longer valid", with a reason | the project |
 | `file add` | copies files into the project by their hashes | the project |
-| `file restore` | brings back a missing or damaged file, proved by its hash; nothing goes into the log | the project |
+| `file restore` | brings back a missing or damaged file, or notes the place of one that stays outside the project, proved by its hash; nothing goes into the log | the project |
 | `plan add` | adds points to find or measure, with methods | the project |
 | `person add` | adds surveyor, crew, client, county | the project |
 | `instrument add` | adds instruments | the project |
 | `setup add` | adds set-ups of an instrument over a station | the project |
 | `observation add` | adds observations as they were read in the field | the project |
+| `vector add` | adds GNSS vectors as another program computed them | the project |
 | `point add` | adds points; their positions are coordinates | the project |
 | `coordinate add` | adds coordinates of points, each with frame and epoch | the project |
 | `document add` | adds deeds, maps, corner records, field notes | the project |
 | `course add` | adds the calls of a document | the project |
 | `evidence add` | adds what was searched for in the field, found or not | the project |
+| `file read` | reads a stored GNSS file and adds counts, repairs and doubts of its reader; the epochs stay in the file | the project |
+| `point bind` | joins labels of files to points of the project | the project |
+| `observation exclude` | leaves a measurement out of all runs or of one, with a reason | the project |
+| `reduction compute` | reduces measured distances to horizontal ones, on the ground or the grid, or to height differences | the project |
+| `run adjust` | adjusts chosen measurements with stated weights and control, and adds a coordinate for each computed point | the project |
+| `run position` | computes the position of an antenna from the codes of a GNSS file, to metres | the project |
+| `run repeat` | computes a run again and says whether every digit comes out again | nothing |
+| `run compare` | shows what differs between two runs: inputs, settings, versions, numbers | nothing |
+| `run covariance` | gives the covariance of any chosen points of an adjusted net | nothing |
 | `parcel build` | makes lines and a parcel from courses or from coordinates, with misclosure and area | the project |
 | `question open` | writes down a question with its options, effects and evidence | the project |
 | `decision make` | the answer of a person to a question, with the reason; only a person | the project |
@@ -223,6 +233,7 @@ The work is in `landsurvey-jobs`, the store in `landsurvey-data`; the design is 
 
 `landsurvey help --command "point add"` shows one command with who may run it, its fields, its errors and an example that works. Every command has such an entry. The errors are those that can come out of the libraries behind it, so the list is longer than what a single request can meet.
 
+- **Processing:** `run adjust` takes the newest measurements that fit, or those you name. Its record holds every input and setting, so `run repeat` can say `same`. After a correction, `project status` lists under `next` the commands to run again, in their order, each with the record for `replaces`. Nothing is computed again by itself.
 - **`project`** is the folder. **`actor`** says who acts: `{"kind": "person", "name": "A. Example"}`, or `{"kind": "agent", "name": "helper", "acts_for": "A. Example"}`. Every change needs one.
 - **What an agent may read** is the setting `agent_access` of the project: `none` (the start), `without-private` or `all`. Only a person changes it. It binds a caller who says in `actor` that it is an agent. It is a guide for honest callers and no lock: a call without `actor` reads everything, and an agent that calls itself a person is not found out. A link for agents must always pass the actor.
 - **All or none.** `items` is a list, and one bad entry refuses all of it. The error names the entry: `items[3].easting`.

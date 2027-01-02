@@ -17,6 +17,18 @@ use crate::frames;
 /// How many names an answer holds at most. The count is always that of all.
 pub const MOST_NAMES: usize = 1000;
 
+/// The value at a path such as `/covariance/rows`; null when it is not there.
+pub(crate) fn at<'a>(value: &'a Value, path: &str) -> &'a Value {
+    value.pointer(path).unwrap_or(&Value::Null)
+}
+
+/// Sets a field of an object.
+pub(crate) fn set(object: &mut Value, name: &str, value: Value) {
+    if let Some(fields) = object.as_object_mut() {
+        fields.insert(name.to_owned(), value);
+    }
+}
+
 /// Everything that a command which changes a project needs beside its own fields.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Call {
@@ -98,6 +110,18 @@ impl<A> Page<A> {
     }
 }
 
+impl Page<usize> {
+    /// Its part of a list.
+    ///
+    /// # Errors
+    /// [`Error::OutOfRange`] for the limit.
+    pub fn of<'a, T>(&self, list: &'a [T]) -> Result<&'a [T]> {
+        self.check()?;
+        let rest = list.get(self.after.unwrap_or(0)..).unwrap_or_default();
+        Ok(rest.get(..self.limit).unwrap_or(rest))
+    }
+}
+
 /// How things stand now, for an answer that is given a second time.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Now {
@@ -125,7 +149,7 @@ pub struct Done {
 }
 
 /// A text that is a full path. Free text with a path in the middle is none.
-fn is_path(text: &str) -> bool {
+pub(crate) fn is_path(text: &str) -> bool {
     let bytes = text.as_bytes();
     let drive = matches!(bytes, [letter, b':', b'/' | b'\\', ..] if letter.is_ascii_alphabetic());
     drive
@@ -135,7 +159,7 @@ fn is_path(text: &str) -> bool {
         || text.starts_with("file:/")
 }
 
-fn last_name(text: &str) -> String {
+pub(crate) fn last_name(text: &str) -> String {
     text.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or_default().to_owned()
 }
 
@@ -172,7 +196,10 @@ impl Call {
             program: self.program.clone(),
             actor: self.actor.clone(),
             time: self.time.clone(),
-            reason: self.reason.clone(),
+            reason: self
+                .reason
+                .as_ref()
+                .map(|text| if is_path(text) { last_name(text) } else { text.clone() }),
             inputs: Vec::new(),
             expected_action: self.expected_action,
         })

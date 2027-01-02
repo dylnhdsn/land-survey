@@ -214,19 +214,6 @@ impl Request {
         self.object(name).map(|object| object.fields)
     }
 
-    /// Takes a list of texts, if it is there.
-    pub fn optional_texts(&mut self, name: &str) -> Result<Option<Vec<String>>, Failure> {
-        if !self.fields.contains_key(name) {
-            return Ok(None);
-        }
-        let place = self.place(name);
-        let value = self.take_json(name)?;
-        let texts = value
-            .as_array()
-            .and_then(|list| list.iter().map(|one| one.as_str().map(str::to_owned)).collect());
-        texts.map(Some).ok_or_else(|| wrong_type(&place, "a list of texts", &value, "Write [\"a\", \"b\"]."))
-    }
-
     /// Takes a whole number from 0, if it is there.
     pub fn optional_count(&mut self, name: &str) -> Result<Option<u64>, Failure> {
         let Some(value) = self.fields.remove(name) else { return Ok(None) };
@@ -259,6 +246,26 @@ impl Request {
     /// Takes a list of numbers, if it is there.
     pub fn optional_numbers(&mut self, name: &str) -> Result<Option<Vec<f64>>, Failure> {
         if self.fields.contains_key(name) { self.numbers(name).map(Some) } else { Ok(None) }
+    }
+
+    /// Takes a list of texts. It may be empty.
+    pub fn texts(&mut self, name: &str) -> Result<Vec<String>, Failure> {
+        let place = self.place(name);
+        let given = self.take_json(name)?;
+        let next = "Give a list such as [\"point-1\", \"point-2\"].";
+        let Value::Array(list) = &given else {
+            return Err(wrong_type(&place, "a list of texts", &given, next));
+        };
+        let text = |(number, one): (usize, &Value)| {
+            let place = format!("{place}[{number}]");
+            one.as_str().map(str::to_owned).ok_or_else(|| wrong_type(&place, "a text", one, next))
+        };
+        list.iter().enumerate().map(text).collect()
+    }
+
+    /// Takes a list of texts, if it is there.
+    pub fn optional_texts(&mut self, name: &str) -> Result<Option<Vec<String>>, Failure> {
+        if self.fields.contains_key(name) { self.texts(name).map(Some) } else { Ok(None) }
     }
 
     /// Takes true or false.

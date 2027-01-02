@@ -83,7 +83,8 @@ impl Sight {
         {
             match record.name.thing.kind.as_str() {
                 "project" => fields.remove("client"),
-                "file" => fields.remove("outside"),
+                // Records from before DL4 hold the folder here.
+                "file" if fields.get("outside").is_some_and(Value::is_string) => fields.remove("outside"),
                 _ => None,
             };
         }

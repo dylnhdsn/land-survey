@@ -17,7 +17,7 @@ use serde_json::value::RawValue;
 
 use crate::body::Body;
 use crate::error::{Error, Result};
-use crate::files::{FileFacts, Files};
+use crate::files::Files;
 use crate::hash::Hash;
 use crate::names::{Input, RecordName};
 use crate::pen::Pen;
@@ -103,22 +103,26 @@ fn with_inputs(inputs: &[(i64, Input)]) -> String {
 
 impl Project {
     /// Writes all actions and records as text into a new file, as of one moment, while others may
-    /// read and write.
+    /// read and write. Returns the records of files that stay outside the project: the export holds
+    /// neither their content nor their place.
     ///
     /// # Errors
     /// [`Error::ProjectExists`] when the file is there already, [`Error::Disk`],
     /// [`Error::ProjectDamaged`], and with [`FilesInExport::Contained`] also
-    /// [`Error::MissingFile`] and [`Error::ChangedFile`]. After an error the new file is removed.
-    pub fn export(&self, path: &Path, files: FilesInExport) -> Result<()> {
+    /// [`Error::MissingFile`] and [`Error::ChangedFile`]. [`Error::FolderInRecord`] when a record from
+    /// before the unit DL4 names the folder of a file outside the project: the text of a record
+    /// cannot be changed, and no folder leaves this computer. After an error the new file is removed.
+    pub fn export(&self, path: &Path, files: FilesInExport) -> Result<Vec<RecordName>> {
         let refused = Error::disk("write the export");
         let file = File::create_new(path).map_err(|error| match error.kind() {
             std::io::ErrorKind::AlreadyExists => Error::ProjectExists,
             _ => refused(error),
         })?;
         let mut out = BufWriter::with_capacity(1 << 18, file);
-        let result = self
-            .export_to(&mut out, files)
-            .and_then(|()| out.flush().and_then(|()| out.get_ref().sync_all()).map_err(&refused));
+        let result = self.export_to(&mut out, files).and_then(|outside| {
+            out.flush().and_then(|()| out.get_ref().sync_all()).map_err(&refused)?;
+            Ok(outside)
+        });
         drop(out);
         if result.is_err() {
             let _ = fs::remove_file(path);
@@ -126,18 +130,22 @@ impl Project {
         result
     }
 
-    fn export_to(&self, out: &mut impl Write, files: FilesInExport) -> Result<()> {
+    fn export_to(&self, out: &mut impl Write, files: FilesInExport) -> Result<Vec<RecordName>> {
         let refused = Error::disk("write the export");
         let view = self.view()?;
         let session = &view.session;
         let Some(end) = session.last_action()? else {
             return Err(Error::damaged("the project has no action"));
         };
-        let mut contained: Vec<(RecordName, FileFacts)> = Vec::new();
+        view.refuse_folders()?;
+        let mut contained = view.named_files()?;
+        let outside = contained.iter().filter(|(_, facts)| facts.outside);
+        let outside = outside.map(|(record, _)| record.clone()).collect();
         if files == FilesInExport::Contained {
             let mut seen = HashSet::new();
-            contained = view.named_files()?;
-            contained.retain(|(_, facts)| facts.outside.is_none() && seen.insert(facts.sha256));
+            contained.retain(|(_, facts)| !facts.outside && seen.insert(facts.sha256));
+        } else {
+            contained.clear();
         }
         let count = match files {
             FilesInExport::Named => "null".to_owned(),
@@ -203,7 +211,7 @@ impl Project {
                 from += part.len() as u64;
             }
         }
-        Ok(())
+        Ok(outside)
     }
 
     /// Builds the same project again from an export alone, in a new folder: the same names, numbers,

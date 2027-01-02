@@ -11,18 +11,25 @@
 #![deny(clippy::indexing_slicing)]
 
 pub mod add;
+pub mod bind;
 pub mod call;
 pub mod checks;
 pub mod error;
 pub mod files;
 pub mod frames;
 mod judge;
+pub mod nets;
+pub mod orbits;
 pub mod parcels;
+pub mod positions;
 pub mod projects;
 pub mod questions;
+pub mod reading;
 pub mod records;
+pub mod reduce;
 pub mod rules;
 pub mod rulesets;
+pub mod runs;
 pub mod table;
 
 pub use call::{Call, Done, Item, Listed, Now, Page, Remark};
