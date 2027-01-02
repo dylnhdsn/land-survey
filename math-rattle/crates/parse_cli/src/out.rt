@@ -1,0 +1,94 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Minimal JSON output builder for `landsurvey_parse`.
+
+pub struct JsonBuf {
+    pub buf: Vec<u8>,
+}
+
+impl JsonBuf {
+    pub(crate) fn new() -> Self {
+        Self { buf: Vec::new() }
+    }
+
+    pub(crate) fn push_byte(&mut self, b: u8) {
+        self.buf.push(b);
+    }
+
+    pub(crate) fn push_bytes(&mut self, s: &[u8]) {
+        let mut i = 0;
+        while i < s.len() {
+            self.buf.push(s[i]);
+            i += 1;
+        }
+    }
+
+    pub(crate) fn push_u64(&mut self, mut n: u64) {
+        if n == 0 {
+            self.buf.push(b'0');
+            return;
+        }
+        let mut tmp = [0u8; 24];
+        let mut k = 0;
+        while n > 0 {
+            tmp[k] = b'0' + ((n % 10) as u8);
+            n /= 10;
+            k += 1;
+        }
+        while k > 0 {
+            k -= 1;
+            self.buf.push(tmp[k]);
+        }
+    }
+
+    pub(crate) fn push_i64(&mut self, n: i64) {
+        if n < 0 {
+            self.buf.push(b'-');
+            let mag = (0i128 - (n as i128)) as u64;
+            self.push_u64(mag);
+        } else {
+            self.push_u64(n as u64);
+        }
+    }
+
+    pub(crate) fn push_bool(&mut self, v: bool) {
+        if v {
+            self.push_bytes(b"true");
+        } else {
+            self.push_bytes(b"false");
+        }
+    }
+
+    pub(crate) fn push_hex_u8(&mut self, v: u8) {
+        let hi = v >> 4;
+        let lo = v & 0x0F;
+        self.buf.push(if hi < 10 { b'0' + hi } else { b'a' + (hi - 10) });
+        self.buf.push(if lo < 10 { b'0' + lo } else { b'a' + (lo - 10) });
+    }
+
+    pub(crate) fn push_json_str(&mut self, s: &[u8]) {
+        self.buf.push(b'"');
+        let mut i = 0;
+        while i < s.len() {
+            let b = s[i];
+            if b == b'"' {
+                self.push_bytes(b"\\\"");
+            } else if b == b'\\' {
+                self.push_bytes(b"\\\\");
+            } else if b == b'\n' || b == b'\r' || b == b'\t' {
+                self.buf.push(b' ');
+            } else if b >= 32 && b < 127 {
+                self.buf.push(b);
+            } else {
+                self.buf.push(b'?');
+            }
+            i += 1;
+        }
+        self.buf.push(b'"');
+    }
+
+    pub(crate) fn as_bytes(&self) -> &[u8] {
+        &self.buf
+    }
+}

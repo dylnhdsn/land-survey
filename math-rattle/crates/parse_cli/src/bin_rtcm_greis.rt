@@ -1,0 +1,193 @@
+// Copyright 2027 land-survey
+// SPDX-License-Identifier: Apache-2.0
+
+//! Verified-kernel binary stream decoders for RTCM3 and Javad/Topcon GREIS (.jps/.tps).
+
+use crate::out::JsonBuf;
+
+fn be_u24(b: &[u8], off: usize) -> u32 {
+    ((b[off] as u32) << 16) | ((b[off + 1] as u32) << 8) | (b[off + 2] as u32)
+}
+
+fn rtcm3_crc24q(data: &[u8]) -> u32 {
+    let mut crc: u32 = 0;
+    let mut i = 0;
+    while i < data.len() {
+        crc = ls_parsers::rtcm3_crc24q_byte_step(crc, data[i]);
+        i += 1;
+    }
+    crc
+}
+
+fn greis_cs(data: &[u8]) -> u8 {
+    let mut res: u8 = 0;
+    let mut i = 0;
+    while i < data.len() {
+        res = ls_parsers::greis_cs_step(res, data[i]);
+        i += 1;
+    }
+    res
+}
+
+pub(crate) fn parse_rtcm3(buf: &[u8], out: &mut JsonBuf) {
+    let n = buf.len();
+    let mut i = 0;
+    let mut valid_frames: u64 = 0;
+    let mut bad_crc: u64 = 0;
+    let mut msg_ids = [0u16; 64];
+    let mut msg_cnts = [0u64; 64];
+    let mut num_types: usize = 0;
+
+    while i + 6 <= n {
+        if buf[i] == 0xD3 {
+            let b1 = buf[i + 1];
+            let b2 = buf[i + 2];
+            if let Some(next) = ls_parsers::rtcm3_frame_bounds(i, b1, b2, n) {
+                let plen = ((b1 & 0x03) as usize) * 256 + (b2 as usize);
+                if plen >= 2 {
+                    let calc = rtcm3_crc24q(&buf[i..i + 3 + plen]);
+                    let stored = be_u24(buf, i + 3 + plen);
+                    if calc == stored {
+                        valid_frames += 1;
+                        let mt = ls_parsers::rtcm3_msg_type(buf[i + 3], buf[i + 4]);
+                        let mut found = false;
+                        let mut k = 0;
+                        while k < num_types {
+                            if msg_ids[k] == mt {
+                                msg_cnts[k] += 1;
+                                found = true;
+                                break;
+                            }
+                            k += 1;
+                        }
+                        if !found && num_types < 64 {
+                            msg_ids[num_types] = mt;
+                            msg_cnts[num_types] = 1;
+                            num_types += 1;
+                        }
+                        i = next;
+                        continue;
+                    } else {
+                        bad_crc += 1;
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+
+    out.push_bytes(b"{\"ok\":true,\"mode\":\"RTCM3\",\"bytes\":");
+    out.push_u64(n as u64);
+    out.push_bytes(b",\"valid_frames\":");
+    out.push_u64(valid_frames);
+    out.push_bytes(b",\"bad_crc\":");
+    out.push_u64(bad_crc);
+    out.push_bytes(b",\"msg_types\":{");
+    let mut k = 0;
+    while k < num_types {
+        if k > 0 {
+            out.push_byte(b',');
+        }
+        out.push_byte(b'"');
+        out.push_u64(msg_ids[k] as u64);
+        out.push_bytes(b"\":");
+        out.push_u64(msg_cnts[k]);
+        k += 1;
+    }
+    out.push_bytes(b"}}\n");
+}
+
+fn is_greis_id_char(b: u8) -> bool {
+    (b >= 33 && b <= 126) && b != b'\r' && b != b'\n'
+}
+
+pub(crate) fn parse_greis(buf: &[u8], out: &mut JsonBuf) {
+    let n = buf.len();
+    let mut i = 0;
+    let mut valid_msgs: u64 = 0;
+    let mut ascii_msgs: u64 = 0;
+    let mut bad_cs: u64 = 0;
+    let mut sync_tilde: u64 = 0;
+    let mut rc_msgs: u64 = 0;
+    let mut cp_msgs: u64 = 0;
+    let mut ids0 = [0u8; 64];
+    let mut ids1 = [0u8; 64];
+    let mut cnts = [0u64; 64];
+    let mut num_types: usize = 0;
+
+    while i < n {
+        if buf[i] == b'\r' || buf[i] == b'\n' {
+            i += 1;
+            continue;
+        }
+        if i + 5 > n {
+            break;
+        }
+        let c0 = buf[i];
+        let c1 = buf[i + 1];
+        if is_greis_id_char(c0) && is_greis_id_char(c1) {
+            if let Some(body_len) = ls_parsers::greis_hex3_len(buf[i + 2], buf[i + 3], buf[i + 4]) {
+                if let Some(next) = ls_parsers::greis_frame_bounds(i, body_len, n) {
+                    if body_len >= 1 {
+                        // GREIS binary checksum invariant: greis_cs(hdr + body) == 0
+                        let cs_total = greis_cs(&buf[i..next]);
+                        let next_is_crlf = next < n && (buf[next] == b'\r' || buf[next] == b'\n');
+                        if cs_total == 0 {
+                            valid_msgs += 1;
+                            if c0 == b'~' && c1 == b'~' {
+                                sync_tilde += 1;
+                            } else if c0 == b'r' && c1 == b'c' {
+                                rc_msgs += 1;
+                            } else if c0 == b'c' && c1 == b'p' {
+                                cp_msgs += 1;
+                            }
+                            let mut found = false;
+                            let mut k = 0;
+                            while k < num_types {
+                                if ids0[k] == c0 && ids1[k] == c1 {
+                                    cnts[k] += 1;
+                                    found = true;
+                                    break;
+                                }
+                                k += 1;
+                            }
+                            if !found && num_types < 64 {
+                                ids0[num_types] = c0;
+                                ids1[num_types] = c1;
+                                cnts[num_types] = 1;
+                                num_types += 1;
+                            }
+                            i = next;
+                            continue;
+                        } else if next_is_crlf {
+                            ascii_msgs += 1;
+                            i = next;
+                            continue;
+                        } else {
+                            bad_cs += 1;
+                        }
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+
+    out.push_bytes(b"{\"ok\":true,\"mode\":\"GREIS\",\"bytes\":");
+    out.push_u64(n as u64);
+    out.push_bytes(b",\"valid_msgs\":");
+    out.push_u64(valid_msgs);
+    out.push_bytes(b",\"ascii_msgs\":");
+    out.push_u64(ascii_msgs);
+    out.push_bytes(b",\"bad_cs\":");
+    out.push_u64(bad_cs);
+    out.push_bytes(b",\"sync_tilde\":");
+    out.push_u64(sync_tilde);
+    out.push_bytes(b",\"rc_msgs\":");
+    out.push_u64(rc_msgs);
+    out.push_bytes(b",\"cp_msgs\":");
+    out.push_u64(cp_msgs);
+    out.push_bytes(b",\"distinct_ids\":");
+    out.push_u64(num_types as u64);
+    out.push_bytes(b"}\n");
+}

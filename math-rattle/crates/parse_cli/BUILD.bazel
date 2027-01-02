@@ -1,0 +1,13 @@
+# Copyright 2027 land-survey
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "landsurvey_parse",
+    deps = [
+        "//crates/core:ls_core",
+        "//crates/parsers:ls_parsers",
+        "@rattle//library/std",
+    ],
+)
