@@ -167,7 +167,7 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
         <div class="metric"><div class="k">Table Points Checked</div><div class="v">${data.semantic_audit.verified_table_points}</div></div>
         <div class="metric"><div class="k">Statutes Verified</div><div class="v">${data.semantic_audit.verified_statutes.length}</div></div>
       </div>
-      <table class="data"><thead><tr><th>Component</th><th>Semantic Role</th><th>Data Source</th><th>Statute</th><th>Resolved Size</th></tr></thead><tbody>${nodeRows}</tbody></table>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Component</th><th>Semantic Role</th><th>Data Source</th><th>Statute</th><th>Resolved Size</th></tr></thead><tbody>${nodeRows}</tbody></table></div>
       <details><summary>Decomposed Semantic DocNode Tree (JSON)</summary><pre class="code">${esc(JSON.stringify(data.semantic_tree, null, 2))}</pre></details>`;
     elContent.querySelectorAll("[data-apply-theme]").forEach(b => b.addEventListener("click", () => { state.themeId = b.dataset.applyTheme; state.tab = "sheets"; render(); }));
     document.getElementById("copy-tree").addEventListener("click", () => copyText(JSON.stringify(data.semantic_tree, null, 2), "semantic tree JSON"));
@@ -194,7 +194,7 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
       elContent.innerHTML = `<div class="card"><div class="card-head"><h3>Editable Markdown Export</h3><button class="btn" id="copy-md">Copy Markdown</button></div><pre class="code" style="max-height:660px;">${esc(data.report_markdown)}</pre></div>`;
       document.getElementById("copy-md").addEventListener("click", () => copyText(data.report_markdown, "Markdown"));
     } else if (state.reportSub === "docx") {
-      elContent.innerHTML = `<table class="data"><thead><tr><th>OOXML Entry</th><th>Purpose</th></tr></thead><tbody><tr><td class="mono">[Content_Types].xml</td><td>MIME declarations</td></tr><tr><td class="mono">word/styles.xml</td><td>Themed typography &amp; accent tokens</td></tr><tr><td class="mono">word/footer1.xml</td><td>Dynamic PAGE / NUMPAGES fields</td></tr><tr><td class="mono">word/document.xml</td><td>Body, cover, TOC, w:tblHeader tables, DrawingML PNG</td></tr></tbody></table>`;
+      elContent.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>OOXML Entry</th><th>Purpose</th></tr></thead><tbody><tr><td class="mono">[Content_Types].xml</td><td>MIME declarations</td></tr><tr><td class="mono">word/styles.xml</td><td>Themed typography &amp; accent tokens</td></tr><tr><td class="mono">word/footer1.xml</td><td>Dynamic PAGE / NUMPAGES fields</td></tr><tr><td class="mono">word/document.xml</td><td>Body, cover, TOC, w:tblHeader tables, DrawingML PNG</td></tr></tbody></table></div>`;
     } else {
       elContent.innerHTML = `<iframe class="report-frame" id="rep-frame" sandbox="allow-same-origin"></iframe>`;
       document.getElementById("rep-frame").srcdoc = state.reportTheme === "color" ? data.report_html_color : data.report_html;
@@ -211,9 +211,9 @@ pub const VIEWER_SCRIPT: &str = r##"(function () {
     const q = state.cadFilter.trim().toLowerCase();
     const rows = std.layers.filter(l => !q || l.name.toLowerCase().includes(q) || l.role.toLowerCase().includes(q));
     elContent.innerHTML = `<div class="metrics"><div class="metric"><div class="k">DXF</div><div class="v">${esc(data.dxf_summary.acad_ver)}</div></div><div class="metric"><div class="k">$INSUNITS</div><div class="v">${data.dxf_summary.insunits} (ftUS)</div></div><div class="metric"><div class="k">$AUNITS</div><div class="v">${data.dxf_summary.aunits}</div></div><div class="metric"><div class="k">Layers</div><div class="v">${std.layers.length}</div></div></div>
-      <table class="data"><thead><tr><th>Layer</th><th>Role</th><th>ACI</th><th>Linetype</th><th>Weight</th><th>Plot</th></tr></thead><tbody>` +
+      <div class="table-wrap"><table class="data"><thead><tr><th>Layer</th><th>Role</th><th>ACI</th><th>Linetype</th><th>Weight</th><th>Plot</th></tr></thead><tbody>` +
       rows.map(l => `<tr><td class="mono"><strong>${esc(l.name)}</strong></td><td class="mono">${esc(l.role)}</td><td class="mono"><span class="swatch" style="background:${ACI_HEX[l.aci_color] || "#444"}"></span>${l.aci_color}</td><td class="mono">${dashPreviewSvg(l.linetype)} ${esc(l.linetype)}</td><td class="mono">${(l.lineweight_100mm / 100).toFixed(2)} mm</td><td>${l.plottable ? '<span class="pill plot">Plot</span>' : '<span class="pill nplt">No-Plot</span>'}</td></tr>`).join("") +
-      `</tbody></table><details><summary>Sample AC1015 DXF Header (${data.dxf_bytes.toLocaleString()} bytes)</summary><pre class="code">${esc(data.dxf_snippet)}</pre></details>`;
+      `</tbody></table></div><details><summary>Sample AC1015 DXF Header (${data.dxf_bytes.toLocaleString()} bytes)</summary><pre class="code">${esc(data.dxf_snippet)}</pre></details>`;
     elCtrl.querySelectorAll("[data-cidx]").forEach(b => b.addEventListener("click", () => { state.cadIdx = Number(b.dataset.cidx); renderCad(); }));
     const inp = document.getElementById("cad-search");
     inp.addEventListener("input", () => { state.cadFilter = inp.value; renderCad(); });

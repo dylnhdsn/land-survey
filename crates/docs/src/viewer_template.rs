@@ -56,10 +56,11 @@ input.search {{ border: 1px solid var(--border); border-radius: 5px; padding: 5p
 .v.warn {{ color: var(--warn); }}
 .stage-wrap {{ background: #e3e6eb; border: 1px solid var(--border); border-radius: 6px; padding: 18px; overflow: auto; max-height: 68vh; display: flex; justify-content: center; align-items: flex-start; }}
 .sheet-stage {{ position: relative; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,0.16); transform-origin: top center; }}
-.sheet-stage svg.sheet-svg {{ display: block; width: 100%; height: auto; }}
-.audit-overlay {{ position: absolute; inset: 0; pointer-events: none; }}
-.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }}
-.grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }}
+.sheet-stage > svg:not(.audit-overlay) {{ display: block; width: 100%; height: auto; }}
+.audit-overlay {{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }}
+.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }}
+.grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }}
+.table-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 6px; }}
 .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }}
 .card-head {{ padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
 .card-head h3 {{ margin: 0; font-size: 13.5px; font-weight: 700; }}
@@ -94,7 +95,23 @@ iframe.report-frame {{ width: 100%; height: 640px; border: 1px solid var(--borde
 .hidden {{ display: none !important; }}
 .toast {{ position: fixed; bottom: 16px; right: 16px; background: #14171c; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12px; opacity: 0; transition: opacity 0.18s; pointer-events: none; }}
 .toast.show {{ opacity: 1; }}
-@media (max-width: 900px) {{ .app {{ grid-template-columns: 1fr; height: auto; }} .prof-grid {{ grid-template-columns: 1fr; }} }}
+@media (max-width: 900px) {{
+  html, body {{ height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }}
+  .app {{ display: block; height: auto; min-height: 100dvh; overflow: visible; }}
+  aside {{ overflow: visible; border-right: 0; border-bottom: 1px solid #262b33; position: sticky; top: 0; z-index: 20; }}
+  .brand {{ padding: 10px 14px 6px; }}
+  nav {{ flex-direction: row; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; padding: 6px 10px 10px; }}
+  nav button {{ white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; font-size: 12px; gap: 6px; }}
+  .side-meta {{ display: none; }}
+  main {{ display: block; overflow: visible; }}
+  header.topbar {{ padding: 10px 12px; }}
+  header.topbar .sub {{ display: block; margin-left: 0; margin-top: 2px; }}
+  .content {{ overflow: visible; padding: 12px; }}
+  .stage-wrap {{ max-height: none; padding: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+  input.search {{ width: 100%; }}
+  .prof-grid {{ grid-template-columns: 1fr; }}
+  iframe.report-frame {{ height: 70vh; }}
+}}
 </style>
 </head>
 <body>
